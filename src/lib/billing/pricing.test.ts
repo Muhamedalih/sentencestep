@@ -133,3 +133,49 @@ test("quotePrice: USDT is one for one with the dollar price, always a whole numb
     }
   }
 });
+
+test("Black Friday: half price in dinars, whole USDT rounded down, and the 1-month plan is never on sale", async () => {
+  const { blackFridayCoversPlan, blackFridayPercent, discountedUsdCents } =
+    await import("./black-friday");
+  const { buildPlanViews } = await import("./plan-views");
+
+  assert.equal(quotePrice("A", "IQD", "3m", 0, { discountPercent: 50 }).usdCents, 200);
+  assert.equal(quotePrice("A", "IQD", "6m", 0, { discountPercent: 50 }).amount, 5320);
+  assert.equal(quotePrice("B", "IQD", "6m", 0, { discountPercent: 50 }).usdCents, 500);
+  // Binance Pay is charged in whole coins: $3.50 becomes 3 USDT, never more than half.
+  const usdt = quotePrice("A", "USDT", "6m", 0, { discountPercent: 50 });
+  assert.deepEqual([usdt.usdCents, usdt.amount], [300, 3]);
+  assert.equal(quotePrice("B", "USDT", "3m", 0, { discountPercent: 50 }).amount, 3);
+  assert.equal(
+    quotePrice("A", "EGP", "6m", 0, { discountPercent: 50, ratePerUsd: 54 }).amount,
+    189,
+  );
+  // Every sale price still clears Wayl's minimum and is a whole amount.
+  for (const tier of ["A", "B"] as const) {
+    for (const plan of ["3m", "6m"] as const) {
+      const { amount } = quotePrice(tier, "IQD", plan, 0, { discountPercent: 50 });
+      assert.ok(Number.isInteger(amount) && amount >= 1000, `${tier} ${plan}`);
+    }
+  }
+
+  assert.equal(blackFridayCoversPlan("1m"), false);
+  assert.equal(blackFridayCoversPlan("3m"), true);
+  assert.equal(discountedUsdCents(700, 0), 700);
+  assert.equal(blackFridayPercent(false, new Date("2026-11-29T12:00:00Z")), 0);
+  assert.equal(blackFridayPercent(true, new Date("2026-11-29T12:00:00Z")), 50);
+  assert.equal(blackFridayPercent(true, new Date("2026-12-01T21:00:00Z")), 0);
+  assert.equal(blackFridayPercent(true, new Date("2026-12-01T21:05:00Z"), 10 * 60 * 1000), 50);
+  assert.equal(blackFridayPercent(true, new Date("2026-11-27T23:59:00Z")), 0);
+
+  const views = buildPlanViews("A", 0, { discountPercent: 50 });
+  const byId = Object.fromEntries(views.map((view) => [view.id, view]));
+  assert.equal(byId["1m"]!.price, "$2");
+  assert.equal(byId["1m"]!.was, null);
+  assert.equal(byId["3m"]!.price, "$2");
+  assert.equal(byId["3m"]!.was?.price, "$4");
+  assert.equal(byId["6m"]!.price, "$3.50");
+  assert.equal(byId["6m"]!.usdt, "3");
+  assert.equal(byId["6m"]!.was?.usdt, "7");
+  assert.equal(byId["6m"]!.perMonth, "$0.58");
+  assert.ok(buildPlanViews("A").every((view) => view.was === null));
+});

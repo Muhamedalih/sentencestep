@@ -10,6 +10,11 @@ import {
   safeLessonPath,
 } from "@/lib/billing/after-payment";
 import { resolvePricingCountry } from "@/lib/billing/geo-pricing";
+import {
+  BLACK_FRIDAY_GRACE_MS,
+  blackFridayCoversPlan,
+  blackFridayPercent,
+} from "@/lib/billing/black-friday";
 import { bonusDaysForCheckout } from "@/lib/billing/launch-offer";
 import { getLaunchOffer } from "@/lib/billing/launch-offer-queries";
 import { isPlanId } from "@/lib/billing/plans";
@@ -70,6 +75,12 @@ export async function startCheckout(
   const country = resolvePricingCountry(await headers());
   // Decided here, on the server, for this moment — never from the form.
   const bonusDays = bonusDaysForCheckout(await getLaunchOffer(), new Date(), plan);
+  // The Black Friday half price (permission blackFriday, while the sale runs): decided here, never from the form.
+  const discountPercent = blackFridayPercent(
+    (await getEffectiveFeatures()).rollouts.blackFriday && blackFridayCoversPlan(plan),
+    new Date(),
+    BLACK_FRIDAY_GRACE_MS,
+  );
 
   const user = await getCurrentUser();
   if (user) {
@@ -80,7 +91,13 @@ export async function startCheckout(
       {
         name: "UPGRADE_CTA_CLICKED",
         category: "PREMIUM",
-        properties: { plan, tier: tierForCountry(country.country), bonusDays, method },
+        properties: {
+          plan,
+          tier: tierForCountry(country.country),
+          bonusDays,
+          method,
+          ...(discountPercent > 0 ? { discountPercent } : {}),
+        },
       },
       user.id,
     );
@@ -174,6 +191,7 @@ export async function startCheckout(
         origin: getSiteUrl(),
         plan,
         bonusDays,
+        discountPercent,
       },
     );
   } catch (error) {

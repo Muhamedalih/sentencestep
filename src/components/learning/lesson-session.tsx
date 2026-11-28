@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useAnnounceLessonFinished } from "@/lib/billing/lesson-finished";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -417,6 +418,8 @@ export function LessonSession({
   // recommends the first real lesson instead of this one again.
   const openerSkippedRef = useRef(false);
   const showsSkipButton = openerSkip && isOpeningLesson && !isComplete;
+  // The Black Friday pop-up (permission blackFriday) opens a moment after a finished lesson, story or word list.
+  useAnnounceLessonFinished(isComplete && !previewMode);
   function handleSkipOpener() {
     if (openerSkippedRef.current) return;
     openerSkippedRef.current = true;

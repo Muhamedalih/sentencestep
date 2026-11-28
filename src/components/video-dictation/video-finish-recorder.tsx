@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useAnnounceLessonFinished } from "@/lib/billing/lesson-finished";
 
 import { useFeatures } from "@/components/providers/feature-provider";
 import { recordVideoFinishAction } from "@/lib/video-dictation/finish-actions";
@@ -12,6 +13,8 @@ import { recordVideoFinishAction } from "@/lib/video-dictation/finish-actions";
  * waits for it and never shows it.
  */
 export function VideoFinishRecorder({ videoId }: { videoId: string }) {
+  // The Black Friday pop-up (permission blackFriday) opens a moment after a finished lesson.
+  useAnnounceLessonFinished();
   const { rollouts } = useFeatures();
   const sent = useRef(false);
   const open = rollouts.homeCards;

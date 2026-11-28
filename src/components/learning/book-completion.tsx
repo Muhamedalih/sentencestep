@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useAnnounceLessonFinished } from "@/lib/billing/lesson-finished";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { Check, Flame, Sparkles } from "lucide-react";
@@ -52,6 +53,8 @@ export function BookCompletion({
   /** The book's first section, so "back to book" reopens its actual content (the first lesson) instead of bouncing straight back to this same completion screen — see BookReadingPage. Undefined only for a book with no sections. */
   firstSectionId?: string;
 }) {
+  // The Black Friday pop-up (permission blackFriday) opens a moment after a finished lesson.
+  useAnnounceLessonFinished();
   const reducedMotion = useReducedMotion();
   const { t, dir } = useLocale();
   const dailyGoalPercent = Math.min(

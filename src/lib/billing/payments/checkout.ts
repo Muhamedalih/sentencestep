@@ -58,6 +58,8 @@ export interface CheckoutInput {
   plan: PlanId;
   /** Launch-offer days, decided on the server for this moment: added to the plan's days, never to the price. */
   bonusDays?: number;
+  /** The Black Friday discount in percent (0 or 50), decided on the server for this moment: lowers the price. */
+  discountPercent?: number;
 }
 
 export type CheckoutResult =
@@ -83,6 +85,7 @@ export async function createCheckout(
   const tier = tierForCountry(input.country.country);
   const quote = quotePrice(tier, provider.settlementCurrency, input.plan, input.bonusDays ?? 0, {
     ratePerUsd: deps.ratePerUsd,
+    discountPercent: input.discountPercent ?? 0,
   });
 
   const reusable = await store.findReusableOrder({

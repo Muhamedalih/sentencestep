@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useAnnounceLessonFinished } from "@/lib/billing/lesson-finished";
 
 import { PAPER } from "@/components/home-cards/palette";
 import { useLocale } from "@/components/providers/locale-provider";
@@ -52,6 +53,8 @@ export function LadderFinish({
   /** Words of several topics: there is no single topic's progress to show. */
   mixed?: boolean;
 }) {
+  // The Black Friday pop-up (permission blackFriday) opens a moment after a finished lesson.
+  useAnnounceLessonFinished();
   const { locale, dir } = useLocale();
   const s = ladderStrings(locale);
   const right = words.filter((word) => runs[word.id]?.typedRight);

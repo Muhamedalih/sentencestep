@@ -239,6 +239,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     todayTidy: false,
     passageSeries: false,
     seriesGuess: false,
+    blackFriday: false,
   });
 });
 

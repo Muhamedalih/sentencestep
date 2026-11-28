@@ -1,5 +1,7 @@
 import {
+  BASE_PLAN_ID,
   BEST_VALUE_PLAN_ID,
+  getPlan,
   PLANS,
   RECOMMENDED_PLAN_ID,
   perMonthCents,
@@ -7,6 +9,7 @@ import {
   savingsPercent,
 } from "./plans";
 import type { PlanId, PricingTier } from "./plans";
+import { blackFridayCoversPlan, discountedUsdCents } from "./black-friday";
 import { formatUsd, formatUsdExact, formatUsdPerDay, quotePrice } from "./pricing";
 
 /**
@@ -34,6 +37,13 @@ export interface PlanView {
   savingsPercent: number | null;
   badge: "recommended" | "best-value" | null;
   preselected: boolean;
+  /** The Black Friday sale: the full figures before the discount (shown struck through); null when this plan is not on sale. */
+  was: { price: string; usdt: string; egp: string; perMonth: string } | null;
+}
+
+function saleSavingsPercent(cents: number, days: number, baseCents: number, baseDays: number) {
+  const percent = Math.round((1 - cents / days / (baseCents / baseDays)) * 100);
+  return percent > 0 ? percent : null;
 }
 
 /** Launch-offer bonus days: one number for every plan, or one for each plan. */
@@ -42,24 +52,43 @@ export type PlanBonusDays = number | Readonly<Record<PlanId, number>>;
 export function buildPlanViews(
   tier: PricingTier,
   bonus: PlanBonusDays = 0,
-  options: { egpRatePerUsd?: number } = {},
+  options: { egpRatePerUsd?: number; discountPercent?: number } = {},
 ): PlanView[] {
   return PLANS.map((plan) => {
-    const cents = planPriceCents(tier, plan.id);
+    const fullCents = planPriceCents(tier, plan.id);
+    // The Black Friday price, exactly as the checkout quotes it (see black-friday.ts).
+    const percent = blackFridayCoversPlan(plan.id) ? (options.discountPercent ?? 0) : 0;
+    const cents = discountedUsdCents(fullCents, percent);
     const bonusDays = typeof bonus === "number" ? bonus : bonus[plan.id];
+    const egpOf = (discountPercent: number) =>
+      String(
+        quotePrice(tier, "EGP", plan.id, 0, {
+          ratePerUsd: options.egpRatePerUsd,
+          discountPercent,
+        }).amount,
+      );
     return {
       id: plan.id,
       days: plan.days + bonusDays,
       bonusDays,
       price: formatUsd(cents),
-      usdt: String(cents / 100),
-      egp: String(
-        quotePrice(tier, "EGP", plan.id, 0, { ratePerUsd: options.egpRatePerUsd }).amount,
-      ),
+      usdt: String(discountedUsdCents(fullCents, percent, true) / 100),
+      egp: egpOf(percent),
       // The plan's own comparison figures ignore the bonus, so they stay the same with or without an offer.
-      perMonth: formatUsdExact(perMonthCents(tier, plan.id)),
+      perMonth: formatUsdExact(
+        percent > 0 ? Math.round((cents * 30) / plan.days) : perMonthCents(tier, plan.id),
+      ),
       perDay: formatUsdPerDay(cents, plan.days + bonusDays),
-      savingsPercent: savingsPercent(tier, plan.id),
+      // During the sale the saving is measured from the sale price against the full one-month price.
+      savingsPercent:
+        percent > 0
+          ? saleSavingsPercent(
+              cents,
+              plan.days,
+              planPriceCents(tier, BASE_PLAN_ID),
+              getPlan(BASE_PLAN_ID).days,
+            )
+          : savingsPercent(tier, plan.id),
       badge:
         plan.id === RECOMMENDED_PLAN_ID
           ? "recommended"
@@ -67,6 +96,15 @@ export function buildPlanViews(
             ? "best-value"
             : null,
       preselected: plan.id === RECOMMENDED_PLAN_ID,
+      was:
+        percent > 0
+          ? {
+              price: formatUsd(fullCents),
+              usdt: String(fullCents / 100),
+              egp: egpOf(0),
+              perMonth: formatUsdExact(perMonthCents(tier, plan.id)),
+            }
+          : null,
     };
   });
 }
