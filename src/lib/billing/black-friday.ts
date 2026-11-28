@@ -11,7 +11,21 @@
  * Kept free of server-only imports so the pop-up can read the end time.
  */
 
+import type { PricingTier } from "./plans";
+
 export const BLACK_FRIDAY_PERCENT = 50;
+
+/**
+ * During the sale every country is on the standard price list (Tier B: $3 / $6 / $10, as in Saudi
+ * Arabia), so the sale prices are the same everywhere: $3 for 3 months and $5 for 6 months. After
+ * the sale each country goes back to its own list.
+ */
+export const BLACK_FRIDAY_TIER: PricingTier = "B";
+
+/** The price list a visitor is on: the sale's while it reaches them, otherwise their country's. */
+export function tierDuringSale(saleOn: boolean, countryTier: PricingTier): PricingTier {
+  return saleOn ? BLACK_FRIDAY_TIER : countryTier;
+}
 
 /** The plans on sale: the one-month plan keeps its full price (too small to halve). */
 export const BLACK_FRIDAY_PLANS = ["3m", "6m"] as const;

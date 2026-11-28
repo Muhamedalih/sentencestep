@@ -12,8 +12,10 @@ import {
 import { resolvePricingCountry } from "@/lib/billing/geo-pricing";
 import {
   BLACK_FRIDAY_GRACE_MS,
+  BLACK_FRIDAY_PERCENT,
   blackFridayCoversPlan,
   blackFridayPercent,
+  tierDuringSale,
 } from "@/lib/billing/black-friday";
 import { bonusDaysForCheckout } from "@/lib/billing/launch-offer";
 import { getLaunchOffer } from "@/lib/billing/launch-offer-queries";
@@ -76,11 +78,15 @@ export async function startCheckout(
   // Decided here, on the server, for this moment — never from the form.
   const bonusDays = bonusDaysForCheckout(await getLaunchOffer(), new Date(), plan);
   // The Black Friday half price (permission blackFriday, while the sale runs): decided here, never from the form.
-  const discountPercent = blackFridayPercent(
-    (await getEffectiveFeatures()).rollouts.blackFriday && blackFridayCoversPlan(plan),
-    new Date(),
-    BLACK_FRIDAY_GRACE_MS,
-  );
+  const saleOn =
+    blackFridayPercent(
+      (await getEffectiveFeatures()).rollouts.blackFriday,
+      new Date(),
+      BLACK_FRIDAY_GRACE_MS,
+    ) > 0;
+  const discountPercent = saleOn && blackFridayCoversPlan(plan) ? BLACK_FRIDAY_PERCENT : 0;
+  // During the sale every country is on the same price list (see black-friday.ts).
+  const tier = tierDuringSale(saleOn, tierForCountry(country.country));
 
   const user = await getCurrentUser();
   if (user) {
@@ -93,7 +99,7 @@ export async function startCheckout(
         category: "PREMIUM",
         properties: {
           plan,
-          tier: tierForCountry(country.country),
+          tier,
           bonusDays,
           method,
           ...(discountPercent > 0 ? { discountPercent } : {}),
@@ -192,6 +198,7 @@ export async function startCheckout(
         plan,
         bonusDays,
         discountPercent,
+        tier,
       },
     );
   } catch (error) {

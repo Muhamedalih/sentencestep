@@ -23,7 +23,7 @@ import { devSetPlan } from "@/lib/billing/dev-actions";
 import { parseGateSource } from "@/lib/billing/gate-source";
 import { isOfferActive, offerBonusDaysByPlan, sharedBonusDays } from "@/lib/billing/launch-offer";
 import { getLaunchOffer } from "@/lib/billing/launch-offer-queries";
-import { blackFridayPercent } from "@/lib/billing/black-friday";
+import { blackFridayPercent, tierDuringSale } from "@/lib/billing/black-friday";
 import { buildPlanViews, cheapestPerMonth } from "@/lib/billing/plan-views";
 import { tierForCountry } from "@/lib/billing/pricing";
 import { resolveViewerCountry } from "@/lib/billing/viewer-country";
@@ -127,7 +127,6 @@ export default async function UpgradePage({
   const checkoutV2 = features.rollouts.checkoutV2;
   const storedOffer = await getLaunchOffer();
   const offer = isOfferActive(storedOffer, new Date()) ? storedOffer : null;
-  const tier = tierForCountry(country);
   // The pound prices of the Vodafone Cash tile follow the day's rate (one stored row, read only while that tile is on offer).
   let egpRatePerUsd: number | undefined;
   if (egyptWalletOpen) {
@@ -139,6 +138,8 @@ export default async function UpgradePage({
   }
   // Black Friday (permission blackFriday): the sale prices, the same ones the checkout charges.
   const discountPercent = blackFridayPercent(features.rollouts.blackFriday, new Date());
+  // During the sale every country is on the same price list (see black-friday.ts).
+  const tier = tierDuringSale(discountPercent > 0, tierForCountry(country));
   const plans = buildPlanViews(tier, offer ? offerBonusDaysByPlan(offer) : 0, {
     egpRatePerUsd,
     discountPercent,

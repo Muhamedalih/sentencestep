@@ -179,3 +179,14 @@ test("Black Friday: half price in dinars, whole USDT rounded down, and the 1-mon
   assert.equal(byId["6m"]!.perMonth, "$0.58");
   assert.ok(buildPlanViews("A").every((view) => view.was === null));
 });
+
+test("Black Friday: every country is on the standard list during the sale ($3 / $5 for 3 / 6 months)", async () => {
+  const { tierDuringSale } = await import("./black-friday");
+  assert.equal(tierDuringSale(true, tierForCountry("iq")), "B");
+  assert.equal(tierDuringSale(true, tierForCountry("eg")), "B");
+  assert.equal(tierDuringSale(false, tierForCountry("iq")), "A");
+  const three = quotePrice(tierDuringSale(true, "A"), "IQD", "3m", 0, { discountPercent: 50 });
+  const six = quotePrice(tierDuringSale(true, "A"), "USDT", "6m", 0, { discountPercent: 50 });
+  assert.deepEqual([three.usdCents, three.amount], [300, 4560]);
+  assert.deepEqual([six.usdCents, six.amount], [500, 5]);
+});

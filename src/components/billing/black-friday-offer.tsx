@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { useLocale } from "@/components/providers/locale-provider";
 import { blackFridayStrings } from "@/lib/billing/black-friday-strings";
 import type { PlanView } from "@/lib/billing/plan-views";
+import type { PlanId } from "@/lib/billing/plans";
 import { cn } from "@/lib/utils";
 
 const PLAN_NAME_KEYS = { "1m": "plan1m", "3m": "plan3m", "6m": "plan6m" } as const;
@@ -59,14 +60,17 @@ function Countdown({ endsAt }: { endsAt: string }) {
 
 /**
  * Step one of the Black Friday pop-up (permission blackFriday): the sale, the countdown to its end and
- * the two plans on sale with the full price struck through. Its button opens the pop-up's payment
- * step (plan and way to pay); a visitor who is not signed in gets a sign-in link instead.
+ * the two plans on sale with the full price struck through, one of them picked by the learner (3 months
+ * «Most chosen», 6 months «Recommended», picked at first). Its button opens the pop-up's payment step
+ * (only the way to pay); a visitor who is not signed in gets a sign-in link instead.
  */
 export function BlackFridayOffer({
   plans,
   percent,
   endsAt,
   titleId,
+  selectedId,
+  onSelect,
   cta,
   onLater,
 }: {
@@ -74,6 +78,9 @@ export function BlackFridayOffer({
   percent: number;
   endsAt: string;
   titleId: string;
+  /** The plan the learner picked here (3 or 6 months); step two pays for it. */
+  selectedId: PlanId;
+  onSelect: (plan: PlanId) => void;
   /** The button (or the sign-in link) that leads on. */
   cta: (label: { signedIn: string; guest: string }) => ReactNode;
   onLater: () => void;
@@ -114,28 +121,62 @@ export function BlackFridayOffer({
         <Countdown endsAt={endsAt} />
       </div>
 
-      <div className="grid gap-1.5">
-        {onSale.map((plan) => (
-          <div
-            key={plan.id}
-            className="flex items-center gap-3 rounded-[14px] border border-[#2a2a36] bg-[#16161e] px-3 py-2.5"
-          >
-            <span className="min-w-0 flex-1">
-              <span dir="auto" className="block text-sm font-semibold">
-                {t.premium[PLAN_NAME_KEYS[plan.id]]}
+      <div role="radiogroup" aria-label={s.heading} className="grid gap-2.5 pt-1">
+        {onSale.map((plan) => {
+          const checked = plan.id === selectedId;
+          const tag =
+            plan.id === "6m"
+              ? { text: s.recommended, className: "bg-[#ff4d3d] text-white" }
+              : { text: s.mostChosen, className: "bg-[#6f7dff] text-white" };
+          return (
+            <button
+              key={plan.id}
+              type="button"
+              role="radio"
+              aria-checked={checked}
+              onClick={() => onSelect(plan.id)}
+              className={cn(
+                "relative flex items-center gap-3 rounded-[14px] border bg-[#16161e] px-3 pt-3.5 pb-2.5 text-start transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white",
+                checked
+                  ? "border-white shadow-[inset_0_0_0_1px_#fff]"
+                  : "border-[#2a2a36] hover:border-[#44445a]",
+              )}
+            >
+              <span
+                dir="auto"
+                className={cn(
+                  "absolute start-3 -top-2.5 rounded-full px-2.5 py-px text-[11px] font-semibold",
+                  tag.className,
+                )}
+              >
+                {tag.text}
               </span>
-              <span dir="auto" className="block text-[11.5px] text-[#a3a3b3]">
-                {s.perMonthLine.replace("{amount}", plan.perMonth)}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "grid size-5 shrink-0 place-items-center rounded-full border-[1.5px]",
+                  checked ? "border-white bg-white" : "border-[#6b6b80]",
+                )}
+              >
+                {checked && <span className="size-2 rounded-full bg-[#0d0d12]" />}
               </span>
-            </span>
-            <span dir="ltr" className="flex shrink-0 items-baseline gap-2">
-              <span className="text-[13px] text-[#a3a3b3] line-through decoration-[#ff4d3d]">
-                {plan.wasPrice}
+              <span className="min-w-0 flex-1">
+                <span dir="auto" className="block text-sm font-semibold">
+                  {t.premium[PLAN_NAME_KEYS[plan.id]]}
+                </span>
+                <span dir="auto" className="block text-[11.5px] text-[#a3a3b3]">
+                  {s.perMonthLine.replace("{amount}", plan.perMonth)}
+                </span>
               </span>
-              <span className="text-xl font-bold">{plan.price}</span>
-            </span>
-          </div>
-        ))}
+              <span dir="ltr" className="flex shrink-0 items-baseline gap-2">
+                <span className="text-[13px] text-[#a3a3b3] line-through decoration-[#ff4d3d]">
+                  {plan.wasPrice}
+                </span>
+                <span className="text-xl font-bold">{plan.price}</span>
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <div className="mt-3.5">{cta({ signedIn: s.cta, guest: s.signInCta })}</div>

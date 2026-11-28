@@ -60,6 +60,8 @@ export interface CheckoutInput {
   bonusDays?: number;
   /** The Black Friday discount in percent (0 or 50), decided on the server for this moment: lowers the price. */
   discountPercent?: number;
+  /** A price list chosen on the server for this moment (the Black Friday sale puts everyone on Tier B); otherwise the country's. */
+  tier?: PricingTier;
 }
 
 export type CheckoutResult =
@@ -82,7 +84,7 @@ export async function createCheckout(
   const newId = deps.newId ?? randomUUID;
   const origin = input.origin.replace(/\/+$/, "");
 
-  const tier = tierForCountry(input.country.country);
+  const tier = input.tier ?? tierForCountry(input.country.country);
   const quote = quotePrice(tier, provider.settlementCurrency, input.plan, input.bonusDays ?? 0, {
     ratePerUsd: deps.ratePerUsd,
     discountPercent: input.discountPercent ?? 0,
