@@ -15,6 +15,13 @@ export interface BlackFridayStrings {
   signInCta: string;
   footer: string;
   later: string;
+  mostChosen: string;
+  recommended: string;
+  /** Step two: only the way to pay. */
+  methodTitle: string;
+  /** {plan}: the plan's name. */
+  methodSub: string;
+  continueCta: string;
 }
 
 const ar: BlackFridayStrings = {
@@ -30,6 +37,11 @@ const ar: BlackFridayStrings = {
   signInCta: "سجّل الدخول واحصل على الخصم",
   footer: "دفع آمن · لا يوجد تجديد تلقائي · اشتراك لمرة واحدة",
   later: "لاحقًا",
+  mostChosen: "الأكثر اختيارًا",
+  recommended: "الموصى به",
+  methodTitle: "اختر طريقة الدفع",
+  methodSub: "اشتراك {plan} بخصم بلاك فرايدي",
+  continueCta: "متابعة الدفع",
 };
 
 const en: BlackFridayStrings = {
@@ -45,6 +57,11 @@ const en: BlackFridayStrings = {
   signInCta: "Sign in and get the discount",
   footer: "Secure payment · No auto-renewal · One-time purchase",
   later: "Later",
+  mostChosen: "Most chosen",
+  recommended: "Recommended",
+  methodTitle: "Choose how to pay",
+  methodSub: "{plan} with the Black Friday discount",
+  continueCta: "Continue to payment",
 };
 
 export function blackFridayStrings(locale: SupportLocale | null | undefined): BlackFridayStrings {

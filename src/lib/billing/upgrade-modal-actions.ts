@@ -15,7 +15,11 @@ import type { GateSource } from "@/lib/billing/gate-source";
 import { getGateProgress } from "@/lib/billing/gate-progress";
 import { isOfferActive, offerBonusDaysByPlan } from "@/lib/billing/launch-offer";
 import { getLaunchOffer } from "@/lib/billing/launch-offer-queries";
-import { BLACK_FRIDAY_ENDS_AT, blackFridayPercent } from "@/lib/billing/black-friday";
+import {
+  BLACK_FRIDAY_ENDS_AT,
+  blackFridayPercent,
+  tierDuringSale,
+} from "@/lib/billing/black-friday";
 import { buildPlanViews } from "@/lib/billing/plan-views";
 import type { PlanView } from "@/lib/billing/plan-views";
 import { tierForCountry } from "@/lib/billing/pricing";
@@ -139,10 +143,14 @@ export async function loadUpgradeModal(
 
   const offer = isOfferActive(storedOffer, new Date()) ? storedOffer : null;
   const egpRatePerUsd = egyptWalletOpen ? await (earlyRate ?? readEgpRate()) : undefined;
-  const plans = buildPlanViews(tierForCountry(country), offer ? offerBonusDaysByPlan(offer) : 0, {
-    egpRatePerUsd,
-    discountPercent,
-  });
+  const plans = buildPlanViews(
+    tierDuringSale(discountPercent > 0, tierForCountry(country)),
+    offer ? offerBonusDaysByPlan(offer) : 0,
+    {
+      egpRatePerUsd,
+      discountPercent,
+    },
+  );
 
   // Counted like a view of the plans page, with `surface` telling the pop-up apart from the page;
   // written after the answer has been sent, so it never makes the pop-up wait.

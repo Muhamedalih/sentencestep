@@ -41,6 +41,7 @@ import type { PlanView } from "@/lib/billing/plan-views";
 import type { PlanId } from "@/lib/billing/plans";
 import { loadUpgradeModal, loadUpgradeProgress } from "@/lib/billing/upgrade-modal-actions";
 import type { UpgradeModalData } from "@/lib/billing/upgrade-modal-actions";
+import { blackFridayStrings } from "@/lib/billing/black-friday-strings";
 import { upgradeModalStrings } from "@/lib/billing/upgrade-modal-strings";
 import type { UpgradeModalStrings } from "@/lib/billing/upgrade-modal-strings";
 import { isSupportLocale } from "@/lib/i18n/locales";
@@ -500,6 +501,8 @@ function Content({
         percent={data.sale.percent}
         endsAt={data.sale.endsAt}
         titleId={titleId}
+        selectedId={selectedId}
+        onSelect={setSelectedId}
         onLater={onClose}
         cta={(label) =>
           data.signedIn ? (
@@ -605,6 +608,109 @@ function Content({
   const methodName = method === "egypt" ? EGYPT_WALLET_METHOD : BINANCE_PAY_METHOD;
   const paysByCard = method === "card";
 
+  const methodRows = (
+    <fieldset className="mb-[18px] overflow-hidden rounded-[18px] border border-[#2a2c37]">
+      {methods.map((item) => {
+        const checked = item.id === method;
+        return (
+          <label
+            key={item.id}
+            className={cn(
+              "relative flex cursor-pointer items-center gap-3 border-t border-[#2a2c37] px-3.5 py-3 transition-colors first:border-t-0 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-white has-[:focus-visible]:ring-inset",
+              checked && "bg-[#202129] shadow-[inset_0_0_0_1.5px_#fff]",
+            )}
+          >
+            <input
+              type="radio"
+              name="method"
+              value={item.id}
+              checked={checked}
+              onChange={() => {
+                setMethod(item.id);
+                setPickedByCountry(false);
+              }}
+              className="sr-only"
+            />
+            {item.logo}
+            <span className="min-w-0 flex-1">
+              <span dir="auto" className="block text-[15px] font-medium">
+                {item.id === "card" ? item.name : <bdi dir="ltr">{item.name}</bdi>}
+              </span>
+              <span dir="auto" className="mt-0.5 flex items-center gap-1 text-xs text-[#a9acc0]">
+                {item.id === "egypt" && checked && pickedByCountry ? (
+                  <>
+                    <MapPin className="size-3 shrink-0" aria-hidden="true" />
+                    {s.autoPicked}
+                  </>
+                ) : (
+                  item.description
+                )}
+              </span>
+            </span>
+            {item.extra}
+            <Radio checked={checked} />
+          </label>
+        );
+      })}
+    </fieldset>
+  );
+  const nextPath = request.next ?? data.next;
+  const error = state?.error && (
+    <p
+      role="alert"
+      dir="auto"
+      className="mt-3 rounded-lg bg-red-500/15 px-3 py-2 text-center text-sm text-red-300"
+    >
+      {state.error}
+    </p>
+  );
+
+  // Black Friday, step two: only the way to pay (the plan was chosen on step one), without prices.
+  if (request.variant === "blackFriday") {
+    const bf = blackFridayStrings(locale);
+    return (
+      <form id={formId} action={formAction} className="flex flex-col">
+        <input type="hidden" name="plan" value={selected.id} />
+        {nextPath && <input type="hidden" name="next" value={nextPath} />}
+        <button
+          type="button"
+          onClick={() => setStep("offer")}
+          aria-label={s.back}
+          className="absolute top-4 left-4 z-10 grid size-9 place-items-center rounded-full text-[#d6d7e0] transition-colors outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white"
+        >
+          <ArrowLeft className="size-5" aria-hidden="true" />
+        </button>
+        <h2
+          id={titleId}
+          dir="auto"
+          className="mt-1 mb-1 text-center text-[22px] leading-[1.3] font-bold"
+        >
+          {bf.methodTitle}
+        </h2>
+        <p dir="auto" className="mb-4 text-center text-[13px] text-[#a3a3b3]">
+          {bf.methodSub.replace("{plan}", t.premium[PLAN_NAME_KEYS[selected.id]])}
+        </p>
+        {methodRows}
+        {paysByCard && data.payStrip && (
+          <div className="text-foreground mb-3">
+            <PayStrip decision={data.payStrip} />
+          </div>
+        )}
+        <button
+          type="submit"
+          disabled={pending}
+          className={cn(BIG_BUTTON, "h-[56px] rounded-[16px] text-[17px] sm:text-[18px]")}
+        >
+          <span dir="auto">{pending ? s.redirecting : bf.continueCta}</span>
+        </button>
+        {error}
+        <p dir="auto" className="mt-3 text-center text-[11px] text-[#8a8da1]">
+          {bf.footer}
+        </p>
+      </form>
+    );
+  }
+
   return (
     <form id={formId} action={formAction} className="flex flex-col">
       {(request.next ?? data.next) && (
@@ -704,50 +810,7 @@ function Content({
       <p dir="auto" className="mb-2 text-center text-[12.5px] text-[#a9acc0]">
         {s.methodHeading}
       </p>
-      <fieldset className="mb-[18px] overflow-hidden rounded-[18px] border border-[#2a2c37]">
-        {methods.map((item) => {
-          const checked = item.id === method;
-          return (
-            <label
-              key={item.id}
-              className={cn(
-                "relative flex cursor-pointer items-center gap-3 border-t border-[#2a2c37] px-3.5 py-3 transition-colors first:border-t-0 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-white has-[:focus-visible]:ring-inset",
-                checked && "bg-[#202129] shadow-[inset_0_0_0_1.5px_#fff]",
-              )}
-            >
-              <input
-                type="radio"
-                name="method"
-                value={item.id}
-                checked={checked}
-                onChange={() => {
-                  setMethod(item.id);
-                  setPickedByCountry(false);
-                }}
-                className="sr-only"
-              />
-              {item.logo}
-              <span className="min-w-0 flex-1">
-                <span dir="auto" className="block text-[15px] font-medium">
-                  {item.id === "card" ? item.name : <bdi dir="ltr">{item.name}</bdi>}
-                </span>
-                <span dir="auto" className="mt-0.5 flex items-center gap-1 text-xs text-[#a9acc0]">
-                  {item.id === "egypt" && checked && pickedByCountry ? (
-                    <>
-                      <MapPin className="size-3 shrink-0" aria-hidden="true" />
-                      {s.autoPicked}
-                    </>
-                  ) : (
-                    item.description
-                  )}
-                </span>
-              </span>
-              {item.extra}
-              <Radio checked={checked} />
-            </label>
-          );
-        })}
-      </fieldset>
+      {methodRows}
 
       {paysByCard && data.payStrip && (
         <div className="text-foreground mb-3">
