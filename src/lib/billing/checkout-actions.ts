@@ -13,6 +13,7 @@ import { resolvePricingCountry } from "@/lib/billing/geo-pricing";
 import {
   BLACK_FRIDAY_GRACE_MS,
   BLACK_FRIDAY_PERCENT,
+  BLACK_FRIDAY_SOURCE,
   blackFridayCoversPlan,
   blackFridayPercent,
   tierDuringSale,
@@ -103,6 +104,8 @@ export async function startCheckout(
           bonusDays,
           method,
           ...(discountPercent > 0 ? { discountPercent } : {}),
+          // Pressed in the Black Friday pop-up (its form carries this): counted on Admin > Black Friday.
+          ...(formData.get("src") === BLACK_FRIDAY_SOURCE ? { src: BLACK_FRIDAY_SOURCE } : {}),
         },
       },
       user.id,

@@ -190,3 +190,37 @@ test("Black Friday: every country is on the standard list during the sale ($3 / 
   assert.deepEqual([three.usdCents, three.amount], [300, 4560]);
   assert.deepEqual([six.usdCents, six.amount], [500, 5]);
 });
+
+test("Black Friday readout: counts each step, credits a payment after the press, leaves staff out", async () => {
+  const { summarizeBlackFriday } = await import("../black-friday/readout");
+  const readout = summarizeBlackFriday({
+    shown: [
+      { userId: "a", at: "2026-11-29T10:00:00Z", country: "iq" },
+      { userId: "a", at: "2026-11-29T12:00:00Z" },
+      { userId: "b", at: "2026-11-29T10:00:00Z", country: "eg" },
+      { userId: null, at: "2026-11-29T10:00:00Z" },
+      { userId: "admin", at: "2026-11-29T10:00:00Z" },
+    ],
+    pressed: [
+      { userId: "a", at: "2026-11-29T10:01:00Z", plan: "6m" },
+      { userId: "b", at: "2026-11-29T10:01:00Z", plan: "3m" },
+      { userId: null, at: "2026-11-29T10:02:00Z", plan: "6m" },
+    ],
+    payPressed: [{ userId: "a", at: "2026-11-29T10:02:00Z", plan: "6m", method: "card" }],
+    orders: [
+      { userId: "a", at: "2026-11-29T10:02:01Z", status: "fulfilled", priceUsdCents: 500 },
+      // Before b's press: not credited to the pop-up.
+      { userId: "b", at: "2026-11-28T10:00:00Z", status: "fulfilled", priceUsdCents: 300 },
+    ],
+    staffIds: new Set(["admin"]),
+  });
+  assert.deepEqual(readout.shown, { total: 4, members: 2, guests: 1 });
+  assert.deepEqual(readout.pressed, { total: 3, members: 2, guests: 1 });
+  assert.deepEqual(readout.payPressed, { total: 1, members: 1, guests: 0 });
+  assert.equal(readout.paidPeople, 1);
+  assert.equal(readout.paidCents, 500);
+  assert.equal(readout.staffRows, 1);
+  const a = readout.people.find((person) => person.userId === "a")!;
+  assert.deepEqual([a.outcome, a.plan, a.method, a.country], ["paid", "6m", "card", "iq"]);
+  assert.equal(readout.people.find((person) => person.userId === "b")!.outcome, "pressed");
+});
