@@ -15,6 +15,9 @@ import type { PricingTier } from "./plans";
 
 export const BLACK_FRIDAY_PERCENT = 50;
 
+/** Marks the pop-up's own presses in analytics (Admin > Black Friday reads them). */
+export const BLACK_FRIDAY_SOURCE = "black_friday";
+
 /**
  * During the sale every country is on the standard price list (Tier B: $3 / $6 / $10, as in Saudi
  * Arabia), so the sale prices are the same everywhere: $3 for 3 months and $5 for 6 months. After

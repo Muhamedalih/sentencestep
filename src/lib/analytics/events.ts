@@ -87,7 +87,9 @@ export type AnalyticsEvent =
         /** Opened with the button of Home's Premium strip (see premium-strip/source); Admin > Premium strip counts these. */
         | { src?: "home_strip" }
         /** Opened as the pop-up of the "upgradeModal" permission instead of the page: `surface` says so, next to the lock words when the press came from a lock card. */
-        | ({ surface: "modal"; src?: "home_strip" } & Partial<GateSource>);
+        | ({ surface: "modal"; src?: "home_strip" } & Partial<GateSource>)
+        /** The Black Friday pop-up (permission blackFriday) was shown; Admin > Black Friday counts these. */
+        | { surface: "black_friday"; src?: string };
     }
   /** A hybrid-offer moment (src/lib/hybrid/moments.ts) was shown, tapped or dismissed: B after the taste's passage, D when the day's tasks are done, star after a story with 90% or more. Two dismissals within a week pause them, so the three are read together. */
   | { name: "OFFER_SHOWN"; category: "PREMIUM"; properties: { moment: HybridMoment } }
@@ -95,7 +97,11 @@ export type AnalyticsEvent =
   | { name: "OFFER_DISMISSED"; category: "PREMIUM"; properties: { moment: HybridMoment } }
   /** An upgrade card of the "upgradeMoments" permission (src/lib/upgrade-moments): `moment` says which one — the day's tasks done, a three-day streak, or a story finished outside the tasks. */
   | { name: "GATE_MOMENT_SHOWN"; category: "PREMIUM"; properties: { moment: string } }
-  | { name: "GATE_MOMENT_CLICKED"; category: "PREMIUM"; properties: { moment: string } }
+  | {
+      name: "GATE_MOMENT_CLICKED";
+      category: "PREMIUM";
+      properties: { moment: string; plan?: PlanId };
+    }
   | { name: "GATE_MOMENT_DISMISSED"; category: "PREMIUM"; properties: { moment: string } }
   | {
       name: "UPGRADE_CTA_CLICKED";
@@ -106,6 +112,10 @@ export type AnalyticsEvent =
         tier: PricingTier;
         bonusDays: number;
         method?: "card" | "binance" | "egypt";
+        /** The Black Friday discount this order was priced with (see black-friday.ts). */
+        discountPercent?: number;
+        /** "black_friday": pressed in the Black Friday pop-up (Admin > Black Friday counts these). */
+        src?: "black_friday";
       };
     }
   | {

@@ -41,6 +41,8 @@ import type { PlanView } from "@/lib/billing/plan-views";
 import type { PlanId } from "@/lib/billing/plans";
 import { loadUpgradeModal, loadUpgradeProgress } from "@/lib/billing/upgrade-modal-actions";
 import type { UpgradeModalData } from "@/lib/billing/upgrade-modal-actions";
+import { BLACK_FRIDAY_SOURCE } from "@/lib/billing/black-friday";
+import { recordBlackFridayPress } from "@/lib/billing/black-friday-actions";
 import { blackFridayStrings } from "@/lib/billing/black-friday-strings";
 import { upgradeModalStrings } from "@/lib/billing/upgrade-modal-strings";
 import type { UpgradeModalStrings } from "@/lib/billing/upgrade-modal-strings";
@@ -506,11 +508,23 @@ function Content({
         onLater={onClose}
         cta={(label) =>
           data.signedIn ? (
-            <button type="button" autoFocus onClick={() => setStep("pay")} className={small}>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => {
+                void recordBlackFridayPress(selectedId).catch(() => undefined);
+                setStep("pay");
+              }}
+              className={small}
+            >
               <span dir="auto">{label.signedIn}</span>
             </button>
           ) : (
-            <Link href={upgradeSignInHref(null)} className={small}>
+            <Link
+              href={upgradeSignInHref(null)}
+              onClick={() => void recordBlackFridayPress(selectedId).catch(() => undefined)}
+              className={small}
+            >
               <span dir="auto">{label.guest}</span>
             </Link>
           )
@@ -671,6 +685,7 @@ function Content({
     return (
       <form id={formId} action={formAction} className="flex flex-col">
         <input type="hidden" name="plan" value={selected.id} />
+        <input type="hidden" name="src" value={BLACK_FRIDAY_SOURCE} />
         {nextPath && <input type="hidden" name="next" value={nextPath} />}
         <button
           type="button"
