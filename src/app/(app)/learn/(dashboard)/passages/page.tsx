@@ -19,6 +19,8 @@ import {
   fetchPassageProgress,
   fetchPassageSummaries,
 } from "@/lib/passages/queries";
+import { fetchProgressCached } from "@/lib/progress/cached";
+import { todayLocalISODate } from "@/lib/progress/streak";
 import { getCurrentUser } from "@/lib/supabase/auth";
 
 // A learner's own progress (Continue / Done) and the live Passages switch decide
@@ -76,10 +78,14 @@ export default async function PassagesPage() {
   const series = (await viewerSeriesEpisodes()).map((summary) =>
     localizeSummary(summary, pageLocale),
   );
+  // The learner's level puts its series first; read only for someone who is shown series at all.
+  const startingLevel =
+    series.length > 0 ? (await fetchProgressCached(todayLocalISODate())).startingLevel : null;
 
   return (
     <PassagesLibrary
       series={series}
+      startingLevel={startingLevel}
       // The admin's quick try of «What happens next?»: never for a learner, nor an admin looking as one.
       seriesPreview={
         user && isAdminUser && !learnerView && features.rollouts.seriesGuess && series.length > 0

@@ -8,6 +8,7 @@ import {
   episodeOf,
   SERIES_PASSAGE_IDS,
   seriesDayEpisode,
+  seriesForLearner,
   seriesLabels,
 } from "@/lib/passages/series";
 import type { PassageSeed } from "@/data/passages";
@@ -1041,7 +1042,7 @@ test("Home's card: finish what you started, else the first one not started, else
 test("the passages cover A1, A2, B1 and B2, numbered 1, 2, 3… inside each level", () => {
   for (const [level, count] of [
     ["A1", 22],
-    ["A2", 16],
+    ["A2", 22],
     ["B1", 12],
     ["B2", 11],
   ] as const) {
@@ -1917,6 +1918,30 @@ test("every series episode is an authored passage, and says its place and what c
     }
   }
   assert.equal(episodeOf("did-you-eat", "ar"), null);
+});
+
+test("the series of the learner's level comes first, then the nearest", () => {
+  const episodes = SERIES_PASSAGE_IDS.map((id) => ({ id }));
+  const shown = (level: number | null) =>
+    seriesForLearner(episodes, level).map((entry) => [entry.series.id, entry.yours]);
+  assert.deepEqual(shown(1), [
+    ["red-book", true],
+    ["painted-house", false],
+  ]);
+  assert.deepEqual(shown(2), [
+    ["painted-house", true],
+    ["red-book", false],
+  ]);
+  // No series for this level yet: the nearest one leads, and none is called theirs.
+  assert.deepEqual(shown(3), [
+    ["painted-house", false],
+    ["red-book", false],
+  ]);
+  assert.deepEqual(shown(null), [
+    ["red-book", false],
+    ["painted-house", false],
+  ]);
+  assert.deepEqual(seriesForLearner([], 1), []);
 });
 
 test("the day's episode is the one finished today, else the first one still to finish", () => {

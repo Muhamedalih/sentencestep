@@ -1,31 +1,36 @@
+import { q, tf, type PassageExamSeed } from "@/data/passages/exams/helpers";
+import type { PassageSeed, PassageVoiceAlias } from "@/data/passages/types";
+
 /**
- * "The Painted House", episodes 2-7: the text waiting for the owner's reading. Not wired into the
- * passages yet (no exams, no translations beyond Arabic, nothing in the database).
+ * "The Painted House", episodes 2-7: who has been painting at night, whose house it really is, and
+ * the season's ending. Episode 1 and what the series is are in series-painted-house.ts. A line here is
+ * [speaker ("" for the narrator), English, Arabic]; a question's options are [English, Arabic].
  */
+
 type Line = [who: string, en: string, ar: string];
 type Option = [en: string, ar: string];
 
-export interface DraftPart {
+interface Part {
   title: string;
   titleAr: string;
   lines: Line[];
   question: { en: string; ar: string; options: Option[]; answer: number; evidence: number };
 }
 
-export interface DraftEpisode {
+interface Episode {
   number: number;
   slug: string;
   title: string;
   titleAr: string;
   summary: string;
   summaryAr: string;
-  parts: DraftPart[];
+  parts: Part[];
   closing: { en: string; ar: string; options: Option[]; answer: number };
   words: string[];
   next: Option;
 }
 
-export const PAINTED_HOUSE_DRAFT: DraftEpisode[] = [
+const EPISODES: Episode[] = [
   {
     number: 2,
     slug: "a-red-bicycle",
@@ -399,14 +404,14 @@ export const PAINTED_HOUSE_DRAFT: DraftEpisode[] = [
       en: "What did Nina learn this night?",
       ar: "ماذا عرفت نينا في هذه الليلة؟",
       options: [
+        ["The cameras are simply old and broken", "الكاميرات قديمة ومعطلة فقط"],
+        ["Owen has been painting as a joke", "أوين كان يرسم على سبيل المزاح"],
         [
           "The quiet woman on the bench is the night painter",
           "المرأة الهادئة على المقعد هي رسّامة الليل",
         ],
-        ["Owen has been painting as a joke", "أوين كان يرسم على سبيل المزاح"],
-        ["The cameras are simply old and broken", "الكاميرات قديمة ومعطلة فقط"],
       ],
-      answer: 0,
+      answer: 2,
     },
     words: ["steps", "building", "brush", "chimney", "smoke"],
     next: ["Why does June paint on a famous picture?", "لماذا ترسم جون على لوحة مشهورة؟"],
@@ -951,11 +956,11 @@ export const PAINTED_HOUSE_DRAFT: DraftEpisode[] = [
       en: "Why did Mr. Hayes help June in secret?",
       ar: "لماذا ساعد السيد هيز جون سراً؟",
       options: [
-        ["He knew the truth but was afraid to say it", "كان يعرف الحقيقة لكنه خاف أن يقولها"],
-        ["He wanted to sell the painting twice", "أراد أن يبيع اللوحة مرتين"],
         ["June paid him every night", "كانت جون تدفع له كل ليلة"],
+        ["He wanted to sell the painting twice", "أراد أن يبيع اللوحة مرتين"],
+        ["He knew the truth but was afraid to say it", "كان يعرف الحقيقة لكنه خاف أن يقولها"],
       ],
-      answer: 0,
+      answer: 2,
     },
     words: ["speech", "screen", "shaking", "frightened", "diary"],
     next: ["What will Mr. Hayes do in front of everyone?", "ماذا سيفعل السيد هيز أمام الجميع؟"],
@@ -1079,10 +1084,10 @@ export const PAINTED_HOUSE_DRAFT: DraftEpisode[] = [
           ar: "من في النافذة الأخيرة؟",
           options: [
             ["Victor Lane", "فيكتور لين"],
-            ["Nina with her flashlight", "نينا ومعها مصباحها"],
             ["Nina's mom", "أم نينا"],
+            ["Nina with her flashlight", "نينا ومعها مصباحها"],
           ],
-          answer: 1,
+          answer: 2,
           evidence: 4,
         },
       },
@@ -1125,14 +1130,14 @@ export const PAINTED_HOUSE_DRAFT: DraftEpisode[] = [
       en: "What changed for June at the end?",
       ar: "ما الذي تغيّر بالنسبة إلى جون في النهاية؟",
       options: [
+        ["She became the director of the museum", "صارت مديرة المتحف"],
         [
           "Her name is on her painting, and someone waited for her",
           "صار اسمها على لوحتها، ووجدت من ينتظرها",
         ],
-        ["She became the director of the museum", "صارت مديرة المتحف"],
         ["She moved into Victor's house", "انتقلت إلى بيت فيكتور"],
       ],
-      answer: 0,
+      answer: 1,
     },
     words: ["reporters", "students", "silent", "daytime", "bright"],
     next: [
@@ -1141,3 +1146,266 @@ export const PAINTED_HOUSE_DRAFT: DraftEpisode[] = [
     ],
   },
 ];
+
+const VOICES: Record<string, PassageVoiceAlias> = {
+  Nina: "ash",
+  "Mr. Hayes": "calm-male",
+  June: "autumn",
+  Owen: "russ",
+  "Dr. Price": "zara",
+};
+
+const LOOKS: Record<number, Pick<PassageSeed, "tone" | "icon">> = {
+  2: { tone: "serious", icon: "map" },
+  3: { tone: "serious", icon: "camera" },
+  4: { tone: "serious", icon: "heart" },
+  5: { tone: "funny", icon: "book" },
+  6: { tone: "serious", icon: "camera" },
+  7: { tone: "inspiring", icon: "sun" },
+};
+
+/** The Arabic hint of every key word. */
+const HINTS: Record<string, string> = {
+  sleep: "ينام.",
+  unless: "إلا إذا.",
+  code: "رمز سري.",
+  ghost: "شبح.",
+  nodded: "أومأ برأسه موافقاً.",
+  steps: "خطوات.",
+  building: "مبنى.",
+  brush: "فرشاة.",
+  chimney: "مدخنة.",
+  smoke: "دخان.",
+  studio: "مرسم.",
+  swept: "كنس.",
+  corner: "زاوية.",
+  prove: "يثبت.",
+  drawings: "رسومات.",
+  notice: "إعلان مكتوب.",
+  disappear: "يختفي.",
+  smell: "رائحة.",
+  scientist: "عالم أو عالمة.",
+  permission: "إذن.",
+  speech: "خطاب.",
+  screen: "شاشة.",
+  shaking: "يرتجف.",
+  frightened: "خائف.",
+  diary: "دفتر يوميات.",
+  reporters: "صحفيون.",
+  students: "طلاب.",
+  silent: "صامت.",
+  daytime: "وقت النهار.",
+  bright: "مضيء.",
+};
+
+const options = (list: readonly Option[]) => list.map(([en, ar]) => ({ en, ar }));
+
+/** The line a key word is taken from, with the word replaced by the blank. */
+function wordSeed(episode: Episode, word: string) {
+  const whole = new RegExp(`\\b${word}\\b`, "i");
+  const line = episode.parts.flatMap((part) => part.lines).find(([, en]) => whole.test(en));
+  if (!line) throw new Error(`${episode.slug}: "${word}" is in no line`);
+  return { word, sentence: line[1].replace(whole, "___"), hintAr: HINTS[word]! };
+}
+
+function seedOf(episode: Episode): PassageSeed {
+  const speakers = new Set(
+    episode.parts.flatMap((part) => part.lines.flatMap(([who]) => (who ? [who] : []))),
+  );
+  return {
+    slug: episode.slug,
+    order: 15 + episode.number,
+    level: "A2",
+    ...LOOKS[episode.number]!,
+    title: episode.title,
+    titleAr: episode.titleAr,
+    summary: episode.summary,
+    summaryAr: episode.summaryAr,
+    cast: Object.fromEntries([...speakers].map((who) => [who, VOICES[who]!])),
+    sections: episode.parts.map((part) => ({
+      title: part.title,
+      titleAr: part.titleAr,
+      lines: part.lines.map(([who, en, ar]) => (who ? { who, en, ar } : { en, ar })),
+      question: { ...part.question, options: options(part.question.options) },
+    })),
+    closing: { ...episode.closing, options: options(episode.closing.options) },
+    words: episode.words.map((word) => wordSeed(episode, word)),
+  };
+}
+
+export const PAINTED_HOUSE_FINALE: PassageSeed[] = EPISODES.map(seedOf);
+
+export const PAINTED_HOUSE_FINALE_EXAMS: Record<string, PassageExamSeed> = {
+  "a-red-bicycle": [
+    q(
+      "When did Nina show Mr. Hayes the window?",
+      "متى أرت نينا السيد هيز النافذة؟",
+      1,
+      ["At night", "ليلاً"],
+      ["In the morning", "في الصباح"],
+      ["After a week", "بعد أسبوع"],
+    ),
+    tf("Mr. Hayes looked very surprised.", "بدا السيد هيز مستغرباً جداً.", false),
+    q(
+      "What did Victor Lane's card say?",
+      "ماذا كتب على بطاقة اللوحة؟",
+      0,
+      ["The House by the Sea, 1968", "البيت على البحر، 1968"],
+      ["The Red Door, 1990", "الباب الأحمر، 1990"],
+      ["My Garden, 1950", "حديقتي، 1950"],
+    ),
+    q(
+      "What does June like most about the house?",
+      "ما أكثر ما تحبه جون في البيت؟",
+      2,
+      ["The roof", "السطح"],
+      ["The sea", "البحر"],
+      ["The door", "الباب"],
+    ),
+    tf("The cameras went black a second time.", "اسودّت الكاميرات مرة ثانية.", true),
+  ],
+  "blue-fingers": [
+    q(
+      "What time did Nina hide?",
+      "في أي ساعة اختبأت نينا؟",
+      0,
+      ["At half past one", "الواحدة والنصف"],
+      ["At midnight", "منتصف الليل"],
+      ["At three", "الثالثة"],
+    ),
+    tf("The side door was broken.", "كان الباب الجانبي مكسوراً.", false),
+    q(
+      "What did June put on the bench?",
+      "ماذا وضعت جون على المقعد؟",
+      2,
+      ["A bag of money", "كيس نقود"],
+      ["A phone", "هاتفاً"],
+      ["A little wooden box", "صندوقاً خشبياً صغيراً"],
+    ),
+    q(
+      "What colour were June's fingers?",
+      "ما لون أصابع جون؟",
+      1,
+      ["Red", "حمراء"],
+      ["Blue", "زرقاء"],
+      ["Yellow", "صفراء"],
+    ),
+    tf("Nina did not press the button on her phone.", "لم تضغط نينا الزر في هاتفها.", true),
+  ],
+  "the-girl-who-painted-the-sea": [
+    q(
+      "What did Nina give June?",
+      "ماذا أعطت نينا لجون؟",
+      2,
+      ["A brush", "فرشاة"],
+      ["Money", "نقوداً"],
+      ["Coffee", "قهوة"],
+    ),
+    tf("June was twenty when she painted the house.", "كانت جون في العشرين حين رسمت البيت.", true),
+    q(
+      "Where did June sleep that winter?",
+      "أين نامت جون ذلك الشتاء؟",
+      0,
+      ["In the studio", "في المرسم"],
+      ["In a hotel", "في فندق"],
+      ["With her mother", "عند أمها"],
+    ),
+    q(
+      "Who wanted to buy the painting?",
+      "من أراد شراء اللوحة؟",
+      1,
+      ["A museum guard", "حارس متحف"],
+      ["A rich man", "رجل غني"],
+      ["A young girl", "فتاة صغيرة"],
+    ),
+    tf("June still has all her old drawings.", "ما زالت جون تملك كل رسوماتها القديمة.", false),
+  ],
+  "before-friday": [
+    q(
+      "What was on the door of the room?",
+      "ماذا كان على باب القاعة؟",
+      0,
+      ["A notice", "إعلان"],
+      ["A drawing", "رسم"],
+      ["A key", "مفتاح"],
+    ),
+    tf("Owen decided to help Nina.", "قرر أوين أن يساعد نينا.", true),
+    q(
+      "Where did Owen and Nina look for proof?",
+      "أين بحث أوين ونينا عن دليل؟",
+      2,
+      ["In the museum office", "في مكتب المتحف"],
+      ["At June's home", "في بيت جون"],
+      ["In the city library", "في مكتبة المدينة"],
+    ),
+    tf(
+      "Victor painted the sea many times after 1968.",
+      "رسم فيكتور البحر مرات كثيرة بعد 1968.",
+      false,
+    ),
+    q(
+      "Who can see under the paint?",
+      "من يستطيع أن يرى تحت الصبغ؟",
+      1,
+      ["A police officer", "شرطي"],
+      ["A scientist with a machine", "عالمة معها آلة"],
+      ["A newspaper", "صحيفة"],
+    ),
+  ],
+  "fifteen-black-minutes": [
+    q(
+      "When could the scientist come?",
+      "متى تأتي العالمة؟",
+      1,
+      ["On Sunday night", "ليلة الأحد"],
+      ["On Friday at eight", "الجمعة في الثامنة"],
+      ["Next year", "السنة القادمة"],
+    ),
+    tf("Mr. Hayes's hand was shaking.", "كانت يد السيد هيز ترتجف.", true),
+    q(
+      "What old thing did the machine also find?",
+      "ما الشيء القديم الذي وجدته الآلة أيضاً؟",
+      2,
+      ["A dog", "كلباً"],
+      ["A bicycle", "دراجة"],
+      ["A boat", "قارباً"],
+    ),
+    q(
+      "For how long did Mr. Hayes leave the door open?",
+      "منذ كم والسيد هيز يترك الباب مفتوحاً؟",
+      0,
+      ["Six months", "ستة أشهر"],
+      ["Two days", "يومين"],
+      ["Ten years", "عشر سنوات"],
+    ),
+    tf("Victor Lane was Nina's grandfather.", "كان فيكتور لين جد نينا.", false),
+  ],
+  "somebody-is-home": [
+    q(
+      "Who came with a postcard?",
+      "من جاء ومعه بطاقة بريدية؟",
+      2,
+      ["A reporter", "صحفي"],
+      ["Owen", "أوين"],
+      ["Nina's mom", "أم نينا"],
+    ),
+    tf("Mr. Hayes read everything from his paper.", "قرأ السيد هيز كل شيء من ورقته.", false),
+    q(
+      "What did people do when June stood?",
+      "ماذا فعل الناس حين وقفت جون؟",
+      0,
+      ["They clapped", "صفقوا"],
+      ["They left", "غادروا"],
+      ["They laughed", "ضحكوا"],
+    ),
+    q(
+      "What colour did June paint the windows?",
+      "بأي لون لوّنت جون النوافذ؟",
+      1,
+      ["Blue", "أزرق"],
+      ["Yellow", "أصفر"],
+      ["Grey", "رمادي"],
+    ),
+    tf("That night the side door was locked.", "تلك الليلة كان الباب الجانبي مقفلاً.", true),
+  ],
+};
