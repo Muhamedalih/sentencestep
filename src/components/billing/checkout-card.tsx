@@ -198,6 +198,14 @@ export function CheckoutCard({
                 >
                   {selected.price}
                 </span>
+                {selected.was && (
+                  <span
+                    dir="ltr"
+                    className="text-2xl text-white/60 tabular-nums line-through decoration-[#ff4d3d]"
+                  >
+                    {selected.was.price}
+                  </span>
+                )}
                 <span className="text-sm font-medium tracking-wide text-white/80">USD</span>
               </p>
               <p className="mt-2 text-sm text-white/85" dir="auto">
@@ -300,6 +308,11 @@ export function CheckoutCard({
 
                       <span className="flex shrink-0 flex-col items-end gap-1">
                         <span dir="ltr" className="text-lg leading-none font-semibold tabular-nums">
+                          {plan.was && (
+                            <span className="text-muted-foreground me-1.5 text-sm font-normal line-through decoration-[#ff4d3d]">
+                              {plan.was.price}
+                            </span>
+                          )}
                           {plan.price}
                         </span>
                         {plan.bonusDays > 0 && (

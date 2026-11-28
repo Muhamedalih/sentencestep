@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 
+import { BlackFridayHost } from "@/components/billing/black-friday-host";
 import { EgyptViewChip } from "@/components/billing/egypt-view-chip";
 import { UpgradeModalHost } from "@/components/billing/upgrade-modal-host";
 import { AuthUserProvider } from "@/components/providers/auth-user-provider";
@@ -17,6 +18,7 @@ import { getLessonFontSettings } from "@/lib/admin/lesson-font-queries";
 import { getTypingSoundSettings } from "@/lib/admin/typing-sound-queries";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getVoiceSettings } from "@/lib/admin/voice-queries";
+import { blackFridayRunning } from "@/lib/billing/black-friday";
 import { upgradeModalForViewer } from "@/lib/billing/upgrade-modal-audience";
 import { resolveViewerCountry } from "@/lib/billing/viewer-country";
 import { getCurrentUser } from "@/lib/supabase/auth";
@@ -103,6 +105,10 @@ export async function LearnerProviders({
                     {children}
                     {/* The upgrade pop-up (permission upgradeModal): listens for presses on locked cards and plans links. */}
                     {upgradePopup && <UpgradeModalHost />}
+                    {/* Black Friday (permission blackFriday): the sale pop-up, only while the sale runs. */}
+                    {!asGuest &&
+                      features.rollouts.blackFriday &&
+                      blackFridayRunning(new Date()) && <BlackFridayHost />}
                     {viewer?.view && <EgyptViewChip view={viewer.view} />}
                   </PronunciationSettingsProvider>
                 </LessonCompletionThemeProvider>

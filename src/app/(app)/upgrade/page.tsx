@@ -23,6 +23,7 @@ import { devSetPlan } from "@/lib/billing/dev-actions";
 import { parseGateSource } from "@/lib/billing/gate-source";
 import { isOfferActive, offerBonusDaysByPlan, sharedBonusDays } from "@/lib/billing/launch-offer";
 import { getLaunchOffer } from "@/lib/billing/launch-offer-queries";
+import { blackFridayPercent } from "@/lib/billing/black-friday";
 import { buildPlanViews, cheapestPerMonth } from "@/lib/billing/plan-views";
 import { tierForCountry } from "@/lib/billing/pricing";
 import { resolveViewerCountry } from "@/lib/billing/viewer-country";
@@ -136,7 +137,12 @@ export default async function UpgradePage({
       console.error("[egypt-wallet] upgrade page: could not read the day's rate", error);
     }
   }
-  const plans = buildPlanViews(tier, offer ? offerBonusDaysByPlan(offer) : 0, { egpRatePerUsd });
+  // Black Friday (permission blackFriday): the sale prices, the same ones the checkout charges.
+  const discountPercent = blackFridayPercent(features.rollouts.blackFriday, new Date());
+  const plans = buildPlanViews(tier, offer ? offerBonusDaysByPlan(offer) : 0, {
+    egpRatePerUsd,
+    discountPercent,
+  });
 
   // Opened with a lock card's button (see PremiumGate)? Then the event says which lock, which button
   // and which card, so the presses can be counted before and after a change to the card.

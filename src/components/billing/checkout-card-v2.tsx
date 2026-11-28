@@ -245,6 +245,14 @@ export function CheckoutCardV2({
               >
                 {selected.price}
               </span>
+              {selected.was && (
+                <span
+                  dir="ltr"
+                  className="text-2xl text-white/60 tabular-nums line-through decoration-[#ff4d3d]"
+                >
+                  {selected.was.price}
+                </span>
+              )}
               <span className="text-sm font-medium tracking-wide text-white/75">USD</span>
             </p>
             <p className="mt-2 text-sm text-white/85" dir="auto">
@@ -390,6 +398,11 @@ export function CheckoutCardV2({
                           {t.premium[PLAN_NAME_KEYS[plan.id]]}
                         </span>
                         <span dir="ltr" className="text-2xl font-semibold tabular-nums">
+                          {plan.was && (
+                            <span className="text-muted-foreground me-1.5 text-sm font-normal line-through decoration-[#ff4d3d]">
+                              {plan.was.price}
+                            </span>
+                          )}
                           {plan.price}
                         </span>
                         <span className="text-muted-foreground text-[11px]" dir="auto">

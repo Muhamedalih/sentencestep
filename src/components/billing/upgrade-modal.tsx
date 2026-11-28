@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 import { PayStrip } from "@/components/auth/in-app-browser-strip";
+import { BlackFridayOffer } from "@/components/billing/black-friday-offer";
 import {
   BinanceTile,
   MastercardPlate,
@@ -54,8 +55,10 @@ export interface UpgradeModalRequest {
   next: string | null;
   /** The title of the locked card that was pressed, shown at the top; null for a plain link. */
   title: string | null;
-  /** Where the press would have gone without the pop-up: used when the pop-up cannot open. */
-  fallbackHref: string;
+  /** Where the press would have gone without the pop-up: used when the pop-up cannot open (null: it just closes). */
+  fallbackHref: string | null;
+  /** "blackFriday": opened by the Black Friday pop-up (permission blackFriday), whose first step is the sale. */
+  variant?: "blackFriday";
 }
 
 const initialState: CheckoutActionState = {};
@@ -135,7 +138,7 @@ function egpPerMonth(plan: PlanView): number {
 export function startUpgradeModalLoad(
   request: UpgradeModalRequest,
 ): Promise<UpgradeModalData | null> {
-  return loadUpgradeModal(request.search, request.next);
+  return loadUpgradeModal(request.search, request.next, request.variant ?? "upgrade");
 }
 
 export function UpgradeModal({
@@ -166,7 +169,7 @@ export function UpgradeModal({
     const fallback = () => {
       if (!active) return;
       onClose();
-      router.push(fallbackHref);
+      if (fallbackHref) router.push(fallbackHref);
     };
     dataPromise
       .then((result) => {
@@ -223,7 +226,13 @@ export function UpgradeModal({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4"
+      className={cn(
+        "fixed inset-0 z-[60] flex justify-center",
+        // The Black Friday pop-up sits in the middle on every screen, over a more blurred page.
+        request.variant === "blackFriday"
+          ? "items-center bg-black/65 p-4 backdrop-blur-md"
+          : "items-end bg-black/70 backdrop-blur-sm sm:items-center sm:p-4",
+      )}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -235,7 +244,12 @@ export function UpgradeModal({
           aria-modal="true"
           aria-labelledby={titleId}
           tabIndex={-1}
-          className="animate-in fade-in slide-in-from-bottom-6 relative max-h-[94dvh] w-full max-w-[470px] overflow-y-auto rounded-t-[26px] border border-[#2a2c37] bg-[#16171d] px-5 pt-7 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-white duration-200 outline-none sm:rounded-[26px] sm:px-[22px]"
+          className={cn(
+            "animate-in fade-in slide-in-from-bottom-6 relative max-h-[94dvh] w-full overflow-y-auto rounded-t-[26px] border border-[#2a2c37] bg-[#16171d] px-5 pt-7 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-white duration-200 outline-none sm:rounded-[26px] sm:px-[22px]",
+            request.variant === "blackFriday"
+              ? "zoom-in-95 slide-in-from-bottom-2 max-w-[400px] rounded-[24px] border-[#2a2a36] bg-[#0d0d12] px-4 pt-6 pb-4 sm:px-5"
+              : "max-w-[470px]",
+          )}
         >
           <button
             type="button"
@@ -252,6 +266,7 @@ export function UpgradeModal({
             s={s}
             titleId={titleId}
             rowDir={locale === "ar" ? "rtl" : "ltr"}
+            onClose={onClose}
           />
         </div>
       ) : (
@@ -427,12 +442,14 @@ function Content({
   s,
   titleId,
   rowDir,
+  onClose,
 }: {
   data: UpgradeModalData;
   request: UpgradeModalRequest;
   s: UpgradeModalStrings;
   titleId: string;
   rowDir: "rtl" | "ltr";
+  onClose: () => void;
 }) {
   const { t, locale } = useLocale();
   const formId = useId();
@@ -474,6 +491,30 @@ function Content({
   }, [data.signedIn]);
 
   const startAmount = startsWithEgypt ? `${egpPerMonth(best)} ${s.egpUnit}` : best.perMonth;
+
+  if (step === "offer" && request.variant === "blackFriday" && data.sale) {
+    const small = cn(BIG_BUTTON, "h-[56px] rounded-[16px] text-[17px] sm:text-[18px]");
+    return (
+      <BlackFridayOffer
+        plans={data.plans}
+        percent={data.sale.percent}
+        endsAt={data.sale.endsAt}
+        titleId={titleId}
+        onLater={onClose}
+        cta={(label) =>
+          data.signedIn ? (
+            <button type="button" autoFocus onClick={() => setStep("pay")} className={small}>
+              <span dir="auto">{label.signedIn}</span>
+            </button>
+          ) : (
+            <Link href={upgradeSignInHref(null)} className={small}>
+              <span dir="auto">{label.guest}</span>
+            </Link>
+          )
+        }
+      />
+    );
+  }
 
   if (step === "offer") {
     const cta = data.signedIn ? (
@@ -636,6 +677,18 @@ function Content({
                 </span>
                 <span dir="auto" className="mt-0.5 block text-xs text-[#a9acc0]">
                   <Template text={s.payOnce} values={{ amount: <Amount>{total}</Amount> }} />
+                  {plan.was && (
+                    <>
+                      {" "}
+                      <bdi className="line-through decoration-[#ff4d3d]">
+                        {method === "egypt"
+                          ? `${plan.was.egp} ${s.egpUnit}`
+                          : method === "binance"
+                            ? `${plan.was.usdt} USDT`
+                            : plan.was.price}
+                      </bdi>
+                    </>
+                  )}
                 </span>
               </span>
               <span dir="ltr" className="flex shrink-0 items-baseline gap-1 text-xs text-[#a9acc0]">

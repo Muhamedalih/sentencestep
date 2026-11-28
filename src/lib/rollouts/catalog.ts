@@ -73,6 +73,7 @@ export const ROLLOUT_IDS = [
   "todayTidy",
   "passageSeries",
   "seriesGuess",
+  "blackFriday",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -879,6 +880,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Nothing changes for a learner who still has free passages or stories to finish: the taste and the moments start only after those are done.",
       "A moment never shows in the first 24 hours after sign-up, to a learner with an order still unpaid, to a subscriber or to a guest. Two dismissals within a week pause the moments for seven days.",
       "Every shown, clicked and dismissed moment is recorded (OFFER_SHOWN, OFFER_CLICKED, OFFER_DISMISSED), so the result can be read per group. To test it, choose “A share of learners”: the accounts left out keep today's Home and lock screens.",
+    ],
+  },
+  blackFriday: {
+    id: "blackFriday",
+    audience: "learner",
+    title: "Black Friday: half price on the 3- and 6-month plans, with a pop-up",
+    description:
+      "A real 50% discount on the 3-month and 6-month plans (the 1-month plan keeps its full price) until the end of 1 December, Baghdad time. A dark pop-up in the middle of the screen, with the page behind it blurred, shows the sale, a live countdown to its end and the two plans with the old price struck through; its button opens the payment step (plan and way to pay) inside the same pop-up. It appears when the site is opened (once per visit) and when any lesson, story, passage, video, word list or book chapter is finished. The plans page and the upgrade pop-up show the sale prices too.",
+    notes: [
+      "The price is decided on the server at checkout from this permission and the date, never from the browser, and every order keeps the price it was created with. Binance Pay is charged in whole USDT, so a $3.50 sale price is 3 USDT there.",
+      "Never shown to a learner who already has Premium. A visitor who is not signed in is asked to sign in from the pop-up's button.",
+      "The end time is fixed in src/lib/billing/black-friday.ts; after it the pop-up stops and the prices go back up by themselves.",
+      "Closed by default, so only admins see it (and get the price) until it is opened to others on the Permissions page.",
     ],
   },
   seriesGuess: {

@@ -5,6 +5,7 @@
  * before a payment is created.
  */
 
+import { discountedUsdCents } from "./black-friday";
 import { getPlan } from "./plans";
 import type { PlanId, PricingTier } from "./plans";
 
@@ -65,12 +66,13 @@ export function quotePrice(
   currency: string,
   planId: PlanId,
   bonusDays = 0,
-  options: { ratePerUsd?: number } = {},
+  options: { ratePerUsd?: number; discountPercent?: number } = {},
 ): PriceQuote {
+  const discountPercent = options.discountPercent ?? 0;
   // Egyptian pounds follow the day's rate (see egypt-wallet/rate.ts): the price is the dollar price at
   // that rate rounded to the nearest whole pound, and the order stores the rounded rate (a whole number).
   if (currency === "EGP" && options.ratePerUsd !== undefined) {
-    return quoteAtDayRate(tier, currency, planId, bonusDays, options.ratePerUsd);
+    return quoteAtDayRate(tier, currency, planId, bonusDays, options.ratePerUsd, discountPercent);
   }
   const fxRatePerUsd = FIXED_FX_RATES_PER_USD.get(currency);
   if (fxRatePerUsd === undefined) {
@@ -82,7 +84,13 @@ export function quotePrice(
   }
 
   const plan = getPlan(planId);
-  const usdCents = plan.priceUsdCents[tier];
+  // The Black Friday price (see black-friday.ts); a currency charged in whole coins at one per dollar
+  // (USDT) rounds the sale price down to a whole dollar.
+  const usdCents = discountedUsdCents(
+    plan.priceUsdCents[tier],
+    discountPercent,
+    fxRatePerUsd === 1,
+  );
   const amount = (usdCents * fxRatePerUsd) / 100;
   if (!Number.isInteger(amount)) {
     throw new Error(
@@ -107,6 +115,7 @@ function quoteAtDayRate(
   planId: PlanId,
   bonusDays: number,
   ratePerUsd: number,
+  discountPercent = 0,
 ): PriceQuote {
   if (!Number.isFinite(ratePerUsd) || ratePerUsd < 20 || ratePerUsd > 200) {
     throw new Error(`The ${currency} rate ${ratePerUsd} is outside the allowed range.`);
@@ -115,7 +124,7 @@ function quoteAtDayRate(
     throw new Error(`Bonus days must be a whole number of days, not ${bonusDays}.`);
   }
   const plan = getPlan(planId);
-  const usdCents = plan.priceUsdCents[tier];
+  const usdCents = discountedUsdCents(plan.priceUsdCents[tier], discountPercent);
   return {
     tier,
     planId,

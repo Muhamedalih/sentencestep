@@ -19,6 +19,7 @@ test("buildPlanViews: Tier A shows $2, $4 and $7 with their per-month and saving
       savingsPercent: null,
       badge: null,
       preselected: false,
+      was: null,
     },
     {
       id: "3m",
@@ -32,6 +33,7 @@ test("buildPlanViews: Tier A shows $2, $4 and $7 with their per-month and saving
       savingsPercent: 33,
       badge: "recommended",
       preselected: true,
+      was: null,
     },
     {
       id: "6m",
@@ -45,6 +47,7 @@ test("buildPlanViews: Tier A shows $2, $4 and $7 with their per-month and saving
       savingsPercent: 42,
       badge: "best-value",
       preselected: false,
+      was: null,
     },
   ]);
 });

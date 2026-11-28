@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useAnnounceLessonFinished } from "@/lib/billing/lesson-finished";
 import Link from "next/link";
 import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { ArrowRight, Check, Loader2, Trophy, Volume2 } from "lucide-react";
@@ -102,6 +103,8 @@ export function PassageCompletion({
   /** «What happens next?»: the series box becomes the way into the night stage. */
   guess?: { label: string; onOpen: () => void } | null;
 }) {
+  // The Black Friday pop-up (permission blackFriday) opens a moment after a finished lesson.
+  useAnnounceLessonFinished();
   const { t, locale } = useLocale();
   const reduced = useReducedMotion();
   const speaker = useWordSpeaker();
