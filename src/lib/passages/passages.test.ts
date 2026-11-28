@@ -1043,7 +1043,7 @@ test("the passages cover A1, A2, B1 and B2, numbered 1, 2, 3… inside each leve
   for (const [level, count] of [
     ["A1", 22],
     ["A2", 22],
-    ["B1", 12],
+    ["B1", 19],
     ["B2", 11],
   ] as const) {
     const orders = PASSAGE_SEEDS.filter((seed) => seed.level === level)
@@ -1927,19 +1927,23 @@ test("the series of the learner's level comes first, then the nearest", () => {
   assert.deepEqual(shown(1), [
     ["red-book", true],
     ["painted-house", false],
+    ["seven-days-of-snow", false],
   ]);
   assert.deepEqual(shown(2), [
     ["painted-house", true],
+    ["seven-days-of-snow", false],
     ["red-book", false],
   ]);
-  // No series for this level yet: the nearest one leads, and none is called theirs.
   assert.deepEqual(shown(3), [
+    ["seven-days-of-snow", true],
     ["painted-house", false],
     ["red-book", false],
   ]);
+  // A learner who chose no level starts from A1, and no series is called theirs.
   assert.deepEqual(shown(null), [
     ["red-book", false],
     ["painted-house", false],
+    ["seven-days-of-snow", false],
   ]);
   assert.deepEqual(seriesForLearner([], 1), []);
 });
