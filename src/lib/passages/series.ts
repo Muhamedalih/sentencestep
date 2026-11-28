@@ -5,7 +5,8 @@
  */
 
 import type { SupportLocale } from "@/lib/i18n/locales";
-import type { PassageLevel, PassageProgress } from "@/lib/passages/types";
+import { PASSAGE_LEVELS, type PassageLevel, type PassageProgress } from "@/lib/passages/types";
+import { passageStartIndex } from "@/lib/today/next";
 
 type Said = Record<"en" | SupportLocale, string>;
 
@@ -100,7 +101,7 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
     level: "A2",
     title: { en: "The Painted House", ar: "البيت المرسوم", es: "La casa pintada", tr: "Boyalı Ev" },
     total: 7,
-    women: ["Nina", "June"],
+    women: ["Nina", "June", "Dr. Price"],
     episodes: [
       {
         passageId: "the-light-in-the-window",
@@ -109,6 +110,60 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
           ar: "ماذا سيظهر في اللوحة الليلة القادمة؟",
           es: "¿Qué aparecerá la próxima noche en el cuadro?",
           tr: "Sonraki gece tabloda ne belirecek?",
+        },
+      },
+      {
+        passageId: "a-red-bicycle",
+        next: {
+          en: "Who comes into the museum at two o'clock?",
+          ar: "من يدخل المتحف في الساعة الثانية؟",
+          es: "¿Quién entra en el museo a las dos en punto?",
+          tr: "Saat ikide müzeye kim giriyor?",
+        },
+      },
+      {
+        passageId: "blue-fingers",
+        next: {
+          en: "Why does June paint on a famous picture?",
+          ar: "لماذا ترسم جون على لوحة مشهورة؟",
+          es: "¿Por qué June pinta en un cuadro famoso?",
+          tr: "June neden ünlü bir tablonun üstüne resim yapıyor?",
+        },
+      },
+      {
+        passageId: "the-girl-who-painted-the-sea",
+        next: {
+          en: "Where can June's proof be?",
+          ar: "أين يمكن أن يكون دليل جون؟",
+          es: "¿Dónde puede estar la prueba de June?",
+          tr: "June'un kanıtı nerede olabilir?",
+        },
+      },
+      {
+        passageId: "before-friday",
+        next: {
+          en: "What is under the blue paint?",
+          ar: "ماذا يوجد تحت الصبغ الأزرق؟",
+          es: "¿Qué hay debajo de la pintura azul?",
+          tr: "Mavi boyanın altında ne var?",
+        },
+      },
+      {
+        passageId: "fifteen-black-minutes",
+        next: {
+          en: "What will Mr. Hayes do in front of everyone?",
+          ar: "ماذا سيفعل السيد هيز أمام الجميع؟",
+          es: "¿Qué hará el señor Hayes delante de todos?",
+          tr: "Bay Hayes herkesin önünde ne yapacak?",
+        },
+      },
+      {
+        passageId: "somebody-is-home",
+        next: {
+          en: "The house has its lights. Thank you for reading.",
+          ar: "أضاء البيت أنواره. شكراً لأنك قرأت.",
+          es: "La casa ya tiene sus luces. Gracias por leer.",
+          tr: "Evin ışıkları yandı. Okuduğun için teşekkürler.",
         },
       },
     ],
@@ -167,6 +222,36 @@ export function episodeOf(
   return null;
 }
 
+export interface SeriesShelfEntry<Episode> {
+  series: PassageSeries;
+  episodes: Episode[];
+  /** The series is written for the level the learner chose. */
+  yours: boolean;
+}
+
+/**
+ * The series as the learner is shown them, from their level outwards: their own level's first, then
+ * the nearest ones (the harder one first when two are as near). A learner who chose no level starts
+ * from A1 and is told no series is theirs. Series with none of these episodes are left out.
+ */
+export function seriesForLearner<Episode extends { id: string }>(
+  episodes: readonly Episode[],
+  startingLevel: number | null,
+): SeriesShelfEntry<Episode>[] {
+  const own = passageStartIndex(startingLevel);
+  const at = (series: PassageSeries) => PASSAGE_LEVELS.indexOf(series.level);
+  return PASSAGE_SERIES.flatMap((series) => {
+    const found = series.episodes.flatMap(({ passageId }) =>
+      episodes.filter((episode) => episode.id === passageId),
+    );
+    const yours = Boolean(startingLevel) && at(series) === own;
+    return found.length ? [{ series, episodes: found, yours }] : [];
+  }).sort(
+    (a, b) =>
+      Math.abs(at(a.series) - own) - Math.abs(at(b.series) - own) || at(b.series) - at(a.series),
+  );
+}
+
 /**
  * The episode today's scene is made of: the one finished latest today (so its lines and words stay the
  * day's), else the first one not finished yet. Null once every written episode was finished earlier:
@@ -191,31 +276,46 @@ export function seriesDayEpisode(args: {
 
 const LABELS: Record<
   "en" | SupportLocale,
-  { episode: (n: number, total: number) => string; next: string; end: string; series: string }
+  {
+    episode: (n: number, total: number) => string;
+    next: string;
+    end: string;
+    series: string;
+    yours: string;
+    episodes: (total: number) => string;
+  }
 > = {
   en: {
     episode: (n, total) => `Episode ${n} of ${total}`,
     next: "Next episode",
     end: "The end",
     series: "Series",
+    yours: "Your level",
+    episodes: (total) => `${total} episodes`,
   },
   ar: {
     episode: (n, total) => `الحلقة ${n} من ${total}`,
     next: "في الحلقة القادمة",
     end: "النهاية",
     series: "مسلسل",
+    yours: "مستواك",
+    episodes: (total) => `${total} حلقات`,
   },
   es: {
     episode: (n, total) => `Episodio ${n} de ${total}`,
     next: "En el próximo episodio",
     end: "Fin",
     series: "Serie",
+    yours: "Tu nivel",
+    episodes: (total) => `${total} episodios`,
   },
   tr: {
     episode: (n, total) => `Bölüm ${n}/${total}`,
     next: "Gelecek bölümde",
     end: "Son",
     series: "Dizi",
+    yours: "Seviyen",
+    episodes: (total) => `${total} bölüm`,
   },
 };
 

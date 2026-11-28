@@ -19,7 +19,10 @@ const episodes = PASSAGE_SERIES[0]!.episodes.map((episode) => episode.passageId)
 
 test("every guess stands between two written episodes and its answer is really in the next one", () => {
   for (const guess of SERIES_GUESSES) {
-    assert.equal(episodes[episodes.indexOf(guess.after) + 1], guess.next);
+    const own = PASSAGE_SERIES.map((series) => series.episodes.map((e) => e.passageId)).find(
+      (ids) => ids.includes(guess.after),
+    )!;
+    assert.equal(own[own.indexOf(guess.after) + 1], guess.next);
     const next = PASSAGE_SEEDS.find((seed) => seed.slug === guess.next)!;
     assert.equal(next.title, guess.nextTitle);
     const line = next.sections[guess.reveal.section]!.lines[guess.reveal.line]!.en;

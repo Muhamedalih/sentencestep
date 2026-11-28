@@ -12,7 +12,7 @@ import { todayPicks } from "@/lib/hybrid/picks";
 import { getLocale } from "@/lib/i18n/get-locale";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { fetchPassage, fetchPassageProgress, fetchPassageSummaries } from "@/lib/passages/queries";
-import { seriesDayEpisode } from "@/lib/passages/series";
+import { seriesDayEpisode, seriesForLearner } from "@/lib/passages/series";
 import { viewerSeriesEpisodes } from "@/lib/passages/series-viewer";
 import type { PassageProgress, PassageSummary } from "@/lib/passages/types";
 import { fetchProgressCached } from "@/lib/progress/cached";
@@ -78,7 +78,7 @@ async function readLessonPicks(args: {
   completedStoryIds: string[];
 }) {
   const { userId, startingLevel } = args;
-  const [published, passageProgress, series] = await Promise.all([
+  const [published, passageProgress, shown] = await Promise.all([
     args.passagesEnabled
       ? quiet("passages", () => fetchPassageSummaries(), [] as PassageSummary[])
       : ([] as PassageSummary[]),
@@ -88,6 +88,8 @@ async function readLessonPicks(args: {
     // The series episodes this viewer is shown (permission passageSeries; drafts, so an admin's).
     args.passagesEnabled ? viewerSeriesEpisodes() : ([] as PassageSummary[]),
   ]);
+  // The series of the learner's level comes first, so the day takes its episode from there.
+  const series = seriesForLearner(shown, startingLevel).flatMap((entry) => entry.episodes);
   const summaries = [...published.filter((one) => !series.some((e) => e.id === one.id)), ...series];
   // An unfinished episode is the passage open next, ahead of the usual list.
   const done = new Set(
