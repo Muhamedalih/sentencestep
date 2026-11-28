@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import { cache } from "react";
 
 import { getDefaultPronunciationVoiceId } from "@/lib/admin/voices-queries";
-import { SERIES_PASSAGE_IDS } from "@/lib/passages/series";
+import { episodeNumber, SERIES_PASSAGE_IDS } from "@/lib/passages/series";
 import { estimatePassageMinutes } from "@/lib/passages/progress";
 import { containsWholeWord } from "@/lib/passages/text";
 import { parseQuestions } from "@/lib/passages/parse";
@@ -169,8 +169,10 @@ export async function fetchSeriesSummaries(): Promise<PassageSummary[]> {
   try {
     const found = await loadSummaries("series");
     // A card is numbered by its place in the series, not by its place in its level.
-    return SERIES_PASSAGE_IDS.flatMap((id, index) =>
-      found.filter((entry) => entry.id === id).map((entry) => ({ ...entry, order: index + 1 })),
+    return SERIES_PASSAGE_IDS.flatMap((id) =>
+      found
+        .filter((entry) => entry.id === id)
+        .map((entry) => ({ ...entry, order: episodeNumber(id) })),
     );
   } catch (error) {
     console.error("[passages] fetchSeriesSummaries failed", error);

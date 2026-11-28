@@ -23,6 +23,7 @@ import { B2_PASSAGES_PART_3 } from "@/data/passages/b2-part-3";
 import { B2_PASSAGES_PART_4 } from "@/data/passages/b2-part-4";
 import { B2_PASSAGES_PART_5 } from "@/data/passages/b2-part-5";
 import { B2_PASSAGES_PART_6 } from "@/data/passages/b2-part-6";
+import { PAINTED_HOUSE_EPISODES } from "@/data/passages/series-painted-house";
 import { RED_BOOK_EPISODES } from "@/data/passages/series-red-book";
 import { RED_BOOK_FINALE } from "@/data/passages/series-red-book-finale";
 import type { PassageSeed } from "@/data/passages/types";
@@ -43,6 +44,7 @@ export const PASSAGE_SEEDS: PassageSeed[] = [
   ...A2_PASSAGES_PART_4,
   ...A2_PASSAGES_PART_5,
   ...A2_PASSAGES_PART_6,
+  ...PAINTED_HOUSE_EPISODES,
   ...B1_PASSAGES_PART_1,
   ...B1_PASSAGES_PART_2,
   ...B1_PASSAGES_PART_3,
