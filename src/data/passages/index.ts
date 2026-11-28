@@ -27,6 +27,7 @@ import { PAINTED_HOUSE_FINALE } from "@/data/passages/series-painted-house-final
 import { PAINTED_HOUSE_EPISODES } from "@/data/passages/series-painted-house";
 import { RED_BOOK_EPISODES } from "@/data/passages/series-red-book";
 import { RED_BOOK_FINALE } from "@/data/passages/series-red-book-finale";
+import { SNOW_EPISODES } from "@/data/passages/series-snow";
 import type { PassageSeed } from "@/data/passages/types";
 
 /** Every authored passage, in list order. */
@@ -54,6 +55,7 @@ export const PASSAGE_SEEDS: PassageSeed[] = [
   ...B1_PASSAGES_PART_5,
   ...B1_PASSAGES_PART_6,
   ...B1_PASSAGES_PART_7,
+  ...SNOW_EPISODES,
   ...B2_PASSAGES_PART_1,
   ...B2_PASSAGES_PART_2,
   ...B2_PASSAGES_PART_3,

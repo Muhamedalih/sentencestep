@@ -168,6 +168,83 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
       },
     ],
   },
+  {
+    id: "seven-days-of-snow",
+    level: "B1",
+    title: {
+      en: "Seven Days of Snow",
+      ar: "سبعة أيام من الثلج",
+      es: "Siete días de nieve",
+      tr: "Yedi Gün Kar",
+    },
+    total: 7,
+    women: ["Maya", "Mrs. Bell", "Dana"],
+    episodes: [
+      {
+        passageId: "the-road-is-closed",
+        next: {
+          en: "What is Dana really writing about?",
+          ar: "عن ماذا تكتب دانا حقاً؟",
+          es: "¿Sobre qué escribe Dana en realidad?",
+          tr: "Dana aslında ne hakkında yazıyor?",
+        },
+      },
+      {
+        passageId: "too-much-salt",
+        next: {
+          en: "What did Theo bury in the snow?",
+          ar: "ماذا دفن ثيو في الثلج؟",
+          es: "¿Qué enterró Theo en la nieve?",
+          tr: "Theo kara ne gömdü?",
+        },
+      },
+      {
+        passageId: "something-under-the-snow",
+        next: {
+          en: "Why is Theo hiding from everyone?",
+          ar: "لماذا يختبئ ثيو من الجميع؟",
+          es: "¿Por qué se esconde Theo de todo el mundo?",
+          tr: "Theo neden herkesten saklanıyor?",
+        },
+      },
+      {
+        passageId: "the-piano-in-the-lobby",
+        next: {
+          en: "Who is Mr. Grant really?",
+          ar: "من هو السيد غرانت حقاً؟",
+          es: "¿Quién es en realidad el señor Grant?",
+          tr: "Bay Grant aslında kim?",
+        },
+      },
+      {
+        passageId: "thirty-one-years",
+        next: {
+          en: "Where did Sam go in the storm?",
+          ar: "إلى أين ذهب سام في العاصفة؟",
+          es: "¿Adónde fue Sam en la tormenta?",
+          tr: "Sam fırtınada nereye gitti?",
+        },
+      },
+      {
+        passageId: "the-hut-by-the-ski-lift",
+        next: {
+          en: "Who is the real inspector?",
+          ar: "من هو المفتش الحقيقي؟",
+          es: "¿Quién es el verdadero inspector?",
+          tr: "Asıl müfettiş kim?",
+        },
+      },
+      {
+        passageId: "the-front-door",
+        next: {
+          en: "Seven Days of Snow is over. Thank you for reading.",
+          ar: "انتهت حكاية «سبعة أيام من الثلج». شكراً لأنك قرأتها.",
+          es: "Siete días de nieve ha terminado. Gracias por leer.",
+          tr: "Yedi Gün Kar sona erdi. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
 ];
 
 /** The written episodes of every series, in order. */
