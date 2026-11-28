@@ -5,12 +5,14 @@
  */
 
 import type { SupportLocale } from "@/lib/i18n/locales";
-import type { PassageProgress } from "@/lib/passages/types";
+import type { PassageLevel, PassageProgress } from "@/lib/passages/types";
 
 type Said = Record<"en" | SupportLocale, string>;
 
 export interface PassageSeries {
   id: string;
+  /** The level its episodes are written for. */
+  level: PassageLevel;
   title: Said;
   /** How many episodes the season has, written or not. */
   total: number;
@@ -23,6 +25,7 @@ export interface PassageSeries {
 export const PASSAGE_SERIES: readonly PassageSeries[] = [
   {
     id: "red-book",
+    level: "A1",
     title: { en: "The Red Book", ar: "الكتاب الأحمر", es: "El libro rojo", tr: "Kırmızı Kitap" },
     total: 7,
     women: ["Sara", "Mom"],
@@ -92,12 +95,39 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
       },
     ],
   },
+  {
+    id: "painted-house",
+    level: "A2",
+    title: { en: "The Painted House", ar: "البيت المرسوم", es: "La casa pintada", tr: "Boyalı Ev" },
+    total: 7,
+    women: ["Nina", "June"],
+    episodes: [
+      {
+        passageId: "the-light-in-the-window",
+        next: {
+          en: "Who turned on the light in the painting?",
+          ar: "من أشعل الضوء في اللوحة؟",
+          es: "¿Quién encendió la luz en el cuadro?",
+          tr: "Tablodaki ışığı kim yaktı?",
+        },
+      },
+    ],
+  },
 ];
 
 /** The written episodes of every series, in order. */
 export const SERIES_PASSAGE_IDS: readonly string[] = PASSAGE_SERIES.flatMap((series) =>
   series.episodes.map((episode) => episode.passageId),
 );
+
+/** An episode's place in its own series, from 1, or 0 when the passage is in none. */
+export function episodeNumber(passageId: string): number {
+  for (const series of PASSAGE_SERIES) {
+    const index = series.episodes.findIndex((episode) => episode.passageId === passageId);
+    if (index >= 0) return index + 1;
+  }
+  return 0;
+}
 
 /** Whose voice a line of a series episode is, or null when the passage is in no series. */
 export function seriesLineGender(
