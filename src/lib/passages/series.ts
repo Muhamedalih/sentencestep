@@ -105,10 +105,10 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
       {
         passageId: "the-light-in-the-window",
         next: {
-          en: "Who turned on the light in the painting?",
-          ar: "من أشعل الضوء في اللوحة؟",
-          es: "¿Quién encendió la luz en el cuadro?",
-          tr: "Tablodaki ışığı kim yaktı?",
+          en: "What will appear in the painting next?",
+          ar: "ماذا سيظهر في اللوحة الليلة القادمة؟",
+          es: "¿Qué aparecerá la próxima noche en el cuadro?",
+          tr: "Sonraki gece tabloda ne belirecek?",
         },
       },
     ],
