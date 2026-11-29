@@ -1,0 +1,113 @@
+"use client";
+
+import type { ReactNode } from "react";
+
+import { EPISODE_POSTER } from "./palette";
+import styles from "./episode-corner.module.css";
+
+type PosterId = keyof typeof EPISODE_POSTER;
+type Colours = (typeof EPISODE_POSTER)[PosterId];
+
+/** Each series' drawing, on a 340×118 board; the corners stay clear for the badge and the title. */
+const SCENES: Record<PosterId, (c: Colours) => ReactNode> = {
+  "seven-days-of-snow": (c) => (
+    <>
+      <path d="M0 76 L55 40 L105 76Z M70 76 L125 30 L190 76Z" fill={c.far} />
+      <path d="M60 80l12-30 12 30z M40 82l10-24 10 24z" fill={c.near} />
+      <rect x="112" y="52" width="46" height="30" fill={c.solid} />
+      <path d="M106 54l29-20 29 20z" fill={c.pale} />
+      <rect className={styles.lamp} x="122" y="61" width="10" height="11" fill={c.glow} />
+      <rect className={styles.lamp} x="140" y="61" width="10" height="11" fill={c.glow} />
+    </>
+  ),
+  "red-book": (c) => (
+    <>
+      <path d="M20 22h190v58H20z" fill={c.far} />
+      <path
+        d="M28 36h9v44h-9z M40 30h7v50h-7z M50 40h11v40H50z M66 33h8v47h-8z M158 38h10v42h-10z M171 30h8v50h-8z M183 42h12v38h-12z"
+        fill={c.near}
+      />
+      <ellipse
+        className={styles.lamp}
+        cx="115"
+        cy="62"
+        rx="34"
+        ry="30"
+        fill={c.glow}
+        opacity=".14"
+      />
+      <rect x="102" y="42" width="27" height="40" rx="2" fill={c.solid} />
+      <path d="M108 52h15M108 58h15" stroke={c.pale} strokeWidth="2" />
+    </>
+  ),
+  "painted-house": (c) => (
+    <>
+      <path d="M0 80Q70 44 150 80T340 76V80Z" fill={c.far} />
+      <path d="M58 82a15 18 0 1 1 30 0z M186 82a12 15 0 1 1 24 0z" fill={c.near} />
+      <rect x="108" y="50" width="52" height="32" fill={c.pale} />
+      <path d="M101 52l33-22 33 22z" fill={c.solid} />
+      <rect x="128" y="63" width="12" height="19" fill={c.solid} />
+      <rect className={styles.lamp} x="114" y="58" width="10" height="10" fill={c.glow} />
+      <rect className={styles.lamp} x="144" y="58" width="10" height="10" fill={c.glow} />
+    </>
+  ),
+  "the-seventh-lock": (c) => (
+    <>
+      <path d="M40 90V60h30v30z M180 90V60h30v30z" fill={c.far} />
+      <path d="M84 90V48a40 40 0 0 1 80 0v42z" fill={c.near} />
+      <path d="M94 90V50a30 30 0 0 1 60 0v40z" fill={c.solid} />
+      <circle className={styles.lamp} cx="124" cy="55" r="7" fill={c.glow} />
+      <path className={styles.lamp} d="M121 58h6l4 17h-14z" fill={c.glow} />
+      <path d="M136 42h12M136 66h12M100 42h12" stroke={c.pale} strokeWidth="3" />
+    </>
+  ),
+};
+
+/** What drifts over the drawing: snow falls; elsewhere a few specks of dust rise. */
+function Drift({ id, colour }: { id: PosterId; colour: string }) {
+  const snow = id === "seven-days-of-snow";
+  return (
+    <>
+      {Array.from({ length: snow ? 34 : 14 }, (_unused, i) => {
+        const seconds = (snow ? 3 : 5) + (i % 7) * 0.6;
+        const small = i % 3 === 0;
+        return (
+          <i
+            key={i}
+            className={snow ? styles.flake : styles.mote}
+            style={{
+              left: `${(i * 37) % 100}%`,
+              animationDuration: `${seconds.toFixed(1)}s`,
+              animationDelay: `-${((i * 0.53) % seconds).toFixed(2)}s`,
+              ...(small ? { width: 2, height: 2 } : null),
+              ...(snow ? null : { background: colour }),
+            }}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+/** The series' living poster, drawn in code (no picture files); `children` sit on top of it. */
+export function SeriesPoster({ seriesId, children }: { seriesId: string; children: ReactNode }) {
+  const id: PosterId = seriesId in EPISODE_POSTER ? (seriesId as PosterId) : "red-book";
+  const colours = EPISODE_POSTER[id];
+  return (
+    <span className={styles.poster} style={{ background: colours.sky }}>
+      <svg
+        className={styles.scene}
+        viewBox="0 0 340 118"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        {SCENES[id](colours)}
+      </svg>
+      <span aria-hidden="true">
+        <Drift id={id} colour={colours.glow} />
+      </span>
+      <span className={styles.shade} />
+      {children}
+    </span>
+  );
+}

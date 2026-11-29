@@ -20,6 +20,7 @@ import { requiredQuests } from "@/lib/today/quests";
 
 import { EPISODE } from "./palette";
 import styles from "./episode-corner.module.css";
+import { SeriesPoster } from "./series-poster";
 
 const SEEN_KEY = "ss_episode_corner_seen";
 
@@ -67,14 +68,23 @@ function LockIcon() {
 }
 
 /** The ring of the day's tasks: done out of all, green as the tasks are done. */
-function Ring({ done, total }: { done: number; total: number }) {
+function Ring({ done, total, fill }: { done: number; total: number; fill?: string }) {
   const length = 2 * Math.PI * 23;
   const offset = total > 0 ? length * (1 - done / total) : length;
   return (
     <span className={styles.ring} aria-hidden="true">
       <svg width="54" height="54" viewBox="0 0 54 54">
-        <circle cx="27" cy="27" r="23" fill="none" stroke={EPISODE.line} strokeWidth="5" />
         <circle
+          cx="27"
+          cy="27"
+          r="23"
+          fill={fill ?? "none"}
+          stroke={EPISODE.line}
+          strokeWidth="5"
+        />
+        <circle
+          className={styles.arc}
+          style={{ "--ep-arc": length } as CSSProperties}
           cx="27"
           cy="27"
           r="23"
@@ -242,6 +252,25 @@ function Rail({
   );
 }
 
+/** The season at a glance on the corner itself: where the learner is, and what is still locked. */
+function Strip({ episode, dir }: { episode: TodayEpisode; dir: "rtl" | "ltr" }) {
+  return (
+    <span className={styles.strip} dir={dir} aria-hidden="true">
+      {episode.episodes.map((entry, at) => (
+        <span
+          key={entry.number}
+          className={styles.tile}
+          data-state={entry.state}
+          data-next={entry.number === episode.number + 1 ? "" : undefined}
+          style={{ "--ep-i": at } as CSSProperties}
+        >
+          {entry.state === "locked" ? <LockIcon /> : entry.number}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /** The bell under a finished episode: one reminder email tomorrow at the hour the learner picks. */
 function Bell({ passageId, strings }: { passageId: string; strings: EpisodeCornerStrings }) {
   const [asking, setAsking] = useState(false);
@@ -303,9 +332,9 @@ function Countdown() {
 }
 
 /**
- * Home's «مهام اليوم» corner (permission episodeCorner), in the daily-tasks strip's place above the
- * level panel: the day's three tasks as one clear block (a «your daily practice» tag, the episode and
- * its minutes, a ring, the tasks, the week and one button). Tapped, it opens a small card beside it
+ * Home's «مهام اليوم» corner (permission episodeCorner), in the daily-tasks strip's place: the day's
+ * three tasks as one clear block (the series' drawn poster with the episode and a ring, the season's
+ * strip, the tasks, the week and one button; without a series, a plain head). Tapped, it opens a small card beside it
  * that explains, in a few lines, that the tasks are an episode of a series, with the season's rail
  * (an episode opens only after the one before it, and the day after) and what sets the series apart.
  * Once the episode is finished the card shows the next one's question, the countdown and the bell.
@@ -402,6 +431,7 @@ export function EpisodeCorner({
 
   return (
     <div ref={box} className={`${styles.wrap} ${className ?? ""}`} style={VARS}>
+      {!seen && <span className={styles.pulse} aria-hidden="true" />}
       <section className={styles.corner} data-open={open ? "" : undefined}>
         <button
           type="button"
@@ -410,25 +440,40 @@ export function EpisodeCorner({
           aria-expanded={open}
           aria-label={strings.openLabel}
         />
-        {!seen && <span className={styles.pulse} aria-hidden="true" />}
-        <span className={styles.head} dir={dir}>
-          {episode && (
-            <span className={styles.cover} aria-hidden="true">
-              <em>{episode.number}</em>
+        {episode ? (
+          <>
+            <SeriesPoster seriesId={episode.seriesId}>
+              <span className={styles.badge} dir={dir}>
+                <span className={styles.eq} aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                {strings.badge}
+              </span>
+              <span className={styles.ptext} dir={dir}>
+                <span className="min-w-0">
+                  <small>{strings.epOf(episode.number, episode.total)}</small>
+                  <b>{seriesTitle}</b>
+                </span>
+                <Ring done={done} total={required.length} fill={EPISODE.ringFill} />
+              </span>
+            </SeriesPoster>
+            <Strip episode={episode} dir={dir} />
+          </>
+        ) : (
+          <span className={styles.head} dir={dir}>
+            <span className="min-w-0 flex-1">
+              <span className={styles.chip}>
+                <i />
+                {strings.chip}
+              </span>
+              <span className={styles.title}>{strings.title}</span>
+              <span className={styles.sub}>{strings.about(minutes)}</span>
             </span>
-          )}
-          <span className="min-w-0 flex-1">
-            <span className={styles.chip}>
-              <i />
-              {strings.chip}
-            </span>
-            <span className={styles.title}>{strings.title}</span>
-            <span className={styles.sub}>
-              {episode ? strings.sub(episode.number, seriesTitle, minutes) : strings.about(minutes)}
-            </span>
+            <Ring done={done} total={required.length} />
           </span>
-          <Ring done={done} total={required.length} />
-        </span>
+        )}
         <span className={styles.tasks} dir={dir}>
           {required.map((quest, index) => {
             const state = rowState(quest);
@@ -448,12 +493,11 @@ export function EpisodeCorner({
           })}
         </span>
         <span className={styles.foot} dir="ltr">
-          <Week today={today} streak={streak} label={strings.week} dir={dir} />
           {goLabel &&
             (current?.today ? (
               <Link href={current.today.href} className={styles.go}>
-                {dir === "rtl" ? "→ " : ""}
-                <span dir={dir}>{goLabel}</span>
+                {dir === "rtl" ? "← " : ""}
+                <span dir={dir}>{episode ? strings.goEp : goLabel}</span>
                 {dir === "rtl" ? "" : " →"}
               </Link>
             ) : (
@@ -461,6 +505,7 @@ export function EpisodeCorner({
                 <span dir={dir}>{goLabel}</span>
               </button>
             ))}
+          <Week today={today} streak={streak} label={strings.week} dir={dir} />
         </span>
       </section>
 

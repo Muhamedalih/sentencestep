@@ -312,6 +312,46 @@ export const EPISODE = {
   redEdge: "#5a2c32",
   redInk: "#f1c9cc",
   redNote: "#e88a91",
+  ringFill: "rgba(14,15,19,.6)",
+} as const;
+
+/**
+ * The drawn poster at the top of the episode corner, one per series: its sky and ground, the dark
+ * shapes, the roof or paper white, and the lit thing. No yellow (the lamps glow rose).
+ */
+export const EPISODE_POSTER = {
+  "seven-days-of-snow": {
+    sky: "linear-gradient(180deg,#14213a 0%,#26395c 62%,#c9d6e8 63%,#9fb0c9 100%)",
+    far: "#1a2946",
+    near: "#10192c",
+    solid: "#0e1424",
+    pale: "#dbe4f2",
+    glow: "#f1c9cc",
+  },
+  "red-book": {
+    sky: "linear-gradient(180deg,#1b1420 0%,#2c1d2c 70%,#3a2630 71%,#24171f 100%)",
+    far: "#241a2b",
+    near: "#4a3550",
+    solid: "#a8404a",
+    pale: "#e9ddd0",
+    glow: "#f1c9cc",
+  },
+  "painted-house": {
+    sky: "linear-gradient(180deg,#183240 0%,#2d5560 66%,#3f6b4f 67%,#26452f 100%)",
+    far: "#234550",
+    near: "#1c3a2a",
+    solid: "#b8605a",
+    pale: "#e9ddd0",
+    glow: "#8fd0d8",
+  },
+  "the-seventh-lock": {
+    sky: "linear-gradient(180deg,#10141c 0%,#1d2530 76%,#2a3340 77%,#151a22 100%)",
+    far: "#18202b",
+    near: "#2b3442",
+    solid: "#0b0e14",
+    pale: "#aab6c6",
+    glow: "#e2636b",
+  },
 } as const;
 
 /**
