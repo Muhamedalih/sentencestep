@@ -230,3 +230,12 @@ test("a one-word round (skipListen) is four steps: meet, meaning, letters, type"
     ["meet", "meaning", "letters", "type"],
   );
 });
+
+test("Food's last round writes appetite, grocery, then cinnamon (a pinned typed order)", () => {
+  const round = [word("food-grocery"), word("food-appetite"), word("food-cinnamon")];
+  const seed = `food:${round.map((w) => w.id).join(",")}`;
+  const typed = buildQueue(round, seed)
+    .filter((card) => card.step === "type")
+    .map((card) => card.wordId);
+  assert.deepEqual(typed, ["food-appetite", "food-grocery", "food-cinnamon"]);
+});

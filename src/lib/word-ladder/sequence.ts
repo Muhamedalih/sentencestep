@@ -89,6 +89,28 @@ export function learnOrder(count: number): LearnToken[] {
 }
 
 /**
+ * Typed-test orders chosen by hand for a round: the key is the round's word ids in the topic's order
+ * (joined by ","), the value the order the typed step asks them in. A round listed here keeps that
+ * order instead of the seeded one; every other round is untouched.
+ */
+export const PINNED_TYPE_ORDER: Readonly<Record<string, readonly string[]>> = {
+  // Food, the last round: cinnamon is written last.
+  "food-grocery,food-appetite,food-cinnamon": ["food-appetite", "food-grocery", "food-cinnamon"],
+};
+
+/** The pinned typed order of a round, when it names exactly the round's words. */
+function pinnedTypeOrder<T extends { id: string }>(
+  words: readonly T[],
+  asked: readonly T[],
+): T[] | null {
+  const pinned = PINNED_TYPE_ORDER[words.map((word) => word.id).join(",")];
+  if (!pinned || pinned.length !== asked.length) return null;
+  const byId = new Map(asked.map((word) => [word.id, word]));
+  const ordered = pinned.map((id) => byId.get(id));
+  return ordered.every((word): word is T => word !== undefined) ? ordered : null;
+}
+
+/**
  * The queue of a round: the learning part (see learnOrder), then the hearing test over every word in
  * a seeded order, then the typed test over every word in another seeded order. A test never opens
  * with the word the screen before it was about.
@@ -121,9 +143,10 @@ export function buildQueue(
   for (const step of skipListen ? (["type"] as const) : (["listen", "type"] as const)) {
     const asked = words.filter((word) => stepsFor(word).includes(step));
     if (asked.length === 0) continue;
-    const ordered = seededShuffle(asked, `${seed}:${step}`);
+    const pinned = step === "type" ? pinnedTypeOrder(words, asked) : null;
+    const ordered = pinned ?? seededShuffle(asked, `${seed}:${step}`);
     const last = queue[queue.length - 1];
-    if (last && ordered.length > 1 && ordered[0]!.id === last.wordId) {
+    if (!pinned && last && ordered.length > 1 && ordered[0]!.id === last.wordId) {
       [ordered[0], ordered[1]] = [ordered[1]!, ordered[0]!];
     }
     for (const word of ordered) queue.push(card(word.id, step));
