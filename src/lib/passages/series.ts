@@ -245,6 +245,83 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
       },
     ],
   },
+  {
+    id: "the-seventh-lock",
+    level: "B2",
+    title: {
+      en: "The Seventh Lock",
+      ar: "القفل السابع",
+      es: "La séptima cerradura",
+      tr: "Yedinci Kilit",
+    },
+    total: 7,
+    women: ["Lily", "Claire"],
+    episodes: [
+      {
+        passageId: "whoever-opens-the-door",
+        next: {
+          en: "Why did Victor choose Lily?",
+          ar: "لماذا اختار فيكتور ليلي؟",
+          es: "¿Por qué eligió Victor a Lily?",
+          tr: "Victor neden Lily'yi seçti?",
+        },
+      },
+      {
+        passageId: "forty-seconds",
+        next: {
+          en: "Who took Lily's key?",
+          ar: "من أخذ مفتاح ليلي؟",
+          es: "¿Quién se llevó la llave de Lily?",
+          tr: "Lily'nin anahtarını kim aldı?",
+        },
+      },
+      {
+        passageId: "the-sleepwalker",
+        next: {
+          en: "Who offered Brandon the money?",
+          ar: "من عرض المال على براندون؟",
+          es: "¿Quién le ofreció el dinero a Brandon?",
+          tr: "Brandon'a parayı kim teklif etti?",
+        },
+      },
+      {
+        passageId: "fifty-thousand-dollars",
+        next: {
+          en: "Why did Claire make those signatures?",
+          ar: "لماذا وقّعت كلير تلك التواقيع؟",
+          es: "¿Por qué hizo Claire esas firmas?",
+          tr: "Claire o imzaları neden attı?",
+        },
+      },
+      {
+        passageId: "claires-handwriting",
+        next: {
+          en: "Who is Pemberton really?",
+          ar: "من هو بيمبرتون حقاً؟",
+          es: "¿Quién es Pemberton en realidad?",
+          tr: "Pemberton aslında kim?",
+        },
+      },
+      {
+        passageId: "the-man-who-served-the-tea",
+        next: {
+          en: "Where is Victor?",
+          ar: "أين فيكتور؟",
+          es: "¿Dónde está Victor?",
+          tr: "Victor nerede?",
+        },
+      },
+      {
+        passageId: "the-seventh-lock",
+        next: {
+          en: "The Seventh Lock is over. Thank you for reading.",
+          ar: "انتهت حكاية «القفل السابع». شكراً لأنك قرأتها.",
+          es: "La séptima cerradura ha terminado. Gracias por leer.",
+          tr: "Yedinci Kilit sona erdi. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
 ];
 
 /** The written episodes of every series, in order. */
@@ -315,7 +392,8 @@ export function seriesForLearner<Episode extends { id: string }>(
   episodes: readonly Episode[],
   startingLevel: number | null,
 ): SeriesShelfEntry<Episode>[] {
-  const own = passageStartIndex(startingLevel);
+  // Level 4 (the hardest a learner can choose) reads the B2 series; the rest as the day's passages.
+  const own = startingLevel === 4 ? PASSAGE_LEVELS.indexOf("B2") : passageStartIndex(startingLevel);
   const at = (series: PassageSeries) => PASSAGE_LEVELS.indexOf(series.level);
   return PASSAGE_SERIES.flatMap((series) => {
     const found = series.episodes.flatMap(({ passageId }) =>
