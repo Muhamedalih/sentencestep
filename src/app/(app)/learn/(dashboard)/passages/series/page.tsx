@@ -46,6 +46,8 @@ export default async function SeriesPage() {
           : null
       }
       progress={progress}
+      // The first-visit explanation (permission seriesIntro).
+      intro={features.rollouts.seriesIntro}
     />
   );
 }
