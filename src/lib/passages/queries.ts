@@ -36,10 +36,10 @@ import type { Database } from "@/types/database";
  *
  * Because the result is the same for everyone it is also share-cached across
  * requests (unstable_cache, tag "passages"): opening the list or a passage
- * costs the database nothing once it is warm. Publishing, and the audio script
- * finishing, are picked up within CACHE_SECONDS; the publish action revalidates
- * the tag so a change an admin makes shows at once. Throws on a read error so
- * a failure is never cached.
+ * costs the database nothing once it is warm. An expired entry is served once
+ * more while it refreshes; the publish action revalidates the tag so a change an
+ * admin makes shows at once, and a passage cached with a silent line is re-read
+ * (see fetchPassage). Throws on a read error so a failure is never cached.
  *
  * A learner's own progress is the opposite: per user, read through the
  * session-aware client so RLS keeps it to their own rows, never cached across
@@ -350,10 +350,16 @@ async function loadPassage(id: string): Promise<Passage | null> {
 export const fetchPassage = cache(async (id: string): Promise<Passage | null> => {
   if (!isSupabaseConfigured()) return null;
   try {
-    return await unstable_cache(() => loadPassage(id), ["passage", id], {
+    const cached = await unstable_cache(() => loadPassage(id), ["passage", id], {
       tags: [PASSAGES_CACHE_TAG],
       revalidate: CACHE_SECONDS,
     })();
+    // The narration script cannot clear this cache, and an expired entry is still
+    // served once however old it is — so a copy with a silent line is re-read.
+    const silent = cached?.sections.some((section) =>
+      section.sentences.some((sentence) => !sentence.audioUrl),
+    );
+    return silent ? await loadPassage(id) : cached;
   } catch (error) {
     console.error("[passages] fetchPassage failed", error);
     return null;
