@@ -1,122 +1,61 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
-import { LevelBadge } from "@/components/passages/level-badge";
-import { PassageCard } from "@/components/passages/passage-card";
 import { PassagesMobileTabs } from "@/components/passages/passages-mobile-tabs";
 import { SeriesAdminPreview } from "@/components/passages/series-admin-preview";
 import type { SeriesPreview } from "@/components/passages/series-stage-props";
 import { useLocale } from "@/components/providers/locale-provider";
+import { EPISODE_CROPS, SERIES_ART } from "@/lib/passages/series-art";
 import { passageStatus } from "@/lib/passages/progress";
 import {
   episodeOf,
   seriesForLearner,
-  seriesLabels,
   seriesSectionLabels,
   type SeriesShelfEntry,
 } from "@/lib/passages/series";
 import type { PassageProgress, PassageSummary } from "@/lib/passages/types";
 import { cn } from "@/lib/utils";
 
-/**
- * One series (permission passageSeries): its name, how far the season is, and its written episodes.
- * The first one (the learner's level, or the nearest) is open; the others are one row each that
- * opens on a press.
- */
-function SeriesShelf({
-  entry,
-  collapsible,
-  progressById,
-  preview,
-}: {
-  entry: SeriesShelfEntry<PassageSummary>;
-  collapsible: boolean;
-  progressById: Map<string, PassageProgress>;
-  preview: { userId: string; previews: SeriesPreview[] } | null;
-}) {
-  const { locale } = useLocale();
-  const labels = seriesLabels(locale);
-  const [open, setOpen] = useState(false);
-  const { series, episodes, yours } = entry;
-  const done = episodes.filter(
-    (passage) => passageStatus(progressById.get(passage.id), passage.sectionCount) === "done",
-  ).length;
-  const name = (
-    <>
-      <span className="border-primary/25 bg-primary/10 text-primary rounded-full border px-3 py-0.5 text-xs">
-        {labels.series}
-      </span>
-      <LevelBadge level={series.level} />
-      <bdi>{series.title[locale ?? "en"]}</bdi>
-      {yours && <span className="text-primary text-[13px] font-semibold">{labels.yours}</span>}
-    </>
-  );
-  // The quick try belongs to this series' own episodes.
-  const ids = new Set(series.episodes.map((episode) => episode.passageId));
-  const previews = preview?.previews.filter((one) => ids.has(one.ask.guess.after)) ?? [];
+import styles from "./series-covers.module.css";
+
+/** A series' drawing, or the part of it `box` looks at. */
+function Art({ id, box }: { id: string; box: string }) {
   return (
-    <section className={collapsible ? "mb-3" : "mb-10"}>
-      {collapsible ? (
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
-          className={cn(
-            "border-border bg-card hover:border-primary/50 flex w-full cursor-pointer items-center justify-between gap-3 rounded-[14px] border px-4 py-3.5 text-start",
-            open && "mb-6",
-          )}
-        >
-          <span className="flex flex-wrap items-center gap-2.5 text-lg font-semibold">{name}</span>
-          <span className="text-muted-foreground flex items-center gap-1 text-sm whitespace-nowrap tabular-nums">
-            <bdi>{labels.episodes(series.total)}</bdi> · {done} / {series.total}
-            <ChevronDown
-              aria-hidden="true"
-              className={cn("size-4 transition-transform", open && "rotate-180")}
-            />
-          </span>
-        </button>
-      ) : (
-        <div className="border-border mb-6 flex items-center justify-between gap-4 border-b pb-3">
-          <h2 className="flex flex-wrap items-center gap-3 text-lg font-semibold">{name}</h2>
-          <span className="text-muted-foreground text-sm whitespace-nowrap tabular-nums">
-            {done} / {series.total}
-          </span>
-        </div>
-      )}
-      {(!collapsible || open) && (
-        <div className={collapsible ? "mb-8" : undefined}>
-          {preview && previews.length > 0 && (
-            <SeriesAdminPreview userId={preview.userId} previews={previews} />
-          )}
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {episodes.map((passage) => {
-              const episode = episodeOf(passage.id, locale);
-              return (
-                <li key={passage.id}>
-                  {episode && (
-                    <p className="text-primary mb-2 text-sm font-semibold">
-                      <bdi>{labels.episode(episode.number, episode.total)}</bdi>
-                    </p>
-                  )}
-                  <PassageCard
-                    passage={passage}
-                    status={passageStatus(progressById.get(passage.id), passage.sectionCount)}
-                    isUpNext={false}
-                    locked={false}
-                  />
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
-    </section>
+    <svg
+      viewBox={box}
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: SERIES_ART[id] ?? "" }}
+    />
   );
 }
 
-/** The «Series» half of the Passages section: one shelf per series, the learner's level first. */
+type EpisodeState = "done" | "next" | "later";
+
+/** Each written episode with its place: finished, the one whose turn it is, or still ahead. */
+function placed(
+  entry: SeriesShelfEntry<PassageSummary>,
+  progressById: Map<string, PassageProgress>,
+) {
+  let turnTaken = false;
+  return entry.episodes.map((passage) => {
+    let state: EpisodeState = "later";
+    if (passageStatus(progressById.get(passage.id), passage.sectionCount) === "done")
+      state = "done";
+    else if (!turnTaken) {
+      state = "next";
+      turnTaken = true;
+    }
+    return { passage, state };
+  });
+}
+
+/**
+ * The «Series» half of the Passages section: a drawn cover per series (the learner's level first),
+ * and under them the chosen one's episodes, each a window on its cover saying only «Episode N».
+ */
 export function SeriesLibrary({
   series,
   startingLevel,
@@ -133,29 +72,124 @@ export function SeriesLibrary({
 }) {
   const { t, locale } = useLocale();
   const labels = seriesSectionLabels(locale);
+  const textDir = locale === "ar" ? "rtl" : "ltr";
   const progressById = new Map(progress.map((entry) => [entry.passageId, entry]));
+  const shelves = seriesForLearner(series, startingLevel);
+  const [chosenId, setChosenId] = useState<string | null>(null);
+  const chosen = shelves.find((entry) => entry.series.id === chosenId) ?? shelves[0];
+  const episodes = chosen ? placed(chosen, progressById) : [];
+  // The quick try belongs to the chosen series' own episodes.
+  const ids = new Set(chosen?.series.episodes.map((episode) => episode.passageId));
+  const previews = seriesPreview?.previews.filter((one) => ids.has(one.ask.guess.after)) ?? [];
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-8 sm:py-10">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
       <PassagesMobileTabs active="series" />
-      <header className="mb-8">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{labels.series}</h1>
-        <p className="text-muted-foreground mt-2 max-w-2xl leading-relaxed">{labels.intro}</p>
+      <header className="mb-6" dir={textDir}>
+        <h1 className="mb-1.5 text-[34px] leading-tight font-bold">{labels.series}</h1>
+        <p className="text-muted-foreground">{labels.intro}</p>
       </header>
-      {series.length === 0 ? (
+      {!chosen ? (
         <div className="border-border rounded-2xl border border-dashed px-6 py-14 text-center">
           <p className="font-medium">{t.passages.emptyHeading}</p>
         </div>
       ) : (
-        seriesForLearner(series, startingLevel).map((entry, index) => (
-          <SeriesShelf
-            key={entry.series.id}
-            entry={entry}
-            collapsible={index > 0}
-            preview={seriesPreview}
-            progressById={progressById}
-          />
-        ))
+        <>
+          <div className={styles.covers} dir="ltr">
+            {shelves.map((entry) => {
+              const { id, level, title, total } = entry.series;
+              const own = placed(entry, progressById);
+              const done = own.filter((one) => one.state === "done").length;
+              const translated = title[locale ?? "en"];
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={id === chosen.series.id}
+                  onClick={() => setChosenId(id)}
+                  className={cn(styles.cover, id === chosen.series.id && styles.on)}
+                >
+                  <Art id={id} box="0 0 200 300" />
+                  <span className={styles.shade} />
+                  <span className={styles.top}>
+                    <span className={styles.pill}>{level}</span>
+                    <span className={styles.pill}>
+                      {done} / {total}
+                    </span>
+                  </span>
+                  <span className={styles.name}>
+                    <b>{title.en}</b>
+                    {translated !== title.en && (
+                      <i>
+                        <bdi>{translated}</bdi>
+                      </i>
+                    )}
+                    <span className={styles.seg} aria-hidden="true">
+                      {Array.from({ length: total }, (_unused, index) => (
+                        <u
+                          key={index}
+                          className={cn(
+                            own[index]?.state === "done" && styles.segDone,
+                            own[index]?.state === "next" && styles.segNext,
+                          )}
+                        />
+                      ))}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            className="border-border mt-[38px] mb-5 flex items-baseline justify-between gap-2.5 border-b pb-3 dark:border-[#1c1f26]"
+            dir="ltr"
+          >
+            <h2 className="text-xl font-bold">{chosen.series.title.en}</h2>
+            <span className="text-muted-foreground text-sm" dir={textDir}>
+              <bdi>
+                {labels.progress(
+                  episodes.filter((one) => one.state === "done").length,
+                  chosen.series.total,
+                )}
+              </bdi>
+            </span>
+          </div>
+
+          {seriesPreview && previews.length > 0 && (
+            <SeriesAdminPreview userId={seriesPreview.userId} previews={previews} />
+          )}
+
+          <ul className={styles.eps} dir="ltr">
+            {episodes.map(({ passage, state }) => {
+              const number = episodeOf(passage.id, locale)?.number ?? passage.order;
+              return (
+                <li key={passage.id}>
+                  <Link
+                    href={`/learn/passages/${passage.id}`}
+                    aria-label={`Episode ${number}: ${passage.title}`}
+                    className={cn(styles.ep, styles[state])}
+                  >
+                    <Art
+                      id={chosen.series.id}
+                      box={EPISODE_CROPS[(number - 1) % EPISODE_CROPS.length]!}
+                    />
+                    <span className={styles.veil} />
+                    <span className={styles.label}>
+                      <small>Episode</small>
+                      <strong>{number}</strong>
+                    </span>
+                    {state !== "later" && (
+                      <span className={styles.mark} aria-hidden="true">
+                        {state === "done" ? "✓" : "▶"}
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
     </div>
   );
