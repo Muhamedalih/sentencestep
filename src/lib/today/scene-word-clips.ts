@@ -112,3 +112,29 @@ export async function makeSceneWordClip(
   const url = await generateIsolatedWordAudio(key, voice.id, voice.providerVoiceId);
   return url && onCurrentStorage(url);
 }
+
+/**
+ * Word -> the series' own recording (Emma) for a series episode's words. A word without one is left
+ * out, and so is everything when the read fails.
+ */
+export async function seriesSpokenClips(words: readonly string[]): Promise<Record<string, string>> {
+  const clips: Record<string, string> = {};
+  try {
+    const entries = words.map((word) => {
+      const key = word.trim().toLowerCase();
+      return { word, key, candidates: wordTextCandidates(word, key) };
+    });
+    const ready = await lookupReadyClips(
+      entries.flatMap((entry) => entry.candidates),
+      [SERIES_VOICE],
+    );
+    for (const entry of entries) {
+      const url =
+        seriesWordRecording(entry.key) ?? pickWordClip(entry.candidates, [SERIES_VOICE], ready);
+      if (url) clips[entry.word] = onCurrentStorage(url);
+    }
+  } catch (error) {
+    console.error("[scene] seriesSpokenClips failed", error);
+  }
+  return clips;
+}
