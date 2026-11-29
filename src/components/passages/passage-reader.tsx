@@ -128,6 +128,8 @@ export function PassageReader({
   const [guessOpen, setGuessOpen] = useState(false);
   const [sealed, setSealed] = useState(false);
   const [revealing, setRevealing] = useState<StoredGuess | null>(null);
+  /** The stage that opened by itself at the episode's end: the finish page waits until it is closed. */
+  const [guessFirst, setGuessFirst] = useState(false);
 
   const section = passage.sections[sectionIndex] as PassageSection | undefined;
   const showTranslation = prefs.translation && translationAvailable;
@@ -265,19 +267,21 @@ export function PassageReader({
     setRevealing(null);
   }, [revealing, series, userId]);
 
-  // The episode is over: with no guess yet, the question comes by itself.
-  useEffect(() => {
-    if (!complete || !asks || !userId) return;
-    const stored = readGuess(userId, asks.guess.after);
-    setSealed(stored !== null);
-    if (stored) return;
-    const timer = window.setTimeout(() => setGuessOpen(true), 900);
-    return () => window.clearTimeout(timer);
-  }, [asks, complete, userId]);
-
   const closeGuess = useCallback(() => {
     setGuessOpen(false);
+    setGuessFirst(false);
     if (userId && asks) setSealed(readGuess(userId, asks.guess.after) !== null);
+  }, [asks, userId]);
+
+  /** The passage is over. A series episode with no guess yet goes to the question first, in the same
+   * step, so the finish page is never on screen before it. */
+  const showEnd = useCallback(() => {
+    setComplete(true);
+    if (!asks || !userId) return;
+    const stored = readGuess(userId, asks.guess.after) !== null;
+    setSealed(stored);
+    setGuessFirst(!stored);
+    setGuessOpen(!stored);
   }, [asks, userId]);
 
   /** The part is done: save it, and move to the next part or the end screen. */
@@ -288,10 +292,19 @@ export function PassageReader({
     openReveal(sectionIndex + 1);
     // The passage is saved as finished here, exam or not: leaving during the exam costs nothing.
     if (isLast && exam.length > 0) setExamOpen(true);
-    else if (isLast) setComplete(true);
+    else if (isLast) showEnd();
     else setSectionIndex((current) => current + 1);
     window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
-  }, [exam.length, openReveal, reducedMotion, resetPart, saveProgress, sectionCount, sectionIndex]);
+  }, [
+    exam.length,
+    openReveal,
+    reducedMotion,
+    resetPart,
+    saveProgress,
+    sectionCount,
+    sectionIndex,
+    showEnd,
+  ]);
 
   /** The exam is checked and "Continue" pressed: its answers join the others, and the end screen opens. */
   const finishExam = useCallback(
@@ -299,7 +312,7 @@ export function PassageReader({
       const merged = { ...answers, ...examAnswers };
       setAnswers(merged);
       setExamOpen(false);
-      setComplete(true);
+      showEnd();
       const results = Object.values(merged);
       void saveProgress(sectionCount, true, {
         correct: results.filter((answer) => answer.correct).length,
@@ -307,7 +320,7 @@ export function PassageReader({
       });
       window.scrollTo({ top: 0 });
     },
-    [answers, saveProgress, sectionCount],
+    [answers, saveProgress, sectionCount, showEnd],
   );
 
   /** "Check yourself": the text is read, the question rises. A part with no question simply moves on. */
@@ -557,7 +570,7 @@ export function PassageReader({
         )}
         style={checking && dockSpace > 0 ? { paddingBottom: dockSpace + 56 } : undefined}
       >
-        {complete ? (
+        {complete && guessFirst ? null : complete ? (
           <motion.div
             key="complete"
             initial={reducedMotion ? false : { opacity: 0, y: 12 }}
@@ -743,7 +756,8 @@ export function PassageReader({
       {/* The first time a learner finishes a passage: a one-time "what do you think of Passages?" card. */}
       <PassageRatingPrompt show={complete && !guessOpen && !revealing} passageId={passage.id} />
 
-      {guessOpen && asks && userId && (
+      {/* An envelope opening on the last part is seen first; the next question follows it. */}
+      {guessOpen && !revealing && asks && userId && (
         <SeriesGuessStage
           userId={userId}
           {...asks}
