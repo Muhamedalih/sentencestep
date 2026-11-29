@@ -10,7 +10,6 @@ import { SERIES_GUESSES, type SeriesGuess } from "@/data/passages/series-guesses
 import { localISODateInTimeZone, TIMEZONE_COOKIE } from "@/lib/features/learner-date";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { guessAfter, guessAnsweredBy, opensTomorrow } from "@/lib/passages/series-guess";
-import { seriesReminderText } from "@/lib/passages/series-reminder";
 import { episodeOf } from "@/lib/passages/series";
 import type { PassageProgress } from "@/lib/passages/types";
 import { reminderSendsPerRun } from "@/lib/session-end/reminder";
@@ -28,7 +27,6 @@ function askFor(guess: SeriesGuess, locale: SupportLocale | null, tomorrow: bool
     questionSupport: locale ? episodeOf(guess.after, locale)!.next : null,
     tomorrow,
     canRemind: remindersOn(),
-    reminderSubject: seriesReminderText(locale ?? "en", guess.next)?.subject ?? asked.next,
   };
 }
 

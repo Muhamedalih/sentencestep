@@ -4,6 +4,10 @@ import assert from "node:assert/strict";
 import {
   REMINDER_GRACE_MS,
   REMINDER_HOURS,
+  clockLabel,
+  parseClock,
+  reminderTimeAt,
+  suggestedReminders,
   hasReturnedBeforeReminder,
   isStorableReminderTime,
   reminderSendsPerRun,
@@ -35,20 +39,43 @@ test("reminderTimeFor: across a month end", () => {
   assert.equal(at.getHours(), 20);
 });
 
-test("isStorableReminderTime: only a real instant between an hour and forty hours away", () => {
+test("isStorableReminderTime: only a real instant between a minute and forty-eight hours away", () => {
   const now = new Date(2026, 9, 21, 19, 40);
   assert.equal(isStorableReminderTime(reminderTimeFor(21, now).toISOString(), now), true);
+  assert.equal(isStorableReminderTime(new Date(now.getTime() + 30_000).toISOString(), now), false);
   assert.equal(
-    isStorableReminderTime(new Date(now.getTime() + 30 * 60_000).toISOString(), now),
-    false,
-  );
-  assert.equal(
-    isStorableReminderTime(new Date(now.getTime() + 41 * HOUR).toISOString(), now),
+    isStorableReminderTime(new Date(now.getTime() + 49 * HOUR).toISOString(), now),
     false,
   );
   assert.equal(isStorableReminderTime(new Date(now.getTime() - HOUR).toISOString(), now), false);
   assert.equal(isStorableReminderTime("not a date", now), false);
   assert.equal(isStorableReminderTime("", now), false);
+});
+
+test("suggestedReminders: this time tomorrow to the quarter hour, and 9 pm", () => {
+  const [same, other] = suggestedReminders(new Date(2026, 9, 21, 16, 38));
+  assert.equal(clockLabel(same.at), "4:45 PM");
+  assert.equal(same.at.getDate(), 22);
+  assert.equal(other.key, "evening");
+  assert.equal(clockLabel(other.at), "9:00 PM");
+});
+
+test("suggestedReminders: near 9 pm the second one is 1 pm, and midnight stays a day away", () => {
+  assert.equal(suggestedReminders(new Date(2026, 9, 21, 20, 10))[1].key, "noon");
+  assert.equal(clockLabel(suggestedReminders(new Date(2026, 9, 21, 22, 0))[1].at), "1:00 PM");
+  const now = new Date(2026, 9, 21, 23, 55);
+  const [same] = suggestedReminders(now);
+  assert.equal(same.at.getTime() - now.getTime(), 24 * HOUR + 5 * 60_000);
+});
+
+test("a chosen time: any minute of tomorrow is storable", () => {
+  const late = new Date(2026, 9, 21, 0, 10);
+  assert.equal(isStorableReminderTime(reminderTimeAt(23, 59, late).toISOString(), late), true);
+  const night = new Date(2026, 9, 21, 23, 50);
+  assert.equal(isStorableReminderTime(reminderTimeAt(0, 0, night).toISOString(), night), true);
+  assert.deepEqual(parseClock("18:30"), { hour: 18, minute: 30 });
+  assert.equal(parseClock(""), null);
+  assert.equal(parseClock("24:00"), null);
 });
 
 test("reminderWindowBounds: due now, and no more than six hours late", () => {

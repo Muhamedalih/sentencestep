@@ -13,7 +13,13 @@ import { addDays } from "@/lib/features/streak-freeze";
 import { PASSAGE_SERIES } from "@/lib/passages/series";
 import { countdown, guessAnsweredBy } from "@/lib/passages/series-guess";
 import { setSeriesReminderAction } from "@/lib/passages/series-guess-actions";
-import { REMINDER_HOURS, reminderTimeFor } from "@/lib/session-end/reminder";
+import { guessStrings } from "@/lib/passages/series-guess-strings";
+import {
+  clockLabel,
+  parseClock,
+  reminderTimeAt,
+  suggestedReminders,
+} from "@/lib/session-end/reminder";
 import { holdUntilTasksDone, type TodayEpisode, type TodayEpisodeEntry } from "@/lib/today/episode";
 import { episodeCornerStrings, type EpisodeCornerStrings } from "@/lib/today/episode-strings";
 import { requiredQuests } from "@/lib/today/quests";
@@ -271,12 +277,27 @@ function Strip({ episode, dir }: { episode: TodayEpisode; dir: "rtl" | "ltr" }) 
   );
 }
 
-/** The bell under a finished episode: one reminder email tomorrow at the hour the learner picks. */
+/** The bell under a finished episode: one reminder email tomorrow at the time the learner picks. */
 function Bell({ passageId, strings }: { passageId: string; strings: EpisodeCornerStrings }) {
+  const { locale } = useLocale();
+  const times = guessStrings(locale);
   const [asking, setAsking] = useState(false);
-  const [hour, setHour] = useState<number | null>(null);
+  const [setFor, setSetFor] = useState<string | null>(null);
+  const [manual, setManual] = useState(false);
+  const [typed, setTyped] = useState("18:30");
   const [problem, setProblem] = useState<string | null>(null);
-  if (hour) return <p className={styles.note}>{strings.reminded(hour - 12)}</p>;
+  if (setFor) {
+    return (
+      <p className={styles.note} dir={locale === "ar" ? "rtl" : "ltr"}>
+        {times.doneBefore}
+        <bdi dir="ltr">{setFor}</bdi>
+        {times.doneAfter}{" "}
+        <button type="button" className={styles.change} onClick={() => setSetFor(null)}>
+          {times.change}
+        </button>
+      </p>
+    );
+  }
   if (!asking) {
     return (
       <button
@@ -288,29 +309,56 @@ function Bell({ passageId, strings }: { passageId: string; strings: EpisodeCorne
       </button>
     );
   }
-  const remind = async (chosen: number) => {
+  const remind = async (at: Date) => {
     setProblem(null);
-    const result = await setSeriesReminderAction(
-      passageId,
-      reminderTimeFor(chosen).toISOString(),
-    ).catch(() => ({ ok: false as const, reason: "error" as const }));
-    if (result.ok) setHour(chosen);
+    const result = await setSeriesReminderAction(passageId, at.toISOString()).catch(() => ({
+      ok: false as const,
+      reason: "error" as const,
+    }));
+    if (result.ok) setSetFor(clockLabel(at));
     else setProblem(result.reason === "unverified" ? strings.unverified : strings.failed);
   };
+  const picked = parseClock(typed);
   return (
     <span className="flex flex-col items-end gap-2">
       <span className={styles.hours} dir="ltr">
-        {REMINDER_HOURS.map((chosen) => (
+        {suggestedReminders().map(({ key, at }) => (
           <button
-            key={chosen}
+            key={key}
             type="button"
             className={`${styles.btn} ${styles.ghost}`}
-            onClick={() => void remind(chosen)}
+            onClick={() => void remind(at)}
           >
-            {strings.hour(chosen - 12)}
+            {key === "same" ? <b>{clockLabel(at)}</b> : clockLabel(at)}
           </button>
         ))}
+        <button
+          type="button"
+          className={`${styles.btn} ${styles.ghost}`}
+          aria-expanded={manual}
+          onClick={() => setManual((open) => !open)}
+        >
+          {times.otherTime}
+        </button>
       </span>
+      {manual && (
+        <span className={styles.manual} dir="ltr">
+          <input
+            type="time"
+            value={typed}
+            aria-label={times.otherTime}
+            onChange={(event) => setTyped(event.target.value)}
+          />
+          <button
+            type="button"
+            className={styles.set}
+            disabled={!picked}
+            onClick={() => picked && void remind(reminderTimeAt(picked.hour, picked.minute))}
+          >
+            {times.setReminder}
+          </button>
+        </span>
+      )}
       {problem && <span className={styles.note}>{problem}</span>}
     </span>
   );

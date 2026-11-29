@@ -11,7 +11,12 @@ import { countdown, readGuess, writeGuess } from "@/lib/passages/series-guess";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { setSeriesReminderAction } from "@/lib/passages/series-guess-actions";
 import { guessStrings } from "@/lib/passages/series-guess-strings";
-import { REMINDER_HOURS, reminderTimeFor } from "@/lib/session-end/reminder";
+import {
+  clockLabel,
+  parseClock,
+  reminderTimeAt,
+  suggestedReminders,
+} from "@/lib/session-end/reminder";
 import { cn } from "@/lib/utils";
 
 /**
@@ -194,7 +199,6 @@ export function SeriesGuessStage({
   questionSupport,
   tomorrow,
   canRemind,
-  reminderSubject,
   closeLabel,
   onClose,
   onOpenNext,
@@ -209,8 +213,6 @@ export function SeriesGuessStage({
   /** The next episode opens at midnight (it is open at once when this one was finished earlier). */
   tomorrow: boolean;
   canRemind: boolean;
-  /** What the reminder email's subject will say. */
-  reminderSubject: string;
   closeLabel: string;
   onClose: () => void;
   onOpenNext: () => void;
@@ -299,7 +301,6 @@ export function SeriesGuessStage({
           guess={guess}
           tomorrow={tomorrow}
           canRemind={canRemind}
-          reminderSubject={reminderSubject}
           closeLabel={closeLabel}
           onClose={onClose}
           onOpenNext={onOpenNext}
@@ -314,7 +315,6 @@ function Wait({
   guess,
   tomorrow,
   canRemind,
-  reminderSubject,
   closeLabel,
   onClose,
   onOpenNext,
@@ -323,7 +323,6 @@ function Wait({
   guess: SeriesGuess;
   tomorrow: boolean;
   canRemind: boolean;
-  reminderSubject: string;
   closeLabel: string;
   onClose: () => void;
   onOpenNext: () => void;
@@ -335,7 +334,10 @@ function Wait({
   const [midnight] = useState(() => new Date().setHours(24, 0, 0, 0));
   const [now, setNow] = useState(() => Date.now());
   const [rings, setRings] = useState(0);
-  const [hour, setHour] = useState<number | null>(null);
+  /** The time the reminder is set for, as written on screen. */
+  const [setFor, setSetFor] = useState<string | null>(null);
+  const [manual, setManual] = useState(false);
+  const [typed, setTyped] = useState("18:30");
   const [problem, setProblem] = useState<string | null>(null);
   const closed = tomorrow && now < midnight;
 
@@ -345,19 +347,22 @@ function Wait({
     return () => window.clearInterval(timer);
   }, [tomorrow]);
 
-  const remind = async (chosen: number) => {
+  const remind = async (at: Date) => {
     setProblem(null);
-    const result = await setSeriesReminderAction(
-      guess.next,
-      reminderTimeFor(chosen).toISOString(),
-    ).catch(() => ({ ok: false as const, reason: "error" as const }));
+    const result = await setSeriesReminderAction(guess.next, at.toISOString()).catch(() => ({
+      ok: false as const,
+      reason: "error" as const,
+    }));
     if (result.ok) {
-      setHour(chosen - 12);
+      setSetFor(clockLabel(at));
       ring();
     } else {
       setProblem(result.reason === "unverified" ? strings.unverified : strings.failed);
     }
   };
+  const captions = { same: strings.sameTime, evening: strings.evening, noon: strings.noon };
+  const rtl = locale === "ar" ? "rtl" : "ltr";
+  const picked = parseClock(typed);
 
   return (
     <>
@@ -369,14 +374,23 @@ function Wait({
           className={cn(styles.bell, rings > 0 && styles.ring)}
           onClick={() => {
             setRings((count) => count + 1);
-            setHour(null);
+            setSetFor(null);
+            setManual(false);
             setProblem(null);
             ring();
           }}
         >
           <i />
           <BellArt />
-          <small dir="auto">{hour ? strings.remindShort(hour) : strings.pull}</small>
+          <small dir="auto">
+            {setFor ? (
+              <>
+                {strings.reminderWord} <bdi dir="ltr">{setFor}</bdi>
+              </>
+            ) : (
+              strings.pull
+            )}
+          </small>
         </button>
       )}
       <Book />
@@ -399,18 +413,61 @@ function Wait({
       </p>
       <Support>{closed ? strings.teaserTomorrow : strings.teaserNext}</Support>
       {closed && rings > 0 && (
-        <div className={styles.hours} aria-live="polite">
-          {hour ? (
-            <p className={styles.said} dir="auto">
-              {strings.reminded(hour, reminderSubject)}
+        <div aria-live="polite">
+          {setFor ? (
+            <p className={styles.said} dir={rtl}>
+              {strings.doneBefore}
+              <bdi dir="ltr">{setFor}</bdi>
+              {strings.doneAfter}{" "}
+              <button type="button" className={styles.change} onClick={() => setSetFor(null)}>
+                {strings.change}
+              </button>
             </p>
           ) : (
             <>
-              {REMINDER_HOURS.map((chosen) => (
-                <button key={chosen} type="button" onClick={() => void remind(chosen)}>
-                  {chosen - 12} PM
+              <div className={styles.times} dir={rtl}>
+                {suggestedReminders().map(({ key, at }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={styles.time}
+                    onClick={() => void remind(at)}
+                  >
+                    <b dir="ltr">{clockLabel(at)}</b>
+                    <span>{captions[key]}</span>
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className={cn(styles.time, manual && styles.on)}
+                  aria-expanded={manual}
+                  onClick={() => setManual((open) => !open)}
+                >
+                  <b aria-hidden="true">···</b>
+                  <span>{strings.otherTime}</span>
                 </button>
-              ))}
+              </div>
+              {manual && (
+                <div className={styles.manual} dir={rtl}>
+                  <input
+                    type="time"
+                    dir="ltr"
+                    value={typed}
+                    aria-label={strings.otherTime}
+                    onChange={(event) => setTyped(event.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className={styles.set}
+                    disabled={!picked}
+                    onClick={() =>
+                      picked && void remind(reminderTimeAt(picked.hour, picked.minute))
+                    }
+                  >
+                    {strings.setReminder}
+                  </button>
+                </div>
+              )}
               {problem && <Support>{problem}</Support>}
             </>
           )}
