@@ -14,10 +14,20 @@ import styles from "./series-intro.module.css";
 const SEEN_KEY = "ss_series_intro_seen";
 
 /**
- * The series explained, once per browser, the first time the Series page is opened (permission
- * seriesIntro). Storage that cannot be read counts as seen; ?intro=1 shows it again.
+ * The series explained, once per browser, the first time the Series page or an episode is opened
+ * (permission seriesIntro). Storage that cannot be read counts as seen; ?intro=1 shows it again.
+ * Without `href` the learner is already on the episode, and the start button only closes.
  */
-export function SeriesIntro({ href, episode }: { href: string; episode: number }) {
+export function SeriesIntro({
+  href,
+  episode,
+  onOpenChange,
+}: {
+  href?: string;
+  episode: number;
+  /** Tells the page behind to hold its own keys and cards while this is open. */
+  onOpenChange?: (open: boolean) => void;
+}) {
   const { locale } = useLocale();
   const copy = seriesIntroStrings(locale);
   const rtl = locale === "ar";
@@ -34,6 +44,10 @@ export function SeriesIntro({ href, episode }: { href: string; episode: number }
     }
     setOpen(true);
   }, []);
+
+  useEffect(() => {
+    onOpenChange?.(open);
+  }, [onOpenChange, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -156,9 +170,15 @@ export function SeriesIntro({ href, episode }: { href: string; episode: number }
         </p>
 
         <div className={styles.foot}>
-          <Link href={href} className={styles.go}>
-            {copy.start(episode)}
-          </Link>
+          {href ? (
+            <Link href={href} className={styles.go}>
+              {copy.start(episode)}
+            </Link>
+          ) : (
+            <button type="button" className={styles.go} onClick={() => setOpen(false)}>
+              {copy.start(episode)}
+            </button>
+          )}
           <button type="button" className={styles.later} onClick={() => setOpen(false)}>
             {copy.later}
           </button>
