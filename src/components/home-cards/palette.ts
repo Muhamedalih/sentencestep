@@ -284,3 +284,32 @@ export const TASKS = {
   /** The small print of the opened card's heading line. */
   reward: "#a3a6d6",
 } as const;
+
+/**
+ * Home's episode corner (permission episodeCorner), the «حلقة اليوم» corner that takes the daily-tasks
+ * strip's place, and the card it opens. Values as in the approved mock-up
+ * (reports/episode-corner-mockup-2026-11-29.html).
+ */
+export const EPISODE = {
+  corner: "linear-gradient(180deg,#141116,#0e0f13)",
+  cornerEdge: "#3a2a2f",
+  cornerEdgeOpen: "#4a3036",
+  cover: "linear-gradient(160deg,#c4545c,#8e2f37)",
+  paper: "#f4efe6",
+  card: "#101116",
+  panel: "#15171d",
+  line: "#2e323d",
+  text: "#f2f3f5",
+  mute: "#9aa0ab",
+  dim: "#5f6571",
+  body: "#c9ccd3",
+  green: "#3fb871",
+  greenSoft: "#16301f",
+  greenEdge: "#2a5a3b",
+  red: "#b8474f",
+  redBright: "#e2636b",
+  redSoft: "#3a1a1e",
+  redEdge: "#5a2c32",
+  redInk: "#f1c9cc",
+  redNote: "#e88a91",
+} as const;

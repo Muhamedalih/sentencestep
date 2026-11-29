@@ -102,6 +102,7 @@ export async function loadDailyQuests(
           allDone: allQuestsCompleted(requiredQuests(today.quests)),
           weekly: today.weekly,
           tasteToday: today.tasteToday,
+          episode: today.episode ?? null,
         };
       }
     }

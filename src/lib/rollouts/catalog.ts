@@ -75,6 +75,7 @@ export const ROLLOUT_IDS = [
   "seriesGuess",
   "blackFriday",
   "passageFinish",
+  "episodeCorner",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -804,6 +805,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "A passage's finish page takes the look of the Stories finish page: a big heading, the score as one large number with the row of answers under it, the passage's words as pale cards in a row (the word, its sound and its meaning), the series line and the finished quest as two thin strips, and three equal buttons in the middle (the way on first, in white). The save, the series guess and the offers keep working as before.",
     notes: [
       "Only the page's look changes: the answers, the words lesson and every save are untouched.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  episodeCorner: {
+    id: "episodeCorner",
+    audience: "learner",
+    title: "Home: the «مهام اليوم» episode corner",
+    description:
+      "On the words-first Home, the daily-tasks strip at the top is replaced by a corner above the level panel (the Words banner gives up 20% of its width for it): a «your daily practice» tag, «مهام اليوم», the episode of the series and its minutes, a ring, the three tasks, the week and one Continue button. Tapped, it opens a small card that explains in a few lines that the day's tasks are an episode of a series, with the season's seven episodes (an episode opens only once the one before it is finished, and the day after; a locked one shakes and says what is new in it without spoiling it) and what sets the series apart. Once the episode is finished the card shows the next episode's question, the countdown to midnight and the reminder bell.",
+    notes: [
+      "Only how the day's tasks are drawn changes: the tasks, their links and their ticks are the same, and no extra read or write is made (the episode comes from the reads Today already does).",
+      "The series parts show on a day whose scene is a series episode (Daily scene and Series open); any other day shows the same corner with the tasks only.",
+      "Only on the words-first Home; the other Home looks keep the strip.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

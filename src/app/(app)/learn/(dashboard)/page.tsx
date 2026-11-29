@@ -455,6 +455,7 @@ export default async function LearnHomePage({
           wordsBank={wordsBank}
           calm={features.rollouts.homeCalm}
           wordsFirst={wordsFirstGroups}
+          episodeCorner={features.rollouts.episodeCorner}
         />
       </ProgressProvider>
     );

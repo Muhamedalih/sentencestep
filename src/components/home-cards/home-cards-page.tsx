@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { ReactNode } from "react";
 
 import { CardSkeleton } from "@/components/app/home-engagement";
-import { HomeEngagementSection } from "@/components/app/home-engagement-section";
+import { EpisodeCornerSlot, HomeEngagementSection } from "@/components/app/home-engagement-section";
 import type { LessonStatsMap } from "@/components/app/home-hero";
 import { StarterPathProgress } from "@/components/app/starter-path-progress";
 import { PremiumStrip } from "@/components/home-today/premium-strip";
@@ -63,6 +63,7 @@ export function HomeCardsPage({
   wordsBank = null,
   calm = false,
   wordsFirst = null,
+  episodeCorner = false,
 }: {
   engagement: HomeEngagementStream | null;
   /** «Up next». */
@@ -95,8 +96,16 @@ export function HomeCardsPage({
    * a large player. The Words section at the foot gives way to the banner.
    */
   wordsFirst?: WordGroupSummary[] | null;
+  /**
+   * The episode corner (permission episodeCorner), on the words-first page only: the daily-tasks strip
+   * leaves the top, the Words banner is 20% narrower, and the freed width goes to the column beside it,
+   * where the «مهام اليوم» corner sits above the level panel. Needs the stream (a first visit without the
+   * time-zone cookie keeps the strip).
+   */
+  episodeCorner?: boolean;
 }) {
   if (wordsFirst) {
+    const corner = episodeCorner && engagement !== null;
     return (
       <div
         className={cn(
@@ -106,14 +115,30 @@ export function HomeCardsPage({
         data-calm-home={calm ? "" : undefined}
       >
         {banners}
-        <HomeEngagementSection stream={engagement} quiet cards calm={calm} className="hc-rise" />
+        <HomeEngagementSection
+          stream={engagement}
+          quiet
+          cards
+          calm={calm}
+          corner={corner}
+          className="hc-rise"
+        />
         {!calm && (
           <div className="mt-4 mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <h2 className="text-lg font-semibold tracking-tight">{heading}</h2>
             {!isPremiumUser && <StarterPathProgress units={units} />}
           </div>
         )}
-        <div className={cn("grid gap-4 lg:grid-cols-[minmax(0,1fr)_13.5rem]", calm && "mt-5")}>
+        <div
+          className={cn(
+            "grid gap-4",
+            corner
+              ? // The banner keeps 80% of the width it had beside the 13.5rem panel (100% - 13.5rem - the 1rem gap).
+                "lg:grid-cols-[calc((100%-14.5rem)*0.8)_minmax(0,1fr)] lg:items-start"
+              : "lg:grid-cols-[minmax(0,1fr)_13.5rem]",
+            calm && "mt-5",
+          )}
+        >
           <HomeWordsBanner
             groups={wordsFirst}
             isPremiumUser={isPremiumUser}
@@ -121,13 +146,26 @@ export function HomeCardsPage({
             className={cn("min-w-0 xl:min-h-0", calm ? "xl:h-[17.78rem]" : "xl:h-[19.75rem]")}
             lively
           />
-          <StatsPanel
-            lessonStats={lessonStats}
-            sessionCount={sessionCount}
-            videosFinished={videosFinished}
-            narrow
-            short={calm}
-          />
+          {corner && engagement ? (
+            <div className="flex min-w-0 flex-col gap-3">
+              <EpisodeCornerSlot stream={engagement} />
+              <StatsPanel
+                lessonStats={lessonStats}
+                sessionCount={sessionCount}
+                videosFinished={videosFinished}
+                narrow
+                short={calm}
+              />
+            </div>
+          ) : (
+            <StatsPanel
+              lessonStats={lessonStats}
+              sessionCount={sessionCount}
+              videosFinished={videosFinished}
+              narrow
+              short={calm}
+            />
+          )}
         </div>
         <div className="mt-4 grid gap-4 lg:grid-cols-2 lg:items-end">
           <Suspense

@@ -3,6 +3,7 @@ import type { QuestType } from "@/lib/features/catalog";
 import type { PassageTone } from "@/lib/passages/types";
 import type { WeeklyLine } from "@/lib/sentence-bank/weekly";
 import type { TodayEndInfo } from "@/lib/today/end-state";
+import type { TodayEpisode } from "@/lib/today/episode";
 
 /**
  * Pure daily-quest logic: which quests a learner is dealt on a given day,
@@ -141,6 +142,8 @@ export interface DailyQuestsPayload {
   todayEnd?: TodayEndInfo;
   /** Today's box only: one of the three tasks is the taste of the day, a Premium passage or story open to a free learner for today (see hybrid/picks.ts). */
   tasteToday?: boolean;
+  /** Today's box only: the day's scene is a series episode, and where it stands in its season (the episode corner). */
+  episode?: TodayEpisode | null;
 }
 
 /**
