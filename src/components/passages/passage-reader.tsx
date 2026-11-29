@@ -13,6 +13,7 @@ import { PassageListenStage } from "@/components/passages/passage-listen-stage";
 import { PassageQuestionDock } from "@/components/passages/passage-question-dock";
 import type { PassageAnswer } from "@/components/passages/passage-question-dock";
 import { PassageRatingPrompt } from "@/components/passages/passage-rating-prompt";
+import { SeriesRatingPrompt } from "@/components/passages/series-rating-prompt";
 import { PassageText } from "@/components/passages/passage-text";
 import { PassageTips } from "@/components/passages/passage-tips";
 import { SeriesIntro } from "@/components/passages/series-intro";
@@ -762,8 +763,18 @@ export function PassageReader({
 
       {showTips && !introOpen && <PassageTips onStart={dismissTips} />}
 
-      {/* The first time a learner finishes a passage: a one-time "what do you think of Passages?" card. */}
-      <PassageRatingPrompt show={complete && !guessOpen && !revealing} passageId={passage.id} />
+      {/* The first time a learner finishes a passage: a one-time "what do you think of Passages?" card.
+          A series episode that does not go on to its lines asks about the series instead: the series
+          card is otherwise only asked after those lines, which not every learner reaches. */}
+      {episodeOf(passage.id, locale) && !todayNext?.scene ? (
+        <SeriesRatingPrompt
+          passageId={passage.id}
+          show={complete && !guessOpen && !revealing}
+          delayMs={1800}
+        />
+      ) : (
+        <PassageRatingPrompt show={complete && !guessOpen && !revealing} passageId={passage.id} />
+      )}
 
       {/* An envelope opening on the last part is seen first; the next question follows it. */}
       {guessOpen && !revealing && asks && userId && (
