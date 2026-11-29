@@ -4,6 +4,7 @@ import type { SupportLocale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
 import { wordsHubStrings } from "@/lib/words-hub/strings";
 import { tabHref, type WordsTab } from "@/lib/words-hub/tabs";
+import { seriesWordsStrings } from "@/lib/words-series/strings";
 
 /**
  * The head of the one Words page («الكلمات», the wordsPage permission): the title, and under the
@@ -25,6 +26,7 @@ export function WordsHubHeader({
     groups: s.tabGroups,
     core: s.tabCore,
     map: s.tabMap,
+    series: seriesWordsStrings(locale).tab,
     saved: s.tabSaved,
   };
   return (

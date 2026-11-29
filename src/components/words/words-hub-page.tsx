@@ -6,6 +6,7 @@ import { CoreWordsShelf } from "@/components/words/core-words-shelf";
 import { WordsMapView } from "@/components/words/map/words-map-view";
 import { WordsHubHeader } from "@/components/words/words-hub-header";
 import { WordsBanner } from "@/components/words/words-banner";
+import { SeriesWordsTab } from "@/components/words/series-words-tab";
 import { WordsReviewStrip } from "@/components/words/words-review-strip";
 import { WordsTopicGrid } from "@/components/words/words-topic-grid";
 import { isAdmin } from "@/lib/admin/access";
@@ -31,7 +32,14 @@ import { loadWordsMap } from "@/lib/words-map/load";
  * page, drawn under the same head (see the saved words route). Everything it shows already
  * existed: the page only brings it to one address.
  */
-export async function WordsHubPage({ tab: tabParam }: { tab: unknown }) {
+export async function WordsHubPage({
+  tab: tabParam,
+  episode,
+}: {
+  tab: unknown;
+  /** The series tab's open episode (`?episode=`). */
+  episode?: unknown;
+}) {
   const [features, locale, user] = await Promise.all([
     getEffectiveFeatures(),
     getLocale(),
@@ -42,6 +50,7 @@ export async function WordsHubPage({ tab: tabParam }: { tab: unknown }) {
     core: bankOpen,
     // The Map tab (permission wordsMap) takes the Core tab's place for a signed-in learner.
     map: features.rollouts.wordsMap && Boolean(user),
+    series: features.rollouts.seriesWords && Boolean(user),
     saved: Boolean(user) && features.personalCards.page,
   };
   const tab = parseListsTab(tabParam, available);
@@ -60,6 +69,8 @@ export async function WordsHubPage({ tab: tabParam }: { tab: unknown }) {
       bankOpen,
     });
     body = <WordsMapView data={data} isPremiumUser={premium} />;
+  } else if (tab === "series" && user) {
+    body = <SeriesWordsTab userId={user.id} locale={locale} episode={episode} />;
   } else if (tab === "core" && user) {
     const { shelf } = await loadBankWordLists(user.id, todayISO);
     body = <CoreWordsShelf data={shelf} isPremiumUser={premium} className="mt-1" />;

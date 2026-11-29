@@ -6,7 +6,7 @@
  * client-safe.
  */
 
-export const WORDS_TABS = ["groups", "core", "map", "saved"] as const;
+export const WORDS_TABS = ["groups", "core", "map", "series", "saved"] as const;
 export type WordsTab = (typeof WORDS_TABS)[number];
 
 /** What the learner has: the Core tab needs the words bank, the Saved tab the saved words. */
@@ -15,6 +15,8 @@ export interface WordsTabAvailability {
   saved: boolean;
   /** The Map tab (the wordsMap permission, a signed-in learner): it takes the Core tab's place, so Core is not offered with it. */
   map?: boolean;
+  /** The series words (the seriesWords permission, a signed-in learner). */
+  series?: boolean;
 }
 
 /** The tabs to draw, in order. Topics is always there; with nothing else to show the page has no tabs at all (see `showsTabs`). */
@@ -22,6 +24,7 @@ export function availableTabs(available: WordsTabAvailability): WordsTab[] {
   return [
     "groups",
     ...(available.map ? (["map"] as const) : available.core ? (["core"] as const) : []),
+    ...(available.series ? (["series"] as const) : []),
     ...(available.saved ? (["saved"] as const) : []),
   ];
 }
@@ -35,6 +38,7 @@ export function showsTabs(available: WordsTabAvailability): boolean {
 export function tabHref(tab: WordsTab): string {
   if (tab === "core") return "/learn/word-lists?tab=core";
   if (tab === "map") return "/learn/word-lists?tab=map";
+  if (tab === "series") return "/learn/word-lists?tab=series";
   if (tab === "saved") return "/learn/words/saved";
   return "/learn/word-lists";
 }
@@ -46,8 +50,9 @@ export function tabHref(tab: WordsTab): string {
 export function parseListsTab(
   value: unknown,
   available: WordsTabAvailability,
-): "groups" | "core" | "map" {
+): "groups" | "core" | "map" | "series" {
   const raw = Array.isArray(value) ? value[0] : value;
   if (raw === "map" && available.map) return "map";
+  if (raw === "series" && available.series) return "series";
   return raw === "core" && available.core && !available.map ? "core" : "groups";
 }

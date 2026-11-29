@@ -34,6 +34,7 @@ import {
 } from "@/lib/word-bank/round";
 import { BANK_ROUND_SIZE } from "@/lib/word-bank/select";
 import { firstMetLabel } from "@/lib/word-bank/when-label";
+import { seriesWordsStrings } from "@/lib/words-series/strings";
 import { splitWordHint } from "@/lib/word-lists-hint";
 import type { WordOutcome } from "@/lib/word-mastery/schedule";
 import { BLANK_TOKEN } from "@/types/word-lists";
@@ -42,7 +43,7 @@ import { BLANK_TOKEN } from "@/types/word-lists";
 type Phase = "ask" | "learn" | "retry";
 
 /** The finish screen's way back: to the section's own page («كلماتي»), or, until that page exists, to Home. */
-export type BankBackTo = "words" | "home" | "lists";
+export type BankBackTo = "words" | "home" | "lists" | "series";
 
 /** The quiet colours the row of stars wears: the page's own tokens. */
 const RATING_COLOR = "var(--muted-foreground)";
@@ -90,7 +91,8 @@ export function BankReviewSession({
 }: {
   words: BankRoundWord[];
   /** Every word in the learner's bank, for "your words now". */
-  bankTotal: number;
+  /** Null leaves that card out (a round of series words). */
+  bankTotal: number | null;
   /** More words would be due after this round (the finish screen's second button). */
   more: boolean;
   /** The learner's own calendar day: sent with every answer, and what "first met" is counted from. */
@@ -135,14 +137,23 @@ export function BankReviewSession({
   });
   const round = useWordsRoundTracking("bank", total);
 
+  const seriesLabel = seriesWordsStrings(locale).tab;
   const backHref =
-    backTo === "words" ? "/learn/words" : backTo === "lists" ? "/learn/word-lists" : "/learn";
+    backTo === "series"
+      ? "/learn/word-lists?tab=series"
+      : backTo === "words"
+        ? "/learn/words"
+        : backTo === "lists"
+          ? "/learn/word-lists"
+          : "/learn";
   const backLabel =
-    backTo === "words"
-      ? copy.title
-      : backTo === "lists"
-        ? t.nav.wordLists
-        : t.mistakes.learningHome;
+    backTo === "series"
+      ? seriesLabel
+      : backTo === "words"
+        ? copy.title
+        : backTo === "lists"
+          ? t.nav.wordLists
+          : t.mistakes.learningHome;
 
   useEffect(() => {
     if (finished) round.finish();
@@ -317,21 +328,23 @@ export function BankReviewSession({
                     />
                   ))}
                 </div>
-                <div className="border-border bg-card w-full rounded-2xl border px-5 py-4">
-                  <p className="text-foreground text-lg font-semibold" dir="auto">
-                    {copy.yourWordsNow.replace("{n}", String(bankTotal))}
-                  </p>
-                  {summary.stabilized > 0 && (
-                    <p className="text-muted-foreground mt-0.5 text-sm" dir="auto">
-                      {(countKey(summary.stabilized) === "one"
-                        ? copy.stabilizedOne
-                        : countKey(summary.stabilized) === "two"
-                          ? copy.stabilizedTwo
-                          : copy.stabilizedMany
-                      ).replace("{n}", String(summary.stabilized))}
+                {bankTotal !== null && (
+                  <div className="border-border bg-card w-full rounded-2xl border px-5 py-4">
+                    <p className="text-foreground text-lg font-semibold" dir="auto">
+                      {copy.yourWordsNow.replace("{n}", String(bankTotal))}
                     </p>
-                  )}
-                </div>
+                    {summary.stabilized > 0 && (
+                      <p className="text-muted-foreground mt-0.5 text-sm" dir="auto">
+                        {(countKey(summary.stabilized) === "one"
+                          ? copy.stabilizedOne
+                          : countKey(summary.stabilized) === "two"
+                            ? copy.stabilizedTwo
+                            : copy.stabilizedMany
+                        ).replace("{n}", String(summary.stabilized))}
+                      </p>
+                    )}
+                  </div>
+                )}
                 <StoryRatingRow
                   lessonId="bank"
                   mode="words"
@@ -343,11 +356,13 @@ export function BankReviewSession({
                   <Button asChild className="flex-1">
                     <Link href={backHref}>
                       <span dir="auto">
-                        {backTo === "words"
-                          ? copy.backToMyWords
-                          : backTo === "lists"
-                            ? t.nav.wordLists
-                            : copy.finishBackHome}
+                        {backTo === "series"
+                          ? seriesLabel
+                          : backTo === "words"
+                            ? copy.backToMyWords
+                            : backTo === "lists"
+                              ? t.nav.wordLists
+                              : copy.finishBackHome}
                       </span>
                     </Link>
                   </Button>
