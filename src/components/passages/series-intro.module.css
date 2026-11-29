@@ -1,0 +1,395 @@
+/* The series' first-visit pop-up, with the approved mock-up's values
+   (reports/series-intro-popup-mockup-2026-11-29.html). A night card in both themes. */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 12px 16px;
+  background: rgba(4, 5, 7, 0.74);
+  backdrop-filter: blur(3px);
+}
+.modal {
+  position: relative;
+  width: min(880px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  scrollbar-width: none;
+  color: #f2f3f5;
+  background: #101116;
+  border: 1px solid #3a2a2f;
+  border-radius: 24px;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.6),
+    0 0 60px rgba(184, 71, 79, 0.14);
+  outline: none;
+  animation: in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+.close {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(14, 15, 19, 0.6);
+  color: #f2f3f5;
+  cursor: pointer;
+}
+.hero {
+  position: relative;
+  height: 220px;
+}
+.hero svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(16, 17, 22, 0.1), rgba(16, 17, 22, 0.65) 60%, #101116),
+    linear-gradient(270deg, rgba(16, 17, 22, 0.8), transparent 65%);
+}
+.heroText {
+  position: absolute;
+  right: 28px;
+  left: 28px;
+  bottom: 10px;
+}
+.chip {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f1c9cc;
+  background: #3a1a1e;
+  border: 1px solid #5a2c32;
+  border-radius: 99px;
+}
+.heroText h2 {
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.heroText p {
+  margin-top: 4px;
+  font-size: 15px;
+  color: #c9ccd3;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 24px 0;
+  list-style: none;
+}
+.step {
+  padding: 12px;
+  background: #15171d;
+  border: 1px solid #2e323d;
+  border-radius: 16px;
+  animation: lit 10s infinite;
+}
+.step:nth-child(2) {
+  animation-delay: 2.5s;
+}
+.step:nth-child(3) {
+  animation-delay: 5s;
+}
+.step:nth-child(4) {
+  animation-delay: 7.5s;
+}
+@keyframes lit {
+  0%,
+  23% {
+    border-color: #e2636b;
+    transform: translateY(-4px);
+    background: #1a171c;
+  }
+  28%,
+  100% {
+    border-color: #2e323d;
+    transform: none;
+    background: #15171d;
+  }
+}
+.demo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 96px;
+  margin-bottom: 10px;
+  padding: 8px;
+  overflow: hidden;
+  text-align: center;
+  background: #0c0d11;
+  border-radius: 11px;
+}
+.demo small {
+  font-size: 11px;
+  color: #9aa0ab;
+}
+.question {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.8;
+  color: #f1c9cc;
+}
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 34px;
+}
+.wave i {
+  width: 4px;
+  height: 8px;
+  border-radius: 3px;
+  background: #e2636b;
+  animation: wave 1s ease-in-out infinite;
+}
+.wave i:nth-child(3n) {
+  animation-delay: 0.18s;
+}
+.wave i:nth-child(3n + 1) {
+  animation-delay: 0.36s;
+}
+.wave i:nth-child(5n) {
+  animation-delay: 0.52s;
+}
+@keyframes wave {
+  50% {
+    height: 30px;
+  }
+}
+.options {
+  gap: 5px;
+}
+.options span {
+  width: 100%;
+  padding: 2px 6px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #c9ccd3;
+  border: 1px solid #2e323d;
+  border-radius: 8px;
+}
+.options .right {
+  animation: right 4s infinite;
+}
+.right b {
+  color: #3fb871;
+}
+@keyframes right {
+  0%,
+  35% {
+    background: transparent;
+    border-color: #2e323d;
+  }
+  45%,
+  100% {
+    background: #16301f;
+    border-color: #3fb871;
+    color: #fff;
+  }
+}
+.line {
+  display: block;
+  width: 9ch;
+  height: 30px;
+  font:
+    600 20px Consolas,
+    ui-monospace,
+    monospace;
+  text-align: left;
+  border-bottom: 2px solid #7c83ff;
+}
+.typed {
+  display: block;
+  width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  animation: typed 4s steps(8) infinite;
+}
+@keyframes typed {
+  50%,
+  100% {
+    width: 8ch;
+  }
+}
+.step h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.step h3 em {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  font-size: 12px;
+  font-style: normal;
+  color: #f1c9cc;
+  background: #3a1a1e;
+  border-radius: 50%;
+}
+.step p {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #9aa0ab;
+}
+.why {
+  margin: 14px 24px 0;
+  font-size: 14px;
+  text-align: center;
+  color: #c9ccd3;
+}
+.why b {
+  color: #fff;
+}
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px 18px;
+}
+.go {
+  padding: 12px 30px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  color: #101116;
+  background: #f4efe6;
+  border-radius: 14px;
+}
+.later {
+  padding: 10px;
+  font-size: 14px;
+  color: #9aa0ab;
+  cursor: pointer;
+}
+.time {
+  margin-inline-start: auto;
+  font-size: 12.5px;
+  color: #9aa0ab;
+}
+
+/* A phone: a sheet from the bottom, the steps one under another. */
+@media (max-width: 767px) {
+  .veil {
+    place-items: end stretch;
+    padding: 0;
+  }
+  .modal {
+    width: 100%;
+    max-height: 96%;
+    border-radius: 24px 24px 0 0;
+  }
+  .hero {
+    height: 170px;
+  }
+  .heroText {
+    right: 18px;
+    left: 18px;
+  }
+  .heroText h2 {
+    font-size: 21px;
+  }
+  .heroText p {
+    font-size: 13px;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 10px 14px 0;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 128px minmax(0, 1fr);
+    column-gap: 12px;
+    padding: 8px;
+  }
+  .demo {
+    grid-row: span 2;
+    height: 82px;
+    margin: 0;
+    padding: 5px;
+  }
+  .step h3 {
+    align-self: end;
+  }
+  .step p {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .question {
+    font-size: 12px;
+  }
+  .options {
+    gap: 3px;
+  }
+  .options small {
+    display: none;
+  }
+  .options span {
+    font-size: 10px;
+  }
+  .line {
+    font-size: 17px;
+  }
+  .why {
+    margin: 10px 14px 0;
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+  .foot {
+    position: sticky;
+    bottom: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: #101116;
+  }
+  .go {
+    width: 100%;
+  }
+  .later {
+    padding: 4px 10px;
+  }
+  .time {
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal,
+  .step,
+  .wave i,
+  .options .right,
+  .typed {
+    animation: none;
+  }
+  .typed {
+    width: 8ch;
+  }
+}

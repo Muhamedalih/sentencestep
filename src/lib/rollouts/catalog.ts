@@ -76,6 +76,7 @@ export const ROLLOUT_IDS = [
   "blackFriday",
   "passageFinish",
   "episodeCorner",
+  "seriesIntro",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -931,6 +932,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Needs the series (“passageSeries”) open for the same people. Only episodes whose next one is written ask a question (episodes 1 and 2 today).",
       "The guess is kept in the learner's own browser: on another device the next episode opens as usual, without the reveal.",
       "The bell needs SESSION_REMINDER_MAX_PER_RUN set on the server, and reaches Google-verified addresses only.",
+    ],
+  },
+  seriesIntro: {
+    id: "seriesIntro",
+    audience: "learner",
+    title: "Series: the first-visit explanation",
+    description:
+      "A pop-up the first time someone opens the Series page: the Red Book cover, four moving steps (the story, listening, the questions inside an episode, writing its scene and words), one line on why it works, and a button that starts the episode whose turn it is.",
+    notes: [
+      "Shown once per browser. Adding ?intro=1 to the Series page's address shows it again.",
+      "It promises the scene writing, so open “dailyScene” to the same people.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
   passageSeries: {

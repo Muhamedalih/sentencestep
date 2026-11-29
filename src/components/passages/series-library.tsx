@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { PassagesMobileTabs } from "@/components/passages/passages-mobile-tabs";
 import { SeriesAdminPreview } from "@/components/passages/series-admin-preview";
+import { SeriesIntro } from "@/components/passages/series-intro";
 import type { SeriesPreview } from "@/components/passages/series-stage-props";
 import { useLocale } from "@/components/providers/locale-provider";
 import { EPISODE_CROPS, SERIES_ART } from "@/lib/passages/series-art";
@@ -61,6 +62,7 @@ export function SeriesLibrary({
   startingLevel,
   seriesPreview,
   progress,
+  intro,
 }: {
   /** Series episodes (see series.ts). */
   series: PassageSummary[];
@@ -69,6 +71,8 @@ export function SeriesLibrary({
   /** An admin's quick try of the series stages; null for everyone else. */
   seriesPreview: { userId: string; previews: SeriesPreview[] } | null;
   progress: PassageProgress[];
+  /** Whether the first-visit explanation may show (permission seriesIntro). */
+  intro: boolean;
 }) {
   const { t, locale } = useLocale();
   const labels = seriesSectionLabels(locale);
@@ -78,6 +82,9 @@ export function SeriesLibrary({
   const [chosenId, setChosenId] = useState<string | null>(null);
   const chosen = shelves.find((entry) => entry.series.id === chosenId) ?? shelves[0];
   const episodes = chosen ? placed(chosen, progressById) : [];
+  // The explanation's button starts the learner's own level (the first shelf), whatever is chosen.
+  const own = shelves[0] ? placed(shelves[0], progressById) : [];
+  const start = own.find((one) => one.state === "next")?.passage ?? own[0]?.passage;
   // The quick try belongs to the chosen series' own episodes.
   const ids = new Set(chosen?.series.episodes.map((episode) => episode.passageId));
   const previews = seriesPreview?.previews.filter((one) => ids.has(one.ask.guess.after)) ?? [];
@@ -85,6 +92,12 @@ export function SeriesLibrary({
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
       <PassagesMobileTabs active="series" />
+      {intro && start && (
+        <SeriesIntro
+          href={`/learn/passages/${start.id}`}
+          episode={episodeOf(start.id, locale)?.number ?? 1}
+        />
+      )}
       <header className="mb-6" dir={textDir}>
         <h1 className="mb-1.5 text-[34px] leading-tight font-bold">{labels.series}</h1>
         <p className="text-muted-foreground">{labels.intro}</p>
