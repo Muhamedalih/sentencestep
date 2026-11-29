@@ -1921,6 +1921,8 @@ export interface Dictionary {
     completeHeading: string;
     /** "{correct} of {total} right on the first try" */
     score: string;
+    /** The line beside the large score on the new finish page (passageFinish): the score itself is shown as "3/10". */
+    scoreLabel: string;
     wordsHeading: string;
     wordsBody: string;
     practiceWords: string;

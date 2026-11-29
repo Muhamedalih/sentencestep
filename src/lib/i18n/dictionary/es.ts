@@ -129,7 +129,8 @@ export const es: Dictionary = {
     heading: "Elige tu idioma",
     subtitle:
       "Lo usaremos para explicar las lecciones, pistas y traducciones mientras aprendes inglés.",
-    subtitleDe: "Lo usaremos para explicar las lecciones, pistas y traducciones mientras aprendes alemán.",
+    subtitleDe:
+      "Lo usaremos para explicar las lecciones, pistas y traducciones mientras aprendes alemán.",
     confirm: "Continuar",
   },
   twoFactor: {
@@ -1580,7 +1581,8 @@ export const es: Dictionary = {
     checkYourself: "Compruébalo",
     recallHint: "Responde de memoria: el texto se aclara cuando eliges.",
     examEyebrow: "Examen completo",
-    examIntro: "Cinco preguntas sobre todo el texto. Lo tienes al lado: vuelve a él cuando quieras.",
+    examIntro:
+      "Cinco preguntas sobre todo el texto. Lo tienes al lado: vuelve a él cuando quieras.",
     examTabText: "Texto",
     examTabQuestions: "Preguntas",
     examAnswered: "{n} de {total} respondidas",
@@ -1613,6 +1615,7 @@ export const es: Dictionary = {
     tipsStart: "Empezar",
     completeHeading: "Texto completado",
     score: "{correct} de {total} correctas a la primera",
+    scoreLabel: "correctas a la primera",
     wordsHeading: "Palabras de este texto",
     wordsBody: "Estas palabras se convierten en una lección en Listas de palabras.",
     practiceWords: "Practicar estas palabras",

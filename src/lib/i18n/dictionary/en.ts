@@ -1536,7 +1536,8 @@ export const en: Dictionary = {
     checkYourself: "Check yourself",
     recallHint: "Answer from memory — the text clears once you pick.",
     examEyebrow: "Full exam",
-    examIntro: "Five questions about the whole passage. The text is beside you: look back whenever you like.",
+    examIntro:
+      "Five questions about the whole passage. The text is beside you: look back whenever you like.",
     examTabText: "Text",
     examTabQuestions: "Questions",
     examAnswered: "{n} of {total} answered",
@@ -1569,6 +1570,7 @@ export const en: Dictionary = {
     tipsStart: "Start",
     completeHeading: "Passage complete",
     score: "{correct} of {total} right on the first try",
+    scoreLabel: "right on the first try",
     wordsHeading: "Words from this passage",
     wordsBody: "These words become a lesson in Word Lists.",
     practiceWords: "Practice these words",

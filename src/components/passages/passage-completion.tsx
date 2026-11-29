@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useAnnounceLessonFinished } from "@/lib/billing/lesson-finished";
 import Link from "next/link";
 import { motion, useReducedMotion, type Variants } from "framer-motion";
@@ -9,6 +9,7 @@ import { ArrowRight, Check, Loader2, Trophy, Volume2 } from "lucide-react";
 import { HybridMomentCard } from "@/components/hybrid/hybrid-moment-card";
 import { PassageButton, PassageLinkButton } from "@/components/passages/passage-button";
 import type { PassageAnswer } from "@/components/passages/passage-question-dock";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { scorePercent } from "@/lib/passages/progress";
 import { splitAroundWord } from "@/lib/passages/text";
@@ -30,6 +31,12 @@ import { cn } from "@/lib/utils";
  * voice: one with no recorded clip has no speaker button at all, never the
  * browser's own voice.
  */
+
+// The new finish page (permission passageFinish) shares the Stories finish page's colours and button size.
+const FINISH_GREEN = "#3dba5f";
+const FINISH_INK = "#14192b";
+const FINISH_BUTTON =
+  "flex h-[4.5rem] items-center justify-center rounded-2xl px-4 text-center text-xl font-semibold transition-[transform,background-color,opacity] hover:-translate-y-0.5 active:scale-[0.97] sm:h-20";
 
 function useWordSpeaker() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -108,6 +115,7 @@ export function PassageCompletion({
   const { t, locale } = useLocale();
   const reduced = useReducedMotion();
   const speaker = useWordSpeaker();
+  const finishLook = useFeatures().rollouts.passageFinish;
   // A series episode (see series.ts) ends on the question the next one answers.
   const episode = episodeOf(passage.id, locale);
 
@@ -127,6 +135,220 @@ export function PassageCompletion({
         hidden: { opacity: 0, y: 14 },
         visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 340, damping: 28 } },
       };
+
+  // Permission passageFinish: the finish page in the look of the Stories finish page.
+  if (finishLook) {
+    const wayOn = todayNext
+      ? {
+          href: todayNext.href,
+          label: todayNext.scene ? sceneStrings(locale).fromPassage : t.today.continueStory,
+        }
+      : nextPassage
+        ? { href: `/learn/passages/${nextPassage.id}`, label: t.passages.nextPassage }
+        : null;
+    const strips = (episode ? 1 : 0) + rewardLines.length;
+    const buttonCount = wayOn ? 3 : 2;
+
+    return (
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-9 lg:gap-10">
+        <motion.div
+          initial={reduced ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          // The page stays LTR (a product rule); only this text block follows the Arabic text.
+          dir={locale === "ar" ? "rtl" : "ltr"}
+          className="flex flex-col gap-4"
+        >
+          <h2 className="text-[clamp(2.4rem,5vw,4rem)] leading-tight font-extrabold tracking-tight text-balance">
+            {t.passages.completeHeading}
+          </h2>
+          <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
+            <span
+              dir="ltr"
+              style={{ color: percent >= 80 ? FINISH_GREEN : undefined }}
+              className="text-[clamp(3.2rem,7vw,5.5rem)] leading-none font-extrabold tabular-nums"
+            >
+              {correct}/{total}
+            </span>
+            <span className="text-muted-foreground pb-2 text-xl font-medium">
+              {t.passages.scoreLabel}
+            </span>
+          </div>
+          <div dir="ltr" className="flex w-full max-w-md gap-1.5" aria-hidden="true">
+            {allQuestions.map((question) => (
+              <span
+                key={question.id}
+                className={cn(
+                  "h-1.5 flex-1 rounded-full",
+                  answers[question.id]?.correct ? "bg-success" : "bg-danger/70",
+                )}
+              />
+            ))}
+          </div>
+          <span className="sr-only">{percent}%</span>
+        </motion.div>
+
+        {passage.words.length > 0 && (
+          <section aria-label={t.passages.wordsHeading}>
+            <motion.ul
+              variants={listVariants}
+              initial="hidden"
+              animate="visible"
+              style={{ "--cols": Math.min(passage.words.length, 5) } as CSSProperties}
+              className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-[repeat(var(--cols),minmax(0,1fr))]"
+            >
+              {passage.words.map((word) => (
+                <motion.li
+                  key={word.id}
+                  variants={itemVariants}
+                  style={{
+                    background: "linear-gradient(160deg, #e1ded6 0%, #f7f4ec 100%)",
+                    color: FINISH_INK,
+                  }}
+                  className="flex min-h-36 flex-col justify-between gap-3 rounded-3xl p-5 sm:min-h-40"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span
+                      dir="ltr"
+                      lang="en"
+                      className="min-w-0 text-[clamp(1.2rem,1.6vw,1.45rem)] leading-tight font-bold"
+                    >
+                      {word.word}
+                    </span>
+                    {word.audioUrl && (
+                      <button
+                        type="button"
+                        onClick={() => speaker.speak(word)}
+                        aria-label={`${t.passages.listenToWord}: ${word.word}`}
+                        className={cn(
+                          "-me-1.5 -mt-1 flex size-8 shrink-0 items-center justify-center rounded-full text-[#6b6f7d] transition-colors outline-none hover:bg-black/8 hover:text-[#14192b] focus-visible:ring-2 focus-visible:ring-black/30 pointer-coarse:size-11",
+                          speaker.playingId === word.id && "bg-black/8 text-[#14192b]",
+                        )}
+                      >
+                        {speaker.loadingId === word.id ? (
+                          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Volume2 className="size-4" aria-hidden="true" />
+                        )}
+                      </button>
+                    )}
+                  </div>
+                  {meaningsAvailable && (
+                    <span dir="rtl" lang="ar" className="text-lg" style={{ color: "#5a5f6e" }}>
+                      {word.hintAr}
+                    </span>
+                  )}
+                </motion.li>
+              ))}
+            </motion.ul>
+          </section>
+        )}
+
+        {strips > 0 && (
+          <div className={cn("grid gap-4", strips > 1 && "sm:grid-cols-2")}>
+            {episode && (
+              <div className="border-border flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl border px-5 py-4">
+                <div className="min-w-0" dir="auto">
+                  <p className="text-muted-foreground text-sm">
+                    <bdi>
+                      {seriesLabels(locale).episode(episode.number, episode.total)} ·{" "}
+                      {episode.number === episode.total
+                        ? seriesLabels(locale).end
+                        : seriesLabels(locale).next}
+                    </bdi>
+                  </p>
+                  <p className="mt-1 text-lg font-semibold" dir="auto">
+                    {episode.next}
+                  </p>
+                </div>
+                {guess && (
+                  <button
+                    type="button"
+                    onClick={guess.onOpen}
+                    className="text-primary inline-flex items-center gap-1.5 text-base font-semibold"
+                  >
+                    <span dir="auto">{guess.label}</span>
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            )}
+            {rewardLines.map((line) => (
+              <motion.div
+                key={line}
+                initial={reduced ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ type: "spring", stiffness: 340, damping: 24, delay: 0.25 }}
+                className="border-border flex items-center gap-3 rounded-2xl border px-5 py-4"
+              >
+                <Trophy className="text-primary size-5 shrink-0" aria-hidden="true" />
+                <bdi className="text-base font-medium">{line}</bdi>
+              </motion.div>
+            ))}
+          </div>
+        )}
+
+        <div className="flex flex-col items-center gap-4">
+          <div
+            className={cn(
+              "grid w-full gap-4",
+              buttonCount === 3 ? "max-w-3xl sm:grid-cols-3" : "max-w-xl sm:grid-cols-2",
+            )}
+          >
+            {wayOn && (
+              <Link
+                href={wayOn.href}
+                className={cn(FINISH_BUTTON, "bg-foreground text-background hover:opacity-90")}
+              >
+                {wayOn.label}
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={onReadAgain}
+              className={cn(FINISH_BUTTON, "border-border bg-card hover:bg-muted border")}
+            >
+              {t.passages.readAgain}
+            </button>
+            <Link
+              href="/learn/passages"
+              className={cn(FINISH_BUTTON, "border-border bg-card hover:bg-muted border")}
+            >
+              {t.passages.backToAll}
+            </Link>
+          </div>
+
+          {wordsLink && (
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm">
+              <Link href={wordsLink.href} className="text-primary font-semibold hover:underline">
+                {t.passages.practiceWords}
+              </Link>
+              {wordsLink.adminPreview && (
+                <span className="text-muted-foreground text-xs">
+                  Admin preview: this word lesson is hidden from learners.
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        {hybridMoment && (
+          <HybridMomentCard
+            moment="B"
+            passages={hybridMoment.passages}
+            stories={hybridMoment.stories}
+          />
+        )}
+        {!signedIn && (
+          <p className="text-muted-foreground text-center text-sm">
+            <Link href="/login" className="text-primary font-medium hover:underline">
+              {t.passages.signInToSave}
+            </Link>
+          </p>
+        )}
+        {saveFailed && <p className="text-danger text-center text-sm">{t.passages.savingFailed}</p>}
+      </div>
+    );
+  }
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-12">

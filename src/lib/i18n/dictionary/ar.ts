@@ -1525,6 +1525,7 @@ export const ar: Dictionary = {
     tipsStart: "ابدأ",
     completeHeading: "أنهيت النص",
     score: "{correct} من {total} إجابات صحيحة من المحاولة الأولى",
+    scoreLabel: "صحيحة من المحاولة الأولى",
     wordsHeading: "كلمات من هذا النص",
     wordsBody: "تتحول هذه الكلمات إلى درس في قوائم الكلمات.",
     practiceWords: "تدرّب على هذه الكلمات",
