@@ -477,3 +477,77 @@ const LABELS: Record<
 export function seriesLabels(locale: SupportLocale | null | undefined) {
   return LABELS[locale ?? "en"];
 }
+
+/** The two halves of the Passages section (the menu's sub-items and the phone's tabs). */
+const SECTION: Record<"en" | SupportLocale, { series: string; texts: string; intro: string }> = {
+  en: {
+    series: "Series",
+    texts: "Listening texts",
+    intro: "One story, seven episodes. The same people, and a question at the end of each one.",
+  },
+  ar: {
+    series: "المسلسلات",
+    texts: "نصوص الاستماع",
+    intro: "حكاية واحدة في سبع حلقات: الأشخاص أنفسهم، وسؤال في نهاية كل حلقة.",
+  },
+  es: {
+    series: "Series",
+    texts: "Textos para escuchar",
+    intro:
+      "Una historia en siete episodios: las mismas personas y una pregunta al final de cada uno.",
+  },
+  tr: {
+    series: "Diziler",
+    texts: "Dinleme metinleri",
+    intro: "Yedi bölümde tek hikâye: aynı kişiler ve her bölümün sonunda bir soru.",
+  },
+};
+
+export function seriesSectionLabels(locale: SupportLocale | null | undefined) {
+  return SECTION[locale ?? "en"];
+}
+
+/** The series' own rating card, shown once after an episode's lines are written. */
+const RATING: Record<
+  "en" | SupportLocale,
+  {
+    headline: string;
+    subtitle: string;
+    commentPlaceholder: string;
+    thanksTitle: string;
+    thanksBody: string;
+  }
+> = {
+  en: {
+    headline: "How do you like the series?",
+    subtitle: "Your honest opinion decides how the next episodes are made.",
+    commentPlaceholder: "What did you like, and what should we change? (optional)",
+    thanksTitle: "Thank you",
+    thanksBody: "Your rating arrived.",
+  },
+  ar: {
+    headline: "ما رأيك في المسلسل؟",
+    subtitle: "رأيك الصادق هو ما يقرر شكل الحلقات القادمة.",
+    commentPlaceholder: "ما الذي أعجبك، وما الذي نغيّره؟ (اختياري)",
+    thanksTitle: "شكراً لك",
+    thanksBody: "وصلنا تقييمك.",
+  },
+  es: {
+    headline: "¿Qué te parece la serie?",
+    subtitle: "Tu opinión sincera decide cómo serán los próximos episodios.",
+    commentPlaceholder: "¿Qué te gustó y qué deberíamos cambiar? (opcional)",
+    thanksTitle: "Gracias",
+    thanksBody: "Tu valoración ha llegado.",
+  },
+  tr: {
+    headline: "Diziyi nasıl buldun?",
+    subtitle: "Dürüst görüşün sonraki bölümlerin nasıl olacağını belirliyor.",
+    commentPlaceholder: "Neyi beğendin, neyi değiştirelim? (isteğe bağlı)",
+    thanksTitle: "Teşekkürler",
+    thanksBody: "Puanın bize ulaştı.",
+  },
+};
+
+export function seriesRatingCopy(locale: SupportLocale | null | undefined) {
+  return RATING[locale ?? "en"];
+}

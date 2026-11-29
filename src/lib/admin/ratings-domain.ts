@@ -21,7 +21,7 @@ export const RATINGS_PAGE_SIZE = 25;
  * words of Word Lists (a rating of the words section too, told apart by its lesson id).
  * They are listed and counted apart, and only the app's own ratings make the site's average.
  */
-export type RatingsSource = "app" | "passages" | "video" | "words" | "rounds";
+export type RatingsSource = "app" | "passages" | "series" | "video" | "words" | "rounds";
 
 /**
  * Inside the "app" source, where in the app the rating was given: after a Daily lesson ("normal"),
@@ -65,7 +65,11 @@ function first(value: string | string[] | undefined): string | undefined {
 }
 
 function parseSource(value: string | undefined): RatingsSource {
-  return value === "passages" || value === "video" || value === "words" || value === "rounds"
+  return value === "passages" ||
+    value === "series" ||
+    value === "video" ||
+    value === "words" ||
+    value === "rounds"
     ? value
     : "app";
 }

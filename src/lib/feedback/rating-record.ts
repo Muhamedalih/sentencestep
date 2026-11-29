@@ -36,6 +36,13 @@ export const GERMAN_ROUNDS_RATING_LESSON_ID = "de-rounds";
  */
 export const VIDEO_RATING_MODE = "video";
 
+/**
+ * A rating of the series, given once after an episode's lines are written. It is saved with the
+ * Passages' mode (so it stays out of the app's average with no database change) and told apart by
+ * this prefix before the episode's id: Admin > Ratings lists it on its own Series tab.
+ */
+export const SERIES_RATING_PREFIX = "series:";
+
 export type AppRatingInsert = Database["public"]["Tables"]["app_ratings"]["Insert"];
 
 export interface AppRatingSubmission {

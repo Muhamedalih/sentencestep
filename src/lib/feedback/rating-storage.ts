@@ -23,6 +23,7 @@ const keyFor = (key: string, language: TargetLanguage) =>
 const RATED_KEY = "looma:rated-app:v1";
 const RATED_PASSAGES_KEY = "looma:rated-passages:v1";
 const RATED_VIDEO_KEY = "looma:rated-video:v1";
+const RATED_SERIES_KEY = "looma:rated-series:v1";
 const ANON_ID_KEY = "looma:rating-anon-id:v1";
 const RATED_ROUNDS_KEY = "looma:rated-rounds:v2";
 
@@ -82,6 +83,25 @@ export function markRatedVideo(): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(RATED_VIDEO_KEY, "1");
+  } catch {
+    // Best-effort only — worst case the card can show again later.
+  }
+}
+
+/** The same one-time gate for the series' own rating card (see SeriesRatingPrompt). */
+export function hasRatedSeries(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    return window.localStorage.getItem(RATED_SERIES_KEY) === "1";
+  } catch {
+    return true;
+  }
+}
+
+export function markRatedSeries(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(RATED_SERIES_KEY, "1");
   } catch {
     // Best-effort only — worst case the card can show again later.
   }

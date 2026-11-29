@@ -21,6 +21,7 @@ import {
   type PronunciationButtonHandle,
   type PronunciationStatus,
 } from "@/components/learning/pronunciation-button";
+import { SeriesRatingPrompt } from "@/components/passages/series-rating-prompt";
 import { SharedInputHost, SharedInputProvider } from "@/components/learning/shared-input";
 import { ShiftReplayHint } from "@/components/learning/shift-replay-hint";
 import { TapToStartOverlay } from "@/components/learning/typing-sentence";
@@ -331,6 +332,8 @@ export function SceneLines({
       <div className="h-app relative flex w-full flex-col overflow-hidden" dir="ltr">
         <SharedInputHost />
         {!allDone && <ShiftReplayHint />}
+        {/* A series episode's lines are written: the series is rated here, before its words. */}
+        {allDone && episodeOf(passageId, locale) && <SeriesRatingPrompt passageId={passageId} />}
         {mounted && !hasStarted && !allDone && (
           <TapToStartOverlay
             heading={t.lesson.tapToStartHeading}

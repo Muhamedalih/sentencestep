@@ -54,7 +54,7 @@ export function StoriesMobileTabs({
   );
 }
 
-function TabLink({
+export function TabLink({
   href,
   active,
   children,

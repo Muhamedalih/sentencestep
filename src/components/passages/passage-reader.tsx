@@ -29,6 +29,7 @@ import {
   usePassagePreferences,
   writeTipsSeen,
 } from "@/hooks/use-passage-preferences";
+import { episodeOf, seriesSectionLabels } from "@/lib/passages/series";
 import { questTitle } from "@/lib/features/quest-labels";
 import { savePassageProgressAction } from "@/lib/passages/actions";
 import { posterArtFor } from "@/lib/passages/art";
@@ -497,9 +498,16 @@ export function PassageReader({
       <PassageBackdrop src={passage.backgroundUrl} />
       <header className="border-border/60 bg-background/90 sticky top-0 z-30 border-b backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2.5 sm:px-6">
-          <PassageLinkButton href="/learn/passages" variant="quiet" size="sm" className="-ms-1">
+          <PassageLinkButton
+            href={episodeOf(passage.id, locale) ? "/learn/passages/series" : "/learn/passages"}
+            variant="quiet"
+            size="sm"
+            className="-ms-1"
+          >
             <ArrowLeft className="size-4" aria-hidden="true" />
-            {t.passages.backToAll}
+            {episodeOf(passage.id, locale)
+              ? seriesSectionLabels(locale).series
+              : t.passages.backToAll}
           </PassageLinkButton>
           <div className="flex-1" />
           {!complete && (

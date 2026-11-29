@@ -14,6 +14,7 @@ import {
   PASSAGES_RATING_MODE,
   GERMAN_ROUNDS_RATING_LESSON_ID,
   ROUNDS_RATING_LESSON_ID,
+  SERIES_RATING_PREFIX,
   VIDEO_RATING_MODE,
   WORDS_RATING_MODE,
 } from "@/lib/feedback/rating-record";
@@ -46,7 +47,10 @@ function inLanguage<
 const ROUNDS_IDS = [ROUNDS_RATING_LESSON_ID, GERMAN_ROUNDS_RATING_LESSON_ID];
 const NOT_ROUNDS_IDS = `(${ROUNDS_IDS.join(",")})`;
 
-type ModeScope = { only: string; rounds?: boolean } | { except: string };
+/** The series' ratings share the mode "passages": the prefix of the lesson id tells the two tabs apart. */
+const SERIES_IDS = `${SERIES_RATING_PREFIX}%`;
+
+type ModeScope = { only: string; rounds?: boolean; series?: boolean } | { except: string };
 
 /**
  * Which `mode`s a tab shows: one mode (a section's own tab, or one section of the app: the rating pop-up
@@ -57,6 +61,8 @@ type ModeScope = { only: string; rounds?: boolean } | { except: string };
 function modeScope(source: RatingsSource, section: RatingsSection): ModeScope {
   if (source === "rounds") return { only: sourceMode(source), rounds: true };
   if (source === "words") return { only: sourceMode(source), rounds: false };
+  if (source === "passages") return { only: sourceMode(source), series: false };
+  if (source === "series") return { only: sourceMode(source), series: true };
   if (source !== "app") return { only: sourceMode(source) };
   return section === "all" ? { except: APP_EXCLUDED_MODES } : { only: section };
 }
@@ -100,6 +106,8 @@ export async function listAppRatings(
     query = query.eq("mode", scope.only);
     if (scope.rounds === true) query = query.in("lesson_id", ROUNDS_IDS);
     if (scope.rounds === false) query = query.not("lesson_id", "in", NOT_ROUNDS_IDS);
+    if (scope.series === true) query = query.like("lesson_id", SERIES_IDS);
+    if (scope.series === false) query = query.not("lesson_id", "like", SERIES_IDS);
   } else {
     query = query.not("mode", "in", scope.except);
   }
@@ -162,6 +170,8 @@ export async function getAppRatingsOverview(
       query = query.eq("mode", scope.only);
       if (scope.rounds === true) query = query.in("lesson_id", ROUNDS_IDS);
       if (scope.rounds === false) query = query.not("lesson_id", "in", NOT_ROUNDS_IDS);
+      if (scope.series === true) query = query.like("lesson_id", SERIES_IDS);
+      if (scope.series === false) query = query.not("lesson_id", "like", SERIES_IDS);
     } else {
       query = query.not("mode", "in", scope.except);
     }
@@ -180,13 +190,17 @@ export async function getAppRatingsOverview(
   };
 
   const [distribution, isNew, withComment, isPublic, isPublicWithComment] = await Promise.all([
-    source === "passages"
-      ? supabase.rpc("passage_rating_distribution")
-      : source === "video"
-        ? supabase.rpc("video_rating_distribution")
-        : source === "words" || source === "rounds" || section !== "all" || language !== null
-          ? perStar().then((data) => ({ data, error: null }))
-          : supabase.rpc("app_rating_distribution"),
+    source === "video"
+      ? supabase.rpc("video_rating_distribution")
+      : // The database's passages function would count the series' ratings too, so both are read here.
+        source === "passages" ||
+          source === "series" ||
+          source === "words" ||
+          source === "rounds" ||
+          section !== "all" ||
+          language !== null
+        ? perStar().then((data) => ({ data, error: null }))
+        : supabase.rpc("app_rating_distribution"),
     head().eq("status", "new"),
     head().neq("status", "archived").neq("comment", ""),
     head().neq("status", "archived").eq("is_public", true),
@@ -216,14 +230,16 @@ export async function countNewRatingsBySource(
       language,
     );
 
-  const [passages, video, words, rounds, app] = await Promise.all([
-    unread().eq("mode", PASSAGES_RATING_MODE),
+  const [passages, series, video, words, rounds, app] = await Promise.all([
+    unread().eq("mode", PASSAGES_RATING_MODE).not("lesson_id", "like", SERIES_IDS),
+    unread().eq("mode", PASSAGES_RATING_MODE).like("lesson_id", SERIES_IDS),
     unread().eq("mode", VIDEO_RATING_MODE),
     unread().eq("mode", WORDS_RATING_MODE).not("lesson_id", "in", NOT_ROUNDS_IDS),
     unread().eq("mode", WORDS_RATING_MODE).in("lesson_id", ROUNDS_IDS),
     unread().not("mode", "in", APP_EXCLUDED_MODES),
   ]);
   if (passages.error) throw passages.error;
+  if (series.error) throw series.error;
   if (video.error) throw video.error;
   if (words.error) throw words.error;
   if (rounds.error) throw rounds.error;
@@ -231,6 +247,7 @@ export async function countNewRatingsBySource(
   return {
     app: app.count ?? 0,
     passages: passages.count ?? 0,
+    series: series.count ?? 0,
     video: video.count ?? 0,
     words: words.count ?? 0,
     rounds: rounds.count ?? 0,
