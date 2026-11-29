@@ -33,6 +33,7 @@ import {
   type ContactStrings,
 } from "@/lib/contact/instagram";
 import { ruleStrings } from "@/lib/daily-rule/strings";
+import { seriesSectionLabels } from "@/lib/passages/series";
 import { learnLanguageStrings } from "@/lib/learn-language-strings";
 import { videoNewLabel, videoStrings } from "@/lib/video-dictation/strings";
 import { wordDropStrings } from "@/lib/word-drop/strings";
@@ -88,6 +89,7 @@ export function LearnSidebar({
   isAdminUser = false,
   libraryOpen,
   passagesEnabled = false,
+  seriesSection = false,
   mobilePath = false,
   rulesEnabled = false,
   videoEnabled = false,
@@ -103,6 +105,8 @@ export function LearnSidebar({
   libraryOpen?: boolean;
   /** The "passages" feature switch, resolved for this visitor — the nav item exists only while it is open to them (Admin preview: admins only). */
   passagesEnabled?: boolean;
+  /** The Passages section is split for this visitor (see viewerHasSeriesSection): «Passages» opens the series and grows «Series» and «Listening texts» beneath it. */
+  seriesSection?: boolean;
   /** The mobilePath permission, resolved for this visitor: below md: the bottom bar becomes Path, Passages, Stories, Lessons and More, whose sheet holds Words, the rule library, the Library and Video (the desktop sidebar is unchanged). */
   mobilePath?: boolean;
   /** The "dailyRule" permission, resolved for this visitor (and signed in): the rule library, «قواعدي», is a menu item from md: up, and a tile in the phone's More sheet. */
@@ -125,7 +129,8 @@ export function LearnSidebar({
   const pathname = usePathname();
   const { t, dir, locale } = useLocale();
   // Until the learner has opened «فيديو» once, its button wears a small «new» word (see useVideoNew).
-  const videoIsNew = useVideoNew(pathname.startsWith("/learn/video")) && videoEnabled && !videoLocked;
+  const videoIsNew =
+    useVideoNew(pathname.startsWith("/learn/video")) && videoEnabled && !videoLocked;
   const newLabel = videoNewLabel(locale);
   const lockedStrings = learnLanguageStrings(locale);
   // Same small «new» word on Words, until it has been opened once.
@@ -178,6 +183,7 @@ export function LearnSidebar({
   // Passages sits right after Stories (the two reading-flavoured sections) and, like
   // Library, only exists while the section is open to this visitor — see
   // passagesEnabled (the "passages" feature switch: Admin preview = admins only).
+  const passagesHref = seriesSection ? "/learn/passages/series" : "/learn/passages";
   const NAV_ITEMS = [
     { key: "home", href: "/learn", label: t.nav.home, icon: Home },
     {
@@ -186,7 +192,7 @@ export function LearnSidebar({
       label: t.nav.stories,
       icon: NotebookText,
     },
-    { key: "passages", href: "/learn/passages", label: t.nav.passages, icon: Headphones },
+    { key: "passages", href: passagesHref, label: t.nav.passages, icon: Headphones },
     { key: "video", href: "/learn/video", label: videoStrings(locale).navLabel, icon: Play },
     { key: "library", href: "/learn/library", label: t.nav.library, icon: Library },
     { key: "words", href: "/learn/words", label: t.myWords.title, icon: BookMarked },
@@ -221,7 +227,7 @@ export function LearnSidebar({
     ? [
         { key: "home", href: "/learn", label: t.mobilePath.navPath, icon: Home },
         ...(passagesEnabled
-          ? [{ key: "passages", href: "/learn/passages", label: t.nav.passages, icon: Headphones }]
+          ? [{ key: "passages", href: passagesHref, label: t.nav.passages, icon: Headphones }]
           : []),
         { key: "stories", href: "/learn/stories", label: t.nav.stories, icon: NotebookText },
         { key: "path", href: "/learn/path", label: t.mobilePath.navLessons, icon: Route },
@@ -307,9 +313,11 @@ export function LearnSidebar({
   const subNavHrefs =
     active === "stories"
       ? ["/learn/stories", "/learn/normal"]
-      : active === "library" && showLibrary
-        ? ["/learn/library", "/learn/library/novels"]
-        : [];
+      : active === "passages" && seriesSection
+        ? ["/learn/passages/series", "/learn/passages"]
+        : active === "library" && showLibrary
+          ? ["/learn/library", "/learn/library/novels"]
+          : [];
   useDeferredPrefetch(subNavHrefs, 0);
   // «فيديو» is entered with a full page load (see SidebarLink's fullLoad), so there is nothing to warm for it.
   useDeferredPrefetch(
@@ -412,22 +420,37 @@ export function LearnSidebar({
                     isSubActive: pathname.startsWith("/learn/stories"),
                   },
                 ]
-              : item.key === "library" && isActive && showLibrary
+              : item.key === "passages" && isActive && seriesSection
                 ? [
                     {
-                      key: "books",
-                      href: "/learn/library",
-                      label: t.bookLibrary.booksTabLabel,
-                      isSubActive: !pathname.startsWith("/learn/library/novels"),
+                      key: "series",
+                      href: "/learn/passages/series",
+                      label: seriesSectionLabels(locale).series,
+                      isSubActive: pathname.startsWith("/learn/passages/series"),
                     },
                     {
-                      key: "novels",
-                      href: "/learn/library/novels",
-                      label: t.bookLibrary.novelsTabLabel,
-                      isSubActive: pathname.startsWith("/learn/library/novels"),
+                      key: "texts",
+                      href: "/learn/passages",
+                      label: seriesSectionLabels(locale).texts,
+                      isSubActive: !pathname.startsWith("/learn/passages/series"),
                     },
                   ]
-                : null;
+                : item.key === "library" && isActive && showLibrary
+                  ? [
+                      {
+                        key: "books",
+                        href: "/learn/library",
+                        label: t.bookLibrary.booksTabLabel,
+                        isSubActive: !pathname.startsWith("/learn/library/novels"),
+                      },
+                      {
+                        key: "novels",
+                        href: "/learn/library/novels",
+                        label: t.bookLibrary.novelsTabLabel,
+                        isSubActive: pathname.startsWith("/learn/library/novels"),
+                      },
+                    ]
+                  : null;
 
           if (!subItems) return [navLink];
 

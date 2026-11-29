@@ -18,10 +18,13 @@ import {
   getOrCreateAnonId,
   markRatedApp,
   markRatedPassages,
+  markRatedSeries,
   markRatedVideo,
 } from "@/lib/feedback/rating-storage";
+import { SERIES_RATING_PREFIX } from "@/lib/feedback/rating-record";
 import { languageOfContentId } from "@/lib/learn-language";
 import { popIn, transitions } from "@/lib/motion";
+import { seriesRatingCopy } from "@/lib/passages/series";
 import { cn } from "@/lib/utils";
 import { videoRatingCopy } from "@/lib/video-dictation/strings";
 import type { LearningMode } from "@/types/content";
@@ -68,7 +71,7 @@ export interface RatingModalProps {
   onOpenChange: (open: boolean) => void;
   lessonId: string;
   /** "settings" identifies a rating given from the always-available Settings card rather than right after a real lesson; "passages" is the Passages section's own card (the lessonId is then the passage). */
-  mode: LearningMode | "settings" | "passages" | "words" | "video";
+  mode: LearningMode | "settings" | "passages" | "words" | "video" | "series";
   /** The stars already chosen when it opens — for a caller that took the first tap itself (a story's quiet row of stars, see StoryRatingRow). */
   initialRating?: number;
   /** Called with the rating once it has been sent. */
@@ -80,15 +83,17 @@ type Dictionary = ReturnType<typeof useLocale>["t"];
 
 /** The headline and words of the card for one section: the app's own, or the section's that opened it. */
 function sectionCopy(mode: RatingModalProps["mode"], t: Dictionary, locale: Locale) {
-  return mode === "passages"
-    ? { ...t.rateApp, ...t.passages.rating }
-    : mode === "words"
-      ? { ...t.rateApp, ...t.myWords.rating }
-      : mode === "video"
-        ? { ...t.rateApp, ...videoRatingCopy(locale) }
-        : mode === "stories"
-          ? { ...t.rateApp, ...t.lesson.storyEnd.rating }
-          : t.rateApp;
+  return mode === "series"
+    ? { ...t.rateApp, ...seriesRatingCopy(locale) }
+    : mode === "passages"
+      ? { ...t.rateApp, ...t.passages.rating }
+      : mode === "words"
+        ? { ...t.rateApp, ...t.myWords.rating }
+        : mode === "video"
+          ? { ...t.rateApp, ...videoRatingCopy(locale) }
+          : mode === "stories"
+            ? { ...t.rateApp, ...t.lesson.storyEnd.rating }
+            : t.rateApp;
 }
 
 /**
@@ -116,14 +121,16 @@ function sendRating({
   void submitAppRatingAction({
     rating,
     comment,
-    lessonId,
-    mode,
+    // The series' rating travels as a Passages one with its prefix (see SERIES_RATING_PREFIX).
+    lessonId: mode === "series" ? `${SERIES_RATING_PREFIX}${lessonId}` : lessonId,
+    mode: mode === "series" ? "passages" : mode,
     locale,
     anonId: getOrCreateAnonId(),
     contactEmail: isGuest ? email : undefined,
   });
   const language = languageOfContentId(lessonId);
-  if (mode === "passages") markRatedPassages(language);
+  if (mode === "series") markRatedSeries();
+  else if (mode === "passages") markRatedPassages(language);
   else if (mode === "video") markRatedVideo();
   else if (mode !== "words") markRatedApp(language);
 }

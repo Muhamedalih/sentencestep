@@ -3,6 +3,7 @@ import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLearnLanguage, isGermanOpen } from "@/lib/learn-language-server";
+import { viewerHasSeriesSection } from "@/lib/passages/series-viewer";
 import { getCurrentUser } from "@/lib/supabase/auth";
 
 /**
@@ -19,11 +20,14 @@ export async function ViewerLearnSidebar() {
   // costs nothing (the pages check the same rule: see canOpenLibrary).
   const libraryOpen = isAdminUser || (features.rollouts.libraryGift && (await hasPremiumAccess()));
 
+  const seriesSection = await viewerHasSeriesSection();
+
   return (
     <LearnSidebar
       isAdminUser={isAdminUser}
       libraryOpen={libraryOpen}
       passagesEnabled={features.passages.enabled}
+      seriesSection={seriesSection}
       mobilePath={features.rollouts.mobilePath}
       rulesEnabled={Boolean(user) && features.rollouts.dailyRule}
       videoEnabled={features.rollouts.videoDictation}

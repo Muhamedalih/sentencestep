@@ -1,5 +1,5 @@
 import { getLearnLanguage } from "@/lib/learn-language-server";
-import { viewerSeriesEpisodes } from "@/lib/passages/series-viewer";
+import { viewerHasSeriesSection } from "@/lib/passages/series-viewer";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -13,14 +13,11 @@ import { getLocale } from "@/lib/i18n/get-locale";
 import { canOpenPassage, openablePassages } from "@/lib/passages/access";
 import { localizeSummary } from "@/lib/passages/localize";
 import { recommendedPassageId } from "@/lib/passages/progress";
-import { seriesPreviews } from "@/lib/passages/series-guess-load";
 import {
   fetchGermanPassageSummaries,
   fetchPassageProgress,
   fetchPassageSummaries,
 } from "@/lib/passages/queries";
-import { fetchProgressCached } from "@/lib/progress/cached";
-import { todayLocalISODate } from "@/lib/progress/streak";
 import { getCurrentUser } from "@/lib/supabase/auth";
 
 // A learner's own progress (Continue / Done) and the live Passages switch decide
@@ -74,24 +71,9 @@ export default async function PassagesPage() {
 
   const progressById = new Map(progress.map((entry) => [entry.passageId, entry]));
 
-  // The series shelf (permission passageSeries): its episodes are drafts, so an admin's for now.
-  const series = (await viewerSeriesEpisodes()).map((summary) =>
-    localizeSummary(summary, pageLocale),
-  );
-  // The learner's level puts its series first; read only for someone who is shown series at all.
-  const startingLevel =
-    series.length > 0 ? (await fetchProgressCached(todayLocalISODate())).startingLevel : null;
-
   return (
     <PassagesLibrary
-      series={series}
-      startingLevel={startingLevel}
-      // The admin's quick try of «What happens next?»: never for a learner, nor an admin looking as one.
-      seriesPreview={
-        user && isAdminUser && !learnerView && features.rollouts.seriesGuess && series.length > 0
-          ? { userId: user.id, previews: seriesPreviews(pageLocale) }
-          : null
-      }
+      split={await viewerHasSeriesSection()}
       passages={passages}
       progress={progress}
       upNextId={recommendedPassageId(

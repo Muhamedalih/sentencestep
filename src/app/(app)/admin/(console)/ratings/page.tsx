@@ -114,11 +114,12 @@ export default async function AdminRatingsPage({
     ]);
   const forPassages = filter.source === "passages";
   const forVideo = filter.source === "video";
+  const forSeries = filter.source === "series";
   const forWords = filter.source === "words";
   const forRounds = filter.source === "rounds";
   // Passages, Video and Words are kept apart from the app's own ratings; a section of the App tab is
   // part of them (the site's average is made of every section together).
-  const keptApart = forPassages || forVideo || forWords || forRounds;
+  const keptApart = forPassages || forSeries || forVideo || forWords || forRounds;
   const wholeApp = filter.source === "app" && filter.section === "all";
   const biggestStar = Math.max(1, ...overview.perStar);
   const proof = buildRatingsProof(overview.perStar);
@@ -134,15 +135,17 @@ export default async function AdminRatingsPage({
           {overview.newCount > 0 && <Badge variant="secondary">{overview.newCount} new</Badge>}
         </h1>
         <p className="text-muted-foreground mt-1">
-          {forPassages
-            ? "What learners said about the Passages section, from the one-time card shown after their first finished passage (the passage is named on each rating), newest first. They are kept apart from the app's own ratings, so they never move the average quoted on the site. "
-            : forRounds
-              ? "What learners said about the word rounds of Word Lists, from the faces card shown after a finished round (a face is 5 stars for loved it down to 1 for hated it, with an optional comment). They are kept apart from the app's own ratings, so they never move the average quoted on the site. "
-              : forWords
-              ? "What learners said about My Words («كلماتي»), from the row of stars at the end of a words review. They are kept apart from the app's own ratings, so they never move the average quoted on the site. "
-              : forVideo
-                ? "What learners said about the Video section and how to develop the site, from the one-time card shown after their first finished video (the video is named on each rating), newest first. They are kept apart from the app's own ratings, so they never move the average quoted on the site. "
-                : "What learners gave the app from the rating pop-up after a Daily lesson or a Story and from Settings, newest first. The tabs Daily lessons, Stories and Site look at one of those places at a time; together (App all) they make the average quoted on the site. "}
+          {forSeries
+            ? "What learners said about the series, from the one-time card shown after they first write an episode's lines, before its words (the episode is named on each rating). Kept apart from the app's own ratings, so they never move the average quoted on the site. "
+            : forPassages
+              ? "What learners said about the Passages section, from the one-time card shown after their first finished passage (the passage is named on each rating), newest first. They are kept apart from the app's own ratings, so they never move the average quoted on the site. "
+              : forRounds
+                ? "What learners said about the word rounds of Word Lists, from the faces card shown after a finished round (a face is 5 stars for loved it down to 1 for hated it, with an optional comment). They are kept apart from the app's own ratings, so they never move the average quoted on the site. "
+                : forWords
+                  ? "What learners said about My Words («كلماتي»), from the row of stars at the end of a words review. They are kept apart from the app's own ratings, so they never move the average quoted on the site. "
+                  : forVideo
+                    ? "What learners said about the Video section and how to develop the site, from the one-time card shown after their first finished video (the video is named on each rating), newest first. They are kept apart from the app's own ratings, so they never move the average quoted on the site. "
+                    : "What learners gave the app from the rating pop-up after a Daily lesson or a Story and from Settings, newest first. The tabs Daily lessons, Stories and Site look at one of those places at a time; together (App all) they make the average quoted on the site. "}
           {filter.language === "de"
             ? "Only the ratings given about German content (a German lesson, story, passage or word list); the figures above are German only. "
             : filter.language === "en"
@@ -185,6 +188,14 @@ export default async function AdminRatingsPage({
           {newBySource.passages > 0 && (
             <Badge variant="secondary" className="ms-2">
               {newBySource.passages} new
+            </Badge>
+          )}
+        </Chip>
+        <Chip href={hrefWith(filter, { source: "series", section: undefined })} active={forSeries}>
+          Series
+          {newBySource.series > 0 && (
+            <Badge variant="secondary" className="ms-2">
+              {newBySource.series} new
             </Badge>
           )}
         </Chip>
@@ -342,7 +353,9 @@ export default async function AdminRatingsPage({
                     <Badge variant={rating.userType === "member" ? "outline" : "muted"}>
                       {rating.userType === "member" ? "Member" : "Guest"}
                     </Badge>
-                    <Badge variant={ratingLanguage(rating.lessonId) === "de" ? "secondary" : "muted"}>
+                    <Badge
+                      variant={ratingLanguage(rating.lessonId) === "de" ? "secondary" : "muted"}
+                    >
                       {ratingLanguage(rating.lessonId) === "de" ? "German" : "English"}
                     </Badge>
                     <Badge variant={STATUS_VARIANT[rating.status]}>{rating.status}</Badge>
