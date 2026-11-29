@@ -25,8 +25,11 @@ import { arrangedExam } from "@/lib/passages/exam";
 import { localizePassage } from "@/lib/passages/localize";
 import { resumeSectionIndex } from "@/lib/passages/progress";
 import { fetchPassage, fetchPassageProgress, fetchPassageSummaries } from "@/lib/passages/queries";
-import { episodeOf } from "@/lib/passages/series";
+import { dayEpisodes, episodeOf } from "@/lib/passages/series";
 import { seriesStagesFor } from "@/lib/passages/series-guess-load";
+import { viewerSeriesEpisodes } from "@/lib/passages/series-viewer";
+import { fetchProgressCached } from "@/lib/progress/cached";
+import { todayLocalISODate } from "@/lib/progress/streak";
 import { getGateFigures } from "@/lib/stats/gate-figures";
 import { getCurrentUser } from "@/lib/supabase/auth";
 
@@ -51,6 +54,15 @@ export async function generateMetadata({
   return {
     title: passage?.status === "published" ? `${passage.title} · Passages` : "Passages",
   };
+}
+
+/** Whether this series episode is of the series the learner's day is made of. */
+async function isOwnLevelEpisode(passageId: string): Promise<boolean> {
+  const [episodes, { startingLevel }] = await Promise.all([
+    viewerSeriesEpisodes(),
+    fetchProgressCached(todayLocalISODate()),
+  ]);
+  return dayEpisodes(episodes, startingLevel, false).upcoming.some((one) => one.id === passageId);
 }
 
 /** Where the passage's end screen carries on in Today's session, from the address it was opened with; null outside Today. */
@@ -230,12 +242,13 @@ export default async function PassageReaderPage({
         // A step of Today's session (opened from Home): the end screen carries on to the story.
         // (`redo=1`, from "Redo today's lessons", keeps the story that follows today's own.)
         todayNext={
-          // A series episode goes on to its own lines: while it is the day's, the scene is it.
+          // A series episode goes on to its own lines: while it is the day's, the scene is it. For
+          // someone who opens only the free ones, that is their own level's (see dayEpisodes).
           features.rollouts.passageSeries &&
           features.rollouts.dailyScene &&
-          isAdminUser &&
-          !learnerView &&
-          episodeOf(passage.id, locale)
+          user &&
+          episodeOf(passage.id, locale) &&
+          (canOpenPremium || (await isOwnLevelEpisode(passage.id)))
             ? { href: "/learn/today/scene", scene: true }
             : await todayNextLink(
                 features.rollouts.todaySession,

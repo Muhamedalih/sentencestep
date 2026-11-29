@@ -953,8 +953,9 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     description:
       "A season of seven passages with the same people, each ending on a question the next one answers (the first is «The Red Book»). The episodes stand on their own shelf at the top of the Passages page, the end of each one shows the next episode's question, and while an episode is unfinished it is the day's passage (and the day's scene).",
     notes: [
-      "Episodes are Draft passages for now, so only an admin sees them whatever this is set to: publish them in Admin > Passages before opening it to learners.",
-      "Episode 1 is the only one written so far; its voices are free Edge voices and can be replaced in Admin > Passages.",
+      "Learners see only the published episodes (Admin > Passages); an admin sees the drafts too.",
+      "Each series’ first episode is free and the rest are Premium, as set on the passages themselves.",
+      "A learner without a subscription gets only their own level’s free episode as the day’s passage.",
     ],
   },
   dailyScene: {

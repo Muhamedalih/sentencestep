@@ -7,6 +7,7 @@ import { PASSAGE_SEEDS } from "@/data/passages";
 import {
   episodeOf,
   SERIES_PASSAGE_IDS,
+  dayEpisodes,
   seriesDayEpisode,
   seriesForLearner,
   seriesLabels,
@@ -1975,4 +1976,32 @@ test("the day's episode is the one finished today, else the first one still to f
     null,
   );
   assert.equal(seriesDayEpisode({ episodes: [], progress: [], todayISO: "x", dayOf }), null);
+});
+
+test("a free learner's day starts only with their own level's free episode", () => {
+  const episode = (id: string, isFree: boolean) => ({ id, isFree });
+  const episodes = [
+    episode("open-on-your-first-day", true),
+    episode("a-letter-from-nora", false),
+    episode("a-red-bicycle", true),
+    episode("blue-fingers", false),
+  ];
+  const ids = (list: { id: string }[]) => list.map((one) => one.id);
+  const free = dayEpisodes(episodes, 2, false);
+  assert.deepEqual(ids(free.upcoming), ["a-red-bicycle"]);
+  // Another level's free episode stays openable, so one finished today is still the day's.
+  assert.deepEqual(ids(free.open), ["a-red-bicycle", "open-on-your-first-day"]);
+  assert.equal(
+    seriesDayEpisode({
+      episodes: ids(free.open),
+      upcoming: ids(free.upcoming),
+      progress: [{ passageId: "a-red-bicycle", completedAt: "2026-11-28T08:00:00Z" }],
+      todayISO: "2026-11-29",
+      dayOf: (iso) => iso.slice(0, 10),
+    }),
+    null,
+  );
+  const paid = dayEpisodes(episodes, 2, true);
+  assert.deepEqual(ids(paid.upcoming), ids(paid.open));
+  assert.equal(paid.open.length, 4);
 });

@@ -238,3 +238,9 @@
     font-size: 12px;
   }
 }
+
+/* A Premium episode this viewer does not open. */
+.mark.locked {
+  background: rgba(11, 12, 16, 0.78);
+  color: #fff;
+}

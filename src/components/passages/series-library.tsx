@@ -1,5 +1,6 @@
 "use client";
 
+import { Lock } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -63,6 +64,7 @@ export function SeriesLibrary({
   seriesPreview,
   progress,
   intro,
+  opensAll,
 }: {
   /** Series episodes (see series.ts). */
   series: PassageSummary[];
@@ -73,6 +75,8 @@ export function SeriesLibrary({
   progress: PassageProgress[];
   /** Whether the first-visit explanation may show (permission seriesIntro). */
   intro: boolean;
+  /** Whether Premium episodes open for this viewer; otherwise they carry a lock. */
+  opensAll: boolean;
 }) {
   const { t, locale } = useLocale();
   const labels = seriesSectionLabels(locale);
@@ -84,7 +88,9 @@ export function SeriesLibrary({
   const episodes = chosen ? placed(chosen, progressById) : [];
   // The explanation's button starts the learner's own level (the first shelf), whatever is chosen.
   const own = shelves[0] ? placed(shelves[0], progressById) : [];
-  const start = own.find((one) => one.state === "next")?.passage ?? own[0]?.passage;
+  const turn = own.find((one) => one.state === "next")?.passage ?? own[0]?.passage;
+  // Never a locked one: with the free episode finished, the button goes back to it.
+  const start = turn && (opensAll || turn.isFree) ? turn : own[0]?.passage;
   // The quick try belongs to the chosen series' own episodes.
   const ids = new Set(chosen?.series.episodes.map((episode) => episode.passageId));
   const previews = seriesPreview?.previews.filter((one) => ids.has(one.ask.guess.after)) ?? [];
@@ -192,10 +198,20 @@ export function SeriesLibrary({
                       <small>Episode</small>
                       <strong>{number}</strong>
                     </span>
-                    {state !== "later" && (
-                      <span className={styles.mark} aria-hidden="true">
-                        {state === "done" ? "✓" : "▶"}
+                    {!opensAll && !passage.isFree ? (
+                      <span
+                        className={cn(styles.mark, styles.locked)}
+                        role="img"
+                        aria-label="Premium"
+                      >
+                        <Lock className="size-3.5" aria-hidden="true" />
                       </span>
+                    ) : (
+                      state !== "later" && (
+                        <span className={styles.mark} aria-hidden="true">
+                          {state === "done" ? "✓" : "▶"}
+                        </span>
+                      )
                     )}
                   </Link>
                 </li>

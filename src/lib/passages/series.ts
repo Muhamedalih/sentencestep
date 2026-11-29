@@ -408,6 +408,22 @@ export function seriesForLearner<Episode extends { id: string }>(
 }
 
 /**
+ * Which series episodes a learner's day is made of. Someone who opens every episode goes through all
+ * the series from their level outwards. Anyone else has only the free ones, and a new day starts only
+ * with their own level's: after it, the day goes back to the usual passages.
+ */
+export function dayEpisodes<Episode extends { id: string; isFree: boolean }>(
+  episodes: readonly Episode[],
+  startingLevel: number | null,
+  opensAll: boolean,
+): { open: Episode[]; upcoming: Episode[] } {
+  const shelves = seriesForLearner(episodes, startingLevel);
+  const opens = (episode: Episode) => opensAll || episode.isFree;
+  const open = shelves.flatMap((entry) => entry.episodes).filter(opens);
+  return { open, upcoming: opensAll ? open : (shelves[0]?.episodes.filter(opens) ?? []) };
+}
+
+/**
  * The episode today's scene is made of: the one finished latest today (so its lines and words stay the
  * day's), else the first one not finished yet. Null once every written episode was finished earlier:
  * the day is then built from the usual passages.
@@ -417,6 +433,8 @@ export function seriesDayEpisode(args: {
   progress: readonly Pick<PassageProgress, "passageId" | "completedAt">[];
   todayISO: string;
   dayOf: (iso: string) => string;
+  /** The episodes a new day may start with, when narrower than `episodes` (see dayEpisodes). */
+  upcoming?: readonly string[];
 }): string | null {
   const done = new Map(
     args.progress.flatMap((entry) =>
@@ -426,7 +444,7 @@ export function seriesDayEpisode(args: {
   const today = args.episodes
     .filter((id) => done.has(id) && args.dayOf(done.get(id)!) === args.todayISO)
     .sort((a, b) => done.get(b)!.localeCompare(done.get(a)!))[0];
-  return today ?? args.episodes.find((id) => !done.has(id)) ?? null;
+  return today ?? (args.upcoming ?? args.episodes).find((id) => !done.has(id)) ?? null;
 }
 
 const LABELS: Record<
