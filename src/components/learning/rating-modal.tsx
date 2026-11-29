@@ -18,7 +18,6 @@ import {
   getOrCreateAnonId,
   markRatedApp,
   markRatedPassages,
-  markRatedSeries,
   markRatedVideo,
 } from "@/lib/feedback/rating-storage";
 import { SERIES_RATING_PREFIX } from "@/lib/feedback/rating-record";
@@ -129,10 +128,10 @@ function sendRating({
     contactEmail: isGuest ? email : undefined,
   });
   const language = languageOfContentId(lessonId);
-  if (mode === "series") markRatedSeries();
-  else if (mode === "passages") markRatedPassages(language);
+  // The series card retires itself the moment it is shown (see SeriesRatingPrompt).
+  if (mode === "passages") markRatedPassages(language);
   else if (mode === "video") markRatedVideo();
-  else if (mode !== "words") markRatedApp(language);
+  else if (mode !== "words" && mode !== "series") markRatedApp(language);
 }
 
 /** The same card with five faces: the section's headline, the faces' own words, and the same sending. */

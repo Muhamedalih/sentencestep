@@ -23,7 +23,8 @@ const keyFor = (key: string, language: TargetLanguage) =>
 const RATED_KEY = "looma:rated-app:v1";
 const RATED_PASSAGES_KEY = "looma:rated-passages:v1";
 const RATED_VIDEO_KEY = "looma:rated-video:v1";
-const RATED_SERIES_KEY = "looma:rated-series:v1";
+const RATED_SERIES_KEY = "looma:rated-series:v2";
+const seriesKeyFor = (userId: string | null) => `${RATED_SERIES_KEY}:${userId ?? "guest"}`;
 const ANON_ID_KEY = "looma:rating-anon-id:v1";
 const RATED_ROUNDS_KEY = "looma:rated-rounds:v2";
 
@@ -88,20 +89,23 @@ export function markRatedVideo(): void {
   }
 }
 
-/** The same one-time gate for the series' own rating card (see SeriesRatingPrompt). */
-export function hasRatedSeries(): boolean {
+/**
+ * The same one-time gate for the series' own rating card (see SeriesRatingPrompt), kept per account:
+ * a second account on the same browser is asked too.
+ */
+export function hasRatedSeries(userId: string | null): boolean {
   if (typeof window === "undefined") return true;
   try {
-    return window.localStorage.getItem(RATED_SERIES_KEY) === "1";
+    return window.localStorage.getItem(seriesKeyFor(userId)) === "1";
   } catch {
     return true;
   }
 }
 
-export function markRatedSeries(): void {
+export function markRatedSeries(userId: string | null): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(RATED_SERIES_KEY, "1");
+    window.localStorage.setItem(seriesKeyFor(userId), "1");
   } catch {
     // Best-effort only — worst case the card can show again later.
   }
