@@ -1,3 +1,4 @@
+import seriesRecordings from "@/data/passages/series-word-recordings.json";
 import { SERIES_PASSAGE_IDS } from "@/lib/passages/series";
 import {
   pickWordClip,
@@ -32,6 +33,19 @@ const SERIES_VOICE = "edge-tts-en-us-emma";
 function onCurrentStorage(url: string): string {
   const current = process.env.NEXT_PUBLIC_SUPABASE_URL;
   return current ? url.replace(/^https:\/\/[a-z0-9]+\.supabase\.co(?=\/storage\/)/, current) : url;
+}
+
+/**
+ * Emma's first stored clips of many common words ("the", "a", "is", "it", the pronouns) are cut to a
+ * fraction of the word. The series says these from a fresh recording of the same voice instead. They
+ * are files of their own: the old rows, which lessons share, are left as they are.
+ */
+export function seriesWordRecording(word: string): string | null {
+  const file = (seriesRecordings as Record<string, string>)[word];
+  const storage = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  return file && Object.hasOwn(seriesRecordings, word) && storage
+    ? `${storage}/storage/v1/object/public/voice-audio/generated/edge-tts/${SERIES_VOICE}/${file}`
+    : null;
 }
 
 /** Every distinct word the learner types in the scene, with the spellings its clip may be filed under. */
@@ -73,8 +87,10 @@ export async function loadSceneWordClips(
       entries.flatMap((entry) => entry.candidates),
       voices,
     );
+    const series = SERIES_PASSAGE_IDS.includes(passageId);
     for (const entry of entries) {
-      const url = pickWordClip(entry.candidates, voices, ready);
+      const fresh = series ? seriesWordRecording(entry.key) : null;
+      const url = fresh ?? pickWordClip(entry.candidates, voices, ready);
       if (url) clips[entry.key] = onCurrentStorage(url);
     }
   } catch (error) {

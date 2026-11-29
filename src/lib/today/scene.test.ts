@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import seriesRecordings from "@/data/passages/series-word-recordings.json";
 import type { PassageSection, PassageWord } from "@/lib/passages/types";
 import {
   buildScene,
@@ -351,4 +352,13 @@ test("typing the scene is estimated in whole minutes, two at least", () => {
   const scene = built();
   assert.equal(sceneLinesMinutes(scene, 18), 3);
   assert.equal(sceneLinesMinutes(scene, 100), 2);
+});
+
+test("the series' cut-off common words have a fresh recording of their own", () => {
+  for (const word of ["the", "a", "an", "is", "it", "i", "he", "she", "you", "was"]) {
+    assert.ok(Object.hasOwn(seriesRecordings, word), word);
+  }
+  for (const [word, file] of Object.entries(seriesRecordings)) {
+    assert.match(file, /^[0-9a-f-]{36}\.mp3$/, word);
+  }
 });
