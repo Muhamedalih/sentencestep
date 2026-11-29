@@ -667,7 +667,6 @@ function CurrentLine({
         showStakes
         starsLabel={t.dictation.starsLabel}
         lastStarCosts
-        hintStaysOpen
         stablePrice
         keepFocus
         noStarsLabel={t.dictation.noStars}
@@ -716,7 +715,10 @@ function CurrentLine({
           writtenWords={given}
           peekWord={peekWord}
           errorChar={engine.errorChar}
-          textClassName="font-serif max-sm:text-[2rem] text-[clamp(3rem,1.4rem+4.5vw,7rem)] lg:text-[68px] lesson-sentence max-md:[html[data-keyboard]_&]:text-[24px]"
+          textClassName={cn(
+            "font-serif max-sm:text-[2rem] lesson-sentence max-md:[html[data-keyboard]_&]:text-[24px]",
+            SENTENCE_SIZE[sentenceSize(step.typed)],
+          )}
           textStyle={font ? { fontFamily: font } : undefined}
           onWordClick={settled ? onWordClick : undefined}
           wordClassName={(word) =>
@@ -744,6 +746,22 @@ function CurrentLine({
       {!isMobile && help}
     </div>
   );
+}
+
+/**
+ * The sentence's size from tablet up: a short line keeps the big 68px, a longer one steps down so
+ * it stays within two or three lines and the help under it stays on screen.
+ */
+const SENTENCE_SIZE = {
+  short: "text-[clamp(3rem,1.4rem+4.5vw,7rem)] lg:text-[68px]",
+  medium: "text-[clamp(2.5rem,1.2rem+3.4vw,4rem)] lg:text-[54px]",
+  long: "text-[clamp(2.25rem,1rem+2.8vw,3.25rem)] lg:text-[44px]",
+} as const;
+
+function sentenceSize(typed: string): keyof typeof SENTENCE_SIZE {
+  if (typed.length <= 42) return "short";
+  if (typed.length <= 64) return "medium";
+  return "long";
 }
 
 /** A word still to be written: a blank for each letter. */
