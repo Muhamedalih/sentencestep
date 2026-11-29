@@ -479,27 +479,38 @@ export function seriesLabels(locale: SupportLocale | null | undefined) {
 }
 
 /** The two halves of the Passages section (the menu's sub-items and the phone's tabs). */
-const SECTION: Record<"en" | SupportLocale, { series: string; texts: string; intro: string }> = {
+const SECTION: Record<
+  "en" | SupportLocale,
+  {
+    series: string;
+    texts: string;
+    intro: string;
+    progress: (done: number, total: number) => string;
+  }
+> = {
   en: {
     series: "Series",
     texts: "Listening texts",
-    intro: "One story, seven episodes. The same people, and a question at the end of each one.",
+    intro: "Choose a series to see its episodes.",
+    progress: (done, total) => `${done} of ${total} episodes`,
   },
   ar: {
     series: "المسلسلات",
     texts: "نصوص الاستماع",
-    intro: "حكاية واحدة في سبع حلقات: الأشخاص أنفسهم، وسؤال في نهاية كل حلقة.",
+    intro: "اختر مسلسلاً لترى حلقاته.",
+    progress: (done, total) => `${done} من ${total} حلقات`,
   },
   es: {
     series: "Series",
     texts: "Textos para escuchar",
-    intro:
-      "Una historia en siete episodios: las mismas personas y una pregunta al final de cada uno.",
+    intro: "Elige una serie para ver sus episodios.",
+    progress: (done, total) => `${done} de ${total} episodios`,
   },
   tr: {
     series: "Diziler",
     texts: "Dinleme metinleri",
-    intro: "Yedi bölümde tek hikâye: aynı kişiler ve her bölümün sonunda bir soru.",
+    intro: "Bölümlerini görmek için bir dizi seç.",
+    progress: (done, total) => `${done} / ${total} bölüm`,
   },
 };
 
