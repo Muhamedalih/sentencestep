@@ -14,7 +14,7 @@ import { PASSAGE_SERIES } from "@/lib/passages/series";
 import { countdown, guessAnsweredBy } from "@/lib/passages/series-guess";
 import { setSeriesReminderAction } from "@/lib/passages/series-guess-actions";
 import { REMINDER_HOURS, reminderTimeFor } from "@/lib/session-end/reminder";
-import type { TodayEpisode, TodayEpisodeEntry } from "@/lib/today/episode";
+import { holdUntilTasksDone, type TodayEpisode, type TodayEpisodeEntry } from "@/lib/today/episode";
 import { episodeCornerStrings, type EpisodeCornerStrings } from "@/lib/today/episode-strings";
 import { requiredQuests } from "@/lib/today/quests";
 
@@ -386,11 +386,13 @@ export function EpisodeCorner({
     };
   }, [open]);
 
-  const episode = quests.episode ?? null;
-  const series = episode ? PASSAGE_SERIES.find((entry) => entry.id === episode.seriesId) : null;
-  const seriesTitle = series ? series.title[locale ?? "en"] : "";
   const required = requiredQuests(quests.quests);
   const done = required.filter((quest) => quest.completed).length;
+  const episode = quests.episode
+    ? holdUntilTasksDone(quests.episode, done < required.length)
+    : null;
+  const series = episode ? PASSAGE_SERIES.find((entry) => entry.id === episode.seriesId) : null;
+  const seriesTitle = series ? series.title[locale ?? "en"] : "";
   const current = required.find((quest) => !quest.completed) ?? null;
   const minutes = required.reduce((sum, quest) => sum + (quest.today?.minutes ?? 0), 0);
   const name = (quest: DailyQuest) =>
