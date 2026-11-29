@@ -75,6 +75,7 @@ export const ROLLOUT_IDS = [
   "passageSeries",
   "seriesGuess",
   "blackFriday",
+  "passageFinish",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -808,6 +809,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Saving a missed word to «كلماتي» needs the Words bank permission to be open for the same people; without it the missed words are shown but not saved.",
       "Hard mode only offers words that already have a stored clip, and is switched off when fewer than eight words have one. The browser's own voice is never used.",
       "The best score is remembered in the learner's own browser only; there is no leaderboard yet.",
+    ],
+  },
+  passageFinish: {
+    id: "passageFinish",
+    audience: "learner",
+    title: "Passages: the new finish page",
+    description:
+      "A passage's finish page takes the look of the Stories finish page: a big heading, the score as one large number with the row of answers under it, the passage's words as pale cards in a row (the word, its sound and its meaning), the series line and the finished quest as two thin strips, and three equal buttons in the middle (the way on first, in white). The save, the series guess and the offers keep working as before.",
+    notes: [
+      "Only the page's look changes: the answers, the words lesson and every save are untouched.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
   premiumStrip: {

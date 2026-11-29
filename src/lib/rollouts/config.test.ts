@@ -240,6 +240,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     passageSeries: false,
     seriesGuess: false,
     blackFriday: false,
+    passageFinish: false,
   });
 });
 

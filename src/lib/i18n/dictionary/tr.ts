@@ -124,7 +124,8 @@ export const tr: Dictionary = {
     heading: "Dilinizi seçin",
     subtitle:
       "İngilizce öğrenirken dersleri, ipuçlarını ve çevirileri açıklamak için bunu kullanacağız.",
-    subtitleDe: "Almanca öğrenirken dersleri, ipuçlarını ve çevirileri açıklamak için bunu kullanacağız.",
+    subtitleDe:
+      "Almanca öğrenirken dersleri, ipuçlarını ve çevirileri açıklamak için bunu kullanacağız.",
     confirm: "Devam et",
   },
   twoFactor: {
@@ -1571,6 +1572,7 @@ export const tr: Dictionary = {
     tipsStart: "Başla",
     completeHeading: "Metin tamamlandı",
     score: "{total} sorunun {correct} tanesi ilk denemede doğru",
+    scoreLabel: "ilk denemede doğru",
     wordsHeading: "Bu metinden kelimeler",
     wordsBody: "Bu kelimeler Kelime listelerinde bir derse dönüşür.",
     practiceWords: "Bu kelimeleri çalış",
