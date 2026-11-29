@@ -1044,7 +1044,7 @@ test("the passages cover A1, A2, B1 and B2, numbered 1, 2, 3… inside each leve
     ["A1", 22],
     ["A2", 22],
     ["B1", 19],
-    ["B2", 11],
+    ["B2", 18],
   ] as const) {
     const orders = PASSAGE_SEEDS.filter((seed) => seed.level === level)
       .map((seed) => seed.order)
@@ -1928,14 +1928,24 @@ test("the series of the learner's level comes first, then the nearest", () => {
     ["red-book", true],
     ["painted-house", false],
     ["seven-days-of-snow", false],
+    ["the-seventh-lock", false],
   ]);
   assert.deepEqual(shown(2), [
     ["painted-house", true],
     ["seven-days-of-snow", false],
     ["red-book", false],
+    ["the-seventh-lock", false],
   ]);
   assert.deepEqual(shown(3), [
     ["seven-days-of-snow", true],
+    ["the-seventh-lock", false],
+    ["painted-house", false],
+    ["red-book", false],
+  ]);
+  // Level 4, the hardest a learner can choose, is the B2 series' own.
+  assert.deepEqual(shown(4), [
+    ["the-seventh-lock", true],
+    ["seven-days-of-snow", false],
     ["painted-house", false],
     ["red-book", false],
   ]);
@@ -1944,6 +1954,7 @@ test("the series of the learner's level comes first, then the nearest", () => {
     ["red-book", false],
     ["painted-house", false],
     ["seven-days-of-snow", false],
+    ["the-seventh-lock", false],
   ]);
   assert.deepEqual(seriesForLearner([], 1), []);
 });
