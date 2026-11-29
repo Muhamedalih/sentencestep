@@ -148,3 +148,61 @@ test("buildStoryWordQuiz: asks about the best few words at most, in the order th
     ["loud", "boxes", "woman"],
   );
 });
+
+test("buildStoryWordQuiz: a Spanish or Turkish learner is asked in their own language, never in Arabic", () => {
+  const input: Pick<Lesson, "id" | "sentences" | "vocabulary"> = {
+    id: "story-82",
+    sentences: [
+      { id: "story-82-s1", en: "Sam wants to try.", ar: "" },
+      { id: "story-82-s2", en: "He may fall down.", ar: "" },
+    ],
+    vocabulary: [
+      { id: "v1", en: "fall", ar: "يسقط", es: "caer", tr: "düşmek" },
+      { id: "v2", en: "try", ar: "يحاول", es: "intentar", tr: "denemek" },
+    ],
+  };
+  const arabic = /[؀-ۿ]/;
+  for (const [locale, answers] of [
+    ["es", ["intentar", "caer"]],
+    ["tr", ["denemek", "düşmek"]],
+  ] as const) {
+    const quiz = buildStoryWordQuiz(input, locale);
+    assert.deepEqual(
+      quiz.map((question) => question.options[question.answerIndex]),
+      answers,
+    );
+    for (const question of quiz) {
+      assert.equal(new Set(question.options).size, QUIZ_OPTION_COUNT);
+      assert.ok(
+        question.options.every((option) => !arabic.test(option)),
+        locale,
+      );
+    }
+  }
+  // The Arabic quiz is unchanged by the other languages.
+  assert.deepEqual(
+    buildStoryWordQuiz(input).map((question) => question.options[question.answerIndex]),
+    ["يحاول", "يسقط"],
+  );
+});
+
+test("buildStoryWordQuiz: a word with no gloss in the learner's language is skipped", () => {
+  const quiz = buildStoryWordQuiz(
+    {
+      id: "story-82",
+      sentences: [{ id: "story-82-s1", en: "He may fall.", ar: "" }],
+      vocabulary: [{ id: "v1", en: "fall", ar: "يسقط" }],
+    },
+    "tr",
+  );
+  assert.equal(quiz.length, 0);
+});
+
+test("STORY_TARGET_VOCABULARY: every curated word has Spanish and Turkish meanings", async () => {
+  const { STORY_TARGET_VOCABULARY } = await import("./story-target-vocabulary");
+  for (const [lessonId, words] of Object.entries(STORY_TARGET_VOCABULARY)) {
+    for (const word of words) {
+      assert.ok(word.es.trim() && word.tr.trim(), `${lessonId} ${word.en}`);
+    }
+  }
+});

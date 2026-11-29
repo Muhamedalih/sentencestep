@@ -361,14 +361,12 @@ export default async function LessonPage({
 
   // The Stories word quiz — asked only when the admin "Word quiz" switch (Admin -> Features) is open
   // for this visitor (Off: nobody, Admin preview: admins, On: everyone), so a closed feature ships
-  // nothing to the browser. Arabic only: the answers are the target words' Arabic glosses, and there
-  // are no Spanish/Turkish ones yet, so those learners get no quiz rather than an English one.
+  // nothing to the browser. Asked in the learner's support language: the curated target words carry
+  // Arabic, Spanish and Turkish glosses (a word without one in that language is simply not asked).
   // getEffectiveFeatures is already cached for this request by the /learn layout.
   const wordQuiz =
-    mode === "stories" &&
-    (locale === null || locale === "ar") &&
-    (await getEffectiveFeatures()).wordQuiz.enabled
-      ? buildStoryWordQuiz(unit)
+    mode === "stories" && (await getEffectiveFeatures()).wordQuiz.enabled
+      ? buildStoryWordQuiz(unit, locale ?? "ar")
       : undefined;
 
   return (
