@@ -1038,7 +1038,13 @@ export function applyCuratedStoryVocabulary<S extends Sentence>(
     }
 
     if (found) {
-      vocabulary.push({ id: `${lessonId}-vocab-${item.en}`, en: item.en, ar: item.ar });
+      vocabulary.push({
+        id: `${lessonId}-vocab-${item.en}`,
+        en: item.en,
+        ar: item.ar,
+        es: item.es,
+        tr: item.tr,
+      });
     }
   }
 

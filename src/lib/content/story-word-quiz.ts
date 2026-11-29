@@ -1,5 +1,6 @@
 import { STORY_TARGET_VOCABULARY } from "@/lib/content/story-target-vocabulary";
-import type { Lesson } from "@/types/content";
+import type { SupportLocale } from "@/lib/i18n/locales";
+import type { Lesson, VocabularyItem } from "@/types/content";
 
 /**
  * Story word quiz — the "pick the meaning" question a Story asks right after
@@ -9,8 +10,9 @@ import type { Lesson } from "@/types/content";
  *
  * Nothing new is authored here. Each question is one of the lesson's own
  * target words (`Lesson.vocabulary` — the curated 2-3 words, or the derived
- * ones for older stories) with its existing Arabic gloss as the right answer;
- * the wrong answers are glosses of other stories' curated target words
+ * ones for older stories) with its existing gloss in the learner's support
+ * language (Arabic, Spanish or Turkish) as the right answer; the wrong answers
+ * are glosses in that same language of other stories' curated target words
  * (STORY_TARGET_VOCABULARY). Given the same lesson it always returns the same
  * questions in the same order — no randomness, no I/O — so the server render,
  * a reload and every learner see the same quiz.
@@ -30,14 +32,15 @@ export interface StoryWordQuizQuestion {
   word: string;
   /** The sentence this question follows: the first one in the story that contains `word`. */
   sentenceId: string;
-  /** Arabic meanings in display order — the right one among wrong ones. */
+  /** Meanings in the learner's support language, in display order — the right one among wrong ones. */
   options: string[];
   answerIndex: number;
 }
 
 interface PoolEntry {
   en: string;
-  ar: string;
+  /** The gloss in the pool's language. */
+  gloss: string;
   storyNo: number;
 }
 
@@ -50,35 +53,87 @@ function storyNumber(lessonId: string): number {
   return match ? Number(match[1]) : 0;
 }
 
-/** The curated glosses are verbs in the form "يطير" — a wrong answer of the same kind keeps the question from being solved by its shape alone. A preference only: a noun that happens to start with ي just lands in the other group. */
-function isVerbGloss(ar: string): boolean {
-  return ar.startsWith("ي") && ar.length > 2;
+/**
+ * Whether a gloss reads as a verb — a wrong answer of the same kind keeps the
+ * question from being solved by its shape alone. Arabic verbs are in the form
+ * "يطير", Spanish ones are infinitives ("volar", "rendirse", "pedir prestado")
+ * and Turkish ones end in -mak/-mek ("uçmak", "pes etmek"). A preference only:
+ * a noun of the same shape just lands in the other group.
+ */
+function isVerbGloss(gloss: string, locale: SupportLocale): boolean {
+  if (locale === "es") return /^\p{L}+(ar|er|ir|ír)(se)?$/u.test(gloss.split(/\s+/)[0] ?? "");
+  if (locale === "tr") return /(mak|mek)$/.test(gloss);
+  return gloss.startsWith("ي") && gloss.length > 2;
 }
 
-/** Two glosses that share a word ("حنين" and "حنين للوطن") are near-synonyms: offered together, a learner who knows the word could still be marked wrong. */
-function sharesWord(a: string, b: string): boolean {
-  const words = new Set(a.split(/\s+/));
-  return b.split(/\s+/).some((word) => words.has(word));
+/** Little words two Spanish or Turkish glosses can share without being near-synonyms ("de", "la", "etmek"). */
+const FUNCTION_WORDS: Record<SupportLocale, ReadonlySet<string>> = {
+  ar: new Set(),
+  es: new Set([
+    "de",
+    "del",
+    "la",
+    "el",
+    "los",
+    "las",
+    "a",
+    "al",
+    "en",
+    "con",
+    "por",
+    "un",
+    "una",
+    "y",
+    "que",
+    "se",
+    "sí",
+    "mismo",
+  ]),
+  tr: new Set(["bir", "ve", "ile", "çok", "daha", "etmek", "olmak", "yapmak", "vermek", "almak"]),
+};
+
+/** Two glosses that share a word ("حنين" and "حنين للوطن", "valer la pena" and "que vale la pena") are near-synonyms: offered together, a learner who knows the word could still be marked wrong. */
+function sharesWord(a: string, b: string, locale: SupportLocale): boolean {
+  const skip = FUNCTION_WORDS[locale];
+  const words = new Set(a.toLowerCase().split(/\s+/));
+  return b
+    .toLowerCase()
+    .split(/\s+/)
+    .some((word) => !skip.has(word) && words.has(word));
+}
+
+/** A vocabulary item's gloss in the given support language — Spanish/Turkish only when that word has one, never another language's. */
+function glossFor(item: Pick<VocabularyItem, "ar" | "es" | "tr">, locale: SupportLocale): string {
+  if (locale === "es") return item.es ?? "";
+  if (locale === "tr") return item.tr ?? "";
+  return item.ar;
 }
 
 /**
- * Every curated target word, one entry per distinct Arabic gloss: two English
- * words can share one ("drops" and "fall" are both يسقط), and a gloss that
- * appears twice among the options would be two right answers.
+ * Every curated target word, one entry per distinct gloss in one language: two
+ * English words can share one ("drops" and "fall" are both يسقط / caer /
+ * düşmek), and a gloss that appears twice among the options would be two right
+ * answers. Built once per language, on first use.
  */
-const POOL: readonly PoolEntry[] = (() => {
+const POOLS = new Map<SupportLocale, readonly PoolEntry[]>();
+
+function poolFor(locale: SupportLocale): readonly PoolEntry[] {
+  const cached = POOLS.get(locale);
+  if (cached) return cached;
   const seen = new Set<string>();
   const entries: PoolEntry[] = [];
   for (const [lessonId, words] of Object.entries(STORY_TARGET_VOCABULARY)) {
     const storyNo = storyNumber(lessonId);
-    for (const { en, ar } of words) {
-      if (seen.has(ar)) continue;
-      seen.add(ar);
-      entries.push({ en, ar, storyNo });
+    for (const word of words) {
+      const gloss = glossFor(word, locale).trim();
+      if (!gloss || seen.has(gloss.toLowerCase())) continue;
+      seen.add(gloss.toLowerCase());
+      entries.push({ en: word.en, gloss, storyNo });
     }
   }
+  POOLS.set(locale, entries);
   return entries;
-})();
+}
 
 /** FNV-1a — a tiny stable string hash, so a question's wrong answers and option order depend only on its own id. */
 function hashString(text: string): number {
@@ -117,36 +172,42 @@ function seededShuffle<T>(items: readonly T[], seed: number): T[] {
  * those so different words don't all get the same three.
  */
 function pickDistractors(
-  word: { en: string; ar: string },
+  word: { en: string; gloss: string },
+  locale: SupportLocale,
   storyNo: number,
   seed: number,
   count: number,
 ): string[] {
-  const wantsVerb = isVerbGloss(word.ar);
+  const wantsVerb = isVerbGloss(word.gloss, locale);
   const english = word.en.toLowerCase();
-  const nearest = POOL.filter(
-    (entry) => entry.en.toLowerCase() !== english && !sharesWord(entry.ar, word.ar),
-  )
+  const nearest = poolFor(locale)
+    .filter(
+      (entry) => entry.en.toLowerCase() !== english && !sharesWord(entry.gloss, word.gloss, locale),
+    )
     .map((entry) => ({
       entry,
-      rank: Math.abs(entry.storyNo - storyNo) + (isVerbGloss(entry.ar) === wantsVerb ? 0 : 1000),
+      rank:
+        Math.abs(entry.storyNo - storyNo) +
+        (isVerbGloss(entry.gloss, locale) === wantsVerb ? 0 : 1000),
     }))
     .sort((a, b) => a.rank - b.rank)
     .slice(0, Math.max(NEARBY_CANDIDATES, count));
   return seededShuffle(nearest, seed)
     .slice(0, count)
-    .map(({ entry }) => entry.ar);
+    .map(({ entry }) => entry.gloss);
 }
 
 /**
  * One question per target word of the lesson (the first MAX_QUESTIONS_PER_STORY
  * of them — `vocabulary` is already best-first), in story order. A word that
- * never appears in the sentences, or has no usable Arabic gloss (empty, or
- * just the English word again), is skipped rather than asked badly; a word
+ * never appears in the sentences, or has no usable gloss in the learner's
+ * language (empty, or just the English word again), is skipped rather than
+ * asked badly — a Spanish or Turkish learner is never shown Arabic; a word
  * that appears in several sentences is asked once, after the first.
  */
 export function buildStoryWordQuiz(
   lesson: Pick<Lesson, "id" | "sentences" | "vocabulary">,
+  locale: SupportLocale = "ar",
 ): StoryWordQuizQuestion[] {
   const storyNo = storyNumber(lesson.id);
   const asked = new Set<string>();
@@ -155,7 +216,7 @@ export function buildStoryWordQuiz(
   for (const item of lesson.vocabulary ?? []) {
     if (questions.length === MAX_QUESTIONS_PER_STORY) break;
     const word = item.en.trim();
-    const meaning = item.ar.trim();
+    const meaning = glossFor(item, locale).trim();
     const key = word.toLowerCase();
     if (!word || !meaning || meaning.toLowerCase() === key || asked.has(key)) continue;
 
@@ -168,7 +229,8 @@ export function buildStoryWordQuiz(
     const id = `${lesson.id}::${item.en}`;
     const seed = hashString(id);
     const distractors = pickDistractors(
-      { en: word, ar: meaning },
+      { en: word, gloss: meaning },
+      locale,
       storyNo,
       seed,
       QUIZ_OPTION_COUNT - 1,
