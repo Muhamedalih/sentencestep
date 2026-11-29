@@ -217,70 +217,74 @@ export function SceneWords({
         </header>
 
         <div className="flex flex-1 flex-col overflow-y-auto">
-          <AnimatePresence mode="wait">
-            {current && entry && (
-              <motion.div
-                key={`${position}:${current.wordId}:${current.step}`}
-                initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
-                transition={{ duration: 0.18 }}
-                className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-6 text-center lg:px-16 [html[data-keyboard]_&]:gap-3 [html[data-keyboard]_&]:py-3"
-              >
-                <p
-                  className="text-muted-foreground text-[12.5px] font-semibold tracking-wide"
-                  dir="auto"
+          {/* The screens slide in from 8px below; clipped here, that shift never counts as
+              scrollable height (a scrollbar flashed after every answer). Real overflow still scrolls. */}
+          <div className="flex flex-1 flex-col overflow-clip">
+            <AnimatePresence mode="wait">
+              {current && entry && (
+                <motion.div
+                  key={`${position}:${current.wordId}:${current.step}`}
+                  initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
+                  transition={{ duration: 0.18 }}
+                  className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-6 text-center lg:px-16 [html[data-keyboard]_&]:gap-3 [html[data-keyboard]_&]:py-3"
                 >
-                  {caption}
-                </p>
-                {move === "meaning" && (
-                  <ChoiceScreen
-                    kind="meaning"
-                    word={entry.word}
-                    options={entry.word.meaningOptions}
-                    answer={entry.word.term}
-                    onAnswered={answered}
-                    onSettled={settle}
-                    context={
-                      <SceneLineQuote
-                        line={entry.word.sentence}
-                        word={entry.word.word}
-                        label={strings.fromScene}
-                      />
-                    }
-                  />
-                )}
-                {move === "letters" && (
-                  <LettersScreen
-                    s={ladder}
-                    word={entry.word}
-                    seed={`${seed}:${entry.word.id}:${current.tries}`}
-                    onAnswered={answered}
-                    onSettled={settle}
-                  />
-                )}
-                {move === "type" && (
-                  <div className="flex w-full max-w-2xl flex-col items-center gap-6">
-                    <p
-                      className="text-foreground text-[clamp(1.6rem,1.3rem+1.4vw,2.1rem)] leading-tight font-semibold text-balance"
-                      dir="auto"
-                    >
-                      {entry.word.term}
-                    </p>
-                    <VocabularySentence
-                      key={`${entry.word.id}:${current.tries}`}
-                      sentence={entry.blanked}
-                      targetWord={entry.word.word}
-                      onResult={typed}
-                      inputRef={inputRef}
-                      inline
-                      enlarged
+                  <p
+                    className="text-muted-foreground text-[12.5px] font-semibold tracking-wide"
+                    dir="auto"
+                  >
+                    {caption}
+                  </p>
+                  {move === "meaning" && (
+                    <ChoiceScreen
+                      kind="meaning"
+                      word={entry.word}
+                      options={entry.word.meaningOptions}
+                      answer={entry.word.term}
+                      onAnswered={answered}
+                      onSettled={settle}
+                      context={
+                        <SceneLineQuote
+                          line={entry.word.sentence}
+                          word={entry.word.word}
+                          label={strings.fromScene}
+                        />
+                      }
                     />
-                  </div>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
+                  )}
+                  {move === "letters" && (
+                    <LettersScreen
+                      s={ladder}
+                      word={entry.word}
+                      seed={`${seed}:${entry.word.id}:${current.tries}`}
+                      onAnswered={answered}
+                      onSettled={settle}
+                    />
+                  )}
+                  {move === "type" && (
+                    <div className="flex w-full max-w-2xl flex-col items-center gap-6">
+                      <p
+                        className="text-foreground text-[clamp(1.6rem,1.3rem+1.4vw,2.1rem)] leading-tight font-semibold text-balance"
+                        dir="auto"
+                      >
+                        {entry.word.term}
+                      </p>
+                      <VocabularySentence
+                        key={`${entry.word.id}:${current.tries}`}
+                        sentence={entry.blanked}
+                        targetWord={entry.word.word}
+                        onResult={typed}
+                        inputRef={inputRef}
+                        inline
+                        enlarged
+                      />
+                    </div>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </div>
     </SharedInputProvider>
