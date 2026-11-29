@@ -593,8 +593,9 @@ export async function runSessionReminders(options: {
     handled.has(`${userId}|SESSION_REMINDER:${day}`) ||
     handled.has(`${userId}|SESSION_REMINDER_PUSH:${day}`);
 
-  // A series reminder (see passages/series-reminder.ts) whose episode was already opened says nothing
-  // about it any more: it goes out as the plain reminder.
+  // A series reminder (see passages/series-reminder.ts) is dropped only once its episode was opened.
+  // The learner picked its time, often hours after (or the morning after) their last lesson, so "they
+  // studied lately" says nothing about it.
   const seriesRows = rows.filter((row) => seriesReminderPassage(row.lesson_id));
   const opened = new Set(
     seriesRows.length === 0
@@ -619,7 +620,11 @@ export async function runSessionReminders(options: {
     const channel = row.channel === "push" ? "push" : "email";
     // The email opt-out ("learning reminders") stops emails only: a notification is its own choice.
     if (channel === "email" && exclusions.optedOut.has(row.user_id)) summary.skipped.optedOut += 1;
-    else if (hasReturnedBeforeReminder(row.remind_at, finishedByUser.get(row.user_id) ?? [])) {
+    else if (
+      seriesReminderPassage(row.lesson_id)
+        ? opened.has(`${row.user_id}|${row.lesson_id}`)
+        : hasReturnedBeforeReminder(row.remind_at, finishedByUser.get(row.user_id) ?? [])
+    ) {
       summary.skipped.returned += 1;
     } else if (handledToday(row.user_id, day)) {
       summary.skipped.alreadyHandled += 1;
@@ -630,7 +635,7 @@ export async function runSessionReminders(options: {
         language: nudgeLanguage(profile?.preferred_language),
         reminderDay: day,
         channel,
-        personal: opened.has(`${row.user_id}|${row.lesson_id}`) ? null : personalOf(row),
+        personal: personalOf(row),
       });
     }
   }
@@ -1117,31 +1122,34 @@ export async function sendNudgePreview(options: {
       : kind === "vodafone-soon"
         ? vodafoneSoonEmail({ origin, displayName: null, language })
         : kind === "session-reminder"
-        ? sessionReminderEmail({ origin, displayName: null, language })
-        : kind === "reminder"
-          ? reminderEmail({
-              origin,
-              displayName: null,
-              language,
-              showOffer: isOfferActive(await getLaunchOffer(), now),
-            })
-          : abandonedCheckoutEmail({
-              origin,
-              displayName: null,
-              language,
-              plan: "3m",
-              priceCents: planPriceCents("A", "3m"),
-              offer: checkoutOffer(await getLaunchOffer(), now, "3m"),
-              help:
-                options.help === "vodafone"
-                  ? { method: "vodafone", egp: 216 }
-                  : options.help === "binance"
-                    ? { method: "binance" }
-                    : null,
-            });
+          ? sessionReminderEmail({ origin, displayName: null, language })
+          : kind === "reminder"
+            ? reminderEmail({
+                origin,
+                displayName: null,
+                language,
+                showOffer: isOfferActive(await getLaunchOffer(), now),
+              })
+            : abandonedCheckoutEmail({
+                origin,
+                displayName: null,
+                language,
+                plan: "3m",
+                priceCents: planPriceCents("A", "3m"),
+                offer: checkoutOffer(await getLaunchOffer(), now, "3m"),
+                help:
+                  options.help === "vodafone"
+                    ? { method: "vodafone", egp: 216 }
+                    : options.help === "binance"
+                      ? { method: "binance" }
+                      : null,
+              });
   // A sample goes the same way the real one would, so a preview also proves that route works.
   const result = await sendTemplateEmail(to, content, {
-    priority: kind === "abandoned" || kind === "session-reminder" || kind === "vodafone-soon" ? "important" : "bulk",
+    priority:
+      kind === "abandoned" || kind === "session-reminder" || kind === "vodafone-soon"
+        ? "important"
+        : "bulk",
   });
   return result.status === "sent"
     ? { status: "sent" }

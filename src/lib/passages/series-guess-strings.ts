@@ -14,8 +14,17 @@ export interface GuessStrings {
   teaserTomorrow: string;
   teaserNext: string;
   pull: string;
-  remindShort: (hour: number) => string;
-  reminded: (hour: number, subject: string) => string;
+  sameTime: string;
+  evening: string;
+  noon: string;
+  otherTime: string;
+  setReminder: string;
+  change: string;
+  /** Under the bell once set; the time follows. */
+  reminderWord: string;
+  /** Around the chosen time, which is set apart so it reads left to right. */
+  doneBefore: string;
+  doneAfter: string;
   unverified: string;
   failed: string;
   openNow: string;
@@ -38,8 +47,15 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     teaserTomorrow: "A line from tomorrow's episode",
     teaserNext: "A line from the next episode",
     pull: "Press the bell",
-    remindShort: (h) => `Reminder ${h} PM`,
-    reminded: (h, subject) => `Done. Tomorrow at ${h} PM an email reaches you: “${subject}”`,
+    sameTime: "This time tomorrow",
+    evening: "Tomorrow evening",
+    noon: "Tomorrow midday",
+    otherTime: "Another time",
+    setReminder: "Remind me",
+    change: "Change",
+    reminderWord: "Reminder",
+    doneBefore: "Done. Tomorrow at ",
+    doneAfter: " an email reaches you.",
     unverified: "Email reminders work with Google accounts only.",
     failed: "The reminder could not be saved. Press the bell again.",
     openNow: "The next episode is open",
@@ -60,8 +76,15 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     teaserTomorrow: "سطر من حلقة الغد",
     teaserNext: "سطر من الحلقة التالية",
     pull: "اضغط على الجرس",
-    remindShort: (h) => `التذكير ${h} م`,
-    reminded: (h, subject) => `🔔 تمام. غداً الساعة ${h} مساءً يصلك إيميل: «${subject}»`,
+    sameTime: "مثل هذا الوقت غداً",
+    evening: "مساء الغد",
+    noon: "ظهر الغد",
+    otherTime: "وقت آخر",
+    setReminder: "ذكّرني",
+    change: "غيّر",
+    reminderWord: "التذكير",
+    doneBefore: "🔔 تمام. غداً الساعة ",
+    doneAfter: " يصلك إيميل.",
     unverified: "تذكير الإيميل يعمل مع حسابات Google فقط.",
     failed: "لم يُحفظ التذكير. اضغط على الجرس مرة ثانية.",
     openNow: "الحلقة التالية مفتوحة",
@@ -82,8 +105,15 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     teaserTomorrow: "Una línea del episodio de mañana",
     teaserNext: "Una línea del próximo episodio",
     pull: "Toca la campana",
-    remindShort: (h) => `Aviso a las ${h} PM`,
-    reminded: (h, subject) => `Listo. Mañana a las ${h} PM te llega un correo: «${subject}»`,
+    sameTime: "Mañana a esta hora",
+    evening: "Mañana por la noche",
+    noon: "Mañana al mediodía",
+    otherTime: "Otra hora",
+    setReminder: "Avísame",
+    change: "Cambiar",
+    reminderWord: "Aviso",
+    doneBefore: "Listo. Mañana a las ",
+    doneAfter: " te llega un correo.",
     unverified: "Los avisos por correo funcionan solo con cuentas de Google.",
     failed: "No se pudo guardar el aviso. Toca otra vez.",
     openNow: "El próximo episodio está abierto",
@@ -104,8 +134,15 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     teaserTomorrow: "Yarınki bölümden bir satır",
     teaserNext: "Sonraki bölümden bir satır",
     pull: "Zile bas",
-    remindShort: (h) => `Hatırlatma ${h} PM`,
-    reminded: (h, subject) => `Tamam. Yarın saat ${h} PM'de bir e-posta gelecek: “${subject}”`,
+    sameTime: "Yarın bu saatte",
+    evening: "Yarın akşam",
+    noon: "Yarın öğle",
+    otherTime: "Başka saat",
+    setReminder: "Hatırlat",
+    change: "Değiştir",
+    reminderWord: "Hatırlatma",
+    doneBefore: "Tamam. Yarın saat ",
+    doneAfter: " olunca bir e-posta gelecek.",
     unverified: "E-posta hatırlatması yalnızca Google hesaplarında çalışır.",
     failed: "Hatırlatma kaydedilemedi. Zile tekrar bas.",
     openNow: "Sonraki bölüm açık",

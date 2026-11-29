@@ -10,7 +10,6 @@ export interface SeriesAsk {
   questionSupport: string | null;
   tomorrow: boolean;
   canRemind: boolean;
-  reminderSubject: string;
 }
 
 /** One guess with both its ends, for the admin's quick try. */

@@ -48,8 +48,6 @@ export interface EpisodeCornerStrings {
   countdownTo: (next: number) => string;
   close: string;
   remind: string;
-  hour: (h: number) => string;
-  reminded: (h: number) => string;
   unverified: string;
   failed: string;
 }
@@ -102,8 +100,6 @@ const AR: EpisodeCornerStrings = {
   countdownTo: (next) => `على بداية الحلقة ${next}`,
   close: "إغلاق",
   remind: "ذكّرني غداً",
-  hour: (h) => `${h} م`,
-  reminded: (h) => `تمام. غداً الساعة ${h} مساءً يصلك إيميل بالحلقة.`,
   unverified: "التذكير بالإيميل يعمل مع حسابات Google فقط.",
   failed: "لم يُحفظ التذكير. حاول مرة أخرى.",
 };
@@ -157,8 +153,6 @@ const EN: EpisodeCornerStrings = {
   countdownTo: (next) => `until episode ${next} starts`,
   close: "Close",
   remind: "Remind me tomorrow",
-  hour: (h) => `${h} PM`,
-  reminded: (h) => `Done. Tomorrow at ${h} PM an email brings you the episode.`,
   unverified: "Email reminders work with Google accounts only.",
   failed: "The reminder could not be saved. Try again.",
 };
@@ -212,8 +206,6 @@ const ES: EpisodeCornerStrings = {
   countdownTo: (next) => `para el episodio ${next}`,
   close: "Cerrar",
   remind: "Recuérdamelo mañana",
-  hour: (h) => `${h} PM`,
-  reminded: (h) => `Listo. Mañana a las ${h} PM te llega un correo con el episodio.`,
   unverified: "Los recordatorios por correo solo funcionan con cuentas de Google.",
   failed: "No se pudo guardar el recordatorio. Inténtalo de nuevo.",
 };
@@ -267,8 +259,6 @@ const TR: EpisodeCornerStrings = {
   countdownTo: (next) => `${next}. bölümün başlamasına`,
   close: "Kapat",
   remind: "Yarın hatırlat",
-  hour: (h) => `${h} PM`,
-  reminded: (h) => `Tamam. Yarın ${h} PM'de bölümle ilgili bir e-posta gelecek.`,
   unverified: "E-posta hatırlatmaları yalnızca Google hesaplarıyla çalışır.",
   failed: "Hatırlatma kaydedilemedi. Tekrar dene.",
 };
