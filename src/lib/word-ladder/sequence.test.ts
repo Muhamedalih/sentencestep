@@ -222,3 +222,12 @@ test("the outcome is decided by the typed step: right all the way is clean, a mi
   assert.equal(ladderOutcome({ earlierMisses: 0, typedFirst: false }), "missed");
   assert.equal(ladderOutcome({ earlierMisses: 3, typedFirst: false }), "missed");
 });
+
+test("Food's last round writes appetite, grocery, then cinnamon (a pinned typed order)", () => {
+  const round = [word("food-grocery"), word("food-appetite"), word("food-cinnamon")];
+  const seed = `food:${round.map((w) => w.id).join(",")}`;
+  const typed = buildQueue(round, seed)
+    .filter((card) => card.step === "type")
+    .map((card) => card.wordId);
+  assert.deepEqual(typed, ["food-appetite", "food-grocery", "food-cinnamon"]);
+});
