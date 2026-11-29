@@ -70,6 +70,13 @@ Who does what: **you** create the accounts and paste secrets; the repository doe
    `sudo install -m 755 -o root -g root cloudflare-firewall.sh /usr/local/sbin/sentencestep-firewall`.
    An extra cloud-provider firewall (DigitalOcean → Networking → Firewalls) is an optional second layer.
    If the server ever gets an IPv6 address, the rule must be repeated with `ip6tables`.
+**Reminder timer.** The reminders a learner picks a time for are sent by
+`sentencestep-reminders.timer` on the server, every five minutes (GitHub's cron still calls the
+same route as a fallback; nothing is sent twice). It is NOT installed by `sync`: copy
+`deploy/systemd/sentencestep-reminders.{service,timer}` to `/etc/systemd/system/`, then
+`sudo systemctl daemon-reload && sudo systemctl enable --now sentencestep-reminders.timer`. Check it:
+`journalctl -u sentencestep-reminders.service -n 5`.
+
 6. **Cloudflare** (the domain's DNS is already there):
    - SSL/TLS → Overview: **Full (strict)** (choose it by hand: the default "Automatic" mode picks
      for you). Edge Certificates: **Always Use HTTPS on** (the origin deliberately drops port 80,

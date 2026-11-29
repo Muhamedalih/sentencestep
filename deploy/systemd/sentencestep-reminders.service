@@ -1,0 +1,11 @@
+[Unit]
+Description=Send the SentenceStep reminders that are due
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=deploy
+TimeoutStartSec=290
+# The secret goes to curl on stdin, so it never shows in the process list. The answer is counts only.
+ExecStart=/bin/bash -c 'set -o pipefail; sed -n "s/^CRON_SECRET=/Authorization: Bearer /p" /opt/sentencestep/server.env | curl -fsS --max-time 280 -H @- https://sentencestep.com/api/cron/session-reminders'
