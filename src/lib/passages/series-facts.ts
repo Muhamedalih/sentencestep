@@ -1,0 +1,35 @@
+import { LOCK_EPISODES } from "@/data/passages/series-lock";
+import { PAINTED_HOUSE_EPISODES } from "@/data/passages/series-painted-house";
+import { PAINTED_HOUSE_FINALE } from "@/data/passages/series-painted-house-finale";
+import { RED_BOOK_EPISODES } from "@/data/passages/series-red-book";
+import { RED_BOOK_FINALE } from "@/data/passages/series-red-book-finale";
+import { SNOW_EPISODES } from "@/data/passages/series-snow";
+import type { EpisodeFacts } from "@/lib/today/episode";
+
+/**
+ * What Home's episode corner may say about a series episode before it is opened: its card line, how
+ * many words it brings and who speaks in it (to tell that someone new comes in, never who). Read from
+ * the episodes' own seeds, so it costs no database read. Server only (the seeds are large).
+ */
+const FACTS = new Map<string, EpisodeFacts>(
+  [
+    ...RED_BOOK_EPISODES,
+    ...RED_BOOK_FINALE,
+    ...PAINTED_HOUSE_EPISODES,
+    ...PAINTED_HOUSE_FINALE,
+    ...SNOW_EPISODES,
+    ...LOCK_EPISODES,
+  ].map((seed) => [
+    seed.slug,
+    {
+      summary: seed.summary,
+      summaryAr: seed.summaryAr,
+      words: seed.words.length,
+      speakers: Object.keys(seed.cast),
+    },
+  ]),
+);
+
+export function seriesEpisodeFacts(passageId: string): EpisodeFacts | null {
+  return FACTS.get(passageId) ?? null;
+}

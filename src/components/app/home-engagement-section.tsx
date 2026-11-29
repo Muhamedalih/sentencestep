@@ -9,6 +9,7 @@ import {
 } from "@/components/app/home-engagement";
 import { EngagementStrip } from "@/components/app/engagement-strip";
 import { PassagesCard } from "@/components/app/passages-card";
+import { EpisodeCorner } from "@/components/home-cards/episode-corner";
 import { TasksBox } from "@/components/home-cards/tasks-box";
 import type { HomeEngagementStream } from "@/lib/features/home-engagement";
 import type { PassagesHomeData } from "@/lib/passages/home-card";
@@ -59,6 +60,34 @@ async function EngagementStripSlot({
 }
 
 /**
+ * Home's «مهام اليوم» corner (permission episodeCorner), streamed in by itself above the level panel.
+ * A day without Today's tasks keeps the usual tasks box there instead, so the day is never missing.
+ */
+async function EpisodeCornerAwait({
+  today,
+  quests,
+  streak,
+}: {
+  today: string;
+  quests: HomeEngagementStream["quests"];
+  streak: HomeEngagementStream["streak"];
+}) {
+  const [questsPayload, streakData] = await Promise.all([quests, streak]);
+  if (questsPayload?.quests.some((quest) => quest.today)) {
+    return <EpisodeCorner today={today} quests={questsPayload} streak={streakData} />;
+  }
+  return <TasksBox today={today} quests={questsPayload} streak={streakData} />;
+}
+
+export function EpisodeCornerSlot({ stream }: { stream: HomeEngagementStream }) {
+  return (
+    <Suspense fallback={<CardSkeleton feature="strip" className="h-[17rem]" />}>
+      <EpisodeCornerAwait today={stream.todayISO} quests={stream.quests} streak={stream.streak} />
+    </Suspense>
+  );
+}
+
+/**
  * Server half of Home's engagement cards (today's session, quests + streak).
  * Each card is its OWN <Suspense>
  * slot awaiting only its own data (started alongside the page's queries, see
@@ -75,6 +104,7 @@ export function HomeEngagementSection({
   trail,
   className,
   calm,
+  corner,
 }: {
   stream: HomeEngagementStream | null;
   /** The classic Home permission: the strip stays folded and does not glow until the learner taps it. */
@@ -87,8 +117,19 @@ export function HomeEngagementSection({
   className?: string;
   /** The calm look: the daily-tasks box is a slim capsule, so its placeholder is as tall. */
   calm?: boolean;
+  /** The episode corner (permission episodeCorner) draws the day's tasks elsewhere, so the strip is left out here. */
+  corner?: boolean;
 }) {
   if (!stream) return <HomeEngagement cards={cards} className={className} />;
+  if (corner) {
+    return (
+      <HomeEngagementFrame cards={cards} className={className}>
+        <Suspense fallback={null}>
+          <DailySessionSlot data={stream.dailySession} />
+        </Suspense>
+      </HomeEngagementFrame>
+    );
+  }
   return (
     <HomeEngagementFrame cards={cards} className={className}>
       <Suspense fallback={<CardSkeleton feature="dailySession" />}>

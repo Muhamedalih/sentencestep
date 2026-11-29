@@ -13,6 +13,7 @@ import { getLocale } from "@/lib/i18n/get-locale";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { fetchPassage, fetchPassageProgress, fetchPassageSummaries } from "@/lib/passages/queries";
 import { seriesDayEpisode, seriesForLearner } from "@/lib/passages/series";
+import { seriesEpisodeFacts } from "@/lib/passages/series-facts";
 import { viewerSeriesEpisodes } from "@/lib/passages/series-viewer";
 import type { PassageProgress, PassageSummary } from "@/lib/passages/types";
 import { fetchProgressCached } from "@/lib/progress/cached";
@@ -30,6 +31,7 @@ import type { TodayEndInfo } from "./end-state";
 import { WORDS_MINUTES, estimateStoryMinutes, medianWpm, planToday } from "./plan";
 import type { StepKind, StepPlan } from "./plan";
 import { fetchRecentWpm, fetchSessionDatesSince } from "./queries";
+import { todayEpisode, type TodayEpisode } from "./episode";
 import { TODAY_QUEST_SLOT_BASE, questsByStep } from "./quests";
 import { SCENE_WORDS_MINUTES, buildScene, sceneDayPassageId, sceneLinesMinutes } from "./scene";
 import { weekDates, weekStartFor } from "./week";
@@ -171,6 +173,8 @@ export interface TodayStepsData {
   tasteToday: boolean;
   /** Set when nothing is left to open (and nothing was finished today): Home says so instead of drawing tasks. */
   end: TodayEndInfo | null;
+  /** The day's scene is a series episode: where it stands in its season (Home's episode corner). */
+  episode: TodayEpisode | null;
 }
 
 /**
@@ -362,6 +366,14 @@ export async function loadTodaySteps(args: {
     current: plan.current,
     allDone: plan.allDone,
     tasteToday: picks.tasteToday,
+    episode: sceneOf
+      ? todayEpisode({
+          passageId: sceneOf.passage.id,
+          progress: picks.passageProgress,
+          arabic: locale === "ar",
+          facts: seriesEpisodeFacts,
+        })
+      : null,
     end: todayEndInfo({
       isPremium: args.isPremium,
       passagesEnabled: args.passagesEnabled,
@@ -394,6 +406,7 @@ export async function enrichTodayQuests(args: {
   end?: TodayEndInfo;
   /** One of the day's steps is the taste of the day (see TodayStepsData). */
   tasteToday?: boolean;
+  episode?: TodayEpisode | null;
 } | null> {
   const todayRows = args.quests.filter((quest) => quest.slot >= TODAY_QUEST_SLOT_BASE);
   if (todayRows.length === 0) return null;
@@ -481,7 +494,9 @@ export async function enrichTodayQuests(args: {
         },
       });
     }
-    if (enriched.length > 0) return { quests: enriched, weekly, tasteToday: data.tasteToday };
+    if (enriched.length > 0) {
+      return { quests: enriched, weekly, tasteToday: data.tasteToday, episode: data.episode };
+    }
     return data.end ? { quests: [], weekly, end: data.end, tasteToday: data.tasteToday } : null;
   } catch (error) {
     console.error("[today] enrichTodayQuests failed", error);
