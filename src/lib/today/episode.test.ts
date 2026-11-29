@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { PASSAGE_SERIES } from "@/lib/passages/series";
-import { todayEpisode, type EpisodeFacts } from "@/lib/today/episode";
+import { holdUntilTasksDone, todayEpisode, type EpisodeFacts } from "@/lib/today/episode";
 
 const red = PASSAGE_SERIES.find((series) => series.id === "red-book")!;
 const ids = red.episodes.map((episode) => episode.passageId);
@@ -75,4 +75,20 @@ test("todayEpisode: someone new is told only when they were never heard before",
     episode.episodes.slice(0, 3).map((entry) => entry.newFace),
     [false, false, true],
   );
+});
+
+test("holdUntilTasksDone: a written scene stays the open episode while a task is left", () => {
+  const episode = todayEpisode({
+    passageId: ids[0]!,
+    progress: [{ passageId: ids[0]!, completedAt: "2026-11-29T10:00:00Z" }],
+    arabic: true,
+    facts: facts({}),
+  })!;
+  const held = holdUntilTasksDone(episode, true);
+  assert.equal(held.finished, false);
+  assert.deepEqual(
+    held.episodes.slice(0, 3).map((entry) => entry.state),
+    ["open", "locked", "locked"],
+  );
+  assert.equal(holdUntilTasksDone(episode, false), episode);
 });

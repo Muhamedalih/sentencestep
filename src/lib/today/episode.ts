@@ -98,3 +98,19 @@ export function todayEpisode(args: {
     episodes,
   };
 }
+
+/**
+ * The episode as the corner shows it while some of the day's tasks are still left: the scene may be
+ * written already, but the episode stays the open one and the next stays locked until all are done.
+ */
+export function holdUntilTasksDone(episode: TodayEpisode, tasksLeft: boolean): TodayEpisode {
+  if (!tasksLeft || !episode.finished) return episode;
+  return {
+    ...episode,
+    finished: false,
+    episodes: episode.episodes.map((entry) => {
+      if (entry.number === episode.number) return { ...entry, state: "open", summary: null };
+      return entry.state === "tomorrow" ? { ...entry, state: "locked" } : entry;
+    }),
+  };
+}
