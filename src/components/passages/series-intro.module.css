@@ -280,6 +280,7 @@
   color: #101116;
   background: #f4efe6;
   border-radius: 14px;
+  cursor: pointer;
 }
 .later {
   padding: 10px;

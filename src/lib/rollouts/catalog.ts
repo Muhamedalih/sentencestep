@@ -954,7 +954,7 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     audience: "learner",
     title: "Series: the first-visit explanation",
     description:
-      "A pop-up the first time someone opens the Series page: the Red Book cover, four moving steps (the story, listening, the questions inside an episode, writing its scene and words), one line on why it works, and a button that starts the episode whose turn it is.",
+      "A pop-up the first time someone opens the Series page, or an episode directly: the Red Book cover, four moving steps (the story, listening, the questions inside an episode, writing its scene and words), one line on why it works, and a button that starts the episode whose turn it is.",
     notes: [
       "Shown once per browser. Adding ?intro=1 to the Series page's address shows it again.",
       "It promises the scene writing, so open “dailyScene” to the same people.",

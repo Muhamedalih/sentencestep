@@ -245,6 +245,13 @@ export default async function PassageReaderPage({
         }
         wordsLink={wordsLink}
         series={series}
+        // The series explained to whoever opens an episode first, without passing the Series page
+        // (permission seriesIntro).
+        introEpisode={
+          features.rollouts.seriesIntro && !learnerView
+            ? (episodeOf(passage.id, locale)?.number ?? null)
+            : null
+        }
       />
     </div>
   );

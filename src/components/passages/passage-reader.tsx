@@ -15,6 +15,7 @@ import type { PassageAnswer } from "@/components/passages/passage-question-dock"
 import { PassageRatingPrompt } from "@/components/passages/passage-rating-prompt";
 import { PassageText } from "@/components/passages/passage-text";
 import { PassageTips } from "@/components/passages/passage-tips";
+import { SeriesIntro } from "@/components/passages/series-intro";
 import { SeriesGuessStage, SeriesReveal } from "@/components/passages/series-stage";
 import type { PassageSeriesStages } from "@/components/passages/series-stage-props";
 import { ShiftReplayHint } from "@/components/learning/shift-replay-hint";
@@ -76,6 +77,8 @@ export interface PassageReaderProps {
   pauseMarks?: Record<string, PauseMark>;
   /** A series episode with «What happens next?» (permission seriesGuess); null otherwise. */
   series?: PassageSeriesStages | null;
+  /** A series episode's number while the first-visit explanation may show (permission seriesIntro). */
+  introEpisode?: number | null;
 }
 
 type Phase = "read" | "check";
@@ -94,6 +97,7 @@ export function PassageReader({
   wordsLink,
   pauseMarks,
   series,
+  introEpisode = null,
 }: PassageReaderProps) {
   const { t, locale } = useLocale();
   const userId = useAuthUserId();
@@ -139,6 +143,10 @@ export function PassageReader({
 
   // Listen-only needs a whole part's audio; until the question is answered the text stays hidden.
   const listenOnlyActive = prefs.listenOnly && audio.hasAudio && !revealed;
+
+  // The series' first-visit explanation (permission seriesIntro) comes before anything else: the
+  // tips card waits for it, and the keys behind it do nothing.
+  const [introOpen, setIntroOpen] = useState(false);
 
   // The "before you begin" card is shown once, on the very first passage, not on every one.
   useEffect(() => {
@@ -415,7 +423,7 @@ export function PassageReader({
   // from its first sentence. Only while the text or the stage is on screen, not under a question.
   const { registerReplay } = usePronunciationSettings();
   const shiftReplayEnabled =
-    phase === "read" && !complete && !examOpen && !revealing && audio.hasAudio;
+    phase === "read" && !complete && !examOpen && !revealing && !introOpen && audio.hasAudio;
   useEffect(() => {
     if (!shiftReplayEnabled) return;
     return registerReplay(playAll);
@@ -424,7 +432,7 @@ export function PassageReader({
   // Enter does what the Check button does — the same shortcut the other check-then-continue screens
   // have (a focused button or sentence keeps its own Enter, and the tips card is not in the way).
   useEnterToContinue(
-    phase === "read" && !complete && !examOpen && !showTips && !revealing,
+    phase === "read" && !complete && !examOpen && !showTips && !revealing && !introOpen,
     handleCheck,
   );
 
@@ -509,6 +517,7 @@ export function PassageReader({
   return (
     <div className="bg-background text-foreground relative isolate min-h-svh">
       <PassageBackdrop src={passage.backgroundUrl} />
+      {introEpisode !== null && <SeriesIntro episode={introEpisode} onOpenChange={setIntroOpen} />}
       <header className="border-border/60 bg-background/90 sticky top-0 z-30 border-b backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2.5 sm:px-6">
           <PassageLinkButton
@@ -751,7 +760,7 @@ export function PassageReader({
       {/* "Shift — to replay the audio", on a laptop or a tablet (a phone has no Shift key). */}
       {shiftReplayEnabled && <ShiftReplayHint showOnTablet />}
 
-      {showTips && <PassageTips onStart={dismissTips} />}
+      {showTips && !introOpen && <PassageTips onStart={dismissTips} />}
 
       {/* The first time a learner finishes a passage: a one-time "what do you think of Passages?" card. */}
       <PassageRatingPrompt show={complete && !guessOpen && !revealing} passageId={passage.id} />
