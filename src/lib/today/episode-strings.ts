@@ -37,6 +37,9 @@ export interface EpisodeCornerStrings {
   newFace: string;
   newWords: (n: number) => string;
   finale: string;
+  badge: string;
+  epOf: (n: number, total: number) => string;
+  goEp: string;
   feats: [string, string, string];
   later: string;
   continueEp: (n: number) => string;
@@ -84,6 +87,9 @@ const AR: EpisodeCornerStrings = {
   newFace: "شخصية جديدة تدخل القصة",
   newWords: (n) => `${n} كلمات جديدة`,
   finale: "النهاية",
+  badge: "مسلسل · حلقة كل يوم",
+  epOf: (n, total) => `الحلقة ${n} من ${total}`,
+  goEp: "أكمل الحلقة",
   feats: [
     "لكل شخصية صوتها الخاص، كأنك تستمع إلى مسلسل إذاعي.",
     "كل حلقة تنتهي بسؤال، والحلقة التالية تجيب عنه.",
@@ -136,6 +142,9 @@ const EN: EpisodeCornerStrings = {
   newFace: "someone new joins the story",
   newWords: (n) => `${n} new words`,
   finale: "the ending",
+  badge: "A series · one episode a day",
+  epOf: (n, total) => `Episode ${n} of ${total}`,
+  goEp: "Continue the episode",
   feats: [
     "Every character has their own voice, like a radio drama.",
     "Every episode ends on a question, and the next one answers it.",
@@ -188,6 +197,9 @@ const ES: EpisodeCornerStrings = {
   newFace: "alguien nuevo entra en la historia",
   newWords: (n) => `${n} palabras nuevas`,
   finale: "el final",
+  badge: "Una serie · un episodio al día",
+  epOf: (n, total) => `Episodio ${n} de ${total}`,
+  goEp: "Seguir el episodio",
   feats: [
     "Cada personaje tiene su propia voz, como una radionovela.",
     "Cada episodio termina con una pregunta que el siguiente responde.",
@@ -240,6 +252,9 @@ const TR: EpisodeCornerStrings = {
   newFace: "hikâyeye yeni biri katılıyor",
   newWords: (n) => `${n} yeni kelime`,
   finale: "son",
+  badge: "Dizi · her gün bir bölüm",
+  epOf: (n, total) => `${total} bölümden ${n}.`,
+  goEp: "Bölüme devam et",
   feats: [
     "Her karakterin kendi sesi var, bir radyo tiyatrosu gibi.",
     "Her bölüm bir soruyla biter, sonraki bölüm onu yanıtlar.",
