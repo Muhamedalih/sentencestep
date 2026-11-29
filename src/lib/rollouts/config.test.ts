@@ -242,6 +242,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     passageFinish: false,
     episodeCorner: false,
     seriesIntro: false,
+    seriesWords: false,
   });
 });
 

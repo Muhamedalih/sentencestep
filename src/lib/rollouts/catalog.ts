@@ -77,6 +77,7 @@ export const ROLLOUT_IDS = [
   "passageFinish",
   "episodeCorner",
   "seriesIntro",
+  "seriesWords",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -992,6 +993,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Needs the session_reminders columns (migration 20250356000000) and SESSION_REMINDER_MAX_PER_RUN set on the server; until both exist the card is not offered at all.",
       "A learner who chose a reminder is not sent the generic “your next lesson is ready” email afterwards.",
       "Opened for everyone it also reaches guests: they see the “tomorrow” line on the sign-up page's results and the one-time page after they sign up. Read the effect as before/after on the return rate of learners who sign up (see scripts/return-loop-readout.ts).",
+    ],
+  },
+  seriesWords: {
+    id: "seriesWords",
+    audience: "learner",
+    title: "Series words: a “Series” tab in the Words section",
+    description:
+      "A tab of the one Words page that keeps the words of every series episode the learner finished, shelved by series and episode, each with its sound, its line and its meaning, and a review round (up to ten words, typed into their lines) of one episode or of all of them. Episodes finished before the tab existed count too.",
+    notes: [
+      "Needs the one Words page (“wordsPage”) and the series (“passageSeries”) open for the same people.",
+      "Nothing new is stored: the tab is worked out from the finished episodes. A review round is remembered by the words bank only where “wordBank” is open.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
 };

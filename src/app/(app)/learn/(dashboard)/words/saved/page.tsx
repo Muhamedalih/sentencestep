@@ -65,6 +65,7 @@ export default async function SavedWordsPage() {
           tabs={availableTabs({
             core: features.rollouts.wordBank,
             map: features.rollouts.wordsMap,
+            series: features.rollouts.seriesWords,
             saved: true,
           })}
           locale={locale}
