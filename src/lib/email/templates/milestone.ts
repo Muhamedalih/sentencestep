@@ -14,7 +14,8 @@ export type MilestoneEvent = Exclude<
       | "DAY_ONE_NUDGE"
       | "CHECKOUT_ABANDONED"
       | "SESSION_REMINDER"
-      | "SESSION_REMINDER_PUSH";
+      | "SESSION_REMINDER_PUSH"
+      | "ANNOUNCEMENT_PUSH";
   }
 >;
 

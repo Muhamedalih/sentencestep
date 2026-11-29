@@ -23,7 +23,8 @@ export type NotificationEventType =
   | "DAY_ONE_NUDGE"
   | "CHECKOUT_ABANDONED"
   | "SESSION_REMINDER"
-  | "SESSION_REMINDER_PUSH";
+  | "SESSION_REMINDER_PUSH"
+  | "ANNOUNCEMENT_PUSH";
 
 export type NotificationEvent =
   | { type: "LESSON_COMPLETED"; totalCompleted: number }
@@ -65,7 +66,10 @@ export type NotificationEvent =
   // The same reminder delivered as a browser notification (the return loop). A distinct type, like
   // INACTIVE_LEARNER_PUSH, so a learner whose notification could not be delivered can still get the
   // email for that day, and so a readout can tell the two channels apart.
-  | { type: "SESSION_REMINDER_PUSH"; day: string };
+  | { type: "SESSION_REMINDER_PUSH"; day: string }
+  // A one-off push an admin sends to everyone who turned the bell on (src/lib/push/announcement.ts).
+  // One per learner per `campaign`.
+  | { type: "ANNOUNCEMENT_PUSH"; campaign: string };
 
 /**
  * Whether this event clears the bar for "meaningful" — the single place
@@ -96,6 +100,7 @@ export function shouldNotify(event: NotificationEvent): boolean {
     case "CHECKOUT_ABANDONED":
     case "SESSION_REMINDER":
     case "SESSION_REMINDER_PUSH":
+    case "ANNOUNCEMENT_PUSH":
       return true;
     default:
       return false;
@@ -173,5 +178,7 @@ export function dedupeKeyFor(event: NotificationEvent, now: Date = new Date()): 
       return `SESSION_REMINDER:${event.day}`;
     case "SESSION_REMINDER_PUSH":
       return `SESSION_REMINDER_PUSH:${event.day}`;
+    case "ANNOUNCEMENT_PUSH":
+      return `ANNOUNCEMENT_PUSH:${event.campaign}`;
   }
 }
