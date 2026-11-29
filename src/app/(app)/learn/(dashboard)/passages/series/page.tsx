@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { SeriesLibrary } from "@/components/passages/series-library";
+import { isAdmin } from "@/lib/admin/access";
+import { hasPremiumAccess } from "@/lib/billing/access";
 import { getEffectiveFeatures } from "@/lib/features/queries";
+import { isLearnerViewOn } from "@/lib/hybrid/learner-view";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { localizeSummary } from "@/lib/passages/localize";
 import { fetchPassageProgress } from "@/lib/passages/queries";
@@ -18,8 +21,9 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Series" };
 
 /**
- * The «Series» half of the Passages section (permission passageSeries). The episodes are drafts, so
- * an admin's for now: anyone else is sent to the listening texts.
+ * The «Series» half of the Passages section (permission passageSeries): anyone it is closed to, and
+ * the German track, is sent to the listening texts. A series' first episode is free; the rest are
+ * Premium.
  */
 export default async function SeriesPage() {
   if (!(await viewerHasSeriesSection())) redirect("/learn/passages");
@@ -30,6 +34,13 @@ export default async function SeriesPage() {
     getLocale(),
     viewerSeriesEpisodes(),
   ]);
+  // The quick try of the series stages is an admin's alone.
+  const [admin, learnerView, premium] = await Promise.all([
+    isAdmin(),
+    isLearnerViewOn(),
+    hasPremiumAccess(),
+  ]);
+  const ownAdmin = admin && !learnerView;
   const [progress, startingLevel] = await Promise.all([
     user ? fetchPassageProgress(user.id) : Promise.resolve([]),
     fetchProgressCached(todayLocalISODate()).then((own) => own.startingLevel),
@@ -41,11 +52,12 @@ export default async function SeriesPage() {
       startingLevel={startingLevel}
       // The admin's quick try of «What happens next?».
       seriesPreview={
-        user && features.rollouts.seriesGuess
+        user && ownAdmin && features.rollouts.seriesGuess
           ? { userId: user.id, previews: seriesPreviews(locale) }
           : null
       }
       progress={progress}
+      opensAll={ownAdmin || premium}
       // The first-visit explanation (permission seriesIntro).
       intro={features.rollouts.seriesIntro}
     />

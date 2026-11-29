@@ -12,7 +12,7 @@ import { todayPicks } from "@/lib/hybrid/picks";
 import { getLocale } from "@/lib/i18n/get-locale";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { fetchPassage, fetchPassageProgress, fetchPassageSummaries } from "@/lib/passages/queries";
-import { seriesDayEpisode, seriesForLearner } from "@/lib/passages/series";
+import { dayEpisodes, seriesDayEpisode } from "@/lib/passages/series";
 import { seriesEpisodeFacts } from "@/lib/passages/series-facts";
 import { viewerSeriesEpisodes } from "@/lib/passages/series-viewer";
 import type { PassageProgress, PassageSummary } from "@/lib/passages/types";
@@ -87,17 +87,18 @@ async function readLessonPicks(args: {
     args.passagesEnabled
       ? quiet("passage progress", () => fetchPassageProgress(userId), [] as PassageProgress[])
       : ([] as PassageProgress[]),
-    // The series episodes this viewer is shown (permission passageSeries; drafts, so an admin's).
+    // The series episodes this viewer is shown (permission passageSeries).
     args.passagesEnabled ? viewerSeriesEpisodes() : ([] as PassageSummary[]),
   ]);
-  // The series of the learner's level comes first, so the day takes its episode from there.
-  const series = seriesForLearner(shown, startingLevel).flatMap((entry) => entry.episodes);
+  // The series of the learner's level comes first, so the day takes its episode from there. A
+  // Premium episode is never the day's for someone it does not open for.
+  const { open: series, upcoming } = dayEpisodes(shown, startingLevel, args.isPremium);
   const summaries = [...published.filter((one) => !series.some((e) => e.id === one.id)), ...series];
   // An unfinished episode is the passage open next, ahead of the usual list.
   const done = new Set(
     passageProgress.flatMap((entry) => (entry.completedAt ? [entry.passageId] : [])),
   );
-  const episode = series.find((entry) => !done.has(entry.id)) ?? null;
+  const episode = upcoming.find((entry) => !done.has(entry.id)) ?? null;
 
   const picks = todayPicks({
     userId,
@@ -113,6 +114,7 @@ async function readLessonPicks(args: {
     summaries,
     passageProgress,
     series: series.map((entry) => entry.id),
+    seriesUpcoming: upcoming.map((entry) => entry.id),
     passage: episode ?? picks.passage,
     story: picks.story,
     tasteToday: picks.passageIsTaste || picks.storyIsTaste,
@@ -133,6 +135,7 @@ function scenePassageOf(
   const id =
     seriesDayEpisode({
       episodes: picks.series,
+      upcoming: picks.seriesUpcoming,
       progress: picks.passageProgress,
       todayISO,
       dayOf,

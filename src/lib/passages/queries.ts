@@ -90,7 +90,8 @@ async function loadSummaries(language: "en" | "de" | "series" = "en"): Promise<P
   const supabase = createServiceRoleClient();
 
   // German passages (permission germanTrack, ids "de-…") are drafts for now, listed to an admin alone.
-  // So are series episodes (see series.ts), whatever their status.
+  // Series episodes (see series.ts) have their own section: they are read by their ids, whatever their
+  // status, and left out of the listening texts.
   const all = supabase.from("passages").select("*");
   const status = language === "de" ? "draft" : "published";
   const { data: passages, error } = await (
@@ -98,7 +99,10 @@ async function loadSummaries(language: "en" | "de" | "series" = "en"): Promise<P
       ? all.in("id", [...SERIES_PASSAGE_IDS])
       : language === "de"
         ? all.eq("status", status).like("id", "de-%")
-        : all.eq("status", status).not("id", "like", "de-%")
+        : all
+            .eq("status", status)
+            .not("id", "like", "de-%")
+            .not("id", "in", `(${SERIES_PASSAGE_IDS.join(",")})`)
   )
     .order("level")
     .order("order_index");
@@ -159,6 +163,18 @@ export const fetchPassageSummaries = cache(async (): Promise<PassageSummary[]> =
     return [];
   }
 });
+
+/** The ids of the series episodes that are published. Throws on a read error. */
+export async function fetchPublishedSeriesIds(): Promise<string[]> {
+  if (!isSupabaseConfigured()) return [];
+  const { data, error } = await createServiceRoleClient()
+    .from("passages")
+    .select("id")
+    .in("id", [...SERIES_PASSAGE_IDS])
+    .eq("status", "published");
+  if (error) throw error;
+  return (data ?? []).map((row) => row.id);
+}
 
 /**
  * The written series episodes as cards, in episode order, drafts included: the caller MUST have
