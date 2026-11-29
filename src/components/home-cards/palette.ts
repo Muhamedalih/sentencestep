@@ -313,3 +313,25 @@ export const EPISODE = {
   redInk: "#f1c9cc",
   redNote: "#e88a91",
 } as const;
+
+/**
+ * The progress row at the top of the episode-corner Home (permission episodeCorner), in the place of the
+ * «مستواك» panel. Values as in the approved mock-up (reports/stats-row-mockup-2026-11-29.html).
+ */
+export const PROGRESS_ROW = {
+  background: "linear-gradient(90deg,#101118,#0c0d11)",
+  edge: "rgba(124,131,255,.18)",
+  phoneBackground: "#0e0f13",
+  phoneEdge: "rgba(255,255,255,.085)",
+  hairline: "rgba(255,255,255,.085)",
+  tileEdge: "#2e323d",
+  mute: "#9aa0ab",
+  dim: "#5f6571",
+  chip: "#232650",
+  chipEdge: "#3b4080",
+  chipInk: "#dfe1ff",
+  chipDot: "#7c83ff",
+  chipSoft: "#a9b0ff",
+  icon: "#a9b0ff",
+  videoIcon: "#e88a91",
+} as const;

@@ -27,6 +27,11 @@ export interface HomeCardsStrings {
   /** "{n}" percent of the way to "{level}". */
   levelToNext: string;
   levelTop: string;
+  /** The progress row on top of the episode-corner Home: the greeting ("{name}" = first name), without a name, its line, and the phone card's label. */
+  hello: string;
+  helloPlain: string;
+  helloSub: string;
+  progressLabel: string;
   storiesFinished: string;
   videosFinished: string;
   linesTyped: string;
@@ -57,6 +62,10 @@ const ar: HomeCardsStrings = {
   levelLabel: "مستواك",
   levelToNext: "{n}% نحو {level}",
   levelTop: "أعلى مستوى",
+  hello: "أهلاً {name}",
+  helloPlain: "أهلاً بك",
+  helloSub: "هذا ما أنجزته حتى الآن",
+  progressLabel: "تقدّمك",
   storiesFinished: "قصص أنهيتها",
   videosFinished: "فيديوهات أنهيتها",
   linesTyped: "جملة كتبتها",
@@ -85,6 +94,10 @@ const en: HomeCardsStrings = {
   levelLabel: "Your level",
   levelToNext: "{n}% to {level}",
   levelTop: "Top level",
+  hello: "Hello, {name}",
+  helloPlain: "Hello",
+  helloSub: "What you have done so far",
+  progressLabel: "Your progress",
   storiesFinished: "stories finished",
   videosFinished: "videos finished",
   linesTyped: "sentences typed",
@@ -113,6 +126,10 @@ const es: HomeCardsStrings = {
   levelLabel: "Tu nivel",
   levelToNext: "{n}% hacia {level}",
   levelTop: "Nivel máximo",
+  hello: "Hola, {name}",
+  helloPlain: "Hola",
+  helloSub: "Lo que has logrado hasta ahora",
+  progressLabel: "Tu progreso",
   storiesFinished: "historias terminadas",
   videosFinished: "videos terminados",
   linesTyped: "frases escritas",
@@ -141,6 +158,10 @@ const tr: HomeCardsStrings = {
   levelLabel: "Seviyen",
   levelToNext: "{level} için %{n}",
   levelTop: "En üst seviye",
+  hello: "Merhaba {name}",
+  helloPlain: "Merhaba",
+  helloSub: "Şimdiye kadar yaptıkların",
+  progressLabel: "İlerlemen",
   storiesFinished: "biten hikâye",
   videosFinished: "biten video",
   linesTyped: "yazılan cümle",

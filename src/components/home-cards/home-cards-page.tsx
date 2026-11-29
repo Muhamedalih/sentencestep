@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 
 import { ContinueCard } from "./continue-card";
 import { PassagesSectionCard, VideoSectionCard } from "./section-cards";
+import { ProgressRow } from "./progress-row";
 import { StatsPanel } from "./stats-panel";
 import type { BankCardData } from "@/lib/word-bank/shelves";
 
@@ -64,6 +65,7 @@ export function HomeCardsPage({
   calm = false,
   wordsFirst = null,
   episodeCorner = false,
+  learnerName = null,
 }: {
   engagement: HomeEngagementStream | null;
   /** «Up next». */
@@ -99,10 +101,14 @@ export function HomeCardsPage({
   /**
    * The episode corner (permission episodeCorner), on the words-first page only: the daily-tasks strip
    * leaves the top, the Words banner is 20% narrower, and the freed width goes to the column beside it,
-   * where the «مهام اليوم» corner sits above the level panel. Needs the stream (a first visit without the
-   * time-zone cookie keeps the strip).
+   * where the «مهام اليوم» corner sits, as tall as the banner. The «مستواك» panel gives way to the
+   * progress row across the top of the page (ProgressRow). On a phone the order is the progress row,
+   * the corner, then the banner. Needs the stream (a first visit without the time-zone cookie keeps
+   * the strip and the panel).
    */
   episodeCorner?: boolean;
+  /** The learner's display name, for the progress row's greeting (episode corner only). */
+  learnerName?: string | null;
 }) {
   if (wordsFirst) {
     const corner = episodeCorner && engagement !== null;
@@ -129,33 +135,39 @@ export function HomeCardsPage({
             {!isPremiumUser && <StarterPathProgress units={units} />}
           </div>
         )}
+        {corner && (
+          <ProgressRow
+            lessonStats={lessonStats}
+            sessionCount={sessionCount}
+            videosFinished={videosFinished}
+            learnerName={learnerName}
+            className={cn("hc-rise", calm && "mt-5")}
+          />
+        )}
         <div
           className={cn(
             "grid gap-4",
             corner
-              ? // The banner keeps 80% of the width it had beside the 13.5rem panel (100% - 13.5rem - the 1rem gap).
-                "lg:grid-cols-[calc((100%-14.5rem)*0.8)_minmax(0,1fr)] lg:items-start"
+              ? // The banner keeps 80% of the width it had beside the 13.5rem panel (100% - 13.5rem - the 1rem gap);
+                // the corner beside it sets the row's height and the banner stretches to it.
+                "mt-4 lg:grid-cols-[calc((100%-14.5rem)*0.8)_minmax(0,1fr)] lg:items-stretch"
               : "lg:grid-cols-[minmax(0,1fr)_13.5rem]",
-            calm && "mt-5",
+            calm && !corner && "mt-5",
           )}
         >
           <HomeWordsBanner
             groups={wordsFirst}
             isPremiumUser={isPremiumUser}
             reviewHref="/learn/word-lists/review"
-            className={cn("min-w-0 xl:min-h-0", calm ? "xl:h-[17.78rem]" : "xl:h-[19.75rem]")}
+            className={cn(
+              "min-w-0 xl:min-h-0",
+              corner ? "lg:h-full" : calm ? "xl:h-[17.78rem]" : "xl:h-[19.75rem]",
+            )}
             lively
           />
           {corner && engagement ? (
-            <div className="flex min-w-0 flex-col gap-3">
+            <div className="flex min-w-0 flex-col gap-3 max-lg:order-first">
               <EpisodeCornerSlot stream={engagement} />
-              <StatsPanel
-                lessonStats={lessonStats}
-                sessionCount={sessionCount}
-                videosFinished={videosFinished}
-                narrow
-                short={calm}
-              />
             </div>
           ) : (
             <StatsPanel
