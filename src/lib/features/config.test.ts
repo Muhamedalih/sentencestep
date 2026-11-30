@@ -467,6 +467,7 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       seriesIntro: false,
       seriesWords: false,
       episodeStrip: false,
+      seriesTopStrip: false,
     });
   }
 });

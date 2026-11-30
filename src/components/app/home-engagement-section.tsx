@@ -10,6 +10,7 @@ import {
 import { EngagementStrip } from "@/components/app/engagement-strip";
 import { PassagesCard } from "@/components/app/passages-card";
 import { EpisodeCorner } from "@/components/home-cards/episode-corner";
+import { EpisodeTopStrip } from "@/components/home-cards/episode-top-strip";
 import { TasksBox } from "@/components/home-cards/tasks-box";
 import type { HomeEngagementStream } from "@/lib/features/home-engagement";
 import type { PassagesHomeData } from "@/lib/passages/home-card";
@@ -77,6 +78,34 @@ async function EpisodeCornerAwait({
     return <EpisodeCorner today={today} quests={questsPayload} streak={streakData} />;
   }
   return <TasksBox today={today} quests={questsPayload} streak={streakData} />;
+}
+
+/**
+ * Home's series strip at the very top (permission seriesTopStrip), streamed in by itself. A day without
+ * Today's tasks keeps the usual tasks box there instead, so the day is never missing.
+ */
+async function EpisodeTopStripAwait({
+  today,
+  quests,
+  streak,
+}: {
+  today: string;
+  quests: HomeEngagementStream["quests"];
+  streak: HomeEngagementStream["streak"];
+}) {
+  const [questsPayload, streakData] = await Promise.all([quests, streak]);
+  if (questsPayload?.quests.some((quest) => quest.today)) {
+    return <EpisodeTopStrip today={today} quests={questsPayload} streak={streakData} />;
+  }
+  return <TasksBox today={today} quests={questsPayload} streak={streakData} />;
+}
+
+export function EpisodeTopStripSlot({ stream }: { stream: HomeEngagementStream }) {
+  return (
+    <Suspense fallback={<CardSkeleton feature="strip" className="h-[7.5rem]" />}>
+      <EpisodeTopStripAwait today={stream.todayISO} quests={stream.quests} streak={stream.streak} />
+    </Suspense>
+  );
 }
 
 export function EpisodeCornerSlot({ stream }: { stream: HomeEngagementStream }) {

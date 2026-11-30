@@ -30,7 +30,7 @@ import { SeriesPoster } from "./series-poster";
 
 const SEEN_KEY = "ss_episode_corner_seen";
 
-const VARS = {
+export const CORNER_VARS = {
   "--ep-corner": EPISODE.corner,
   "--ep-corner-edge": EPISODE.cornerEdge,
   "--ep-corner-edge-open": EPISODE.cornerEdgeOpen,
@@ -139,7 +139,7 @@ function Week({
 }
 
 /** What the corner calls each of the day's tasks: the episode's own words on a series day, else the usual ones. */
-function taskName(
+export function taskName(
   quest: DailyQuest,
   episode: TodayEpisode | null,
   strings: EpisodeCornerStrings,
@@ -153,7 +153,7 @@ function taskName(
 }
 
 /** What the card says about the episode tapped on its rail. */
-function episodeNote(
+export function episodeNote(
   entry: TodayEpisodeEntry,
   episode: TodayEpisode,
   strings: EpisodeCornerStrings,
@@ -278,7 +278,7 @@ function Strip({ episode, dir }: { episode: TodayEpisode; dir: "rtl" | "ltr" }) 
 }
 
 /** The bell under a finished episode: one reminder email tomorrow at the time the learner picks. */
-function Bell({ passageId, strings }: { passageId: string; strings: EpisodeCornerStrings }) {
+export function Bell({ passageId, strings }: { passageId: string; strings: EpisodeCornerStrings }) {
   const { locale } = useLocale();
   const times = guessStrings(locale);
   const [asking, setAsking] = useState(false);
@@ -365,7 +365,7 @@ function Bell({ passageId, strings }: { passageId: string; strings: EpisodeCorne
 }
 
 /** The countdown to midnight, when the next episode opens. */
-function Countdown() {
+export function Countdown() {
   const [midnight] = useState(() => new Date().setHours(24, 0, 0, 0));
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -480,7 +480,7 @@ export function EpisodeCorner({
   }
 
   return (
-    <div ref={box} className={`${styles.wrap} ${className ?? ""}`} style={VARS}>
+    <div ref={box} className={`${styles.wrap} ${className ?? ""}`} style={CORNER_VARS}>
       {!seen && <span className={styles.pulse} aria-hidden="true" />}
       <section className={styles.corner} data-open={open ? "" : undefined}>
         <button

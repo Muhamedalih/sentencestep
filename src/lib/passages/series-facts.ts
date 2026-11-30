@@ -26,6 +26,10 @@ const FACTS = new Map<string, EpisodeFacts>(
       summaryAr: seed.summaryAr,
       words: seed.words.length,
       speakers: Object.keys(seed.cast),
+      title: seed.title,
+      titleAr: seed.titleAr,
+      scenes: seed.sections.length,
+      wordList: seed.words.map((entry) => entry.word),
     },
   ]),
 );
