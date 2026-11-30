@@ -165,8 +165,9 @@ export function HomeCardsPage({
           className={cn(
             "grid gap-4",
             topStrip
-              ? // As in the approved mock-up: the banner and the achievements card at 1.91 : 1, 430px tall.
-                "mt-4 lg:grid-cols-[minmax(0,1.91fr)_minmax(0,1fr)] lg:items-stretch"
+              ? // As the reference the owner chose (2026-11-30): the achievements card 214px wide, the
+                // banner the rest of the row, both 340px tall.
+                "mt-4 lg:grid-cols-[minmax(0,1fr)_13.375rem] lg:items-stretch"
               : corner
                 ? // The banner keeps 80% of the width it had beside the 13.5rem panel (100% - 13.5rem - the 1rem gap);
                   // the corner beside it sets the row's height and the banner stretches to it.
@@ -182,7 +183,8 @@ export function HomeCardsPage({
             className={cn(
               "min-w-0 xl:min-h-0",
               topStrip
-                ? "lg:h-[26.875rem]"
+                ? // 340px from xl up; below xl the banner stacks (it needs about 380px) and sets the row's height.
+                  "xl:h-[21.25rem]"
                 : corner
                   ? "lg:h-full"
                   : calm

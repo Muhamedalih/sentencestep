@@ -9,14 +9,14 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { useSharedProgress } from "@/components/providers/progress-provider";
 import { learnerLevelSupportLabel } from "@/lib/progress/learner-level";
 
-import { PROGRESS_ROW } from "./palette";
-import { countFinishedStories, levelPercent } from "./stats";
+import { ACHIEVEMENTS_CARD, PROGRESS_ROW } from "./palette";
+import { countFinishedStories } from "./stats";
 import { fillText, homeCardsStrings } from "./strings";
 import { useCountUp } from "./use-count-up";
 
 interface Count {
-  key: string;
-  icon: ReactNode;
+  key: keyof typeof ACHIEVEMENTS_CARD.tiles;
+  glyph: ReactNode;
   value: number;
   label: string;
 }
@@ -63,9 +63,9 @@ export function ProgressRow({
   /** The learner's display name; the greeting uses its first word. */
   learnerName: string | null;
   /**
-   * The achievements card beside the Words banner (permission seriesTopStrip), as in the approved
-   * mock-up (reports/series-top-strip-mockup-2026-11-30.html): on a laptop the greeting with the level
-   * chip over the counts as a 2×2 grid of tiles, as tall as the banner. The phone keeps the small card.
+   * The achievements card beside the Words banner (permission seriesTopStrip), as the reference the
+   * owner chose on 2026-11-30: on a laptop the level as a small tag over one row per count, each with
+   * a flat tile in its own hue, as tall as the banner (ACHIEVEMENTS_CARD). The phone keeps the small card.
    */
   card?: boolean;
   className?: string;
@@ -76,30 +76,25 @@ export function ProgressRow({
   const { isLoaded, completions, learnerLevel } = useSharedProgress();
   const totals = useHeaderTotals(lessonStats, sessionCount);
   const stories = countFinishedStories(completions, lessonStats);
-  const percent = levelPercent(learnerLevel.progress, learnerLevel.next !== null);
+  // The level alone («متقدم»), with no «· أعلى مستوى» or «to the next level» note after it (owner, 2026-11-30).
   const levelName = learnerLevelSupportLabel(learnerLevel.level.name, t);
-  const nextName = learnerLevel.next ? learnerLevelSupportLabel(learnerLevel.next.name, t) : null;
-  const levelNote = nextName
-    ? fillText(s.levelToNext, { n: percent, level: nextName })
-    : s.levelTop;
   const first = learnerName?.trim().split(/\s+/)[0] ?? "";
   const hello = first ? fillText(s.hello, { name: first }) : s.helloPlain;
 
-  const icon = (node: ReactNode, video = false) => (
-    <span style={{ color: video ? PROGRESS_ROW.videoIcon : PROGRESS_ROW.icon }}>{node}</span>
-  );
+  // The glyphs take the colour of where they are drawn (currentColor): the row's own icon colours
+  // through `icon`, the achievements card's tile inks through its tile.
   const counts: Count[] = [
     {
       key: "stories",
-      icon: icon(<BookOpen className="size-[17px]" strokeWidth={1.8} />),
+      glyph: <BookOpen className="size-[17px]" strokeWidth={1.8} />,
       value: stories,
       label: s.storiesFinished,
     },
     ...(videosFinished !== null
       ? [
           {
-            key: "videos",
-            icon: icon(<SquarePlay className="size-[17px]" strokeWidth={1.8} />, true),
+            key: "videos" as const,
+            glyph: <SquarePlay className="size-[17px]" strokeWidth={1.8} />,
             value: videosFinished,
             label: s.videosFinished,
           },
@@ -107,21 +102,22 @@ export function ProgressRow({
       : []),
     {
       key: "lines",
-      icon: icon(<AlignLeft className="size-[17px]" strokeWidth={1.8} />),
+      glyph: <AlignLeft className="size-[17px]" strokeWidth={1.8} />,
       value: totals.sentences,
       label: s.linesTyped,
     },
     {
       key: "words",
-      icon: (
-        <span className="text-[14px] font-semibold" style={{ color: PROGRESS_ROW.icon }}>
-          Aa
-        </span>
-      ),
+      glyph: <span className="text-[14px] font-semibold">Aa</span>,
       value: totals.words,
       label: s.wordsTyped,
     },
   ];
+  const icon = (count: Count) => (
+    <span style={{ color: count.key === "videos" ? PROGRESS_ROW.videoIcon : PROGRESS_ROW.icon }}>
+      {count.glyph}
+    </span>
+  );
 
   const chip = (
     <span
@@ -134,52 +130,53 @@ export function ProgressRow({
     >
       <i className="size-[7px] rounded-full" style={{ background: PROGRESS_ROW.chipDot }} />
       {levelName}
-      <small className="text-[12px] font-medium" style={{ color: PROGRESS_ROW.chipSoft }}>
-        · {levelNote}
-      </small>
     </span>
   );
 
   return (
     <section aria-label={s.statsLabel} className={className}>
       {card ? (
+        // As the reference (2026-11-30): 214px wide, as tall as the banner (340px), 20px / 22px inside,
+        // the level tag on top, then one row per count: a 44px flat tile, the number and its label.
+        // Left to right in every language, like the rest of the app's chrome; Arabic words read right to left.
         <div
-          dir={dir}
-          className="hidden h-full flex-col gap-4 rounded-[18px] border p-6 text-white lg:flex"
-          style={{ background: PROGRESS_ROW.cardBackground, borderColor: PROGRESS_ROW.edge }}
+          dir="ltr"
+          className="hidden h-full flex-col justify-between rounded-[8px] px-5 py-[22px] text-white lg:flex"
+          style={{ background: ACHIEVEMENTS_CARD.background }}
         >
-          <div className="flex items-start gap-2.5">
-            <span className="min-w-0">
-              <b className="block text-[20px] font-bold">{hello}</b>
-              <small className="text-[13px]" style={{ color: PROGRESS_ROW.mute }}>
-                {s.helloSub}
-              </small>
-            </span>
-            <span className="ms-auto">{chip}</span>
-          </div>
-          <div className="grid flex-1 grid-cols-2 gap-2.5">
-            {counts.map((count) => (
-              <div
-                key={count.key}
-                className="flex flex-col justify-between rounded-[14px] border px-4 py-3.5"
-                style={{ borderColor: PROGRESS_ROW.tileEdge, background: PROGRESS_ROW.tileFill }}
-              >
-                <Tile size={34}>{count.icon}</Tile>
-                <div>
-                  <b
-                    dir="ltr"
-                    className="mt-2.5 block text-[30px] leading-none font-bold tabular-nums"
-                    style={{ textAlign: dir === "rtl" ? "right" : "left" }}
-                  >
+          <span
+            dir="auto"
+            className="self-start rounded-[4px] px-2 py-[3px] text-[12.5px] leading-[1.1] font-bold"
+            style={{ background: ACHIEVEMENTS_CARD.tag, color: ACHIEVEMENTS_CARD.tagInk }}
+          >
+            {levelName}
+          </span>
+          {counts.map((count) => {
+            const tile = ACHIEVEMENTS_CARD.tiles[count.key];
+            return (
+              <div key={count.key} className="flex items-center gap-4">
+                <span
+                  aria-hidden="true"
+                  className="grid size-11 shrink-0 place-items-center rounded-[4px]"
+                  style={{ background: tile.fill, color: tile.ink }}
+                >
+                  {count.glyph}
+                </span>
+                <span className="min-w-0 text-left">
+                  <b className="block text-[23px] leading-none font-extrabold tabular-nums">
                     <CountNumber value={count.value} ready={isLoaded} />
                   </b>
-                  <span className="text-[12.5px]" style={{ color: PROGRESS_ROW.mute }}>
+                  <span
+                    dir="auto"
+                    className="mt-1 block truncate text-left text-[12.5px]"
+                    style={{ color: ACHIEVEMENTS_CARD.mute }}
+                  >
                     {count.label}
                   </span>
-                </div>
+                </span>
               </div>
-            ))}
-          </div>
+            );
+          })}
         </div>
       ) : (
         <div
@@ -205,7 +202,7 @@ export function ProgressRow({
                 style={{ background: PROGRESS_ROW.hairline }}
               />
               <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                <Tile size={34}>{count.icon}</Tile>
+                <Tile size={34}>{icon(count)}</Tile>
                 <span className="min-w-0">
                   <b
                     dir="ltr"
@@ -251,7 +248,7 @@ export function ProgressRow({
                 index > 0 ? { borderInlineStart: `1px solid ${PROGRESS_ROW.hairline}` } : undefined
               }
             >
-              <Tile size={28}>{count.icon}</Tile>
+              <Tile size={28}>{icon(count)}</Tile>
               <b className="text-[17px] leading-none font-bold tabular-nums" dir="ltr">
                 <CountNumber value={count.value} ready={isLoaded} />
               </b>
