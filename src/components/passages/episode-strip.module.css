@@ -1,0 +1,114 @@
+/* The strip of the series cover at the top of an episode's reading page, with the approved mock-up's
+   values (reports/series-episode-reader-mockup-2026-11-30.html, A). */
+.band {
+  position: relative;
+  height: 128px;
+  overflow: hidden;
+  color: #eef0f4;
+}
+.sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.sky i {
+  position: absolute;
+  top: -6px;
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.55;
+  animation: drift 9s linear infinite;
+}
+.art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: 320px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
+}
+.art :global(.flake) {
+  animation: fall 6s linear infinite;
+}
+.art :global(.glow) {
+  animation: breathe 3.6s ease-in-out infinite;
+}
+.fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0) 35%,
+    rgba(0, 0, 0, 0.35) 65%,
+    var(--background) 100%
+  );
+}
+.info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+}
+.name {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #dbe4f2;
+}
+.ep {
+  font-size: 13px;
+  color: #c9d6e8;
+  margin-top: 4px;
+}
+.seven {
+  display: grid;
+  grid-template-columns: repeat(7, 22px);
+  gap: 4px;
+  margin-top: 10px;
+}
+.seven u {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.22);
+}
+.seven u.done {
+  background: #3fbf7f;
+}
+.seven u.now {
+  background: #fff;
+}
+@keyframes drift {
+  to {
+    transform: translateY(190px);
+  }
+}
+@keyframes fall {
+  from {
+    transform: translateY(-20px);
+  }
+  to {
+    transform: translateY(40px);
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (max-width: 640px) {
+  .art {
+    width: 200px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky i,
+  .art :global(.flake),
+  .art :global(.glow) {
+    animation: none;
+  }
+}

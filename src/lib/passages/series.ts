@@ -580,3 +580,40 @@ const RATING: Record<
 export function seriesRatingCopy(locale: SupportLocale | null | undefined) {
   return RATING[locale ?? "en"];
 }
+
+/**
+ * What the cover strip at the top of an episode's page says (permission episodeStrip): the series' own
+ * English name as on its cover, the episode's place and which of the season's episodes are finished.
+ * Null when the passage is in no series.
+ */
+export function episodeStripFor(
+  passageId: string,
+  episodeTitle: string,
+  progress: readonly PassageProgress[],
+): {
+  seriesId: string;
+  seriesTitle: string;
+  number: number;
+  total: number;
+  episodeTitle: string;
+  done: number[];
+} | null {
+  for (const series of PASSAGE_SERIES) {
+    const index = series.episodes.findIndex((episode) => episode.passageId === passageId);
+    if (index < 0) continue;
+    const finished = new Set(
+      progress.filter((entry) => entry.completedAt !== null).map((entry) => entry.passageId),
+    );
+    return {
+      seriesId: series.id,
+      seriesTitle: series.title.en,
+      number: index + 1,
+      total: series.total,
+      episodeTitle,
+      done: series.episodes.flatMap((episode, i) =>
+        finished.has(episode.passageId) ? [i + 1] : [],
+      ),
+    };
+  }
+  return null;
+}

@@ -23,3 +23,19 @@ export const EPISODE_CROPS: readonly string[] = [
   "0 110 130 162",
   "30 60 140 175",
 ];
+
+/**
+ * The strip at the top of an episode's reading page (permission episodeStrip): the sky behind the
+ * cover's corner, top to bottom, and the part of the cover it shows on the right (a 200×150 view); slow flakes fall over the sky only where the story is snow.
+ */
+export const SERIES_STRIP: Readonly<Record<string, { sky: string; view: string; snow?: boolean }>> =
+  {
+    "seven-days-of-snow": {
+      sky: "#16244a 0%, #26406c 70%, #1b2c52 100%",
+      view: "0 80 200 150",
+      snow: true,
+    },
+    "painted-house": { sky: "#17333c 0%, #1b3b45 70%, #17333c 100%", view: "0 80 200 150" },
+    "red-book": { sky: "#201622 0%, #2c1c22 70%, #201622 100%", view: "0 120 200 150" },
+    "the-seventh-lock": { sky: "#10141c 0%, #171e29 70%, #10141c 100%", view: "0 70 200 150" },
+  };

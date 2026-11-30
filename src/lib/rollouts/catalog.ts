@@ -79,6 +79,7 @@ export const ROLLOUT_IDS = [
   "episodeCorner",
   "seriesIntro",
   "seriesWords",
+  "episodeStrip",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1019,6 +1020,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Needs the one Words page (“wordsPage”) and the series (“passageSeries”) open for the same people.",
       "Nothing new is stored: the tab is worked out from the finished episodes. A review round is remembered by the words bank only where “wordBank” is open.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  episodeStrip: {
+    id: "episodeStrip",
+    audience: "learner",
+    title: "Series: the cover strip on an episode's page",
+    description:
+      "While a series episode is read, a strip of the series' own cover sits under the top bar: the cover's sky with slow snow, its corner on the right, the series' name, «Episode N of 7 · the episode's title» and the season's seven-part line (finished green, this one white). The small line over the part's title then says only the part. Ordinary passages look as before.",
+    notes: [
+      "Nothing new is read or stored: the finished episodes come from the progress the page already reads.",
+      "Not over the passage exam or the finish page.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
