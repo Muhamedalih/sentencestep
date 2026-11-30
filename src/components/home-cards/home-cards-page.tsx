@@ -114,9 +114,8 @@ export function HomeCardsPage({
   episodeCorner?: boolean;
   /**
    * The series strip at the very top (permission seriesTopStrip, with the episode corner): the day's
-   * tasks leave the corner and sit first on the page as one wide folded strip that opens in place; the
-   * slim progress row follows it as before, and the Words banner takes the whole width again at the
-   * height it had before the corner.
+   * tasks leave the corner and sit first on the page as one wide folded strip that opens in place;
+   * under it the Words banner and the achievements card beside it (ProgressRow card).
    */
   seriesTopStrip?: boolean;
   /** The learner's display name, for the progress row's greeting (episode corner only). */
@@ -153,20 +152,21 @@ export function HomeCardsPage({
             <EpisodeTopStripSlot stream={engagement} />
           </div>
         )}
-        {corner && (
+        {corner && !topStrip && (
           <ProgressRow
             lessonStats={lessonStats}
             sessionCount={sessionCount}
             videosFinished={videosFinished}
             learnerName={learnerName}
-            className={cn("hc-rise", topStrip ? "mt-4" : calm && "mt-5")}
+            className={cn("hc-rise", calm && "mt-5")}
           />
         )}
         <div
           className={cn(
             "grid gap-4",
             topStrip
-              ? "mt-4"
+              ? // As in the approved mock-up: the banner and the achievements card at 1.91 : 1, 430px tall.
+                "mt-4 lg:grid-cols-[minmax(0,1.91fr)_minmax(0,1fr)] lg:items-stretch"
               : corner
                 ? // The banner keeps 80% of the width it had beside the 13.5rem panel (100% - 13.5rem - the 1rem gap);
                   // the corner beside it sets the row's height and the banner stretches to it.
@@ -181,11 +181,26 @@ export function HomeCardsPage({
             reviewHref="/learn/word-lists/review"
             className={cn(
               "min-w-0 xl:min-h-0",
-              corner && !topStrip ? "lg:h-full" : calm ? "xl:h-[17.78rem]" : "xl:h-[19.75rem]",
+              topStrip
+                ? "lg:h-[26.875rem]"
+                : corner
+                  ? "lg:h-full"
+                  : calm
+                    ? "xl:h-[17.78rem]"
+                    : "xl:h-[19.75rem]",
             )}
             lively
           />
-          {topStrip ? null : corner && engagement ? (
+          {topStrip ? (
+            <ProgressRow
+              lessonStats={lessonStats}
+              sessionCount={sessionCount}
+              videosFinished={videosFinished}
+              learnerName={learnerName}
+              card
+              className="hc-rise min-w-0"
+            />
+          ) : corner && engagement ? (
             <div className="flex min-w-0 flex-col gap-3 max-lg:order-first">
               <EpisodeCornerSlot stream={engagement} />
             </div>

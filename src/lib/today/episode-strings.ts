@@ -58,15 +58,11 @@ export interface EpisodeCornerStrings {
     episodeEn: (n: number) => string;
     tasks: string;
     count: (done: number, total: number) => string;
-    listenAbout: (scenes: number) => string;
-    linesAbout: string;
-    wordsAbout: string;
     now: string;
     next: string;
     after: string;
     before: string;
     beforeLabel: (n: number, title: string) => string;
-    news: string;
     newFace: string;
     fromWhere: string;
     listenOnly: (minutes: number) => string;
@@ -129,19 +125,12 @@ const AR: EpisodeCornerStrings = {
     fold: "طيّ",
     episodeEn: (n) => `Episode ${n}`,
     tasks: "مهام هذه الحلقة",
-    count: (done, total) => `${done} من ${total} · تُحسب تلقائياً`,
-    listenAbout: (scenes) =>
-      scenes > 0
-        ? `${scenes} مشاهد بأصوات الشخصيات، بالإنجليزية مع الترجمة.`
-        : "بأصوات الشخصيات، بالإنجليزية مع الترجمة.",
-    linesAbout: "تكتب جُمل مشهد من الحلقة بنفسك، جملة جملة.",
-    wordsAbout: "كلمات من الحلقة نفسها، تسمعها وتحفظها.",
+    count: (done, total) => `${done} من ${total}`,
     now: "الآن",
     next: "التالي",
     after: "بعدها",
     before: "في الحلقة السابقة",
     beforeLabel: (n, title) => `الحلقة ${n} · ${title}`,
-    news: "الجديد في هذه الحلقة",
     newFace: "+ وجه جديد",
     fromWhere: "من حيث توقّفت",
     listenOnly: (minutes) => `استماع فقط · ${minutes} د`,
@@ -205,19 +194,12 @@ const EN: EpisodeCornerStrings = {
     fold: "Fold",
     episodeEn: (n) => `Episode ${n}`,
     tasks: "This episode's tasks",
-    count: (done, total) => `${done} of ${total} · counted for you`,
-    listenAbout: (scenes) =>
-      scenes > 0
-        ? `${scenes} scenes in the characters' own voices, with the translation.`
-        : "In the characters' own voices, with the translation.",
-    linesAbout: "You write the lines of one of its scenes yourself, one by one.",
-    wordsAbout: "Words from the episode itself: hear them and keep them.",
+    count: (done, total) => `${done} of ${total}`,
     now: "Now",
     next: "Next",
     after: "Then",
     before: "Previously",
     beforeLabel: (n, title) => `Episode ${n} · ${title}`,
-    news: "New in this episode",
     newFace: "+ a new face",
     fromWhere: "where you left off",
     listenOnly: (minutes) => `listen only · ${minutes} min`,
@@ -281,19 +263,12 @@ const ES: EpisodeCornerStrings = {
     fold: "Plegar",
     episodeEn: (n) => `Episode ${n}`,
     tasks: "Tareas de este episodio",
-    count: (done, total) => `${done} de ${total} · se cuentan solas`,
-    listenAbout: (scenes) =>
-      scenes > 0
-        ? `${scenes} escenas con la voz de cada personaje, con la traducción.`
-        : "Con la voz de cada personaje, con la traducción.",
-    linesAbout: "Escribes tú las frases de una de sus escenas, una a una.",
-    wordsAbout: "Palabras del propio episodio: escúchalas y guárdalas.",
+    count: (done, total) => `${done} de ${total}`,
     now: "Ahora",
     next: "Después",
     after: "Luego",
     before: "En el episodio anterior",
     beforeLabel: (n, title) => `Episodio ${n} · ${title}`,
-    news: "Lo nuevo de este episodio",
     newFace: "+ una cara nueva",
     fromWhere: "donde lo dejaste",
     listenOnly: (minutes) => `solo escuchar · ${minutes} min`,
@@ -357,19 +332,12 @@ const TR: EpisodeCornerStrings = {
     fold: "Kapat",
     episodeEn: (n) => `Episode ${n}`,
     tasks: "Bu bölümün görevleri",
-    count: (done, total) => `${done}/${total} · kendiliğinden sayılır`,
-    listenAbout: (scenes) =>
-      scenes > 0
-        ? `Karakterlerin kendi sesleriyle ${scenes} sahne, çevirisiyle.`
-        : "Karakterlerin kendi sesleriyle, çevirisiyle.",
-    linesAbout: "Sahnelerinden birinin cümlelerini kendin yazarsın, tek tek.",
-    wordsAbout: "Bölümün kendi kelimeleri: dinle ve aklında tut.",
+    count: (done, total) => `${done}/${total}`,
     now: "Şimdi",
     next: "Sonra",
     after: "Ardından",
     before: "Önceki bölümde",
     beforeLabel: (n, title) => `${n}. bölüm · ${title}`,
-    news: "Bu bölümde yeni",
     newFace: "+ yeni bir yüz",
     fromWhere: "kaldığın yerden",
     listenOnly: (minutes) => `sadece dinle · ${minutes} dk`,
