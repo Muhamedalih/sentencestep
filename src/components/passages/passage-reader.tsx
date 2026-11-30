@@ -15,6 +15,7 @@ import type { PassageAnswer } from "@/components/passages/passage-question-dock"
 import { PassageRatingPrompt } from "@/components/passages/passage-rating-prompt";
 import { SeriesRatingPrompt } from "@/components/passages/series-rating-prompt";
 import { PassageText } from "@/components/passages/passage-text";
+import { EpisodeStrip, type EpisodeStripInfo } from "@/components/passages/episode-strip";
 import { PassageTips } from "@/components/passages/passage-tips";
 import { SeriesIntro } from "@/components/passages/series-intro";
 import { SeriesGuessStage, SeriesReveal } from "@/components/passages/series-stage";
@@ -80,6 +81,8 @@ export interface PassageReaderProps {
   series?: PassageSeriesStages | null;
   /** A series episode's number while the first-visit explanation may show (permission seriesIntro). */
   introEpisode?: number | null;
+  /** A series episode's strip of its cover at the top of the page (permission episodeStrip); null otherwise. */
+  episodeStrip?: EpisodeStripInfo | null;
 }
 
 type Phase = "read" | "check";
@@ -99,6 +102,7 @@ export function PassageReader({
   pauseMarks,
   series,
   introEpisode = null,
+  episodeStrip = null,
 }: PassageReaderProps) {
   const { t, locale } = useLocale();
   const userId = useAuthUserId();
@@ -513,6 +517,8 @@ export function PassageReader({
   const checking = phase === "check" && !complete && !examOpen;
   // The question is open and not yet answered: the text is blurred, so the answer comes from memory.
   // (Listen-only already has no text on screen, so there is nothing to blur there.)
+  // The cover strip shows while the episode is read: not over the exam or the finish.
+  const showStrip = episodeStrip !== null && !complete && !examOpen;
   const recalling = checking && Boolean(activeQuestion) && !answers[activeQuestion?.id ?? ""];
 
   return (
@@ -559,6 +565,8 @@ export function PassageReader({
         />
       </header>
 
+      {showStrip && <EpisodeStrip info={episodeStrip} />}
+
       {examOpen && !complete && (
         <PassageExam
           passage={passage}
@@ -573,7 +581,8 @@ export function PassageReader({
       <main
         hidden={examOpen && !complete}
         className={cn(
-          "mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-10",
+          "mx-auto max-w-6xl px-4 sm:px-6",
+          showStrip ? "pt-4 sm:pt-5" : "pt-8 sm:pt-10",
           // Room under the text for the question card, so nothing is ever stuck behind it (the
           // measured room takes over from this first guess as soon as the card is on screen).
           checking ? "pb-[26rem]" : "pb-16",
@@ -625,13 +634,20 @@ export function PassageReader({
                   className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold tracking-[0.14em] uppercase"
                   dir="ltr"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="size-2.5 rounded-full"
-                    style={{ backgroundImage: `linear-gradient(135deg, ${art.from}, ${art.to})` }}
-                  />
-                  <span>{passage.title}</span>
-                  <span className="opacity-40">·</span>
+                  {/* With the strip, the series and the episode's title are already said above. */}
+                  {!showStrip && (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="size-2.5 rounded-full"
+                        style={{
+                          backgroundImage: `linear-gradient(135deg, ${art.from}, ${art.to})`,
+                        }}
+                      />
+                      <span>{passage.title}</span>
+                      <span className="opacity-40">·</span>
+                    </>
+                  )}
                   <bdi className="tracking-normal normal-case">{partOf}</bdi>
                 </p>
                 <h1

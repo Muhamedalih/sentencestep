@@ -25,7 +25,7 @@ import { arrangedExam } from "@/lib/passages/exam";
 import { localizePassage } from "@/lib/passages/localize";
 import { resumeSectionIndex } from "@/lib/passages/progress";
 import { fetchPassage, fetchPassageProgress, fetchPassageSummaries } from "@/lib/passages/queries";
-import { dayEpisodes, episodeOf } from "@/lib/passages/series";
+import { dayEpisodes, episodeOf, episodeStripFor } from "@/lib/passages/series";
 import { seriesStagesFor } from "@/lib/passages/series-guess-load";
 import { viewerSeriesEpisodes } from "@/lib/passages/series-viewer";
 import { fetchProgressCached } from "@/lib/progress/cached";
@@ -263,6 +263,12 @@ export default async function PassageReaderPage({
         introEpisode={
           features.rollouts.seriesIntro && !learnerView
             ? (episodeOf(passage.id, locale)?.number ?? null)
+            : null
+        }
+        // A strip of the series' cover at the top of an episode's page (permission episodeStrip).
+        episodeStrip={
+          features.rollouts.episodeStrip && !learnerView
+            ? episodeStripFor(passage.id, passage.title, allProgress)
             : null
         }
       />

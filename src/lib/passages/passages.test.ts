@@ -6,6 +6,7 @@ import test from "node:test";
 import { PASSAGE_SEEDS } from "@/data/passages";
 import {
   episodeOf,
+  episodeStripFor,
   SERIES_PASSAGE_IDS,
   dayEpisodes,
   seriesDayEpisode,
@@ -2004,4 +2005,28 @@ test("a free learner's day starts only with their own level's free episode", () 
   const paid = dayEpisodes(episodes, 2, true);
   assert.deepEqual(ids(paid.upcoming), ids(paid.open));
   assert.equal(paid.open.length, 4);
+});
+
+test("the episode strip names the series as on its cover and ticks only its finished episodes", () => {
+  const done = (passageId: string, completedAt: string | null) => ({
+    passageId,
+    sectionsDone: 4,
+    correctAnswers: 0,
+    totalQuestions: 0,
+    completedAt,
+  });
+  const strip = episodeStripFor("too-much-salt", "Too Much Salt", [
+    done("the-road-is-closed", "2026-11-29T10:00:00Z"),
+    done("too-much-salt", null),
+    done("open-on-your-first-day", "2026-11-29T10:00:00Z"),
+  ]);
+  assert.deepEqual(strip, {
+    seriesId: "seven-days-of-snow",
+    seriesTitle: "Seven Days of Snow",
+    number: 2,
+    total: 7,
+    episodeTitle: "Too Much Salt",
+    done: [1],
+  });
+  assert.equal(episodeStripFor("not-a-series-passage", "x", []), null);
 });
