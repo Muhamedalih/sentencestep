@@ -81,6 +81,7 @@ export const ROLLOUT_IDS = [
   "seriesWords",
   "episodeStrip",
   "seriesTopStrip",
+  "softPage",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1041,10 +1042,21 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     audience: "learner",
     title: "Home: the series strip at the top",
     description:
-      "With the episode corner on, the day's tasks leave the corner and sit first on Home as one wide strip over the series' living scene (the snow series' inn with falling snow, breathing windows, room 7 flickering, smoke and a knock at the back door; the other series show their own drawing). Folded it shows the cover, the series, the episode, its three tasks, the ring and «افتح الحلقة»; tapped, it opens in place: the scene grows with the episode's title, its line and who speaks in it, then the three tasks as cards (each opens its task), the season's seven episodes, the episode before, what is new in this one, «أكمل الحلقة», «اسمع الحلقة» and the week. Once the episode is finished it shows the next episode's question, the countdown and the reminder bell. Under it, the Words banner and an achievements card beside it (the greeting, the level and the four counts as a 2×2 grid, 1.91 : 1, 430px tall); on a phone the strip, the banner, then the small progress card.",
+      "With the episode corner on, the day's tasks leave the corner and sit first on Home as one wide strip over the series' living scene (the snow series' inn with falling snow, breathing windows, room 7 flickering, smoke and a knock at the back door; the other series show their own drawing). Folded it shows the cover, the series, the episode, its three tasks, the ring and «افتح الحلقة»; tapped, it opens in place: the scene grows with the episode's title, its line and who speaks in it, then the three tasks as cards (each opens its task), the season's seven episodes, the episode before, what is new in this one, «أكمل الحلقة», «اسمع الحلقة» and the week. Once the episode is finished it shows the next episode's question, the countdown and the reminder bell. Under it, the Words banner and an achievements card beside it (the level alone as a small tag, then one row per count with a flat tinted tile; 214px wide, both 340px tall); on a phone the strip, the banner, then the small progress card.",
     notes: [
       "Only where the tasks are drawn changes: the tasks, their links and their ticks are the same, and no extra read or write is made (the episode's title, line and cast come from the episodes' own seeds).",
       "Needs the episode corner (episodeCorner) too; without it Home stays as it is.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  softPage: {
+    id: "softPage",
+    audience: "learner",
+    title: "Home: a slightly lighter black page",
+    description:
+      "Home sits on a black a touch lighter than the site's (#0e0f11 instead of #020202), under the top bar too, while the side menu with the section buttons stays fully black. The cards, words, numbers and links are the same.",
+    notes: [
+      "Only the page colour of Home changes, and only in the dark theme: the other pages keep their black page, and no read or request is added.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

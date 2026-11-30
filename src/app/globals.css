@@ -1073,6 +1073,16 @@ html[data-keyboard] .kb-hide {
 }
 
 /*
+ * A slightly lighter black page on Home (permission "softPage"): DashboardChrome sets data-soft-page
+ * on the column that holds the top bar and the page (not the side menu, which stays black), so both
+ * sit on #0e0f11 instead of the site's near-black. Dark theme only.
+ */
+.dark [data-soft-page] {
+  --background: #0e0f11;
+  background-color: var(--background);
+}
+
+/*
  * The grey look of Home (permission "greyCalm"): on Home alone (DashboardChrome sets data-grey-calm)
  * the page is #0e0f11 instead of the black one, and from md: up the side menu is a darker #090a0b
  * closed by a #171a1d line, its open item #202124 and the other items #a1a5ab, all with 8 px corners

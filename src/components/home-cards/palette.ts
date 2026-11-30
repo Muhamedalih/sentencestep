@@ -426,3 +426,22 @@ export const PROGRESS_ROW = {
   cardBackground: "linear-gradient(180deg,#101118,#0c0d11)",
   tileFill: "rgba(255,255,255,.015)",
 } as const;
+
+/**
+ * The achievements card beside the Words banner (permission seriesTopStrip), drawn to the reference the
+ * owner chose on 2026-11-30: one flat panel, the level as a small dark tag, then one row per count with a
+ * flat tile tinted in its own hue (the ink at about 14% over the panel). Stories blue, Video red, lines
+ * green, words violet (no amber, see the no-yellow rule).
+ */
+export const ACHIEVEMENTS_CARD = {
+  background: "#16181b",
+  tag: "#0e0f11",
+  tagInk: "#ef7b6c",
+  mute: "#878d96",
+  tiles: {
+    stories: { fill: "#202e39", ink: "#5bb4f0" },
+    videos: { fill: "#352426", ink: "#f06e68" },
+    lines: { fill: "#1c2f2b", ink: "#43b98c" },
+    words: { fill: "#2d2c3b", ink: "#b9a0ff" },
+  },
+} as const;
