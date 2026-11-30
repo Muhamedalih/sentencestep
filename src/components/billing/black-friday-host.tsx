@@ -4,8 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { UpgradeModal, startUpgradeModalLoad } from "@/components/billing/upgrade-modal";
 import type { UpgradeModalRequest } from "@/components/billing/upgrade-modal";
+import { useAuthUserId } from "@/components/providers/auth-user-provider";
+import { readSkippedOpeners } from "@/hooks/use-skipped-openers";
 import { LESSON_FINISHED_EVENT } from "@/lib/billing/lesson-finished";
 import type { UpgradeModalData } from "@/lib/billing/upgrade-modal-actions";
+import { readProgress } from "@/lib/progress/store";
 
 const REQUEST: UpgradeModalRequest = {
   search: "?src=black_friday",
@@ -37,6 +40,20 @@ function write(key: string) {
 }
 
 /**
+ * A guest who has not yet finished (or skipped) their opening lesson is still in the get-started flow:
+ * the sale must not open over it when the site opens. Read from this browser only (no request); the
+ * pop-up then comes after the first finished lesson or on a later visit. A signed-in learner is past it.
+ */
+function guestStillInIntro(): boolean {
+  try {
+    if (readSkippedOpeners().length > 0) return false;
+    return readProgress().completions.length === 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * The Black Friday pop-up (permission blackFriday): opens in the middle of the screen when the site is
  * opened (once per visit) and a moment after any lesson, story, passage, video, word list or book
  * chapter is finished (see announceLessonFinished). Mounted only while the sale runs and the
@@ -45,6 +62,7 @@ function write(key: string) {
  * makes one small read per visit and sees nothing.
  */
 export function BlackFridayHost() {
+  const userId = useAuthUserId();
   const [opened, setOpened] = useState<Promise<UpgradeModalData | null> | null>(null);
   const openRef = useRef(false);
   openRef.current = opened !== null;
@@ -64,7 +82,10 @@ export function BlackFridayHost() {
 
   useEffect(() => {
     const timers: number[] = [];
-    if (!read(SHOWN_KEY)) timers.push(window.setTimeout(open, 900));
+    // On site open: not while a guest is still in the intro lesson (it comes after they finish it).
+    if (!read(SHOWN_KEY) && (userId || !guestStillInIntro())) {
+      timers.push(window.setTimeout(open, 900));
+    }
     // After a finished lesson: a moment later, so the learner first sees their own result.
     const onFinished = () => timers.push(window.setTimeout(open, 1600));
     window.addEventListener(LESSON_FINISHED_EVENT, onFinished);
@@ -72,7 +93,7 @@ export function BlackFridayHost() {
       window.removeEventListener(LESSON_FINISHED_EVENT, onFinished);
       timers.forEach((timer) => window.clearTimeout(timer));
     };
-  }, [open]);
+  }, [open, userId]);
 
   if (!opened) return null;
   return <UpgradeModal request={REQUEST} dataPromise={opened} onClose={close} />;
