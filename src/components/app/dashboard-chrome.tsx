@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 
 /**
@@ -29,6 +30,8 @@ export function DashboardChrome({
   // The side menu runs the full height of the window (the logo is at its top) and the top bar sits above the page only, beside it.
   const focusedDesktopScreen = pathname === "/learn/settings";
   // The grey look of Home (permission "greyCalm") colours the cards only (see use-grey-home.ts): the page and the side menu stay black, so no data-grey-calm is set here any more (the rules in globals.css are left, unused).
+  // A slightly lighter black page on Home (permission "softPage"): set on the top bar and the page only, so the side menu stays black (globals.css).
+  const softPage = useFeatures().rollouts.softPage && pathname === "/learn";
 
   return (
     <>
@@ -40,7 +43,7 @@ export function DashboardChrome({
       </a>
       <div className="flex flex-1 flex-col md:flex-row">
         <div className={focusedDesktopScreen ? "md:hidden" : undefined}>{sidebar}</div>
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col" data-soft-page={softPage ? "" : undefined}>
           <div className={focusedDesktopScreen ? "md:hidden" : undefined}>{header}</div>
           <main
             id="main-content"

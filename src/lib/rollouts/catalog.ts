@@ -80,6 +80,7 @@ export const ROLLOUT_IDS = [
   "seriesWords",
   "episodeStrip",
   "seriesTopStrip",
+  "softPage",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1030,6 +1031,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Only where the tasks are drawn changes: the tasks, their links and their ticks are the same, and no extra read or write is made (the episode's title, line and cast come from the episodes' own seeds).",
       "Needs the episode corner (episodeCorner) too; without it Home stays as it is.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  softPage: {
+    id: "softPage",
+    audience: "learner",
+    title: "Home: a slightly lighter black page",
+    description:
+      "Home sits on a black a touch lighter than the site's (#0e0f11 instead of #020202), under the top bar too, while the side menu with the section buttons stays fully black. The cards, words, numbers and links are the same.",
+    notes: [
+      "Only the page colour of Home changes, and only in the dark theme: the other pages keep their black page, and no read or request is added.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
