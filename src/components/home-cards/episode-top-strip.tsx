@@ -263,6 +263,7 @@ export function EpisodeTopStrip({
   const dir = locale === "ar" ? "rtl" : "ltr";
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState<ReactNode>(null);
+  const [shaking, setShaking] = useState<{ number: number; key: number } | null>(null);
   const more = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -326,14 +327,11 @@ export function EpisodeTopStrip({
     idleSeen += 1;
     return current && idleSeen === 1 ? top.next : top.after;
   };
-  const about = (quest: DailyQuest) => {
-    if (!episode) return null;
-    const kind = quest.today?.kind;
-    if (kind === "listen") return top.listenAbout(detail?.scenes ?? 0);
-    if (kind === "story") return top.linesAbout;
-    if (kind === "words") return top.wordsAbout;
-    return null;
-  };
+  const thisEntry = episode?.episodes[episode.number - 1] ?? null;
+  // The line under the season's rail before any tile is tapped: when the next episode opens, nothing more.
+  const railNote = nextEntry
+    ? `${strings.epLocked(nextEntry.number)} · ${strings.opensAfterToday(episode!.number)}`
+    : strings.pick;
 
   const pills = required.map((quest, index) => {
     const state = rowState(quest);
@@ -421,9 +419,14 @@ export function EpisodeTopStrip({
                       {person}
                     </span>
                   ))}
-                  {episode?.episodes[episode.number - 1]?.newFace && (
+                  {thisEntry?.newFace && (
                     <span className={styles.more} dir="auto">
                       {top.newFace}
+                    </span>
+                  )}
+                  {(thisEntry?.newWords ?? 0) > 0 && (
+                    <span className={styles.more} dir="auto">
+                      {strings.newWords(thisEntry!.newWords)}
                     </span>
                   )}
                 </div>
@@ -459,6 +462,11 @@ export function EpisodeTopStrip({
                           <span className={styles.num} dir="ltr">
                             {String(index + 1).padStart(2, "0")}
                           </span>
+                          {quest.today && state !== "done" && (
+                            <span className={styles.go} aria-hidden="true">
+                              {dir === "rtl" ? "←" : "→"}
+                            </span>
+                          )}
                         </span>
                         <b>
                           {name(quest)}
@@ -472,7 +480,6 @@ export function EpisodeTopStrip({
                             </span>
                           )}
                         </b>
-                        {about(quest) && <p>{about(quest)}</p>}
                         <span className={styles.state}>
                           {line}
                           <i />
@@ -508,22 +515,27 @@ export function EpisodeTopStrip({
                       <div className={styles.eps} dir="ltr">
                         {episode.episodes.map((entry) => (
                           <button
-                            key={entry.number}
+                            key={
+                              shaking?.number === entry.number
+                                ? `${entry.number}-${shaking.key}`
+                                : entry.number
+                            }
                             type="button"
                             data-state={entry.state}
+                            data-shake={shaking?.number === entry.number ? "" : undefined}
                             aria-label={strings.epOf(entry.number, episode.total)}
-                            onClick={() => setNote(episodeNote(entry, episode, strings, left))}
+                            onClick={() => {
+                              if (entry.state === "locked") {
+                                setShaking({ number: entry.number, key: Date.now() });
+                              }
+                              setNote(episodeNote(entry, episode, strings, left));
+                            }}
                           >
                             {entry.state === "locked" ? LOCK : entry.number}
                           </button>
                         ))}
                       </div>
-                      <p className={styles.small}>
-                        {note ??
-                          (nextEntry
-                            ? episodeNote(nextEntry, episode, strings, left)
-                            : strings.pick)}
-                      </p>
+                      <p className={styles.small}>{note ?? railNote}</p>
                     </div>
                     {finished ? (
                       <div>
@@ -566,29 +578,6 @@ export function EpisodeTopStrip({
                         <div className={styles.prev}>{strings.intro(seriesTitle)}</div>
                       </div>
                     )}
-                    <div>
-                      <h4>{top.news}</h4>
-                      <div className={styles.tags}>
-                        {episode.episodes[episode.number - 1]?.newFace && (
-                          <span>{strings.newFace}</span>
-                        )}
-                        {(episode.episodes[episode.number - 1]?.newWords ?? 0) > 0 && (
-                          <span>
-                            {strings.newWords(episode.episodes[episode.number - 1]!.newWords)}
-                          </span>
-                        )}
-                        {detail?.words.map((word) => (
-                          <span key={word} className={styles.w} dir="ltr">
-                            {word}
-                          </span>
-                        ))}
-                      </div>
-                      <ul className={styles.feats}>
-                        {strings.feats.slice(0, 2).map((line) => (
-                          <li key={line}>{line}</li>
-                        ))}
-                      </ul>
-                    </div>
                   </div>
                 )}
               </div>
@@ -597,7 +586,9 @@ export function EpisodeTopStrip({
                   <Link href={current.today.href} className={styles.btn1}>
                     {episode ? strings.goEp : strings.go}
                     {episode && <small>{top.fromWhere}</small>}
-                    {dir === "rtl" ? " ←" : " →"}
+                    <span className={styles.arrow} aria-hidden="true">
+                      {dir === "rtl" ? "←" : "→"}
+                    </span>
                   </Link>
                 )}
                 {listenQuest?.today && (

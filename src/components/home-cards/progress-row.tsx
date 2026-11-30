@@ -54,6 +54,7 @@ export function ProgressRow({
   sessionCount,
   videosFinished,
   learnerName,
+  card = false,
   className,
 }: {
   lessonStats: LessonStatsMap;
@@ -61,6 +62,12 @@ export function ProgressRow({
   videosFinished: number | null;
   /** The learner's display name; the greeting uses its first word. */
   learnerName: string | null;
+  /**
+   * The achievements card beside the Words banner (permission seriesTopStrip), as in the approved
+   * mock-up (reports/series-top-strip-mockup-2026-11-30.html): on a laptop the greeting with the level
+   * chip over the counts as a 2×2 grid of tiles, as tall as the banner. The phone keeps the small card.
+   */
+  card?: boolean;
   className?: string;
 }) {
   const { t, locale } = useLocale();
@@ -135,50 +142,90 @@ export function ProgressRow({
 
   return (
     <section aria-label={s.statsLabel} className={className}>
-      {/* Laptop and up: one line across the page. */}
-      <div
-        dir={dir}
-        className="hidden min-h-16 items-center rounded-[14px] border px-[18px] py-3 text-white lg:flex"
-        style={{ background: PROGRESS_ROW.background, borderColor: PROGRESS_ROW.edge }}
-      >
-        <span className="me-[14px] text-[15px] font-bold whitespace-nowrap">
-          {hello}
-          <small
-            className="mt-0.5 block text-[12px] font-medium"
-            style={{ color: PROGRESS_ROW.mute }}
-          >
-            {s.helloSub}
-          </small>
-        </span>
-        {chip}
-        {counts.map((count) => (
-          <span key={count.key} className="contents">
-            <span
-              aria-hidden="true"
-              className="mx-[18px] h-[30px] w-px shrink-0"
-              style={{ background: PROGRESS_ROW.hairline }}
-            />
-            <span className="flex min-w-0 flex-1 items-center gap-2.5">
-              <Tile size={34}>{count.icon}</Tile>
-              <span className="min-w-0">
-                <b
-                  dir="ltr"
-                  className="block text-[19px] leading-[1.1] font-bold tabular-nums"
-                  style={{ textAlign: dir === "rtl" ? "right" : "left" }}
-                >
-                  <CountNumber value={count.value} ready={isLoaded} />
-                </b>
-                <span
-                  className="block text-[12px] whitespace-nowrap"
-                  style={{ color: PROGRESS_ROW.mute }}
-                >
-                  {count.label}
+      {card ? (
+        <div
+          dir={dir}
+          className="hidden h-full flex-col gap-4 rounded-[18px] border p-6 text-white lg:flex"
+          style={{ background: PROGRESS_ROW.cardBackground, borderColor: PROGRESS_ROW.edge }}
+        >
+          <div className="flex items-start gap-2.5">
+            <span className="min-w-0">
+              <b className="block text-[20px] font-bold">{hello}</b>
+              <small className="text-[13px]" style={{ color: PROGRESS_ROW.mute }}>
+                {s.helloSub}
+              </small>
+            </span>
+            <span className="ms-auto">{chip}</span>
+          </div>
+          <div className="grid flex-1 grid-cols-2 gap-2.5">
+            {counts.map((count) => (
+              <div
+                key={count.key}
+                className="flex flex-col justify-between rounded-[14px] border px-4 py-3.5"
+                style={{ borderColor: PROGRESS_ROW.tileEdge, background: PROGRESS_ROW.tileFill }}
+              >
+                <Tile size={34}>{count.icon}</Tile>
+                <div>
+                  <b
+                    dir="ltr"
+                    className="mt-2.5 block text-[30px] leading-none font-bold tabular-nums"
+                    style={{ textAlign: dir === "rtl" ? "right" : "left" }}
+                  >
+                    <CountNumber value={count.value} ready={isLoaded} />
+                  </b>
+                  <span className="text-[12.5px]" style={{ color: PROGRESS_ROW.mute }}>
+                    {count.label}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div
+          dir={dir}
+          className="hidden min-h-16 items-center rounded-[14px] border px-[18px] py-3 text-white lg:flex"
+          style={{ background: PROGRESS_ROW.background, borderColor: PROGRESS_ROW.edge }}
+        >
+          <span className="me-[14px] text-[15px] font-bold whitespace-nowrap">
+            {hello}
+            <small
+              className="mt-0.5 block text-[12px] font-medium"
+              style={{ color: PROGRESS_ROW.mute }}
+            >
+              {s.helloSub}
+            </small>
+          </span>
+          {chip}
+          {counts.map((count) => (
+            <span key={count.key} className="contents">
+              <span
+                aria-hidden="true"
+                className="mx-[18px] h-[30px] w-px shrink-0"
+                style={{ background: PROGRESS_ROW.hairline }}
+              />
+              <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                <Tile size={34}>{count.icon}</Tile>
+                <span className="min-w-0">
+                  <b
+                    dir="ltr"
+                    className="block text-[19px] leading-[1.1] font-bold tabular-nums"
+                    style={{ textAlign: dir === "rtl" ? "right" : "left" }}
+                  >
+                    <CountNumber value={count.value} ready={isLoaded} />
+                  </b>
+                  <span
+                    className="block text-[12px] whitespace-nowrap"
+                    style={{ color: PROGRESS_ROW.mute }}
+                  >
+                    {count.label}
+                  </span>
                 </span>
               </span>
             </span>
-          </span>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Phone and tablet: a small card, the level over the counts in equal columns. */}
       <div

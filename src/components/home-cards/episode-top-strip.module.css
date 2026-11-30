@@ -536,9 +536,62 @@
     transform 0.25s,
     border-color 0.25s;
 }
+a.task {
+  cursor: pointer;
+}
 a.task:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   border-color: var(--ts-card-hover);
+  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.9);
+}
+a.task:active {
+  transform: translateY(-1px) scale(0.985);
+}
+a.task:focus-visible {
+  outline: 2px solid var(--ep-paper);
+  outline-offset: 2px;
+}
+.ic {
+  transition: transform 0.25s;
+}
+a.task:hover .ic {
+  transform: scale(1.08);
+}
+.go {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  background: var(--ep-paper);
+  color: var(--ts-button-ink);
+  opacity: 0;
+  transform: translateX(6px);
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+.ser[data-dir="ltr"] .go {
+  transform: translateX(-6px);
+}
+a.task:hover .go,
+a.task:focus-visible .go,
+.task[data-state="current"] .go {
+  opacity: 1;
+  transform: none;
+}
+.task[data-state="current"] {
+  animation: glow 2.8s ease-in-out infinite;
+}
+@keyframes glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--ts-now-ring);
+  }
+  50% {
+    box-shadow: 0 0 0 5px var(--ts-now-ring);
+  }
 }
 .top2 {
   display: flex;
@@ -643,7 +696,7 @@ a.task:hover {
 
 .cols {
   display: grid;
-  grid-template-columns: 1.1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 22px;
   margin-top: 20px;
 }
@@ -666,6 +719,39 @@ a.task:hover {
   color: var(--ep-dim);
   background: var(--ts-ep-tile);
   cursor: pointer;
+}
+.eps button {
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+.eps button:hover {
+  transform: translateY(-2px);
+  border-color: var(--ts-card-hover);
+}
+.eps button:active {
+  transform: scale(0.95);
+}
+.eps button[data-shake] {
+  animation: shake 0.42s ease-in-out;
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
 }
 .eps button[data-state="done"] {
   background: var(--ep-green-soft);
@@ -693,6 +779,10 @@ a.task:hover {
   line-height: 1.7;
 }
 .prev {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
   background: var(--ts-card);
   border: 1px solid var(--ts-card-edge);
   border-radius: 14px;
@@ -703,6 +793,7 @@ a.task:hover {
 }
 .prev small {
   display: block;
+  margin-bottom: 2px;
   color: var(--ep-mute);
   font-size: 12px;
 }
@@ -747,6 +838,13 @@ a.task:hover {
 }
 .btn1,
 .btn2 {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s,
+    background 0.2s;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -762,6 +860,45 @@ a.task:hover {
   font-size: 16px;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
 }
+.btn1:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(244, 239, 230, 0.45);
+}
+.btn1:active,
+.btn2:active {
+  transform: scale(0.97);
+}
+.btn1:focus-visible,
+.btn2:focus-visible {
+  outline: 2px solid var(--ep-paper);
+  outline-offset: 3px;
+}
+.btn1::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+}
+.btn1:hover::after {
+  transition: transform 0.7s ease;
+  transform: translateX(120%);
+}
+.arrow {
+  display: inline-block;
+  transition: transform 0.25s;
+}
+.btn1:hover .arrow {
+  transform: translateX(-4px);
+}
+.ser[data-dir="ltr"] .btn1:hover .arrow {
+  transform: translateX(4px);
+}
 .btn1 small {
   font-size: 12px;
   font-weight: 500;
@@ -775,12 +912,19 @@ a.task:hover {
   font-size: 15px;
   font-weight: 600;
 }
+.btn2:hover {
+  transform: translateY(-2px);
+  border-color: var(--ep-red-edge);
+  background: var(--ts-icon);
+}
 .btn2 small {
   color: var(--ep-mute);
   font-size: 12px;
   font-weight: 400;
 }
 .pl {
+  position: relative;
+  transition: transform 0.25s;
   width: 26px;
   height: 26px;
   border-radius: 50%;
@@ -1096,4 +1240,56 @@ a.task:hover {
     animation: none !important;
     transition: none !important;
   }
+}
+
+.pl::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1px solid var(--ep-red-bright);
+  opacity: 0;
+}
+.btn2:hover .pl {
+  transform: scale(1.12);
+}
+.btn2:hover .pl::after {
+  animation: ripple 1.2s ease-out infinite;
+}
+@keyframes ripple {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+/* the folded strip answers the pointer */
+.openbtn {
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s;
+}
+.ser:not([data-open]):hover .openbtn {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px -10px rgba(244, 239, 230, 0.5);
+}
+.ser:not([data-open]):hover .openbtn i {
+  animation-duration: 0.9s;
+}
+.ser:not([data-open]):active .openbtn {
+  transform: scale(0.97);
+}
+.close {
+  transition:
+    opacity 0.4s 0.3s,
+    transform 0.3s,
+    background 0.2s;
+}
+.close:hover {
+  transform: rotate(180deg);
+  background: var(--ts-icon);
 }

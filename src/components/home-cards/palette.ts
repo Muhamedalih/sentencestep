@@ -423,4 +423,6 @@ export const PROGRESS_ROW = {
   chipSoft: "#a9b0ff",
   icon: "#a9b0ff",
   videoIcon: "#e88a91",
+  cardBackground: "linear-gradient(180deg,#101118,#0c0d11)",
+  tileFill: "rgba(255,255,255,.015)",
 } as const;
