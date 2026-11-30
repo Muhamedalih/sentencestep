@@ -2,7 +2,11 @@ import { Suspense } from "react";
 import type { ReactNode } from "react";
 
 import { CardSkeleton } from "@/components/app/home-engagement";
-import { EpisodeCornerSlot, HomeEngagementSection } from "@/components/app/home-engagement-section";
+import {
+  EpisodeCornerSlot,
+  EpisodeTopStripSlot,
+  HomeEngagementSection,
+} from "@/components/app/home-engagement-section";
 import type { LessonStatsMap } from "@/components/app/home-hero";
 import { StarterPathProgress } from "@/components/app/starter-path-progress";
 import { PremiumStrip } from "@/components/home-today/premium-strip";
@@ -65,6 +69,7 @@ export function HomeCardsPage({
   calm = false,
   wordsFirst = null,
   episodeCorner = false,
+  seriesTopStrip = false,
   learnerName = null,
 }: {
   engagement: HomeEngagementStream | null;
@@ -107,11 +112,19 @@ export function HomeCardsPage({
    * the strip and the panel).
    */
   episodeCorner?: boolean;
+  /**
+   * The series strip at the very top (permission seriesTopStrip, with the episode corner): the day's
+   * tasks leave the corner and sit first on the page as one wide folded strip that opens in place; the
+   * slim progress row follows it as before, and the Words banner takes the whole width again at the
+   * height it had before the corner.
+   */
+  seriesTopStrip?: boolean;
   /** The learner's display name, for the progress row's greeting (episode corner only). */
   learnerName?: string | null;
 }) {
   if (wordsFirst) {
     const corner = episodeCorner && engagement !== null;
+    const topStrip = corner && seriesTopStrip;
     return (
       <div
         className={cn(
@@ -135,23 +148,30 @@ export function HomeCardsPage({
             {!isPremiumUser && <StarterPathProgress units={units} />}
           </div>
         )}
+        {topStrip && engagement && (
+          <div className={cn("hc-rise", calm && "mt-5")}>
+            <EpisodeTopStripSlot stream={engagement} />
+          </div>
+        )}
         {corner && (
           <ProgressRow
             lessonStats={lessonStats}
             sessionCount={sessionCount}
             videosFinished={videosFinished}
             learnerName={learnerName}
-            className={cn("hc-rise", calm && "mt-5")}
+            className={cn("hc-rise", topStrip ? "mt-4" : calm && "mt-5")}
           />
         )}
         <div
           className={cn(
             "grid gap-4",
-            corner
-              ? // The banner keeps 80% of the width it had beside the 13.5rem panel (100% - 13.5rem - the 1rem gap);
-                // the corner beside it sets the row's height and the banner stretches to it.
-                "mt-4 lg:grid-cols-[calc((100%-14.5rem)*0.8)_minmax(0,1fr)] lg:items-stretch"
-              : "lg:grid-cols-[minmax(0,1fr)_13.5rem]",
+            topStrip
+              ? "mt-4"
+              : corner
+                ? // The banner keeps 80% of the width it had beside the 13.5rem panel (100% - 13.5rem - the 1rem gap);
+                  // the corner beside it sets the row's height and the banner stretches to it.
+                  "mt-4 lg:grid-cols-[calc((100%-14.5rem)*0.8)_minmax(0,1fr)] lg:items-stretch"
+                : "lg:grid-cols-[minmax(0,1fr)_13.5rem]",
             calm && !corner && "mt-5",
           )}
         >
@@ -161,11 +181,11 @@ export function HomeCardsPage({
             reviewHref="/learn/word-lists/review"
             className={cn(
               "min-w-0 xl:min-h-0",
-              corner ? "lg:h-full" : calm ? "xl:h-[17.78rem]" : "xl:h-[19.75rem]",
+              corner && !topStrip ? "lg:h-full" : calm ? "xl:h-[17.78rem]" : "xl:h-[19.75rem]",
             )}
             lively
           />
-          {corner && engagement ? (
+          {topStrip ? null : corner && engagement ? (
             <div className="flex min-w-0 flex-col gap-3 max-lg:order-first">
               <EpisodeCornerSlot stream={engagement} />
             </div>

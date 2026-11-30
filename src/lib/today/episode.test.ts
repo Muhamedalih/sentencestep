@@ -92,3 +92,32 @@ test("holdUntilTasksDone: a written scene stays the open episode while a task is
   );
   assert.equal(holdUntilTasksDone(episode, false), episode);
 });
+
+test("todayEpisode: the day's own episode detail names only the faces met before, with its title and the one before", () => {
+  const withTitles = (id: string): EpisodeFacts | null => ({
+    summary: `en ${id}`,
+    summaryAr: `ar ${id}`,
+    words: 5,
+    speakers: id === ids[1] ? ["Sara", "Nora"] : ["Sara"],
+    title: `title ${id}`,
+    titleAr: `عنوان ${id}`,
+    scenes: 4,
+    wordList: ["one", "two", "three", "four"],
+  });
+  const episode = todayEpisode({
+    passageId: ids[1]!,
+    progress: [{ passageId: ids[0]!, completedAt: "2026-11-29T10:00:00Z" }],
+    arabic: true,
+    facts: withTitles,
+  })!;
+  assert.deepEqual(episode.detail, {
+    title: `title ${ids[1]}`,
+    titleAr: `عنوان ${ids[1]}`,
+    hook: `ar ${ids[1]}`,
+    scenes: 4,
+    cast: ["Sara"],
+    words: ["one", "two", "three"],
+    prevTitle: `title ${ids[0]}`,
+    prevTitleAr: `عنوان ${ids[0]}`,
+  });
+});

@@ -355,6 +355,55 @@ export const EPISODE_POSTER = {
 } as const;
 
 /**
+ * The series strip at the top of Home (permission seriesTopStrip): folded, it is one wide band over the
+ * series' living scene; tapped, it opens in place. Values as in the approved mock-up
+ * (reports/series-top-strip-mockup-2026-11-30.html).
+ */
+export const EPISODE_TOP = {
+  night: "#0b1222",
+  sky: "linear-gradient(180deg,#0d1628 0%,#17264a 55%,#22355a 78%)",
+  plain: "linear-gradient(180deg,#141116,#0e0f13)",
+  edge: "linear-gradient(110deg,rgba(241,201,204,.38),rgba(120,150,210,.22) 35%,rgba(255,255,255,.06) 60%,rgba(226,99,107,.35))",
+  glow: "0 22px 50px -26px rgba(120,150,220,.45)",
+  veilRtl:
+    "linear-gradient(270deg,#0b1222 0%,rgba(11,18,34,.97) 26%,rgba(11,18,34,.82) 44%,rgba(11,18,34,.55) 70%,rgba(11,18,34,.25) 100%)",
+  veilLtr:
+    "linear-gradient(90deg,#0b1222 0%,rgba(11,18,34,.97) 26%,rgba(11,18,34,.82) 44%,rgba(11,18,34,.55) 70%,rgba(11,18,34,.25) 100%)",
+  veilOpenRtl:
+    "linear-gradient(270deg,#0b1222 0%,rgba(11,18,34,.9) 30%,rgba(11,18,34,.35) 55%,rgba(11,18,34,0) 72%),linear-gradient(0deg,#0b1222 0%,rgba(11,18,34,0) 40%)",
+  veilOpenLtr:
+    "linear-gradient(90deg,#0b1222 0%,rgba(11,18,34,.9) 30%,rgba(11,18,34,.35) 55%,rgba(11,18,34,0) 72%),linear-gradient(0deg,#0b1222 0%,rgba(11,18,34,0) 40%)",
+  veilNarrow: "linear-gradient(0deg,#0b1222 0%,rgba(11,18,34,.92) 45%,rgba(11,18,34,.3) 100%)",
+  flake: "#eef3fb",
+  pale: "#dbe4f2",
+  steel: "#aab6c6",
+  frost: "#c7d3e6",
+  chip: "rgba(58,26,30,.85)",
+  pill: "rgba(255,255,255,.05)",
+  pillEdge: "rgba(255,255,255,.08)",
+  pillNow: "rgba(58,26,30,.8)",
+  castEdge: "rgba(255,255,255,.08)",
+  castFill: "rgba(255,255,255,.06)",
+  castInk: "#0d1322",
+  cast: ["#f1c9cc", "#aab6c6", "#c2e5d1", "#c9c3ef"],
+  card: "#121621",
+  cardEdge: "#232a3a",
+  cardHover: "#34405a",
+  icon: "#1a2030",
+  nowCard: "linear-gradient(180deg,rgba(58,26,30,.9),rgba(30,16,20,.9))",
+  nowIcon: "rgba(226,99,107,.18)",
+  nowRing: "rgba(226,99,107,.12)",
+  epTile: "#12151d",
+  footEdge: "#1a2030",
+  closeFill: "rgba(10,14,24,.65)",
+  closeEdge: "rgba(255,255,255,.16)",
+  closeInk: "#dfe4ee",
+  buttonInk: "#111",
+  buttonNote: "#5b5750",
+  coverShade: "0 8px 18px -8px rgba(0,0,0,.8),inset 3px 0 0 rgba(0,0,0,.25)",
+} as const;
+
+/**
  * The progress row at the top of the episode-corner Home (permission episodeCorner), in the place of the
  * «مستواك» panel. Values as in the approved mock-up (reports/stats-row-mockup-2026-11-29.html).
  */

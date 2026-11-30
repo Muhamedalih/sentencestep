@@ -37,6 +37,8 @@ export interface TodayEpisode {
   /** The next written episode's passage, for the reminder; null after the last one. */
   nextPassageId: string | null;
   episodes: TodayEpisodeEntry[];
+  /** The day's episode itself, for the open top strip; null when its seed is unknown. */
+  detail: TodayEpisodeDetail | null;
 }
 
 export interface EpisodeFacts {
@@ -44,6 +46,30 @@ export interface EpisodeFacts {
   summaryAr: string;
   words: number;
   speakers: readonly string[];
+  /** The episode's title, in English and in Arabic. */
+  title?: string;
+  titleAr?: string;
+  /** How many scenes (sections) it has. */
+  scenes?: number;
+  /** The words of its word lesson, in order. */
+  wordList?: readonly string[];
+}
+
+/** What the open top strip (permission seriesTopStrip) says about the day's own episode. */
+export interface TodayEpisodeDetail {
+  title: string;
+  titleAr: string;
+  /** Its card line, in the learner's language (never a spoiler: it is the line its card shows). */
+  hook: string;
+  /** How many scenes it has; 0 when unknown. */
+  scenes: number;
+  /** Who speaks in it that the learner has met already (a new face is never named). */
+  cast: string[];
+  /** A few of its own words. */
+  words: string[];
+  /** The title of the episode before it, in English and in Arabic; empty for the first. */
+  prevTitle: string;
+  prevTitleAr: string;
 }
 
 /**
@@ -67,11 +93,26 @@ export function todayEpisode(args: {
   const finished = done.has(args.passageId);
   const met = new Set<string>();
   const episodes: TodayEpisodeEntry[] = [];
+  let detail: TodayEpisodeDetail | null = null;
   for (let at = 0; at < series.total; at += 1) {
     const passageId = series.episodes[at]?.passageId ?? null;
     const facts = passageId ? args.facts(passageId) : null;
     const speakers = facts?.speakers ?? [];
     const newFace = at > 0 && speakers.some((name) => !met.has(name));
+    if (at === index && facts) {
+      const before = at > 0 ? series.episodes[at - 1] : undefined;
+      const prev = before ? args.facts(before.passageId) : null;
+      detail = {
+        title: facts.title ?? "",
+        titleAr: facts.titleAr ?? facts.title ?? "",
+        hook: args.arabic ? facts.summaryAr : facts.summary,
+        scenes: facts.scenes ?? 0,
+        cast: at === 0 ? [...speakers] : speakers.filter((name) => met.has(name)),
+        words: (facts.wordList ?? []).slice(0, 3),
+        prevTitle: prev?.title ?? "",
+        prevTitleAr: prev?.titleAr ?? prev?.title ?? "",
+      };
+    }
     for (const name of speakers) met.add(name);
     let state: EpisodeState;
     if (at < index) state = "done";
@@ -96,6 +137,7 @@ export function todayEpisode(args: {
     next: series.episodes[index]!.next,
     nextPassageId: series.episodes[index + 1]?.passageId ?? null,
     episodes,
+    detail,
   };
 }
 

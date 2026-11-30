@@ -456,6 +456,7 @@ export default async function LearnHomePage({
           calm={features.rollouts.homeCalm}
           wordsFirst={wordsFirstGroups}
           episodeCorner={features.rollouts.episodeCorner}
+          seriesTopStrip={features.rollouts.seriesTopStrip}
           learnerName={user?.displayName ?? null}
         />
       </ProgressProvider>
