@@ -401,7 +401,17 @@ function WordTile({
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="min-w-0 truncate text-lg leading-tight font-bold" dir="ltr">
+        <span
+          className={cn(
+            "min-w-0 leading-tight font-bold [overflow-wrap:anywhere]",
+            word.targetWord.length >= 12
+              ? "text-sm"
+              : word.targetWord.length >= 9
+                ? "text-base"
+                : "text-lg",
+          )}
+          dir="ltr"
+        >
           {word.targetWord}
         </span>
         {due && (

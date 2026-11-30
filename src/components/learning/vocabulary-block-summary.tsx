@@ -324,7 +324,15 @@ function SummaryRow({
           <span
             dir="ltr"
             lang="en"
-            className="w-28 shrink-0 truncate text-xl font-extrabold tracking-tight sm:w-36"
+            className={cn(
+              "min-w-28 shrink-0 font-extrabold tracking-tight whitespace-nowrap sm:min-w-36",
+              // Long words step down in size so every letter stays visible on a small phone.
+              word.targetWord.length >= 14
+                ? "text-sm sm:text-xl"
+                : word.targetWord.length >= 10
+                  ? "text-base sm:text-xl"
+                  : "text-xl",
+            )}
           >
             {word.targetWord}
           </span>
