@@ -241,7 +241,15 @@ export function VocabularyLearn({
 
             <p
               dir="ltr"
-              className="text-primary text-[clamp(3.75rem,2.06rem+6.75vw,8.25rem)] leading-none font-extrabold tracking-tight"
+              // The size shrinks with the word's length so every letter fits the screen
+              // (the column clips sideways): ~0.62em per bold letter.
+              style={
+                {
+                  "--fit": `calc((100vw - 3rem) / ${word.targetWord.length * 0.62})`,
+                  "--fit-lg": `calc(40rem / ${word.targetWord.length * 0.62})`,
+                } as React.CSSProperties
+              }
+              className="text-primary max-w-full text-center text-[length:min(clamp(3.75rem,2.06rem+6.75vw,8.25rem),var(--fit))] leading-none font-extrabold tracking-tight [overflow-wrap:anywhere] lg:text-[length:min(clamp(3.75rem,2.06rem+6.75vw,8.25rem),var(--fit-lg))]"
             >
               {word.targetWord}
             </p>
