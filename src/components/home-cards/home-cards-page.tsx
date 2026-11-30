@@ -147,8 +147,19 @@ export function HomeCardsPage({
             {!isPremiumUser && <StarterPathProgress units={units} />}
           </div>
         )}
+        {topStrip && (
+          // On a phone the achievements card comes first, then the series strip, then the Words banner
+          // (owner, 2026-11-30); on a laptop it stays beside the banner (the card in the grid below).
+          <ProgressRow
+            lessonStats={lessonStats}
+            sessionCount={sessionCount}
+            videosFinished={videosFinished}
+            learnerName={learnerName}
+            className={cn("hc-rise lg:hidden", calm && "mt-5")}
+          />
+        )}
         {topStrip && engagement && (
-          <div className={cn("hc-rise", calm && "mt-5")}>
+          <div className={cn("hc-rise", calm && "mt-5 max-lg:mt-4")}>
             <EpisodeTopStripSlot stream={engagement} />
           </div>
         )}
@@ -200,7 +211,7 @@ export function HomeCardsPage({
               videosFinished={videosFinished}
               learnerName={learnerName}
               card
-              className="hc-rise min-w-0"
+              className="hc-rise min-w-0 max-lg:hidden"
             />
           ) : corner && engagement ? (
             <div className="flex min-w-0 flex-col gap-3 max-lg:order-first">
