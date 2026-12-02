@@ -1,40 +1,60 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   CircleCheck,
   Ear,
   Eye,
   Keyboard,
+  Loader2,
   Mic,
-  Repeat,
+  MicOff,
+  Pause,
+  Play,
   RotateCcw,
-  Shuffle,
+  SkipBack,
+  SkipForward,
+  Square,
   Star,
+  Tv,
+  Volume2,
   X,
 } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { fill } from "@/lib/video-dictation/strings";
-import { spokenWordIndex, type PracticeMode, type ShadowStep } from "@/lib/video-dictation/shadow";
+import { spokenWordIndex, type PracticeMode } from "@/lib/video-dictation/shadow";
 import type { ShadowStrings } from "@/lib/video-dictation/shadow-strings";
+import type { WordMark } from "@/lib/video-dictation/speech-score";
 import type { VideoSentence } from "@/lib/video-dictation/types";
+
+import { useSpeechCheck } from "./use-speech-check";
 
 /**
  * Shadowing in a video lesson (the "videoShadowing" permission): the screens that stand in for the typed
- * sentence when the learner says it aloud. The player, its stops and the order of the sentences stay in
- * VideoSession; these only draw and call back.
+ * sentence. Read aloud: the sentence plays, then the microphone opens and the reading is checked word by
+ * word. Non-stop: the video plays on with each sentence and its meaning; a pause lets the learner type or
+ * read the sentence in hand. The player, its stops and the order of the sentences stay in VideoSession;
+ * these only draw and call back.
  */
 
-const MODE_ICON = { shadow: Mic, write: Keyboard, mix: Shuffle } as const;
+const MODE_ICON = { shadow: Mic, flow: Tv, write: Keyboard } as const;
+
+/** After a passing reading the next sentence comes by itself after this long. */
+const AUTO_NEXT_MS = 1600;
 
 export function modeLabel(mode: PracticeMode, strings: ShadowStrings): string {
   if (mode === "shadow") return strings.modeShadow;
-  if (mode === "write") return strings.modeWrite;
-  return strings.modeMix;
+  if (mode === "flow") return strings.modeFlow;
+  return strings.modeWrite;
+}
+
+export function ModeIcon({ mode, className }: { mode: PracticeMode; className?: string }) {
+  const Icon = MODE_ICON[mode];
+  return <Icon className={className} aria-hidden="true" />;
 }
 
 /** Before the first play: the three ways of practising, the chosen one marked, and Start. */
@@ -54,11 +74,11 @@ export function ModeChooser({
 }) {
   const options: { id: PracticeMode; title: string; hint: string }[] = [
     { id: "shadow", title: strings.modeShadow, hint: strings.modeShadowHint },
+    { id: "flow", title: strings.modeFlow, hint: strings.modeFlowHint },
     { id: "write", title: strings.modeWrite, hint: strings.modeWriteHint },
-    { id: "mix", title: strings.modeMix, hint: strings.modeMixHint },
   ];
   return (
-    <div className="mx-auto w-full max-w-[440px]" dir="ltr">
+    <div className="mx-auto w-full max-w-[460px]" dir="ltr">
       {partLine && (
         <p className="text-muted-foreground mb-1 text-center text-[12px]" dir="auto">
           {partLine}
@@ -111,103 +131,35 @@ export function ModeChooser({
   );
 }
 
-/** The three steps of a sentence, the one in hand outlined. */
-function Steps({ step, strings }: { step: ShadowStep; strings: ShadowStrings }) {
-  const names = [strings.stepListen, strings.stepBlind, strings.stepTogether];
-  return (
-    <div className="flex gap-1.5" dir="ltr">
-      {names.map((name, at) => (
-        <div
-          key={name}
-          className={cn(
-            "flex-1 rounded-xl border py-1.5 text-center text-[12px]",
-            at < step && "bg-brand-muted text-primary border-transparent",
-            at === step && "border-primary text-foreground border-[1.5px] font-semibold",
-            at > step && "border-border text-muted-foreground",
-          )}
-        >
-          <span dir="auto">
-            {at + 1} {name}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
+const MARK_CLASS: Record<WordMark, string> = {
+  ok: "text-emerald-600 dark:text-emerald-400",
+  close:
+    "text-emerald-600/70 underline decoration-dotted underline-offset-[6px] dark:text-emerald-400/70",
+  missed: "text-destructive underline decoration-2 underline-offset-[6px]",
+};
 
-/** A ring that empties over `seconds`, the seconds left in its middle; calls onDone once at the end. */
-function TurnRing({
-  seconds,
-  label,
-  onDone,
-}: {
-  seconds: number;
-  label: string;
-  onDone: () => void;
-}) {
-  const [left, setLeft] = useState(seconds);
-  const doneRef = useRef(onDone);
-  doneRef.current = onDone;
-  useEffect(() => {
-    const started = performance.now();
-    let frame = 0;
-    const tick = () => {
-      const remaining = Math.max(0, seconds - (performance.now() - started) / 1000);
-      setLeft(remaining);
-      if (remaining <= 0) {
-        doneRef.current();
-        return;
-      }
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [seconds]);
-  const radius = 40;
-  const length = 2 * Math.PI * radius;
-  const share = seconds > 0 ? left / seconds : 0;
-  return (
-    <div className="relative mx-auto size-20" aria-live="polite">
-      <svg viewBox="0 0 96 96" className="size-20 -rotate-90" aria-hidden="true">
-        <circle cx="48" cy="48" r={radius} className="stroke-muted" strokeWidth="7" fill="none" />
-        <circle
-          cx="48"
-          cy="48"
-          r={radius}
-          className="stroke-primary"
-          strokeWidth="7"
-          fill="none"
-          strokeLinecap="round"
-          strokeDasharray={length}
-          strokeDashoffset={length * (1 - share)}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-        <span className="text-[20px] font-semibold tabular-nums">{Math.ceil(left)}</span>
-        <span className="text-muted-foreground mt-1 text-[11px]" dir="auto">
-          {label}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-/** The sentence: shown, blurred until tapped, or lit word by word while it plays (Together). */
-function ShadowSentence({
+/**
+ * The sentence in large type with its meaning under it: blurred until tapped (words hidden), lit word by
+ * word while it plays, or coloured by how each word was read.
+ */
+function BigSentence({
   sentence,
   blurred,
   litWord,
+  marks,
   strings,
 }: {
   sentence: VideoSentence;
   blurred: boolean;
-  /** The word being said (Together, while it plays), else null: every word in full colour. */
+  /** The word being said while it plays, else null: every word in full colour. */
   litWord: number | null;
+  /** How each word was read, after a check. */
+  marks: WordMark[] | null;
   strings: ShadowStrings;
 }) {
   const [peek, setPeek] = useState(false);
   useEffect(() => setPeek(false), [sentence.id, blurred]);
-  const hidden = blurred && !peek;
+  const hidden = blurred && !peek && !marks;
   const words = sentence.en.split(/\s+/).filter(Boolean);
   return (
     <div className="text-center">
@@ -220,7 +172,7 @@ function ShadowSentence({
       >
         <p
           className={cn(
-            "lesson-sentence font-serif text-[1.6rem] leading-snug transition-[filter] duration-300 sm:text-[2.2rem] lg:text-[calc(3rem*var(--stage-zoom,1))] lg:leading-[1.2]",
+            "lesson-sentence font-serif text-[1.55rem] leading-snug transition-[filter] duration-300 sm:text-[2.1rem] lg:text-[calc(2.8rem*var(--stage-zoom,1))] lg:leading-[1.2]",
             hidden && "blur-[7px] select-none",
             blurred && "cursor-pointer",
           )}
@@ -231,7 +183,9 @@ function ShadowSentence({
               key={`${at}-${word}`}
               className={cn(
                 "transition-colors duration-150",
-                litWord !== null && (at <= litWord ? "text-primary" : "text-muted-foreground"),
+                marks
+                  ? MARK_CLASS[marks[at] ?? "ok"]
+                  : litWord !== null && (at <= litWord ? "text-primary" : "text-foreground/45"),
               )}
             >
               {word}
@@ -246,10 +200,10 @@ function ShadowSentence({
           <span dir="auto">{strings.tapToPeek}</span>
         </span>
       )}
-      {!blurred && (
+      {!hidden && sentence.ar && (
         <p
-          className="mt-3 text-base text-[var(--lesson-subtitle)] select-none sm:text-lg lg:text-[calc(1.5rem*var(--stage-zoom,1))]"
-          dir="rtl"
+          className="mt-2.5 text-base text-[var(--lesson-subtitle)] select-none sm:text-lg lg:text-[calc(1.4rem*var(--stage-zoom,1))]"
+          dir="auto"
         >
           {sentence.ar}
         </p>
@@ -258,57 +212,382 @@ function ShadowSentence({
   );
 }
 
+/** The round microphone button: it breathes with the learner's voice while recording; a tap stops. */
+function MicButton({
+  recording,
+  starting,
+  level,
+  label,
+  onClick,
+}: {
+  recording: boolean;
+  starting: boolean;
+  level: number;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="relative grid size-[72px] place-items-center"
+    >
+      {recording && (
+        <span
+          className="bg-primary/20 absolute inset-0 rounded-full transition-transform duration-75"
+          style={{ transform: `scale(${1 + level * 0.3})` }}
+          aria-hidden="true"
+        />
+      )}
+      <span
+        className={cn(
+          "relative grid size-[64px] place-items-center rounded-full shadow-md transition-colors",
+          recording
+            ? "bg-primary text-primary-foreground"
+            : "bg-primary/90 text-primary-foreground",
+        )}
+      >
+        {starting ? (
+          <Loader2 className="size-6 animate-spin" aria-hidden="true" />
+        ) : recording ? (
+          <Square className="size-5 fill-current" aria-hidden="true" />
+        ) : (
+          <Mic className="size-7" aria-hidden="true" />
+        )}
+      </span>
+    </button>
+  );
+}
+
 /**
- * One sentence said aloud. While it plays: the steps and the sentence (blurred in Blind, lit word by word
- * in Together). Once the video stops: in Listen and Blind a ring as long as the learner's turn, in
- * Together the choice to go again or on. Enter presses the main button.
+ * Read a sentence aloud: the sentence, then (once the video has stopped) the microphone opens by itself;
+ * the reading is checked and each word coloured. A passing reading goes on by itself (when `autoNext`).
+ * Enter presses the main button.
  */
-export function ShadowPanel({
+export function SpeakCheck({
   sentence,
-  step,
-  playing,
-  turnSeconds,
-  turnId,
+  listening,
+  startKey,
   hideWords,
-  hard,
-  auto,
-  repeats,
+  maxSeconds,
   strings,
-  getTime,
-  onTurnDone,
-  onAgain,
-  onNextStep,
-  onNextSentence,
-  onToggleHard,
-  onToggleAuto,
-  onRepeats,
+  nextLabel,
+  autoNext,
+  extra,
+  onListen,
+  onNext,
+  onVoice,
 }: {
   sentence: VideoSentence;
-  step: ShadowStep;
-  /** The sentence is playing (true) or the video has stopped after it (false). */
-  playing: boolean;
-  turnSeconds: number;
-  /** Changes with every new turn, so the ring starts again. */
-  turnId: number;
+  /** The video is playing this sentence: the learner listens, the microphone waits. */
+  listening: boolean;
+  /** Changes each time the sentence has just been heard: the microphone opens by itself. 0 = wait for a tap. */
+  startKey: number;
   hideWords: boolean;
+  maxSeconds: number;
+  strings: ShadowStrings;
+  nextLabel: string;
+  autoNext: boolean;
+  /** More buttons beside Listen (the Hard star). */
+  extra?: ReactNode;
+  onListen: () => void;
+  onNext: () => void;
+  /** Seconds of the learner's voice in each finished reading. */
+  onVoice: (seconds: number) => void;
+}) {
+  const speech = useSpeechCheck();
+  const { start, reset, stop } = speech;
+  const [leaving, setLeaving] = useState(false);
+
+  // The sentence was just heard: the microphone opens. While it plays, nothing is recorded.
+  useEffect(() => {
+    if (listening) {
+      reset();
+      setLeaving(false);
+      return;
+    }
+    if (startKey > 0) {
+      setLeaving(false);
+      void start(sentence.en, maxSeconds);
+    }
+    // Only a new turn starts the microphone.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listening, startKey]);
+
+  // A new sentence: nothing of the last one stays (not on the first draw, where the turn may just have begun).
+  const shownIdRef = useRef(sentence.id);
+  useEffect(() => {
+    if (shownIdRef.current === sentence.id) return;
+    shownIdRef.current = sentence.id;
+    reset();
+    setLeaving(false);
+  }, [reset, sentence.id]);
+
+  const result = speech.state === "result" ? speech.result : null;
+  const voiceRef = useRef(onVoice);
+  voiceRef.current = onVoice;
+  useEffect(() => {
+    if (speech.state === "result") voiceRef.current(speech.voiceSeconds);
+  }, [speech.state, speech.voiceSeconds]);
+
+  // A passing reading moves on by itself, unless the learner does something else first.
+  const nextRef = useRef(onNext);
+  nextRef.current = onNext;
+  useEffect(() => {
+    if (!autoNext || !result?.pass) return;
+    setLeaving(true);
+    const timer = window.setTimeout(() => nextRef.current(), AUTO_NEXT_MS);
+    return () => window.clearTimeout(timer);
+  }, [autoNext, result]);
+
+  const recording = speech.state === "recording";
+  const starting = speech.state === "starting";
+  const busy = recording || starting || speech.state === "checking";
+
+  const micAction = () => {
+    if (recording) stop();
+    else if (!starting && speech.state !== "checking") void start(sentence.en, maxSeconds);
+  };
+
+  // Enter: stop the recording, or go on.
+  const keyRef = useRef<() => void>(() => undefined);
+  keyRef.current = () => {
+    if (listening) return;
+    if (recording) stop();
+    else if (!busy) onNext();
+  };
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Enter" || event.repeat) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, [contenteditable=true]")) return;
+      event.preventDefault();
+      keyRef.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const heardNothing = result !== null && result.heard.trim() === "";
+  const scoreTone = result
+    ? result.pass
+      ? "text-emerald-600 dark:text-emerald-400"
+      : "text-destructive"
+    : "";
+
+  return (
+    <div className="mx-auto flex w-full max-w-[560px] flex-col gap-3 lg:max-w-[860px] lg:gap-2">
+      <BigSentence
+        sentence={sentence}
+        blurred={hideWords && !result}
+        litWord={null}
+        marks={result && !heardNothing ? result.marks : null}
+        strings={strings}
+      />
+
+      <div
+        className="flex min-h-[7.5rem] flex-col items-center justify-center gap-1.5"
+        aria-live="polite"
+      >
+        {listening ? (
+          <p className="text-muted-foreground inline-flex items-center gap-1.5 text-[13px]">
+            <Ear className="size-4" aria-hidden="true" />
+            <span dir="auto">{strings.listenFirst}</span>
+          </p>
+        ) : speech.state === "checking" ? (
+          <p className="text-muted-foreground inline-flex items-center gap-2 text-[13px]">
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <span dir="auto">{strings.checking}</span>
+          </p>
+        ) : result ? (
+          <div className="flex flex-col items-center gap-1 text-center">
+            {heardNothing ? (
+              <p className="text-destructive text-[14px]" dir="auto">
+                {strings.nothingHeard}
+              </p>
+            ) : (
+              <>
+                <p
+                  className={cn(
+                    "flex items-baseline gap-2 text-[22px] leading-none font-bold",
+                    scoreTone,
+                  )}
+                  dir="ltr"
+                >
+                  <span className="tabular-nums">{result.score}%</span>
+                  <span dir="auto">
+                    {result.pass
+                      ? result.score >= 95
+                        ? strings.great
+                        : strings.good
+                      : strings.tryAgainTitle}
+                  </span>
+                </p>
+                <p className="text-muted-foreground max-w-[460px] text-[12px] leading-snug">
+                  <span className="block" dir="auto">
+                    {strings.heard}
+                  </span>
+                  <span className="text-foreground/80 block italic" dir="ltr">
+                    “{result.heard}”
+                  </span>
+                </p>
+                {leaving && (
+                  <p className="text-muted-foreground text-[12px]" dir="auto">
+                    {strings.movingOn}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+        ) : speech.state === "denied" || speech.state === "unsupported" ? (
+          <p className="text-destructive inline-flex max-w-[440px] items-start gap-2 text-center text-[13px]">
+            <MicOff className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span dir="auto">
+              {speech.state === "denied" ? strings.micDenied : strings.micUnsupported}
+            </span>
+          </p>
+        ) : (
+          <>
+            <MicButton
+              recording={recording}
+              starting={starting}
+              level={speech.level}
+              label={recording ? strings.tapToFinish : strings.tapToSpeak}
+              onClick={micAction}
+            />
+            <p className="text-[13px] font-medium" dir="auto">
+              {starting
+                ? strings.micStarting
+                : recording
+                  ? strings.readNow
+                  : speech.state === "failed"
+                    ? strings.checkFailed
+                    : strings.tapToSpeak}
+            </p>
+            {recording && (
+              <p className="text-muted-foreground text-[11px]" dir="auto">
+                {strings.tapToFinish}
+              </p>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* In the phone's scrolling sentence box the buttons stay at its foot, never scrolled away. */}
+      <div className="bg-background sticky bottom-0 z-10 pt-2 pb-1 lg:static lg:pt-0">
+        <div className="mx-auto flex w-full max-w-[460px] gap-2" dir="ltr">
+          <button
+            type="button"
+            onClick={() => {
+              setLeaving(false);
+              onListen();
+            }}
+            disabled={listening}
+            className={cn(buttonVariants({ variant: "outline" }), "flex-1 px-2")}
+          >
+            <Volume2 className="size-4" aria-hidden="true" />
+            <span dir="auto">{strings.listenAgain}</span>
+          </button>
+          {result && (
+            <button
+              type="button"
+              onClick={() => {
+                setLeaving(false);
+                void start(sentence.en, maxSeconds);
+              }}
+              className={cn(buttonVariants({ variant: "outline" }), "flex-1 px-2")}
+            >
+              <RotateCcw className="size-4" aria-hidden="true" />
+              <span dir="auto">{strings.readAgain}</span>
+            </button>
+          )}
+          {extra}
+          <button
+            type="button"
+            onClick={onNext}
+            disabled={listening}
+            className={cn(
+              buttonVariants({ variant: result?.pass ? "default" : "outline" }),
+              "flex-[1.4] px-2",
+            )}
+          >
+            <span dir="auto">{nextLabel}</span>
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The Hard star as a button of the row. */
+export function HardButton({
+  hard,
+  strings,
+  onToggle,
+}: {
   hard: boolean;
-  auto: boolean;
-  repeats: number;
+  strings: ShadowStrings;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={hard}
+      aria-label={strings.hard}
+      title={strings.hard}
+      className={cn(
+        buttonVariants({ variant: "outline", size: "icon" }),
+        "shrink-0",
+        hard && "border-primary bg-brand-muted text-primary",
+      )}
+    >
+      <Star className={cn("size-4", hard && "fill-current")} aria-hidden="true" />
+    </button>
+  );
+}
+
+/**
+ * Non-stop: the video plays on and the sentence being said is shown large with its meaning, its words lit
+ * as they are said. A pause (here or on the video) offers to type or read the sentence in hand.
+ */
+export function FlowPanel({
+  sentence,
+  playing,
+  task,
+  hideWords,
+  strings,
+  getTime,
+  typer,
+  speak,
+  onPlay,
+  onPause,
+  onPrevious,
+  onNextSentence,
+  onTask,
+}: {
+  sentence: VideoSentence;
+  playing: boolean;
+  /** While paused: what the learner chose to do with the sentence. */
+  task: "type" | "say" | null;
+  hideWords: boolean;
   strings: ShadowStrings;
   getTime: () => number | undefined;
-  onTurnDone: () => void;
-  onAgain: () => void;
-  onNextStep: () => void;
+  /** The typing field of the sentence (Type it). */
+  typer: ReactNode;
+  /** The reading check of the sentence (Read it). */
+  speak: ReactNode;
+  onPlay: () => void;
+  onPause: () => void;
+  onPrevious: () => void;
   onNextSentence: () => void;
-  onToggleHard: () => void;
-  onToggleAuto: () => void;
-  onRepeats: (times: number) => void;
+  onTask: (task: "type" | "say") => void;
 }) {
-  // Together, while the sentence plays: the word being said, read from the player on every frame.
   const [lit, setLit] = useState<number | null>(null);
-  const together = step === 2 && !auto;
   useEffect(() => {
-    if (!together || !playing) {
+    if (!playing) {
       setLit(null);
       return;
     }
@@ -317,153 +596,112 @@ export function ShadowPanel({
       const time = getTime();
       setLit(
         time === undefined
-          ? -1
+          ? null
           : spokenWordIndex(sentence.en, sentence.startSeconds, sentence.endSeconds, time),
       );
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [getTime, playing, sentence, together]);
+  }, [getTime, playing, sentence]);
 
-  const turn = !playing && !together;
-  const main = together || auto ? onNextSentence : onNextStep;
-  const mainLabel = together || auto ? strings.nextSentence : strings.nextStep;
-
-  const mainRef = useRef(main);
-  mainRef.current = main;
+  // Space pauses and plays (outside a typing field).
+  const toggleRef = useRef<() => void>(() => undefined);
+  toggleRef.current = playing ? onPause : onPlay;
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Enter" || event.repeat) return;
+      if (event.key !== " " || event.repeat) return;
       const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, [contenteditable=true]")) return;
+      if (target?.closest("input, textarea, button, [contenteditable=true]")) return;
       event.preventDefault();
-      mainRef.current();
+      toggleRef.current();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  if (!playing && task === "say") return <>{speak}</>;
+
   return (
-    <div className="mx-auto flex w-full max-w-[560px] flex-col gap-3 lg:max-w-[820px] lg:gap-2">
-      <div className="mx-auto w-full max-w-[440px]">
-        {auto ? (
-          <div className="flex items-center justify-center gap-2" dir="ltr">
-            <span className="text-muted-foreground text-[12px]" dir="auto">
-              {strings.autoHint}
-            </span>
+    <div className="mx-auto flex w-full max-w-[560px] flex-col gap-3 lg:max-w-[860px] lg:gap-2">
+      {!playing && task === "type" ? (
+        typer
+      ) : (
+        <>
+          {!playing && (
+            <p className="text-muted-foreground text-center text-[12px]" dir="auto">
+              {strings.pausedHint}
+            </p>
+          )}
+          <BigSentence
+            sentence={sentence}
+            blurred={hideWords}
+            litWord={playing ? lit : null}
+            marks={null}
+            strings={strings}
+          />
+        </>
+      )}
+
+      <div className="bg-background sticky bottom-0 z-10 flex flex-col items-center gap-2 pt-2 pb-1 lg:static lg:pt-1">
+        {!playing && task === null && (
+          <div className="mx-auto flex w-full max-w-[460px] gap-2" dir="ltr">
+            <button
+              type="button"
+              onClick={() => onTask("type")}
+              className={cn(buttonVariants({ variant: "outline" }), "flex-1")}
+            >
+              <Keyboard className="size-4" aria-hidden="true" />
+              <span dir="auto">{strings.typeIt}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onTask("say")}
+              className={cn(buttonVariants({ variant: "outline" }), "flex-1")}
+            >
+              <Mic className="size-4" aria-hidden="true" />
+              <span dir="auto">{strings.sayIt}</span>
+            </button>
           </div>
-        ) : (
-          <Steps step={step} strings={strings} />
         )}
-      </div>
-
-      <ShadowSentence
-        sentence={sentence}
-        blurred={hideWords || (step === 1 && !auto)}
-        litWord={together && playing ? lit : null}
-        strings={strings}
-      />
-
-      <div className="flex min-h-[6.75rem] flex-col items-center justify-center">
-        {playing ? (
-          together ? (
-            <div className="text-center">
-              <p className="text-[15px] font-semibold" dir="auto">
-                {strings.togetherTitle}
-              </p>
-              <p className="text-muted-foreground text-[12px]" dir="auto">
-                {strings.togetherHint}
-              </p>
-            </div>
-          ) : (
-            <p className="text-muted-foreground inline-flex items-center gap-1.5 text-[13px]">
-              <Ear className="size-4" aria-hidden="true" />
-              <span dir="auto">{strings.listenFirst}</span>
-            </p>
-          )
-        ) : turn ? (
-          <>
-            <TurnRing
-              key={turnId}
-              seconds={turnSeconds}
-              label={strings.yourTurn}
-              onDone={onTurnDone}
-            />
-            <p className="text-muted-foreground mt-1 text-[12px]" dir="auto">
-              {strings.sayItNow}
-            </p>
-          </>
-        ) : (
-          <p className="text-muted-foreground text-[13px]" dir="auto">
-            {strings.togetherTitle}
+        <div className="flex items-center justify-center gap-3" dir="ltr">
+          <button
+            type="button"
+            onClick={onPrevious}
+            aria-label={strings.previous}
+            title={strings.previous}
+            className="text-muted-foreground hover:text-foreground grid size-11 place-items-center rounded-full"
+          >
+            <SkipBack className="size-5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={playing ? onPause : onPlay}
+            aria-label={playing ? strings.pause : strings.resume}
+            title={playing ? strings.pause : strings.resume}
+            className="bg-primary text-primary-foreground grid size-14 place-items-center rounded-full shadow-md"
+          >
+            {playing ? (
+              <Pause className="size-6 fill-current" aria-hidden="true" />
+            ) : (
+              <Play className="size-6 translate-x-0.5 fill-current" aria-hidden="true" />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={onNextSentence}
+            aria-label={strings.next}
+            title={strings.next}
+            className="text-muted-foreground hover:text-foreground grid size-11 place-items-center rounded-full"
+          >
+            <SkipForward className="size-5" aria-hidden="true" />
+          </button>
+        </div>
+        {playing && (
+          <p className="text-muted-foreground text-[11px]" dir="auto">
+            {strings.flowHint}
           </p>
         )}
-      </div>
-
-      {/* In the phone's scrolling sentence box the buttons stay at its foot, never scrolled away. */}
-      <div className="bg-background sticky bottom-0 z-10 flex flex-col gap-2 pt-2 pb-1 lg:static lg:pt-0">
-        <div className="mx-auto flex w-full max-w-[440px] gap-2" dir="ltr">
-          <button
-            type="button"
-            onClick={onAgain}
-            className={cn(buttonVariants({ variant: "outline" }), "flex-1")}
-          >
-            <RotateCcw className="size-4" aria-hidden="true" />
-            <span dir="auto">{strings.again}</span>
-          </button>
-          <button
-            type="button"
-            onClick={onToggleHard}
-            aria-pressed={hard}
-            className={cn(
-              buttonVariants({ variant: "outline" }),
-              "flex-1",
-              hard && "border-primary bg-brand-muted text-primary",
-            )}
-          >
-            <Star className={cn("size-4", hard && "fill-current")} aria-hidden="true" />
-            <span dir="auto">{strings.hard}</span>
-          </button>
-          <button type="button" onClick={main} className={cn(buttonVariants(), "flex-[1.6]")}>
-            <span dir="auto">{mainLabel}</span>
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="mx-auto flex items-center gap-1.5" dir="ltr">
-          <button
-            type="button"
-            onClick={onToggleAuto}
-            aria-pressed={auto}
-            className={cn(
-              "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[12px] transition-colors",
-              auto
-                ? "border-primary bg-brand-muted text-primary"
-                : "border-border text-muted-foreground",
-            )}
-          >
-            <Repeat className="size-3.5" aria-hidden="true" />
-            <span dir="auto">{strings.auto}</span>
-          </button>
-          {auto &&
-            [1, 2, 3].map((times) => (
-              <button
-                key={times}
-                type="button"
-                onClick={() => onRepeats(times)}
-                aria-pressed={repeats === times}
-                className={cn(
-                  "rounded-full border px-2.5 py-1 text-[12px] tabular-nums transition-colors",
-                  repeats === times
-                    ? "border-primary bg-brand-muted text-primary"
-                    : "border-border text-muted-foreground",
-                )}
-              >
-                {fill(strings.repeatTimes, { n: times })}
-              </button>
-            ))}
-        </div>
       </div>
     </div>
   );

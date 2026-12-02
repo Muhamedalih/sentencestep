@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  isSpoken,
+  flowIndexAt,
   nextIndex,
   nextMode,
   parseMode,
@@ -10,9 +10,10 @@ import {
   partOf,
   splitParts,
   spokenMinutes,
+  recordSeconds,
   spokenWordIndex,
-  turnSeconds,
 } from "./shadow";
+import { scoreSpeech, speechTokens, wordMatch } from "./speech-score";
 
 test("a short video is one part; a long one is cut into even parts", () => {
   assert.deepEqual(splitParts(0), []);
@@ -33,23 +34,14 @@ test("a short video is one part; a long one is cut into even parts", () => {
   assert.equal(partOf(parts, 47), 4);
 });
 
-test("mix types every fifth sentence and says the rest", () => {
-  const typed = Array.from({ length: 12 }, (_, at) => !isSpoken("mix", at));
-  assert.deepEqual(
-    typed.map((value, at) => (value ? at : -1)).filter((at) => at >= 0),
-    [4, 9],
-  );
-  assert.equal(isSpoken("shadow", 4), true);
-  assert.equal(isSpoken("write", 0), false);
-});
-
-test("modes are read safely and cycle in order", () => {
-  assert.equal(parseMode("mix"), "mix");
+test("modes are read safely and cycle in order; an old Mix is read as Shadow", () => {
+  assert.equal(parseMode("flow"), "flow");
+  assert.equal(parseMode("mix"), "shadow");
   assert.equal(parseMode("x"), null);
   assert.equal(parseMode(null), null);
-  assert.equal(nextMode("shadow"), "write");
-  assert.equal(nextMode("write"), "mix");
-  assert.equal(nextMode("mix"), "shadow");
+  assert.equal(nextMode("shadow"), "flow");
+  assert.equal(nextMode("flow"), "write");
+  assert.equal(nextMode("write"), "shadow");
 });
 
 test("a stored part outside the video starts at the first part", () => {
@@ -60,11 +52,21 @@ test("a stored part outside the video starts at the first part", () => {
   assert.equal(parseStoredPart(null, 5), 0);
 });
 
-test("the turn is half as long again as the sentence, between 2 and 12 seconds", () => {
-  assert.equal(turnSeconds(10, 12), 3);
-  assert.equal(turnSeconds(10, 10.5), 2);
-  assert.equal(turnSeconds(0, 20), 12);
-  assert.equal(turnSeconds(10, 12, 0.75), 4);
+test("the microphone listens twice the sentence and three seconds more, 6 to 30 seconds", () => {
+  assert.equal(recordSeconds(10, 12), 7);
+  assert.equal(recordSeconds(10, 10.5), 6);
+  assert.equal(recordSeconds(0, 20), 30);
+});
+
+test("flow shows the last sentence that has begun", () => {
+  const list = [{ startSeconds: 2 }, { startSeconds: 5 }, { startSeconds: 9 }];
+  assert.equal(flowIndexAt(list, 0), 0);
+  assert.equal(flowIndexAt(list, 4.9), 0);
+  assert.equal(flowIndexAt(list, 5), 1);
+  assert.equal(flowIndexAt(list, 100), 2);
+  assert.equal(flowIndexAt(list, 100, 0, 2), 1);
+  assert.equal(flowIndexAt(list, 0, 1), 1);
+  assert.equal(flowIndexAt([], 3), -1);
 });
 
 test("next sentence stays inside the part, or follows the hard list", () => {
@@ -89,4 +91,65 @@ test("spoken minutes never show zero after speaking", () => {
   assert.equal(spokenMinutes(0), 0);
   assert.equal(spokenMinutes(5), 1);
   assert.equal(spokenMinutes(150), 3);
+});
+
+test("speech tokens drop punctuation and say small numbers", () => {
+  assert.deepEqual(speechTokens("Don't stop, it's 42%!"), [
+    "dont",
+    "stop",
+    "its",
+    "forty",
+    "two",
+    "percent",
+  ]);
+  assert.deepEqual(speechTokens("a well-known 7"), ["a", "well", "known", "seven"]);
+  assert.deepEqual(speechTokens("Don’t"), ["dont"]);
+});
+
+test("a long word may be a letter off; a short word must be exact", () => {
+  assert.equal(wordMatch("book", "book"), "ok");
+  assert.equal(wordMatch("books", "book"), "close");
+  assert.equal(wordMatch("travelled", "traveled"), "close");
+  assert.equal(wordMatch("a", "the"), null);
+  assert.equal(wordMatch("cat", "cut"), "close");
+  assert.equal(wordMatch("house", "horse"), "close");
+  assert.equal(wordMatch("weather", "whether"), "close");
+  assert.equal(wordMatch("inside", "outside"), null);
+});
+
+test("a sentence read right passes with every word ok", () => {
+  const result = scoreSpeech(
+    "The weather was cold, so we stayed inside.",
+    "the weather was cold so we stayed inside",
+  );
+  assert.equal(result.score, 100);
+  assert.equal(result.pass, true);
+  assert.ok(result.marks.every((mark) => mark === "ok"));
+});
+
+test("missed words are marked where they are and lower the score", () => {
+  const result = scoreSpeech("I went to the market yesterday", "I went to market");
+  assert.deepEqual(result.marks, ["ok", "ok", "ok", "missed", "ok", "missed"]);
+  assert.equal(result.score, 67);
+  assert.equal(result.pass, false);
+});
+
+test("extra words and restarts cost nothing", () => {
+  const result = scoreSpeech("We stayed inside", "um we we stayed uh inside");
+  assert.equal(result.score, 100);
+});
+
+test("a wrong word in its place is missed, a near one is half", () => {
+  const swapped = scoreSpeech("She reads books every night", "she reads books every day");
+  assert.deepEqual(swapped.marks, ["ok", "ok", "ok", "ok", "missed"]);
+  const near = scoreSpeech("She reads books every night", "she read book every night");
+  assert.deepEqual(near.marks, ["ok", "close", "close", "ok", "ok"]);
+  assert.equal(near.score, 80);
+  assert.equal(near.pass, true);
+});
+
+test("nothing heard scores zero; numbers match their words", () => {
+  assert.equal(scoreSpeech("Hello there", "").score, 0);
+  assert.equal(scoreSpeech("I have 3 cats", "I have three cats").score, 100);
+  assert.deepEqual(scoreSpeech("a well-known place", "a well place").marks, ["ok", "missed", "ok"]);
 });

@@ -3,10 +3,14 @@
  * Nothing here touches the player or the page, so the tests can read every rule.
  */
 
-/** How the learner practises a video: say each sentence, type it (as before), or both mixed. */
-export type PracticeMode = "shadow" | "write" | "mix";
+/**
+ * How the learner practises a video: listen to each sentence and read it aloud into the microphone
+ * ("shadow"), watch it run on without stopping with each sentence and its meaning on screen ("flow";
+ * a pause lets them type or say the sentence in hand), or type each sentence (as before).
+ */
+export type PracticeMode = "shadow" | "flow" | "write";
 
-export const PRACTICE_MODES: readonly PracticeMode[] = ["shadow", "write", "mix"];
+export const PRACTICE_MODES: readonly PracticeMode[] = ["shadow", "flow", "write"];
 
 /** The learner's last choice, remembered per browser (a convenience only). */
 export const MODE_STORAGE_KEY = "sentencestep:video-practice-mode";
@@ -17,33 +21,22 @@ export const PART_STORAGE_PREFIX = "sentencestep:video-part:";
 /** The ways a video was practised to its end, per video id (read by the library card). */
 export const DONE_STORAGE_PREFIX = "sentencestep:video-done:";
 
-/** In Mix, every fifth sentence (the 5th, 10th, ...) is typed; the others are said. */
-export const MIX_WRITE_EVERY = 5;
-
 /** A video longer than this many sentences is cut into parts. */
 export const PART_THRESHOLD = 14;
 
 /** About this many sentences make one part. */
 export const PART_SIZE = 10;
 
-/** The three steps of one sentence in Shadow: hear it with the words, hear it without them, say it with the speaker. */
-export type ShadowStep = 0 | 1 | 2;
-
+/** A stored way of practising; the old "mix" (said and typed) is read as Shadow. */
 export function parseMode(raw: string | null | undefined): PracticeMode | null {
-  return raw === "shadow" || raw === "write" || raw === "mix" ? raw : null;
+  if (raw === "mix") return "shadow";
+  return raw === "shadow" || raw === "flow" || raw === "write" ? raw : null;
 }
 
-/** The next way of practising, for the switch in the bar: Shadow, Write, Mix, Shadow... */
+/** The next way of practising, for the switch in the bar: Shadow, Flow, Write, Shadow... */
 export function nextMode(mode: PracticeMode): PracticeMode {
   const at = PRACTICE_MODES.indexOf(mode);
   return PRACTICE_MODES[(at + 1) % PRACTICE_MODES.length] ?? "shadow";
-}
-
-/** Whether the sentence at this index (0-based) is said aloud (true) or typed (false). */
-export function isSpoken(mode: PracticeMode, index: number): boolean {
-  if (mode === "shadow") return true;
-  if (mode === "write") return false;
-  return (index + 1) % MIX_WRITE_EVERY !== 0;
 }
 
 /** One part of a video: sentences from `start` up to (not including) `end`. */
@@ -54,7 +47,7 @@ export interface VideoPart {
 
 /**
  * Cuts a video's sentences into parts of about PART_SIZE. A short video is one part. The parts are as
- * even as possible (23 sentences: 8, 8, 7), so no part is a short leftover.
+ * even as possible (23 sentences: 12, 11), so no part is a short leftover.
  */
 export function splitParts(count: number): VideoPart[] {
   if (count <= 0) return [];
@@ -85,12 +78,33 @@ export function parseStoredPart(raw: string | null | undefined, parts: number): 
 }
 
 /**
- * How long the learner's turn lasts after a sentence: half as long again as the sentence itself, at
- * least two seconds and at most twelve, and longer when the video plays slower.
+ * The longest the microphone listens for one sentence: twice the sentence and three seconds more (a
+ * learner reads slower than a native speaker), at least six seconds and at most thirty. It stops sooner
+ * by itself once the learner has spoken and gone quiet.
  */
-export function turnSeconds(startSeconds: number, endSeconds: number, rate = 1): number {
-  const spoken = Math.max(0, endSeconds - startSeconds) / Math.max(0.25, rate);
-  return Math.min(12, Math.max(2, spoken * 1.5));
+export function recordSeconds(startSeconds: number, endSeconds: number): number {
+  const spoken = Math.max(0, endSeconds - startSeconds);
+  return Math.min(30, Math.max(6, spoken * 2 + 3));
+}
+
+/**
+ * In Flow, the sentence to show at this moment of the video: the last one that has begun (so a sentence
+ * stays up through the silence after it), or the first while the video is still before it. -1 when there
+ * are no sentences.
+ */
+export function flowIndexAt(
+  sentences: readonly { startSeconds: number }[],
+  time: number,
+  from = 0,
+  to = sentences.length,
+): number {
+  if (to <= from) return -1;
+  let found = from;
+  for (let at = from; at < to; at += 1) {
+    if ((sentences[at]?.startSeconds ?? Infinity) <= time + 0.05) found = at;
+    else break;
+  }
+  return found;
 }
 
 /**

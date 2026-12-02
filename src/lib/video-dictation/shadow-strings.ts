@@ -9,33 +9,43 @@ export interface ShadowStrings {
   chooseTitle: string;
   modeShadow: string;
   modeShadowHint: string;
+  modeFlow: string;
+  modeFlowHint: string;
   modeWrite: string;
   modeWriteHint: string;
-  modeMix: string;
-  modeMixHint: string;
   start: string;
   /** "{n}" of "{total}", "{count}" sentences. */
   partLine: string;
-  stepListen: string;
-  stepBlind: string;
-  stepTogether: string;
-  yourTurn: string;
-  sayItNow: string;
   listenFirst: string;
   tapToPeek: string;
-  togetherTitle: string;
-  togetherHint: string;
-  again: string;
-  nextStep: string;
-  nextSentence: string;
+  micStarting: string;
+  readNow: string;
+  tapToFinish: string;
+  tapToSpeak: string;
+  checking: string;
+  heard: string;
+  nothingHeard: string;
+  great: string;
+  good: string;
+  tryAgainTitle: string;
+  readAgain: string;
+  listenAgain: string;
+  next: string;
+  movingOn: string;
+  micDenied: string;
+  micUnsupported: string;
+  checkFailed: string;
+  pause: string;
+  play: string;
+  resume: string;
+  typeIt: string;
+  sayIt: string;
+  previous: string;
+  pausedHint: string;
+  flowHint: string;
   hard: string;
-  auto: string;
-  autoHint: string;
-  /** "{n}" times. */
-  repeatTimes: string;
   /** "{mode}". */
   switchMode: string;
-  typeThisOne: string;
   transcript: string;
   /** "{n}". */
   hardOnly: string;
@@ -66,32 +76,43 @@ export interface ShadowStrings {
 
 const ar: ShadowStrings = {
   chooseTitle: "كيف تريد أن تتدرب؟",
-  modeShadow: "شادوينغ",
-  modeShadowHint: "اسمع الجملة ثم قلها بصوتك",
+  modeShadow: "اقرأ بصوتك",
+  modeShadowHint: "اسمع الجملة ثم اقرأها بالمايكروفون، ونقيّم نطقك كلمة كلمة",
+  modeFlow: "مشاهدة متواصلة",
+  modeFlowHint: "الفيديو يستمر مع الجمل وترجمتها، وأوقفه متى شئت لتكتب أو تقرأ",
   modeWrite: "كتابة",
   modeWriteHint: "اكتب ما تسمعه",
-  modeMix: "مزيج",
-  modeMixHint: "تقول أغلب الجمل وتكتب كل خامسة",
   start: "ابدأ",
   partLine: "الجزء {n} من {total} · {count} جمل",
-  stepListen: "اسمع",
-  stepBlind: "بلا نص",
-  stepTogether: "معًا",
-  yourTurn: "دورك",
-  sayItNow: "قلها بصوتك الآن",
   listenFirst: "استمع جيدًا…",
   tapToPeek: "اضغط لترى الجملة",
-  togetherTitle: "تكلّم مع المتحدث",
-  togetherHint: "ابدأ مع أول كلمة ولا تتوقف",
-  again: "أعد",
-  nextStep: "الخطوة التالية",
-  nextSentence: "الجملة التالية",
+  micStarting: "جاري تشغيل المايكروفون…",
+  readNow: "اقرأ الجملة الآن",
+  tapToFinish: "اضغط عند الانتهاء",
+  tapToSpeak: "اضغط واقرأ",
+  checking: "جاري تقييم نطقك…",
+  heard: "سمعنا:",
+  nothingHeard: "لم نسمع صوتك. اقترب من المايكروفون وأعد.",
+  great: "ممتاز",
+  good: "جيد",
+  tryAgainTitle: "حاول مرة أخرى",
+  readAgain: "أعد القراءة",
+  listenAgain: "اسمعها",
+  next: "التالية",
+  movingOn: "ننتقل للجملة التالية…",
+  micDenied: "المايكروفون مقفل. اسمح به من إعدادات المتصفح (رمز القفل بجانب العنوان) ثم أعد.",
+  micUnsupported: "هذا المتصفح لا يسمح بالتسجيل. افتح الموقع في Chrome أو Safari.",
+  checkFailed: "تعذّر التقييم الآن. حاول مرة أخرى.",
+  pause: "إيقاف",
+  play: "تشغيل",
+  resume: "أكمل الفيديو",
+  typeIt: "اكتبها",
+  sayIt: "اقرأها",
+  previous: "الجملة السابقة",
+  pausedHint: "توقف الفيديو. تدرّب على هذه الجملة:",
+  flowHint: "أوقف الفيديو متى شئت لتتدرب على الجملة",
   hard: "صعبة",
-  auto: "تلقائي",
-  autoHint: "يكمل وحده: اسمع، توقف، كمل",
-  repeatTimes: "{n}×",
   switchMode: "طريقة التدريب: {mode}",
-  typeThisOne: "هذه الجملة تكتبها",
   transcript: "نص الفيديو",
   hardOnly: "الصعبة فقط ({n})",
   allSentences: "كل الجمل",
@@ -110,37 +131,50 @@ const ar: ShadowStrings = {
   backToLibrary: "العودة إلى المكتبة",
   partsChip: "{n} أجزاء",
   partProgress: "الجزء {n} من {total}",
-  shadowedBadge: "شادوينغ",
+  shadowedBadge: "قرأته بصوتك",
 };
 
 const en: ShadowStrings = {
   chooseTitle: "How do you want to practise?",
-  modeShadow: "Shadow",
-  modeShadowHint: "Listen, then say it aloud",
+  modeShadow: "Read aloud",
+  modeShadowHint: "Listen, then read it into the microphone; we check every word",
+  modeFlow: "Non-stop",
+  modeFlowHint:
+    "The video plays on with each sentence and its meaning; pause any time to type or read",
   modeWrite: "Write",
   modeWriteHint: "Type what you hear",
-  modeMix: "Mix",
-  modeMixHint: "Say most, write every fifth",
   start: "Start",
   partLine: "Part {n} of {total} · {count} sentences",
-  stepListen: "Listen",
-  stepBlind: "Blind",
-  stepTogether: "Together",
-  yourTurn: "your turn",
-  sayItNow: "Say it out loud now",
   listenFirst: "Listen closely…",
   tapToPeek: "Tap to peek",
-  togetherTitle: "Speak with the speaker",
-  togetherHint: "Start with the first word and don't stop",
-  again: "Again",
-  nextStep: "Next step",
-  nextSentence: "Next sentence",
+  micStarting: "Starting the microphone…",
+  readNow: "Read the sentence now",
+  tapToFinish: "Tap when you're done",
+  tapToSpeak: "Tap and read",
+  checking: "Checking your reading…",
+  heard: "We heard:",
+  nothingHeard: "We didn't hear you. Get closer to the microphone and try again.",
+  great: "Excellent",
+  good: "Good",
+  tryAgainTitle: "Try again",
+  readAgain: "Read again",
+  listenAgain: "Listen",
+  next: "Next",
+  movingOn: "On to the next sentence…",
+  micDenied:
+    "The microphone is blocked. Allow it in the browser's settings (the lock by the address), then try again.",
+  micUnsupported: "This browser can't record. Open the site in Chrome or Safari.",
+  checkFailed: "Couldn't check it right now. Try again.",
+  pause: "Pause",
+  play: "Play",
+  resume: "Resume the video",
+  typeIt: "Type it",
+  sayIt: "Read it",
+  previous: "Previous sentence",
+  pausedHint: "Paused. Practise this sentence:",
+  flowHint: "Pause any time to practise the sentence",
   hard: "Hard",
-  auto: "Auto",
-  autoHint: "Hands-free: listen, pause, go on",
-  repeatTimes: "{n}×",
   switchMode: "Practice: {mode}",
-  typeThisOne: "Type this one",
   transcript: "Transcript",
   hardOnly: "Hard only ({n})",
   allSentences: "All sentences",
@@ -159,37 +193,51 @@ const en: ShadowStrings = {
   backToLibrary: "Back to the library",
   partsChip: "{n} parts",
   partProgress: "Part {n} of {total}",
-  shadowedBadge: "Shadowed",
+  shadowedBadge: "Read aloud",
 };
 
 const es: ShadowStrings = {
   ...en,
   chooseTitle: "¿Cómo quieres practicar?",
-  modeShadow: "Shadowing",
-  modeShadowHint: "Escucha y dilo en voz alta",
+  modeShadow: "Leer en voz alta",
+  modeShadowHint: "Escucha y léela al micrófono; revisamos cada palabra",
+  modeFlow: "Sin pausas",
+  modeFlowHint:
+    "El vídeo sigue con cada frase y su significado; pausa cuando quieras para escribir o leer",
   modeWrite: "Escribir",
   modeWriteHint: "Escribe lo que oyes",
-  modeMix: "Mezcla",
-  modeMixHint: "Di la mayoría, escribe cada quinta",
   start: "Empezar",
   partLine: "Parte {n} de {total} · {count} frases",
-  stepListen: "Escucha",
-  stepBlind: "Sin texto",
-  stepTogether: "Juntos",
-  yourTurn: "tu turno",
-  sayItNow: "Dilo en voz alta ahora",
   listenFirst: "Escucha bien…",
   tapToPeek: "Toca para ver",
-  togetherTitle: "Habla con el hablante",
-  togetherHint: "Empieza con la primera palabra y no pares",
-  again: "Otra vez",
-  nextStep: "Siguiente paso",
-  nextSentence: "Siguiente frase",
+  micStarting: "Encendiendo el micrófono…",
+  readNow: "Lee la frase ahora",
+  tapToFinish: "Toca al terminar",
+  tapToSpeak: "Toca y lee",
+  checking: "Revisando tu lectura…",
+  heard: "Oímos:",
+  nothingHeard: "No te oímos. Acércate al micrófono y repite.",
+  great: "Excelente",
+  good: "Bien",
+  tryAgainTitle: "Inténtalo otra vez",
+  readAgain: "Leer otra vez",
+  listenAgain: "Escuchar",
+  next: "Siguiente",
+  movingOn: "Vamos a la siguiente frase…",
+  micDenied:
+    "El micrófono está bloqueado. Permítelo en los ajustes del navegador (el candado junto a la dirección) y repite.",
+  micUnsupported: "Este navegador no puede grabar. Abre el sitio en Chrome o Safari.",
+  checkFailed: "No se pudo revisar ahora. Inténtalo otra vez.",
+  pause: "Pausa",
+  play: "Reproducir",
+  resume: "Seguir el vídeo",
+  typeIt: "Escríbela",
+  sayIt: "Léela",
+  previous: "Frase anterior",
+  pausedHint: "En pausa. Practica esta frase:",
+  flowHint: "Pausa cuando quieras para practicar la frase",
   hard: "Difícil",
-  auto: "Auto",
-  autoHint: "Sin manos: escucha, pausa, sigue",
   switchMode: "Práctica: {mode}",
-  typeThisOne: "Esta la escribes",
   transcript: "Transcripción",
   hardOnly: "Solo difíciles ({n})",
   allSentences: "Todas las frases",
@@ -207,36 +255,51 @@ const es: ShadowStrings = {
   backToLibrary: "Volver a la biblioteca",
   partsChip: "{n} partes",
   partProgress: "Parte {n} de {total}",
+  shadowedBadge: "Leído en voz alta",
 };
 
 const tr: ShadowStrings = {
   ...en,
   chooseTitle: "Nasıl çalışmak istersin?",
-  modeShadow: "Gölgeleme",
-  modeShadowHint: "Dinle, sonra yüksek sesle söyle",
+  modeShadow: "Sesli oku",
+  modeShadowHint: "Dinle, sonra mikrofona oku; her kelimeyi kontrol ederiz",
+  modeFlow: "Kesintisiz",
+  modeFlowHint:
+    "Video her cümle ve anlamıyla devam eder; yazmak ya da okumak için istediğin an durdur",
   modeWrite: "Yaz",
   modeWriteHint: "Duyduğunu yaz",
-  modeMix: "Karışık",
-  modeMixHint: "Çoğunu söyle, her beşinciyi yaz",
   start: "Başla",
   partLine: "Bölüm {n}/{total} · {count} cümle",
-  stepListen: "Dinle",
-  stepBlind: "Metinsiz",
-  stepTogether: "Birlikte",
-  yourTurn: "sıra sende",
-  sayItNow: "Şimdi yüksek sesle söyle",
   listenFirst: "İyi dinle…",
   tapToPeek: "Görmek için dokun",
-  togetherTitle: "Konuşmacıyla birlikte konuş",
-  togetherHint: "İlk kelimeyle başla ve durma",
-  again: "Tekrar",
-  nextStep: "Sonraki adım",
-  nextSentence: "Sonraki cümle",
+  micStarting: "Mikrofon açılıyor…",
+  readNow: "Cümleyi şimdi oku",
+  tapToFinish: "Bitince dokun",
+  tapToSpeak: "Dokun ve oku",
+  checking: "Okuman kontrol ediliyor…",
+  heard: "Duyduğumuz:",
+  nothingHeard: "Sesini duyamadık. Mikrofona yaklaş ve tekrar dene.",
+  great: "Mükemmel",
+  good: "İyi",
+  tryAgainTitle: "Tekrar dene",
+  readAgain: "Tekrar oku",
+  listenAgain: "Dinle",
+  next: "Sonraki",
+  movingOn: "Sonraki cümleye geçiyoruz…",
+  micDenied:
+    "Mikrofon engelli. Tarayıcı ayarlarından (adresin yanındaki kilit) izin ver ve tekrar dene.",
+  micUnsupported: "Bu tarayıcı kayıt yapamıyor. Siteyi Chrome ya da Safari'de aç.",
+  checkFailed: "Şu an kontrol edilemedi. Tekrar dene.",
+  pause: "Durdur",
+  play: "Oynat",
+  resume: "Videoya devam et",
+  typeIt: "Yaz",
+  sayIt: "Oku",
+  previous: "Önceki cümle",
+  pausedHint: "Durdu. Bu cümleyle çalış:",
+  flowHint: "Cümleyle çalışmak için istediğin an durdur",
   hard: "Zor",
-  auto: "Otomatik",
-  autoHint: "Eller serbest: dinle, dur, devam et",
   switchMode: "Çalışma: {mode}",
-  typeThisOne: "Bunu yazacaksın",
   transcript: "Metin",
   hardOnly: "Sadece zorlar ({n})",
   allSentences: "Tüm cümleler",
@@ -255,7 +318,7 @@ const tr: ShadowStrings = {
   backToLibrary: "Kütüphaneye dön",
   partsChip: "{n} bölüm",
   partProgress: "Bölüm {n}/{total}",
-  shadowedBadge: "Gölgelendi",
+  shadowedBadge: "Sesli okundu",
 };
 
 export function shadowStrings(locale: SupportLocale | null): ShadowStrings {

@@ -40,7 +40,7 @@ export function VideoCardShadow({
         parseStoredPart(window.localStorage.getItem(`${PART_STORAGE_PREFIX}${videoId}`), parts),
       );
       const done = parseMode(window.localStorage.getItem(`${DONE_STORAGE_PREFIX}${videoId}`));
-      setShadowed(done === "shadow" || done === "mix");
+      setShadowed(done === "shadow" || done === "flow");
     } catch {
       // Storage is blocked: no progress shown.
     }
