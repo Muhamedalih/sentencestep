@@ -85,6 +85,7 @@ export const ROLLOUT_IDS = [
   "softPage",
   "subscribeReminder",
   "videoShadowing",
+  "videoMistakeSound",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1097,6 +1098,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "No microphone: nothing is recorded or sent. The learner speaks to themselves; the page only gives the time.",
       "Nothing new is stored on the server: the part reached and the chosen way are remembered in the browser.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  videoMistakeSound: {
+    id: "videoMistakeSound",
+    audience: "learner",
+    title: "Video: a soft sound on a wrong letter",
+    description:
+      "In a video lesson, typing a wrong letter plays a short, soft, low sound (made in the browser, no file), as a gentle hint rather than an alarm. A quick run of wrong keys plays it once, not as a rattle.",
+    notes: [
+      "Follows the learner's own switch that mutes the typing sounds.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
