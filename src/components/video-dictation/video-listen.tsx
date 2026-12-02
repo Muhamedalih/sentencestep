@@ -6,6 +6,8 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
+  Eye,
+  EyeOff,
   Headphones,
   MessageSquareMore,
   Mic,
@@ -233,6 +235,137 @@ export function ListenList({
           </button>
         ),
       )}
+    </div>
+  );
+}
+
+/**
+ * Type on a phone: no tabs and no list, only the typed sentence; this one bar carries the three ways
+ * (Listen / Shadow / Type, Type marked) to switch back, then previous, play/pause, next, Slow and the eye
+ * (subtitles). Copied from the reference the owner sent on 2026-12-02.
+ */
+export function WriteBar({
+  mode,
+  strings,
+  rate,
+  subtitles,
+  playing,
+  canPrevious,
+  canNext,
+  onMode,
+  onSlow,
+  onSubtitles,
+  onPrevious,
+  onPlayPause,
+  onNext,
+}: {
+  mode: PracticeMode;
+  strings: ShadowStrings;
+  rate: number;
+  subtitles: boolean;
+  playing: boolean;
+  canPrevious: boolean;
+  canNext: boolean;
+  onMode: (mode: PracticeMode) => void;
+  onSlow: () => void;
+  onSubtitles: () => void;
+  onPrevious: () => void;
+  onPlayPause: () => void;
+  onNext: () => void;
+}) {
+  // A tap must not take the focus off the typed sentence: the keyboard stays open.
+  const keep = { onMouseDown: (event: React.MouseEvent) => event.preventDefault() };
+  const small = "grid size-9 shrink-0 place-items-center rounded-full transition-colors";
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-[max(0.6rem,env(safe-area-inset-bottom))]">
+      <div
+        className="border-border bg-muted/95 pointer-events-auto flex h-[54px] w-full max-w-[380px] items-center justify-between rounded-full border px-2 shadow-[0_6px_24px_rgba(0,0,0,0.35)] backdrop-blur"
+        dir="ltr"
+      >
+        <div className="flex items-center gap-0.5" role="tablist">
+          {TABS.map((tab) => {
+            const on = tab.id === mode;
+            const Icon = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                aria-label={strings[tab.label]}
+                {...keep}
+                onClick={() => onMode(tab.id)}
+                className={cn(
+                  small,
+                  on ? "bg-primary text-primary-foreground" : "text-muted-foreground",
+                )}
+              >
+                <Icon className="size-[19px]" aria-hidden="true" />
+              </button>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          {...keep}
+          onClick={onPrevious}
+          disabled={!canPrevious}
+          aria-label={strings.previous}
+          className="text-foreground grid size-9 place-items-center disabled:opacity-35"
+        >
+          <ChevronLeft className="size-7" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          {...keep}
+          onClick={onPlayPause}
+          aria-label={playing ? strings.pause : strings.play}
+          className="text-foreground grid size-10 place-items-center"
+        >
+          {playing ? (
+            <Pause className="size-7 fill-current" aria-hidden="true" />
+          ) : (
+            <Play className="size-7 translate-x-0.5 fill-current" aria-hidden="true" />
+          )}
+        </button>
+        <button
+          type="button"
+          {...keep}
+          onClick={onNext}
+          disabled={!canNext}
+          aria-label={strings.next}
+          className="text-foreground grid size-9 place-items-center disabled:opacity-35"
+        >
+          <ChevronRight className="size-7" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          {...keep}
+          onClick={onSlow}
+          aria-label={strings.barSlow}
+          className={cn(small, rate !== 1 ? "text-primary" : "text-foreground/80")}
+        >
+          {rate === 1 ? (
+            <Turtle className="size-[21px]" aria-hidden="true" />
+          ) : (
+            <span className="text-[12px] font-semibold tabular-nums">{rate}×</span>
+          )}
+        </button>
+        <button
+          type="button"
+          {...keep}
+          onClick={onSubtitles}
+          aria-pressed={subtitles}
+          aria-label={strings.barSubtitles}
+          className={cn(small, subtitles ? "text-primary" : "text-foreground/80")}
+        >
+          {subtitles ? (
+            <Eye className="size-[21px]" aria-hidden="true" />
+          ) : (
+            <EyeOff className="size-[21px]" aria-hidden="true" />
+          )}
+        </button>
+      </div>
     </div>
   );
 }
