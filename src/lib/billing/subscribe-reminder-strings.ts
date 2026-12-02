@@ -1,0 +1,85 @@
+import type { SupportLocale } from "@/lib/i18n/locales";
+
+/** The words of the subscribe reminder pop-up (permission subscribeReminder), in Arabic and English (every other language reads the English). */
+export interface SubscribeReminderStrings {
+  heading: string;
+  /** {amount}: the 6-month plan's price per day. */
+  subheading: string;
+  perDayUnit: string;
+  unlocks: { title: string; sub: string }[];
+  /** {amount}: the plan's price per 30 days. */
+  perMonthLine: string;
+  mostChosen: string;
+  recommended: string;
+  /** The well-known language apps, then their usual price (struck through). */
+  compareOthers: string;
+  compareOthersPrice: string;
+  /** {amount}: our lowest price per month. */
+  compareUs: string;
+  cta: string;
+  signInCta: string;
+  footer: string;
+  later: string;
+  plansLabel: string;
+  /** Step two: only the way to pay. */
+  methodTitle: string;
+  /** {plan}: the plan's name. */
+  methodSub: string;
+  continueCta: string;
+}
+
+const ar: SubscribeReminderStrings = {
+  heading: "كمّل تعلّمك بدون توقف",
+  subheading: "فقط {amount} باليوم مع اشتراك 6 أشهر",
+  perDayUnit: "/ day",
+  unlocks: [
+    { title: "كل الدروس", sub: "كل المستويات" },
+    { title: "المسلسلات", sub: "كل الحلقات" },
+    { title: "القصص والكلمات", sub: "بدون حدود" },
+  ],
+  perMonthLine: "{amount} شهريًا",
+  mostChosen: "الأكثر اختيارًا",
+  recommended: "الموصى به",
+  compareOthers: "تطبيقات تعلم اللغة المعروفة:",
+  compareOthersPrice: "حوالي $13 شهريًا",
+  compareUs: "هنا: من {amount} شهريًا",
+  cta: "اشترك الآن",
+  signInCta: "سجّل الدخول واشترك",
+  footer: "دفع آمن · لا يوجد تجديد تلقائي · اشتراك لمرة واحدة",
+  later: "لاحقًا",
+  plansLabel: "الخطط",
+  methodTitle: "اختر طريقة الدفع",
+  methodSub: "اشتراك {plan}",
+  continueCta: "متابعة الدفع",
+};
+
+const en: SubscribeReminderStrings = {
+  heading: "Keep learning without a break",
+  subheading: "Only {amount} a day with the 6-month plan",
+  perDayUnit: "/ day",
+  unlocks: [
+    { title: "Every lesson", sub: "All levels" },
+    { title: "Series", sub: "Every episode" },
+    { title: "Stories & words", sub: "No limits" },
+  ],
+  perMonthLine: "{amount} a month",
+  mostChosen: "Most chosen",
+  recommended: "Recommended",
+  compareOthers: "Well-known language apps:",
+  compareOthersPrice: "about $13 a month",
+  compareUs: "Here: from {amount} a month",
+  cta: "Subscribe now",
+  signInCta: "Sign in and subscribe",
+  footer: "Secure payment · No auto-renewal · One-time purchase",
+  later: "Later",
+  plansLabel: "Plans",
+  methodTitle: "Choose how to pay",
+  methodSub: "{plan} plan",
+  continueCta: "Continue to payment",
+};
+
+export function subscribeReminderStrings(
+  locale: SupportLocale | null | undefined,
+): SubscribeReminderStrings {
+  return locale === "ar" ? ar : en;
+}

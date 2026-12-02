@@ -18,8 +18,10 @@ import { getLaunchOffer } from "@/lib/billing/launch-offer-queries";
 import {
   BLACK_FRIDAY_ENDS_AT,
   blackFridayPercent,
+  blackFridayRunning,
   tierDuringSale,
 } from "@/lib/billing/black-friday";
+import { subscribeReminderOpen } from "@/lib/billing/subscribe-reminder";
 import { buildPlanViews } from "@/lib/billing/plan-views";
 import type { PlanView } from "@/lib/billing/plan-views";
 import { tierForCountry } from "@/lib/billing/pricing";
@@ -99,8 +101,11 @@ async function readEgpRate(): Promise<number | undefined> {
 export async function loadUpgradeModal(
   search: string,
   nextCandidate: string | null,
-  /** "blackFriday": the Black Friday pop-up, shown while the sale reaches this visitor (permission blackFriday). */
-  variant: "upgrade" | "blackFriday" = "upgrade",
+  /**
+   * "blackFriday": the Black Friday pop-up, shown while the sale reaches this visitor (permission blackFriday).
+   * "subscribeReminder": the subscribe reminder (permission subscribeReminder), at normal prices.
+   */
+  variant: "upgrade" | "blackFriday" | "subscribeReminder" = "upgrade",
 ): Promise<UpgradeModalData | null> {
   const requestHeaders = await headers();
   const { country } = await resolveViewerCountry(requestHeaders);
@@ -119,9 +124,17 @@ export async function loadUpgradeModal(
   ]);
   const discountPercent = blackFridayPercent(features.rollouts.blackFriday, new Date());
   // The Black Friday pop-up opens this same window even where the upgrade pop-up is closed (Egypt).
-  if (variant === "blackFriday" ? discountPercent === 0 : !features.rollouts.upgradeModal) {
-    return null;
-  }
+  const open =
+    variant === "blackFriday"
+      ? discountPercent > 0
+      : variant === "subscribeReminder"
+        ? subscribeReminderOpen(
+            features.rollouts.subscribeReminder,
+            country,
+            features.rollouts.blackFriday && blackFridayRunning(new Date()),
+          )
+        : features.rollouts.upgradeModal;
+  if (!open) return null;
   // Already subscribed (the page offers to extend), or free for everyone right now: nothing to buy here.
   if (access.isPremium) return null;
 
@@ -155,7 +168,12 @@ export async function loadUpgradeModal(
   // Counted like a view of the plans page, with `surface` telling the pop-up apart from the page;
   // written after the answer has been sent, so it never makes the pop-up wait.
   const properties = {
-    surface: variant === "blackFriday" ? ("black_friday" as const) : ("modal" as const),
+    surface:
+      variant === "blackFriday"
+        ? ("black_friday" as const)
+        : variant === "subscribeReminder"
+          ? ("subscribe_reminder" as const)
+          : ("modal" as const),
     ...partialSource(params),
     ...parseStripSource(params.get("src") ?? undefined),
   };

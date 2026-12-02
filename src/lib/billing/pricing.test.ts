@@ -224,3 +224,24 @@ test("Black Friday readout: counts each step, credits a payment after the press,
   assert.deepEqual([a.outcome, a.plan, a.method, a.country], ["paid", "6m", "card", "iq"]);
   assert.equal(readout.people.find((person) => person.userId === "b")!.outcome, "pressed");
 });
+
+test("Subscribe reminder: open with its permission, never in Egypt or while Black Friday runs, at normal prices", async () => {
+  const { subscribeReminderOpen } = await import("./subscribe-reminder");
+  const { buildPlanViews } = await import("./plan-views");
+  assert.equal(subscribeReminderOpen(true, "iq", false), true);
+  assert.equal(subscribeReminderOpen(true, null, false), true);
+  assert.equal(subscribeReminderOpen(false, "iq", false), false);
+  assert.equal(subscribeReminderOpen(true, "eg", false), false);
+  assert.equal(subscribeReminderOpen(true, "iq", true), false);
+  // What the pop-up shows: three plans in order, nothing struck through, the 6-month plan's day price.
+  const plans = buildPlanViews("B", 0);
+  assert.deepEqual(
+    plans.map((plan) => [plan.id, plan.price, plan.was, plan.savingsPercent]),
+    [
+      ["1m", "$3", null, null],
+      ["3m", "$6", null, 33],
+      ["6m", "$10", null, 44],
+    ],
+  );
+  assert.equal(plans.find((plan) => plan.id === "6m")!.perDay, "$0.06");
+});
