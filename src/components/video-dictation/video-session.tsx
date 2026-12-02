@@ -1009,6 +1009,9 @@ export function VideoSession({
   const phoneLayout = playerV2 && viewport.phone && phase !== "done";
   // The phone look copied from the owner's reference (2026-12-02): top row, tabs, sentence card and list, floating bar.
   const listenLayout = shadowing && phoneLayout;
+  // Type on a phone: no top row (the back button and the counter sit on the video), a slightly lower video,
+  // and the sentence a little higher, so a whole sentence shows between the video and the bar.
+  const writeOnly = listenLayout && mode === "write";
   const portrait = playerV2 && lesson.portrait === true;
   const counterLine = fill(strings.progress, {
     n: Math.min(phase === "done" ? partSize : index - part.start + 1, partSize),
@@ -1182,7 +1185,7 @@ export function VideoSession({
       makeRoom={canEditStops && editingStops && phase !== "done"}
       phone={phoneLayout ? viewport : null}
     >
-      {listenLayout && (
+      {listenLayout && !writeOnly && (
         <ListenTopBar
           backLabel={strings.back}
           progress={
@@ -1263,7 +1266,9 @@ export function VideoSession({
                 // An upright Short gets a square box (a 16:9 one on a phone while the keyboard is open).
                 portrait && !(phoneLayout && (viewport.keyboard || panel))
                   ? "aspect-square"
-                  : "aspect-video",
+                  : writeOnly
+                    ? "aspect-[16/8]"
+                    : "aspect-video",
                 phoneLayout && "rounded-none",
               )}
             >
@@ -1272,7 +1277,7 @@ export function VideoSession({
               ) : (
                 <div ref={hostRef} className="absolute inset-0 [&_iframe]:size-full" />
               )}
-              {phoneLayout && !listenLayout && (
+              {phoneLayout && (!listenLayout || writeOnly) && (
                 <Link
                   href="/learn/video"
                   aria-label={strings.back}
@@ -1280,6 +1285,32 @@ export function VideoSession({
                 >
                   <ArrowLeft className="size-4" aria-hidden="true" />
                 </Link>
+              )}
+              {writeOnly && (
+                <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5" dir="ltr">
+                  <span className="rounded-full bg-black/55 px-2.5 py-1 text-[13px] font-semibold text-white tabular-nums">
+                    {Math.min(index - listRange.start + 1, listRange.end - listRange.start)}/
+                    {listRange.end - listRange.start}
+                  </span>
+                  {canEditStops && (
+                    <button
+                      type="button"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => setEditingStops((open) => !open)}
+                      aria-pressed={editingStops}
+                      aria-label={strings.stopsOpen}
+                      className="relative grid size-8 place-items-center rounded-full bg-black/55 text-white"
+                    >
+                      <SlidersHorizontal className="size-4" aria-hidden="true" />
+                      {stops.state !== "saved" && (
+                        <span
+                          className="bg-destructive absolute -top-0.5 -right-0.5 size-2.5 rounded-full"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                  )}
+                </div>
               )}
             </div>
             {phoneLayout && !listenLayout && (
@@ -1399,6 +1430,7 @@ export function VideoSession({
                 watch={`${sentence.id}:${phase === "armed"}:${mode}:${flowTask}:${flowPlaying}`}
                 areaRef={sentenceAreaRef}
                 phone={phoneLayout}
+                compact={writeOnly}
               >
                 <div className="lg:hidden">
                   {phase === "armed" && !shadowing && (
@@ -1415,7 +1447,12 @@ export function VideoSession({
                     </p>
                   )}
                 </div>
-                <div className={cn("relative", listenLayout && !showList && "px-4 pb-24")}>
+                <div
+                  className={cn(
+                    "relative",
+                    listenLayout && !showList && (writeOnly ? "px-4 pb-16" : "px-4 pb-24"),
+                  )}
+                >
                   {/* While the speakers are silent the sentence keeps its place (so nothing jumps) but is not seen. */}
                   <div
                     className={cn(
@@ -1555,6 +1592,7 @@ export function VideoSession({
                           onComplete={handleSentenceDone}
                           editableField={playerV2}
                           stickyLabel={phoneLayout}
+                          compact={writeOnly}
                         />
                       </>
                     )}
@@ -1728,6 +1766,7 @@ function FitArea({
   watch,
   areaRef,
   phone = false,
+  compact = false,
 }: {
   children: ReactNode;
   watch: string;
@@ -1735,6 +1774,8 @@ function FitArea({
   areaRef?: RefObject<HTMLDivElement | null>;
   /** The phone layout ("videoPlayerV2"): this box is the only thing that scrolls, the video above stays put. */
   phone?: boolean;
+  /** Type on a phone: the sentence starts a little closer to the video. */
+  compact?: boolean;
 }) {
   const blockRef = useRef<HTMLDivElement | null>(null);
   const measureRef = useRef<HTMLDivElement>(null);
@@ -1786,6 +1827,7 @@ function FitArea({
       className={cn(
         "mt-4 flex-1 lg:mt-1 lg:flex lg:min-h-0 lg:w-full lg:items-center lg:justify-center",
         phone && "mt-2 min-h-0 overflow-y-auto overscroll-contain",
+        compact && "mt-1",
       )}
     >
       <div ref={measureRef} className="lg:w-full">
@@ -1839,6 +1881,7 @@ function SentenceTyper({
   onComplete,
   editableField,
   stickyLabel,
+  compact = false,
 }: {
   sentence: VideoSentence;
   hideWords: boolean;
@@ -1853,6 +1896,8 @@ function SentenceTyper({
   editableField: boolean;
   /** Phone layout: the word label stays at the top of the sentence box while the lines move up under it. */
   stickyLabel: boolean;
+  /** Type on a phone: a slightly lower word label, so the sentence sits a little higher. */
+  compact?: boolean;
 }) {
   const reducedMotion = useReducedMotion() ?? false;
   const { speakWord } = useSpeech();
@@ -1908,6 +1953,7 @@ function SentenceTyper({
         className={cn(
           "mb-1 min-h-[3.25rem] lg:flex lg:justify-center",
           stickyLabel && "bg-background sticky top-0 z-10",
+          compact && "mb-0 min-h-[2.75rem]",
         )}
       >
         <CurrentWordLabel word={label} dir="rtl" />
