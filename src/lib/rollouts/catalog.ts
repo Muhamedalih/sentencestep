@@ -83,6 +83,7 @@ export const ROLLOUT_IDS = [
   "episodeStrip",
   "seriesTopStrip",
   "softPage",
+  "subscribeReminder",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1070,6 +1071,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Home sits on a black a touch lighter than the site's (#0e0f11 instead of #020202), under the top bar too, while the side menu with the section buttons stays fully black. The cards, words, numbers and links are the same.",
     notes: [
       "Only the page colour of Home changes, and only in the dark theme: the other pages keep their black page, and no read or request is added.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  subscribeReminder: {
+    id: "subscribeReminder",
+    audience: "learner",
+    title: "Subscribe reminder: a pop-up that invites free learners to subscribe",
+    description:
+      "The Black Friday pop-up's frame without a sale: a dark pop-up in the middle of the screen, with the page behind it blurred, shows a gold PREMIUM badge, the price per day of the 6-month plan, the real rating line, what Premium opens, the three plans (1 month, 3 months «Most chosen», 6 months «Recommended», picked at first) with each plan's real saving against paying month by month, and a small line comparing the usual price of the well-known language apps (about $13 a month) with ours. Its button opens a simple second step with only the way to pay. It appears when the site is opened (once per visit) and when any lesson, story, passage, video, word list or book chapter is finished.",
+    notes: [
+      "Normal prices of the visitor's country: nothing is discounted. Never shown to a learner who already has Premium; a visitor who is not signed in is asked to sign in from the pop-up's button.",
+      "Not shown in Egypt (the same rule as the upgrade pop-up), and not while the Black Friday sale runs.",
+      "Admin > Subscribe reminder counts who saw it, pressed its button, pressed pay in it and paid.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

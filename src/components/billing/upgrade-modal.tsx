@@ -22,6 +22,7 @@ import {
 
 import { PayStrip } from "@/components/auth/in-app-browser-strip";
 import { BlackFridayOffer } from "@/components/billing/black-friday-offer";
+import { SubscribeReminderOffer } from "@/components/billing/subscribe-reminder-offer";
 import {
   BinanceTile,
   MastercardPlate,
@@ -44,6 +45,9 @@ import type { UpgradeModalData } from "@/lib/billing/upgrade-modal-actions";
 import { BLACK_FRIDAY_SOURCE } from "@/lib/billing/black-friday";
 import { recordBlackFridayPress } from "@/lib/billing/black-friday-actions";
 import { blackFridayStrings } from "@/lib/billing/black-friday-strings";
+import { SUBSCRIBE_REMINDER_SOURCE } from "@/lib/billing/subscribe-reminder";
+import { recordSubscribeReminderPress } from "@/lib/billing/subscribe-reminder-actions";
+import { subscribeReminderStrings } from "@/lib/billing/subscribe-reminder-strings";
 import { upgradeModalStrings } from "@/lib/billing/upgrade-modal-strings";
 import type { UpgradeModalStrings } from "@/lib/billing/upgrade-modal-strings";
 import { isSupportLocale } from "@/lib/i18n/locales";
@@ -60,8 +64,11 @@ export interface UpgradeModalRequest {
   title: string | null;
   /** Where the press would have gone without the pop-up: used when the pop-up cannot open (null: it just closes). */
   fallbackHref: string | null;
-  /** "blackFriday": opened by the Black Friday pop-up (permission blackFriday), whose first step is the sale. */
-  variant?: "blackFriday";
+  /**
+   * "blackFriday": opened by the Black Friday pop-up (permission blackFriday), whose first step is the sale.
+   * "subscribeReminder": opened by the subscribe reminder (permission subscribeReminder), the same frame at normal prices.
+   */
+  variant?: "blackFriday" | "subscribeReminder";
 }
 
 const initialState: CheckoutActionState = {};
@@ -231,8 +238,8 @@ export function UpgradeModal({
     <div
       className={cn(
         "fixed inset-0 z-[60] flex justify-center",
-        // The Black Friday pop-up sits in the middle on every screen, over a more blurred page.
-        request.variant === "blackFriday"
+        // The Black Friday pop-up and the subscribe reminder sit in the middle on every screen, over a more blurred page.
+        request.variant
           ? "items-center bg-black/65 p-4 backdrop-blur-md"
           : "items-end bg-black/70 backdrop-blur-sm sm:items-center sm:p-4",
       )}
@@ -249,7 +256,7 @@ export function UpgradeModal({
           tabIndex={-1}
           className={cn(
             "animate-in fade-in slide-in-from-bottom-6 relative max-h-[94dvh] w-full overflow-y-auto rounded-t-[26px] border border-[#2a2c37] bg-[#16171d] px-5 pt-7 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-white duration-200 outline-none sm:rounded-[26px] sm:px-[22px]",
-            request.variant === "blackFriday"
+            request.variant
               ? "zoom-in-95 slide-in-from-bottom-2 max-w-[400px] rounded-[24px] border-[#2a2a36] bg-[#0d0d12] px-4 pt-6 pb-4 sm:px-5"
               : "max-w-[470px]",
           )}
@@ -533,6 +540,54 @@ function Content({
     );
   }
 
+  if (step === "offer" && request.variant === "subscribeReminder") {
+    const small = cn(BIG_BUTTON, "h-[56px] rounded-[16px] text-[17px] sm:text-[18px]");
+    const press = () => void recordSubscribeReminderPress(selectedId).catch(() => undefined);
+    return (
+      <SubscribeReminderOffer
+        plans={data.plans}
+        titleId={titleId}
+        selectedId={selectedId}
+        onSelect={setSelectedId}
+        onLater={onClose}
+        rating={
+          data.rating && (
+            <div className="mt-1.5 flex items-center justify-center gap-2 text-[12.5px] text-[#a9acc0]">
+              <span dir="auto">{s.ratingsLine.replace("{count}", data.rating.count)}</span>
+              <span aria-hidden="true">·</span>
+              <b dir="ltr" className="text-sm font-medium text-white">
+                {data.rating.average}
+              </b>
+              <ShiningStars
+                value={Number(data.rating.average)}
+                label={s.ratingAria.replace("{rating}", data.rating.average)}
+              />
+            </div>
+          )
+        }
+        cta={(label) =>
+          data.signedIn ? (
+            <button
+              type="button"
+              autoFocus
+              onClick={() => {
+                press();
+                setStep("pay");
+              }}
+              className={small}
+            >
+              <span dir="auto">{label.signedIn}</span>
+            </button>
+          ) : (
+            <Link href={upgradeSignInHref(null)} onClick={press} className={small}>
+              <span dir="auto">{label.guest}</span>
+            </Link>
+          )
+        }
+      />
+    );
+  }
+
   if (step === "offer") {
     const cta = data.signedIn ? (
       <button type="button" autoFocus onClick={() => setStep("pay")} className={BIG_BUTTON}>
@@ -679,13 +734,22 @@ function Content({
     </p>
   );
 
-  // Black Friday, step two: only the way to pay (the plan was chosen on step one), without prices.
-  if (request.variant === "blackFriday") {
-    const bf = blackFridayStrings(locale);
+  // Black Friday and the subscribe reminder, step two: only the way to pay (the plan was chosen on step one), without prices.
+  if (request.variant) {
+    const bf =
+      request.variant === "blackFriday"
+        ? blackFridayStrings(locale)
+        : subscribeReminderStrings(locale);
     return (
       <form id={formId} action={formAction} className="flex flex-col">
         <input type="hidden" name="plan" value={selected.id} />
-        <input type="hidden" name="src" value={BLACK_FRIDAY_SOURCE} />
+        <input
+          type="hidden"
+          name="src"
+          value={
+            request.variant === "blackFriday" ? BLACK_FRIDAY_SOURCE : SUBSCRIBE_REMINDER_SOURCE
+          }
+        />
         {nextPath && <input type="hidden" name="next" value={nextPath} />}
         <button
           type="button"

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { BlackFridayHost } from "@/components/billing/black-friday-host";
 import { EgyptViewChip } from "@/components/billing/egypt-view-chip";
+import { SubscribeReminderHost } from "@/components/billing/subscribe-reminder-host";
 import { UpgradeModalHost } from "@/components/billing/upgrade-modal-host";
 import { AuthUserProvider } from "@/components/providers/auth-user-provider";
 import { FeatureProvider } from "@/components/providers/feature-provider";
@@ -19,6 +20,8 @@ import { getTypingSoundSettings } from "@/lib/admin/typing-sound-queries";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getVoiceSettings } from "@/lib/admin/voice-queries";
 import { blackFridayRunning } from "@/lib/billing/black-friday";
+import { EGYPT_COUNTRY } from "@/lib/billing/egypt-wallet/constants";
+import { subscribeReminderOpen } from "@/lib/billing/subscribe-reminder";
 import { upgradeModalForViewer } from "@/lib/billing/upgrade-modal-audience";
 import { resolveViewerCountry } from "@/lib/billing/viewer-country";
 import { getCurrentUser } from "@/lib/supabase/auth";
@@ -65,6 +68,15 @@ export async function LearnerProviders({
   // Not in Egypt (see upgradeModalForCountry): without the host a locked card and a plans link are plain links again.
   const viewer = asGuest ? null : await resolveViewerCountry(await headers());
   const upgradePopup = viewer !== null && upgradeModalForViewer(viewer.country, viewer.view);
+  const blackFridayOn = features.rollouts.blackFriday && blackFridayRunning(new Date());
+  // The subscribe reminder: not in Egypt (an admin's Egypt view counts as Egypt) and not while Black Friday runs.
+  const subscribeReminder =
+    viewer !== null &&
+    subscribeReminderOpen(
+      features.rollouts.subscribeReminder,
+      viewer.view ? EGYPT_COUNTRY : viewer.country,
+      blackFridayOn,
+    );
 
   return (
     <>
@@ -106,9 +118,9 @@ export async function LearnerProviders({
                     {/* The upgrade pop-up (permission upgradeModal): listens for presses on locked cards and plans links. */}
                     {upgradePopup && <UpgradeModalHost />}
                     {/* Black Friday (permission blackFriday): the sale pop-up, only while the sale runs. */}
-                    {!asGuest &&
-                      features.rollouts.blackFriday &&
-                      blackFridayRunning(new Date()) && <BlackFridayHost />}
+                    {!asGuest && blackFridayOn && <BlackFridayHost />}
+                    {/* The subscribe reminder (permission subscribeReminder): the same pop-up at normal prices. */}
+                    {subscribeReminder && <SubscribeReminderHost />}
                     {viewer?.view && <EgyptViewChip view={viewer.view} />}
                   </PronunciationSettingsProvider>
                 </LessonCompletionThemeProvider>

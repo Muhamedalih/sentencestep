@@ -89,7 +89,9 @@ export type AnalyticsEvent =
         /** Opened as the pop-up of the "upgradeModal" permission instead of the page: `surface` says so, next to the lock words when the press came from a lock card. */
         | ({ surface: "modal"; src?: "home_strip" } & Partial<GateSource>)
         /** The Black Friday pop-up (permission blackFriday) was shown; Admin > Black Friday counts these. */
-        | { surface: "black_friday"; src?: string };
+        | { surface: "black_friday"; src?: string }
+        /** The subscribe reminder (permission subscribeReminder) was shown; Admin > Subscribe reminder counts these. */
+        | { surface: "subscribe_reminder"; src?: string };
     }
   /** A hybrid-offer moment (src/lib/hybrid/moments.ts) was shown, tapped or dismissed: B after the taste's passage, D when the day's tasks are done, star after a story with 90% or more. Two dismissals within a week pause them, so the three are read together. */
   | { name: "OFFER_SHOWN"; category: "PREMIUM"; properties: { moment: HybridMoment } }
@@ -114,8 +116,8 @@ export type AnalyticsEvent =
         method?: "card" | "binance" | "egypt";
         /** The Black Friday discount this order was priced with (see black-friday.ts). */
         discountPercent?: number;
-        /** "black_friday": pressed in the Black Friday pop-up (Admin > Black Friday counts these). */
-        src?: "black_friday";
+        /** "black_friday" / "subscribe_reminder": pressed in that pop-up (its admin counter counts these). */
+        src?: "black_friday" | "subscribe_reminder";
       };
     }
   | {

@@ -18,6 +18,7 @@ import {
   blackFridayPercent,
   tierDuringSale,
 } from "@/lib/billing/black-friday";
+import { SUBSCRIBE_REMINDER_SOURCE } from "@/lib/billing/subscribe-reminder";
 import { bonusDaysForCheckout } from "@/lib/billing/launch-offer";
 import { getLaunchOffer } from "@/lib/billing/launch-offer-queries";
 import { isPlanId } from "@/lib/billing/plans";
@@ -106,6 +107,10 @@ export async function startCheckout(
           ...(discountPercent > 0 ? { discountPercent } : {}),
           // Pressed in the Black Friday pop-up (its form carries this): counted on Admin > Black Friday.
           ...(formData.get("src") === BLACK_FRIDAY_SOURCE ? { src: BLACK_FRIDAY_SOURCE } : {}),
+          // Pressed in the subscribe reminder pop-up: counted on Admin > Subscribe reminder.
+          ...(formData.get("src") === SUBSCRIBE_REMINDER_SOURCE
+            ? { src: SUBSCRIBE_REMINDER_SOURCE }
+            : {}),
         },
       },
       user.id,

@@ -60,22 +60,33 @@ export interface BlackFridayCounter extends BfReadout {
  * payment_orders are not readable by a session), so the caller must already have passed the admin gate.
  */
 export async function getBlackFridayCounter(): Promise<BlackFridayCounter> {
+  return getPopupCounter(BLACK_FRIDAY_SOURCE, BLACK_FRIDAY_STARTS_AT, BLACK_FRIDAY_ENDS_AT);
+}
+
+/**
+ * The same counter for any centred pop-up whose rows carry `source` (the Black Friday one, the
+ * subscribe reminder): from `since`, with "all payments" counted until `until` (now when it has no end).
+ */
+export async function getPopupCounter(
+  source: string,
+  since: string,
+  until: string = new Date().toISOString(),
+): Promise<BlackFridayCounter> {
   const supabase = createServiceRoleClient();
-  const since = BLACK_FRIDAY_STARTS_AT;
   const readEvents = (name: string, key: string) =>
     readAll<EventRow>((from, to) =>
       supabase
         .from("analytics_events")
         .select("user_id, created_at, event_properties")
         .eq("event_name", name)
-        .eq(`event_properties->>${key}`, BLACK_FRIDAY_SOURCE)
+        .eq(`event_properties->>${key}`, source)
         .gte("created_at", since)
         .order("created_at", { ascending: true })
         .range(from, to),
     );
   // A payment made a little after the sale by someone who pressed during it is still credited.
   const ordersUntil = new Date(
-    Date.parse(BLACK_FRIDAY_ENDS_AT) + BLACK_FRIDAY_FOLLOW_DAYS * 24 * 60 * 60 * 1000,
+    Date.parse(until) + BLACK_FRIDAY_FOLLOW_DAYS * 24 * 60 * 60 * 1000,
   ).toISOString();
 
   const [staff, shown, pressed, payPressed, saleOrders] = await Promise.all([
@@ -92,7 +103,7 @@ export async function getBlackFridayCounter(): Promise<BlackFridayCounter> {
         .eq("provider_env", "live")
         .eq("status", "fulfilled")
         .gte("created_at", since)
-        .lt("created_at", BLACK_FRIDAY_ENDS_AT)
+        .lt("created_at", until)
         .range(from, to),
     ),
   ]);
