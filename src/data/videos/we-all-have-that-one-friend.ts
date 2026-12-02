@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const weAllHaveThatOneFriend: VideoLesson = {
   id: "we-all-have-that-one-friend",
   youtubeId: "5JwCLIYzDt8",
+  portrait: true,
   title: "We All Have That One Friend",
   channel: "Hoss",
   channelUrl: "https://www.youtube.com/@Earth.Essentia",

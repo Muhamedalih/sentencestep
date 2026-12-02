@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const japaneseEelEscape: VideoLesson = {
   id: "japanese-eel-escape",
   youtubeId: "oiet6vWOciM",
+  portrait: true,
   title: "Japanese Eels Can Escape A Fish’s Stomach 😮",
   channel: "Zack D. Films",
   channelUrl: "https://www.youtube.com/@zackdfilms",

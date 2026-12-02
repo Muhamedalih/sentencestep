@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const murreChicksLeap: VideoLesson = {
   id: "murre-chicks-leap",
   youtubeId: "rHLZqF-qgxs",
+  portrait: true,
   title: "Murre Chicks Leap Off the Cliff",
   channel: "Natural Habitat Shorts",
   channelUrl: "https://www.youtube.com/@NaturalHabitatShorts",

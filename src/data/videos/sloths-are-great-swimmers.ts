@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const slothsAreGreatSwimmers: VideoLesson = {
   id: "sloths-are-great-swimmers",
   youtubeId: "dXyRTcr3kt0",
+  portrait: true,
   title: "Sloths Are Great Swimmers",
   channel: "Natural Habitat Shorts",
   channelUrl: "https://www.youtube.com/@NaturalHabitatShorts",

@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const thisBirdUsesVibrationsToFindWorms: VideoLesson = {
   id: "this-bird-uses-vibrations-to-find-worms",
   youtubeId: "NxTIw7yrtCU",
+  portrait: true,
   title: "This Bird Uses Vibrations To Find Worms 😮",
   channel: "Zack D. Films",
   channelUrl: "https://www.youtube.com/@zackdfilms",

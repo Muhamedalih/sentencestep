@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const ifStreetInterviewsWereNotStaged: VideoLesson = {
   id: "if-street-interviews-were-not-staged",
   youtubeId: "38oaAkJU2jY",
+  portrait: true,
   title: "If Street Interviews were not Staged",
   channel: "Plan3",
   channelUrl: "https://www.youtube.com/@Plan3",

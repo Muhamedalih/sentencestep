@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const microwavingTwoGrapesCreatesPlasma: VideoLesson = {
   id: "microwaving-two-grapes-creates-plasma",
   youtubeId: "cjQBP0Sg7mo",
+  portrait: true,
   title: "Microwaving Two Grapes Creates Plasma",
   channel: "Zack D. Films",
   channelUrl: "https://www.youtube.com/@zackdfilms",

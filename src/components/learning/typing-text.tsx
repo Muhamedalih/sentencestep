@@ -1,5 +1,6 @@
 "use client";
 
+import { EditableField } from "@/components/learning/editable-field";
 import { SharedInput } from "@/components/learning/shared-input";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -147,6 +148,8 @@ interface TypingTextProps {
   writtenWords?: ReadonlySet<number>;
   /** With writtenWords: the hidden word whose letters are shown for a moment because the learner asked for help (Dictation's "Show the word"). */
   peekWord?: number | null;
+  /** The hidden typing field is a non-form `contenteditable` box (see EditableField) instead of an <input>: Chrome on Android then shows no key / card / pin strip above the keyboard. Only Video lessons ask for it (the "videoPlayerV2" permission). */
+  editableField?: boolean;
 }
 
 export interface UnderlineRect {
@@ -188,6 +191,7 @@ export function TypingText({
   wordClassName,
   writtenWords,
   peekWord = null,
+  editableField = false,
 }: TypingTextProps) {
   const { t } = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -463,52 +467,68 @@ export function TypingText({
           reducedMotion ? { duration: 0 } : { type: "tween", duration: 0.16, ease: "easeOut" }
         }
       />
-      <SharedInput
-        inputRef={inputRef}
-        value={typed}
-        onChange={onChange}
-        onPaste={onPaste}
-        className="pointer-events-none absolute inset-0 cursor-text opacity-0"
-        dir="ltr"
-        disabled={disabled}
-        // A literal "off" is explicitly special-cased and ignored by Chrome
-        // for its own autofill/password-manager heuristics (a deliberate,
-        // documented Chrome decision — not something any page can override,
-        // confirmed both in Chromium's own bug tracker and by Chrome's help
-        // forum threads about this exact keyboard-accessory strip). An
-        // unrecognized, unique token here is an unofficial but low-risk
-        // workaround some sites use to fall outside those hard-coded
-        // heuristics — worth trying since it can only help, but Chrome's own
-        // stance means this is not guaranteed to suppress the strip.
-        autoComplete="sentencestep-no-suggestions"
-        // Chrome's "previously typed values" suggestion dropdown is keyed by
-        // this field's `name` (falling back to `id`, which this input also
-        // doesn't set), scoped to origin + that exact string — NOT to the
-        // DOM node, the page, or the signed-in account. Earlier attempts
-        // here gave the field a name unique per mount or per sentence text,
-        // but every fix that keeps *some* stable name still leaves one gap:
-        // retyping the literal same sentence text resurfaces whatever was
-        // saved under that name before — including another account's (or an
-        // earlier session's) own correct answer, which is exactly what
-        // happens on First Steps, the one sentence every single account
-        // types first. This input is never part of a submitted `<form>`
-        // (state is fully controlled via `typed`/`onChange`), so `name` has
-        // no functional purpose here — omitting it entirely leaves Chrome
-        // nothing to key a saved value on, for any sentence, closing the gap
-        // for good rather than choosing a new name to collide on.
-        autoCapitalize="off"
-        autoCorrect="off"
-        spellCheck={false}
-        // obscureUntyped's whole point is that target isn't visible yet —
-        // spelling it out here would still hand it to a screen reader or
-        // anyone inspecting the accessibility tree, so this is the one
-        // spot in the component that must not just default to `target`.
-        aria-label={
-          obscureUntyped
-            ? t.typing.typeMissingWord
-            : t.typing.typeThisSentence.replace("{sentence}", target)
-        }
-      />
+      {editableField ? (
+        <EditableField
+          inputRef={inputRef}
+          value={typed}
+          onChange={onChange}
+          onPaste={onPaste}
+          disabled={disabled}
+          className="pointer-events-none absolute inset-0 cursor-text overflow-hidden opacity-0 outline-none"
+          label={
+            obscureUntyped
+              ? t.typing.typeMissingWord
+              : t.typing.typeThisSentence.replace("{sentence}", target)
+          }
+        />
+      ) : (
+        <SharedInput
+          inputRef={inputRef}
+          value={typed}
+          onChange={onChange}
+          onPaste={onPaste}
+          className="pointer-events-none absolute inset-0 cursor-text opacity-0"
+          dir="ltr"
+          disabled={disabled}
+          // A literal "off" is explicitly special-cased and ignored by Chrome
+          // for its own autofill/password-manager heuristics (a deliberate,
+          // documented Chrome decision — not something any page can override,
+          // confirmed both in Chromium's own bug tracker and by Chrome's help
+          // forum threads about this exact keyboard-accessory strip). An
+          // unrecognized, unique token here is an unofficial but low-risk
+          // workaround some sites use to fall outside those hard-coded
+          // heuristics — worth trying since it can only help, but Chrome's own
+          // stance means this is not guaranteed to suppress the strip.
+          autoComplete="sentencestep-no-suggestions"
+          // Chrome's "previously typed values" suggestion dropdown is keyed by
+          // this field's `name` (falling back to `id`, which this input also
+          // doesn't set), scoped to origin + that exact string — NOT to the
+          // DOM node, the page, or the signed-in account. Earlier attempts
+          // here gave the field a name unique per mount or per sentence text,
+          // but every fix that keeps *some* stable name still leaves one gap:
+          // retyping the literal same sentence text resurfaces whatever was
+          // saved under that name before — including another account's (or an
+          // earlier session's) own correct answer, which is exactly what
+          // happens on First Steps, the one sentence every single account
+          // types first. This input is never part of a submitted `<form>`
+          // (state is fully controlled via `typed`/`onChange`), so `name` has
+          // no functional purpose here — omitting it entirely leaves Chrome
+          // nothing to key a saved value on, for any sentence, closing the gap
+          // for good rather than choosing a new name to collide on.
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          // obscureUntyped's whole point is that target isn't visible yet —
+          // spelling it out here would still hand it to a screen reader or
+          // anyone inspecting the accessibility tree, so this is the one
+          // spot in the component that must not just default to `target`.
+          aria-label={
+            obscureUntyped
+              ? t.typing.typeMissingWord
+              : t.typing.typeThisSentence.replace("{sentence}", target)
+          }
+        />
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const howHorsefliesBiteYou: VideoLesson = {
   id: "how-horseflies-bite-you",
   youtubeId: "6mRR91AbxjQ",
+  portrait: true,
   title: "How Horseflies Bite You",
   channel: "Zack D. Films",
   channelUrl: "https://www.youtube.com/@zackdfilms",

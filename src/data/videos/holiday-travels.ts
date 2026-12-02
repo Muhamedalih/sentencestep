@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const holidayTravels: VideoLesson = {
   id: "holiday-travels",
   youtubeId: "tY5FDQ6rmQ0",
+  portrait: true,
   title: "Throwback! Happy holiday travels everyone! 🍗🦃✈️",
   channel: "Natural Habitat Shorts",
   channelUrl: "https://www.youtube.com/@NaturalHabitatShorts",

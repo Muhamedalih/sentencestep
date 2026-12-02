@@ -77,6 +77,8 @@ import { VideoRatingPrompt } from "./video-rating-prompt";
 import { useDeviceReport } from "./use-device-report";
 import { useStopsAutosave } from "./use-stops-autosave";
 import { VideoStopsEditor } from "./video-stops-editor";
+import { usePhoneViewport, type PhoneViewport } from "./use-phone-viewport";
+import { VideoFrame } from "./video-frame";
 import { PLAYER_STATE } from "./youtube-api";
 
 /** The learner's choice to hide the words, remembered per browser: a convenience, never the source of truth for anything. */
@@ -95,6 +97,10 @@ interface Summary {
   /** Every word mistyped on this visit (the training round asks them first). */
   missedWords: string[];
 }
+
+/** A button of the phone bar: round and a little larger, easy to hit with a thumb above the keyboard. */
+const BAR_BUTTON =
+  "text-foreground grid size-11 shrink-0 place-items-center rounded-full transition-colors disabled:opacity-40";
 
 const ICON_BUTTON =
   "border-border text-foreground grid size-9 shrink-0 place-items-center rounded-xl border transition-colors disabled:opacity-40 pointer-coarse:size-11";
@@ -115,6 +121,7 @@ export function VideoSession({
   canEditStops = false,
   silenceWave = false,
   wordClips = {},
+  playerV2 = false,
 }: {
   lesson: VideoLesson;
   nextLessonId: string | null;
@@ -130,6 +137,8 @@ export function VideoSession({
   silenceWave?: boolean;
   /** The Word Lists voice's (Emma) clip of each word of the video, word -> URL: the finish screen's words play these. */
   wordClips?: Record<string, string>;
+  /** The "videoPlayerV2" permission: smaller YouTube writing, a Short that fills its box, and on a phone the bar above the keyboard. */
+  playerV2?: boolean;
 }) {
   const { locale } = useLocale();
   const strings = videoStrings(locale);
@@ -353,7 +362,11 @@ export function VideoSession({
             });
           }
           // The Admin's own offset is a stop asked for earlier on purpose, so the delay is measured against the end minus it.
-          const learned = nextLead(leadRef.current, rest, end - offsetRef.current - biasRef.current);
+          const learned = nextLead(
+            leadRef.current,
+            rest,
+            end - offsetRef.current - biasRef.current,
+          );
           leadRef.current = learned;
           setDeviceLead(learned);
           try {
@@ -431,8 +444,7 @@ export function VideoSession({
       if (current === "armed") {
         playAskedRef.current = performance.now();
         controlsRef.current?.play();
-      }
-      else replay();
+      } else replay();
     };
     window.addEventListener("keydown", onDown);
     window.addEventListener("keyup", onUp);
@@ -579,6 +591,106 @@ export function VideoSession({
     return start === undefined || time === undefined ? Infinity : start - time;
   }, [sentences]);
   const progress = phase === "done" ? 100 : (index / Math.max(1, sentences.length)) * 100;
+  const viewport = usePhoneViewport(playerV2);
+  // The phone layout: the video edge to edge on top, the sentence, and the buttons in a bar at the foot of
+  // what is visible (right above the keyboard while it is open).
+  const phoneLayout = playerV2 && viewport.phone && phase !== "done";
+  const portrait = playerV2 && lesson.portrait === true;
+  const counter = fill(strings.progress, {
+    n: Math.min(phase === "done" ? sentences.length : index + 1, sentences.length),
+    total: sentences.length,
+  });
+  const mainRef = useRef<HTMLElement>(null);
+  const sentenceRef = useRef<HTMLDivElement>(null);
+  // Phone layout: whenever the visible height changes (the keyboard opens) or a new sentence comes, the
+  // sentence is scrolled to the top of the space under the video, so the line being typed is in view.
+  useEffect(() => {
+    if (!phoneLayout) return;
+    const main = mainRef.current;
+    const block = sentenceRef.current;
+    if (!main || !block) return;
+    const top =
+      block.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop;
+    main.scrollTop = Math.max(0, top - 4);
+  }, [phoneLayout, viewport.height, viewport.keyboard, index, phase]);
+
+  /** The buttons of the header (laptop) or of the phone bar: the same actions, two sizes. */
+  const toolButtons = (inBar: boolean) => {
+    const base = inBar ? BAR_BUTTON : ICON_BUTTON;
+    const on = inBar ? "bg-primary text-primary-foreground" : "bg-brand-muted border-transparent";
+    const icon = inBar ? "size-5" : "size-4";
+    // In the bar a tap must not take the focus off the sentence: the keyboard stays open.
+    const keepFocus = inBar
+      ? { onMouseDown: (event: React.MouseEvent) => event.preventDefault() }
+      : {};
+    return (
+      <>
+        {canEditStops && (
+          <button
+            type="button"
+            {...keepFocus}
+            onClick={() => setEditingStops((open) => !open)}
+            aria-pressed={editingStops}
+            aria-label={strings.stopsOpen}
+            title={strings.stopsOpen}
+            className={cn(base, "relative", editingStops && on)}
+          >
+            <SlidersHorizontal className={icon} aria-hidden="true" />
+            {stops.state !== "saved" && (
+              <span
+                className="bg-destructive absolute -top-0.5 -right-0.5 size-2.5 rounded-full"
+                aria-hidden="true"
+              />
+            )}
+          </button>
+        )}
+        <button
+          type="button"
+          {...keepFocus}
+          onClick={replay}
+          disabled={phase === "armed"}
+          aria-label={strings.replay}
+          title={strings.replay}
+          className={base}
+        >
+          <RotateCcw className={icon} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          {...keepFocus}
+          onClick={cycleRate}
+          aria-label={strings.slow}
+          title={strings.slow}
+          className={cn(base, rate !== 1 && on)}
+        >
+          {rate === 1 ? (
+            <Gauge className={icon} aria-hidden="true" />
+          ) : (
+            <span
+              className={cn("font-semibold tabular-nums", inBar ? "text-[12px]" : "text-[11px]")}
+            >
+              {rate}×
+            </span>
+          )}
+        </button>
+        <button
+          type="button"
+          {...keepFocus}
+          onClick={toggleHideWords}
+          aria-pressed={hideWords}
+          aria-label={hideWords ? strings.showWords : strings.hideWords}
+          title={hideWords ? strings.showWords : strings.hideWords}
+          className={cn(base, hideWords && on)}
+        >
+          {hideWords ? (
+            <EyeOff className={icon} aria-hidden="true" />
+          ) : (
+            <Eye className={icon} aria-hidden="true" />
+          )}
+        </button>
+      </>
+    );
+  };
 
   if (failure) {
     return (
@@ -599,118 +711,102 @@ export function VideoSession({
   }
 
   return (
-    <Shell stage={phase !== "done"} makeRoom={canEditStops && editingStops && phase !== "done"}>
-      <header className="mx-auto flex w-full max-w-[640px] items-center gap-3 px-4 pt-3 pb-2 lg:max-w-[1000px]">
-        <Link href="/learn/video" aria-label={strings.back} className={ICON_BUTTON}>
-          <ArrowLeft className="size-4" aria-hidden="true" />
-        </Link>
-        <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate text-[15px] font-semibold" dir="ltr">
-            {lesson.title}
-          </p>
-          <p className="text-muted-foreground text-[11px] tabular-nums" dir="auto">
-            {fill(strings.progress, {
-              n: Math.min(phase === "done" ? sentences.length : index + 1, sentences.length),
-              total: sentences.length,
-            })}
-          </p>
-        </div>
-        {phase !== "done" && (
-          <div className="flex gap-1.5">
-            {canEditStops && (
-              <button
-                type="button"
-                onClick={() => setEditingStops((open) => !open)}
-                aria-pressed={editingStops}
-                aria-label={strings.stopsOpen}
-                title={strings.stopsOpen}
-                className={cn(
-                  ICON_BUTTON,
-                  "relative",
-                  editingStops && "bg-brand-muted border-transparent",
-                )}
-              >
-                <SlidersHorizontal className="size-4" aria-hidden="true" />
-                {stops.state !== "saved" && (
-                  <span
-                    className="bg-destructive absolute -top-0.5 -right-0.5 size-2.5 rounded-full"
-                    aria-hidden="true"
-                  />
-                )}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={replay}
-              disabled={phase === "armed"}
-              aria-label={strings.replay}
-              title={strings.replay}
-              className={ICON_BUTTON}
-            >
-              <RotateCcw className="size-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={cycleRate}
-              aria-label={strings.slow}
-              title={strings.slow}
-              className={cn(ICON_BUTTON, rate !== 1 && "bg-brand-muted border-transparent")}
-            >
-              {rate === 1 ? (
-                <Gauge className="size-4" aria-hidden="true" />
-              ) : (
-                <span className="text-[11px] font-semibold tabular-nums">{rate}×</span>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={toggleHideWords}
-              aria-pressed={hideWords}
-              aria-label={hideWords ? strings.showWords : strings.hideWords}
-              title={hideWords ? strings.showWords : strings.hideWords}
-              className={cn(ICON_BUTTON, hideWords && "bg-brand-muted border-transparent")}
-            >
-              {hideWords ? (
-                <EyeOff className="size-4" aria-hidden="true" />
-              ) : (
-                <Eye className="size-4" aria-hidden="true" />
-              )}
-            </button>
+    <Shell
+      stage={phase !== "done"}
+      makeRoom={canEditStops && editingStops && phase !== "done"}
+      phone={phoneLayout ? viewport : null}
+    >
+      {!phoneLayout && (
+        <>
+          <header className="mx-auto flex w-full max-w-[640px] items-center gap-3 px-4 pt-3 pb-2 lg:max-w-[1000px]">
+            <Link href="/learn/video" aria-label={strings.back} className={ICON_BUTTON}>
+              <ArrowLeft className="size-4" aria-hidden="true" />
+            </Link>
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="truncate text-[15px] font-semibold" dir="ltr">
+                {lesson.title}
+              </p>
+              <p className="text-muted-foreground text-[11px] tabular-nums" dir="auto">
+                {counter}
+              </p>
+            </div>
+            {phase !== "done" && <div className="flex gap-1.5">{toolButtons(false)}</div>}
+          </header>
+          <div className="bg-muted/70 h-[3px] w-full">
+            <div
+              className="bg-primary h-full transition-[width] duration-300"
+              style={{ width: `${progress}%` }}
+            />
           </div>
-        )}
-      </header>
-      <div className="bg-muted/70 h-[3px] w-full">
-        <div
-          className="bg-primary h-full transition-[width] duration-300"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
+        </>
+      )}
 
       <main
+        ref={mainRef}
         className={cn(
           "mx-auto flex w-full max-w-[640px] flex-1 flex-col px-4 pt-3 pb-8",
+          phoneLayout && "min-h-0 overflow-y-auto pt-0 pb-2",
           // Laptop and wider: one screen without scrolling (see FitArea): the video is sized from the window's height and the sentence fills what is left.
           phase !== "done" && "lg:min-h-0 lg:max-w-[1000px] lg:items-center lg:pt-2 lg:pb-3",
         )}
       >
         {/* The player stays mounted on the finish screen too, only hidden, so the video is never reloaded. */}
         <div className={cn(phase === "done" ? "hidden" : "lg:flex lg:justify-center")}>
-          <div className="lg:w-fit lg:max-w-full">
-            <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black lg:h-[max(11rem,min(48svh,calc(100svh-340px)))] lg:w-auto">
-              <div ref={hostRef} className="absolute inset-0 [&_iframe]:size-full" />
-            </div>
+          <div className={cn("lg:w-fit lg:max-w-full", phoneLayout && "-mx-4")}>
             <div
-              className="text-muted-foreground mt-2 flex items-center justify-between gap-2 text-xs"
+              className={cn(
+                "relative w-full overflow-hidden rounded-xl bg-black lg:h-[max(11rem,min(48svh,calc(100svh-340px)))] lg:w-auto",
+                // An upright Short gets a square box (a 16:9 one on a phone while the keyboard is open).
+                portrait && !(phoneLayout && viewport.keyboard) ? "aspect-square" : "aspect-video",
+                phoneLayout && "rounded-none",
+              )}
+            >
+              {playerV2 ? (
+                <VideoFrame hostRef={hostRef} portrait={portrait} />
+              ) : (
+                <div ref={hostRef} className="absolute inset-0 [&_iframe]:size-full" />
+              )}
+              {phoneLayout && (
+                <Link
+                  href="/learn/video"
+                  aria-label={strings.back}
+                  className="absolute top-2.5 left-2.5 grid size-9 place-items-center rounded-full bg-black/55 text-white"
+                >
+                  <ArrowLeft className="size-4" aria-hidden="true" />
+                </Link>
+              )}
+            </div>
+            {phoneLayout && (
+              <div className="bg-muted/70 h-[3px] w-full">
+                <div
+                  className="bg-primary h-full transition-[width] duration-300"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+            )}
+            <div
+              className={cn(
+                "text-muted-foreground mt-2 flex items-center justify-between gap-2 text-xs",
+                phoneLayout && "mt-1.5 px-4 text-[11px]",
+              )}
               dir="ltr"
             >
-              <a
-                href={lesson.channelUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="truncate hover:underline"
-              >
-                {lesson.channel}
-              </a>
+              <span className="flex min-w-0 items-center gap-1.5">
+                {phoneLayout && (
+                  <span className="text-foreground shrink-0 font-semibold tabular-nums">
+                    {counter}
+                  </span>
+                )}
+                {phoneLayout && <span aria-hidden="true">·</span>}
+                <a
+                  href={lesson.channelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="truncate hover:underline"
+                >
+                  {lesson.channel}
+                </a>
+              </span>
               <a
                 href={watchUrl(lesson.youtubeId)}
                 target="_blank"
@@ -755,7 +851,7 @@ export function VideoSession({
                     </p>
                   )}
                 </div>
-                <div className="relative">
+                <div ref={sentenceRef} className="relative">
                   {/* While the speakers are silent the sentence keeps its place (so nothing jumps) but is not seen. */}
                   <div
                     className={cn(
@@ -775,6 +871,7 @@ export function VideoSession({
                       onKeystroke={handleKeystroke}
                       onMistakeWord={handleMistakeWord}
                       onComplete={handleSentenceDone}
+                      editableField={playerV2}
                     />
                   </div>
                   {silenceWave && (
@@ -848,6 +945,13 @@ export function VideoSession({
           )
         )}
       </main>
+      {phoneLayout && (
+        <div className="shrink-0 px-4 pt-1.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="border-border bg-muted/60 mx-auto flex max-w-[440px] items-center justify-around rounded-full border px-2 py-1.5 backdrop-blur">
+            {toolButtons(true)}
+          </div>
+        </div>
+      )}
       {canEditStops && editingStops && phase !== "done" && (
         <VideoStopsEditor
           videoId={lesson.id}
@@ -935,11 +1039,14 @@ function Shell({
   children,
   stage = false,
   makeRoom = false,
+  phone = null,
 }: {
   children: ReactNode;
   stage?: boolean;
   /** The Admin's stops editor is open at the right edge (laptop and wider): the screen leaves its width free. */
   makeRoom?: boolean;
+  /** The phone layout ("videoPlayerV2"): the screen is exactly the visible part, so its foot sits on the keyboard. */
+  phone?: PhoneViewport | null;
 }) {
   return (
     <div
@@ -948,7 +1055,13 @@ function Shell({
         // The practice screen on a laptop is one screen: exactly the window's height, nothing scrolls.
         stage && "lg:h-svh lg:overflow-hidden",
         makeRoom && "lg:pr-[410px]",
+        phone && "fixed inset-x-0 min-h-0 overflow-hidden",
       )}
+      style={
+        phone
+          ? { top: phone.offsetTop, height: phone.height ? `${phone.height}px` : "100svh" }
+          : undefined
+      }
     >
       {children}
     </div>
@@ -964,6 +1077,7 @@ function SentenceTyper({
   onKeystroke,
   onMistakeWord,
   onComplete,
+  editableField,
 }: {
   sentence: VideoSentence;
   hideWords: boolean;
@@ -974,6 +1088,8 @@ function SentenceTyper({
   /** A mistyped word (normalised) and its meaning in this sentence ("" when the file has none). */
   onMistakeWord: (word: string, meaning: string) => void;
   onComplete: () => void;
+  /** The typing field is not a form field (see EditableField): no autofill strip above a phone's keyboard. */
+  editableField: boolean;
 }) {
   const reducedMotion = useReducedMotion() ?? false;
   const { speakWord } = useSpeech();
@@ -1040,6 +1156,7 @@ function SentenceTyper({
         obscureUntyped={hideWords}
         errorChar={engine.errorChar}
         autoFocus={false}
+        editableField={editableField}
       />
       <p
         className="mt-4 text-lg text-[var(--lesson-subtitle)] select-none sm:text-xl lg:text-center lg:text-[calc(1.7rem*var(--stage-zoom,1))]"
@@ -1102,7 +1219,12 @@ function Finish({
           nextLessonId={nextLessonId}
           nextLessonTitle={nextLessonTitle}
           // Only words with a recorded Emma clip are asked: a word with no sound would be a silent test.
-          trainingWords={buildTrainingWords(lesson.sentences, summary.missedWords, undefined, wordClips)}
+          trainingWords={buildTrainingWords(
+            lesson.sentences,
+            summary.missedWords,
+            undefined,
+            wordClips,
+          )}
           wordClips={wordClips}
           cleanWords={Math.max(0, wordsTyped - summary.missedWords.length)}
         />

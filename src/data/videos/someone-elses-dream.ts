@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const someoneElsesDream: VideoLesson = {
   id: "someone-elses-dream",
   youtubeId: "NIDOEKewKLg",
+  portrait: true,
   title: "What You Have Is Someone Else's Dream",
   channel: "Zack D. Films",
   channelUrl: "https://www.youtube.com/@zackdfilms",

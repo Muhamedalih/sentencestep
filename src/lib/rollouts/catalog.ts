@@ -70,6 +70,7 @@ export const ROLLOUT_IDS = [
   "germanZero",
   "homeWordsFirst",
   "premiumStrip",
+  "videoPlayerV2",
   "dailyScene",
   "todayTidy",
   "passageSeries",
@@ -838,6 +839,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Only how the day's tasks are drawn changes: the tasks, their links and their ticks are the same, and no extra read or write is made (the episode comes from the reads Today already does).",
       "The series parts show on a day whose scene is a series episode (Daily scene and Series open); any other day shows the same corner with the tasks only.",
       "Only on the words-first Home; the other Home looks keep the strip.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  videoPlayerV2: {
+    id: "videoPlayerV2",
+    audience: "learner",
+    title: "Video: the new player look",
+    description:
+      "In a video lesson: YouTube's own writing over the video (title, channel, “More videos”, the YouTube mark) is drawn about 40% smaller, and an upright Short fills its box instead of sitting in a narrow column between two black bars (the box is cut to the middle of the picture). On a phone the video runs edge to edge with the back button on it, and the buttons (replay, speed, hide the words) sit in one bar at the foot of the screen that rises to sit just above the keyboard when it opens. The typing field is also no longer a form field, so Chrome's strip of key, card and pin icons above a phone's keyboard does not appear.",
+    notes: [
+      "Nothing is stored or fetched for it: the player is the same YouTube player, only drawn larger and scaled down.",
+      "An upright Short is shown cut to its middle part; the channel and the Watch on YouTube link stay under the video.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

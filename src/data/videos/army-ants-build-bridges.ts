@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const armyAntsBuildBridges: VideoLesson = {
   id: "army-ants-build-bridges",
   youtubeId: "VNCwhMv1X3Q",
+  portrait: true,
   title: "Army Ants Build Bridges With Their Bodies",
   channel: "Zack D. Films",
   channelUrl: "https://www.youtube.com/@zackdfilms",

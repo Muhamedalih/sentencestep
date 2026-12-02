@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const joeysInThePouch: VideoLesson = {
   id: "joeys-in-the-pouch",
   youtubeId: "YgdXbe9NrRc",
+  portrait: true,
   title: "Joeys Are One Inch Long at Birth",
   channel: "Natural Habitat Shorts",
   channelUrl: "https://www.youtube.com/@NaturalHabitatShorts",

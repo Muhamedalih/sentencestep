@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const whyDobermansHaveCroppedEars: VideoLesson = {
   id: "why-dobermans-have-cropped-ears",
   youtubeId: "gyOZv_ckZQU",
+  portrait: true,
   title: "Why Dobermans Have Cropped Ears",
   channel: "Zack D. Films",
   channelUrl: "https://www.youtube.com/@zackdfilms",

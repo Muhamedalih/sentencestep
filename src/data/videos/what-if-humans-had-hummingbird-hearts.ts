@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const whatIfHumansHadHummingbirdHearts: VideoLesson = {
   id: "what-if-humans-had-hummingbird-hearts",
   youtubeId: "ob4_mDwWkM0",
+  portrait: true,
   title: "What If Humans Had Hummingbird Hearts",
   channel: "Zack D. Films",
   channelUrl: "https://www.youtube.com/@zackdfilms",

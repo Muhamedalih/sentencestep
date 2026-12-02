@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const chicagoFishpocalypse: VideoLesson = {
   id: "chicago-fishpocalypse",
   youtubeId: "DW6gOS_FGLI",
+  portrait: true,
   title: "The Chicago Fishpocalypse",
   channel: "TheOdd1sOut",
   channelUrl: "https://www.youtube.com/@theodd1sout",

@@ -59,6 +59,8 @@ export interface VideoLesson {
   /** The slug used in the address: /learn/video/<id>. */
   id: string;
   youtubeId: string;
+  /** An upright video (a YouTube Short, 9:16): the player cuts it to fill its box (see VideoFrame). */
+  portrait?: boolean;
   title: string;
   channel: string;
   channelUrl: string;

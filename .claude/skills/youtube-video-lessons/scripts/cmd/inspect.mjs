@@ -42,6 +42,14 @@ export async function run(args) {
   } catch (error) {
     status = `network: ${error.message}`;
   }
+  // An upright Short answers at youtube.com/shorts/<id>; any other video is redirected to /watch.
+  let portrait = null;
+  try {
+    const res = await fetch(`https://www.youtube.com/shorts/${youtubeId}`, { redirect: "manual" });
+    portrait = res.status === 200 ? true : res.status >= 300 && res.status < 400 ? false : null;
+  } catch {
+    /* unknown: decided by hand in the spec */
+  }
   const embeddable =
     status === 200
       ? "yes (oEmbed 200)"
@@ -81,6 +89,7 @@ export async function run(args) {
     channel: meta?.author_name ?? "",
     channelUrl: meta?.author_url ?? "",
     embeddable: status === 200,
+    portrait,
     oembedStatus: status,
     api,
     inspectedAt: new Date().toISOString(),
@@ -91,6 +100,7 @@ export async function run(args) {
   console.log(`title       ${title || "(unknown)"}`);
   console.log(`channel     ${job.channel || "(unknown)"}  ${job.channelUrl}`);
   console.log(`embeddable  ${embeddable}`);
+  console.log(`shape       ${portrait === true ? "upright Short (portrait: true)" : portrait === false ? "wide" : "unknown (set portrait in the spec by hand)"}`);
   if (api)
     console.log(
       `data api    ${api.durationSeconds ?? "?"} s, licence ${api.license}, embeddable ${api.embeddable}, captions ${api.captions}, language ${api.language ?? "?"}`,

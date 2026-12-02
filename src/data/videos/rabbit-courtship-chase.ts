@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const rabbitCourtshipChase: VideoLesson = {
   id: "rabbit-courtship-chase",
   youtubeId: "e6hnRX67vFk",
+  portrait: true,
   title: "Dinner With Mouth",
   channel: "Natural Habitat Shorts",
   channelUrl: "https://www.youtube.com/@NaturalHabitatShorts",

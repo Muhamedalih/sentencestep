@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const pistolShrimp: VideoLesson = {
   id: "pistol-shrimp",
   youtubeId: "L8Df7QKMTNw",
+  portrait: true,
   title: "The Shrimp That Snaps with One Claw",
   channel: "Natural Habitat Shorts",
   channelUrl: "https://www.youtube.com/@NaturalHabitatShorts",

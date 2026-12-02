@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const spearVsShield: VideoLesson = {
   id: "spear-vs-shield",
   youtubeId: "PLe2Gu3FDuA",
+  portrait: true,
   title: "An Unstoppable Spear vs an Unbreakable Shield",
   channel: "Ricks Clips",
   channelUrl: "https://www.youtube.com/@RicksClips3000",

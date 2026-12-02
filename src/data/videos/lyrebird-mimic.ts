@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const lyrebirdMimic: VideoLesson = {
   id: "lyrebird-mimic",
   youtubeId: "hTGHWhENMIA",
+  portrait: true,
   title: "The Lyrebird Who Copies Any Sound",
   channel: "Natural Habitat Shorts",
   channelUrl: "https://www.youtube.com/@NaturalHabitatShorts",

@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const squirrelBrainsGrow: VideoLesson = {
   id: "squirrel-brains-grow",
   youtubeId: "yN-CSqe9QoE",
+  portrait: true,
   title: "The Squirrel and the Lost Keys",
   channel: "Natural Habitat Shorts",
   channelUrl: "https://www.youtube.com/@NaturalHabitatShorts",

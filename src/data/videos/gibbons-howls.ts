@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const gibbonsHowls: VideoLesson = {
   id: "gibbons-howls",
   youtubeId: "qjEL6WnytMA",
+  portrait: true,
   title:
     "Gibbons’ sirenlike howls warn territorial intruders. Some species use it to attract & signal mates.",
   channel: "Natural Habitat Shorts",
