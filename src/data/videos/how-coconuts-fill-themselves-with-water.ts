@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const howCoconutsFillThemselvesWithWater: VideoLesson = {
   id: "how-coconuts-fill-themselves-with-water",
   youtubeId: "uK7yoNzJ3WI",
+  portrait: true,
   title: "How Coconuts Fill Themselves With Water",
   channel: "Zack D. Films",
   channelUrl: "https://www.youtube.com/@zackdfilms",

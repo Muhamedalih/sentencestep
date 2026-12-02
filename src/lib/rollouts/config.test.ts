@@ -234,6 +234,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     germanZero: false,
     homeWordsFirst: false,
     premiumStrip: false,
+    videoPlayerV2: false,
     dailyScene: false,
     todayTidy: false,
     passageSeries: false,

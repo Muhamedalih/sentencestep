@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const whatSheReallyMeans: VideoLesson = {
   id: "what-she-really-means",
   youtubeId: "EQnMnvqP5kc",
+  portrait: true,
   title: "What she Really means, when she says:",
   channel: "Plan3",
   channelUrl: "https://www.youtube.com/@Plan3",

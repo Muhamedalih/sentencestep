@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const ticklishRats: VideoLesson = {
   id: "ticklish-rats",
   youtubeId: "XoVnvU4sMLk",
+  portrait: true,
   title:
     "Rats are ticklish and some even emit ultrasonic “giggling” sounds of enjoyment when tickled",
   channel: "Natural Habitat Shorts",

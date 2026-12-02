@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const theTigersAndTheStrawberryParable: VideoLesson = {
   id: "the-tigers-and-the-strawberry-parable",
   youtubeId: "tQdYC1UsDQo",
+  portrait: true,
   title: "The Tigers And The Strawberry",
   channel: "Zack D. Films",
   channelUrl: "https://www.youtube.com/@zackdfilms",

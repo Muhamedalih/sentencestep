@@ -58,6 +58,7 @@ export default async function VideoPracticePage({ params }: { params: Promise<{ 
       finishLook={features.rollouts.videoFinishLook}
       canEditStops={admin}
       silenceWave={features.rollouts.videoSilence}
+      playerV2={features.rollouts.videoPlayerV2}
     />
   );
 }

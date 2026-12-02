@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const howThis1800sMovieMachineWorked: VideoLesson = {
   id: "how-this-1800s-movie-machine-worked",
   youtubeId: "fXI5GUXXn4I",
+  portrait: true,
   title: "How This 1800s Movie Machine Worked",
   channel: "Zack D. Films",
   channelUrl: "https://www.youtube.com/@zackdfilms",

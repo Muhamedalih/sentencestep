@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const empathAnimatic: VideoLesson = {
   id: "empath-animatic",
   youtubeId: "W8BiXd7BSuE",
+  portrait: true,
   title: "Empaths Feel Feelings",
   channel: "Primrose",
   channelUrl: "https://www.youtube.com/@Primrosevtx",

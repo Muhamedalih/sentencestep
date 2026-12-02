@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const beesKnowWhenYoureScared: VideoLesson = {
   id: "bees-know-when-youre-scared",
   youtubeId: "sPPKeVGJrMQ",
+  portrait: true,
   title: "Bees know when your scared and see it as weakness #animation #fyp  #funny",
   channel: "coconut milk",
   channelUrl: "https://www.youtube.com/@ilike_coconutmilk",

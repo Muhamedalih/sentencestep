@@ -45,6 +45,8 @@ function build(spec) {
   return {
     id: spec.id,
     youtubeId: spec.youtubeId,
+    // An upright YouTube Short: the player cuts it to fill its box (VideoFrame).
+    ...(spec.portrait ? { portrait: true } : {}),
     title: spec.title,
     channel: spec.channel || "VOA Learning English",
     channelUrl: spec.channelUrl || "https://www.youtube.com/@VOALearningEnglish",

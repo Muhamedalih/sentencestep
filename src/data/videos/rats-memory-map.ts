@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const ratsMemoryMap: VideoLesson = {
   id: "rats-memory-map",
   youtubeId: "zNo6ZwL0cvU",
+  portrait: true,
   title: "The Rat Who Knows the Way",
   channel: "Natural Habitat Shorts",
   channelUrl: "https://www.youtube.com/@NaturalHabitatShorts",

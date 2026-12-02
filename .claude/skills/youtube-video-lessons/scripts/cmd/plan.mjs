@@ -263,6 +263,7 @@ export async function run(args) {
     title: job.title ?? cap.details?.title ?? "",
     channel: job.channel ?? cap.details?.author ?? "",
     channelUrl: job.channelUrl ?? "",
+    ...(job.portrait ? { portrait: true } : {}),
     level: "",
     textSource: "",
     sourceNote: "",

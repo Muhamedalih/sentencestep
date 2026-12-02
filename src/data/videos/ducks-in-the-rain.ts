@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const ducksInTheRain: VideoLesson = {
   id: "ducks-in-the-rain",
   youtubeId: "Sni7G5IXU30",
+  portrait: true,
   title: "Natural Habitat Shorts: Ducks in the Rain",
   channel: "Natural Habitat Shorts",
   channelUrl: "https://www.youtube.com/@NaturalHabitatShorts",

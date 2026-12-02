@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const heGrew40FruitsOnOneTree: VideoLesson = {
   id: "he-grew-40-fruits-on-one-tree",
   youtubeId: "eD4tv9bdCTg",
+  portrait: true,
   title: "He Grew 40 Fruits On One Tree 😮",
   channel: "Zack D. Films",
   channelUrl: "https://www.youtube.com/@zackdfilms",

@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const nitwitVillager: VideoLesson = {
   id: "nitwit-villager",
   youtubeId: "LQv5-KLuE9U",
+  portrait: true,
   title: "Nitwit Villager #minecraft  #animation",
   channel: "Quantum Crab",
   channelUrl: "https://www.youtube.com/@QuantumCrab",

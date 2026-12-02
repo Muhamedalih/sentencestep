@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const theMedievalMetaWeapon: VideoLesson = {
   id: "the-medieval-meta-weapon",
   youtubeId: "OcA6qK_-frQ",
+  portrait: true,
   title: "The Medieval Meta Weapon",
   channel: "Historically",
   channelUrl: "https://www.youtube.com/@HeyHistorically",

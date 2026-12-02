@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const urnsForTrueLove: VideoLesson = {
   id: "urns-for-true-love",
   youtubeId: "I4WP9I7RdcU",
+  portrait: true,
   title: "TheOdd1sOut: Urns For True Love",
   channel: "TheOdd1sOut",
   channelUrl: "https://www.youtube.com/channel/UCo8bcnLyZH8tBIH9V1mLgqQ",

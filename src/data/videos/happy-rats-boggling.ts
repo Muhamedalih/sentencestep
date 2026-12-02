@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const happyRatsBoggling: VideoLesson = {
   id: "happy-rats-boggling",
   youtubeId: "0QJZEss9AWM",
+  portrait: true,
   title:
     "When rats are happy they grind their teeth causing their eyes to bulge in and out AKA boggling",
   channel: "Natural Habitat Shorts",

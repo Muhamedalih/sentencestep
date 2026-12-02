@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const babyBirdsGape: VideoLesson = {
   id: "baby-birds-gape",
   youtubeId: "mOBLfM6AJpU",
+  portrait: true,
   title: "Baby Birds Gape When They Are Hungry",
   channel: "Natural Habitat Shorts",
   channelUrl: "https://www.youtube.com/@NaturalHabitatShorts",

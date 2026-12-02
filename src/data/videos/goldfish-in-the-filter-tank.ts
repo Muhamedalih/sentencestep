@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const goldfishInTheFilterTank: VideoLesson = {
   id: "goldfish-in-the-filter-tank",
   youtubeId: "pI2GAoIfJ-8",
+  portrait: true,
   title: "Goldfish Survives 7 Years In A Filtration Tank",
   channel: "Zack D. Films",
   channelUrl: "https://www.youtube.com/@zackdfilms",

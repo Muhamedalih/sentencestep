@@ -3,6 +3,7 @@ import type { VideoLesson } from "@/lib/video-dictation/types";
 export const antingBirdsAndAnts: VideoLesson = {
   id: "anting-birds-and-ants",
   youtubeId: "czc7darOZt0",
+  portrait: true,
   title: "Anting Is a Spa Day for Birds",
   channel: "Natural Habitat Shorts",
   channelUrl: "https://www.youtube.com/@NaturalHabitatShorts",
