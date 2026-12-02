@@ -111,7 +111,7 @@ import {
   SpeakCheck,
   TranscriptSheet,
 } from "./video-shadow";
-import { ListenBar, ListenList, ListenTabs, ListenTopBar } from "./video-listen";
+import { ListenBar, ListenList, ListenTabs, ListenTopBar, WriteBar } from "./video-listen";
 import { PLAYER_STATE } from "./youtube-api";
 
 /** The learner's choice to hide the words, remembered per browser: a convenience, never the source of truth for anything. */
@@ -1392,7 +1392,7 @@ export function VideoSession({
         ) : (
           sentence && (
             <>
-              {listenLayout && (
+              {listenLayout && mode !== "write" && (
                 <ListenTabs mode={mode} strings={shadowCopy} onChange={chooseMode} />
               )}
               <FitArea
@@ -1635,7 +1635,24 @@ export function VideoSession({
           )
         )}
       </main>
-      {listenLayout && (
+      {listenLayout && mode === "write" && (
+        <WriteBar
+          mode={mode}
+          strings={shadowCopy}
+          rate={rate}
+          subtitles={!hideWords}
+          playing={listenPlaying}
+          canPrevious={index > listRange.start}
+          canNext={index + 1 < listRange.end || phase !== "armed"}
+          onMode={chooseMode}
+          onSlow={cycleRate}
+          onSubtitles={toggleHideWords}
+          onPrevious={() => jumpTo(Math.max(listRange.start, index - 1))}
+          onPlayPause={listenPlayPause}
+          onNext={listenNext}
+        />
+      )}
+      {listenLayout && mode !== "write" && (
         <ListenBar
           strings={shadowCopy}
           rate={rate}
