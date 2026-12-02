@@ -8,7 +8,9 @@ import {
   useMemo,
   useRef,
   useState,
+  type MutableRefObject,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { useReducedMotion } from "framer-motion";
 import {
@@ -76,6 +78,7 @@ import { VideoRatingPrompt } from "./video-rating-prompt";
 import { useDeviceReport } from "./use-device-report";
 import { useStopsAutosave } from "./use-stops-autosave";
 import { VideoStopsEditor } from "./video-stops-editor";
+import { useLineFollow } from "./use-line-follow";
 import { usePhoneViewport, type PhoneViewport } from "./use-phone-viewport";
 import { VideoFrame } from "./video-frame";
 import { PLAYER_STATE } from "./youtube-api";
@@ -591,19 +594,10 @@ export function VideoSession({
     n: Math.min(phase === "done" ? sentences.length : index + 1, sentences.length),
     total: sentences.length,
   });
-  const mainRef = useRef<HTMLElement>(null);
-  const sentenceRef = useRef<HTMLDivElement>(null);
-  // Phone layout: whenever the visible height changes (the keyboard opens) or a new sentence comes, the
-  // sentence is scrolled to the top of the space under the video, so the line being typed is in view.
-  useEffect(() => {
-    if (!phoneLayout) return;
-    const main = mainRef.current;
-    const block = sentenceRef.current;
-    if (!main || !block) return;
-    const top =
-      block.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop;
-    main.scrollTop = Math.max(0, top - 4);
-  }, [phoneLayout, viewport.height, viewport.keyboard, index, phase]);
+  // Phone layout: the video and the page never move; only the sentence's own box scrolls, one line up
+  // each time the letter being typed reaches a new line (see useLineFollow).
+  const sentenceAreaRef = useRef<HTMLDivElement>(null);
+  useLineFollow(sentenceAreaRef, phoneLayout, reducedMotion);
 
   /** The buttons of the header (laptop) or of the phone bar: the same actions, two sizes. */
   const toolButtons = (inBar: boolean) => {
@@ -733,16 +727,20 @@ export function VideoSession({
       )}
 
       <main
-        ref={mainRef}
         className={cn(
           "mx-auto flex w-full max-w-[640px] flex-1 flex-col px-4 pt-3 pb-8",
-          phoneLayout && "min-h-0 overflow-y-auto pt-0 pb-2",
+          phoneLayout && "min-h-0 overflow-hidden pt-0 pb-2",
           // Laptop and wider: one screen without scrolling (see FitArea): the video is sized from the window's height and the sentence fills what is left.
           phase !== "done" && "lg:min-h-0 lg:max-w-[1000px] lg:items-center lg:pt-2 lg:pb-3",
         )}
       >
         {/* The player stays mounted on the finish screen too, only hidden, so the video is never reloaded. */}
-        <div className={cn(phase === "done" ? "hidden" : "lg:flex lg:justify-center")}>
+        <div
+          className={cn(
+            phase === "done" ? "hidden" : "lg:flex lg:justify-center",
+            phoneLayout && "shrink-0",
+          )}
+        >
           <div className={cn("lg:w-fit lg:max-w-full", phoneLayout && "-mx-4")}>
             <div
               className={cn(
@@ -826,7 +824,7 @@ export function VideoSession({
         ) : (
           sentence && (
             <>
-              <FitArea watch={sentence.id}>
+              <FitArea watch={sentence.id} areaRef={sentenceAreaRef} phone={phoneLayout}>
                 <div className="lg:hidden">
                   {phase === "armed" && (
                     <p className="mb-3 text-center text-[15px]" dir="auto">
@@ -842,7 +840,7 @@ export function VideoSession({
                     </p>
                   )}
                 </div>
-                <div ref={sentenceRef} className="relative">
+                <div className="relative">
                   {/* While the speakers are silent the sentence keeps its place (so nothing jumps) but is not seen. */}
                   <div
                     className={cn(
@@ -863,6 +861,7 @@ export function VideoSession({
                       onMistakeWord={handleMistakeWord}
                       onComplete={handleSentenceDone}
                       editableField={playerV2}
+                      stickyLabel={phoneLayout}
                     />
                   </div>
                   {silenceWave && (
@@ -972,8 +971,20 @@ export function VideoSession({
  * typing underline is placed from the letters' measured positions, which a zoomed parent would throw off.
  * It measures again when the sentence or the window changes.
  */
-function FitArea({ children, watch }: { children: ReactNode; watch: string }) {
-  const blockRef = useRef<HTMLDivElement>(null);
+function FitArea({
+  children,
+  watch,
+  areaRef,
+  phone = false,
+}: {
+  children: ReactNode;
+  watch: string;
+  /** The phone layout's scrolling sentence box (see useLineFollow). */
+  areaRef?: RefObject<HTMLDivElement | null>;
+  /** The phone layout ("videoPlayerV2"): this box is the only thing that scrolls, the video above stays put. */
+  phone?: boolean;
+}) {
+  const blockRef = useRef<HTMLDivElement | null>(null);
   const measureRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -1016,8 +1027,14 @@ function FitArea({ children, watch }: { children: ReactNode; watch: string }) {
 
   return (
     <div
-      ref={blockRef}
-      className="mt-4 flex-1 lg:mt-1 lg:flex lg:min-h-0 lg:w-full lg:items-center lg:justify-center"
+      ref={(node) => {
+        blockRef.current = node;
+        if (areaRef) (areaRef as MutableRefObject<HTMLDivElement | null>).current = node;
+      }}
+      className={cn(
+        "mt-4 flex-1 lg:mt-1 lg:flex lg:min-h-0 lg:w-full lg:items-center lg:justify-center",
+        phone && "mt-2 min-h-0 overflow-y-auto overscroll-contain",
+      )}
     >
       <div ref={measureRef} className="lg:w-full">
         {children}
@@ -1069,6 +1086,7 @@ function SentenceTyper({
   onMistakeWord,
   onComplete,
   editableField,
+  stickyLabel,
 }: {
   sentence: VideoSentence;
   hideWords: boolean;
@@ -1081,6 +1099,8 @@ function SentenceTyper({
   onComplete: () => void;
   /** The typing field is not a form field (see EditableField): no autofill strip above a phone's keyboard. */
   editableField: boolean;
+  /** Phone layout: the word label stays at the top of the sentence box while the lines move up under it. */
+  stickyLabel: boolean;
 }) {
   const reducedMotion = useReducedMotion() ?? false;
   const { speakWord } = useSpeech();
@@ -1131,7 +1151,13 @@ function SentenceTyper({
 
   return (
     <div className={cn("transition-opacity", dim && "opacity-60")}>
-      <div className="mb-1 min-h-[3.25rem] lg:flex lg:justify-center">
+      <div
+        data-line-follow-label={stickyLabel ? "" : undefined}
+        className={cn(
+          "mb-1 min-h-[3.25rem] lg:flex lg:justify-center",
+          stickyLabel && "bg-background sticky top-0 z-10",
+        )}
+      >
         <CurrentWordLabel word={label} dir="rtl" />
       </div>
       <TypingText
