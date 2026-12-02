@@ -1,0 +1,347 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  Headphones,
+  MessageSquareMore,
+  Mic,
+  Pause,
+  Play,
+  Repeat,
+  SquarePen,
+  Turtle,
+} from "lucide-react";
+
+import { cn } from "@/lib/utils";
+import { spokenWordIndex, type PracticeMode } from "@/lib/video-dictation/shadow";
+import type { ShadowStrings } from "@/lib/video-dictation/shadow-strings";
+import type { VideoSentence } from "@/lib/video-dictation/types";
+
+/**
+ * The phone look of a video lesson with shadowing ("videoShadowing" + "videoPlayerV2"), copied from the
+ * reference the owner sent on 2026-12-02: a top row (back, progress, counter), the video, three tabs
+ * (Listen / Shadow / Type), the sentence being said in a bordered card with its word lit and its meaning,
+ * the sentences after it one under another, and a floating bar (Slow, Subtitles, previous, play, next,
+ * Repeat). These only draw and call back; VideoSession keeps the player and the order of the sentences.
+ */
+
+/** The row above the video: back, the part's progress, "n/total", and the Admin's own tools. */
+export function ListenTopBar({
+  backLabel,
+  progress,
+  n,
+  total,
+  tools,
+}: {
+  backLabel: string;
+  /** 0..100. */
+  progress: number;
+  n: number;
+  total: number;
+  tools?: ReactNode;
+}) {
+  return (
+    <div className="flex shrink-0 items-center gap-3 px-4 pt-2 pb-2.5" dir="ltr">
+      <Link
+        href="/learn/video"
+        aria-label={backLabel}
+        className="bg-muted text-foreground grid size-9 shrink-0 place-items-center rounded-full"
+      >
+        <ArrowLeft className="size-[18px]" aria-hidden="true" />
+      </Link>
+      <div className="bg-muted h-2 min-w-0 flex-1 overflow-hidden rounded-full">
+        <div
+          className="bg-primary h-full min-w-2 rounded-full transition-[width] duration-300"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+      <span className="text-foreground/80 shrink-0 text-[15px] font-semibold tabular-nums">
+        {n}/{total}
+      </span>
+      {tools}
+    </div>
+  );
+}
+
+const TABS: { id: PracticeMode; icon: typeof Headphones; label: keyof ShadowStrings }[] = [
+  { id: "flow", icon: Headphones, label: "tabListen" },
+  { id: "shadow", icon: Mic, label: "tabShadow" },
+  { id: "write", icon: SquarePen, label: "tabType" },
+];
+
+/** Listen / Shadow / Type: the way of practising, switched at any moment. */
+export function ListenTabs({
+  mode,
+  strings,
+  onChange,
+}: {
+  mode: PracticeMode;
+  strings: ShadowStrings;
+  onChange: (mode: PracticeMode) => void;
+}) {
+  return (
+    <div className="grid shrink-0 grid-cols-3 gap-2 px-3 pt-3 pb-2.5" role="tablist" dir="ltr">
+      {TABS.map((tab) => {
+        const on = tab.id === mode;
+        const Icon = tab.icon;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => onChange(tab.id)}
+            className={cn(
+              "flex h-[38px] items-center justify-center gap-1.5 rounded-full border text-[15px] font-semibold transition-colors",
+              on
+                ? "border-primary bg-primary/15 text-foreground"
+                : "border-border bg-muted/60 text-foreground/75",
+            )}
+          >
+            <Icon className={cn("size-[18px]", on && "text-primary")} aria-hidden="true" />
+            <span dir="auto">{strings[tab.label]}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Listen: the sentence being said in a bordered card (its word lit as it is said, its meaning under it) and
+ * every other sentence of the part one under another; a tap on a line goes to it. The card carries
+ * `data-current`, so the phone's sentence box (useLineFollow) keeps it at its top.
+ */
+export function ListenList({
+  sentences,
+  from,
+  to,
+  current,
+  playing,
+  hideWords,
+  getTime,
+  onJump,
+  card,
+}: {
+  /** Stands in for the plain card of the sentence in hand (Shadow: the reading check in card look). */
+  card?: ReactNode;
+  sentences: VideoSentence[];
+  from: number;
+  to: number;
+  current: number;
+  playing: boolean;
+  /** Subtitles off: the words are blurred. */
+  hideWords: boolean;
+  getTime: () => number | undefined;
+  onJump: (index: number) => void;
+}) {
+  const sentence = sentences[current];
+  const [lit, setLit] = useState(-1);
+  useEffect(() => {
+    if (!playing || !sentence) {
+      setLit(-1);
+      return;
+    }
+    let frame = 0;
+    const tick = () => {
+      const time = getTime();
+      setLit(
+        time === undefined
+          ? -1
+          : spokenWordIndex(sentence.en, sentence.startSeconds, sentence.endSeconds, time),
+      );
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [getTime, playing, sentence]);
+
+  const rows = sentences.slice(from, to).map((item, at) => ({ item, index: from + at }));
+  return (
+    <div className="flex flex-col px-3 pb-28" dir="ltr">
+      {rows.map(({ item, index }) =>
+        index === current && card ? (
+          <div key={item.id} data-current="true" className="my-1.5">
+            {card}
+          </div>
+        ) : index === current ? (
+          <div
+            key={item.id}
+            data-current="true"
+            className="border-primary/80 bg-muted/40 my-1.5 rounded-[22px] border-[1.5px] px-4 pt-4 pb-3.5"
+          >
+            <p
+              className={cn(
+                "text-foreground text-[22px] leading-[1.35] font-bold",
+                hideWords && "blur-[7px] select-none",
+              )}
+            >
+              {item.en
+                .split(/\s+/)
+                .filter(Boolean)
+                .map((word, at, words) => (
+                  <span key={`${at}-${word}`}>
+                    <span
+                      className={cn(
+                        // Every word has the same room, so the lit one never pushes the others.
+                        "-mx-1 rounded-md px-1 py-0.5 transition-colors duration-150",
+                        at === lit && "bg-primary text-primary-foreground",
+                      )}
+                    >
+                      {word}
+                    </span>
+                    {at < words.length - 1 ? " " : ""}
+                  </span>
+                ))}
+            </p>
+            {item.ar && (
+              <p
+                className={cn(
+                  "text-muted-foreground mt-3 text-right text-[15px] select-none",
+                  hideWords && "blur-[6px]",
+                )}
+                dir="rtl"
+              >
+                {item.ar}
+              </p>
+            )}
+          </div>
+        ) : (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onJump(index)}
+            className="flex items-start gap-3.5 px-2 py-[9px] text-left"
+          >
+            <Headphones
+              className="text-muted-foreground/60 mt-[3px] size-[19px] shrink-0"
+              aria-hidden="true"
+            />
+            <span
+              className={cn(
+                "text-muted-foreground/70 text-[18px] leading-snug font-semibold",
+                hideWords && "blur-[6px] select-none",
+              )}
+            >
+              {item.en}
+            </span>
+          </button>
+        ),
+      )}
+    </div>
+  );
+}
+
+/** The floating bar at the foot of the phone screen: Slow, Subtitles, previous, play/pause, next, Repeat. */
+export function ListenBar({
+  strings,
+  rate,
+  subtitles,
+  playing,
+  repeatOn,
+  canPrevious,
+  canNext,
+  onSlow,
+  onSubtitles,
+  onPrevious,
+  onPlayPause,
+  onNext,
+  onRepeat,
+}: {
+  strings: ShadowStrings;
+  rate: number;
+  subtitles: boolean;
+  playing: boolean;
+  repeatOn: boolean;
+  canPrevious: boolean;
+  canNext: boolean;
+  onSlow: () => void;
+  onSubtitles: () => void;
+  onPrevious: () => void;
+  onPlayPause: () => void;
+  onNext: () => void;
+  onRepeat: () => void;
+}) {
+  // A tap must not take the focus off the typed sentence: the keyboard stays open.
+  const keep = { onMouseDown: (event: React.MouseEvent) => event.preventDefault() };
+  const labelled = "flex w-[58px] flex-col items-center gap-0.5 text-[12px] font-semibold";
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-[max(0.6rem,env(safe-area-inset-bottom))]">
+      <div
+        className="border-border bg-muted/95 pointer-events-auto flex h-[62px] w-full max-w-[330px] items-center justify-between rounded-full border px-3 shadow-[0_6px_24px_rgba(0,0,0,0.35)] backdrop-blur"
+        dir="ltr"
+      >
+        <button
+          type="button"
+          {...keep}
+          onClick={onSlow}
+          aria-label={strings.barSlow}
+          className={cn(labelled, rate !== 1 ? "text-primary" : "text-foreground/80")}
+        >
+          <Turtle className="size-[22px]" aria-hidden="true" />
+          <span dir="auto">{rate === 1 ? strings.barSlow : `${rate}×`}</span>
+        </button>
+        <button
+          type="button"
+          {...keep}
+          onClick={onSubtitles}
+          aria-pressed={subtitles}
+          aria-label={strings.barSubtitles}
+          className={cn(labelled, subtitles ? "text-primary" : "text-foreground/80")}
+        >
+          <MessageSquareMore className="size-[22px]" aria-hidden="true" />
+          <span dir="auto">{strings.barSubtitles}</span>
+        </button>
+        <button
+          type="button"
+          {...keep}
+          onClick={onPrevious}
+          disabled={!canPrevious}
+          aria-label={strings.previous}
+          className="text-foreground grid size-9 place-items-center disabled:opacity-35"
+        >
+          <ChevronLeft className="size-7" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          {...keep}
+          onClick={onPlayPause}
+          aria-label={playing ? strings.pause : strings.play}
+          className="text-foreground grid size-11 place-items-center"
+        >
+          {playing ? (
+            <Pause className="size-8 fill-current" aria-hidden="true" />
+          ) : (
+            <Play className="size-8 translate-x-0.5 fill-current" aria-hidden="true" />
+          )}
+        </button>
+        <button
+          type="button"
+          {...keep}
+          onClick={onNext}
+          disabled={!canNext}
+          aria-label={strings.next}
+          className="text-foreground grid size-9 place-items-center disabled:opacity-35"
+        >
+          <ChevronRight className="size-7" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          {...keep}
+          onClick={onRepeat}
+          aria-pressed={repeatOn}
+          aria-label={strings.barRepeat}
+          className={cn(labelled, repeatOn ? "text-primary" : "text-foreground/80")}
+        >
+          <Repeat className="size-[22px]" aria-hidden="true" />
+          <span dir="auto">{strings.barRepeat}</span>
+        </button>
+      </div>
+    </div>
+  );
+}

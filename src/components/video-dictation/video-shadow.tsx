@@ -148,9 +148,12 @@ function BigSentence({
   litWord,
   marks,
   strings,
+  card = false,
 }: {
   sentence: VideoSentence;
   blurred: boolean;
+  /** The phone's Listen look: a bordered card, the sentence left and bold, its meaning right. */
+  card?: boolean;
   /** The word being said while it plays, else null: every word in full colour. */
   litWord: number | null;
   /** How each word was read, after a check. */
@@ -162,7 +165,13 @@ function BigSentence({
   const hidden = blurred && !peek && !marks;
   const words = sentence.en.split(/\s+/).filter(Boolean);
   return (
-    <div className="text-center">
+    <div
+      className={cn(
+        card
+          ? "border-primary/80 bg-muted/40 rounded-[22px] border-[1.5px] px-4 pt-4 pb-3.5 text-left"
+          : "text-center",
+      )}
+    >
       <button
         type="button"
         onClick={() => blurred && setPeek((open) => !open)}
@@ -172,7 +181,9 @@ function BigSentence({
       >
         <p
           className={cn(
-            "lesson-sentence font-serif text-[1.55rem] leading-snug transition-[filter] duration-300 sm:text-[2.1rem] lg:text-[calc(2.8rem*var(--stage-zoom,1))] lg:leading-[1.2]",
+            card
+              ? "text-left text-[22px] leading-[1.35] font-bold transition-[filter] duration-300"
+              : "lesson-sentence font-serif text-[1.55rem] leading-snug transition-[filter] duration-300 sm:text-[2.1rem] lg:text-[calc(2.8rem*var(--stage-zoom,1))] lg:leading-[1.2]",
             hidden && "blur-[7px] select-none",
             blurred && "cursor-pointer",
           )}
@@ -202,8 +213,12 @@ function BigSentence({
       )}
       {!hidden && sentence.ar && (
         <p
-          className="mt-2.5 text-base text-[var(--lesson-subtitle)] select-none sm:text-lg lg:text-[calc(1.4rem*var(--stage-zoom,1))]"
-          dir="auto"
+          className={cn(
+            card
+              ? "text-muted-foreground mt-3 text-right text-[15px] select-none"
+              : "mt-2.5 text-base text-[var(--lesson-subtitle)] select-none sm:text-lg lg:text-[calc(1.4rem*var(--stage-zoom,1))]",
+          )}
+          dir={card ? "rtl" : "auto"}
         >
           {sentence.ar}
         </p>
@@ -275,11 +290,14 @@ export function SpeakCheck({
   nextLabel,
   autoNext,
   extra,
+  card = false,
   onListen,
   onNext,
   onVoice,
 }: {
   sentence: VideoSentence;
+  /** The phone's Listen look: the sentence in a bordered card, the buttons in the flow (the floating bar is below). */
+  card?: boolean;
   /** The video is playing this sentence: the learner listens, the microphone waits. */
   listening: boolean;
   /** Changes each time the sentence has just been heard: the microphone opens by itself. 0 = wait for a tap. */
@@ -384,10 +402,14 @@ export function SpeakCheck({
         litWord={null}
         marks={result && !heardNothing ? result.marks : null}
         strings={strings}
+        card={card}
       />
 
       <div
-        className="flex min-h-[7.5rem] flex-col items-center justify-center gap-1.5"
+        className={cn(
+          "flex flex-col items-center justify-center gap-1.5",
+          card ? "min-h-[6.5rem]" : "min-h-[7.5rem]",
+        )}
         aria-live="polite"
       >
         {listening ? (
@@ -475,7 +497,11 @@ export function SpeakCheck({
       </div>
 
       {/* In the phone's scrolling sentence box the buttons stay at its foot, never scrolled away. */}
-      <div className="bg-background sticky bottom-0 z-10 pt-2 pb-1 lg:static lg:pt-0">
+      <div
+        className={cn(
+          card ? "pb-2" : "bg-background sticky bottom-0 z-10 pt-2 pb-1 lg:static lg:pt-0",
+        )}
+      >
         <div className="mx-auto flex w-full max-w-[460px] gap-2" dir="ltr">
           <button
             type="button"

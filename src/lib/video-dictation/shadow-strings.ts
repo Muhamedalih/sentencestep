@@ -72,6 +72,13 @@ export interface ShadowStrings {
   /** "{n}" of "{total}". */
   partProgress: string;
   shadowedBadge: string;
+  /** The phone's Listen / Shadow / Type tabs and its floating bar. */
+  tabListen: string;
+  tabShadow: string;
+  tabType: string;
+  barSlow: string;
+  barSubtitles: string;
+  barRepeat: string;
 }
 
 const ar: ShadowStrings = {
@@ -132,6 +139,12 @@ const ar: ShadowStrings = {
   partsChip: "{n} أجزاء",
   partProgress: "الجزء {n} من {total}",
   shadowedBadge: "قرأته بصوتك",
+  tabListen: "استماع",
+  tabShadow: "ترديد",
+  tabType: "كتابة",
+  barSlow: "أبطأ",
+  barSubtitles: "النص",
+  barRepeat: "تكرار",
 };
 
 const en: ShadowStrings = {
@@ -194,6 +207,12 @@ const en: ShadowStrings = {
   partsChip: "{n} parts",
   partProgress: "Part {n} of {total}",
   shadowedBadge: "Read aloud",
+  tabListen: "Listen",
+  tabShadow: "Shadow",
+  tabType: "Type",
+  barSlow: "Slow",
+  barSubtitles: "Subtitles",
+  barRepeat: "Repeat",
 };
 
 const es: ShadowStrings = {
@@ -256,6 +275,12 @@ const es: ShadowStrings = {
   partsChip: "{n} partes",
   partProgress: "Parte {n} de {total}",
   shadowedBadge: "Leído en voz alta",
+  tabListen: "Escuchar",
+  tabShadow: "Imitar",
+  tabType: "Escribir",
+  barSlow: "Lento",
+  barSubtitles: "Subtítulos",
+  barRepeat: "Repetir",
 };
 
 const tr: ShadowStrings = {
@@ -319,6 +344,12 @@ const tr: ShadowStrings = {
   partsChip: "{n} bölüm",
   partProgress: "Bölüm {n}/{total}",
   shadowedBadge: "Sesli okundu",
+  tabListen: "Dinle",
+  tabShadow: "Gölgele",
+  tabType: "Yaz",
+  barSlow: "Yavaş",
+  barSubtitles: "Altyazı",
+  barRepeat: "Tekrar",
 };
 
 export function shadowStrings(locale: SupportLocale | null): ShadowStrings {
