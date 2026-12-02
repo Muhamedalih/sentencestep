@@ -248,6 +248,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     seriesTopStrip: false,
     softPage: false,
     subscribeReminder: false,
+    videoShadowing: false,
   });
 });
 
