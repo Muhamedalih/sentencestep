@@ -33,6 +33,7 @@ import { CurrentWordLabel } from "@/components/learning/current-word-label";
 import { TypingText } from "@/components/learning/typing-text";
 import { useLocale } from "@/components/providers/locale-provider";
 import { buttonVariants } from "@/components/ui/button";
+import { useKeySoundMuted } from "@/hooks/use-key-sound-muted";
 import { useSpeech } from "@/hooks/use-speech";
 import { useTypingEngine } from "@/hooks/use-typing-engine";
 import { isWordWorthSaving, normalizeMistakeWord } from "@/lib/mistakes/normalize";
@@ -70,6 +71,7 @@ import {
   OFFSET_STORAGE_KEY,
   sendsDeviceReport,
 } from "@/lib/video-dictation/device-diag";
+import { playVideoMistakeSound } from "@/lib/video-dictation/mistake-sound";
 import { fill, videoStrings } from "@/lib/video-dictation/strings";
 import {
   DONE_STORAGE_PREFIX,
@@ -147,6 +149,7 @@ export function VideoSession({
   wordClips = {},
   playerV2 = false,
   shadowing = false,
+  mistakeSound = false,
 }: {
   lesson: VideoLesson;
   nextLessonId: string | null;
@@ -166,6 +169,8 @@ export function VideoSession({
   playerV2?: boolean;
   /** The "videoShadowing" permission: Shadow / Write / Mix, the three steps of a said sentence, parts, transcript. */
   shadowing?: boolean;
+  /** The "videoMistakeSound" permission: a soft sound when a wrong letter is typed. */
+  mistakeSound?: boolean;
 }) {
   const { locale } = useLocale();
   const strings = videoStrings(locale);
@@ -662,11 +667,20 @@ export function VideoSession({
     startPolling(sentence.endSeconds, sentence.startSeconds);
   }, [lesson.id, move, parts, report, sentences, shadowing, startPolling, stopPolling]);
 
-  const handleKeystroke = useCallback((correct: boolean) => {
-    stats.current.total += 1;
-    if (correct) stats.current.correct += 1;
-    else stats.current.mistakeSentences.add(live.current.index);
-  }, []);
+  // The "videoMistakeSound" permission: a soft sound on a wrong letter, unless the learner muted the typing sounds.
+  const { muted: keySoundMuted } = useKeySoundMuted();
+  const playMistake = mistakeSound && !keySoundMuted;
+  const handleKeystroke = useCallback(
+    (correct: boolean) => {
+      stats.current.total += 1;
+      if (correct) stats.current.correct += 1;
+      else {
+        stats.current.mistakeSentences.add(live.current.index);
+        if (playMistake) playVideoMistakeSound();
+      }
+    },
+    [playMistake],
+  );
 
   const handleMistakeWord = useCallback((word: string, meaning: string) => {
     stats.current.words.add(word);

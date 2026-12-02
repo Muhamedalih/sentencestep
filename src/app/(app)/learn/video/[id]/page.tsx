@@ -60,6 +60,7 @@ export default async function VideoPracticePage({ params }: { params: Promise<{ 
       silenceWave={features.rollouts.videoSilence}
       playerV2={features.rollouts.videoPlayerV2}
       shadowing={features.rollouts.videoShadowing}
+      mistakeSound={features.rollouts.videoMistakeSound}
     />
   );
 }
