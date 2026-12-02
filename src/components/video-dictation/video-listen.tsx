@@ -19,7 +19,8 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { spokenWordIndex, type PracticeMode } from "@/lib/video-dictation/shadow";
+import type { PracticeMode } from "@/lib/video-dictation/shadow";
+import { spokenWord } from "@/lib/video-dictation/word-times";
 import type { ShadowStrings } from "@/lib/video-dictation/shadow-strings";
 import type { VideoSentence } from "@/lib/video-dictation/types";
 
@@ -143,26 +144,27 @@ export function ListenList({
   onJump: (index: number) => void;
 }) {
   const sentence = sentences[current];
-  const [lit, setLit] = useState(-1);
+  // The lit word is kept with its sentence, so a new sentence never shows the last one's word for a frame.
+  const [litAt, setLit] = useState<{ id: string; at: number } | null>(null);
   useEffect(() => {
     if (!playing || !sentence) {
-      setLit(-1);
+      setLit(null);
       return;
     }
     let frame = 0;
     const tick = () => {
       const time = getTime();
-      setLit(
-        time === undefined
-          ? -1
-          : spokenWordIndex(sentence.en, sentence.startSeconds, sentence.endSeconds, time),
-      );
+      // Only a measured word is lit: none when the sentence has no measured word times.
+      const at = time === undefined ? -1 : (spokenWord(sentence, time) ?? -1);
+      // The same word again keeps the same state: no new render on every frame.
+      setLit((was) => (was?.id === sentence.id && was.at === at ? was : { id: sentence.id, at }));
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [getTime, playing, sentence]);
 
+  const lit = litAt && litAt.id === sentence?.id ? litAt.at : -1;
   const rows = sentences.slice(from, to).map((item, at) => ({ item, index: from + at }));
   return (
     <div className="flex flex-col px-3 pb-28" dir="ltr">

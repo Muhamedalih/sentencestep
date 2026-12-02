@@ -125,28 +125,6 @@ export function nextIndex(
   return next < part.end ? next : null;
 }
 
-/** The word being said at this moment of a sentence, by its letters (an estimate: speech is not even). */
-export function spokenWordIndex(
-  text: string,
-  startSeconds: number,
-  endSeconds: number,
-  time: number,
-): number {
-  const words = text.split(/\s+/).filter(Boolean);
-  if (words.length === 0) return -1;
-  const length = endSeconds - startSeconds;
-  if (length <= 0 || time < startSeconds) return -1;
-  const share = Math.min(1, (time - startSeconds) / length);
-  const total = words.reduce((sum, word) => sum + word.length + 1, 0);
-  const target = share * total;
-  let passed = 0;
-  for (let at = 0; at < words.length; at += 1) {
-    passed += (words[at]?.length ?? 0) + 1;
-    if (passed >= target) return at;
-  }
-  return words.length - 1;
-}
-
 /** Whole minutes spoken, rounded up from the seconds (never "0 min" after speaking). */
 export function spokenMinutes(seconds: number): number {
   return seconds <= 0 ? 0 : Math.max(1, Math.round(seconds / 60));
