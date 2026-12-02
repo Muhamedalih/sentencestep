@@ -472,6 +472,7 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       subscribeReminder: false,
       videoShadowing: false,
       videoMistakeSound: false,
+      evenBackground: false,
     });
   }
 });

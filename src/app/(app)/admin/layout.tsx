@@ -2,8 +2,10 @@ import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { EvenBackgroundStyle } from "@/components/layout/even-background-style";
 import { Button } from "@/components/ui/button";
 import { isEditorOrAdmin } from "@/lib/admin/access";
+import { getRolloutAccess } from "@/lib/rollouts/queries";
 
 /**
  * Every admin page is per-request by nature (it is gated on the caller's
@@ -50,5 +52,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     );
   }
 
-  return children;
+  // The "evenBackground" permission reaches the admin pages too (the previews already get it through LearnerProviders).
+  const { evenBackground } = await getRolloutAccess();
+  return (
+    <>
+      {evenBackground && <EvenBackgroundStyle />}
+      {children}
+    </>
+  );
 }
