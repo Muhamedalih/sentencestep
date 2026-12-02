@@ -20,12 +20,9 @@ import {
   Eye,
   EyeOff,
   Gauge,
-  Keyboard,
   ListOrdered,
-  Mic,
   Play,
   RotateCcw,
-  Shuffle,
   SlidersHorizontal,
 } from "lucide-react";
 
@@ -76,7 +73,7 @@ import { playVideoMistakeSound } from "@/lib/video-dictation/mistake-sound";
 import { fill, videoStrings } from "@/lib/video-dictation/strings";
 import {
   DONE_STORAGE_PREFIX,
-  isSpoken,
+  flowIndexAt,
   MODE_STORAGE_KEY,
   nextIndex,
   nextMode,
@@ -84,11 +81,10 @@ import {
   parseStoredPart,
   PART_STORAGE_PREFIX,
   partOf,
+  recordSeconds,
   splitParts,
   spokenMinutes,
-  turnSeconds,
   type PracticeMode,
-  type ShadowStep,
 } from "@/lib/video-dictation/shadow";
 import { shadowStrings } from "@/lib/video-dictation/shadow-strings";
 import type { VideoLesson, VideoSentence } from "@/lib/video-dictation/types";
@@ -105,7 +101,16 @@ import { VideoStopsEditor } from "./video-stops-editor";
 import { useLineFollow } from "./use-line-follow";
 import { usePhoneViewport, type PhoneViewport } from "./use-phone-viewport";
 import { VideoFrame } from "./video-frame";
-import { ModeChooser, modeLabel, PartFinish, ShadowPanel, TranscriptSheet } from "./video-shadow";
+import {
+  FlowPanel,
+  HardButton,
+  ModeChooser,
+  ModeIcon,
+  modeLabel,
+  PartFinish,
+  SpeakCheck,
+  TranscriptSheet,
+} from "./video-shadow";
 import { PLAYER_STATE } from "./youtube-api";
 
 /** The learner's choice to hide the words, remembered per browser: a convenience, never the source of truth for anything. */
@@ -168,7 +173,7 @@ export function VideoSession({
   wordClips?: Record<string, string>;
   /** The "videoPlayerV2" permission: smaller YouTube writing, a Short that fills its box, and on a phone the bar above the keyboard. */
   playerV2?: boolean;
-  /** The "videoShadowing" permission: Shadow / Write / Mix, the three steps of a said sentence, parts, transcript. */
+  /** The "videoShadowing" permission: Read aloud (microphone) / Non-stop / Write, parts, transcript. */
   shadowing?: boolean;
   /** The "videoMistakeSound" permission: a soft sound when a wrong letter is typed. */
   mistakeSound?: boolean;
@@ -198,8 +203,8 @@ export function VideoSession({
   const [focusTick, setFocusTick] = useState(0);
   const [summary, setSummary] = useState<Summary | null>(null);
 
-  // Shadowing ("videoShadowing"): how the learner practises, the part of a long video, the step of the
-  // sentence in hand, auto mode, and the sentences marked hard. Without the permission: Write, one part.
+  // Shadowing ("videoShadowing"): how the learner practises, the part of a long video, the sentences
+  // marked hard, and Non-stop's own state. Without the permission: Write, one part.
   const [mode, setMode] = useState<PracticeMode>(shadowing ? "shadow" : "write");
   const parts = useMemo(
     () => (shadowing ? splitParts(sentences.length) : [{ start: 0, end: sentences.length }]),
@@ -207,23 +212,24 @@ export function VideoSession({
   );
   const [partAt, setPartAt] = useState(0);
   const [only, setOnly] = useState<number[] | null>(null);
-  const [step, setStep] = useState<ShadowStep>(0);
-  const [auto, setAuto] = useState(false);
-  const [repeats, setRepeats] = useState(1);
   const [hard, setHard] = useState<Set<number>>(() => new Set());
-  const [turnId, setTurnId] = useState(0);
+  // Read aloud: changes each time a sentence has just been heard, which opens the microphone.
+  const [micKey, setMicKey] = useState(0);
+  // Non-stop: the video plays on (true) or the learner paused it; what they chose to do while paused;
+  // and whether the sentence is being heard once (Listen while reading it), which stops at its end.
+  const [flowPlaying, setFlowPlaying] = useState(false);
+  const [flowTask, setFlowTask] = useState<"type" | "say" | null>(null);
+  const [flowListening, setFlowListening] = useState(false);
+  const flowOnceRef = useRef(false);
   const [transcriptOpen, setTranscriptOpen] = useState(false);
   // The end reached: of a part, of the hard sentences, or of the whole video (said); null while practising.
   const [ending, setEnding] = useState<null | { kind: "part" | "hard" | "video"; count: number }>(
     null,
   );
-  const shadowLive = useRef({ mode, partAt, only, step, auto, repeats, round: 1, spoken: 0 });
+  const shadowLive = useRef({ mode, partAt, only, spoken: 0 });
   shadowLive.current.mode = mode;
   shadowLive.current.partAt = partAt;
   shadowLive.current.only = only;
-  shadowLive.current.step = step;
-  shadowLive.current.auto = auto;
-  shadowLive.current.repeats = repeats;
 
   // What the player's own callbacks and the timers read: always the latest, never a stale render.
   const live = useRef<{ index: number; phase: Phase }>({ index: 0, phase: "armed" });
@@ -361,11 +367,51 @@ export function VideoSession({
     [lesson.durationSeconds, move, report, silenceWave, stopPolling],
   );
 
+  /** Non-stop: reads where the video is and shows the sentence being said; never stops the video. */
+  const startFlow = useCallback(() => {
+    stopPolling();
+    setQuiet(false);
+    pollRef.current = window.setInterval(() => {
+      const player = controlsRef.current;
+      if (!player) return;
+      if (!isSameVideo(player.getDuration(), lesson.durationSeconds)) {
+        setAdPlaying(true);
+        return;
+      }
+      setAdPlaying(false);
+      const at = flowIndexAt(sentences, player.getTime());
+      if (at >= 0 && at !== live.current.index) move({ index: at });
+    }, POLL_MS);
+  }, [lesson.durationSeconds, move, sentences, stopPolling]);
+
+  /** Non-stop: goes to a sentence's start and plays on from there. */
+  const flowSeek = useCallback(
+    (at: number) => {
+      const player = controlsRef.current;
+      const target = sentences[at];
+      if (!player || !target) return;
+      flowOnceRef.current = false;
+      setFlowListening(false);
+      setFlowTask(null);
+      move({ index: at });
+      player.seekTo(replayPosition(target.startSeconds));
+      if (player.getState() !== PLAYER_STATE.PLAYING) {
+        playAskedRef.current = performance.now();
+        player.play();
+      }
+    },
+    [move, sentences],
+  );
+
   const replay = useCallback(() => {
     const player = controlsRef.current;
     const sentence = sentences[live.current.index];
     if (!player || !sentence || live.current.phase === "armed" || live.current.phase === "done")
       return;
+    if (shadowing && shadowLive.current.mode === "flow") {
+      flowSeek(live.current.index);
+      return;
+    }
     stopPolling();
     setNeedsTap(false);
     player.seekTo(replayPosition(sentence.startSeconds));
@@ -373,7 +419,7 @@ export function VideoSession({
     player.play();
     move({ phase: "listening" });
     startPolling(sentence.endSeconds, sentence.startSeconds);
-  }, [move, sentences, startPolling, stopPolling]);
+  }, [flowSeek, move, sentences, shadowing, startPolling, stopPolling]);
 
   /** The Admin's "Test": plays one sentence from its replay start to its stop with the times as they are now. */
   const previewSentence = useCallback(
@@ -394,6 +440,68 @@ export function VideoSession({
 
   const handleState = useCallback(
     (state: number) => {
+      // Non-stop: the video plays on; a pause (the page's button or YouTube's own) is the learner's.
+      if (shadowing && shadowLive.current.mode === "flow" && live.current.phase !== "done") {
+        if (flowOnceRef.current) {
+          // Listen while reading the sentence: it plays once and stops at its end (startPolling), then the
+          // microphone opens again.
+          if (state === PLAYER_STATE.PAUSED && stopEndRef.current !== null) {
+            stopEndRef.current = null;
+            pendingStopRef.current = null;
+            flowOnceRef.current = false;
+            setFlowListening(false);
+            setMicKey((key) => key + 1);
+          }
+          return;
+        }
+        if (state === PLAYER_STATE.PLAYING) {
+          if (playAskedRef.current !== null) {
+            report.played(Math.round(performance.now() - playAskedRef.current));
+            playAskedRef.current = null;
+          }
+          const { phase: current, index: at } = live.current;
+          const sentence = sentences[at];
+          const player = controlsRef.current;
+          // A long video carried on from a later part: go to its first sentence instead of the video's start.
+          if (
+            current === "armed" &&
+            player &&
+            sentence &&
+            at > 0 &&
+            player.getTime() < sentence.startSeconds - 2
+          ) {
+            player.seekTo(replayPosition(sentence.startSeconds));
+          }
+          setFlowTask(null);
+          setFlowPlaying(true);
+          setNeedsTap(false);
+          move({ phase: "listening" });
+          startFlow();
+          return;
+        }
+        if (state === PLAYER_STATE.PAUSED && live.current.phase === "listening") {
+          stopPolling();
+          setFlowPlaying(false);
+          move({ phase: "typing" });
+          return;
+        }
+        if (state === PLAYER_STATE.ENDED) {
+          const player = controlsRef.current;
+          if (!player || !isSameVideo(player.getDuration(), lesson.durationSeconds)) return;
+          stopPolling();
+          setFlowPlaying(false);
+          report.send();
+          try {
+            window.localStorage.removeItem(`${PART_STORAGE_PREFIX}${lesson.id}`);
+            window.localStorage.setItem(`${DONE_STORAGE_PREFIX}${lesson.id}`, "flow");
+          } catch {
+            // Not remembered.
+          }
+          setEnding({ kind: "video", count: sentences.length });
+          move({ phase: "done" });
+        }
+        return;
+      }
       if (state === PLAYER_STATE.PAUSED && stopEndRef.current !== null) {
         // The page's own stop: where the video really rests tells how late this device answers. It is read a moment
         // later, because right at the event a player may still report the time from before the pause, which hides
@@ -474,7 +582,18 @@ export function VideoSession({
         setFocusTick((n) => n + 1);
       }
     },
-    [lesson.durationSeconds, move, replay, report, sentences, startPolling, stopPolling],
+    [
+      lesson.durationSeconds,
+      lesson.id,
+      move,
+      replay,
+      report,
+      sentences,
+      shadowing,
+      startFlow,
+      startPolling,
+      stopPolling,
+    ],
   );
 
   const { hostRef, failure, controls } = useYouTubePlayer({
@@ -601,8 +720,6 @@ export function VideoSession({
       : current + 1 < sentences.length
         ? current + 1
         : null;
-    shadowLive.current.round = 1;
-    setStep(0);
     if (shadowing && found === null) {
       const lastPart = partNow >= parts.length - 1;
       const kind = onlyNow ? "hard" : lastPart ? "video" : "part";
@@ -725,60 +842,83 @@ export function VideoSession({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lesson.id, shadowing]);
 
-  const chooseMode = useCallback((next: PracticeMode) => {
-    setMode(next);
-    setStep(0);
-    shadowLive.current.round = 1;
-    try {
-      window.localStorage.setItem(MODE_STORAGE_KEY, next);
-    } catch {
-      // Not remembered.
-    }
-    setFocusTick((n) => n + 1);
-  }, []);
+  const chooseMode = useCallback(
+    (next: PracticeMode) => {
+      const before = shadowLive.current.mode;
+      setMode(next);
+      shadowLive.current.mode = next;
+      try {
+        window.localStorage.setItem(MODE_STORAGE_KEY, next);
+      } catch {
+        // Not remembered.
+      }
+      setFocusTick((n) => n + 1);
+      // Switched in the middle of the video: the sentence in hand starts again the new way.
+      const { phase: current, index: at } = live.current;
+      if (current === "armed" || current === "done" || before === next) return;
+      stopPolling();
+      stopEndRef.current = null;
+      pendingStopRef.current = null;
+      flowOnceRef.current = false;
+      setFlowListening(false);
+      setFlowTask(null);
+      setFlowPlaying(false);
+      if (next === "flow") {
+        controlsRef.current?.pause();
+        move({ phase: "typing" });
+      } else {
+        previewSentence(at);
+      }
+    },
+    [move, previewSentence, stopPolling],
+  );
 
   const startFromChooser = () => {
     playAskedRef.current = performance.now();
     controls.play();
   };
 
-  /** The learner's turn is over (the ring ran out): counted as spoken; in auto mode the video goes on by itself. */
-  const turnDone = useCallback(() => {
-    const at = live.current.index;
-    const current = sentences[at];
-    if (!current || live.current.phase !== "typing") return;
-    shadowLive.current.spoken += Math.max(0, current.endSeconds - current.startSeconds);
-    const { auto: autoNow, repeats: times, round } = shadowLive.current;
-    if (!autoNow) return;
-    if (round < times) {
-      shadowLive.current.round = round + 1;
-      replay();
-    } else {
-      handleSentenceDone();
-    }
-  }, [handleSentenceDone, replay, sentences]);
+  /** Seconds of the learner's own voice, for "minutes spoken". */
+  const addVoice = useCallback((seconds: number) => {
+    shadowLive.current.spoken += Math.max(0, seconds);
+  }, []);
 
-  /** Listen -> Blind -> Together: the next step plays the same sentence again. */
-  const nextStep = useCallback(() => {
-    setStep((current) => (current < 2 ? ((current + 1) as ShadowStep) : current));
-    setTurnId((n) => n + 1);
-    replay();
-  }, [replay]);
+  // Read aloud: each time the video stops after a sentence, the microphone opens.
+  useEffect(() => {
+    if (shadowing && mode === "shadow" && phase === "typing") setMicKey((key) => key + 1);
+  }, [index, mode, phase, shadowing]);
 
-  /** Together is over: it counts as spoken, then the next sentence. */
-  const nextSentenceSaid = useCallback(() => {
-    const current = sentences[live.current.index];
-    if (current && shadowLive.current.step === 2 && live.current.phase === "typing") {
-      shadowLive.current.spoken += Math.max(0, current.endSeconds - current.startSeconds);
-    }
-    handleSentenceDone();
-  }, [handleSentenceDone, sentences]);
+  /** Non-stop: play on from where the video is. */
+  const flowPlay = useCallback(() => {
+    flowOnceRef.current = false;
+    setFlowListening(false);
+    setFlowTask(null);
+    playAskedRef.current = performance.now();
+    controlsRef.current?.play();
+  }, []);
 
-  const sayAgain = useCallback(() => {
-    setTurnId((n) => n + 1);
-    if (live.current.phase === "armed") return;
-    replay();
-  }, [replay]);
+  const flowPause = useCallback(() => {
+    controlsRef.current?.pause();
+  }, []);
+
+  /** Non-stop, while reading the paused sentence: hear it once more, then the microphone opens again. */
+  const flowListenOnce = useCallback(() => {
+    const player = controlsRef.current;
+    const target = sentences[live.current.index];
+    if (!player || !target) return;
+    flowOnceRef.current = true;
+    setFlowListening(true);
+    player.seekTo(replayPosition(target.startSeconds));
+    playAskedRef.current = performance.now();
+    player.play();
+    startPolling(target.endSeconds, target.startSeconds);
+  }, [sentences, startPolling]);
+
+  const chooseFlowTask = useCallback((task: "type" | "say") => {
+    setFlowTask(task);
+    if (task === "say") setMicKey((key) => key + 1);
+    else setFocusTick((n) => n + 1);
+  }, []);
 
   const toggleHard = useCallback((at: number) => {
     setHard((current) => {
@@ -795,14 +935,16 @@ export function VideoSession({
       setTranscriptOpen(false);
       setEnding(null);
       setSummary(null);
-      setStep(0);
-      shadowLive.current.round = 1;
       const nextPart = partOf(parts, at);
       setPartAt(nextPart);
       shadowLive.current.partAt = nextPart;
+      if (shadowLive.current.mode === "flow") {
+        flowSeek(at);
+        return;
+      }
       previewSentence(at);
     },
-    [parts, previewSentence],
+    [flowSeek, parts, previewSentence],
   );
 
   const playHardOnly = useCallback(
@@ -851,8 +993,11 @@ export function VideoSession({
     parts.length > 1
       ? `${fill(shadowCopy.partProgress, { n: partAt + 1, total: parts.length })} · ${counterLine}`
       : counterLine;
-  // The sentence in hand is said aloud (Shadow, or Mix but for every fifth).
-  const spoken = shadowing && isSpoken(mode, index);
+  // The sentence in hand is read aloud (Read aloud), or the video plays on (Non-stop); a panel of its own
+  // stands in for the typed sentence then.
+  const spoken = shadowing && mode === "shadow";
+  const flowing = shadowing && mode === "flow";
+  const panel = (spoken || flowing) && phase !== "armed";
 
   /** The buttons of the header (laptop) or of the phone bar: the same actions, two sizes. */
   const toolButtons = (inBar: boolean) => {
@@ -893,13 +1038,7 @@ export function VideoSession({
             title={fill(shadowCopy.switchMode, { mode: modeLabel(mode, shadowCopy) })}
             className={cn(base, on)}
           >
-            {mode === "shadow" ? (
-              <Mic className={icon} aria-hidden="true" />
-            ) : mode === "write" ? (
-              <Keyboard className={icon} aria-hidden="true" />
-            ) : (
-              <Shuffle className={icon} aria-hidden="true" />
-            )}
+            <ModeIcon mode={mode} className={icon} />
           </button>
         )}
         {shadowing && (
@@ -1031,11 +1170,11 @@ export function VideoSession({
               className={cn(
                 "relative w-full overflow-hidden rounded-xl bg-black lg:w-auto",
                 // A said sentence needs more room under the video (the steps, the ring, the buttons).
-                spoken && phase !== "armed"
+                panel
                   ? "lg:h-[max(10rem,min(40svh,calc(100svh-480px)))]"
                   : "lg:h-[max(11rem,min(48svh,calc(100svh-340px)))]",
                 // An upright Short gets a square box (a 16:9 one on a phone while the keyboard is open).
-                portrait && !(phoneLayout && (viewport.keyboard || (spoken && phase !== "armed")))
+                portrait && !(phoneLayout && (viewport.keyboard || panel))
                   ? "aspect-square"
                   : "aspect-video",
                 phoneLayout && "rounded-none",
@@ -1166,7 +1305,7 @@ export function VideoSession({
           sentence && (
             <>
               <FitArea
-                watch={`${sentence.id}:${phase === "armed"}:${spoken}:${step}`}
+                watch={`${sentence.id}:${phase === "armed"}:${mode}:${flowTask}:${flowPlaying}`}
                 areaRef={sentenceAreaRef}
                 phone={phoneLayout}
               >
@@ -1213,37 +1352,71 @@ export function VideoSession({
                         onStart={startFromChooser}
                       />
                     ) : spoken ? (
-                      <ShadowPanel
+                      <SpeakCheck
                         sentence={sentence}
-                        step={step}
-                        playing={phase === "listening"}
-                        turnSeconds={turnSeconds(sentence.startSeconds, sentence.endSeconds, rate)}
-                        turnId={turnId}
+                        listening={phase === "listening"}
+                        startKey={micKey}
                         hideWords={hideWords}
-                        hard={hard.has(index)}
-                        auto={auto}
-                        repeats={repeats}
+                        maxSeconds={recordSeconds(sentence.startSeconds, sentence.endSeconds)}
+                        strings={shadowCopy}
+                        nextLabel={shadowCopy.next}
+                        autoNext
+                        extra={
+                          <HardButton
+                            hard={hard.has(index)}
+                            strings={shadowCopy}
+                            onToggle={() => toggleHard(index)}
+                          />
+                        }
+                        onListen={replay}
+                        onNext={handleSentenceDone}
+                        onVoice={addVoice}
+                      />
+                    ) : flowing ? (
+                      <FlowPanel
+                        sentence={sentence}
+                        playing={flowPlaying && phase === "listening"}
+                        task={flowTask}
+                        hideWords={hideWords}
                         strings={shadowCopy}
                         getTime={getPlayerTime}
-                        onTurnDone={turnDone}
-                        onAgain={sayAgain}
-                        onNextStep={nextStep}
-                        onNextSentence={nextSentenceSaid}
-                        onToggleHard={() => toggleHard(index)}
-                        onToggleAuto={() => setAuto((current) => !current)}
-                        onRepeats={setRepeats}
+                        onPlay={flowPlay}
+                        onPause={flowPause}
+                        onPrevious={() => flowSeek(Math.max(0, index - 1))}
+                        onNextSentence={() => flowSeek(Math.min(sentences.length - 1, index + 1))}
+                        onTask={chooseFlowTask}
+                        typer={
+                          <SentenceTyper
+                            key={sentence.id}
+                            sentence={sentence}
+                            hideWords={hideWords}
+                            dim={false}
+                            focusTick={focusTick}
+                            onKeystroke={handleKeystroke}
+                            onMistakeWord={handleMistakeWord}
+                            onComplete={flowPlay}
+                            editableField={playerV2}
+                            stickyLabel={phoneLayout}
+                          />
+                        }
+                        speak={
+                          <SpeakCheck
+                            sentence={sentence}
+                            listening={flowListening}
+                            startKey={micKey}
+                            hideWords={hideWords}
+                            maxSeconds={recordSeconds(sentence.startSeconds, sentence.endSeconds)}
+                            strings={shadowCopy}
+                            nextLabel={shadowCopy.resume}
+                            autoNext
+                            onListen={flowListenOnce}
+                            onNext={flowPlay}
+                            onVoice={addVoice}
+                          />
+                        }
                       />
                     ) : (
                       <>
-                        {shadowing && mode === "mix" && (
-                          <p
-                            className="text-primary mb-1 flex items-center justify-center gap-1.5 text-[12px] font-semibold"
-                            dir="auto"
-                          >
-                            <Keyboard className="size-3.5" aria-hidden="true" />
-                            {shadowCopy.typeThisOne}
-                          </p>
-                        )}
                         <SentenceTyper
                           key={sentence.id}
                           sentence={sentence}
@@ -1282,7 +1455,7 @@ export function VideoSession({
                   )}
                 </div>
                 <div className="lg:hidden">
-                  {phase === "listening" && !needsTap && !adPlaying && index > 0 && !spoken && (
+                  {phase === "listening" && !needsTap && !adPlaying && index > 0 && !panel && (
                     <p className="text-muted-foreground mt-3 text-center text-[13px]" dir="auto">
                       {strings.resumingSoon}
                     </p>
@@ -1305,7 +1478,7 @@ export function VideoSession({
               <div
                 className={cn(
                   "hidden h-9 shrink-0 items-center justify-center gap-2 text-center text-[13px] lg:flex",
-                  spoken && phase !== "armed" && "lg:hidden",
+                  panel && "lg:hidden",
                 )}
                 dir="auto"
               >

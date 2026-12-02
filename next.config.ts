@@ -129,6 +129,16 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        // Video lessons only: the page itself (never a frame in it, so not YouTube's player) may use
+        // the microphone, for reading a sentence aloud (the "videoShadowing" permission). Later entries
+        // override the same key of the catch-all above. The policy is the document's, so the library
+        // (/learn/video) carries it too: the videos are opened from there without a new page load.
+        source: "/learn/video/:path*",
+        headers: [
+          { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
+        ],
+      },
     ];
   },
 };
