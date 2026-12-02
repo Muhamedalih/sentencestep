@@ -29,7 +29,7 @@ import { fill } from "@/lib/video-dictation/strings";
 import type { PracticeMode } from "@/lib/video-dictation/shadow";
 import { spokenWord } from "@/lib/video-dictation/word-times";
 import type { ShadowStrings } from "@/lib/video-dictation/shadow-strings";
-import type { WordMark } from "@/lib/video-dictation/speech-score";
+import { wordsToRead, type WordMark } from "@/lib/video-dictation/speech-score";
 import type { VideoSentence } from "@/lib/video-dictation/types";
 
 import { useSpeechCheck } from "./use-speech-check";
@@ -135,11 +135,15 @@ export function ModeChooser({
   );
 }
 
+/** A name or a sound the learner need not say when reading aloud: faded. */
+const SKIP_CLASS = "text-foreground/30";
+
 const MARK_CLASS: Record<WordMark, string> = {
   ok: "text-emerald-600 dark:text-emerald-400",
   close:
     "text-emerald-600/70 underline decoration-dotted underline-offset-[6px] dark:text-emerald-400/70",
   missed: "text-destructive underline decoration-2 underline-offset-[6px]",
+  skip: SKIP_CLASS,
 };
 
 /**
@@ -153,9 +157,12 @@ function BigSentence({
   marks,
   strings,
   card = false,
+  skip,
 }: {
   sentence: VideoSentence;
   blurred: boolean;
+  /** Reading aloud: the places of the names and sounds the learner need not say, shown faded. */
+  skip?: readonly number[];
   /** The phone's Listen look: a bordered card, the sentence left and bold, its meaning right. */
   card?: boolean;
   /** The word being said while it plays, else null: every word in full colour. */
@@ -200,7 +207,9 @@ function BigSentence({
                 "transition-colors duration-150",
                 marks
                   ? MARK_CLASS[marks[at] ?? "ok"]
-                  : litWord !== null && (at <= litWord ? "text-primary" : "text-foreground/45"),
+                  : skip?.includes(at)
+                    ? SKIP_CLASS
+                    : litWord !== null && (at <= litWord ? "text-primary" : "text-foreground/45"),
               )}
             >
               {word}
@@ -225,6 +234,17 @@ function BigSentence({
           dir={card ? "rtl" : "auto"}
         >
           {sentence.ar}
+        </p>
+      )}
+      {!hidden && skip && skip.length > 0 && (
+        <p
+          className={cn(
+            "text-muted-foreground mt-2 text-[12px] leading-snug",
+            card ? "text-right" : "text-center",
+          )}
+          dir="auto"
+        >
+          {strings.skipHint}
         </p>
       )}
     </div>
@@ -331,7 +351,7 @@ export function SpeakCheck({
     }
     if (startKey > 0) {
       setLeaving(false);
-      void start(sentence.en, maxSeconds);
+      void start(sentence.en, maxSeconds, sentence.readSkip);
     }
     // Only a new turn starts the microphone.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -369,7 +389,9 @@ export function SpeakCheck({
 
   const micAction = () => {
     if (recording) stop();
-    else if (!starting && speech.state !== "checking") void start(sentence.en, maxSeconds);
+    else if (!starting && speech.state !== "checking") {
+      void start(sentence.en, maxSeconds, sentence.readSkip);
+    }
   };
 
   // Enter: stop the recording, or go on.
@@ -391,7 +413,9 @@ export function SpeakCheck({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const heardNothing = result !== null && result.heard.trim() === "";
+  // A sentence of names and sounds only passes with nothing said.
+  const nothingToRead = result !== null && wordsToRead(sentence.en, sentence.readSkip) === 0;
+  const heardNothing = result !== null && !nothingToRead && result.heard.trim() === "";
   const scoreTone = result
     ? result.pass
       ? "text-emerald-600 dark:text-emerald-400"
@@ -407,6 +431,7 @@ export function SpeakCheck({
         marks={result && !heardNothing ? result.marks : null}
         strings={strings}
         card={card}
+        skip={sentence.readSkip}
       />
 
       <div
@@ -431,6 +456,10 @@ export function SpeakCheck({
             {heardNothing ? (
               <p className="text-destructive text-[14px]" dir="auto">
                 {strings.nothingHeard}
+              </p>
+            ) : nothingToRead ? (
+              <p className="text-muted-foreground text-[14px]" dir="auto">
+                {strings.nothingToRead}
               </p>
             ) : (
               <>

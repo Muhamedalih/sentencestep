@@ -10,6 +10,7 @@ import { getVideoArrangement } from "@/lib/video-dictation/arrangement-store";
 import { withSavedTimings } from "@/lib/video-dictation/timings-store";
 import { arrangeVideoLessons, getVideoLessons } from "@/lib/video-dictation/content";
 import { localizeVideoLesson } from "@/lib/video-dictation/localize";
+import { withReadingSkips } from "@/lib/video-dictation/reading-skip-server";
 import { loadVideoWordClips } from "@/lib/video-dictation/word-clips";
 
 export const metadata: Metadata = { title: "Video" };
@@ -41,7 +42,9 @@ export default async function VideoPracticePage({ params }: { params: Promise<{ 
   // The times an Admin saved by hand replace the ones written in the video's file (one cached read, shared).
   // The meanings beside the English come in the learner's own language (Spanish and Turkish have their
   // own files; Arabic is how the lesson is written).
-  const timed = localizeVideoLesson(await withSavedTimings(lesson), await getLocale());
+  const localized = localizeVideoLesson(await withSavedTimings(lesson), await getLocale());
+  // Reading aloud ("videoMic"): the names and sounds the learner need not say are marked here, on the server.
+  const timed = features.rollouts.videoMic ? withReadingSkips(localized) : localized;
   // The new finish screen ("videoFinish", Admins only until opened) names the next video.
   const nextTitle = next
     ? (lessons.find((candidate) => candidate.id === next)?.title ?? null)

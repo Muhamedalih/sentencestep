@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { scoreSpeech, type SpeechScore } from "@/lib/video-dictation/speech-score";
+import { scoreSpeech, wordsToRead, type SpeechScore } from "@/lib/video-dictation/speech-score";
 
 /**
  * Reading a sentence aloud (the "videoShadowing" permission): the microphone, the recording and the check.
@@ -27,8 +27,14 @@ const VOICE_LEVEL = 0.02;
 const SILENCE_LEVEL = 0.006;
 /** Speech for this long before quiet can end the recording (a click is not speech). */
 const MIN_VOICE_MS = 250;
-/** Quiet for this long after speech ends the recording. */
-const QUIET_END_MS = 1400;
+/**
+ * Quiet for this long after speech ends the recording: short once the learner has spoken about as long as
+ * the words to read take (they have most likely finished), longer before that (a pause inside the sentence).
+ */
+const QUIET_END_MS = 650;
+const QUIET_PAUSE_MS = 1300;
+/** About how long one word takes to say, for "spoken about as long as the words take". */
+const VOICE_MS_PER_WORD = 230;
 
 function pickType(): string | undefined {
   if (typeof MediaRecorder === "undefined") return undefined;
@@ -90,9 +96,17 @@ export function useSpeechCheck() {
   useEffect(() => () => reset(), [reset]);
 
   const start = useCallback(
-    async (sentence: string, maxSeconds: number) => {
+    async (sentence: string, maxSeconds: number, skip: readonly number[] = []) => {
       reset();
       const run = runRef.current;
+      // Only names and sounds (nothing the learner has to say): no recording, it passes.
+      const toRead = wordsToRead(sentence, skip);
+      if (toRead === 0) {
+        setResult({ ...scoreSpeech(sentence, "", skip), heard: "" });
+        setState("result");
+        return;
+      }
+      const enoughVoiceMs = Math.max(MIN_VOICE_MS, toRead * VOICE_MS_PER_WORD * 0.8);
       if (
         typeof navigator === "undefined" ||
         !navigator.mediaDevices?.getUserMedia ||
@@ -144,7 +158,7 @@ export function useSpeechCheck() {
         setVoiceSeconds(voiceMs / 1000);
         const blob = new Blob(chunks, { type: recorder.mimeType || type || "audio/webm" });
         if (measured && peak < SILENCE_LEVEL) {
-          setResult({ ...scoreSpeech(sentence, ""), heard: "" });
+          setResult({ ...scoreSpeech(sentence, "", skip), heard: "" });
           setState("result");
           return;
         }
@@ -161,7 +175,7 @@ export function useSpeechCheck() {
           const data = (await response.json()) as { text?: string };
           if (run !== runRef.current) return;
           const heard = typeof data.text === "string" ? data.text : "";
-          setResult({ ...scoreSpeech(sentence, heard), heard });
+          setResult({ ...scoreSpeech(sentence, heard, skip), heard });
           setState("result");
         } catch {
           if (run === runRef.current) setState("failed");
@@ -204,7 +218,8 @@ export function useSpeechCheck() {
               quietSince = null;
             } else if (voiceMs >= MIN_VOICE_MS) {
               quietSince ??= now;
-              if (now - quietSince >= QUIET_END_MS) {
+              const quietEnd = voiceMs >= enoughVoiceMs ? QUIET_END_MS : QUIET_PAUSE_MS;
+              if (now - quietSince >= quietEnd) {
                 stop();
                 return;
               }

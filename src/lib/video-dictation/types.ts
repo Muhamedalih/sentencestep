@@ -25,6 +25,11 @@ export interface VideoSentence {
   ar: string;
   /** One entry per whitespace-separated word of `en`, in the same order (see splitWords). */
   wordTranslations: VideoWord[];
+  /**
+   * Reading aloud only: the places (in `en` split on spaces) of the names and sounds the learner need not
+   * say, marked on the server (reading-skip-server.ts). Absent when every word is read.
+   */
+  readSkip?: number[];
 }
 
 export type VideoLevel = "A1" | "A2" | "B1" | "B2";

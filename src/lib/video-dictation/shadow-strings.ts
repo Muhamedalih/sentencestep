@@ -25,6 +25,10 @@ export interface ShadowStrings {
   checking: string;
   heard: string;
   nothingHeard: string;
+  /** Under a sentence with names or sounds in it, when reading aloud. */
+  skipHint: string;
+  /** A sentence of names and sounds only: nothing to read. */
+  nothingToRead: string;
   great: string;
   good: string;
   tryAgainTitle: string;
@@ -100,6 +104,8 @@ const ar: ShadowStrings = {
   checking: "جاري تقييم نطقك…",
   heard: "سمعنا:",
   nothingHeard: "لم نسمع صوتك. اقترب من المايكروفون وأعد.",
+  skipHint: "الكلمات الباهتة أسماء أو أصوات، لا تحتاج أن تقرأها.",
+  nothingToRead: "لا شيء للقراءة هنا، أسماء وأصوات فقط.",
   great: "ممتاز",
   good: "جيد",
   tryAgainTitle: "حاول مرة أخرى",
@@ -167,6 +173,8 @@ const en: ShadowStrings = {
   checking: "Checking your reading…",
   heard: "We heard:",
   nothingHeard: "We didn't hear you. Get closer to the microphone and try again.",
+  skipHint: "Faded words are names or sounds: you don't need to read them.",
+  nothingToRead: "Nothing to read here, only names and sounds.",
   great: "Excellent",
   good: "Good",
   tryAgainTitle: "Try again",
@@ -236,6 +244,8 @@ const es: ShadowStrings = {
   checking: "Revisando tu lectura…",
   heard: "Oímos:",
   nothingHeard: "No te oímos. Acércate al micrófono y repite.",
+  skipHint: "Las palabras atenuadas son nombres o sonidos: no hace falta leerlas.",
+  nothingToRead: "Aquí no hay nada que leer, solo nombres y sonidos.",
   great: "Excelente",
   good: "Bien",
   tryAgainTitle: "Inténtalo otra vez",
@@ -304,6 +314,8 @@ const tr: ShadowStrings = {
   checking: "Okuman kontrol ediliyor…",
   heard: "Duyduğumuz:",
   nothingHeard: "Sesini duyamadık. Mikrofona yaklaş ve tekrar dene.",
+  skipHint: "Soluk kelimeler isim ya da ses: onları okuman gerekmez.",
+  nothingToRead: "Burada okunacak bir şey yok, sadece isimler ve sesler.",
   great: "Mükemmel",
   good: "İyi",
   tryAgainTitle: "Tekrar dene",

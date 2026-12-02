@@ -8,8 +8,10 @@ import { createClient } from "@/lib/supabase/server";
  * in, the words heard out. The words are compared with the sentence in the browser
  * (src/lib/video-dictation/speech-score.ts), so the sentence is never sent here.
  *
- * The recording goes to OpenAI's speech-to-text model (gpt-4o-transcribe, English), the most accurate one
- * we have a key for. It is given NO hint of the sentence: a hint makes the model hear the sentence it was
+ * The recording goes to OpenAI's speech-to-text model (gpt-4o-mini-transcribe, English): measured
+ * 2026-12-03 it answered in about 0.7 s where gpt-4o-transcribe took 0.75-1.5 s, with the same words on a
+ * clear reading (the owner found the check too slow; names and sounds that any model mishears are no
+ * longer scored, see reading-skip.ts). It is given NO hint of the sentence: a hint makes the model hear the sentence it was
  * told even when the learner said something else, which is the one thing a reading check must not do.
  * Nothing is stored.
  *
@@ -20,7 +22,7 @@ export const dynamic = "force-dynamic";
 
 const MAX_BYTES = 3 * 1024 * 1024;
 const PER_MINUTE = 30;
-const MODEL = "gpt-4o-transcribe";
+const MODEL = "gpt-4o-mini-transcribe";
 const TIMEOUT_MS = 25_000;
 
 const recent = new Map<string, number[]>();
@@ -73,7 +75,8 @@ export async function POST(request: Request): Promise<NextResponse> {
   } = await supabase.auth.getUser();
   if (!user) return fail("signin", 401);
   const features = await getEffectiveFeatures();
-  if (!features.rollouts.videoShadowing || !features.rollouts.videoMic) return fail("forbidden", 403);
+  if (!features.rollouts.videoShadowing || !features.rollouts.videoMic)
+    return fail("forbidden", 403);
 
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return fail("unavailable", 503);

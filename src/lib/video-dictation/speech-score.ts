@@ -5,13 +5,16 @@
  * read every rule.
  */
 
-/** How one word of the sentence was said: right, nearly right (a letter or two off), or not heard. */
-export type WordMark = "ok" | "close" | "missed";
+/**
+ * How one word of the sentence was said: right, nearly right (a letter or two off), or not heard; "skip" is a
+ * name or a sound the learner need not say (reading-skip.ts), left out of the score.
+ */
+export type WordMark = "ok" | "close" | "missed" | "skip";
 
 export interface SpeechScore {
   /** One mark per word of the sentence, in order (the sentence split on spaces, as it is drawn). */
   marks: WordMark[];
-  /** 0 to 100: right words count whole, nearly right ones half. */
+  /** 0 to 100: right words count whole, nearly right ones half (skipped words do not count). */
   score: number;
   /** The sentence was said well enough to go on. */
   pass: boolean;
@@ -150,24 +153,39 @@ function alignMarks(target: string[], heard: string[]): WordMark[] {
   return marks;
 }
 
+/** How many compared words of the sentence the learner has to say (the skipped ones left out). */
+export function wordsToRead(sentence: string, skip: readonly number[] = []): number {
+  return sentence
+    .split(/\s+/)
+    .filter(Boolean)
+    .reduce((sum, word, at) => sum + (skip.includes(at) ? 0 : speechTokens(word).length), 0);
+}
+
 /**
  * Scores what was heard against the sentence. The marks follow the sentence as it is drawn (split on
- * spaces), so a drawn word that holds two compared words ("well-known") takes the weaker of the two.
+ * spaces), so a drawn word that holds two compared words ("well-known") takes the weaker of the two. The
+ * drawn words at `skip` (names and sounds) are marked "skip" and left out; a sentence with nothing left to
+ * say passes.
  */
-export function scoreSpeech(sentence: string, heard: string): SpeechScore {
+export function scoreSpeech(
+  sentence: string,
+  heard: string,
+  skip: readonly number[] = [],
+): SpeechScore {
   const drawn = sentence.split(/\s+/).filter(Boolean);
   // Which drawn word each compared token belongs to.
   const owner: number[] = [];
   const tokens: string[] = [];
   drawn.forEach((word, at) => {
+    if (skip.includes(at)) return;
     for (const token of speechTokens(word)) {
       tokens.push(token);
       owner.push(at);
     }
   });
   const tokenMarks = alignMarks(tokens, speechTokens(heard));
-  const rank: Record<WordMark, number> = { ok: 2, close: 1, missed: 0 };
-  const marks: WordMark[] = drawn.map(() => "ok");
+  const rank: Record<WordMark, number> = { skip: 3, ok: 2, close: 1, missed: 0 };
+  const marks: WordMark[] = drawn.map((_, at) => (skip.includes(at) ? "skip" : "ok"));
   // A drawn word with nothing to say (a lone dash) stays "ok".
   tokenMarks.forEach((mark, at) => {
     const word = owner[at]!;
@@ -177,6 +195,7 @@ export function scoreSpeech(sentence: string, heard: string): SpeechScore {
     (sum, mark) => sum + (mark === "ok" ? 1 : mark === "close" ? 0.5 : 0),
     0,
   );
-  const score = tokens.length === 0 ? 0 : Math.round((said / tokens.length) * 100);
+  if (tokens.length === 0) return { marks, score: 100, pass: true };
+  const score = Math.round((said / tokens.length) * 100);
   return { marks, score, pass: score >= PASS_SCORE };
 }
