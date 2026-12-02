@@ -277,11 +277,11 @@ export function WriteBar({
 }) {
   // A tap must not take the focus off the typed sentence: the keyboard stays open.
   const keep = { onMouseDown: (event: React.MouseEvent) => event.preventDefault() };
-  const small = "grid size-9 shrink-0 place-items-center rounded-full transition-colors";
+  const small = "grid size-8 shrink-0 place-items-center rounded-full transition-colors";
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-[max(0.6rem,env(safe-area-inset-bottom))]">
       <div
-        className="border-border bg-muted/95 pointer-events-auto flex h-[54px] w-full max-w-[380px] items-center justify-between rounded-full border px-2 shadow-[0_6px_24px_rgba(0,0,0,0.35)] backdrop-blur"
+        className="border-border bg-muted/95 pointer-events-auto flex h-[48px] w-full max-w-[350px] items-center justify-between rounded-full border px-2 shadow-[0_6px_24px_rgba(0,0,0,0.35)] backdrop-blur"
         dir="ltr"
       >
         <div className="flex items-center gap-0.5" role="tablist">
@@ -302,7 +302,7 @@ export function WriteBar({
                   on ? "bg-primary text-primary-foreground" : "text-muted-foreground",
                 )}
               >
-                <Icon className="size-[19px]" aria-hidden="true" />
+                <Icon className="size-[17px]" aria-hidden="true" />
               </button>
             );
           })}
@@ -313,21 +313,21 @@ export function WriteBar({
           onClick={onPrevious}
           disabled={!canPrevious}
           aria-label={strings.previous}
-          className="text-foreground grid size-9 place-items-center disabled:opacity-35"
+          className="text-foreground grid size-8 place-items-center disabled:opacity-35"
         >
-          <ChevronLeft className="size-7" aria-hidden="true" />
+          <ChevronLeft className="size-6" aria-hidden="true" />
         </button>
         <button
           type="button"
           {...keep}
           onClick={onPlayPause}
           aria-label={playing ? strings.pause : strings.play}
-          className="text-foreground grid size-10 place-items-center"
+          className="text-foreground grid size-9 place-items-center"
         >
           {playing ? (
-            <Pause className="size-7 fill-current" aria-hidden="true" />
+            <Pause className="size-6 fill-current" aria-hidden="true" />
           ) : (
-            <Play className="size-7 translate-x-0.5 fill-current" aria-hidden="true" />
+            <Play className="size-6 translate-x-0.5 fill-current" aria-hidden="true" />
           )}
         </button>
         <button
@@ -336,9 +336,9 @@ export function WriteBar({
           onClick={onNext}
           disabled={!canNext}
           aria-label={strings.next}
-          className="text-foreground grid size-9 place-items-center disabled:opacity-35"
+          className="text-foreground grid size-8 place-items-center disabled:opacity-35"
         >
-          <ChevronRight className="size-7" aria-hidden="true" />
+          <ChevronRight className="size-6" aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -348,7 +348,7 @@ export function WriteBar({
           className={cn(small, rate !== 1 ? "text-primary" : "text-foreground/80")}
         >
           {rate === 1 ? (
-            <Turtle className="size-[21px]" aria-hidden="true" />
+            <Turtle className="size-[19px]" aria-hidden="true" />
           ) : (
             <span className="text-[12px] font-semibold tabular-nums">{rate}×</span>
           )}
@@ -362,9 +362,9 @@ export function WriteBar({
           className={cn(small, subtitles ? "text-primary" : "text-foreground/80")}
         >
           {subtitles ? (
-            <Eye className="size-[21px]" aria-hidden="true" />
+            <Eye className="size-[19px]" aria-hidden="true" />
           ) : (
-            <EyeOff className="size-[21px]" aria-hidden="true" />
+            <EyeOff className="size-[19px]" aria-hidden="true" />
           )}
         </button>
       </div>
