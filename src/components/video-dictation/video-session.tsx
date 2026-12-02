@@ -111,6 +111,7 @@ import {
   SpeakCheck,
   TranscriptSheet,
 } from "./video-shadow";
+import { ListenBar, ListenList, ListenTabs, ListenTopBar } from "./video-listen";
 import { PLAYER_STATE } from "./youtube-api";
 
 /** The learner's choice to hide the words, remembered per browser: a convenience, never the source of truth for anything. */
@@ -221,6 +222,10 @@ export function VideoSession({
   const [flowTask, setFlowTask] = useState<"type" | "say" | null>(null);
   const [flowListening, setFlowListening] = useState(false);
   const flowOnceRef = useRef(false);
+  // Listen on a phone: Repeat keeps playing the sentence in hand from its start until it is turned off.
+  const [repeatOn, setRepeatOn] = useState(false);
+  const repeatRef = useRef(false);
+  repeatRef.current = repeatOn;
   const [transcriptOpen, setTranscriptOpen] = useState(false);
   // The end reached: of a part, of the hard sentences, or of the whole video (said); null while practising.
   const [ending, setEnding] = useState<null | { kind: "part" | "hard" | "video"; count: number }>(
@@ -379,7 +384,13 @@ export function VideoSession({
         return;
       }
       setAdPlaying(false);
-      const at = flowIndexAt(sentences, player.getTime());
+      const time = player.getTime();
+      const held = sentences[live.current.index];
+      if (repeatRef.current && held && time >= held.endSeconds) {
+        player.seekTo(replayPosition(held.startSeconds));
+        return;
+      }
+      const at = flowIndexAt(sentences, time);
       if (at >= 0 && at !== live.current.index) move({ index: at });
     }, POLL_MS);
   }, [lesson.durationSeconds, move, sentences, stopPolling]);
@@ -980,6 +991,8 @@ export function VideoSession({
   // The phone layout: the video edge to edge on top, the sentence, and the buttons in a bar at the foot of
   // what is visible (right above the keyboard while it is open).
   const phoneLayout = playerV2 && viewport.phone && phase !== "done";
+  // The phone look copied from the owner's reference (2026-12-02): top row, tabs, sentence card and list, floating bar.
+  const listenLayout = shadowing && phoneLayout;
   const portrait = playerV2 && lesson.portrait === true;
   const counterLine = fill(strings.progress, {
     n: Math.min(phase === "done" ? partSize : index - part.start + 1, partSize),
@@ -998,6 +1011,34 @@ export function VideoSession({
   const spoken = shadowing && mode === "shadow";
   const flowing = shadowing && mode === "flow";
   const panel = (spoken || flowing) && phase !== "armed";
+
+  // Listen plays the whole video on, so its list and counter are the whole video; the other ways keep the part.
+  const listRange = flowing ? { start: 0, end: sentences.length } : part;
+  const showList = listenLayout && mode !== "write";
+  const listenPlaying = flowing ? flowPlaying && phase === "listening" : phase === "listening";
+  const jumpTo = (at: number) => {
+    if (flowing) flowSeek(at);
+    else goTo(at);
+  };
+  const listenPlayPause = () => {
+    if (phase === "armed") startFromChooser();
+    else if (flowing) {
+      if (listenPlaying) flowPause();
+      else flowPlay();
+    } else if (phase === "listening") {
+      stopPolling();
+      stopEndRef.current = null;
+      pendingStopRef.current = null;
+      controlsRef.current?.pause();
+      move({ phase: "typing" });
+      setFocusTick((n) => n + 1);
+    } else replay();
+  };
+  const listenNext = () => {
+    if (flowing || phase === "armed") {
+      if (index + 1 < listRange.end) jumpTo(index + 1);
+    } else handleSentenceDone();
+  };
 
   /** The buttons of the header (laptop) or of the phone bar: the same actions, two sizes. */
   const toolButtons = (inBar: boolean) => {
@@ -1125,6 +1166,35 @@ export function VideoSession({
       makeRoom={canEditStops && editingStops && phase !== "done"}
       phone={phoneLayout ? viewport : null}
     >
+      {listenLayout && (
+        <ListenTopBar
+          backLabel={strings.back}
+          progress={
+            ((index - listRange.start + 1) / Math.max(1, listRange.end - listRange.start)) * 100
+          }
+          n={Math.min(index - listRange.start + 1, listRange.end - listRange.start)}
+          total={listRange.end - listRange.start}
+          tools={
+            canEditStops ? (
+              <button
+                type="button"
+                onClick={() => setEditingStops((open) => !open)}
+                aria-pressed={editingStops}
+                aria-label={strings.stopsOpen}
+                className="bg-muted relative grid size-9 shrink-0 place-items-center rounded-full"
+              >
+                <SlidersHorizontal className="size-4" aria-hidden="true" />
+                {stops.state !== "saved" && (
+                  <span
+                    className="bg-destructive absolute -top-0.5 -right-0.5 size-2.5 rounded-full"
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            ) : null
+          }
+        />
+      )}
       {!phoneLayout && (
         <>
           <header className="mx-auto flex w-full max-w-[640px] items-center gap-3 px-4 pt-3 pb-2 lg:max-w-[1000px]">
@@ -1154,6 +1224,7 @@ export function VideoSession({
         className={cn(
           "mx-auto flex w-full max-w-[640px] flex-1 flex-col px-4 pt-3 pb-8",
           phoneLayout && "min-h-0 overflow-hidden pt-0 pb-2",
+          listenLayout && "px-0 pb-0",
           // Laptop and wider: one screen without scrolling (see FitArea): the video is sized from the window's height and the sentence fills what is left.
           phase !== "done" && "lg:min-h-0 lg:max-w-[1000px] lg:items-center lg:pt-2 lg:pb-3",
         )}
@@ -1165,7 +1236,7 @@ export function VideoSession({
             phoneLayout && "shrink-0",
           )}
         >
-          <div className={cn("lg:w-fit lg:max-w-full", phoneLayout && "-mx-4")}>
+          <div className={cn("lg:w-fit lg:max-w-full", phoneLayout && !listenLayout && "-mx-4")}>
             <div
               className={cn(
                 "relative w-full overflow-hidden rounded-xl bg-black lg:w-auto",
@@ -1185,7 +1256,7 @@ export function VideoSession({
               ) : (
                 <div ref={hostRef} className="absolute inset-0 [&_iframe]:size-full" />
               )}
-              {phoneLayout && (
+              {phoneLayout && !listenLayout && (
                 <Link
                   href="/learn/video"
                   aria-label={strings.back}
@@ -1195,7 +1266,7 @@ export function VideoSession({
                 </Link>
               )}
             </div>
-            {phoneLayout && (
+            {phoneLayout && !listenLayout && (
               <div className="bg-muted/70 h-[3px] w-full">
                 <div
                   className="bg-primary h-full transition-[width] duration-300"
@@ -1207,6 +1278,7 @@ export function VideoSession({
               className={cn(
                 "text-muted-foreground mt-2 flex items-center justify-between gap-2 text-xs",
                 phoneLayout && "mt-1.5 px-4 text-[11px]",
+                listenLayout && "hidden",
               )}
               dir="ltr"
             >
@@ -1304,6 +1376,9 @@ export function VideoSession({
         ) : (
           sentence && (
             <>
+              {listenLayout && (
+                <ListenTabs mode={mode} strings={shadowCopy} onChange={chooseMode} />
+              )}
               <FitArea
                 watch={`${sentence.id}:${phase === "armed"}:${mode}:${flowTask}:${flowPlaying}`}
                 areaRef={sentenceAreaRef}
@@ -1324,7 +1399,7 @@ export function VideoSession({
                     </p>
                   )}
                 </div>
-                <div className="relative">
+                <div className={cn("relative", listenLayout && !showList && "px-4 pb-24")}>
                   {/* While the speakers are silent the sentence keeps its place (so nothing jumps) but is not seen. */}
                   <div
                     className={cn(
@@ -1335,7 +1410,43 @@ export function VideoSession({
                     )}
                     aria-hidden={quiet || undefined}
                   >
-                    {shadowing && phase === "armed" ? (
+                    {showList ? (
+                      <ListenList
+                        sentences={sentences}
+                        from={listRange.start}
+                        to={listRange.end}
+                        current={index}
+                        playing={listenPlaying && flowing}
+                        hideWords={hideWords}
+                        getTime={getPlayerTime}
+                        onJump={jumpTo}
+                        card={
+                          spoken && phase !== "armed" ? (
+                            <SpeakCheck
+                              sentence={sentence}
+                              listening={phase === "listening"}
+                              startKey={micKey}
+                              hideWords={hideWords}
+                              maxSeconds={recordSeconds(sentence.startSeconds, sentence.endSeconds)}
+                              strings={shadowCopy}
+                              nextLabel={shadowCopy.next}
+                              autoNext
+                              card
+                              extra={
+                                <HardButton
+                                  hard={hard.has(index)}
+                                  strings={shadowCopy}
+                                  onToggle={() => toggleHard(index)}
+                                />
+                              }
+                              onListen={replay}
+                              onNext={handleSentenceDone}
+                              onVoice={addVoice}
+                            />
+                          ) : undefined
+                        }
+                      />
+                    ) : shadowing && phase === "armed" && !listenLayout ? (
                       <ModeChooser
                         mode={mode}
                         partLine={
@@ -1508,7 +1619,24 @@ export function VideoSession({
           )
         )}
       </main>
-      {phoneLayout && (
+      {listenLayout && (
+        <ListenBar
+          strings={shadowCopy}
+          rate={rate}
+          subtitles={!hideWords}
+          playing={listenPlaying}
+          repeatOn={flowing && repeatOn}
+          canPrevious={index > listRange.start}
+          canNext={index + 1 < listRange.end || (!flowing && phase !== "armed")}
+          onSlow={cycleRate}
+          onSubtitles={toggleHideWords}
+          onPrevious={() => jumpTo(Math.max(listRange.start, index - 1))}
+          onPlayPause={listenPlayPause}
+          onNext={listenNext}
+          onRepeat={() => (flowing ? setRepeatOn((on) => !on) : replay())}
+        />
+      )}
+      {phoneLayout && !listenLayout && (
         <div className="shrink-0 px-4 pt-1.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="border-border bg-muted/60 mx-auto flex max-w-[440px] items-center justify-around rounded-full border px-2 py-1.5 backdrop-blur">
             {toolButtons(true)}
