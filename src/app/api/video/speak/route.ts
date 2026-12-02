@@ -73,7 +73,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   } = await supabase.auth.getUser();
   if (!user) return fail("signin", 401);
   const features = await getEffectiveFeatures();
-  if (!features.rollouts.videoShadowing) return fail("forbidden", 403);
+  if (!features.rollouts.videoShadowing || !features.rollouts.videoMic) return fail("forbidden", 403);
 
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return fail("unavailable", 503);

@@ -61,23 +61,26 @@ export function ModeIcon({ mode, className }: { mode: PracticeMode; className?: 
 /** Before the first play: the three ways of practising, the chosen one marked, and Start. */
 export function ModeChooser({
   mode,
+  modes,
   partLine,
   strings,
   onChange,
   onStart,
 }: {
   mode: PracticeMode;
+  modes: readonly PracticeMode[];
   /** "Part 2 of 5 · 10 sentences" for a long video, else null. */
   partLine: string | null;
   strings: ShadowStrings;
   onChange: (mode: PracticeMode) => void;
   onStart: () => void;
 }) {
-  const options: { id: PracticeMode; title: string; hint: string }[] = [
+  const all: { id: PracticeMode; title: string; hint: string }[] = [
     { id: "shadow", title: strings.modeShadow, hint: strings.modeShadowHint },
     { id: "flow", title: strings.modeFlow, hint: strings.modeFlowHint },
     { id: "write", title: strings.modeWrite, hint: strings.modeWriteHint },
   ];
+  const options = all.filter((option) => modes.includes(option.id));
   return (
     <div className="mx-auto w-full max-w-[460px]" dir="ltr">
       {partLine && (

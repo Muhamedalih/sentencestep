@@ -77,6 +77,7 @@ import {
   MODE_STORAGE_KEY,
   nextIndex,
   nextMode,
+  availableModes,
   parseMode,
   parseStoredPart,
   PART_STORAGE_PREFIX,
@@ -157,6 +158,7 @@ export function VideoSession({
   wordClips = {},
   playerV2 = false,
   shadowing = false,
+  microphone = false,
   mistakeSound = false,
 }: {
   lesson: VideoLesson;
@@ -177,6 +179,8 @@ export function VideoSession({
   playerV2?: boolean;
   /** The "videoShadowing" permission: Read aloud (microphone) / Non-stop / Write, parts, transcript. */
   shadowing?: boolean;
+  /** The "videoMic" permission: the Read aloud (microphone) way. */
+  microphone?: boolean;
   /** The "videoMistakeSound" permission: a soft sound when a wrong letter is typed. */
   mistakeSound?: boolean;
 }) {
@@ -207,7 +211,8 @@ export function VideoSession({
 
   // Shadowing ("videoShadowing"): how the learner practises, the part of a long video, the sentences
   // marked hard, and Non-stop's own state. Without the permission: Write, one part.
-  const [mode, setMode] = useState<PracticeMode>(shadowing ? "shadow" : "write");
+  const modes = availableModes(microphone);
+  const [mode, setMode] = useState<PracticeMode>(shadowing ? (modes[0] ?? "write") : "write");
   const parts = useMemo(
     () => (shadowing ? splitParts(sentences.length) : [{ start: 0, end: sentences.length }]),
     [sentences.length, shadowing],
@@ -861,7 +866,7 @@ export function VideoSession({
     if (!shadowing) return;
     try {
       const stored = parseMode(window.localStorage.getItem(MODE_STORAGE_KEY));
-      if (stored) setMode(stored);
+      if (stored && modes.includes(stored)) setMode(stored);
       const at = parseStoredPart(
         window.localStorage.getItem(`${PART_STORAGE_PREFIX}${lesson.id}`),
         parts.length,
@@ -1102,7 +1107,7 @@ export function VideoSession({
           <button
             type="button"
             {...keepFocus}
-            onClick={() => chooseMode(nextMode(mode))}
+            onClick={() => chooseMode(nextMode(mode, modes))}
             aria-label={fill(shadowCopy.switchMode, { mode: modeLabel(mode, shadowCopy) })}
             title={fill(shadowCopy.switchMode, { mode: modeLabel(mode, shadowCopy) })}
             className={cn(base, on)}
@@ -1433,7 +1438,7 @@ export function VideoSession({
           sentence && (
             <>
               {listenLayout && mode !== "write" && (
-                <ListenTabs mode={mode} strings={shadowCopy} onChange={chooseMode} />
+                <ListenTabs mode={mode} modes={modes} strings={shadowCopy} onChange={chooseMode} />
               )}
               <FitArea
                 watch={`${sentence.id}:${phase === "armed"}:${mode}:${flowTask}:${flowPlaying}`}
@@ -1511,6 +1516,7 @@ export function VideoSession({
                     ) : shadowing && phase === "armed" && !listenLayout ? (
                       <ModeChooser
                         mode={mode}
+                        modes={modes}
                         partLine={
                           parts.length > 1
                             ? fill(shadowCopy.partLine, {
@@ -1685,6 +1691,7 @@ export function VideoSession({
       {listenLayout && mode === "write" && (
         <WriteBar
           mode={mode}
+          modes={modes}
           strings={shadowCopy}
           rate={rate}
           subtitles={!hideWords}
