@@ -1012,7 +1012,9 @@ export function VideoSession({
                   ? "lg:h-[max(10rem,min(40svh,calc(100svh-480px)))]"
                   : "lg:h-[max(11rem,min(48svh,calc(100svh-340px)))]",
                 // An upright Short gets a square box (a 16:9 one on a phone while the keyboard is open).
-                portrait && !(phoneLayout && viewport.keyboard) ? "aspect-square" : "aspect-video",
+                portrait && !(phoneLayout && (viewport.keyboard || (spoken && phase !== "armed")))
+                  ? "aspect-square"
+                  : "aspect-video",
                 phoneLayout && "rounded-none",
               )}
             >
