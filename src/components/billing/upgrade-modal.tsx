@@ -461,7 +461,7 @@ function Content({
   rowDir: "rtl" | "ltr";
   onClose: () => void;
 }) {
-  const { t, locale } = useLocale();
+  const { t, locale, displayLocale } = useLocale();
   const formId = useId();
   const [step, setStep] = useState<"offer" | "pay">("offer");
   const [progress, setProgress] = useState<GateProgress | null>(null);
@@ -541,6 +541,8 @@ function Content({
   }
 
   if (step === "offer" && request.variant === "subscribeReminder") {
+    // The same language as the rest of this pop-up (its own words follow locale ?? displayLocale).
+    const sr = subscribeReminderStrings(locale ?? displayLocale);
     const small = cn(BIG_BUTTON, "h-[56px] rounded-[16px] text-[17px] sm:text-[18px]");
     const press = () => void recordSubscribeReminderPress(selectedId).catch(() => undefined);
     return (
@@ -553,14 +555,14 @@ function Content({
         rating={
           data.rating && (
             <div className="mt-1.5 flex items-center justify-center gap-2 text-[12.5px] text-[#a9acc0]">
-              <span dir="auto">{s.ratingsLine.replace("{count}", data.rating.count)}</span>
+              <span dir="auto">{sr.ratingsLine.replace("{count}", data.rating.count)}</span>
               <span aria-hidden="true">·</span>
               <b dir="ltr" className="text-sm font-medium text-white">
                 {data.rating.average}
               </b>
               <ShiningStars
                 value={Number(data.rating.average)}
-                label={s.ratingAria.replace("{rating}", data.rating.average)}
+                label={sr.ratingAria.replace("{rating}", data.rating.average)}
               />
             </div>
           )
@@ -739,7 +741,7 @@ function Content({
     const bf =
       request.variant === "blackFriday"
         ? blackFridayStrings(locale)
-        : subscribeReminderStrings(locale);
+        : subscribeReminderStrings(locale ?? displayLocale);
     return (
       <form id={formId} action={formAction} className="flex flex-col">
         <input type="hidden" name="plan" value={selected.id} />

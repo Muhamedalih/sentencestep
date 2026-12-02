@@ -21,6 +21,10 @@ export interface SubscribeReminderStrings {
   footer: string;
   later: string;
   plansLabel: string;
+  /** {count}: how many ratings, already formatted. */
+  ratingsLine: string;
+  /** {rating}: the average. */
+  ratingAria: string;
   /** Step two: only the way to pay. */
   methodTitle: string;
   /** {plan}: the plan's name. */
@@ -48,6 +52,8 @@ const ar: SubscribeReminderStrings = {
   footer: "دفع آمن · لا يوجد تجديد تلقائي · اشتراك لمرة واحدة",
   later: "لاحقًا",
   plansLabel: "الخطط",
+  ratingsLine: "أكثر من {count} تقييم",
+  ratingAria: "متوسط التقييم {rating} من 5",
   methodTitle: "اختر طريقة الدفع",
   methodSub: "اشتراك {plan}",
   continueCta: "متابعة الدفع",
@@ -73,6 +79,8 @@ const en: SubscribeReminderStrings = {
   footer: "Secure payment · No auto-renewal · One-time purchase",
   later: "Later",
   plansLabel: "Plans",
+  ratingsLine: "{count}+ ratings",
+  ratingAria: "Average rating {rating} out of 5",
   methodTitle: "Choose how to pay",
   methodSub: "{plan} plan",
   continueCta: "Continue to payment",
