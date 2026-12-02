@@ -8,6 +8,7 @@ import { fill } from "@/lib/video-dictation/strings";
 import type { VideoStrings } from "@/lib/video-dictation/strings";
 
 import { VideoCard } from "./video-card";
+import { VideoCardShadow } from "./video-card-shadow";
 import { VideoHeader } from "./video-header";
 import { ShelfSection } from "./video-shelf-section";
 
@@ -173,6 +174,7 @@ function ShelfCard({ card, strings }: { card: VideoCardData; strings: VideoStrin
           {fill(strings.sentenceCount, { n: card.sentenceCount })}
         </span>
       </p>
+      <VideoCardShadow videoId={card.id} sentenceCount={card.sentenceCount} />
     </Link>
   );
 }

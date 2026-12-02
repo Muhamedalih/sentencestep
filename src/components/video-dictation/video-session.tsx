@@ -20,8 +20,12 @@ import {
   Eye,
   EyeOff,
   Gauge,
+  Keyboard,
+  ListOrdered,
+  Mic,
   Play,
   RotateCcw,
+  Shuffle,
   SlidersHorizontal,
 } from "lucide-react";
 
@@ -68,6 +72,23 @@ import {
   sendsDeviceReport,
 } from "@/lib/video-dictation/device-diag";
 import { fill, videoStrings } from "@/lib/video-dictation/strings";
+import {
+  DONE_STORAGE_PREFIX,
+  isSpoken,
+  MODE_STORAGE_KEY,
+  nextIndex,
+  nextMode,
+  parseMode,
+  parseStoredPart,
+  PART_STORAGE_PREFIX,
+  partOf,
+  splitParts,
+  spokenMinutes,
+  turnSeconds,
+  type PracticeMode,
+  type ShadowStep,
+} from "@/lib/video-dictation/shadow";
+import { shadowStrings } from "@/lib/video-dictation/shadow-strings";
 import type { VideoLesson, VideoSentence } from "@/lib/video-dictation/types";
 
 import { useYouTubePlayer, type PlayerControls } from "./use-youtube-player";
@@ -82,6 +103,7 @@ import { VideoStopsEditor } from "./video-stops-editor";
 import { useLineFollow } from "./use-line-follow";
 import { usePhoneViewport, type PhoneViewport } from "./use-phone-viewport";
 import { VideoFrame } from "./video-frame";
+import { ModeChooser, modeLabel, PartFinish, ShadowPanel, TranscriptSheet } from "./video-shadow";
 import { PLAYER_STATE } from "./youtube-api";
 
 /** The learner's choice to hide the words, remembered per browser: a convenience, never the source of truth for anything. */
@@ -125,6 +147,7 @@ export function VideoSession({
   silenceWave = false,
   wordClips = {},
   playerV2 = false,
+  shadowing = false,
 }: {
   lesson: VideoLesson;
   nextLessonId: string | null;
@@ -142,9 +165,12 @@ export function VideoSession({
   wordClips?: Record<string, string>;
   /** The "videoPlayerV2" permission: smaller YouTube writing, a Short that fills its box, and on a phone the bar above the keyboard. */
   playerV2?: boolean;
+  /** The "videoShadowing" permission: Shadow / Write / Mix, the three steps of a said sentence, parts, transcript. */
+  shadowing?: boolean;
 }) {
   const { locale } = useLocale();
   const strings = videoStrings(locale);
+  const shadowCopy = shadowStrings(locale);
   // The sentences' times are state only so an Admin can move them by hand and test them at once.
   const [sentences, setSentences] = useState<VideoSentence[]>(lesson.sentences);
   const [editingStops, setEditingStops] = useState(false);
@@ -166,6 +192,33 @@ export function VideoSession({
   const [needsTap, setNeedsTap] = useState(false);
   const [focusTick, setFocusTick] = useState(0);
   const [summary, setSummary] = useState<Summary | null>(null);
+
+  // Shadowing ("videoShadowing"): how the learner practises, the part of a long video, the step of the
+  // sentence in hand, auto mode, and the sentences marked hard. Without the permission: Write, one part.
+  const [mode, setMode] = useState<PracticeMode>(shadowing ? "shadow" : "write");
+  const parts = useMemo(
+    () => (shadowing ? splitParts(sentences.length) : [{ start: 0, end: sentences.length }]),
+    [sentences.length, shadowing],
+  );
+  const [partAt, setPartAt] = useState(0);
+  const [only, setOnly] = useState<number[] | null>(null);
+  const [step, setStep] = useState<ShadowStep>(0);
+  const [auto, setAuto] = useState(false);
+  const [repeats, setRepeats] = useState(1);
+  const [hard, setHard] = useState<Set<number>>(() => new Set());
+  const [turnId, setTurnId] = useState(0);
+  const [transcriptOpen, setTranscriptOpen] = useState(false);
+  // The end reached: of a part, of the hard sentences, or of the whole video (said); null while practising.
+  const [ending, setEnding] = useState<null | { kind: "part" | "hard" | "video"; count: number }>(
+    null,
+  );
+  const shadowLive = useRef({ mode, partAt, only, step, auto, repeats, round: 1, spoken: 0 });
+  shadowLive.current.mode = mode;
+  shadowLive.current.partAt = partAt;
+  shadowLive.current.only = only;
+  shadowLive.current.step = step;
+  shadowLive.current.auto = auto;
+  shadowLive.current.repeats = repeats;
 
   // What the player's own callbacks and the timers read: always the latest, never a stale render.
   const live = useRef<{ index: number; phase: Phase }>({ index: 0, phase: "armed" });
@@ -401,6 +454,11 @@ export function VideoSession({
       const { phase: current, index: at } = live.current;
       const sentence = sentences[at];
       if (current === "armed" && sentence) {
+        // A long video carried on from a later part: go to its first sentence instead of the video's start.
+        const player = controlsRef.current;
+        if (player && at > 0 && player.getTime() < sentence.startSeconds - 2) {
+          player.seekTo(replayPosition(sentence.startSeconds));
+        }
         move({ phase: "listening" });
         startPolling(sentence.endSeconds, sentence.startSeconds);
         // Started with the mouse on YouTube's own button: the keyboard belongs to the sentence again.
@@ -531,8 +589,50 @@ export function VideoSession({
   /** The sentence is typed whole: on to the next one, or the end. */
   const handleSentenceDone = useCallback(() => {
     const player = controlsRef.current;
-    const next = live.current.index + 1;
-    if (next >= sentences.length) {
+    const current = live.current.index;
+    const { partAt: partNow, only: onlyNow, mode: modeNow } = shadowLive.current;
+    const found = shadowing
+      ? nextIndex(current, parts[partNow] ?? { start: 0, end: sentences.length }, onlyNow)
+      : current + 1 < sentences.length
+        ? current + 1
+        : null;
+    shadowLive.current.round = 1;
+    setStep(0);
+    if (shadowing && found === null) {
+      const lastPart = partNow >= parts.length - 1;
+      const kind = onlyNow ? "hard" : lastPart ? "video" : "part";
+      // Written to the end the old way: the typing finish screen, as before.
+      if (!(kind === "video" && modeNow === "write")) {
+        stopPolling();
+        player?.pause();
+        report.send();
+        const part = parts[partNow];
+        try {
+          if (kind === "part") {
+            window.localStorage.setItem(`${PART_STORAGE_PREFIX}${lesson.id}`, String(partNow + 1));
+          } else if (kind === "video") {
+            window.localStorage.removeItem(`${PART_STORAGE_PREFIX}${lesson.id}`);
+            window.localStorage.setItem(`${DONE_STORAGE_PREFIX}${lesson.id}`, modeNow);
+          }
+        } catch {
+          // Not remembered: the next visit starts at the first part.
+        }
+        setEnding({
+          kind,
+          count: onlyNow ? onlyNow.length : part ? part.end - part.start : sentences.length,
+        });
+        move({ phase: "done" });
+        return;
+      }
+      try {
+        window.localStorage.removeItem(`${PART_STORAGE_PREFIX}${lesson.id}`);
+        window.localStorage.setItem(`${DONE_STORAGE_PREFIX}${lesson.id}`, "write");
+      } catch {
+        // Not remembered.
+      }
+    }
+    const next = found ?? sentences.length;
+    if (next >= sentences.length || found === null) {
       stopPolling();
       player?.pause();
       report.send();
@@ -551,6 +651,8 @@ export function VideoSession({
     if (!sentence) return;
     setNeedsTap(false);
     move({ index: next, phase: "listening" });
+    // Not the sentence right after (only the hard ones): go to it first.
+    if (player && next !== current + 1) player.seekTo(replayPosition(sentence.startSeconds));
     if (player && player.getState() !== PLAYER_STATE.PLAYING) {
       // Apple's sound comes back late after a plain pause but at once after a seek: put the video a little before the sentence's first word.
       const back = resumePosition(sentence.startSeconds, player.getTime(), biasRef.current > 0);
@@ -567,7 +669,7 @@ export function VideoSession({
       }, 1200);
     }
     startPolling(sentence.endSeconds, sentence.startSeconds);
-  }, [move, report, sentences, startPolling, stopPolling]);
+  }, [lesson.id, move, parts, report, sentences, shadowing, startPolling, stopPolling]);
 
   const handleKeystroke = useCallback((correct: boolean) => {
     stats.current.total += 1;
@@ -580,10 +682,132 @@ export function VideoSession({
     recordMissedWord(stats.current.missed, word, meaning);
   }, []);
 
+  const getPlayerTime = useCallback(() => controlsRef.current?.getTime(), []);
+
   const tapToContinue = () => {
     setNeedsTap(false);
     controls.play();
   };
+
+  // The way chosen last time and the part reached in this video, remembered in this browser.
+  useEffect(() => {
+    if (!shadowing) return;
+    try {
+      const stored = parseMode(window.localStorage.getItem(MODE_STORAGE_KEY));
+      if (stored) setMode(stored);
+      const at = parseStoredPart(
+        window.localStorage.getItem(`${PART_STORAGE_PREFIX}${lesson.id}`),
+        parts.length,
+      );
+      const start = parts[at]?.start ?? 0;
+      if (at > 0 && live.current.phase === "armed") {
+        setPartAt(at);
+        move({ index: start });
+      }
+    } catch {
+      // Storage is blocked: Shadow, from the first part.
+    }
+    // Read once when the video opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lesson.id, shadowing]);
+
+  const chooseMode = useCallback((next: PracticeMode) => {
+    setMode(next);
+    setStep(0);
+    shadowLive.current.round = 1;
+    try {
+      window.localStorage.setItem(MODE_STORAGE_KEY, next);
+    } catch {
+      // Not remembered.
+    }
+    setFocusTick((n) => n + 1);
+  }, []);
+
+  const startFromChooser = () => {
+    playAskedRef.current = performance.now();
+    controls.play();
+  };
+
+  /** The learner's turn is over (the ring ran out): counted as spoken; in auto mode the video goes on by itself. */
+  const turnDone = useCallback(() => {
+    const at = live.current.index;
+    const current = sentences[at];
+    if (!current || live.current.phase !== "typing") return;
+    shadowLive.current.spoken += Math.max(0, current.endSeconds - current.startSeconds);
+    const { auto: autoNow, repeats: times, round } = shadowLive.current;
+    if (!autoNow) return;
+    if (round < times) {
+      shadowLive.current.round = round + 1;
+      replay();
+    } else {
+      handleSentenceDone();
+    }
+  }, [handleSentenceDone, replay, sentences]);
+
+  /** Listen -> Blind -> Together: the next step plays the same sentence again. */
+  const nextStep = useCallback(() => {
+    setStep((current) => (current < 2 ? ((current + 1) as ShadowStep) : current));
+    setTurnId((n) => n + 1);
+    replay();
+  }, [replay]);
+
+  /** Together is over: it counts as spoken, then the next sentence. */
+  const nextSentenceSaid = useCallback(() => {
+    const current = sentences[live.current.index];
+    if (current && shadowLive.current.step === 2 && live.current.phase === "typing") {
+      shadowLive.current.spoken += Math.max(0, current.endSeconds - current.startSeconds);
+    }
+    handleSentenceDone();
+  }, [handleSentenceDone, sentences]);
+
+  const sayAgain = useCallback(() => {
+    setTurnId((n) => n + 1);
+    if (live.current.phase === "armed") return;
+    replay();
+  }, [replay]);
+
+  const toggleHard = useCallback((at: number) => {
+    setHard((current) => {
+      const next = new Set(current);
+      if (next.has(at)) next.delete(at);
+      else next.add(at);
+      return next;
+    });
+  }, []);
+
+  /** Goes to one sentence (the transcript, Redo hard, the next part) and plays it from the first step. */
+  const goTo = useCallback(
+    (at: number) => {
+      setTranscriptOpen(false);
+      setEnding(null);
+      setSummary(null);
+      setStep(0);
+      shadowLive.current.round = 1;
+      const nextPart = partOf(parts, at);
+      setPartAt(nextPart);
+      shadowLive.current.partAt = nextPart;
+      previewSentence(at);
+    },
+    [parts, previewSentence],
+  );
+
+  const playHardOnly = useCallback(
+    (list: number[]) => {
+      const sorted = [...list].sort((a, b) => a - b);
+      const first = sorted[0];
+      if (first === undefined) return;
+      setOnly(sorted);
+      shadowLive.current.only = sorted;
+      goTo(first);
+    },
+    [goTo],
+  );
+
+  const playAll = useCallback(() => {
+    setOnly(null);
+    shadowLive.current.only = null;
+    setTranscriptOpen(false);
+  }, []);
 
   const sentence = sentences[index];
   const reducedMotion = useReducedMotion() ?? false;
@@ -593,20 +817,28 @@ export function VideoSession({
     const time = controlsRef.current?.getTime();
     return start === undefined || time === undefined ? Infinity : start - time;
   }, [sentences]);
-  const progress = phase === "done" ? 100 : (index / Math.max(1, sentences.length)) * 100;
+  const part = parts[partAt] ?? { start: 0, end: sentences.length };
+  const partSize = Math.max(1, part.end - part.start);
+  const progress = phase === "done" ? 100 : (Math.max(0, index - part.start) / partSize) * 100;
   const viewport = usePhoneViewport(playerV2);
   // The phone layout: the video edge to edge on top, the sentence, and the buttons in a bar at the foot of
   // what is visible (right above the keyboard while it is open).
   const phoneLayout = playerV2 && viewport.phone && phase !== "done";
   const portrait = playerV2 && lesson.portrait === true;
-  const counter = fill(strings.progress, {
-    n: Math.min(phase === "done" ? sentences.length : index + 1, sentences.length),
-    total: sentences.length,
+  const counterLine = fill(strings.progress, {
+    n: Math.min(phase === "done" ? partSize : index - part.start + 1, partSize),
+    total: partSize,
   });
   // Phone layout: the video and the page never move; only the sentence's own box scrolls, one line up
   // each time the letter being typed reaches a new line (see useLineFollow).
   const sentenceAreaRef = useRef<HTMLDivElement>(null);
   useLineFollow(sentenceAreaRef, phoneLayout, reducedMotion);
+  const counter =
+    parts.length > 1
+      ? `${fill(shadowCopy.partProgress, { n: partAt + 1, total: parts.length })} · ${counterLine}`
+      : counterLine;
+  // The sentence in hand is said aloud (Shadow, or Mix but for every fifth).
+  const spoken = shadowing && isSpoken(mode, index);
 
   /** The buttons of the header (laptop) or of the phone bar: the same actions, two sizes. */
   const toolButtons = (inBar: boolean) => {
@@ -636,6 +868,36 @@ export function VideoSession({
                 aria-hidden="true"
               />
             )}
+          </button>
+        )}
+        {shadowing && (
+          <button
+            type="button"
+            {...keepFocus}
+            onClick={() => chooseMode(nextMode(mode))}
+            aria-label={fill(shadowCopy.switchMode, { mode: modeLabel(mode, shadowCopy) })}
+            title={fill(shadowCopy.switchMode, { mode: modeLabel(mode, shadowCopy) })}
+            className={cn(base, on)}
+          >
+            {mode === "shadow" ? (
+              <Mic className={icon} aria-hidden="true" />
+            ) : mode === "write" ? (
+              <Keyboard className={icon} aria-hidden="true" />
+            ) : (
+              <Shuffle className={icon} aria-hidden="true" />
+            )}
+          </button>
+        )}
+        {shadowing && (
+          <button
+            type="button"
+            {...keepFocus}
+            onClick={() => setTranscriptOpen(true)}
+            aria-label={shadowCopy.transcript}
+            title={shadowCopy.transcript}
+            className={cn(base, (transcriptOpen || only) && on)}
+          >
+            <ListOrdered className={icon} aria-hidden="true" />
           </button>
         )}
         <button
@@ -753,7 +1015,11 @@ export function VideoSession({
           <div className={cn("lg:w-fit lg:max-w-full", phoneLayout && "-mx-4")}>
             <div
               className={cn(
-                "relative w-full overflow-hidden rounded-xl bg-black lg:h-[max(11rem,min(48svh,calc(100svh-340px)))] lg:w-auto",
+                "relative w-full overflow-hidden rounded-xl bg-black lg:w-auto",
+                // A said sentence needs more room under the video (the steps, the ring, the buttons).
+                spoken && phase !== "armed"
+                  ? "lg:h-[max(10rem,min(40svh,calc(100svh-480px)))]"
+                  : "lg:h-[max(11rem,min(48svh,calc(100svh-340px)))]",
                 // An upright Short gets a square box (a 16:9 one on a phone while the keyboard is open).
                 portrait && !(phoneLayout && viewport.keyboard) ? "aspect-square" : "aspect-video",
                 phoneLayout && "rounded-none",
@@ -818,7 +1084,57 @@ export function VideoSession({
           </div>
         </div>
 
-        {phase === "done" && summary ? (
+        {phase === "done" && ending ? (
+          <PartFinish
+            title={
+              ending.kind === "hard"
+                ? shadowCopy.hardListDone
+                : ending.kind === "video"
+                  ? shadowCopy.videoDone
+                  : fill(shadowCopy.partDone, { n: partAt + 1 })
+            }
+            subtitle={lesson.title}
+            minutes={spokenMinutes(shadowLive.current.spoken)}
+            count={ending.count}
+            hardSentences={[...hard]
+              .filter((at) => ending.kind !== "part" || (at >= part.start && at < part.end))
+              .sort((a, b) => a - b)
+              .map((at) => sentences[at])
+              .filter((item): item is VideoSentence => item !== undefined)}
+            strings={shadowCopy}
+            onRedoHard={() =>
+              playHardOnly(
+                [...hard].filter(
+                  (at) => ending.kind !== "part" || (at >= part.start && at < part.end),
+                ),
+              )
+            }
+            nextLabel={
+              ending.kind === "hard"
+                ? shadowCopy.allSentences
+                : ending.kind === "part"
+                  ? fill(shadowCopy.nextPart, { n: partAt + 2 })
+                  : nextLessonId
+                    ? shadowCopy.nextVideo
+                    : null
+            }
+            onNext={
+              ending.kind === "hard"
+                ? () => {
+                    setOnly(null);
+                    shadowLive.current.only = null;
+                    goTo(part.start);
+                  }
+                : ending.kind === "part"
+                  ? () => {
+                      const start = parts[partAt + 1]?.start;
+                      if (start !== undefined) goTo(start);
+                    }
+                  : null
+            }
+            nextHref={nextLessonId ? `/learn/video/${nextLessonId}` : null}
+          />
+        ) : phase === "done" && summary ? (
           <Finish
             lesson={lesson}
             summary={summary}
@@ -833,9 +1149,13 @@ export function VideoSession({
         ) : (
           sentence && (
             <>
-              <FitArea watch={sentence.id} areaRef={sentenceAreaRef} phone={phoneLayout}>
+              <FitArea
+                watch={`${sentence.id}:${phase === "armed"}:${spoken}:${step}`}
+                areaRef={sentenceAreaRef}
+                phone={phoneLayout}
+              >
                 <div className="lg:hidden">
-                  {phase === "armed" && (
+                  {phase === "armed" && !shadowing && (
                     <p className="mb-3 text-center text-[15px]" dir="auto">
                       {strings.pressPlay}
                       <span className="text-muted-foreground mt-1 block text-[13px]">
@@ -860,18 +1180,68 @@ export function VideoSession({
                     )}
                     aria-hidden={quiet || undefined}
                   >
-                    <SentenceTyper
-                      key={sentence.id}
-                      sentence={sentence}
-                      hideWords={hideWords}
-                      dim={phase === "armed"}
-                      focusTick={focusTick}
-                      onKeystroke={handleKeystroke}
-                      onMistakeWord={handleMistakeWord}
-                      onComplete={handleSentenceDone}
-                      editableField={playerV2}
-                      stickyLabel={phoneLayout}
-                    />
+                    {shadowing && phase === "armed" ? (
+                      <ModeChooser
+                        mode={mode}
+                        partLine={
+                          parts.length > 1
+                            ? fill(shadowCopy.partLine, {
+                                n: partAt + 1,
+                                total: parts.length,
+                                count: partSize,
+                              })
+                            : null
+                        }
+                        strings={shadowCopy}
+                        onChange={chooseMode}
+                        onStart={startFromChooser}
+                      />
+                    ) : spoken ? (
+                      <ShadowPanel
+                        sentence={sentence}
+                        step={step}
+                        playing={phase === "listening"}
+                        turnSeconds={turnSeconds(sentence.startSeconds, sentence.endSeconds, rate)}
+                        turnId={turnId}
+                        hideWords={hideWords}
+                        hard={hard.has(index)}
+                        auto={auto}
+                        repeats={repeats}
+                        strings={shadowCopy}
+                        getTime={getPlayerTime}
+                        onTurnDone={turnDone}
+                        onAgain={sayAgain}
+                        onNextStep={nextStep}
+                        onNextSentence={nextSentenceSaid}
+                        onToggleHard={() => toggleHard(index)}
+                        onToggleAuto={() => setAuto((current) => !current)}
+                        onRepeats={setRepeats}
+                      />
+                    ) : (
+                      <>
+                        {shadowing && mode === "mix" && (
+                          <p
+                            className="text-primary mb-1 flex items-center justify-center gap-1.5 text-[12px] font-semibold"
+                            dir="auto"
+                          >
+                            <Keyboard className="size-3.5" aria-hidden="true" />
+                            {shadowCopy.typeThisOne}
+                          </p>
+                        )}
+                        <SentenceTyper
+                          key={sentence.id}
+                          sentence={sentence}
+                          hideWords={hideWords}
+                          dim={phase === "armed"}
+                          focusTick={focusTick}
+                          onKeystroke={handleKeystroke}
+                          onMistakeWord={handleMistakeWord}
+                          onComplete={handleSentenceDone}
+                          editableField={playerV2}
+                          stickyLabel={phoneLayout}
+                        />
+                      </>
+                    )}
                   </div>
                   {silenceWave && (
                     <div
@@ -896,7 +1266,7 @@ export function VideoSession({
                   )}
                 </div>
                 <div className="lg:hidden">
-                  {phase === "listening" && !needsTap && !adPlaying && index > 0 && (
+                  {phase === "listening" && !needsTap && !adPlaying && index > 0 && !spoken && (
                     <p className="text-muted-foreground mt-3 text-center text-[13px]" dir="auto">
                       {strings.resumingSoon}
                     </p>
@@ -917,10 +1287,15 @@ export function VideoSession({
               </FitArea>
               {/* Laptop and wider: the one-line hints live in a strip of their own, so they never change the size of the sentence above. */}
               <div
-                className="hidden h-9 shrink-0 items-center justify-center gap-2 text-center text-[13px] lg:flex"
+                className={cn(
+                  "hidden h-9 shrink-0 items-center justify-center gap-2 text-center text-[13px] lg:flex",
+                  spoken && phase !== "armed" && "lg:hidden",
+                )}
                 dir="auto"
               >
-                {phase === "armed" ? (
+                {phase === "armed" && shadowing ? (
+                  <span className="text-muted-foreground">{strings.pressPlayHint}</span>
+                ) : phase === "armed" ? (
                   <span>
                     <span className="text-[15px]">{strings.pressPlay}</span>
                     <span className="text-muted-foreground"> · {strings.pressPlayHint}</span>
@@ -950,6 +1325,24 @@ export function VideoSession({
             {toolButtons(true)}
           </div>
         </div>
+      )}
+      {shadowing && transcriptOpen && (
+        <TranscriptSheet
+          sentences={sentences}
+          from={only ? 0 : part.start}
+          to={only ? sentences.length : part.end}
+          current={index}
+          hard={hard}
+          onlyHard={only !== null}
+          strings={shadowCopy}
+          onJump={goTo}
+          onToggleHard={toggleHard}
+          onHardOnly={() =>
+            playHardOnly([...hard].filter((at) => at >= part.start && at < part.end))
+          }
+          onAll={playAll}
+          onClose={() => setTranscriptOpen(false)}
+        />
       )}
       {canEditStops && editingStops && phase !== "done" && (
         <VideoStopsEditor

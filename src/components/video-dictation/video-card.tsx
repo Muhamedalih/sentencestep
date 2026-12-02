@@ -5,6 +5,8 @@ import { formatClipLength, thumbnailUrl } from "@/lib/video-dictation/format";
 import { fill } from "@/lib/video-dictation/strings";
 import type { VideoStrings } from "@/lib/video-dictation/strings";
 
+import { VideoCardShadow } from "./video-card-shadow";
+
 /**
  * One video of the library: the picture YouTube serves for it (its length in the corner), the title and
  * channel, its level and how many sentences. The whole card is the link. From sm: up it stands in the
@@ -44,6 +46,7 @@ export function VideoCard({ card, strings }: { card: VideoCardData; strings: Vid
           </span>
           <span className="text-muted-foreground tabular-nums sm:hidden">{length}</span>
         </p>
+        <VideoCardShadow videoId={card.id} sentenceCount={card.sentenceCount} />
       </div>
     </Link>
   );

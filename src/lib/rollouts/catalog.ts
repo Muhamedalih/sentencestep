@@ -84,6 +84,7 @@ export const ROLLOUT_IDS = [
   "seriesTopStrip",
   "softPage",
   "subscribeReminder",
+  "videoShadowing",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1084,6 +1085,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Normal prices of the visitor's country: nothing is discounted. Never shown to a learner who already has Premium; a visitor who is not signed in is asked to sign in from the pop-up's button.",
       "Not shown in Egypt (the same rule as the upgrade pop-up), and not while the Black Friday sale runs.",
       "Admin > Subscribe reminder counts who saw it, pressed its button, pressed pay in it and paid.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  videoShadowing: {
+    id: "videoShadowing",
+    audience: "learner",
+    title: "Video: shadowing (listen and say it aloud)",
+    description:
+      "In a video lesson, before the first play, three ways to practise: Shadow (hear each sentence, then say it aloud), Write (type it, as today) and Mix (say most sentences, type every fifth). Shadow takes each sentence in three steps: Listen (the words shown, then a ring as long as the sentence for the learner to say it), Blind (the words blurred, a tap shows them) and Together (the sentence plays again and the learner speaks with the speaker). Auto mode plays a whole part hands-free (each sentence once, twice or three times, with a pause as long as the sentence). A button in the bar switches the way of practising on the same sentence; another opens the transcript (tap a line to go to it, a star marks a hard sentence). A long video is cut into parts of about ten sentences, and a part's end shows the minutes spoken, the sentences and the hard ones (Redo hard, Next part).",
+    notes: [
+      "No microphone: nothing is recorded or sent. The learner speaks to themselves; the page only gives the time.",
+      "Nothing new is stored on the server: the part reached and the chosen way are remembered in the browser.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
