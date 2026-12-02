@@ -251,6 +251,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     subscribeReminder: false,
     videoShadowing: false,
     videoMistakeSound: false,
+    evenBackground: false,
   });
 });
 

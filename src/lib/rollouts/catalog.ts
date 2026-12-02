@@ -86,6 +86,7 @@ export const ROLLOUT_IDS = [
   "subscribeReminder",
   "videoShadowing",
   "videoMistakeSound",
+  "evenBackground",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -867,6 +868,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Only adds the strip: nothing else on Home changes, and no extra read or write is made for it.",
       "Presses on its button, and what each member did in the week after, are listed on Admin > Premium strip.",
       "An admin’s own account counts as a free learner unless it holds a subscription, so an admin sees it.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  evenBackground: {
+    id: "evenBackground",
+    audience: "learner",
+    title: "One background everywhere (Home's colour)",
+    description:
+      "In the dark theme every page sits on the colour Home has under softPage (#0e0f11, a black a touch lighter than the site's #020202): the other pages, the side menu, the lesson player and its finish screens, the Video finish and words screens, and the admin pages. Phones and laptops alike.",
+    notes: [
+      "Only the page background changes: cards, borders, buttons and text stay as they are, and no read or request is added.",
+      "The lesson, story and Video finish screens are black in the light theme too, so they take the same colour there.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
