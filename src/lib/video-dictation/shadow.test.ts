@@ -12,6 +12,7 @@ import {
   spokenMinutes,
   recordSeconds,
 } from "./shadow";
+import { lessonNames, readingSkips } from "./reading-skip";
 import { scoreSpeech, speechTokens, wordMatch } from "./speech-score";
 
 test("a short video is one part; a long one is cut into even parts", () => {
@@ -142,4 +143,46 @@ test("nothing heard scores zero; numbers match their words", () => {
   assert.equal(scoreSpeech("Hello there", "").score, 0);
   assert.equal(scoreSpeech("I have 3 cats", "I have three cats").score, 100);
   assert.deepEqual(scoreSpeech("a well-known place", "a well place").marks, ["ok", "missed", "ok"]);
+});
+
+test("names and sounds are left out of reading aloud", () => {
+  const lists = {
+    common: new Set([
+      "so",
+      "told",
+      "me",
+      "the",
+      "magic",
+      "word",
+      "is",
+      "will",
+      "come",
+      "look",
+      "at",
+      "this",
+      "wait",
+    ]),
+    names: new Set(["sarah", "don", "brown"]),
+  };
+  // Sounds, a name inside the sentence, a magic word; "I", "A", contractions and small words stay.
+  assert.deepEqual(readingSkips("Oh, so Sarah told me: abracadabra!", lists), [0, 2, 5]);
+  assert.deepEqual(readingSkips("Hmm... I don't know, mm, a putt.", lists), [0, 4]);
+  assert.deepEqual(readingSkips("Ooooh, look at this! Uh-huh.", lists), [0, 4]);
+  // A capital at the start says nothing: only a name list (or the video's own names) makes it a name.
+  assert.deepEqual(readingSkips("Will come. Zorblax said so.", lists), []);
+  assert.deepEqual(readingSkips("Sarah, wait. Kiki is magic.", lists), [0]);
+  assert.deepEqual(readingSkips("Kiki, wait.", lists, new Set(["kiki"])), [0]);
+  // Inside the sentence an unknown capitalised word is a name; words in capitals and short words are not.
+  assert.deepEqual(readingSkips("I told Kiki and GPS the Sun.", lists), [2]);
+  assert.deepEqual([...lessonNames(["I told Kiki.", "Kiki, wait."], lists)], ["kiki"]);
+});
+
+test("a skipped word is not scored, and a sentence of sounds only passes", () => {
+  const skipped = scoreSpeech("Oh, Sarah told me", "told me", [0, 1]);
+  assert.deepEqual(skipped.marks, ["skip", "skip", "ok", "ok"]);
+  assert.equal(skipped.score, 100);
+  assert.equal(scoreSpeech("Oh, Sarah told me", "Sara told me", [0, 1]).score, 100);
+  assert.equal(scoreSpeech("Oh, Sarah told me", "", [0, 1]).pass, false);
+  const sounds = scoreSpeech("Ah!", "", [0]);
+  assert.deepEqual(sounds, { marks: ["skip"], score: 100, pass: true });
 });
