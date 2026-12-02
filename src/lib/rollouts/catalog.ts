@@ -86,6 +86,7 @@ export const ROLLOUT_IDS = [
   "videoShadowing",
   "videoMistakeSound",
   "evenBackground",
+  "videoMic",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1096,6 +1097,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "No microphone: nothing is recorded or sent. The learner speaks to themselves; the page only gives the time.",
       "Nothing new is stored on the server: the part reached and the chosen way are remembered in the browser.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  videoMic: {
+    id: "videoMic",
+    audience: "learner",
+    title: "Video: read it aloud (microphone)",
+    description:
+      "In a video lesson with shadowing, the Read aloud way: the sentence plays, the microphone opens, the learner reads it and the words said are checked against the sentence. Without this permission the Read aloud tab and choice are hidden and only Listen and Type are offered.",
+    notes: [
+      "Needs the Shadowing permission too. The recording is sent to the speech-to-text service only to check it.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

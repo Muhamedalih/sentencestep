@@ -79,16 +79,25 @@ const TABS: { id: PracticeMode; icon: typeof Headphones; label: keyof ShadowStri
 /** Listen / Shadow / Type: the way of practising, switched at any moment. */
 export function ListenTabs({
   mode,
+  modes,
   strings,
   onChange,
 }: {
   mode: PracticeMode;
+  modes: readonly PracticeMode[];
   strings: ShadowStrings;
   onChange: (mode: PracticeMode) => void;
 }) {
   return (
-    <div className="grid shrink-0 grid-cols-3 gap-2 px-3 pt-3 pb-2.5" role="tablist" dir="ltr">
-      {TABS.map((tab) => {
+    <div
+      className={cn(
+        "grid shrink-0 gap-2 px-3 pt-3 pb-2.5",
+        modes.length === 3 ? "grid-cols-3" : "grid-cols-2",
+      )}
+      role="tablist"
+      dir="ltr"
+    >
+      {TABS.filter((tab) => modes.includes(tab.id)).map((tab) => {
         const on = tab.id === mode;
         const Icon = tab.icon;
         return (
@@ -248,6 +257,7 @@ export function ListenList({
  */
 export function WriteBar({
   mode,
+  modes,
   strings,
   rate,
   subtitles,
@@ -262,6 +272,7 @@ export function WriteBar({
   onNext,
 }: {
   mode: PracticeMode;
+  modes: readonly PracticeMode[];
   strings: ShadowStrings;
   rate: number;
   subtitles: boolean;
@@ -285,7 +296,7 @@ export function WriteBar({
         dir="ltr"
       >
         <div className="flex items-center gap-0.5" role="tablist">
-          {TABS.map((tab) => {
+          {TABS.filter((tab) => modes.includes(tab.id)).map((tab) => {
             const on = tab.id === mode;
             const Icon = tab.icon;
             return (

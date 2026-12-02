@@ -34,9 +34,17 @@ export function parseMode(raw: string | null | undefined): PracticeMode | null {
 }
 
 /** The next way of practising, for the switch in the bar: Shadow, Flow, Write, Shadow... */
-export function nextMode(mode: PracticeMode): PracticeMode {
-  const at = PRACTICE_MODES.indexOf(mode);
-  return PRACTICE_MODES[(at + 1) % PRACTICE_MODES.length] ?? "shadow";
+export function nextMode(
+  mode: PracticeMode,
+  modes: readonly PracticeMode[] = PRACTICE_MODES,
+): PracticeMode {
+  const at = modes.indexOf(mode);
+  return modes[(at + 1) % modes.length] ?? modes[0] ?? "write";
+}
+
+/** The ways on offer: Read aloud (microphone) only with the "videoMic" permission. */
+export function availableModes(microphone: boolean): readonly PracticeMode[] {
+  return microphone ? PRACTICE_MODES : PRACTICE_MODES.filter((mode) => mode !== "shadow");
 }
 
 /** One part of a video: sentences from `start` up to (not including) `end`. */
