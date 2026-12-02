@@ -401,66 +401,69 @@ export function ShadowPanel({
         )}
       </div>
 
-      <div className="mx-auto flex w-full max-w-[440px] gap-2" dir="ltr">
-        <button
-          type="button"
-          onClick={onAgain}
-          className={cn(buttonVariants({ variant: "outline" }), "flex-1")}
-        >
-          <RotateCcw className="size-4" aria-hidden="true" />
-          <span dir="auto">{strings.again}</span>
-        </button>
-        <button
-          type="button"
-          onClick={onToggleHard}
-          aria-pressed={hard}
-          className={cn(
-            buttonVariants({ variant: "outline" }),
-            "flex-1",
-            hard && "border-primary bg-brand-muted text-primary",
-          )}
-        >
-          <Star className={cn("size-4", hard && "fill-current")} aria-hidden="true" />
-          <span dir="auto">{strings.hard}</span>
-        </button>
-        <button type="button" onClick={main} className={cn(buttonVariants(), "flex-[1.6]")}>
-          <span dir="auto">{mainLabel}</span>
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </button>
-      </div>
+      {/* In the phone's scrolling sentence box the buttons stay at its foot, never scrolled away. */}
+      <div className="bg-background sticky bottom-0 z-10 flex flex-col gap-2 pt-2 pb-1 lg:static lg:pt-0">
+        <div className="mx-auto flex w-full max-w-[440px] gap-2" dir="ltr">
+          <button
+            type="button"
+            onClick={onAgain}
+            className={cn(buttonVariants({ variant: "outline" }), "flex-1")}
+          >
+            <RotateCcw className="size-4" aria-hidden="true" />
+            <span dir="auto">{strings.again}</span>
+          </button>
+          <button
+            type="button"
+            onClick={onToggleHard}
+            aria-pressed={hard}
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "flex-1",
+              hard && "border-primary bg-brand-muted text-primary",
+            )}
+          >
+            <Star className={cn("size-4", hard && "fill-current")} aria-hidden="true" />
+            <span dir="auto">{strings.hard}</span>
+          </button>
+          <button type="button" onClick={main} className={cn(buttonVariants(), "flex-[1.6]")}>
+            <span dir="auto">{mainLabel}</span>
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </button>
+        </div>
 
-      <div className="mx-auto flex items-center gap-1.5" dir="ltr">
-        <button
-          type="button"
-          onClick={onToggleAuto}
-          aria-pressed={auto}
-          className={cn(
-            "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[12px] transition-colors",
-            auto
-              ? "border-primary bg-brand-muted text-primary"
-              : "border-border text-muted-foreground",
-          )}
-        >
-          <Repeat className="size-3.5" aria-hidden="true" />
-          <span dir="auto">{strings.auto}</span>
-        </button>
-        {auto &&
-          [1, 2, 3].map((times) => (
-            <button
-              key={times}
-              type="button"
-              onClick={() => onRepeats(times)}
-              aria-pressed={repeats === times}
-              className={cn(
-                "rounded-full border px-2.5 py-1 text-[12px] tabular-nums transition-colors",
-                repeats === times
-                  ? "border-primary bg-brand-muted text-primary"
-                  : "border-border text-muted-foreground",
-              )}
-            >
-              {fill(strings.repeatTimes, { n: times })}
-            </button>
-          ))}
+        <div className="mx-auto flex items-center gap-1.5" dir="ltr">
+          <button
+            type="button"
+            onClick={onToggleAuto}
+            aria-pressed={auto}
+            className={cn(
+              "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[12px] transition-colors",
+              auto
+                ? "border-primary bg-brand-muted text-primary"
+                : "border-border text-muted-foreground",
+            )}
+          >
+            <Repeat className="size-3.5" aria-hidden="true" />
+            <span dir="auto">{strings.auto}</span>
+          </button>
+          {auto &&
+            [1, 2, 3].map((times) => (
+              <button
+                key={times}
+                type="button"
+                onClick={() => onRepeats(times)}
+                aria-pressed={repeats === times}
+                className={cn(
+                  "rounded-full border px-2.5 py-1 text-[12px] tabular-nums transition-colors",
+                  repeats === times
+                    ? "border-primary bg-brand-muted text-primary"
+                    : "border-border text-muted-foreground",
+                )}
+              >
+                {fill(strings.repeatTimes, { n: times })}
+              </button>
+            ))}
+        </div>
       </div>
     </div>
   );
