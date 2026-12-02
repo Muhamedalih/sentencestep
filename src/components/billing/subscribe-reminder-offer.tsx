@@ -156,13 +156,13 @@ export function SubscribeReminderOffer({
         })}
       </div>
 
-      <p className="mt-3 flex flex-wrap justify-center gap-x-1.5 text-center text-xs text-[#a3a3b3]">
-        <span dir="auto">
+      <p dir="auto" className="mt-3 text-center text-xs leading-relaxed text-[#a3a3b3]">
+        <span>
           {s.compareOthers}{" "}
           <span className="line-through decoration-[#ff4d3d]">{s.compareOthersPrice}</span>
         </span>
-        <span aria-hidden="true">·</span>
-        <span dir="auto">
+        <span aria-hidden="true"> · </span>
+        <span className="inline-block">
           {s.compareUs.split("{amount}")[0]}
           <b dir="ltr" className="font-semibold" style={{ color: GOLD }}>
             {lowestPerMonth}
