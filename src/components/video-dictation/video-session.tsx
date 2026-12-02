@@ -86,6 +86,7 @@ import {
   type PracticeMode,
 } from "@/lib/video-dictation/shadow";
 import { shadowStrings } from "@/lib/video-dictation/shadow-strings";
+import { smoothClock } from "@/lib/video-dictation/word-times";
 import type { VideoLesson, VideoSentence } from "@/lib/video-dictation/types";
 
 import { useYouTubePlayer, type PlayerControls } from "./use-youtube-player";
@@ -239,6 +240,9 @@ export function VideoSession({
   const live = useRef<{ index: number; phase: Phase }>({ index: 0, phase: "armed" });
   const controlsRef = useRef<PlayerControls | null>(null);
   const pollRef = useRef<number | null>(null);
+  // Non-stop also reads the playhead on every frame: a browser may run the interval late (seen 1-3 s late),
+  // and then the sentence on screen, and its lit word, would lag behind the voice.
+  const flowFrameRef = useRef<number | null>(null);
   const resumeRef = useRef<number | null>(null);
   // How much earlier than a sentence's end the stop is asked for, learned from this device's own delay
   // (see nextLead), and the end of the sentence the page has just stopped at, until the pause is measured.
@@ -296,6 +300,8 @@ export function VideoSession({
   const stopPolling = useCallback(() => {
     if (pollRef.current !== null) window.clearInterval(pollRef.current);
     pollRef.current = null;
+    if (flowFrameRef.current !== null) cancelAnimationFrame(flowFrameRef.current);
+    flowFrameRef.current = null;
   }, []);
 
   /** Reads the playhead until it reaches the end of the sentence, then pauses the video and hands over to typing. */
@@ -367,7 +373,9 @@ export function VideoSession({
   const startFlow = useCallback(() => {
     stopPolling();
     setQuiet(false);
-    pollRef.current = window.setInterval(() => {
+    // A seek takes a moment to show in the reported time: one repeat seek, not one per frame.
+    let seekedAt = -Infinity;
+    const tick = () => {
       const player = controlsRef.current;
       if (!player) return;
       if (!isSameVideo(player.getDuration(), lesson.durationSeconds)) {
@@ -378,12 +386,21 @@ export function VideoSession({
       const time = player.getTime();
       const held = sentences[live.current.index];
       if (repeatRef.current && held && time >= held.endSeconds) {
-        player.seekTo(replayPosition(held.startSeconds));
+        if (performance.now() - seekedAt > 400) {
+          seekedAt = performance.now();
+          player.seekTo(replayPosition(held.startSeconds));
+        }
         return;
       }
       const at = flowIndexAt(sentences, time);
       if (at >= 0 && at !== live.current.index) move({ index: at });
-    }, POLL_MS);
+    };
+    pollRef.current = window.setInterval(tick, POLL_MS);
+    const frame = () => {
+      tick();
+      flowFrameRef.current = requestAnimationFrame(frame);
+    };
+    flowFrameRef.current = requestAnimationFrame(frame);
   }, [lesson.durationSeconds, move, sentences, stopPolling]);
 
   /** Non-stop: goes to a sentence's start and plays on from there. */
@@ -608,6 +625,7 @@ export function VideoSession({
   useEffect(
     () => () => {
       if (pollRef.current !== null) window.clearInterval(pollRef.current);
+      if (flowFrameRef.current !== null) cancelAnimationFrame(flowFrameRef.current);
       if (resumeRef.current !== null) window.clearTimeout(resumeRef.current);
     },
     [],
@@ -815,7 +833,14 @@ export function VideoSession({
     recordMissedWord(stats.current.missed, word, meaning);
   }, []);
 
-  const getPlayerTime = useCallback(() => controlsRef.current?.getTime(), []);
+  // The playhead for lighting the word being said: carried forward smoothly between the player's reports.
+  const spokenClock = useRef(smoothClock());
+  const getSpokenTime = useCallback(() => {
+    const time = controlsRef.current?.getTime();
+    return time === undefined
+      ? undefined
+      : spokenClock.current(time, performance.now(), rateRef.current);
+  }, []);
 
   const tapToContinue = () => {
     setNeedsTap(false);
@@ -1409,7 +1434,7 @@ export function VideoSession({
                         current={index}
                         playing={listenPlaying && flowing}
                         hideWords={hideWords}
-                        getTime={getPlayerTime}
+                        getTime={getSpokenTime}
                         onJump={jumpTo}
                         card={
                           spoken && phase !== "armed" ? (
@@ -1481,7 +1506,7 @@ export function VideoSession({
                         task={flowTask}
                         hideWords={hideWords}
                         strings={shadowCopy}
-                        getTime={getPlayerTime}
+                        getTime={getSpokenTime}
                         onPlay={flowPlay}
                         onPause={flowPause}
                         onPrevious={() => flowSeek(Math.max(0, index - 1))}

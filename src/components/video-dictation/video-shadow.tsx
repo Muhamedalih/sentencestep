@@ -26,7 +26,8 @@ import {
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { fill } from "@/lib/video-dictation/strings";
-import { spokenWordIndex, type PracticeMode } from "@/lib/video-dictation/shadow";
+import type { PracticeMode } from "@/lib/video-dictation/shadow";
+import { spokenWord } from "@/lib/video-dictation/word-times";
 import type { ShadowStrings } from "@/lib/video-dictation/shadow-strings";
 import type { WordMark } from "@/lib/video-dictation/speech-score";
 import type { VideoSentence } from "@/lib/video-dictation/types";
@@ -611,7 +612,8 @@ export function FlowPanel({
   onNextSentence: () => void;
   onTask: (task: "type" | "say") => void;
 }) {
-  const [lit, setLit] = useState<number | null>(null);
+  // The lit word is kept with its sentence, so a new sentence never shows the last one's word for a frame.
+  const [litAt, setLit] = useState<{ id: string; at: number | null } | null>(null);
   useEffect(() => {
     if (!playing) {
       setLit(null);
@@ -620,11 +622,10 @@ export function FlowPanel({
     let frame = 0;
     const tick = () => {
       const time = getTime();
-      setLit(
-        time === undefined
-          ? null
-          : spokenWordIndex(sentence.en, sentence.startSeconds, sentence.endSeconds, time),
-      );
+      // Only a measured word is lit: null when the sentence has no measured word times.
+      const at = time === undefined ? null : spokenWord(sentence, time);
+      // The same word again keeps the same state: no new render on every frame.
+      setLit((was) => (was?.id === sentence.id && was.at === at ? was : { id: sentence.id, at }));
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -662,7 +663,7 @@ export function FlowPanel({
           <BigSentence
             sentence={sentence}
             blurred={hideWords}
-            litWord={playing ? lit : null}
+            litWord={playing && litAt?.id === sentence.id ? litAt.at : null}
             marks={null}
             strings={strings}
           />

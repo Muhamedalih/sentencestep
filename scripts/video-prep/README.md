@@ -45,3 +45,14 @@ really land and asks for the next one earlier (`nextLead` in `src/lib/video-dict
 
 Also check that every caption window of the video is covered by a sentence (read all of them, not samples): the first
 version of one video lacked a whole sentence and the stop after the sentence before it came three seconds late.
+
+## Word times (the lit word on the Listen screen)
+
+`npx tsx scripts/video-prep/word-times.ts` writes `src/data/videos/word-times.json`: when every word of every sentence
+starts, measured, never estimated. Sources: YouTube's word-by-word automatic captions as `yvl capture` recorded them
+(`<id>.capture.json`; over 30 lessons the voice rises 0.04 s after a word appears) and, for a file we hold, the forced
+aligner (`prepare.mjs <file> --units-from <data> ` writes `<id>.draft.json` with every word's time). Each sentence is
+checked against the recorded loudness (no word in a silence, none long after its sound began, times only forward, inside
+the sentence); a sentence that fails gets no entry and the screen lights no word for it. Run it again after adding or
+re-timing a lesson (`npm run test:video` checks the file against the lessons). Lessons whose captions show whole lines
+(or none) have no word times yet.

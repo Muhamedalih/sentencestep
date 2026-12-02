@@ -11,7 +11,6 @@ import {
   splitParts,
   spokenMinutes,
   recordSeconds,
-  spokenWordIndex,
 } from "./shadow";
 import { scoreSpeech, speechTokens, wordMatch } from "./speech-score";
 
@@ -76,15 +75,6 @@ test("next sentence stays inside the part, or follows the hard list", () => {
   assert.equal(nextIndex(3, part, [3, 7, 15]), 7);
   assert.equal(nextIndex(15, part, [3, 7, 15]), null);
   assert.equal(nextIndex(5, part, [3, 7, 15]), 7);
-});
-
-test("the word being said moves with the time", () => {
-  const text = "one two three four";
-  assert.equal(spokenWordIndex(text, 0, 4, -1), -1);
-  assert.equal(spokenWordIndex(text, 0, 4, 0.1), 0);
-  assert.equal(spokenWordIndex(text, 0, 4, 4), 3);
-  assert.equal(spokenWordIndex(text, 0, 4, 9), 3);
-  assert.ok(spokenWordIndex(text, 0, 4, 2) >= 1);
 });
 
 test("spoken minutes never show zero after speaking", () => {
