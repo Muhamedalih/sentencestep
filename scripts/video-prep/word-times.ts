@@ -37,7 +37,8 @@ const flag = (name: string) => {
 };
 const DRAFTS =
   flag("--drafts") ?? process.env.VIDEO_PREP_DRAFTS ?? "C:/Looma-tools/video-prep/drafts";
-const OUT = path.resolve("src/data/videos/word-times.json");
+// Admins only for now (permission "videoPcWordTimes"); word-times.json keeps the captions-only times.
+const OUT = path.resolve("src/data/videos/word-times-pc.json");
 
 type Ev = { t: number; w: string; solo: boolean };
 

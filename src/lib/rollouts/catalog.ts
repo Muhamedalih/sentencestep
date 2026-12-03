@@ -94,6 +94,7 @@ export const ROLLOUT_IDS = [
   "episodeLockSale",
   "videoFactory",
   "videoLaptopLitWord",
+  "videoPcWordTimes",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1173,6 +1174,16 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     title: "Video on a laptop: the word being said sits on a coloured pill",
     description:
       "On a laptop, in Listen and while a sentence plays in Shadow, the word being said sits on a pill in the site's colour, like on the phone. Only sentences with measured word times light up.",
+    notes: [
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  videoPcWordTimes: {
+    id: "videoPcWordTimes",
+    audience: "learner",
+    title: "Video: every word lit from the PC aligner's times",
+    description:
+      "In Listen, Read aloud and Shadow, the word being said lights from times the owner's PC measured on the voice itself (the video factory's aligner, run over every lesson with its sentences unchanged) instead of YouTube's automatic captions: 549 sentences light instead of 232, and the light sits closer to the voice. A sentence that cannot be measured lights nothing.",
     notes: [
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
