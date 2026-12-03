@@ -1,8 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { lessonFromRow, mergeLessons } from "./factory";
-import { parseQueueRequest, parseSentenceEdits, secondsFrom, youtubeIdFrom } from "./factory-input";
+import { lessonFromRow, mergeLessons, tidyStops } from "./factory";
+import {
+  carryStarts,
+  parseQueueRequest,
+  parseSentenceEdits,
+  secondsFrom,
+  youtubeIdFrom,
+} from "./factory-input";
 import type { VideoLesson } from "./types";
 
 const lesson = {
@@ -147,4 +153,42 @@ test("sentence edits keep only this lesson's sentences and starts that fit the w
   assert.equal(edits[1]!.wordStarts, null);
   assert.equal(parseSentenceEdits([{ id: "other", en: "x" }], lesson.sentences), null);
   assert.equal(parseSentenceEdits([{ id: "gas-problem-s1", en: "   " }], lesson.sentences), null);
+});
+
+test("a removed sentence is read as removed, whatever its text", () => {
+  const edits = parseSentenceEdits([{ id: "gas-problem-s1", remove: true }], lesson.sentences);
+  assert.deepEqual(edits, [{ id: "gas-problem-s1", en: "", wordStarts: null, remove: true }]);
+  assert.equal(parseSentenceEdits([{ id: "elsewhere-s1", remove: true }], lesson.sentences), null);
+});
+
+test("edited text keeps the times of the words kept and places new words between them", () => {
+  const sentence = { startSeconds: 27.97, endSeconds: 30 };
+  // "Oh," was never said: dropping it keeps the other words' own times.
+  assert.deepEqual(
+    carryStarts(
+      ["Oh,", "playtime,", "that's", "nice."],
+      [28, 28.5, 29, 29.4],
+      ["Playtime,", "that's", "nice."],
+      sentence,
+    ),
+    [28.5, 29, 29.4],
+  );
+  // A word changed: it sits between its neighbours.
+  assert.deepEqual(
+    carryStarts(["a", "b", "c"], [28, 29, 30], ["a", "x", "c"], sentence),
+    [28, 29, 30],
+  );
+  assert.equal(carryStarts(["a"], null, ["b"], sentence), null);
+});
+
+test("tidyStops ends a sentence where the next one starts and the last one with the clip", () => {
+  const tidy = tidyStops({
+    ...(lesson as VideoLesson),
+    sentences: [
+      { ...lesson.sentences[0]!, startSeconds: 1, endSeconds: 3.9 },
+      { ...lesson.sentences[1]!, startSeconds: 3.8, endSeconds: 88.4 },
+    ],
+  });
+  assert.equal(tidy.sentences[0]!.endSeconds, 3.8);
+  assert.equal(tidy.sentences[1]!.endSeconds, 87);
 });

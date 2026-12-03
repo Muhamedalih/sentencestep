@@ -1,5 +1,5 @@
 import type { VideoLevel } from "./types";
-import { splitWords } from "./words";
+import { bareWord, splitWords } from "./words";
 
 /**
  * The Admin's input to the video factory, checked on the server (a Server Action is reachable as a
@@ -53,11 +53,65 @@ export function parseQueueRequest(input: unknown): QueueRequest | null {
   return { youtubeId, level: raw.level, from, to };
 }
 
-/** One sentence as the Admin edited it in the check panel: its English and its word starts. */
+/**
+ * One sentence as the Admin edited it in the check panel: its English and its word starts, or removed
+ * (a line the video does not say, such as a sound Whisper heard as a word).
+ */
 export interface SentenceEdit {
   id: string;
   en: string;
   wordStarts: number[] | null;
+  remove: boolean;
+}
+
+/**
+ * The word starts kept after the Admin changed a sentence's text: a word that is still there (in order,
+ * case and punctuation aside) keeps its measured start, a new word gets a start between its neighbours.
+ * Null when there were no starts to keep.
+ */
+export function carryStarts(
+  before: readonly string[],
+  starts: readonly number[] | null,
+  after: readonly string[],
+  sentence: { startSeconds: number; endSeconds: number },
+): number[] | null {
+  if (!starts || starts.length !== before.length || after.length === 0) return null;
+  const key = (word: string) => bareWord(word);
+  // Longest common run of words (in order), so the words kept are matched to their own times.
+  const rows = before.length + 1;
+  const cols = after.length + 1;
+  const table: number[] = new Array(rows * cols).fill(0);
+  for (let i = before.length - 1; i >= 0; i -= 1)
+    for (let j = after.length - 1; j >= 0; j -= 1)
+      table[i * cols + j] =
+        key(before[i]!) === key(after[j]!)
+          ? table[(i + 1) * cols + j + 1]! + 1
+          : Math.max(table[(i + 1) * cols + j]!, table[i * cols + j + 1]!);
+  const out: (number | null)[] = new Array(after.length).fill(null);
+  for (let i = 0, j = 0; i < before.length && j < after.length;) {
+    if (key(before[i]!) === key(after[j]!)) {
+      out[j] = starts[i]!;
+      i += 1;
+      j += 1;
+    } else if (table[(i + 1) * cols + j]! >= table[i * cols + j + 1]!) i += 1;
+    else j += 1;
+  }
+  // New words: spread evenly between the kept words around them.
+  for (let j = 0; j < out.length;) {
+    if (out[j] !== null) {
+      j += 1;
+      continue;
+    }
+    let k = j;
+    while (k < out.length && out[k] === null) k += 1;
+    const low = j > 0 ? out[j - 1]! : sentence.startSeconds;
+    const high = k < out.length ? out[k]! : Math.max(low, sentence.endSeconds - 0.2);
+    for (let m = j; m < k; m += 1)
+      out[m] =
+        Math.round((low + ((high - low) * (m - j + (j > 0 ? 1 : 0))) / (k - j + 1)) * 1000) / 1000;
+    j = k;
+  }
+  return out as number[];
 }
 
 /**
@@ -76,7 +130,12 @@ export function parseSentenceEdits(
     if (!item || typeof item !== "object") return null;
     const raw = item as Record<string, unknown>;
     const sentence = typeof raw.id === "string" ? known.get(raw.id) : undefined;
-    if (!sentence || typeof raw.en !== "string") return null;
+    if (!sentence) return null;
+    if (raw.remove === true) {
+      out.push({ id: sentence.id, en: "", wordStarts: null, remove: true });
+      continue;
+    }
+    if (typeof raw.en !== "string") return null;
     const en = raw.en.replace(/\s+/g, " ").trim();
     if (!en || en.length > 600) return null;
     const count = splitWords(en).length;
@@ -95,7 +154,7 @@ export function parseSentenceEdits(
         );
       if (fits) starts = (list as number[]).map((t) => Math.round(t * 1000) / 1000);
     }
-    out.push({ id: sentence.id, en, wordStarts: starts });
+    out.push({ id: sentence.id, en, wordStarts: starts, remove: false });
   }
   return out;
 }

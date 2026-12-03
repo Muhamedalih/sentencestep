@@ -12,6 +12,7 @@ import {
   saveFactoryEditsAction,
   unpublishFactoryVideoAction,
 } from "@/lib/video-dictation/factory-actions";
+import { carryStarts } from "@/lib/video-dictation/factory-input";
 import { thumbnailUrl } from "@/lib/video-dictation/format";
 import { splitWords } from "@/lib/video-dictation/words";
 
@@ -368,6 +369,8 @@ function QueueRow({
 interface Draft {
   en: string;
   starts: number[] | null;
+  /** The sentence goes (a line the video does not say). */
+  remove?: boolean;
 }
 
 function CheckPanel({
@@ -401,7 +404,7 @@ function CheckPanel({
             : stored && stored.length === splitWords(en).length
               ? stored
               : null;
-        return { ...sentence, en, starts };
+        return { ...sentence, en, starts, removed: draft?.remove === true };
       }),
     [lesson.sentences, drafts, item.wordStarts],
   );
@@ -533,6 +536,7 @@ function CheckPanel({
                         id,
                         en: draft.en,
                         wordStarts: draft.starts,
+                        remove: draft.remove === true,
                       })),
                     ),
                   () => {
@@ -630,8 +634,8 @@ function CheckPanel({
             </div>
           ) : (
             <p className="text-muted-foreground mt-2.5 text-xs">
-              Click a word to nudge its time · click a sentence to play it · double-click a sentence
-              to edit its text
+              Click a word to nudge its time · click a sentence to play it · Edit or Remove a
+              sentence on its line, then Save changes
             </p>
           )}
         </div>
@@ -642,9 +646,9 @@ function CheckPanel({
             return (
               <div
                 key={s.id}
-                className={`flex cursor-pointer items-baseline gap-2.5 rounded-lg px-2.5 py-2 text-sm ${
+                className={`group flex cursor-pointer items-baseline gap-2.5 rounded-lg px-2.5 py-2 text-sm ${
                   at === current ? "bg-[#1c1f24]" : ""
-                }`}
+                } ${s.removed ? "opacity-50" : ""}`}
                 onClick={() => editing !== s.id && play(at)}
                 onDoubleClick={() => setEditing(s.id)}
               >
@@ -665,22 +669,75 @@ function CheckPanel({
                         const en = event.currentTarget.value.replace(/\s+/g, " ").trim();
                         setEditing(null);
                         if (!en || en === s.en) return;
-                        // The same number of words keeps the measured times; another count drops them.
-                        const keep =
-                          s.starts && s.starts.length === splitWords(en).length ? s.starts : null;
+                        // The words kept keep their measured times; a new word gets one between them.
+                        const keep = carryStarts(splitWords(s.en), s.starts, splitWords(en), s);
                         setDrafts((all) => ({ ...all, [s.id]: { en, starts: keep } }));
                       }}
                     />
+                  ) : s.removed ? (
+                    <s>{s.en}</s>
                   ) : (
                     s.en
                   )}
-                  {drafts[s.id] && <span className="ml-2 text-xs text-[#8fb4ff]">edited</span>}
+                  {drafts[s.id] && (
+                    <span className="ml-2 text-xs text-[#8fb4ff]">
+                      {s.removed ? "will be removed" : "edited"}
+                    </span>
+                  )}
                   {flags.length > 0 && (
                     <span className="mt-0.5 block text-xs text-[#ef9a9a]">
                       {flags.map(reviewText).join(" · ")}
                     </span>
                   )}
                 </span>
+                {editing !== s.id && (
+                  <span
+                    className={`flex shrink-0 gap-1.5 ${at === current || s.removed ? "" : "opacity-0 group-hover:opacity-100 focus-within:opacity-100"}`}
+                  >
+                    {s.removed ? (
+                      <button
+                        type="button"
+                        className="border-border rounded-md border px-2 py-0.5 text-xs"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setDrafts((all) => {
+                            const next = { ...all };
+                            delete next[s.id];
+                            return next;
+                          });
+                        }}
+                      >
+                        Undo
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className="border-border rounded-md border px-2 py-0.5 text-xs"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setEditing(s.id);
+                          }}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="rounded-md border border-[#7a3333] px-2 py-0.5 text-xs text-[#ef9a9a]"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setDrafts((all) => ({
+                              ...all,
+                              [s.id]: { en: s.en, starts: s.starts, remove: true },
+                            }));
+                          }}
+                        >
+                          Remove
+                        </button>
+                      </>
+                    )}
+                  </span>
+                )}
               </div>
             );
           })}
