@@ -315,6 +315,45 @@ function sourceFor(
   return null;
 }
 
+/**
+ * The PC aligner's times for the lesson's own sentences (scripts/video-factory/retime.py, <id>.align.json):
+ * wav2vec2 forced alignment of each sentence's exact text inside its window, on the voice separated from
+ * the music by Demucs. It is the first source: it is closer to the voice than the automatic captions. The
+ * same checks apply; on top, a word the aligner had to stretch over more than 1.6 s or squeeze under
+ * one frame (0.02 s) is a word it did not really find, and that sentence falls back to the captions or gets no light.
+ */
+function alignerTimes(lesson: VideoLesson): Result | null {
+  const file = path.join(DRAFTS, `${lesson.id}.align.json`);
+  if (!fs.existsSync(file)) return null;
+  const d = JSON.parse(fs.readFileSync(file, "utf8")) as {
+    sentences: Record<string, { text: string; starts: (number | null)[]; ends: (number | null)[] }>;
+  };
+  const out: Result = { times: {}, missing: [], words: 0 };
+  for (const sentence of lesson.sentences) {
+    const a = d.sentences[sentence.id];
+    const n = sentence.en.split(/\s+/).filter(Boolean).length;
+    let why: number[] | string;
+    if (!a || a.text !== sentence.en) why = "aligned text differs from the lesson (run retime.py again)";
+    else if (a.starts.length !== n) why = "word count differs";
+    else {
+      const bad = a.starts.findIndex((s, i) => {
+        const e = a.ends[i];
+        return s !== null && e !== null && e !== undefined && (e - s > 1.6 || e - s < 0.015);
+      });
+      why =
+        bad >= 0
+          ? `word ${bad + 1} not really found (${(a.ends[bad]! - a.starts[bad]!).toFixed(2)} s long)`
+          : check(sentence.startSeconds, sentence.endSeconds, a.starts);
+    }
+    if (typeof why === "string") out.missing.push({ id: sentence.id, why });
+    else {
+      out.times[sentence.id] = why.map((t) => Math.round(t * 100) / 100);
+      out.words += why.length;
+    }
+  }
+  return out;
+}
+
 const all: Record<string, number[]> = {};
 let totalWords = 0;
 let timedWords = 0;
@@ -322,18 +361,36 @@ const report: string[] = [];
 for (const lesson of videoLessons) {
   const words = lesson.sentences.reduce((n, s) => n + s.en.split(/\s+/).filter(Boolean).length, 0);
   totalWords += words;
+  const pc = alignerTimes(lesson);
   const source = sourceFor(lesson);
-  if (!source) {
+  const fallback = source && (!pc || pc.missing.length) ? timeLesson(lesson, source.events, source.voice) : null;
+  if (!pc && !fallback) {
     report.push(`${lesson.id.padEnd(44)} -- no word-by-word source (manual caption lines or none)`);
     continue;
   }
-  const r = timeLesson(lesson, source.events, source.voice);
-  Object.assign(all, r.times);
-  timedWords += r.words;
+  const times: Record<string, number[]> = {};
+  const missing: string[] = [];
+  let fromFallback = 0;
+  for (const s of lesson.sentences) {
+    const t = pc?.times[s.id] ?? fallback?.times[s.id];
+    if (t) {
+      times[s.id] = t;
+      timedWords += t.length;
+      if (!pc?.times[s.id]) fromFallback++;
+      continue;
+    }
+    const why = [
+      pc && `PC aligner: ${pc.missing.find((m) => m.id === s.id)?.why}`,
+      fallback && `${source!.kind}: ${fallback.missing.find((m) => m.id === s.id)?.why}`,
+    ].filter(Boolean);
+    missing.push(`    left out ${s.id}: ${why.join(" / ")}`);
+  }
+  Object.assign(all, times);
+  const kind = pc ? (fromFallback ? `PC+${source!.kind}` : "PC") : source!.kind;
   report.push(
-    `${lesson.id.padEnd(44)} ${source.kind.padEnd(8)} ${Object.keys(r.times).length}/${lesson.sentences.length} sentences`,
+    `${lesson.id.padEnd(44)} ${kind.padEnd(16)} ${Object.keys(times).length}/${lesson.sentences.length} sentences`,
   );
-  for (const m of r.missing) report.push(`    left out ${m.id}: ${m.why}`);
+  report.push(...missing);
 }
 console.log(report.join("\n"));
 console.log(
