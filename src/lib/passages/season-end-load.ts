@@ -38,7 +38,12 @@ export function seasonEndFor(
     startsAt: SEASON_TWO_STARTS[series.id] ?? null,
     neighbour:
       other && first
-        ? { passageId: first, title: other.title[locale ?? "en"], level: other.level }
+        ? {
+            seriesId: other.id,
+            passageId: first,
+            title: other.title[locale ?? "en"],
+            level: other.level,
+          }
         : null,
   };
 }

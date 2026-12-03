@@ -588,11 +588,13 @@ export function PassageReader({
       <main
         hidden={examOpen && !complete}
         className={cn(
-          "mx-auto max-w-6xl px-4 sm:px-6",
-          showStrip ? "pt-4 sm:pt-5" : "pt-8 sm:pt-10",
+          "mx-auto px-4 sm:px-6",
+          // The season finale (permission seasonEnd) is one laptop screen: wider, with less room around it.
+          complete && seasonEnd ? "max-w-[88rem] lg:px-[60px]" : "max-w-6xl",
+          complete && seasonEnd ? "pt-5 lg:pt-6" : showStrip ? "pt-4 sm:pt-5" : "pt-8 sm:pt-10",
           // Room under the text for the question card, so nothing is ever stuck behind it (the
           // measured room takes over from this first guess as soon as the card is on screen).
-          checking ? "pb-[26rem]" : "pb-16",
+          checking ? "pb-[26rem]" : complete && seasonEnd ? "pb-10 lg:pb-6" : "pb-16",
         )}
         style={checking && dockSpace > 0 ? { paddingBottom: dockSpace + 56 } : undefined}
       >

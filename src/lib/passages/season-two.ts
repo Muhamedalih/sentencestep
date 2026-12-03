@@ -33,7 +33,7 @@ export interface SeasonEnd {
   /** When the second season starts, or null while it has no date. */
   startsAt: string | null;
   /** The first episode of the nearest other level's series (free for everyone), or null. */
-  neighbour: { passageId: string; title: string; level: PassageLevel } | null;
+  neighbour: { seriesId: string; passageId: string; title: string; level: PassageLevel } | null;
 }
 
 /** The second season's start, if it has a date that is still ahead. */
@@ -44,13 +44,21 @@ export function seasonTwoStart(seriesId: string, now: Date): Date | null {
   return at.getTime() > now.getTime() ? at : null;
 }
 
-/** Whole days, hours and minutes until `at` (never below zero). */
-export function timeLeft(at: Date, now: Date): { days: number; hours: number; minutes: number } {
-  const total = Math.max(0, Math.floor((at.getTime() - now.getTime()) / 60_000));
+export interface TimeLeft {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+}
+
+/** Whole days, hours, minutes and seconds until `at` (never below zero). */
+export function timeLeft(at: Date, now: Date): TimeLeft {
+  const total = Math.max(0, Math.floor((at.getTime() - now.getTime()) / 1000));
   return {
-    days: Math.floor(total / 1440),
-    hours: Math.floor((total % 1440) / 60),
-    minutes: total % 60,
+    days: Math.floor(total / 86_400),
+    hours: Math.floor((total % 86_400) / 3600),
+    minutes: Math.floor((total % 3600) / 60),
+    seconds: total % 60,
   };
 }
 
@@ -87,6 +95,25 @@ export function startDayLabel(at: Date, locale: SupportLocale | null | undefined
     weekday: "long",
     day: "numeric",
     month: "long",
+    timeZone: "Asia/Baghdad",
+  }).format(at);
+}
+
+/** «9:00 صباحاً» / «9:00 AM»: the hour it starts, in Baghdad time. */
+export function startTimeLabel(at: Date, locale: SupportLocale | null | undefined): string {
+  if (locale === "ar") {
+    const parts = new Intl.DateTimeFormat("en", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+      timeZone: "Asia/Baghdad",
+    }).formatToParts(at);
+    const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+    return `${part("hour")}:${part("minute")} ${part("dayPeriod") === "AM" ? "صباحاً" : "مساءً"}`;
+  }
+  return new Intl.DateTimeFormat(locale ? INTL_TAG[locale] : "en", {
+    hour: "numeric",
+    minute: "2-digit",
     timeZone: "Asia/Baghdad",
   }).format(at);
 }

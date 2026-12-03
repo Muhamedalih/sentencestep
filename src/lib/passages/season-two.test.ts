@@ -7,21 +7,24 @@ import {
   neighbourSeries,
   seasonFinaleOf,
   seasonTwoStart,
+  startTimeLabel,
   timeLeft,
 } from "@/lib/passages/season-two";
 
 describe("season two", () => {
   it("counts the time left in whole days, hours and minutes, never below zero", () => {
     const now = new Date("2026-12-05T03:00:00Z");
-    assert.deepEqual(timeLeft(new Date("2026-12-10T06:00:00Z"), now), {
+    assert.deepEqual(timeLeft(new Date("2026-12-10T06:04:09Z"), now), {
       days: 5,
       hours: 3,
-      minutes: 0,
+      minutes: 4,
+      seconds: 9,
     });
     assert.deepEqual(timeLeft(new Date("2026-12-01T00:00:00Z"), now), {
       days: 0,
       hours: 0,
       minutes: 0,
+      seconds: 0,
     });
   });
 
@@ -49,6 +52,11 @@ describe("season two", () => {
     assert.ok(end.words > 0);
     assert.equal(end.neighbour?.passageId, "the-light-in-the-window");
     assert.equal(seasonEndFor("a-letter-from-nora", "ar"), null);
+  });
+
+  it("says the start hour in Baghdad time, the Arabic way", () => {
+    assert.equal(startTimeLabel(new Date("2026-12-10T06:00:00Z"), "ar"), "9:00 صباحاً");
+    assert.equal(startTimeLabel(new Date("2026-12-10T15:30:00Z"), "ar"), "6:30 مساءً");
   });
 
   it("says days the Arabic way", () => {

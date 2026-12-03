@@ -36,6 +36,17 @@ export interface SeasonEndStrings {
   popBody: (series: string, day: string | null) => string;
   tryNeighbour: (series: string) => string;
   free: (level: string) => string;
+  /** The finale page (proposal A): the line over the heading, the stamp on the cover, and the rest. */
+  lastEpisode: string;
+  complete: string;
+  levelWhole: (level: string) => string;
+  episodeWords: string;
+  posterChip: (level: string) => string;
+  posterChipShort: (level: string) => string;
+  seconds: string;
+  readEpisodeAgain: string;
+  wordsShort: string;
+  neighbourShort: (series: string) => string;
 }
 
 function arDays(n: number): string {
@@ -78,6 +89,16 @@ const AR: SeasonEndStrings = {
       : `أكملت «${series}». المسلسل الجديد لمستواك يبدأ قريباً، وتُفتح حلقة كل يوم مثل الموسم الأول.`,
   tryNeighbour: (series) => `جرّب الحلقة الأولى من «${series}»`,
   free: (level) => `مجانية · مستوى ${level}`,
+  lastEpisode: "الحلقة الأخيرة",
+  complete: "✓ مكتمل",
+  levelWhole: (level) => `مسلسل مستوى ${level} · من أوله لآخره`,
+  episodeWords: "كلمات هذه الحلقة",
+  posterChip: (level) => `قريباً · مسلسل جديد لمستواك ${level}`,
+  posterChipShort: (level) => `قريباً · ${level}`,
+  seconds: "ثانية",
+  readEpisodeAgain: "اقرأ الحلقة مرة أخرى",
+  wordsShort: "كلمة",
+  neighbourShort: (series) => `الحلقة الأولى من «${series}» مجانية`,
 };
 
 const EN: SeasonEndStrings = {
@@ -111,6 +132,16 @@ const EN: SeasonEndStrings = {
     `You finished “${series}”. The new series for your level starts ${day ?? "soon"}, with an episode a day like season one.`,
   tryNeighbour: (series) => `Try the first episode of “${series}”`,
   free: (level) => `Free · level ${level}`,
+  lastEpisode: "Final episode",
+  complete: "✓ Complete",
+  levelWhole: (level) => `${level} series · start to finish`,
+  episodeWords: "This episode’s words",
+  posterChip: (level) => `Coming soon · a new series for your level ${level}`,
+  posterChipShort: (level) => `Soon · ${level}`,
+  seconds: "sec",
+  readEpisodeAgain: "Read the episode again",
+  wordsShort: "words",
+  neighbourShort: (series) => `The first episode of “${series}” is free`,
 };
 
 const ES: SeasonEndStrings = {
@@ -144,6 +175,16 @@ const ES: SeasonEndStrings = {
     `Terminaste «${series}». La nueva serie de tu nivel empieza ${day ? `el ${day}` : "pronto"}, con un episodio al día como la primera temporada.`,
   tryNeighbour: (series) => `Prueba el primer episodio de «${series}»`,
   free: (level) => `Gratis · nivel ${level}`,
+  lastEpisode: "Último episodio",
+  complete: "✓ Completa",
+  levelWhole: (level) => `Serie de nivel ${level} · de principio a fin`,
+  episodeWords: "Palabras de este episodio",
+  posterChip: (level) => `Muy pronto · una serie nueva para tu nivel ${level}`,
+  posterChipShort: (level) => `Pronto · ${level}`,
+  seconds: "s",
+  readEpisodeAgain: "Leer el episodio otra vez",
+  wordsShort: "palabras",
+  neighbourShort: (series) => `El primer episodio de «${series}» es gratis`,
 };
 
 const TR: SeasonEndStrings = {
@@ -176,6 +217,16 @@ const TR: SeasonEndStrings = {
     `“${series}” dizisini bitirdin. Seviyenin yeni dizisi ${day ?? "yakında"} başlıyor; ilk sezondaki gibi her gün bir bölüm.`,
   tryNeighbour: (series) => `“${series}” dizisinin ilk bölümünü dene`,
   free: (level) => `Ücretsiz · ${level} seviyesi`,
+  lastEpisode: "Son bölüm",
+  complete: "✓ Tamamlandı",
+  levelWhole: (level) => `${level} seviyesi dizisi · baştan sona`,
+  episodeWords: "Bu bölümün kelimeleri",
+  posterChip: (level) => `Yakında · ${level} seviyen için yeni bir dizi`,
+  posterChipShort: (level) => `Yakında · ${level}`,
+  seconds: "sn",
+  readEpisodeAgain: "Bölümü yeniden oku",
+  wordsShort: "kelime",
+  neighbourShort: (series) => `“${series}” dizisinin ilk bölümü ücretsiz`,
 };
 
 const STRINGS: Record<"en" | SupportLocale, SeasonEndStrings> = { en: EN, ar: AR, es: ES, tr: TR };
