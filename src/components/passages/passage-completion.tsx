@@ -7,6 +7,7 @@ import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { ArrowRight, Check, Loader2, Trophy, Volume2 } from "lucide-react";
 
 import { HybridMomentCard } from "@/components/hybrid/hybrid-moment-card";
+import { SeasonEndCard } from "@/components/passages/season-end-card";
 import { PassageButton, PassageLinkButton } from "@/components/passages/passage-button";
 import type { PassageAnswer } from "@/components/passages/passage-question-dock";
 import { useFeatures } from "@/components/providers/feature-provider";
@@ -14,6 +15,8 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { scorePercent } from "@/lib/passages/progress";
 import { splitAroundWord } from "@/lib/passages/text";
 import { episodeOf, seriesLabels } from "@/lib/passages/series";
+import { seasonEndStrings } from "@/lib/passages/season-end-strings";
+import type { SeasonEnd } from "@/lib/passages/season-two";
 import { sceneStrings } from "@/lib/today/scene-strings";
 import type { Passage, PassageQuestion, PassageWord } from "@/lib/passages/types";
 import { cn } from "@/lib/utils";
@@ -90,6 +93,7 @@ export function PassageCompletion({
   wordsLink,
   onReadAgain,
   guess,
+  seasonEnd = null,
 }: {
   passage: Passage;
   answers: Record<string, PassageAnswer>;
@@ -109,6 +113,8 @@ export function PassageCompletion({
   onReadAgain: () => void;
   /** «What happens next?»: the series box becomes the way into the night stage. */
   guess?: { label: string; onOpen: () => void } | null;
+  /** The last episode of a season (permission seasonEnd): the season's counts and season two. */
+  seasonEnd?: SeasonEnd | null;
 }) {
   // The Black Friday pop-up (permission blackFriday) opens a moment after a finished lesson.
   useAnnounceLessonFinished();
@@ -146,7 +152,9 @@ export function PassageCompletion({
       : nextPassage
         ? { href: `/learn/passages/${nextPassage.id}`, label: t.passages.nextPassage }
         : null;
-    const strips = (episode ? 1 : 0) + rewardLines.length;
+    // The season's last episode (permission seasonEnd) ends on the season card, not the series line.
+    const seriesLine = episode && !seasonEnd;
+    const strips = (seriesLine ? 1 : 0) + rewardLines.length;
     const buttonCount = wayOn ? 3 : 2;
 
     return (
@@ -159,7 +167,7 @@ export function PassageCompletion({
           className="flex flex-col gap-4"
         >
           <h2 className="text-[clamp(2.4rem,5vw,4rem)] leading-tight font-extrabold tracking-tight text-balance">
-            {t.passages.completeHeading}
+            {seasonEnd ? seasonEndStrings(locale).heading : t.passages.completeHeading}
           </h2>
           <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
             <span
@@ -186,6 +194,9 @@ export function PassageCompletion({
           </div>
           <span className="sr-only">{percent}%</span>
         </motion.div>
+
+        {/* The season's last episode: its card comes before the words, so a phone sees it without scrolling. */}
+        {seasonEnd && <SeasonEndCard info={seasonEnd} />}
 
         {passage.words.length > 0 && (
           <section aria-label={t.passages.wordsHeading}>
@@ -245,7 +256,7 @@ export function PassageCompletion({
 
         {strips > 0 && (
           <div className={cn("grid gap-4", strips > 1 && "sm:grid-cols-2")}>
-            {episode && (
+            {seriesLine && episode && (
               <div className="border-border flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl border px-5 py-4">
                 <div className="min-w-0" dir="auto">
                   <p className="text-muted-foreground text-sm">

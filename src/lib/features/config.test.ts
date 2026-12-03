@@ -469,6 +469,8 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       seriesWords: false,
       episodeStrip: false,
       seriesTopStrip: false,
+
+      seasonEnd: false,
       softPage: false,
       subscribeReminder: false,
       videoShadowing: false,
