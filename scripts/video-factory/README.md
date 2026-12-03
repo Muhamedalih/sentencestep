@@ -25,3 +25,16 @@ faster-whisper); `C:\Looma\.env.local` for the Supabase URL and service-role key
 - One video by hand: `python prepare.py <link> [--level A2] [--start 10] [--end 80]`
 - One look at the queue: `python worker.py --once`
 - Tests of the sentence rules: `python -m unittest test_split`
+
+## Word times for the file lessons (`retime.py`)
+
+The lessons in `src/data/videos/*.ts` keep their sentences exactly; only the lit word gains times:
+
+1. `npx tsx scripts/video-factory/export-lessons.ts lessons.json --all` (or `--only id,id`; without
+   either: the lessons with a sentence that has no word times);
+2. `python retime.py lessons.json` (system Python, in `C:\Looma-tools\word-align`): fetches each sound,
+   separates the voice and aligns every sentence's own text inside its window, writing
+   `C:\Looma-tools\video-prep\drafts\<id>.align.json`; the audio is deleted. ~25 s a lesson;
+   `--redo` to measure again;
+3. `npx tsx scripts/video-prep/word-times.ts` rebuilds `word-times.json`: the PC aligner first, the
+   YouTube captions only for a sentence the aligner fails, no light when both fail.
