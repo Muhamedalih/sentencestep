@@ -57,6 +57,22 @@ export interface VideoStrings {
   finishBarLabel: string;
   finishBarGreat: string;
   finishBarKeep: string;
+  /** The same finish page after Read aloud (videoModeFinish): pronunciation instead of typing. */
+  finishReadAccuracy: string;
+  finishReadWords: string;
+  finishReadBarLabel: string;
+  finishReadGreat: string;
+  finishReadKeep: string;
+  finishReadWordsLabel: string;
+  /** ...and after Listen: no accuracy, the sentences and words heard. */
+  finishListenSentences: string;
+  finishListenWords: string;
+  finishListenBarLabel: string;
+  finishListenGreat: string;
+  finishListenKeep: string;
+  finishListenWordsLabel: string;
+  /** The hard sentences again, "{n}" of them. */
+  finishRedoHard: string;
   /** The training on the video's words. */
   trainButton: string;
   trainListen: string;
@@ -183,6 +199,19 @@ const ar: VideoStrings = {
   finishBarLabel: "كلمات كتبتها صح من أول مرة",
   finishBarGreat: "كتابة ممتازة. كلماتك بدأت تثبت",
   finishBarKeep: "كل كلمة تكتبها تقرّبك أكثر. جرّب التدريب لتثبّتها",
+  finishReadAccuracy: "دقة النطق",
+  finishReadWords: "كلمة قرأتها",
+  finishReadBarLabel: "كلمات نطقتها صح",
+  finishReadGreat: "نطق ممتاز. صوتك صار أقرب للمتحدث",
+  finishReadKeep: "كل جملة تقرأها تحسّن نطقك. جرّب التدريب على الكلمات",
+  finishReadWordsLabel: "كلمات تحتاج نطقاً أوضح · اضغط الكلمة لتسمعها",
+  finishListenSentences: "جملة سمعتها",
+  finishListenWords: "كلمة سمعتها",
+  finishListenBarLabel: "ما أنهيته من الفيديو",
+  finishListenGreat: "أنهيت الفيديو كاملاً. أذنك تتعوّد على الكلام الحقيقي",
+  finishListenKeep: "أحسنت. كمّل الجزء التالي",
+  finishListenWordsLabel: "كلمات من الفيديو · اضغط الكلمة لتسمعها",
+  finishRedoHard: "أعد الصعبة ({n})",
   trainButton: "تدرّب على كلمات الفيديو",
   trainListen: "استمع إلى الكلمة واكتبها",
   trainReplay: "أعد الصوت",
@@ -389,6 +418,19 @@ const es: VideoStrings = {
   finishBarGreat: "Escribes de maravilla. Tus palabras ya se están afianzando",
   finishBarKeep:
     "Cada palabra que escribes te acerca más. Prueba el entrenamiento para afianzarlas",
+  finishReadAccuracy: "Pronunciación",
+  finishReadWords: "palabras leídas",
+  finishReadBarLabel: "Palabras pronunciadas bien",
+  finishReadGreat: "Pronunciación excelente. Tu voz ya suena más cerca del hablante",
+  finishReadKeep: "Cada frase que lees mejora tu pronunciación. Prueba el entrenamiento",
+  finishReadWordsLabel: "Palabras para pronunciar más claro · toca una palabra para oírla",
+  finishListenSentences: "frases escuchadas",
+  finishListenWords: "palabras escuchadas",
+  finishListenBarLabel: "Lo que has terminado del video",
+  finishListenGreat: "Terminaste el video entero. Tu oído se acostumbra al habla real",
+  finishListenKeep: "Bien hecho. Sigue con la parte siguiente",
+  finishListenWordsLabel: "Palabras del video · toca una palabra para oírla",
+  finishRedoHard: "Repetir las difíciles ({n})",
   trainButton: "Practica las palabras del video",
   trainListen: "Escucha la palabra y escríbela",
   trainReplay: "Repetir el audio",
@@ -543,6 +585,19 @@ const tr: VideoStrings = {
   finishBarGreat: "Harika yazıyorsun. Kelimelerin yerine oturmaya başladı",
   finishBarKeep:
     "Yazdığın her kelime seni biraz daha yaklaştırır. Pekiştirmek için alıştırmayı dene",
+  finishReadAccuracy: "Telaffuz",
+  finishReadWords: "okuduğun kelime",
+  finishReadBarLabel: "Doğru telaffuz ettiğin kelimeler",
+  finishReadGreat: "Harika telaffuz. Sesin konuşmacıya daha çok yaklaştı",
+  finishReadKeep: "Okuduğun her cümle telaffuzunu geliştirir. Alıştırmayı dene",
+  finishReadWordsLabel: "Daha net söylenecek kelimeler · duymak için kelimeye dokun",
+  finishListenSentences: "dinlediğin cümle",
+  finishListenWords: "dinlediğin kelime",
+  finishListenBarLabel: "Videonun bitirdiğin kısmı",
+  finishListenGreat: "Videonun tamamını bitirdin. Kulağın gerçek konuşmaya alışıyor",
+  finishListenKeep: "Aferin. Sonraki bölümle devam et",
+  finishListenWordsLabel: "Videodan kelimeler · duymak için kelimeye dokun",
+  finishRedoHard: "Zorları tekrarla ({n})",
   trainButton: "Videonun kelimelerini çalış",
   trainListen: "Kelimeyi dinle ve yaz",
   trainReplay: "Sesi tekrar çal",

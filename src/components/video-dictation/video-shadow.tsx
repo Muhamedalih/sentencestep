@@ -525,6 +525,7 @@ export function SpeakCheck({
   onListen,
   onNext,
   onVoice,
+  onScore,
 }: {
   sentence: VideoSentence;
   /** The phone's Listen look: the sentence in a bordered card, the buttons in the flow (the floating bar is below). */
@@ -544,6 +545,8 @@ export function SpeakCheck({
   onNext: () => void;
   /** Seconds of the learner's voice in each finished reading. */
   onVoice: (seconds: number) => void;
+  /** Each checked reading's score and word marks (the finish page of Read aloud, videoModeFinish). */
+  onScore?: (result: { score: number; marks: WordMark[] }) => void;
 }) {
   const speech = useSpeechCheck();
   const { start, reset, stop } = speech;
@@ -576,9 +579,16 @@ export function SpeakCheck({
   const result = speech.state === "result" ? speech.result : null;
   const voiceRef = useRef(onVoice);
   voiceRef.current = onVoice;
+  const scoreRef = useRef(onScore);
+  scoreRef.current = onScore;
   useEffect(() => {
     if (speech.state === "result") voiceRef.current(speech.voiceSeconds);
   }, [speech.state, speech.voiceSeconds]);
+  useEffect(() => {
+    if (speech.state === "result" && speech.result) scoreRef.current?.(speech.result);
+    // Once per checked reading.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speech.state]);
 
   // A passing reading moves on by itself, unless the learner does something else first.
   const nextRef = useRef(onNext);

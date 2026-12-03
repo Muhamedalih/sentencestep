@@ -31,6 +31,11 @@ export function VideoFinishLook({
   trainingWords,
   wordClips,
   cleanWords,
+  kind = "write",
+  sentencesHeard = 0,
+  barPercent,
+  primary,
+  redoHard,
 }: {
   summary: VideoFinishSummary;
   youtubeId: string;
@@ -41,6 +46,19 @@ export function VideoFinishLook({
   wordClips: Readonly<Record<string, string>>;
   /** Words typed without a wrong letter, out of summary.wordsTyped. */
   cleanWords: number;
+  /**
+   * The way the video was practised (videoModeFinish): "read" shows the pronunciation's accuracy and the
+   * words said wrong, "listen" no accuracy at all (the sentences heard and how much of the video is done).
+   */
+  kind?: "write" | "read" | "listen";
+  /** Listen: the sentences heard, the first big number. */
+  sentencesHeard?: number;
+  /** Listen: the bar's own share (the part of the video done) instead of the clean words. */
+  barPercent?: number;
+  /** The main button instead of the next video (the next part, all the sentences again). */
+  primary?: { label: string; onClick: () => void };
+  /** The sentences marked hard, once more. */
+  redoHard?: { count: number; onClick: () => void };
 }) {
   const reduced = useReducedMotion();
   const { locale } = useLocale();
@@ -49,7 +67,36 @@ export function VideoFinishLook({
   const [training, setTraining] = useState(false);
 
   const total = Math.max(1, summary.wordsTyped);
-  const percent = Math.round((cleanWords / total) * 100);
+  const percent = barPercent ?? Math.round((cleanWords / total) * 100);
+  const copy =
+    kind === "read"
+      ? {
+          accuracy: strings.finishReadAccuracy,
+          words: strings.finishReadWords,
+          bar: strings.finishReadBarLabel,
+          great: strings.finishReadGreat,
+          keep: strings.finishReadKeep,
+          wordsLabel: strings.finishReadWordsLabel,
+        }
+      : kind === "listen"
+        ? {
+            accuracy: strings.finishListenSentences,
+            words: strings.finishListenWords,
+            bar: strings.finishListenBarLabel,
+            great: strings.finishListenGreat,
+            keep: strings.finishListenKeep,
+            wordsLabel: strings.finishListenWordsLabel,
+          }
+        : {
+            accuracy: strings.finishAccuracy,
+            words: strings.finishWords,
+            bar: strings.finishBarLabel,
+            great: strings.finishBarGreat,
+            keep: strings.finishBarKeep,
+            wordsLabel: strings.finishWordsLabel,
+          };
+  // Listen ends at 100% only with the whole video; the other ways call 90% a great result.
+  const greatAt = kind === "listen" ? 100 : 90;
   const [shown, setShown] = useState(reduced ? summary.wordsTyped : 0);
   const [filled, setFilled] = useState(reduced);
 
@@ -81,11 +128,20 @@ export function VideoFinishLook({
   }
 
   const actions: (StoryFinishAction & { tone?: "green" | "youtube"; external?: boolean })[] = [];
-  if (nextLessonId) {
+  if (primary) {
+    actions.push({ id: "primary", label: primary.label, onClick: primary.onClick });
+  } else if (nextLessonId) {
     actions.push({
       id: "next",
       label: nextLessonTitle ?? strings.nextVideo,
       href: `/learn/video/${nextLessonId}`,
+    });
+  }
+  if (redoHard && redoHard.count > 0) {
+    actions.push({
+      id: "hard",
+      label: strings.finishRedoHard.replace("{n}", String(redoHard.count)),
+      onClick: redoHard.onClick,
     });
   }
   if (trainingWords.length > 0) {
@@ -105,6 +161,8 @@ export function VideoFinishLook({
     external: true,
   });
 
+  const lead = actions[0]?.id === "next" || actions[0]?.id === "primary";
+
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-black text-white">
       <div
@@ -119,26 +177,26 @@ export function VideoFinishLook({
           <div className="flex flex-wrap items-end gap-x-12 gap-y-3" dir="ltr">
             <div className="flex items-end gap-3">
               <span
-                style={{ color: summary.accuracy >= 80 ? GREEN : undefined }}
+                style={{ color: kind !== "listen" && summary.accuracy >= 80 ? GREEN : undefined }}
                 className="text-[clamp(3.5rem,9vw,6.5rem)] leading-none font-extrabold tabular-nums"
               >
-                {summary.accuracy}%
+                {kind === "listen" ? sentencesHeard : `${summary.accuracy}%`}
               </span>
               <span className="pb-3 text-lg font-medium tracking-wide text-white/50 uppercase">
-                {strings.finishAccuracy}
+                {copy.accuracy}
               </span>
             </div>
             <div className="flex items-end gap-3">
               <span className="text-[clamp(3.5rem,9vw,6.5rem)] leading-none font-extrabold tabular-nums">
                 {shown}
               </span>
-              <span className="pb-3 text-lg font-medium text-white/50">{strings.finishWords}</span>
+              <span className="pb-3 text-lg font-medium text-white/50">{copy.words}</span>
             </div>
           </div>
 
           <div className="flex flex-col gap-3">
             <span className="text-lg font-medium text-white/70" dir="auto">
-              {strings.finishBarLabel}
+              {copy.bar}
             </span>
             <div
               role="progressbar"
@@ -168,7 +226,7 @@ export function VideoFinishLook({
               </motion.div>
             </div>
             <p className="min-h-6 text-base font-medium" style={{ color: "#f08a86" }} dir="auto">
-              {percent >= 90 ? strings.finishBarGreat : strings.finishBarKeep}
+              {percent >= greatAt ? copy.great : copy.keep}
             </p>
           </div>
         </motion.div>
@@ -176,7 +234,7 @@ export function VideoFinishLook({
         {summary.reviewWords.length > 0 && (
           <div className="flex flex-col gap-3">
             <p className="text-sm font-medium text-white/50" dir="auto">
-              {strings.finishWordsLabel}
+              {copy.wordsLabel}
             </p>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {summary.reviewWords.map((item) => (
@@ -209,19 +267,19 @@ export function VideoFinishLook({
           {actions.map((action, index) => (
             <div
               key={action.id}
+              // The main button is as long as the row; under it the buttons fill rows of two, and an odd one
+              // out at the end is as long as both.
               className={
-                (index === 0 && action.id === "next") ||
-                // With the training button the row above holds two buttons: the YouTube button is as long as both.
-                (action.id === "watch" && trainingWords.length > 0)
-                  ? "col-span-2"
-                  : undefined
+                "flex [&>*]:w-full" +
+                ((index === 0 && lead) ||
+                (index > 0 &&
+                  index === actions.length - 1 &&
+                  (actions.length - (lead ? 1 : 0)) % 2 === 1)
+                  ? " col-span-2"
+                  : "")
               }
             >
-              <FinishButton
-                action={action}
-                primary={index === 0 && action.id === "next"}
-                tone={action.tone}
-              >
+              <FinishButton action={action} primary={index === 0 && lead} tone={action.tone}>
                 {action.id === "next" ? (
                   <span className="flex flex-col items-center gap-1">
                     <span className="text-sm font-medium text-[#5a5f6e]">{strings.nextVideo}</span>

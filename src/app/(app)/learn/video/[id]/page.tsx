@@ -50,7 +50,10 @@ export default async function VideoPracticePage({ params }: { params: Promise<{ 
     ? (lessons.find((candidate) => candidate.id === next)?.title ?? null)
     : null;
   // The finish screen's words play the Word Lists voice's (Emma) recorded clips: a cache-only read.
-  const wordClips = features.rollouts.videoFinishLook ? await loadVideoWordClips(timed) : {};
+  const wordClips =
+    features.rollouts.videoFinishLook || features.rollouts.videoModeFinish
+      ? await loadVideoWordClips(timed)
+      : {};
   return (
     <VideoSession
       wordClips={wordClips}
@@ -65,6 +68,7 @@ export default async function VideoPracticePage({ params }: { params: Promise<{ 
       shadowing={features.rollouts.videoShadowing}
       microphone={features.rollouts.videoMic}
       laptopLook={features.rollouts.videoLaptopLook}
+      modeFinish={features.rollouts.videoModeFinish}
       mistakeSound={features.rollouts.videoMistakeSound}
     />
   );

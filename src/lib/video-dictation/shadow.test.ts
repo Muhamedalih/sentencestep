@@ -14,6 +14,13 @@ import {
 } from "./shadow";
 import { lessonNames, readingSkips } from "./reading-skip";
 import { scoreSpeech, speechTokens, wordMatch } from "./speech-score";
+import {
+  keepBestReading,
+  listenFinishSummary,
+  readFinishSummary,
+  type ReadAttempt,
+} from "./mode-finish";
+import type { VideoSentence } from "./types";
 
 test("a short video is one part; a long one is cut into even parts", () => {
   assert.deepEqual(splitParts(0), []);
@@ -185,4 +192,56 @@ test("a skipped word is not scored, and a sentence of sounds only passes", () =>
   assert.equal(scoreSpeech("Oh, Sarah told me", "", [0, 1]).pass, false);
   const sounds = scoreSpeech("Ah!", "", [0]);
   assert.deepEqual(sounds, { marks: ["skip"], score: 100, pass: true });
+});
+
+function modeSentence(id: string, en: string): VideoSentence {
+  return {
+    id,
+    startSeconds: 0,
+    endSeconds: 1,
+    en,
+    ar: "",
+    wordTranslations: en.split(" ").map((word) => ({ en: word, ar: `m-${word}` })),
+  };
+}
+
+test("Read aloud's finish page keeps the best reading and lists the words said wrong", () => {
+  const sentences = [
+    modeSentence("a", "Empaths feel feelings"),
+    modeSentence("b", "Tom said hello."),
+  ];
+  const best = new Map<number, ReadAttempt>();
+  keepBestReading(best, 0, { score: 40, marks: ["missed", "ok", "close"] });
+  keepBestReading(best, 0, { score: 67, marks: ["missed", "ok", "ok"] });
+  keepBestReading(best, 0, { score: 30, marks: ["missed", "missed", "ok"] });
+  keepBestReading(best, 1, { score: 100, marks: ["skip", "ok", "ok"] });
+  // A reading with nothing to say counts for nothing.
+  keepBestReading(best, 2, { score: 100, marks: ["skip"] });
+  assert.equal(best.size, 2);
+  const summary = readFinishSummary(sentences, [0, 1], best);
+  assert.equal(summary.accuracy, 84);
+  assert.equal(summary.words, 5);
+  assert.equal(summary.cleanWords, 4);
+  assert.deepEqual(
+    summary.reviewWords.map((item) => [item.word, item.meaning]),
+    [["empaths", "m-Empaths"]],
+  );
+  assert.deepEqual(readFinishSummary(sentences, [1], new Map()).accuracy, 0);
+});
+
+test("Listen's finish page has no accuracy and offers the words of the hard sentences", () => {
+  const sentences = [
+    modeSentence("a", "the quiet river"),
+    modeSentence("b", "beautiful mountains"),
+  ];
+  const plain = listenFinishSummary(sentences, [0, 1], new Set());
+  assert.equal(plain.accuracy, null);
+  assert.equal(plain.words, 5);
+  assert.deepEqual(plain.missedWords, []);
+  assert.equal(plain.reviewWords[0]?.word, "beautiful");
+  const hard = listenFinishSummary(sentences, [0, 1], new Set([0]));
+  assert.deepEqual(
+    hard.reviewWords.map((item) => item.word),
+    ["quiet", "river"],
+  );
 });
