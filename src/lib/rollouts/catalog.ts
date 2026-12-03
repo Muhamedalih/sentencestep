@@ -88,6 +88,7 @@ export const ROLLOUT_IDS = [
   "evenBackground",
   "videoMic",
   "videoLaptopLook",
+  "videoModeFinish",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1131,6 +1132,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "On a laptop, a video lesson with shadowing gets the phone look: the video is as large in Read aloud and Listen as in Type, a floating bar at the foot carries the three ways (Listen / Shadow / Type) with previous, play, next, Slow and Subtitles, and the first screen shows the three ways as cards with a small picture of each instead of long lines.",
     notes: [
       "Only the laptop layout changes; phones keep their own look.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  videoModeFinish: {
+    id: "videoModeFinish",
+    audience: "learner",
+    title: "Video: Read aloud and Listen end on the typing finish page",
+    description:
+      "When a part, the hard sentences or the whole video is finished in Read aloud or Listen, the learner gets the same finish page as after typing (large numbers, the red bar, word cards, Train on the video's words, the next video) instead of the small page with the minutes spoken. Read aloud shows the pronunciation's accuracy (the mean of the best reading of each sentence) and the words said wrong; Listen shows no accuracy, only the sentences and words heard and how much of the video is done.",
+    notes: [
+      "Nothing new is stored: the numbers come from the readings already checked on this visit.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

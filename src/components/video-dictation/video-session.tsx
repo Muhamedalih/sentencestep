@@ -88,6 +88,12 @@ import {
 } from "@/lib/video-dictation/shadow";
 import { shadowStrings } from "@/lib/video-dictation/shadow-strings";
 import { smoothClock } from "@/lib/video-dictation/word-times";
+import {
+  keepBestReading,
+  listenFinishSummary,
+  readFinishSummary,
+  type ReadAttempt,
+} from "@/lib/video-dictation/mode-finish";
 import type { VideoLesson, VideoSentence } from "@/lib/video-dictation/types";
 
 import { useYouTubePlayer, type PlayerControls } from "./use-youtube-player";
@@ -167,7 +173,10 @@ export function VideoSession({
   microphone = false,
   mistakeSound = false,
   laptopLook = false,
+  modeFinish = false,
 }: {
+  /** The "videoModeFinish" permission: Read aloud and Listen end on the typing finish page's look (VideoFinishLook). */
+  modeFinish?: boolean;
   /** The "videoLaptopLook" permission: on a laptop the phone's bar (ways, play, Slow, Subtitles), a large video in every way, and the chooser as cards. */
   laptopLook?: boolean;
   lesson: VideoLesson;
@@ -920,6 +929,12 @@ export function VideoSession({
     controls.play();
   };
 
+  // Read aloud's finish page (videoModeFinish): the best checked reading of each sentence on this visit.
+  const readBest = useRef(new Map<number, ReadAttempt>());
+  const addScore = useCallback((result: ReadAttempt) => {
+    keepBestReading(readBest.current, live.current.index, result);
+  }, []);
+
   /** Seconds of the learner's own voice, for "minutes spoken". */
   const addVoice = useCallback((seconds: number) => {
     shadowLive.current.spoken += Math.max(0, seconds);
@@ -1388,7 +1403,55 @@ export function VideoSession({
           </div>
         </div>
 
-        {phase === "done" && ending ? (
+        {phase === "done" && ending && modeFinish && (mode === "shadow" || mode === "flow") ? (
+          <ModeFinish
+            lesson={lesson}
+            sentences={sentences}
+            kind={mode === "shadow" ? "read" : "listen"}
+            ending={ending}
+            indices={
+              ending.kind === "part"
+                ? range(part.start, part.end)
+                : ending.kind === "hard"
+                  ? (only ?? [])
+                  : range(0, sentences.length)
+            }
+            progressPercent={
+              ending.kind === "part"
+                ? Math.round((part.end / Math.max(1, sentences.length)) * 100)
+                : 100
+            }
+            readBest={readBest.current}
+            hard={hard}
+            hardList={[...hard]
+              .filter((at) => ending.kind !== "part" || (at >= part.start && at < part.end))
+              .sort((a, b) => a - b)}
+            onRedoHard={playHardOnly}
+            primary={
+              ending.kind === "hard"
+                ? {
+                    label: shadowCopy.allSentences,
+                    onClick: () => {
+                      setOnly(null);
+                      shadowLive.current.only = null;
+                      goTo(part.start);
+                    },
+                  }
+                : ending.kind === "part"
+                  ? {
+                      label: fill(shadowCopy.nextPart, { n: partAt + 2 }),
+                      onClick: () => {
+                        const start = parts[partAt + 1]?.start;
+                        if (start !== undefined) goTo(start);
+                      },
+                    }
+                  : undefined
+            }
+            nextLessonId={nextLessonId}
+            nextLessonTitle={nextLessonTitle}
+            wordClips={wordClips}
+          />
+        ) : phase === "done" && ending ? (
           <PartFinish
             title={
               ending.kind === "hard"
@@ -1525,6 +1588,7 @@ export function VideoSession({
                               onListen={replay}
                               onNext={handleSentenceDone}
                               onVoice={addVoice}
+                              onScore={addScore}
                             />
                           ) : undefined
                         }
@@ -1567,6 +1631,7 @@ export function VideoSession({
                         onListen={replay}
                         onNext={handleSentenceDone}
                         onVoice={addVoice}
+                        onScore={addScore}
                       />
                     ) : flowing ? (
                       <FlowPanel
@@ -2035,6 +2100,90 @@ function SentenceTyper({
         {sentence.ar}
       </p>
     </div>
+  );
+}
+
+function range(from: number, to: number): number[] {
+  return Array.from({ length: Math.max(0, to - from) }, (_, at) => from + at);
+}
+
+/**
+ * The end of Read aloud or Listen (a part, the hard sentences or the whole video) in the typing finish
+ * page's look (permission videoModeFinish): Read aloud shows the pronunciation's accuracy and the words
+ * said wrong; Listen shows no accuracy, only the sentences and words heard and how much of the video is done.
+ */
+function ModeFinish({
+  lesson,
+  sentences,
+  kind,
+  ending,
+  indices,
+  progressPercent,
+  readBest,
+  hard,
+  hardList,
+  onRedoHard,
+  primary,
+  nextLessonId,
+  nextLessonTitle,
+  wordClips,
+}: {
+  lesson: VideoLesson;
+  sentences: readonly VideoSentence[];
+  kind: "read" | "listen";
+  ending: { kind: "part" | "hard" | "video"; count: number };
+  indices: readonly number[];
+  progressPercent: number;
+  readBest: ReadonlyMap<number, ReadAttempt>;
+  hard: ReadonlySet<number>;
+  hardList: number[];
+  onRedoHard: (list: number[]) => void;
+  primary?: { label: string; onClick: () => void };
+  nextLessonId: string | null;
+  nextLessonTitle: string | null;
+  wordClips: Record<string, string>;
+}) {
+  // Worked out once when the page opens: a later reading must not change the numbers shown.
+  const [summary] = useState(() =>
+    kind === "read"
+      ? readFinishSummary(sentences, indices, readBest)
+      : listenFinishSummary(sentences, indices, hard),
+  );
+  const finishedVideo = ending.kind === "video";
+  return (
+    <>
+      {finishedVideo && <VideoFinishRecorder videoId={lesson.id} />}
+      {finishedVideo && <VideoRatingPrompt videoId={lesson.id} />}
+      <VideoFinishLook
+        kind={kind}
+        summary={{
+          accuracy: summary.accuracy ?? 0,
+          sentenceMistakes: [],
+          reviewWords: summary.reviewWords,
+          wordsTyped: summary.words,
+        }}
+        cleanWords={summary.cleanWords}
+        sentencesHeard={ending.count}
+        barPercent={kind === "listen" ? progressPercent : undefined}
+        youtubeId={lesson.youtubeId}
+        nextLessonId={nextLessonId}
+        nextLessonTitle={nextLessonTitle}
+        primary={primary}
+        redoHard={
+          hardList.length > 0
+            ? { count: hardList.length, onClick: () => onRedoHard(hardList) }
+            : undefined
+        }
+        // Only words with a recorded Emma clip are asked: a word with no sound would be a silent test.
+        trainingWords={buildTrainingWords(
+          indices.map((at) => sentences[at]).filter((item): item is VideoSentence => !!item),
+          summary.missedWords,
+          undefined,
+          wordClips,
+        )}
+        wordClips={wordClips}
+      />
+    </>
   );
 }
 
