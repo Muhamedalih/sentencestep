@@ -70,6 +70,7 @@ export default async function VideoPracticePage({ params }: { params: Promise<{ 
       shadowing={features.rollouts.videoShadowing}
       microphone={features.rollouts.videoMic}
       laptopLook={features.rollouts.videoLaptopLook}
+      laptopLitWord={features.rollouts.videoLaptopLitWord}
       modeFinish={features.rollouts.videoModeFinish}
       mistakeSound={features.rollouts.videoMistakeSound}
     />

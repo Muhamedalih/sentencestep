@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   CircleCheck,
@@ -330,9 +330,12 @@ function BigSentence({
   strings,
   card = false,
   skip,
+  pill = false,
 }: {
   sentence: VideoSentence;
   blurred: boolean;
+  /** The laptop's lit word (videoLaptopLitWord): the word being said sits on a brand-colour pill, the others stay as they are. */
+  pill?: boolean;
   /** Reading aloud: the places of the names and sounds the learner need not say, shown faded. */
   skip?: readonly number[];
   /** The phone's Listen look: a bordered card, the sentence left and bold, its meaning right. */
@@ -373,20 +376,25 @@ function BigSentence({
           dir="ltr"
         >
           {words.map((word, at) => (
-            <span
-              key={`${at}-${word}`}
-              className={cn(
-                "transition-colors duration-150",
-                marks
-                  ? MARK_CLASS[marks[at] ?? "ok"]
-                  : skip?.includes(at)
-                    ? SKIP_CLASS
-                    : litWord !== null && (at <= litWord ? "text-primary" : "text-foreground/45"),
-              )}
-            >
-              {word}
+            <Fragment key={`${at}-${word}`}>
+              <span
+                className={cn(
+                  "transition-colors duration-150",
+                  pill && !marks && "-mx-1 rounded-md px-1 py-0.5",
+                  marks
+                    ? MARK_CLASS[marks[at] ?? "ok"]
+                    : skip?.includes(at)
+                      ? SKIP_CLASS
+                      : pill
+                        ? at === litWord && "bg-primary text-primary-foreground"
+                        : litWord !== null &&
+                          (at <= litWord ? "text-primary" : "text-foreground/45"),
+                )}
+              >
+                {word}
+              </span>
               {at < words.length - 1 ? " " : ""}
-            </span>
+            </Fragment>
           ))}
         </p>
       </button>
@@ -522,12 +530,18 @@ export function SpeakCheck({
   autoNext,
   extra,
   card = false,
+  pill = false,
+  getTime,
   onListen,
   onNext,
   onVoice,
   onScore,
 }: {
   sentence: VideoSentence;
+  /** The laptop's lit word (videoLaptopLitWord): while the sentence plays, a brand-colour pill on the word being said. */
+  pill?: boolean;
+  /** The video's clock, for the lit word (with `pill`). */
+  getTime?: () => number | undefined;
   /** The phone's Listen look: the sentence in a bordered card, the buttons in the flow (the floating bar is below). */
   card?: boolean;
   /** The video is playing this sentence: the learner listens, the microphone waits. */
@@ -550,6 +564,7 @@ export function SpeakCheck({
 }) {
   const speech = useSpeechCheck();
   const { start, reset, stop } = speech;
+  const litWord = useLitWord(sentence, pill && listening, getTime);
   const [leaving, setLeaving] = useState(false);
 
   // The sentence was just heard: the microphone opens. While it plays, nothing is recorded.
@@ -644,7 +659,8 @@ export function SpeakCheck({
       <BigSentence
         sentence={sentence}
         blurred={hideWords && !result}
-        litWord={null}
+        litWord={litWord}
+        pill={pill}
         marks={result && !heardNothing ? result.marks : null}
         strings={strings}
         card={card}
@@ -829,6 +845,29 @@ export function HardButton({
  * Non-stop: the video plays on and the sentence being said is shown large with its meaning, its words lit
  * as they are said. A pause (here or on the video) offers to type or read the sentence in hand.
  */
+/** The word being said while `active`: rAF on the video's clock; null when the sentence has no measured word times. */
+function useLitWord(sentence: VideoSentence, active: boolean, getTime?: () => number | undefined) {
+  // The lit word is kept with its sentence, so a new sentence never shows the last one's word for a frame.
+  const [litAt, setLit] = useState<{ id: string; at: number | null } | null>(null);
+  useEffect(() => {
+    if (!active || !getTime) {
+      setLit(null);
+      return;
+    }
+    let frame = 0;
+    const tick = () => {
+      const time = getTime();
+      const at = time === undefined ? null : spokenWord(sentence, time);
+      // The same word again keeps the same state: no new render on every frame.
+      setLit((was) => (was?.id === sentence.id && was.at === at ? was : { id: sentence.id, at }));
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [getTime, active, sentence]);
+  return active && litAt?.id === sentence.id ? litAt.at : null;
+}
+
 export function FlowPanel({
   sentence,
   playing,
@@ -844,7 +883,10 @@ export function FlowPanel({
   onNextSentence,
   onTask,
   bare = false,
+  pill = false,
 }: {
+  /** The laptop's lit word (videoLaptopLitWord): a brand-colour pill on the word being said. */
+  pill?: boolean;
   /** The laptop look (videoLaptopLook): previous / play / next live in the bar at the foot, not here. */
   bare?: boolean;
   sentence: VideoSentence;
@@ -864,25 +906,7 @@ export function FlowPanel({
   onNextSentence: () => void;
   onTask: (task: "type" | "say") => void;
 }) {
-  // The lit word is kept with its sentence, so a new sentence never shows the last one's word for a frame.
-  const [litAt, setLit] = useState<{ id: string; at: number | null } | null>(null);
-  useEffect(() => {
-    if (!playing) {
-      setLit(null);
-      return;
-    }
-    let frame = 0;
-    const tick = () => {
-      const time = getTime();
-      // Only a measured word is lit: null when the sentence has no measured word times.
-      const at = time === undefined ? null : spokenWord(sentence, time);
-      // The same word again keeps the same state: no new render on every frame.
-      setLit((was) => (was?.id === sentence.id && was.at === at ? was : { id: sentence.id, at }));
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [getTime, playing, sentence]);
+  const litWord = useLitWord(sentence, playing, getTime);
 
   // Space pauses and plays (outside a typing field).
   const toggleRef = useRef<() => void>(() => undefined);
@@ -915,9 +939,10 @@ export function FlowPanel({
           <BigSentence
             sentence={sentence}
             blurred={hideWords}
-            litWord={playing && litAt?.id === sentence.id ? litAt.at : null}
+            litWord={litWord}
             marks={null}
             strings={strings}
+            pill={pill}
           />
         </>
       )}
