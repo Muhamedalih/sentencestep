@@ -3,13 +3,21 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
+import { UpgradeModal, startUpgradeModalLoad } from "@/components/billing/upgrade-modal";
+import type { UpgradeModalRequest } from "@/components/billing/upgrade-modal";
+import type { EpisodeSale } from "@/components/passages/series-stage-props";
 import styles from "@/components/passages/series-stage.module.css";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useTypingSoundSettings } from "@/components/providers/typing-sound-settings-provider";
 import type { GuessOption, SeriesGuess } from "@/data/passages/series-guesses";
 import { countdown, readGuess, writeGuess } from "@/lib/passages/series-guess";
 import { todayLocalISODate } from "@/lib/progress/streak";
-import { setSeriesReminderAction } from "@/lib/passages/series-guess-actions";
+import {
+  recordEpisodeLockShownAction,
+  setSeriesReminderAction,
+} from "@/lib/passages/series-guess-actions";
+import { EPISODE_LOCK_SOURCE } from "@/lib/premium-strip/source";
 import { guessStrings } from "@/lib/passages/series-guess-strings";
 import {
   clockLabel,
@@ -203,6 +211,7 @@ export function SeriesGuessStage({
   onClose,
   onOpenNext,
   waitOnly,
+  sale,
 }: {
   userId: string;
   guess: SeriesGuess;
@@ -218,6 +227,8 @@ export function SeriesGuessStage({
   onOpenNext: () => void;
   /** The closed episode's own screen: only the wait, with nothing to guess. */
   waitOnly?: boolean;
+  /** The next episode is Premium for this learner: its first page instead of the wait. */
+  sale?: EpisodeSale | null;
 }) {
   const { locale } = useLocale();
   const strings = guessStrings(locale);
@@ -231,6 +242,11 @@ export function SeriesGuessStage({
     timers.current.push(window.setTimeout(run, ms));
   }, []);
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
+  // While the upgrade pop-up is open over the stage, Escape closes the pop-up only.
+  const paying = useRef(false);
+  const close = useCallback(() => {
+    if (!paying.current) onClose();
+  }, [onClose]);
 
   /** Choosing is the whole move: the answer is kept at once and goes into the envelope. */
   const pick = (option: GuessOption) => {
@@ -252,7 +268,7 @@ export function SeriesGuessStage({
   };
 
   return (
-    <Overlay label={question} onClose={onClose}>
+    <Overlay label={question} onClose={close}>
       <Season place={place} />
 
       {scene === "ask" && (
@@ -291,12 +307,30 @@ export function SeriesGuessStage({
           </div>
           <h1 className={cn(styles.title, styles.late)}>
             Sealed.
-            <Support>{tomorrow ? strings.sealedTomorrow : strings.sealedNext}</Support>
+            <Support>
+              {sale
+                ? strings.sealedSale.replace("{n}", String(sale.number))
+                : tomorrow
+                  ? strings.sealedTomorrow
+                  : strings.sealedNext}
+            </Support>
           </h1>
         </>
       )}
 
-      {scene === "wait" && (
+      {scene === "wait" && sale && (
+        <SalePage
+          sale={sale}
+          guess={guess}
+          userId={userId}
+          question={question}
+          questionSupport={questionSupport}
+          onClose={onClose}
+          paying={paying}
+        />
+      )}
+
+      {scene === "wait" && !sale && (
         <Wait
           guess={guess}
           tomorrow={tomorrow}
@@ -477,6 +511,131 @@ function Wait({
         <span dir="auto">{closeLabel}</span>
       </button>
     </>
+  );
+}
+
+// --- The first page of a Premium next episode --------------------------------
+
+/**
+ * The next episode's first page, for a learner who cannot open it yet (permission episodeLockSale):
+ * two of its lines, a third fading, the rest blurred under the seal that holds the guess; then the
+ * question, the guess, and one button that opens the upgrade pop-up straight at its plans (or the plans
+ * page, where the pop-up is closed). The press is counted where it lands, by the `src` it carries.
+ */
+function SalePage({
+  sale,
+  guess,
+  userId,
+  question,
+  questionSupport,
+  onClose,
+  paying,
+}: {
+  sale: EpisodeSale;
+  guess: SeriesGuess;
+  userId: string;
+  question: string;
+  questionSupport: string | null;
+  onClose: () => void;
+  paying: { current: boolean };
+}) {
+  const { locale } = useLocale();
+  const strings = guessStrings(locale);
+  const modalOpen = useFeatures().rollouts.upgradeModal;
+  const [stored] = useState(() => readGuess(userId, guess.after));
+  const picked = stored ? guess.options.find((option) => option.word === stored.word) : undefined;
+  const [opened, setOpened] = useState<{
+    request: UpgradeModalRequest;
+    data: ReturnType<typeof startUpgradeModalLoad>;
+  } | null>(null);
+  const rtl = locale === "ar" ? "rtl" : "ltr";
+  const number = String(sale.number);
+
+  // Counted once per showing: how many met the page, next to how many pressed (Admin > Episode lock).
+  useEffect(() => {
+    void recordEpisodeLockShownAction(guess.next).catch(() => undefined);
+  }, [guess.next]);
+
+  const href = `/upgrade?src=${EPISODE_LOCK_SOURCE}&next=${encodeURIComponent(sale.next)}`;
+  const open = () => {
+    if (!modalOpen) {
+      window.location.assign(href);
+      return;
+    }
+    const request: UpgradeModalRequest = {
+      search: href.slice("/upgrade".length),
+      next: sale.next,
+      title: null,
+      fallbackHref: href,
+      heading: strings.saleHeading.replace("{n}", number).replace("{title}", sale.titleSupport),
+      startAt: "pay",
+    };
+    paying.current = true;
+    setOpened({ request, data: startUpgradeModalLoad(request) });
+  };
+  const closeModal = useCallback(() => {
+    setOpened(null);
+    // After this key press has also reached the stage's own Escape (on the window), which it must not close.
+    window.setTimeout(() => {
+      paying.current = false;
+    }, 0);
+  }, [paying]);
+
+  return (
+    <div className={styles.sale}>
+      <div className={styles.page}>
+        <div className={styles.epNo}>Episode {number}</div>
+        <div className={styles.epTitle}>{sale.title}</div>
+        {sale.lines.map((line, index) => (
+          <div
+            key={index}
+            className={cn(styles.line, index === sale.lines.length - 1 && styles.fade)}
+            style={{ animationDelay: `${0.7 + index * 0.8}s` }}
+          >
+            <p>
+              {line.who && <em>{line.who}</em>}
+              {line.text}
+            </p>
+            {line.support && <small dir="auto">{line.support}</small>}
+          </div>
+        ))}
+        <div className={styles.blur} aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
+        <div className={styles.seal} aria-hidden="true">
+          ?
+        </div>
+      </div>
+      <div className={styles.side}>
+        <h1 className={styles.saleQ}>
+          {question}
+          {questionSupport && <Support>{questionSupport}</Support>}
+        </h1>
+        {picked && (
+          <p className={styles.mine} dir={rtl}>
+            {strings.salePicked} <b>{locale ? picked.support[locale] : picked.label}</b> ·{" "}
+            {strings.saleAnswerHere}
+          </p>
+        )}
+        <button type="button" autoFocus className={styles.cta} onClick={open}>
+          <span dir="auto">{strings.saleOpen.replace("{n}", number)}</span>
+        </button>
+        <p className={styles.fine} dir={rtl}>
+          {strings.saleFine.split("{price}")[0]}
+          <bdi dir="ltr">{sale.price}</bdi>
+          {strings.saleFine.split("{price}")[1]}
+        </p>
+        <button type="button" className={styles.later} onClick={onClose}>
+          <span dir="auto">{strings.saleLater}</span>
+        </button>
+      </div>
+      {opened && (
+        <UpgradeModal request={opened.request} dataPromise={opened.data} onClose={closeModal} />
+      )}
+    </div>
   );
 }
 

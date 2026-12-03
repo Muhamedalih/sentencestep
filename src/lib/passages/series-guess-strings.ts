@@ -35,6 +35,16 @@ export interface GuessStrings {
   continueEpisode: string;
   knew: string;
   fooled: string;
+  /** The page of the next, Premium episode (permission episodeLockSale); {n} is its number. */
+  sealedSale: string;
+  salePicked: string;
+  saleAnswerHere: string;
+  saleOpen: string;
+  /** {price} is the cheapest price a month, e.g. $1.17. */
+  saleFine: string;
+  saleLater: string;
+  /** The upgrade pop-up's heading: {n} and the episode's {title}. */
+  saleHeading: string;
 }
 
 const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
@@ -66,6 +76,13 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     continueEpisode: "Continue the episode",
     knew: "You knew it!",
     fooled: "The story fooled you this time.",
+    sealedSale: "Your guess is sealed. Episode {n} opens it.",
+    salePicked: "You picked:",
+    saleAnswerHere: "the answer is in this episode",
+    saleOpen: "Open episode {n}",
+    saleFine: "Every episode of the season · from {price} a month · no auto-renewal",
+    saleLater: "Later",
+    saleHeading: "Open episode {n}: {title}",
   },
   ar: {
     boxGuess: "خمّن ماذا سيحدث",
@@ -95,6 +112,13 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     continueEpisode: "أكمل الحلقة",
     knew: "كنتَ تعرف!",
     fooled: "القصة خدعتك هذه المرة.",
+    sealedSale: "ختمنا تخمينك. الحلقة {n} تفتحه.",
+    salePicked: "اخترتَ:",
+    saleAnswerHere: "الجواب في هذه الحلقة",
+    saleOpen: "افتح الحلقة {n}",
+    saleFine: "كل حلقات الموسم · من {price} شهرياً · بلا تجديد تلقائي",
+    saleLater: "لاحقاً",
+    saleHeading: "افتح الحلقة {n}: {title}",
   },
   es: {
     boxGuess: "Adivina qué pasa",
@@ -124,6 +148,14 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     continueEpisode: "Sigue el episodio",
     knew: "¡Lo sabías!",
     fooled: "Esta vez la historia te engañó.",
+    sealedSale: "Tu respuesta está sellada. La abre el episodio {n}.",
+    salePicked: "Elegiste:",
+    saleAnswerHere: "la respuesta está en este episodio",
+    saleOpen: "Abre el episodio {n}",
+    saleFine:
+      "Todos los episodios de la temporada · desde {price} al mes · sin renovación automática",
+    saleLater: "Más tarde",
+    saleHeading: "Abre el episodio {n}: {title}",
   },
   tr: {
     boxGuess: "Ne olacağını tahmin et",
@@ -153,6 +185,14 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     continueEpisode: "Bölüme devam et",
     knew: "Bildin!",
     fooled: "Bu kez hikâye seni şaşırttı.",
+    sealedSale: "Tahminin mühürlendi. Onu {n}. bölüm açacak.",
+    salePicked: "Seçtiğin:",
+    saleAnswerHere: "cevap bu bölümde",
+    saleOpen: "{n}. bölümü aç",
+    saleFine:
+      "Sezonun tüm bölümleri · aylık {price}'dan başlayan fiyatlarla · otomatik yenileme yok",
+    saleLater: "Sonra",
+    saleHeading: "{n}. bölümü aç: {title}",
   },
 };
 

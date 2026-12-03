@@ -69,6 +69,9 @@ export interface UpgradeModalRequest {
    * "subscribeReminder": opened by the subscribe reminder (permission subscribeReminder), the same frame at normal prices.
    */
   variant?: "blackFriday" | "subscribeReminder";
+  /** Opened by the first page of a Premium series episode (permission episodeLockSale): the plans first, under this heading. */
+  heading?: string | null;
+  startAt?: "pay";
 }
 
 const initialState: CheckoutActionState = {};
@@ -463,7 +466,10 @@ function Content({
 }) {
   const { t, locale, displayLocale } = useLocale();
   const formId = useId();
-  const [step, setStep] = useState<"offer" | "pay">("offer");
+  // Straight to the plans only for a signed-in learner: a visitor's way on is the offer's sign-in link.
+  const [step, setStep] = useState<"offer" | "pay">(
+    request.startAt === "pay" && data.signedIn && !request.variant ? "pay" : "offer",
+  );
   const [progress, setProgress] = useState<GateProgress | null>(null);
   const [state, formAction, pending] = useActionState(startCheckout, initialState);
   const best = data.plans.find((plan) => plan.badge === "best-value") ?? data.plans.at(-1)!;
@@ -810,7 +816,7 @@ function Content({
         dir="auto"
         className="mt-1 mb-1.5 text-center text-[26px] leading-[1.3] font-medium"
       >
-        {s.chooseHeading}
+        {request.heading ?? s.chooseHeading}
       </h2>
       <p dir="auto" className="mb-[18px] text-center text-sm text-[#a9acc0]">
         {s.chooseSub}

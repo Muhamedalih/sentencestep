@@ -9,9 +9,16 @@ import { firstParam } from "@/lib/billing/after-payment";
 export const STRIP_SOURCE = "home_strip";
 export const STRIP_UPGRADE_HREF = `/upgrade?src=${STRIP_SOURCE}`;
 
-/** `{ src }` for a plans-page address opened by the strip, otherwise nothing (any other word is never stored). */
+/**
+ * The button on the first page of a Premium series episode (permission episodeLockSale) is counted the
+ * same way, under its own word; Admin > Episode lock reads these.
+ */
+export const EPISODE_LOCK_SOURCE = "episode_lock";
+
+/** `{ src }` for a plans-page address opened by the strip or the episode page, otherwise nothing (any other word is never stored). */
 export function parseStripSource(src: string | string[] | undefined): {
-  src?: typeof STRIP_SOURCE;
+  src?: typeof STRIP_SOURCE | typeof EPISODE_LOCK_SOURCE;
 } {
-  return firstParam(src) === STRIP_SOURCE ? { src: STRIP_SOURCE } : {};
+  const word = firstParam(src);
+  return word === STRIP_SOURCE || word === EPISODE_LOCK_SOURCE ? { src: word } : {};
 }

@@ -567,3 +567,233 @@
     transition: none !important;
   }
 }
+
+/*
+ * The first page of a Premium next episode (permission episodeLockSale): the approved mock-up's own
+ * values (reports/episode-lock-sale-mockup-2026-12-03.html). One column on a phone; on a wide screen
+ * the page on the left and the question with its button beside it.
+ */
+.sale {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.page {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 300px;
+  background: var(--paper);
+  color: #26283a;
+  border-radius: 4px 10px 10px 4px;
+  box-shadow:
+    0 30px 60px #000a,
+    -6px 0 0 var(--red),
+    -9px 0 0 var(--red2);
+  padding: 18px 18px 0;
+  text-align: left;
+  overflow: hidden;
+  animation: rise 0.9s both;
+}
+.epNo {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--red);
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.epTitle {
+  font:
+    italic 19px/1.3 Georgia,
+    serif;
+  color: #1d1f2e;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #2b2f7e1f;
+}
+.line {
+  margin-bottom: 10px;
+  animation: rise 0.7s both;
+}
+.line p {
+  font:
+    15px/1.45 Georgia,
+    serif;
+}
+.line p em {
+  font-style: normal;
+  font-weight: 700;
+  font-family: system-ui, "Segoe UI", sans-serif;
+  font-size: 12px;
+  color: var(--pen);
+  margin-right: 5px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.line small {
+  display: block;
+  text-align: start;
+  color: #8a8679;
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+.fade {
+  mask-image: linear-gradient(#000 10%, transparent 95%);
+}
+.blur {
+  padding: 4px 0 22px;
+  filter: blur(4px);
+  opacity: 0.55;
+  animation: rise 0.7s 2.8s both;
+}
+.blur i {
+  display: block;
+  height: 9px;
+  border-radius: 5px;
+  background: #26283a;
+  margin: 9px 0;
+  opacity: 0.35;
+}
+.blur i:nth-child(1) {
+  width: 86%;
+}
+.blur i:nth-child(2) {
+  width: 64%;
+}
+.blur i:nth-child(3) {
+  width: 78%;
+}
+.blur i:nth-child(4) {
+  width: 52%;
+}
+.seal {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #c04a5e, var(--red) 55%, var(--red2));
+  display: grid;
+  place-items: center;
+  font:
+    italic 700 20px Georgia,
+    serif;
+  color: #f1d9dc;
+  box-shadow: 0 3px 8px #0006;
+  animation: stamp 0.5s 3.3s both;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.8) rotate(-20deg);
+  }
+}
+.saleQ {
+  font:
+    400 25px/1.3 Georgia,
+    serif;
+  margin-top: 22px;
+  animation: rise 0.8s 3.6s both;
+}
+.saleQ .support {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.mine {
+  margin-top: 12px;
+  font-size: 13.5px;
+  color: #c9c6dc;
+  animation: rise 0.8s 3.9s both;
+}
+.mine b {
+  color: #f1d9dc;
+  font-weight: 600;
+}
+.cta {
+  margin-top: 20px;
+  width: 100%;
+  max-width: 300px;
+  height: 56px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  color: #111;
+  font:
+    700 17px system-ui,
+    "Segoe UI",
+    Tahoma,
+    sans-serif;
+  cursor: pointer;
+  animation:
+    rise 0.8s 4.2s both,
+    pulse 2.5s 5s infinite;
+}
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 #ffffff55;
+  }
+  70% {
+    box-shadow: 0 0 0 12px #ffffff00;
+  }
+  100% {
+    box-shadow: 0 0 0 0 #ffffff00;
+  }
+}
+.fine {
+  margin-top: 9px;
+  font-size: 12px;
+  color: var(--dim);
+  animation: rise 0.8s 4.4s both;
+}
+.later {
+  margin-top: 14px;
+  background: none;
+  border: 0;
+  color: #bdbad3;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #ffffff40;
+  cursor: pointer;
+  animation: rise 0.8s 4.6s both;
+}
+@media (min-width: 900px) {
+  .sale {
+    flex-direction: row;
+    justify-content: center;
+    gap: 34px;
+  }
+  .side {
+    width: 270px;
+    flex-shrink: 0;
+  }
+  .page {
+    max-width: 360px;
+    padding: 22px 24px 0;
+  }
+  .epTitle {
+    font-size: 22px;
+  }
+  .line p {
+    font-size: 17px;
+  }
+  .saleQ {
+    font-size: 32px;
+    margin-top: 0;
+  }
+  .cta {
+    max-width: 270px;
+  }
+  .blur {
+    padding-bottom: 18px;
+  }
+}

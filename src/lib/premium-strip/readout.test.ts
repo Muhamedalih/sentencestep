@@ -13,6 +13,11 @@ test("only the strip's own word is stored", () => {
   assert.deepEqual(parseStripSource(undefined), {});
 });
 
+test("the episode page's word is stored too (Admin > Episode lock)", () => {
+  assert.deepEqual(parseStripSource("episode_lock"), { src: "episode_lock" });
+  assert.deepEqual(parseStripSource(["episode_lock", "home_strip"]), { src: "episode_lock" });
+});
+
 test("each person is counted once, with the furthest they got after their first press", () => {
   const readout = summarizeStrip({
     presses: [

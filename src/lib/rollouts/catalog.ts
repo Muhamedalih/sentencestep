@@ -90,6 +90,7 @@ export const ROLLOUT_IDS = [
   "videoMic",
   "videoLaptopLook",
   "videoModeFinish",
+  "episodeLockSale",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1158,6 +1159,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "When a part, the hard sentences or the whole video is finished in Read aloud or Listen, the learner gets the same finish page as after typing (large numbers, the red bar, word cards, Train on the video's words, the next video) instead of the small page with the minutes spoken. Read aloud shows the pronunciation's accuracy (the mean of the best reading of each sentence) and the words said wrong; Listen shows no accuracy, only the sentences and words heard and how much of the video is done.",
     notes: [
       "Nothing new is stored: the numbers come from the readings already checked on this visit.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  episodeLockSale: {
+    id: "episodeLockSale",
+    audience: "learner",
+    title: "Series: the next episode's first page after a free one",
+    description:
+      "At the end of a series episode, once the guess is sealed, a learner without a subscription whose next episode is Premium no longer gets the countdown and the bell. The next episode's first page opens instead: its number and title, its first two lines with their translation, a third line fading and the rest blurred under a red seal, then the series' question, the guess they picked («the answer is in this episode») and one white button «Open episode 2». The button opens the upgrade pop-up straight at its plans, headed «Open episode 2: <title>», and paying leads back to that episode; «Later» goes to the finish page. Admin > Episode lock counts who saw the page, who pressed and who paid.",
+    notes: [
+      "Needs “seriesGuess” open for the same people. Subscribers keep the countdown and the bell.",
+      "An admin counts as a learner without a subscription here, so admins see it at the end of a free episode, and from the quick try on the Series page.",
+      "Where the upgrade pop-up is closed (Egypt, or the “upgradeModal” permission closed), the button opens the plans page.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
