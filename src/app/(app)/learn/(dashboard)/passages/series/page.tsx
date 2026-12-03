@@ -9,6 +9,7 @@ import { isLearnerViewOn } from "@/lib/hybrid/learner-view";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { localizeSummary } from "@/lib/passages/localize";
 import { fetchPassageProgress } from "@/lib/passages/queries";
+import { getFromMonthlyPrice } from "@/lib/billing/from-price";
 import { seriesPreviews } from "@/lib/passages/series-guess-load";
 import { viewerHasSeriesSection, viewerSeriesEpisodes } from "@/lib/passages/series-viewer";
 import { fetchProgressCached } from "@/lib/progress/cached";
@@ -53,7 +54,21 @@ export default async function SeriesPage() {
       // The admin's quick try of «What happens next?».
       seriesPreview={
         user && ownAdmin && features.rollouts.seriesGuess
-          ? { userId: user.id, previews: seriesPreviews(locale) }
+          ? {
+              userId: user.id,
+              previews: seriesPreviews(
+                locale,
+                // The next episode's first page, as a learner without a subscription meets it.
+                features.rollouts.episodeLockSale
+                  ? {
+                      premium: new Set(
+                        episodes.filter((episode) => !episode.isFree).map((episode) => episode.id),
+                      ),
+                      price: await getFromMonthlyPrice(),
+                    }
+                  : null,
+              ),
+            }
           : null
       }
       progress={progress}

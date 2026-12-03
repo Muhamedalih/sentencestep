@@ -10,6 +10,26 @@ export interface SeriesAsk {
   questionSupport: string | null;
   tomorrow: boolean;
   canRemind: boolean;
+  /**
+   * The next episode is Premium and this learner has no subscription (permission episodeLockSale):
+   * after the guess is sealed its first page is shown with the way to open it, instead of the wait.
+   */
+  sale?: EpisodeSale | null;
+}
+
+/** The first page of the next episode, offered to someone who cannot open it yet. */
+export interface EpisodeSale {
+  /** Its number in the season and its title as the page shows it (English). */
+  number: number;
+  title: string;
+  /** Its title in the learner's language, for the upgrade pop-up's heading. */
+  titleSupport: string;
+  /** Its first lines: the first two read, the third fades. */
+  lines: { who: string | null; text: string; support: string | null }[];
+  /** The cheapest price a month for this visitor ("$1.17"). */
+  price: string;
+  /** Its page, where paying leads back to. */
+  next: string;
 }
 
 /** One guess with both its ends, for the admin's quick try. */

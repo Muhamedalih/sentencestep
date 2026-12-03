@@ -26,7 +26,7 @@ import { localizePassage } from "@/lib/passages/localize";
 import { resumeSectionIndex } from "@/lib/passages/progress";
 import { fetchPassage, fetchPassageProgress, fetchPassageSummaries } from "@/lib/passages/queries";
 import { dayEpisodes, episodeOf, episodeStripFor } from "@/lib/passages/series";
-import { seriesStagesFor } from "@/lib/passages/series-guess-load";
+import { episodeSaleFor, seriesStagesFor } from "@/lib/passages/series-guess-load";
 import { viewerSeriesEpisodes } from "@/lib/passages/series-viewer";
 import { fetchProgressCached } from "@/lib/progress/cached";
 import { todayLocalISODate } from "@/lib/progress/streak";
@@ -184,10 +184,23 @@ export default async function PassageReaderPage({
 
   // «What happens next?» (permission seriesGuess): a series episode asks at its end, opens the last
   // guess on the way, and opens only the day after the episode before it was finished.
-  const series =
+  const stages =
     user && features.rollouts.seriesGuess && !learnerView
       ? await seriesStagesFor({ passageId: passage.id, locale, progress: allProgress })
       : null;
+  // The next episode's first page instead of the wait (permission episodeLockSale), when it is Premium
+  // and this learner has no subscription. An admin counts as one without, so the page can be seen.
+  const saleNext = stages?.after?.guess.next;
+  const sale =
+    stages?.after &&
+    saleNext &&
+    features.rollouts.episodeLockSale &&
+    (isAdminUser || !canOpenPremium) &&
+    summaries.some((summary) => summary.id === saleNext && !summary.isFree)
+      ? episodeSaleFor(saleNext, locale, await getFromMonthlyPrice())
+      : null;
+  const series =
+    stages && stages.after && sale ? { ...stages, after: { ...stages.after, sale } } : stages;
   if (series?.closed) {
     return (
       <div className="lesson-shell bg-background text-foreground min-h-svh w-full">

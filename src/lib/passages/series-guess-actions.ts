@@ -1,5 +1,6 @@
 "use server";
 
+import { track } from "@/lib/analytics/track";
 import { canEmailAccount } from "@/lib/email/nudges/select";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { guessAnsweredBy } from "@/lib/passages/series-guess";
@@ -54,5 +55,28 @@ export async function setSeriesReminderAction(
   } catch (error) {
     console.error("[series] setSeriesReminderAction failed", error);
     return { ok: false, reason: "error" };
+  }
+}
+
+/**
+ * Counts one showing of a Premium episode's first page at the end of the one before it (permission
+ * episodeLockSale), for Admin > Episode lock. Only a signed-in learner, only an episode some guess leads
+ * to. Never throws.
+ */
+export async function recordEpisodeLockShownAction(passageId: string): Promise<void> {
+  try {
+    const features = await getEffectiveFeatures();
+    if (!features.rollouts.episodeLockSale) return;
+    if (typeof passageId !== "string" || !guessAnsweredBy(passageId)) return;
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getClaims();
+    const userId = data?.claims.sub;
+    if (!userId) return;
+    await track(
+      { name: "EPISODE_LOCK_SHOWN", category: "PREMIUM", properties: { passageId } },
+      userId,
+    );
+  } catch (error) {
+    console.error("[series] recordEpisodeLockShownAction failed", error);
   }
 }

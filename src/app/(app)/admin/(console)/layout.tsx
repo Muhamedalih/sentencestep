@@ -151,6 +151,12 @@ export default async function AdminConsoleLayout({ children }: { children: React
                     Premium strip
                   </Link>
                   <Link
+                    href="/admin/episode-lock"
+                    className="text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Episode lock
+                  </Link>
+                  <Link
                     href="/admin/black-friday"
                     className="text-muted-foreground hover:text-foreground transition-colors"
                   >

@@ -6,7 +6,7 @@ import {
   type StripOrder,
   type StripReadout,
 } from "@/lib/premium-strip/readout";
-import { STRIP_SOURCE } from "@/lib/premium-strip/source";
+import { EPISODE_LOCK_SOURCE, STRIP_SOURCE } from "@/lib/premium-strip/source";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 
 /** PostgREST returns at most 1000 rows a call, so a long list is read in pages up to this many rows. */
@@ -42,10 +42,13 @@ export interface StripCounter extends StripReadout {
 }
 
 /**
- * Everything on Admin > Premium strip, read with the service-role client (analytics_events and
- * payment_orders are not readable by a session), so the caller must already have passed the admin gate.
+ * Everything on Admin > Premium strip (or, with the episode page's word, Admin > Episode lock), read
+ * with the service-role client (analytics_events and payment_orders are not readable by a session), so
+ * the caller must already have passed the admin gate.
  */
-export async function getPremiumStripCounter(): Promise<StripCounter> {
+export async function getPremiumStripCounter(
+  source: typeof STRIP_SOURCE | typeof EPISODE_LOCK_SOURCE = STRIP_SOURCE,
+): Promise<StripCounter> {
   const supabase = createServiceRoleClient();
 
   const [staff, pressRows] = await Promise.all([
@@ -57,7 +60,7 @@ export async function getPremiumStripCounter(): Promise<StripCounter> {
         .from("analytics_events")
         .select("user_id, created_at, event_properties")
         .eq("event_name", "UPGRADE_VIEWED")
-        .eq("event_properties->>src", STRIP_SOURCE)
+        .eq("event_properties->>src", source)
         .order("created_at", { ascending: true })
         .range(from, to),
     ),
@@ -137,5 +140,42 @@ export async function getPremiumStripCounter(): Promise<StripCounter> {
     people: readout.people,
     countingSince: since,
     emails,
+  };
+}
+
+export interface EpisodeLockShown {
+  /** Every showing of the page by members (admins and editors left out). */
+  showings: number;
+  /** Members who saw it at least once. */
+  people: number;
+  /** Showings by admins and editors, counted apart. */
+  staffShowings: number;
+  /** The first showing ever recorded, or null before there is one. */
+  since: string | null;
+}
+
+/** Who met the next episode's first page (EPISODE_LOCK_SHOWN), for Admin > Episode lock. Admin gate first. */
+export async function getEpisodeLockShown(): Promise<EpisodeLockShown> {
+  const supabase = createServiceRoleClient();
+  const [staff, rows] = await Promise.all([
+    readAll<{ id: string }>((from, to) =>
+      supabase.from("profiles").select("id").in("role", ["admin", "editor"]).range(from, to),
+    ),
+    readAll<{ user_id: string | null; created_at: string }>((from, to) =>
+      supabase
+        .from("analytics_events")
+        .select("user_id, created_at")
+        .eq("event_name", "EPISODE_LOCK_SHOWN")
+        .order("created_at", { ascending: true })
+        .range(from, to),
+    ),
+  ]);
+  const staffIds = new Set(staff.map((row) => row.id));
+  const real = rows.filter((row) => row.user_id && !staffIds.has(row.user_id));
+  return {
+    showings: real.length,
+    people: new Set(real.map((row) => row.user_id)).size,
+    staffShowings: rows.length - real.length,
+    since: rows[0]?.created_at ?? null,
   };
 }

@@ -85,14 +85,16 @@ export type AnalyticsEvent =
         | GateSource
         | Record<string, never>
         /** Opened with the button of Home's Premium strip (see premium-strip/source); Admin > Premium strip counts these. */
-        | { src?: "home_strip" }
+        | { src?: "home_strip" | "episode_lock" }
         /** Opened as the pop-up of the "upgradeModal" permission instead of the page: `surface` says so, next to the lock words when the press came from a lock card. */
-        | ({ surface: "modal"; src?: "home_strip" } & Partial<GateSource>)
+        | ({ surface: "modal"; src?: "home_strip" | "episode_lock" } & Partial<GateSource>)
         /** The Black Friday pop-up (permission blackFriday) was shown; Admin > Black Friday counts these. */
         | { surface: "black_friday"; src?: string }
         /** The subscribe reminder (permission subscribeReminder) was shown; Admin > Subscribe reminder counts these. */
         | { surface: "subscribe_reminder"; src?: string };
     }
+  /** The first page of a Premium series episode was shown at the end of the one before it (permission episodeLockSale); Admin > Episode lock counts these. */
+  | { name: "EPISODE_LOCK_SHOWN"; category: "PREMIUM"; properties: { passageId: string } }
   /** A hybrid-offer moment (src/lib/hybrid/moments.ts) was shown, tapped or dismissed: B after the taste's passage, D when the day's tasks are done, star after a story with 90% or more. Two dismissals within a week pause them, so the three are read together. */
   | { name: "OFFER_SHOWN"; category: "PREMIUM"; properties: { moment: HybridMoment } }
   | { name: "OFFER_CLICKED"; category: "PREMIUM"; properties: { moment: HybridMoment } }
