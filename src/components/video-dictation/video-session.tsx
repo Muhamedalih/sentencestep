@@ -112,7 +112,14 @@ import {
   SpeakCheck,
   TranscriptSheet,
 } from "./video-shadow";
-import { ListenBar, ListenList, ListenTabs, ListenTopBar, WriteBar } from "./video-listen";
+import {
+  LaptopBar,
+  ListenBar,
+  ListenList,
+  ListenTabs,
+  ListenTopBar,
+  WriteBar,
+} from "./video-listen";
 import { PLAYER_STATE } from "./youtube-api";
 
 /** The learner's choice to hide the words, remembered per browser: a convenience, never the source of truth for anything. */
@@ -159,7 +166,10 @@ export function VideoSession({
   shadowing = false,
   microphone = false,
   mistakeSound = false,
+  laptopLook = false,
 }: {
+  /** The "videoLaptopLook" permission: on a laptop the phone's bar (ways, play, Slow, Subtitles), a large video in every way, and the chooser as cards. */
+  laptopLook?: boolean;
   lesson: VideoLesson;
   nextLessonId: string | null;
   /** The next video's title, named above "Next video" on the new finish screen. */
@@ -1018,6 +1028,9 @@ export function VideoSession({
   // and the sentence a little higher, so a whole sentence shows between the video and the bar.
   const writeOnly = listenLayout && mode === "write";
   const portrait = playerV2 && lesson.portrait === true;
+  // A laptop (or any screen without the phone layout) with "videoLaptopLook": the bar at the foot carries the
+  // ways and the player's buttons, and the video keeps the same large size in every way.
+  const laptopBar = laptopLook && shadowing && !phoneLayout && phase !== "done";
   const counterLine = fill(strings.progress, {
     n: Math.min(phase === "done" ? partSize : index - part.start + 1, partSize),
     total: partSize,
@@ -1065,7 +1078,7 @@ export function VideoSession({
   };
 
   /** The buttons of the header (laptop) or of the phone bar: the same actions, two sizes. */
-  const toolButtons = (inBar: boolean) => {
+  const toolButtons = (inBar: boolean, slim = false) => {
     const base = inBar ? BAR_BUTTON : ICON_BUTTON;
     const on = inBar ? "bg-primary text-primary-foreground" : "bg-brand-muted border-transparent";
     const icon = inBar ? "size-5" : "size-4";
@@ -1094,7 +1107,7 @@ export function VideoSession({
             )}
           </button>
         )}
-        {shadowing && (
+        {shadowing && !slim && (
           <button
             type="button"
             {...keepFocus}
@@ -1118,50 +1131,56 @@ export function VideoSession({
             <ListOrdered className={icon} aria-hidden="true" />
           </button>
         )}
-        <button
-          type="button"
-          {...keepFocus}
-          onClick={replay}
-          disabled={phase === "armed"}
-          aria-label={strings.replay}
-          title={strings.replay}
-          className={base}
-        >
-          <RotateCcw className={icon} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          {...keepFocus}
-          onClick={cycleRate}
-          aria-label={strings.slow}
-          title={strings.slow}
-          className={cn(base, rate !== 1 && on)}
-        >
-          {rate === 1 ? (
-            <Gauge className={icon} aria-hidden="true" />
-          ) : (
-            <span
-              className={cn("font-semibold tabular-nums", inBar ? "text-[12px]" : "text-[11px]")}
-            >
-              {rate}×
-            </span>
-          )}
-        </button>
-        <button
-          type="button"
-          {...keepFocus}
-          onClick={toggleHideWords}
-          aria-pressed={hideWords}
-          aria-label={hideWords ? strings.showWords : strings.hideWords}
-          title={hideWords ? strings.showWords : strings.hideWords}
-          className={cn(base, hideWords && on)}
-        >
-          {hideWords ? (
-            <EyeOff className={icon} aria-hidden="true" />
-          ) : (
-            <Eye className={icon} aria-hidden="true" />
-          )}
-        </button>
+        {!slim && (
+          <button
+            type="button"
+            {...keepFocus}
+            onClick={replay}
+            disabled={phase === "armed"}
+            aria-label={strings.replay}
+            title={strings.replay}
+            className={base}
+          >
+            <RotateCcw className={icon} aria-hidden="true" />
+          </button>
+        )}
+        {!slim && (
+          <button
+            type="button"
+            {...keepFocus}
+            onClick={cycleRate}
+            aria-label={strings.slow}
+            title={strings.slow}
+            className={cn(base, rate !== 1 && on)}
+          >
+            {rate === 1 ? (
+              <Gauge className={icon} aria-hidden="true" />
+            ) : (
+              <span
+                className={cn("font-semibold tabular-nums", inBar ? "text-[12px]" : "text-[11px]")}
+              >
+                {rate}×
+              </span>
+            )}
+          </button>
+        )}
+        {!slim && (
+          <button
+            type="button"
+            {...keepFocus}
+            onClick={toggleHideWords}
+            aria-pressed={hideWords}
+            aria-label={hideWords ? strings.showWords : strings.hideWords}
+            title={hideWords ? strings.showWords : strings.hideWords}
+            className={cn(base, hideWords && on)}
+          >
+            {hideWords ? (
+              <EyeOff className={icon} aria-hidden="true" />
+            ) : (
+              <Eye className={icon} aria-hidden="true" />
+            )}
+          </button>
+        )}
       </>
     );
   };
@@ -1233,7 +1252,9 @@ export function VideoSession({
                 {counter}
               </p>
             </div>
-            {phase !== "done" && <div className="flex gap-1.5">{toolButtons(false)}</div>}
+            {phase !== "done" && (
+              <div className="flex gap-1.5">{toolButtons(false, laptopBar)}</div>
+            )}
           </header>
           <div className="bg-muted/70 h-[3px] w-full">
             <div
@@ -1265,9 +1286,13 @@ export function VideoSession({
               className={cn(
                 "relative w-full overflow-hidden rounded-xl bg-black lg:w-auto",
                 // A said sentence needs more room under the video (the steps, the ring, the buttons).
-                panel
-                  ? "lg:h-[max(10rem,min(40svh,calc(100svh-480px)))]"
-                  : "lg:h-[max(11rem,min(48svh,calc(100svh-340px)))]",
+                laptopBar
+                  ? panel
+                    ? "lg:h-[max(10rem,min(48svh,calc(100svh-460px)))]"
+                    : "lg:h-[max(11rem,min(48svh,calc(100svh-400px)))]"
+                  : panel
+                    ? "lg:h-[max(10rem,min(40svh,calc(100svh-480px)))]"
+                    : "lg:h-[max(11rem,min(48svh,calc(100svh-340px)))]",
                 // An upright Short gets a square box (a 16:9 one on a phone while the keyboard is open).
                 portrait && !(phoneLayout && (viewport.keyboard || panel))
                   ? "aspect-square"
@@ -1520,6 +1545,7 @@ export function VideoSession({
                         strings={shadowCopy}
                         onChange={chooseMode}
                         onStart={startFromChooser}
+                        cards={laptopBar}
                       />
                     ) : spoken ? (
                       <SpeakCheck
@@ -1555,6 +1581,7 @@ export function VideoSession({
                         onPrevious={() => flowSeek(Math.max(0, index - 1))}
                         onNextSentence={() => flowSeek(Math.min(sentences.length - 1, index + 1))}
                         onTask={chooseFlowTask}
+                        bare={laptopBar}
                         typer={
                           <SentenceTyper
                             key={sentence.id}
@@ -1653,7 +1680,8 @@ export function VideoSession({
                 )}
                 dir="auto"
               >
-                {phase === "armed" && shadowing ? (
+                {phase === "armed" && shadowing && laptopBar ? null : phase === "armed" &&
+                  shadowing ? (
                   <span className="text-muted-foreground">{strings.pressPlayHint}</span>
                 ) : phase === "armed" ? (
                   <span>
@@ -1679,6 +1707,24 @@ export function VideoSession({
           )
         )}
       </main>
+      {laptopBar && phase !== "armed" && (
+        <LaptopBar
+          mode={mode}
+          modes={modes}
+          strings={shadowCopy}
+          rate={rate}
+          subtitles={!hideWords}
+          playing={listenPlaying}
+          canPrevious={index > listRange.start}
+          canNext={index + 1 < listRange.end || !flowing}
+          onMode={chooseMode}
+          onSlow={cycleRate}
+          onSubtitles={toggleHideWords}
+          onPrevious={() => jumpTo(Math.max(listRange.start, index - 1))}
+          onPlayPause={listenPlayPause}
+          onNext={listenNext}
+        />
+      )}
       {listenLayout && mode === "write" && (
         <WriteBar
           mode={mode}
@@ -1705,7 +1751,7 @@ export function VideoSession({
           playing={listenPlaying}
           repeatOn={flowing && repeatOn}
           canPrevious={index > listRange.start}
-          canNext={index + 1 < listRange.end || (!flowing && phase !== "armed")}
+          canNext={index + 1 < listRange.end || !flowing}
           onSlow={cycleRate}
           onSubtitles={toggleHideWords}
           onPrevious={() => jumpTo(Math.max(listRange.start, index - 1))}

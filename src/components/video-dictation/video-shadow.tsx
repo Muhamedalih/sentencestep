@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   CircleCheck,
+  Headphones,
   Ear,
   Eye,
   Keyboard,
@@ -16,7 +17,7 @@ import {
   RotateCcw,
   SkipBack,
   SkipForward,
-  Square,
+  SquarePen,
   Star,
   Tv,
   Volume2,
@@ -66,7 +67,10 @@ export function ModeChooser({
   strings,
   onChange,
   onStart,
+  cards = false,
 }: {
+  /** The laptop look (videoLaptopLook): three cards side by side with a picture each. */
+  cards?: boolean;
   mode: PracticeMode;
   modes: readonly PracticeMode[];
   /** "Part 2 of 5 · 10 sentences" for a long video, else null. */
@@ -81,6 +85,18 @@ export function ModeChooser({
     { id: "write", title: strings.modeWrite, hint: strings.modeWriteHint },
   ];
   const options = all.filter((option) => modes.includes(option.id));
+  if (cards) {
+    return (
+      <ModeCards
+        mode={mode}
+        modes={modes}
+        partLine={partLine}
+        strings={strings}
+        onChange={onChange}
+        onStart={onStart}
+      />
+    );
+  }
   return (
     <div className="mx-auto w-full max-w-[460px]" dir="ltr">
       {partLine && (
@@ -129,6 +145,162 @@ export function ModeChooser({
         onClick={onStart}
         className={cn(buttonVariants({ size: "lg" }), "mt-4 w-full")}
       >
+        <span dir="auto">{strings.start}</span>
+      </button>
+    </div>
+  );
+}
+
+/** The laptop chooser's ways (videoLaptopLook), in the phone tabs' order and names. */
+const CARDS: {
+  id: PracticeMode;
+  icon: typeof Mic;
+  title: keyof ShadowStrings;
+  line: keyof ShadowStrings;
+  tag: string;
+}[] = [
+  { id: "flow", icon: Headphones, title: "tabListen", line: "cardListen", tag: "Listening" },
+  { id: "shadow", icon: Mic, title: "tabShadow", line: "cardShadow", tag: "Shadowing" },
+  { id: "write", icon: SquarePen, title: "tabType", line: "cardType", tag: "Dictation" },
+];
+
+/** A small moving picture of what each way does: a lit word sweeping a line, a voice, a caret. */
+function CardPicture({ mode }: { mode: PracticeMode }) {
+  if (mode === "flow") {
+    return (
+      <span className="border-border bg-background/70 flex w-[104px] flex-col gap-1.5 rounded-lg border px-2 py-2">
+        <span className="relative flex gap-1">
+          <span className="bg-foreground/20 h-[7px] flex-1 rounded-full" />
+          <span className="bg-foreground/20 h-[7px] flex-1 rounded-full" />
+          <span className="bg-foreground/20 h-[7px] flex-1 rounded-full" />
+          <span className="vl-sweep absolute inset-y-0 left-0 w-1/3 pr-1">
+            <span className="bg-primary block h-full rounded-full" />
+          </span>
+        </span>
+        <span className="bg-foreground/12 h-[5px] w-2/3 self-end rounded-full" />
+      </span>
+    );
+  }
+  if (mode === "shadow") {
+    return (
+      <span className="flex h-9 items-center gap-[3px]">
+        {[0.5, 0.8, 1, 0.65, 0.9, 0.55, 0.75].map((peak, at) => (
+          <span
+            key={at}
+            className="vl-eq bg-primary block w-[4px] rounded-full"
+            style={{ height: `${Math.round(peak * 34)}px`, animationDelay: `${at * 0.11}s` }}
+          />
+        ))}
+      </span>
+    );
+  }
+  return (
+    <span className="flex items-center gap-1 font-mono text-[15px] font-semibold" dir="ltr">
+      {["H", "e", "l"].map((letter) => (
+        <span
+          key={letter}
+          className="border-border bg-background/70 grid h-8 w-6 place-items-center rounded-md border"
+        >
+          {letter}
+        </span>
+      ))}
+      <span className="vl-caret bg-primary h-6 w-[2px] rounded-full" />
+    </span>
+  );
+}
+
+/**
+ * The laptop chooser (videoLaptopLook): the ways as three cards side by side, each with a small picture of
+ * what it does, its name (the phone tab's), a short line and its name in English; the chosen one is lit and
+ * its picture moves. A double click starts at once.
+ */
+function ModeCards({
+  mode,
+  modes,
+  partLine,
+  strings,
+  onChange,
+  onStart,
+}: {
+  mode: PracticeMode;
+  modes: readonly PracticeMode[];
+  partLine: string | null;
+  strings: ShadowStrings;
+  onChange: (mode: PracticeMode) => void;
+  onStart: () => void;
+}) {
+  const options = CARDS.filter((card) => modes.includes(card.id));
+  const chosen = options.find((card) => card.id === mode) ?? options[0];
+  const StartIcon = chosen?.icon ?? Play;
+  return (
+    <div className="mx-auto w-full max-w-[640px]" dir="ltr">
+      <p className="text-muted-foreground mb-3 text-center text-[13px]" dir="auto">
+        {partLine ? `${strings.chooseTitle} · ${partLine}` : strings.chooseTitle}
+      </p>
+      <div
+        className={cn("grid gap-3", options.length === 3 ? "grid-cols-3" : "grid-cols-2")}
+        role="radiogroup"
+        aria-label={strings.chooseTitle}
+      >
+        {options.map((card) => {
+          const on = card.id === mode;
+          const Icon = card.icon;
+          return (
+            <button
+              key={card.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              data-live={on}
+              onClick={() => onChange(card.id)}
+              onDoubleClick={onStart}
+              className={cn(
+                "vl-card group relative flex flex-col items-center gap-2 rounded-2xl border px-3 pt-4 pb-3.5 text-center transition-all duration-200 hover:-translate-y-0.5",
+                on
+                  ? "border-primary bg-primary/10 shadow-[0_8px_28px_-12px_var(--primary)]"
+                  : "border-border bg-muted/30 hover:border-primary/40 hover:bg-muted/60",
+              )}
+            >
+              {on && (
+                <CircleCheck
+                  className="text-primary absolute top-2.5 right-2.5 size-[18px]"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="grid h-11 place-items-center">
+                <CardPicture mode={card.id} />
+              </span>
+              <span className="flex items-center gap-1.5 text-[16px] font-semibold">
+                <Icon
+                  className={cn("size-4", on ? "text-primary" : "text-muted-foreground")}
+                  aria-hidden="true"
+                />
+                <span dir="auto">{strings[card.title]}</span>
+              </span>
+              <span className="text-muted-foreground text-[12px] leading-snug" dir="auto">
+                {strings[card.line]}
+              </span>
+              <span
+                className={cn(
+                  "text-[10px] font-semibold tracking-[0.14em] uppercase",
+                  on ? "text-primary" : "text-muted-foreground/60",
+                )}
+              >
+                {card.tag}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <button
+        type="button"
+        onClick={onStart}
+        className={cn(
+          buttonVariants({ size: "lg" }),
+          "mx-auto mt-4 flex h-12 w-full max-w-[320px] rounded-full text-[15px]",
+        )}
+      >
+        <StartIcon className="size-[18px]" aria-hidden="true" />
         <span dir="auto">{strings.start}</span>
       </button>
     </div>
@@ -251,7 +423,11 @@ function BigSentence({
   );
 }
 
-/** The round microphone button: it breathes with the learner's voice while recording; a tap stops. */
+/**
+ * The microphone as a soft glowing orb, like a voice assistant's: at rest it breathes with a microphone on
+ * it (tap to read); while recording the microphone goes, colour clouds turn inside it, a halo spreads from
+ * it and the whole orb swells with the learner's voice; a tap stops.
+ */
 function MicButton({
   recording,
   starting,
@@ -265,35 +441,66 @@ function MicButton({
   label: string;
   onClick: () => void;
 }) {
+  const live = recording || starting;
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="relative grid size-[72px] place-items-center"
+      className="group relative grid size-[96px] place-items-center"
     >
       {recording && (
-        <span
-          className="bg-primary/20 absolute inset-0 rounded-full transition-transform duration-75"
-          style={{ transform: `scale(${1 + level * 0.3})` }}
-          aria-hidden="true"
-        />
+        <>
+          <span
+            className="vl-orb-halo bg-primary/35 absolute inset-[10px] rounded-full"
+            aria-hidden="true"
+          />
+          <span
+            className="vl-orb-halo bg-primary/25 absolute inset-[10px] rounded-full [animation-delay:1.1s]"
+            aria-hidden="true"
+          />
+        </>
       )}
       <span
         className={cn(
-          "relative grid size-[64px] place-items-center rounded-full shadow-md transition-colors",
-          recording
-            ? "bg-primary text-primary-foreground"
-            : "bg-primary/90 text-primary-foreground",
+          "relative block size-[76px] rounded-full transition-transform duration-100 ease-out",
+          !recording && "vl-orb-breathe",
         )}
+        style={recording ? { transform: `scale(${1 + Math.min(1, level) * 0.32})` } : undefined}
+        aria-hidden="true"
       >
-        {starting ? (
-          <Loader2 className="size-6 animate-spin" aria-hidden="true" />
-        ) : recording ? (
-          <Square className="size-5 fill-current" aria-hidden="true" />
-        ) : (
-          <Mic className="size-7" aria-hidden="true" />
-        )}
+        <span
+          className={cn(
+            "absolute inset-0 overflow-hidden rounded-full shadow-[0_0_38px_-6px_var(--primary)] transition-opacity",
+            starting && "opacity-60",
+          )}
+        >
+          <span className="bg-primary absolute inset-0" />
+          <span
+            className={cn(
+              "absolute -inset-[30%] blur-[10px]",
+              live ? "vl-orb-spin" : "vl-orb-spin opacity-70",
+            )}
+            style={{
+              background:
+                "conic-gradient(from 0deg, transparent 0deg, #67e8f9 70deg, transparent 150deg, #c4b5fd 220deg, transparent 300deg)",
+            }}
+          />
+          <span
+            className="vl-orb-spin-back absolute -inset-[20%] blur-[12px]"
+            style={{
+              background:
+                "radial-gradient(circle at 30% 30%, rgba(255,255,255,0.75), transparent 45%), radial-gradient(circle at 70% 75%, rgba(99,102,241,0.9), transparent 55%)",
+            }}
+          />
+        </span>
+        <span className="absolute inset-0 grid place-items-center text-white">
+          {starting ? (
+            <Loader2 className="size-6 animate-spin drop-shadow" />
+          ) : recording ? null : (
+            <Mic className="size-7 drop-shadow transition-transform group-hover:scale-110" />
+          )}
+        </span>
       </span>
     </button>
   );
@@ -437,7 +644,7 @@ export function SpeakCheck({
       <div
         className={cn(
           "flex flex-col items-center justify-center gap-1.5",
-          card ? "min-h-[6.5rem]" : "min-h-[7.5rem]",
+          card ? "min-h-[8rem]" : "min-h-[8.5rem]",
         )}
         aria-live="polite"
       >
@@ -626,7 +833,10 @@ export function FlowPanel({
   onPrevious,
   onNextSentence,
   onTask,
+  bare = false,
 }: {
+  /** The laptop look (videoLaptopLook): previous / play / next live in the bar at the foot, not here. */
+  bare?: boolean;
   sentence: VideoSentence;
   playing: boolean;
   /** While paused: what the learner chose to do with the sentence. */
@@ -708,7 +918,11 @@ export function FlowPanel({
             <button
               type="button"
               onClick={() => onTask("type")}
-              className={cn(buttonVariants({ variant: "outline" }), "flex-1")}
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "flex-1",
+                bare && "h-11 rounded-full",
+              )}
             >
               <Keyboard className="size-4" aria-hidden="true" />
               <span dir="auto">{strings.typeIt}</span>
@@ -716,14 +930,18 @@ export function FlowPanel({
             <button
               type="button"
               onClick={() => onTask("say")}
-              className={cn(buttonVariants({ variant: "outline" }), "flex-1")}
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "flex-1",
+                bare && "h-11 rounded-full",
+              )}
             >
               <Mic className="size-4" aria-hidden="true" />
               <span dir="auto">{strings.sayIt}</span>
             </button>
           </div>
         )}
-        <div className="flex items-center justify-center gap-3" dir="ltr">
+        <div className={cn("flex items-center justify-center gap-3", bare && "hidden")} dir="ltr">
           <button
             type="button"
             onClick={onPrevious}
@@ -756,7 +974,7 @@ export function FlowPanel({
             <SkipForward className="size-5" aria-hidden="true" />
           </button>
         </div>
-        {playing && (
+        {playing && !bare && (
           <p className="text-muted-foreground text-[11px]" dir="auto">
             {strings.flowHint}
           </p>
