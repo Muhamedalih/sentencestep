@@ -79,6 +79,15 @@ jobs:
           curl --fail-with-body -sS -X GET \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
             https://sentencestep.com/api/cron/abandoned-checkout
+      # Learners who pressed Pay at least twice in the last 14 days and never paid get the
+      # "your payment did not complete" email with a way to pay that works in their country.
+      # The route keeps its two-week dedupe, so nobody gets it twice in a fortnight (owner, 2026-12-03:
+      # always send it).
+      - name: Call /api/cron/abandoned-checkout?audience=blocked
+        run: |
+          curl --fail-with-body -sS -X GET \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "https://sentencestep.com/api/cron/abandoned-checkout?audience=blocked"
 
   translation-sweep:
     if: github.event.schedule == '0 3 * * *' || github.event_name == 'workflow_dispatch'
