@@ -9,6 +9,7 @@ import { RED_BOOK_EXAMS } from "@/data/passages/series-red-book";
 import { RED_BOOK_FINALE_EXAMS } from "@/data/passages/series-red-book-finale";
 import { LOCK_EXAMS } from "@/data/passages/series-lock";
 import { SNOW_EXAMS } from "@/data/passages/series-snow";
+import { TRUCK_EXAMS } from "@/data/passages/series-truck";
 
 /** Every authored full exam, by passage slug. A passage without one simply has no exam step. */
 export const PASSAGE_EXAMS: Record<string, PassageExamSeed> = {
@@ -21,6 +22,7 @@ export const PASSAGE_EXAMS: Record<string, PassageExamSeed> = {
   ...PAINTED_HOUSE_EXAMS,
   ...PAINTED_HOUSE_FINALE_EXAMS,
   ...SNOW_EXAMS,
+  ...TRUCK_EXAMS,
   ...LOCK_EXAMS,
 };
 
