@@ -257,6 +257,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     videoModeFinish: false,
     episodeLockSale: false,
     videoFactory: false,
+    videoLaptopLitWord: false,
     evenBackground: false,
   });
 });

@@ -173,8 +173,11 @@ export function VideoSession({
   microphone = false,
   mistakeSound = false,
   laptopLook = false,
+  laptopLitWord = false,
   modeFinish = false,
 }: {
+  /** The "videoLaptopLitWord" permission: on a laptop, a brand-colour pill on the word being said (Listen, Shadow). */
+  laptopLitWord?: boolean;
   /** The "videoModeFinish" permission: Read aloud and Listen end on the typing finish page's look (VideoFinishLook). */
   modeFinish?: boolean;
   /** The "videoLaptopLook" permission: on a laptop the phone's bar (ways, play, Slow, Subtitles), a large video in every way, and the chooser as cards. */
@@ -1039,6 +1042,7 @@ export function VideoSession({
   const phoneLayout = playerV2 && viewport.phone && phase !== "done";
   // The phone look copied from the owner's reference (2026-12-02): top row, tabs, sentence card and list, floating bar.
   const listenLayout = shadowing && phoneLayout;
+  const litPill = laptopLitWord && !phoneLayout;
   // Type on a phone: no top row (the back button and the counter sit on the video), a slightly lower video,
   // and the sentence a little higher, so a whole sentence shows between the video and the bar.
   const writeOnly = listenLayout && mode === "write";
@@ -1569,6 +1573,8 @@ export function VideoSession({
                         card={
                           spoken && phase !== "armed" ? (
                             <SpeakCheck
+                              pill={litPill}
+                              getTime={getSpokenTime}
                               sentence={sentence}
                               listening={phase === "listening"}
                               startKey={micKey}
@@ -1613,6 +1619,8 @@ export function VideoSession({
                       />
                     ) : spoken ? (
                       <SpeakCheck
+                        pill={litPill}
+                        getTime={getSpokenTime}
                         sentence={sentence}
                         listening={phase === "listening"}
                         startKey={micKey}
@@ -1647,6 +1655,7 @@ export function VideoSession({
                         onNextSentence={() => flowSeek(Math.min(sentences.length - 1, index + 1))}
                         onTask={chooseFlowTask}
                         bare={laptopBar}
+                        pill={litPill}
                         typer={
                           <SentenceTyper
                             key={sentence.id}
@@ -1663,6 +1672,8 @@ export function VideoSession({
                         }
                         speak={
                           <SpeakCheck
+                            pill={litPill}
+                            getTime={getSpokenTime}
                             sentence={sentence}
                             listening={flowListening}
                             startKey={micKey}
