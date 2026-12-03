@@ -10,6 +10,7 @@ import {
   startDayLabel,
   timeLeft,
   type SeasonEnd,
+  type TimeLeft,
 } from "@/lib/passages/season-two";
 
 /** The season's colours: the dark of the series corner, its red, never yellow. */
@@ -48,14 +49,17 @@ function remember(seriesId: string) {
   }
 }
 
-/** The time left to the second season, ticking once a minute; null while it has no date. */
-export function useSeasonTwoClock(startsAt: string | null) {
+/**
+ * The time left to the second season, ticking every 30 seconds (every second where the seconds are
+ * shown); null while it has no date.
+ */
+export function useSeasonTwoClock(startsAt: string | null, everySecond = false) {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     setNow(new Date());
-    const id = window.setInterval(() => setNow(new Date()), 30_000);
+    const id = window.setInterval(() => setNow(new Date()), everySecond ? 1000 : 30_000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [everySecond]);
   if (!startsAt) return null;
   const at = new Date(startsAt);
   if (now && at.getTime() <= now.getTime()) return null;
@@ -67,7 +71,7 @@ export function SeasonCountdown({
   left,
   strings,
 }: {
-  left: { days: number; hours: number; minutes: number } | null;
+  left: TimeLeft | null;
   strings: SeasonEndStrings;
 }) {
   const cells: [string, string][] = [
@@ -100,15 +104,28 @@ export function SeasonRemindButton({
   seriesId,
   surface,
   strings,
+  big = false,
 }: {
   seriesId: string;
   surface: "finish" | "corner";
   strings: SeasonEndStrings;
+  /** The finale page: a 54px button, and «We will tell you» in a box of the same size. */
+  big?: boolean;
 }) {
   const [state, setState] = useState<"idle" | "busy" | "done" | "failed" | "signedOut">("idle");
   useEffect(() => {
     if (remembered(seriesId)) setState("done");
   }, [seriesId]);
+  if (state === "done" && big) {
+    return (
+      <p
+        className="flex h-[54px] w-full items-center justify-center rounded-[14px] border text-lg font-bold"
+        style={{ background: "#16301f", borderColor: "#2a5a3b", color: SEASON.green }}
+      >
+        {strings.reminded}
+      </p>
+    );
+  }
   if (state === "done") {
     return (
       <p className="mt-3 text-center text-sm font-medium" style={{ color: SEASON.green }}>
@@ -133,7 +150,11 @@ export function SeasonRemindButton({
         type="button"
         onClick={() => void ask()}
         disabled={state === "busy"}
-        className="mt-3 w-full rounded-xl border px-4 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+        className={
+          big
+            ? "h-[54px] w-full rounded-[14px] border text-lg font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+            : "mt-3 w-full rounded-xl border px-4 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+        }
         style={{ background: SEASON.red, borderColor: SEASON.edge }}
       >
         🔔 {strings.remind}
@@ -187,118 +208,6 @@ export function NeighbourEpisode({
   );
 }
 
-/** The poster band of season two: a closed door with a red light under it. */
-function Poster({ chip }: { chip: string }) {
-  return (
-    <div className="relative h-24 overflow-hidden" style={{ background: SEASON.poster }}>
-      <span
-        aria-hidden="true"
-        className="absolute bottom-0 rounded-t-md border"
-        style={{
-          insetInlineStart: 42,
-          width: 46,
-          height: 70,
-          background: "#0b0c10",
-          borderColor: "#3b4154",
-        }}
-      />
-      <span
-        aria-hidden="true"
-        className="absolute bottom-0"
-        style={{
-          insetInlineStart: 63,
-          width: 4,
-          height: 58,
-          background: "linear-gradient(0deg,rgba(226,99,107,.9),rgba(226,99,107,.15))",
-        }}
-      />
-      <span
-        className="absolute top-3.5 rounded-full border px-2.5 py-0.5 text-xs"
-        style={{
-          insetInlineEnd: 14,
-          color: SEASON.redInk,
-          background: SEASON.redSoft,
-          borderColor: SEASON.edge,
-        }}
-      >
-        {chip}
-      </span>
-      <span
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-10"
-        style={{ background: "linear-gradient(0deg,#0e0f13,transparent)" }}
-      />
-    </div>
-  );
-}
-
-/**
- * The finish page of a season's last episode (permission seasonEnd): the season's counts, season two
- * with its countdown and «Remind me», and the free first episode of another level's series.
- */
-export function SeasonEndCard({ info }: { info: SeasonEnd }) {
-  const { locale } = useLocale();
-  const strings = seasonEndStrings(locale);
-  const clock = useSeasonTwoClock(info.startsAt);
-  const dir = locale === "ar" ? "rtl" : "ltr";
-  const stats: [number, string][] = [
-    [info.episodes, strings.episodes],
-    [info.scenes, strings.scenes],
-    [info.words, strings.words],
-  ];
-  return (
-    <div dir={dir} className="mx-auto grid w-full max-w-3xl gap-4 sm:grid-cols-2">
-      <div className="flex flex-col gap-3">
-        <p className="text-muted-foreground text-base">{strings.whole(info.seriesTitle)}</p>
-        <div className="grid grid-cols-3 gap-2">
-          {stats.map(([value, label]) => (
-            <div
-              key={label}
-              className="border-border bg-card rounded-2xl border px-2 py-3 text-center"
-            >
-              <b className="block text-2xl tabular-nums" dir="ltr">
-                {value}
-              </b>
-              <span className="text-muted-foreground text-xs">{label}</span>
-            </div>
-          ))}
-        </div>
-        {info.neighbour && (
-          <div className="hidden sm:block">
-            <NeighbourEpisode neighbour={info.neighbour} strings={strings} long />
-          </div>
-        )}
-      </div>
-      <div
-        className="overflow-hidden rounded-2xl border"
-        style={{ background: SEASON.card, borderColor: SEASON.edge, color: SEASON.text }}
-      >
-        <Poster chip={strings.chip} />
-        <div className="px-4 pt-3 pb-4">
-          <small className="text-xs" style={{ color: SEASON.mute }}>
-            {strings.tag(info.level)}
-          </small>
-          <h3 className="mt-0.5 text-lg font-bold">{strings.title}</h3>
-          <p className="text-sm" style={{ color: SEASON.body }}>
-            {strings.body}
-          </p>
-          <p className="mt-2 text-sm font-semibold" style={{ color: SEASON.redInk }}>
-            {clock ? strings.starts(startDayLabel(clock.at, locale)) : strings.soon}
-          </p>
-          {clock && <SeasonCountdown left={clock.left} strings={strings} />}
-          <SeasonRemindButton seriesId={info.seriesId} surface="finish" strings={strings} />
-        </div>
-      </div>
-      {/* On a phone the other series comes after the season card, so «Remind me» is reached first. */}
-      {info.neighbour && (
-        <div className="-mt-3 sm:hidden">
-          <NeighbourEpisode neighbour={info.neighbour} strings={strings} long />
-        </div>
-      )}
-    </div>
-  );
-}
-
 /** Home's corner and series strip once the season is over (permission seasonEnd): the button's words. */
 export function seasonTwoGoLabel(
   strings: SeasonEndStrings,
@@ -333,7 +242,12 @@ export function SeasonTwoPanel({
       <SeasonRemindButton seriesId={seriesId} surface="corner" strings={strings} />
       {other && first && (
         <NeighbourEpisode
-          neighbour={{ passageId: first, title: other.title[locale ?? "en"], level: other.level }}
+          neighbour={{
+            seriesId: other.id,
+            passageId: first,
+            title: other.title[locale ?? "en"],
+            level: other.level,
+          }}
           strings={strings}
           long={false}
         />
