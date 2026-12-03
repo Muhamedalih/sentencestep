@@ -1,0 +1,691 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState, useTransition } from "react";
+
+import type { FactoryItem, FactoryState } from "@/lib/video-dictation/factory-admin";
+import {
+  deleteFactoryVideoAction,
+  publishFactoryVideoAction,
+  queueFactoryVideoAction,
+  retryFactoryVideoAction,
+  saveFactoryEditsAction,
+  unpublishFactoryVideoAction,
+} from "@/lib/video-dictation/factory-actions";
+import { thumbnailUrl } from "@/lib/video-dictation/format";
+import { splitWords } from "@/lib/video-dictation/words";
+
+import { useYouTubePlayer } from "./use-youtube-player";
+
+/**
+ * Admin > Video factory (the approved mock-up of 2026-12-03): a link goes into the queue, the owner's PC
+ * prepares it (the voice separated, the English written, every word timed), and the finished lesson is
+ * checked here (the video with each word lit as it is said) before it is published for Admins.
+ */
+
+const LEVELS = ["A1", "A2", "B1", "B2"] as const;
+const BLUE = "#2d6cdf";
+const GREEN = "#2e9d63";
+
+/** The PC counts as connected when it checked in within this many seconds (it checks every 30 s). */
+const CONNECTED_SECONDS = 90;
+
+const STATE_LABEL: Record<FactoryItem["status"], string> = {
+  queued: "Waiting",
+  working: "Working on your PC",
+  ready: "Ready to check",
+  published: "Admins only",
+  failed: "Failed",
+};
+
+const STATE_CLASS: Record<FactoryItem["status"], string> = {
+  queued: "text-muted-foreground border-border",
+  working: "text-[#8fb4ff] border-[#2d4f8f]",
+  ready: "text-[#7fd6a5] border-[#2e6b4a]",
+  published: "text-foreground border-[#555]",
+  failed: "text-[#ef9a9a] border-[#7a3333]",
+};
+
+const REVIEW_LABEL: Record<string, string> = {
+  "unsure-text": "unsure text (Whisper was not sure)",
+  "long-pause-inside": "long pause inside",
+};
+
+function reviewText(reason: string): string {
+  if (REVIEW_LABEL[reason]) return REVIEW_LABEL[reason];
+  const [kind, word] = reason.split(":");
+  if (kind === "long-word") return `long word “${word}”`;
+  if (kind === "tiny-word") return `very short word “${word}”`;
+  return reason;
+}
+
+function sentenceCount(item: FactoryItem): number | null {
+  return item.lesson ? item.lesson.sentences.length : null;
+}
+
+function wordCounts(item: FactoryItem): { timed: number; all: number } | null {
+  if (!item.lesson) return null;
+  let timed = 0;
+  let all = 0;
+  for (const sentence of item.lesson.sentences) {
+    const count = splitWords(sentence.en).length;
+    all += count;
+    if (item.wordStarts[sentence.id]?.length === count) timed += count;
+  }
+  return { timed, all };
+}
+
+function clock(seconds: number): string {
+  return seconds.toFixed(2);
+}
+
+function minutes(seconds: number | null): string {
+  if (seconds === null) return "—";
+  const m = Math.floor(seconds / 60);
+  const s = Math.round(seconds % 60);
+  return m > 0 ? `${m} min ${s} s` : `${s} s`;
+}
+
+export function VideoFactory({ state, openId }: { state: FactoryState; openId: string | null }) {
+  const router = useRouter();
+  const [open, setOpen] = useState<string | null>(openId);
+  // The clock is read in the browser only (the server's time would not match it while hydrating).
+  const [now, setNow] = useState<number | null>(null);
+
+  // The queue moves while the PC works: read it again every 8 s while something is waiting or working,
+  // every 30 s otherwise (for the "connected" dot).
+  const busy = state.items.some((item) => item.status === "queued" || item.status === "working");
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = window.setInterval(
+      () => {
+        setNow(Date.now());
+        router.refresh();
+      },
+      busy ? 8000 : 30000,
+    );
+    return () => window.clearInterval(timer);
+  }, [busy, router]);
+
+  const seenAgo =
+    state.workerSeenAt && now !== null
+      ? Math.max(0, (now - Date.parse(state.workerSeenAt)) / 1000)
+      : null;
+  const connected = seenAgo !== null && seenAgo < CONNECTED_SECONDS;
+  const openItem = state.items.find((item) => item.id === open && item.lesson) ?? null;
+
+  function openRow(id: string) {
+    setOpen(id);
+    window.history.replaceState(null, "", `/admin/video/factory?open=${id}`);
+  }
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Video factory</h1>
+          <p className="text-muted-foreground mt-1 text-sm">
+            Paste a YouTube link. Your PC times every word; the lesson appears here to check.
+          </p>
+        </div>
+        <span className="text-muted-foreground inline-flex items-center gap-2 text-[13px]">
+          <span
+            className="inline-block size-2 rounded-full"
+            style={{ background: connected ? GREEN : "#7a3333" }}
+          />
+          {now === null
+            ? "Your PC: …"
+            : seenAgo === null
+              ? "Your PC: never connected"
+              : connected
+                ? `Your PC: connected · last seen ${Math.round(seenAgo)} s ago`
+                : `Your PC: not connected · last seen ${minutes(seenAgo)} ago`}
+        </span>
+      </div>
+
+      {!state.ready && (
+        <div className="rounded-xl border border-[#7a3333] p-4 text-sm text-[#ef9a9a]">
+          The factory&apos;s table is not in the database yet (migration
+          20250363000000_video_factory.sql), or this server has no service role.
+        </div>
+      )}
+
+      <NewVideo onQueued={() => router.refresh()} />
+
+      <section className="bg-card border-border rounded-xl border p-[18px]">
+        <p className="text-muted-foreground mb-2 text-xs tracking-wide uppercase">Queue</p>
+        {state.items.length === 0 ? (
+          <p className="text-muted-foreground text-sm">Nothing yet. Paste a link above.</p>
+        ) : (
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr className="text-muted-foreground border-border border-b text-left">
+                <th className="px-1.5 py-2 font-medium">Video</th>
+                <th className="px-1.5 py-2 font-medium">State</th>
+                <th className="px-1.5 py-2 font-medium">Sentences</th>
+                <th className="px-1.5 py-2 font-medium">Words timed</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {state.items.map((item) => (
+                <QueueRow
+                  key={item.id}
+                  item={item}
+                  selected={item.id === open}
+                  onOpen={() => openRow(item.id)}
+                  onChanged={() => router.refresh()}
+                />
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      {openItem && (
+        <CheckPanel
+          key={`${openItem.id}:${openItem.status}`}
+          item={openItem}
+          onChanged={() => router.refresh()}
+          onClosed={() => {
+            setOpen(null);
+            window.history.replaceState(null, "", "/admin/video/factory");
+            router.refresh();
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function Message({ text }: { text: { ok: boolean; message: string } | null }) {
+  if (!text) return null;
+  return (
+    <p className={`mt-2 text-[13px] ${text.ok ? "text-[#7fd6a5]" : "text-[#ef9a9a]"}`}>
+      {text.message}
+    </p>
+  );
+}
+
+function NewVideo({ onQueued }: { onQueued: () => void }) {
+  const [link, setLink] = useState("");
+  const [level, setLevel] = useState<(typeof LEVELS)[number]>("B1");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [message, setMessage] = useState<{ ok: boolean; message: string } | null>(null);
+  const [pending, start] = useTransition();
+  const field =
+    "bg-background border-border text-foreground rounded-lg border px-3 py-2.5 text-sm outline-none focus:border-[#2d6cdf]";
+
+  return (
+    <section className="bg-card border-border rounded-xl border p-[18px]">
+      <p className="text-muted-foreground mb-2 text-xs tracking-wide uppercase">New video</p>
+      <form
+        className="flex flex-wrap items-center gap-2.5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          start(async () => {
+            const result = await queueFactoryVideoAction({ link, level, from, to });
+            if (result.error) setMessage({ ok: false, message: result.error });
+            else {
+              setMessage({ ok: true, message: result.success ?? "Added." });
+              setLink("");
+              setFrom("");
+              setTo("");
+              onQueued();
+            }
+          });
+        }}
+      >
+        <input
+          className={`${field} min-w-[320px] flex-1`}
+          placeholder="https://www.youtube.com/watch?v=…"
+          value={link}
+          onChange={(event) => setLink(event.target.value)}
+          aria-label="YouTube link"
+        />
+        <select
+          className={field}
+          value={level}
+          onChange={(event) => setLevel(event.target.value as (typeof LEVELS)[number])}
+          aria-label="Level"
+        >
+          {LEVELS.map((option) => (
+            <option key={option}>{option}</option>
+          ))}
+        </select>
+        <input
+          className={`${field} w-[92px]`}
+          placeholder="from 0:00"
+          value={from}
+          onChange={(event) => setFrom(event.target.value)}
+          aria-label="From"
+        />
+        <input
+          className={`${field} w-[92px]`}
+          placeholder="to end"
+          value={to}
+          onChange={(event) => setTo(event.target.value)}
+          aria-label="To"
+        />
+        <button
+          type="submit"
+          disabled={pending || !link.trim()}
+          className="rounded-lg px-[18px] py-2.5 text-sm text-white disabled:opacity-50"
+          style={{ background: BLUE }}
+        >
+          {pending ? "Adding…" : "Prepare"}
+        </button>
+      </form>
+      <p className="text-muted-foreground mt-2.5 text-xs">
+        Optional: from / to keep only part of a long video. Nothing is shown to learners until you
+        publish.
+      </p>
+      <Message text={message} />
+    </section>
+  );
+}
+
+function QueueRow({
+  item,
+  selected,
+  onOpen,
+  onChanged,
+}: {
+  item: FactoryItem;
+  selected: boolean;
+  onOpen: () => void;
+  onChanged: () => void;
+}) {
+  const [pending, start] = useTransition();
+  const words = wordCounts(item);
+  const ghost =
+    "border-border text-foreground rounded-lg border px-3.5 py-2 text-sm disabled:opacity-50";
+  const run = (action: () => Promise<unknown>) =>
+    start(async () => {
+      await action();
+      onChanged();
+    });
+
+  return (
+    <tr className={`border-border border-b ${selected ? "bg-[#1a1c20]" : ""}`}>
+      <td className="px-1.5 py-3">
+        <span className="flex items-center gap-2.5">
+          {/* eslint-disable-next-line @next/next/no-img-element -- YouTube's own thumbnail, allowed by this route's CSP */}
+          <img
+            src={thumbnailUrl(item.youtubeId)}
+            alt=""
+            className="h-10 w-[72px] rounded-md object-cover"
+          />
+          <span>{item.lesson?.title ?? item.youtubeId}</span>
+        </span>
+      </td>
+      <td className="px-1.5 py-3">
+        <span
+          className={`rounded-full border px-2.5 py-0.5 text-xs whitespace-nowrap ${STATE_CLASS[item.status]}`}
+        >
+          {item.status === "failed" && item.error
+            ? `Failed: ${item.error}`
+            : STATE_LABEL[item.status]}
+        </span>
+        {item.status === "working" && item.step && (
+          <p className="text-muted-foreground mt-1 text-xs">{item.step}</p>
+        )}
+      </td>
+      <td className="px-1.5 py-3 tabular-nums">{sentenceCount(item) ?? "—"}</td>
+      <td className="px-1.5 py-3 tabular-nums">{words ? `${words.timed} / ${words.all}` : "—"}</td>
+      <td className="px-1.5 py-3 text-right whitespace-nowrap">
+        {(item.status === "ready" || item.status === "published") && (
+          <button type="button" className={ghost} onClick={onOpen}>
+            Open
+          </button>
+        )}
+        {item.status === "failed" && (
+          <button
+            type="button"
+            className={ghost}
+            disabled={pending}
+            onClick={() => run(() => retryFactoryVideoAction(item.id))}
+          >
+            Retry
+          </button>
+        )}
+        {(item.status === "failed" || item.status === "queued") && (
+          <button
+            type="button"
+            className={`${ghost} ml-2`}
+            disabled={pending}
+            onClick={() => run(() => deleteFactoryVideoAction(item.id))}
+          >
+            Delete
+          </button>
+        )}
+      </td>
+    </tr>
+  );
+}
+
+interface Draft {
+  en: string;
+  starts: number[] | null;
+}
+
+function CheckPanel({
+  item,
+  onChanged,
+  onClosed,
+}: {
+  item: FactoryItem;
+  onChanged: () => void;
+  onClosed: () => void;
+}) {
+  const lesson = item.lesson!;
+  const [level, setLevel] = useState(lesson.level);
+  const [message, setMessage] = useState<{ ok: boolean; message: string } | null>(null);
+  const [pending, start] = useTransition();
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const [editing, setEditing] = useState<string | null>(null);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [time, setTime] = useState(0);
+  const [current, setCurrent] = useState(0);
+
+  const sentences = useMemo(
+    () =>
+      lesson.sentences.map((sentence) => {
+        const draft = drafts[sentence.id];
+        const en = draft?.en ?? sentence.en;
+        const stored = item.wordStarts[sentence.id];
+        const starts =
+          draft !== undefined
+            ? draft.starts
+            : stored && stored.length === splitWords(en).length
+              ? stored
+              : null;
+        return { ...sentence, en, starts };
+      }),
+    [lesson.sentences, drafts, item.wordStarts],
+  );
+
+  const { hostRef, failure, controls } = useYouTubePlayer({
+    youtubeId: lesson.youtubeId,
+    startSeconds: lesson.clipStartSeconds,
+    onState: () => {},
+  });
+
+  // The playhead, read every frame while this panel is open.
+  useEffect(() => {
+    let frame = 0;
+    const tick = () => {
+      frame = requestAnimationFrame(tick);
+      const t = controls.getTime();
+      setTime(t);
+      const at = sentences.findIndex((s) => t >= s.startSeconds && t < s.endSeconds + 0.25);
+      if (at >= 0)
+        setCurrent((was) => {
+          // Another sentence: the word picked belonged to the one before.
+          if (was !== at) setPicked(null);
+          return at;
+        });
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [controls, sentences]);
+
+  const sentence = sentences[current]!;
+  const words = splitWords(sentence.en);
+  let lit = -1;
+  if (sentence.starts && time <= sentence.endSeconds + 0.25) {
+    for (let at = 0; at < sentence.starts.length; at += 1)
+      if (sentence.starts[at]! <= time) lit = at;
+  }
+
+  const timed = wordCounts(item);
+  const reviews = Object.keys(item.review).length;
+  const dirty = Object.keys(drafts).length > 0;
+  const ghost =
+    "border-border text-foreground rounded-lg border px-3.5 py-2 text-sm disabled:opacity-50";
+
+  function play(at: number) {
+    setCurrent(at);
+    setPicked(null);
+    controls.seekTo(Math.max(0, sentences[at]!.startSeconds - 0.1));
+    controls.play();
+  }
+
+  function nudge(by: number) {
+    if (picked === null || !sentence.starts) return;
+    const starts = [...sentence.starts];
+    const low = picked > 0 ? starts[picked - 1]! : sentence.startSeconds - 0.5;
+    const high = picked < starts.length - 1 ? starts[picked + 1]! : sentence.endSeconds + 0.5;
+    starts[picked] = Math.round(Math.min(high, Math.max(low, starts[picked]! + by)) * 1000) / 1000;
+    setDrafts((all) => ({ ...all, [sentence.id]: { en: sentence.en, starts } }));
+    // Play the word again from a little before it (the next frame's sentence is this one again).
+    controls.seekTo(Math.max(sentence.startSeconds, starts[picked]! - 0.6));
+    controls.play();
+  }
+
+  function act(action: () => Promise<{ error?: string; success?: string }>, after?: () => void) {
+    start(async () => {
+      const result = await action();
+      setMessage(
+        result.error
+          ? { ok: false, message: result.error }
+          : { ok: true, message: result.success ?? "Done." },
+      );
+      if (!result.error) {
+        if (after) after();
+        else onChanged();
+      }
+    });
+  }
+
+  return (
+    <section className="bg-card border-border rounded-xl border p-[18px]">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-muted-foreground text-xs tracking-wide uppercase">
+            Check — {lesson.title}
+          </p>
+          <div className="text-muted-foreground mt-2.5 flex flex-wrap gap-[22px] text-[13px]">
+            <span>
+              <b className="text-foreground font-semibold">{lesson.sentences.length}</b> sentences
+            </span>
+            {timed && (
+              <span>
+                <b className="text-foreground font-semibold">
+                  {timed.timed} / {timed.all}
+                </b>{" "}
+                words timed
+              </span>
+            )}
+            <span>
+              <b className="text-foreground font-semibold">{reviews}</b> marked to look at
+            </span>
+            <span>
+              made in <b className="text-foreground font-semibold">{minutes(item.seconds)}</b>
+            </span>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <select
+            className="bg-background border-border rounded-lg border px-3 py-2.5 text-sm"
+            value={level}
+            onChange={(event) => setLevel(event.target.value as typeof level)}
+            aria-label="Level"
+          >
+            {LEVELS.map((option) => (
+              <option key={option} value={option}>
+                Level {option}
+              </option>
+            ))}
+          </select>
+          {dirty && (
+            <button
+              type="button"
+              className={ghost}
+              disabled={pending}
+              onClick={() =>
+                act(
+                  () =>
+                    saveFactoryEditsAction(
+                      item.id,
+                      Object.entries(drafts).map(([id, draft]) => ({
+                        id,
+                        en: draft.en,
+                        wordStarts: draft.starts,
+                      })),
+                    ),
+                  () => {
+                    setDrafts({});
+                    onChanged();
+                  },
+                )
+              }
+            >
+              Save changes
+            </button>
+          )}
+          <button
+            type="button"
+            className={ghost}
+            disabled={pending}
+            onClick={() => {
+              if (window.confirm("Delete this video from the factory?"))
+                act(() => deleteFactoryVideoAction(item.id), onClosed);
+            }}
+          >
+            Delete
+          </button>
+          {item.status === "published" ? (
+            <button
+              type="button"
+              className={ghost}
+              disabled={pending}
+              onClick={() => act(() => unpublishFactoryVideoAction(item.id))}
+            >
+              Take out of the library
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="rounded-lg px-[18px] py-2.5 text-sm text-white disabled:opacity-50"
+              style={{ background: GREEN }}
+              disabled={pending || dirty}
+              title={dirty ? "Save your changes first" : undefined}
+              onClick={() => act(() => publishFactoryVideoAction(item.id, level))}
+            >
+              Publish for Admins
+            </button>
+          )}
+        </div>
+      </div>
+      <Message text={message} />
+
+      <div className="mt-3.5 grid gap-[18px] lg:grid-cols-[1.2fr_1fr]">
+        <div>
+          <div
+            className={`overflow-hidden rounded-[10px] bg-black ${lesson.portrait ? "mx-auto aspect-[9/16] max-h-[460px]" : "aspect-video"}`}
+          >
+            <div ref={hostRef} className="size-full" />
+          </div>
+          {failure && (
+            <p className="mt-2 text-[13px] text-[#ef9a9a]">
+              The YouTube player could not load ({failure}).
+            </p>
+          )}
+          <div className="bg-background mt-3 rounded-[10px] px-4 py-3.5 text-2xl leading-relaxed">
+            {words.map((word, at) => (
+              <span key={at}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    // Picking a word holds the video, so the sentence (and the word picked) stays put.
+                    controls.pause();
+                    setPicked(at === picked ? null : at);
+                  }}
+                  className={`rounded-[5px] px-[3px] ${
+                    at === lit ? "text-white" : sentence.starts && at < lit ? "text-[#9aa0a8]" : ""
+                  } ${at === picked ? "outline outline-2 outline-[#8fb4ff]" : ""}`}
+                  style={at === lit ? { background: BLUE } : undefined}
+                >
+                  {word}
+                </button>{" "}
+              </span>
+            ))}
+            {!sentence.starts && (
+              <p className="mt-1 text-xs text-[#ef9a9a]">
+                No word times for this sentence: no word lights up.
+              </p>
+            )}
+          </div>
+          {picked !== null && sentence.starts ? (
+            <div className="text-muted-foreground mt-2 flex items-center gap-2 text-[13px]">
+              “{words[picked]}” starts at {clock(sentence.starts[picked]!)} s
+              <button type="button" className={ghost} onClick={() => nudge(-0.05)}>
+                ◀ 0.05 s earlier
+              </button>
+              <button type="button" className={ghost} onClick={() => nudge(0.05)}>
+                0.05 s later ▶
+              </button>
+            </div>
+          ) : (
+            <p className="text-muted-foreground mt-2.5 text-xs">
+              Click a word to nudge its time · click a sentence to play it · double-click a sentence
+              to edit its text
+            </p>
+          )}
+        </div>
+
+        <div className="max-h-[640px] overflow-y-auto">
+          {sentences.map((s, at) => {
+            const flags = item.review[s.id] ?? [];
+            return (
+              <div
+                key={s.id}
+                className={`flex cursor-pointer items-baseline gap-2.5 rounded-lg px-2.5 py-2 text-sm ${
+                  at === current ? "bg-[#1c1f24]" : ""
+                }`}
+                onClick={() => editing !== s.id && play(at)}
+                onDoubleClick={() => setEditing(s.id)}
+              >
+                <span className="text-muted-foreground min-w-[86px] text-xs tabular-nums">
+                  {clock(s.startSeconds)}–{clock(s.endSeconds)}
+                </span>
+                <span className="flex-1">
+                  {editing === s.id ? (
+                    <input
+                      autoFocus
+                      defaultValue={s.en}
+                      className="bg-background border-border w-full rounded-md border px-2 py-1 text-sm"
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape") setEditing(null);
+                        if (event.key === "Enter") event.currentTarget.blur();
+                      }}
+                      onBlur={(event) => {
+                        const en = event.currentTarget.value.replace(/\s+/g, " ").trim();
+                        setEditing(null);
+                        if (!en || en === s.en) return;
+                        // The same number of words keeps the measured times; another count drops them.
+                        const keep =
+                          s.starts && s.starts.length === splitWords(en).length ? s.starts : null;
+                        setDrafts((all) => ({ ...all, [s.id]: { en, starts: keep } }));
+                      }}
+                    />
+                  ) : (
+                    s.en
+                  )}
+                  {drafts[s.id] && <span className="ml-2 text-xs text-[#8fb4ff]">edited</span>}
+                  {flags.length > 0 && (
+                    <span className="mt-0.5 block text-xs text-[#ef9a9a]">
+                      {flags.map(reviewText).join(" · ")}
+                    </span>
+                  )}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

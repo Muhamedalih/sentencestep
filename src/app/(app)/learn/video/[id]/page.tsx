@@ -8,7 +8,8 @@ import { getLocale } from "@/lib/i18n/get-locale";
 import { flattenSections } from "@/lib/video-dictation/arrange";
 import { getVideoArrangement } from "@/lib/video-dictation/arrangement-store";
 import { withSavedTimings } from "@/lib/video-dictation/timings-store";
-import { arrangeVideoLessons, getVideoLessons } from "@/lib/video-dictation/content";
+import { arrangeVideoLessons } from "@/lib/video-dictation/content";
+import { getLibraryLessons } from "@/lib/video-dictation/factory-store";
 import { localizeVideoLesson } from "@/lib/video-dictation/localize";
 import { withReadingSkips } from "@/lib/video-dictation/reading-skip-server";
 import { loadVideoWordClips } from "@/lib/video-dictation/word-clips";
@@ -27,7 +28,8 @@ export default async function VideoPracticePage({ params }: { params: Promise<{ 
   const { id } = await params;
   // Every prepared video is open to every viewer; only an Admin gets the editor of the stops.
   const admin = await isAdmin();
-  const lessons = getVideoLessons();
+  // The files' lessons and the video factory's published ones (its Admins-only ones behind "videoFactory").
+  const lessons = await getLibraryLessons(features.rollouts.videoFactory);
   const lesson = lessons.find((candidate) => candidate.id === id);
   if (!lesson) notFound();
 

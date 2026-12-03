@@ -1,0 +1,134 @@
+"""One YouTube link -> a draft video lesson (English sentences, stops, every word's start and end).
+
+usage: python prepare.py <youtube link or id> [--start S] [--end E] [--slug my-video] [--level B1] [--keep-audio]
+
+Writes jobs/<youtubeId>/lesson.json. The audio is fetched to this PC only for the measurement and deleted
+at the end (unless --keep-audio). Runs with the system Python; the GPU steps run in VoiceStudio's venv.
+"""
+import json, os, re, shutil, subprocess, sys, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import split  # noqa: E402
+
+# No console window flashes up for the helper programs when the worker runs in the background.
+NO_WINDOW = 0x08000000 if os.name == "nt" else 0
+VENV_PY = "D:/VoiceStudio/project/.venv/Scripts/python.exe"
+FFMPEG_DIR = "C:/Users/G5/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.0.2-full_build/bin"
+
+
+def arg(name, default=None):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+
+
+def youtube_id(s):
+    m = re.search(r"(?:v=|youtu\.be/|shorts/|embed/|live/)([\w-]{11})", s)
+    if m:
+        return m.group(1)
+    if re.fullmatch(r"[\w-]{11}", s):
+        return s
+    raise SystemExit(f"not a YouTube link or id: {s}")
+
+
+def slugify(title):
+    s = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+    return "-".join(s.split("-")[:7]) or "video"
+
+
+def yt(*a):
+    return subprocess.run([sys.executable, "-m", "yt_dlp", "--js-runtimes", "node", "--no-playlist", "-q",
+                           "--no-warnings", *a], check=True, capture_output=True, text=True, encoding="utf-8",
+                          creationflags=NO_WINDOW)
+
+
+def step(msg, t0):
+    print(f"[{time.time() - t0:6.1f}s] {msg}", flush=True)
+
+
+def prepare(link, start=None, end=None, slug=None, level="B1", keep_audio=False, status=None, redo=False):
+    t0 = time.time()
+    status = status or (lambda s: None)
+    vid = youtube_id(link)
+    work = os.path.join(HERE, "jobs", vid)
+    os.makedirs(work, exist_ok=True)
+
+    status("reading the video's details")
+    meta = json.loads(yt("-J", "--", vid).stdout)
+    w, h = meta.get("width") or 16, meta.get("height") or 9
+    step(f"{meta['title']} ({meta.get('duration')} s)", t0)
+
+    aligned_path = os.path.join(work, "aligned.json")
+    have = os.path.exists(aligned_path) and not redo  # the words are timed already: only rebuild the sentences
+    status("fetching the sound")
+    wav = os.path.join(work, "audio.wav")
+    if not have and not os.path.exists(wav):
+        yt("-f", "bestaudio", "-x", "--audio-format", "wav", "--postprocessor-args", "ExtractAudio:-ar 16000 -ac 1",
+           "--ffmpeg-location", FFMPEG_DIR, "-o", os.path.join(work, "audio.%(ext)s"), "--", vid)
+    step("sound fetched", t0)
+
+    status("separating the voice, writing the words and timing every word")
+    if not have:
+        subprocess.run([VENV_PY, os.path.join(HERE, "align.py"), wav, aligned_path], check=True,
+                       creationflags=NO_WINDOW)
+    step("words timed", t0)
+
+    status("building the sentences")
+    aligned = json.load(open(aligned_path, encoding="utf-8"))
+    words = [x for s in aligned["sentences"] for x in s["words"]]
+    if start is not None:
+        words = [x for x in words if x["start"] is None or x["start"] >= start]
+    if end is not None:
+        words = [x for x in words if x["end"] is None or x["end"] <= end]
+    sents = split.build(words)
+    slug = slug or slugify(meta["title"])
+
+    duration = int(round(meta.get("duration") or 0))
+    lesson = {
+        "id": slug,
+        "youtubeId": vid,
+        "portrait": h > w,
+        "title": meta["title"],
+        "channel": meta.get("channel") or meta.get("uploader") or "",
+        "channelUrl": meta.get("channel_url") or meta.get("uploader_url") or "",
+        "level": level,
+        "durationSeconds": duration,
+        "clipStartSeconds": max(0, int(sents[0]["start"])) if sents else 0,
+        "clipEndSeconds": min(duration, int(sents[-1]["end"] + 1)) if sents else duration,
+        "textSource": "trial",
+        "sourceNote": (f"{meta['title']} by {meta.get('channel') or meta.get('uploader')} on YouTube "
+                       f"(https://www.youtube.com/watch?v={vid}). Text: Whisper large-v3 on the voice separated by "
+                       f"Demucs, every word timed by a wav2vec2 forced aligner on this PC "
+                       f"({time.strftime('%Y-%m-%d')}); a trial lesson for Admins until the owner checks it."),
+        "sentences": [{
+            "id": f"{slug}-s{i + 1}",
+            "startSeconds": s["start"],
+            "endSeconds": s["end"],
+            "en": s["en"],
+            "ar": "",
+            "wordTranslations": [],
+        } for i, s in enumerate(sents)],
+    }
+    out = {
+        "lesson": lesson,
+        "wordStarts": {f"{slug}-s{i + 1}": [x["start"] for x in s["words"]] for i, s in enumerate(sents)},
+        "wordEnds": {f"{slug}-s{i + 1}": [x["end"] for x in s["words"]] for i, s in enumerate(sents)},
+        "review": {f"{slug}-s{i + 1}": s["review"] for i, s in enumerate(sents) if s["review"]},
+        "made": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "seconds": round(time.time() - t0, 1),
+    }
+    json.dump(out, open(os.path.join(work, "lesson.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if not keep_audio:
+        for f in ("audio.wav", "audio.vocals.wav"):
+            p = os.path.join(work, f)
+            if os.path.exists(p):
+                os.remove(p)
+    step(f"done: {len(sents)} sentences, {sum(len(s['words']) for s in sents)} words, "
+         f"{len(out['review'])} to look at -> {os.path.join(work, 'lesson.json')}", t0)
+    return out
+
+
+if __name__ == "__main__":
+    a = sys.argv[1]
+    s, e = arg("--start"), arg("--end")
+    prepare(a, float(s) if s else None, float(e) if e else None, arg("--slug"), arg("--level", "B1"),
+            "--keep-audio" in sys.argv, redo="--redo" in sys.argv)

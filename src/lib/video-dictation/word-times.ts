@@ -10,8 +10,12 @@ import wordTimes from "@/data/videos/word-times.json";
 const TIMES = wordTimes as Record<string, readonly number[]>;
 
 /** The measured word starts of a sentence, or null when it has none (or its words changed since). */
-export function wordStarts(sentence: { id: string; en: string }): readonly number[] | null {
-  const starts = TIMES[sentence.id];
+export function wordStarts(sentence: {
+  id: string;
+  en: string;
+  wordStarts?: readonly number[];
+}): readonly number[] | null {
+  const starts = sentence.wordStarts ?? TIMES[sentence.id];
   if (!starts) return null;
   const count = sentence.en.split(/\s+/).filter(Boolean).length;
   return starts.length === count ? starts : null;
@@ -26,7 +30,7 @@ const LAST_WORD_TAIL = 0.25;
  * measured times (light nothing).
  */
 export function spokenWord(
-  sentence: { id: string; en: string; endSeconds: number },
+  sentence: { id: string; en: string; endSeconds: number; wordStarts?: readonly number[] },
   time: number,
 ): number | null {
   const starts = wordStarts(sentence);

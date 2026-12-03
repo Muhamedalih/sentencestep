@@ -108,6 +108,13 @@ export default async function AdminConsoleLayout({ children }: { children: React
                   >
                     Video
                   </a>
+                  {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full page load on purpose, like Video above (YouTube in the CSP) */}
+                  <a
+                    href="/admin/video/factory"
+                    className="text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Video factory
+                  </a>
                   <Link
                     href="/admin/lesson-completion"
                     className="text-muted-foreground hover:text-foreground transition-colors"

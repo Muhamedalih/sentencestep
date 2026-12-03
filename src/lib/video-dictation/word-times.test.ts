@@ -38,6 +38,18 @@ test("the word lit is the last one that has started; none without measured times
   assert.equal(wordStarts({ id, en: `${real.en} extra` }), null);
 });
 
+test("a factory lesson's own word starts are used (and dropped when the words no longer match)", () => {
+  const sentence = {
+    id: "factory-s1",
+    en: "one two three",
+    endSeconds: 3,
+    wordStarts: [0.5, 1, 1.6],
+  };
+  assert.deepEqual(wordStarts(sentence), [0.5, 1, 1.6]);
+  assert.equal(spokenWord(sentence, 1.2), 1);
+  assert.equal(wordStarts({ ...sentence, en: "one two" }), null);
+});
+
 test("the smooth clock carries the time between reports and never steps back a little", () => {
   const clock = smoothClock();
   assert.equal(clock(10, 0, 1), 10);

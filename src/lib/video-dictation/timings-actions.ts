@@ -9,7 +9,7 @@ import { getCurrentUser } from "@/lib/supabase/auth";
 import { createServiceRoleClient, isServiceRoleConfigured } from "@/lib/supabase/service-role";
 
 import { isMissingTable } from "./arrangement-store";
-import { getVideoLesson } from "./content";
+import { getAllLessons } from "./factory-store";
 import { videoStrings } from "./strings";
 import { sanitizeTimings } from "./timings";
 import { VIDEO_TIMINGS_CACHE_TAG } from "./timings-store";
@@ -35,7 +35,7 @@ export async function saveVideoTimingsAction(
   if (forbidden) return { error: strings.stopsNotAllowed };
   if (!isServiceRoleConfigured()) return { error: strings.stopsFailed };
 
-  const lesson = getVideoLesson(videoId);
+  const lesson = (await getAllLessons()).find((candidate) => candidate.id === videoId);
   const timings = lesson ? sanitizeTimings(input, lesson) : null;
   if (!lesson || !timings) return { error: strings.stopsInvalid };
 
@@ -68,7 +68,7 @@ export async function resetVideoTimingsAction(videoId: string): Promise<ActionRe
   const forbidden = await requireAdmin();
   if (forbidden) return { error: strings.stopsNotAllowed };
   if (!isServiceRoleConfigured()) return { error: strings.stopsFailed };
-  const lesson = getVideoLesson(videoId);
+  const lesson = (await getAllLessons()).find((candidate) => candidate.id === videoId);
   if (!lesson) return { error: strings.stopsInvalid };
 
   const { error } = await createServiceRoleClient()

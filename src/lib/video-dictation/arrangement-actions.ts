@@ -14,7 +14,7 @@ import {
   getVideoArrangement,
   isMissingTable,
 } from "./arrangement-store";
-import { getVideoLessons } from "./content";
+import { allVideoIds } from "./factory-store";
 import { videoStrings } from "./strings";
 
 const strings = videoStrings(null);
@@ -40,10 +40,7 @@ export async function saveVideoArrangementAction(input: unknown): Promise<Action
   if (forbidden) return { error: strings.arrangeNotAllowed };
   if (!isServiceRoleConfigured()) return { error: strings.arrangeFailed };
 
-  const arrangement = sanitizeArrangement(
-    input,
-    new Set(getVideoLessons().map((lesson) => lesson.id)),
-  );
+  const arrangement = sanitizeArrangement(input, await allVideoIds());
   if (!arrangement) return { error: strings.arrangeInvalid };
 
   const user = await getCurrentUser();

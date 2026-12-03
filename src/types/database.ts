@@ -257,6 +257,59 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["video_timings"]["Insert"]>;
         Relationships: [];
       };
+      /** Admin > Video factory: one row per YouTube link, prepared by the owner's PC. See 20250363000000_video_factory.sql. */
+      video_factory: {
+        Row: {
+          id: string;
+          youtube_id: string;
+          level: "A1" | "A2" | "B1" | "B2";
+          clip_from: number | null;
+          clip_to: number | null;
+          status: "queued" | "working" | "ready" | "published" | "failed";
+          step: string | null;
+          error: string | null;
+          /** A whole VideoLesson, checked again on read by lessonFromRow (src/lib/video-dictation/factory.ts). */
+          lesson: unknown;
+          word_starts: unknown;
+          word_ends: unknown;
+          review: unknown;
+          audience: "admins" | "everyone";
+          seconds: number | null;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+          published_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          youtube_id: string;
+          level?: "A1" | "A2" | "B1" | "B2";
+          clip_from?: number | null;
+          clip_to?: number | null;
+          status?: "queued" | "working" | "ready" | "published" | "failed";
+          step?: string | null;
+          error?: string | null;
+          lesson?: unknown;
+          word_starts?: unknown;
+          word_ends?: unknown;
+          review?: unknown;
+          audience?: "admins" | "everyone";
+          seconds?: number | null;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          published_at?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["video_factory"]["Insert"]>;
+        Relationships: [];
+      };
+      /** The PC worker of the video factory: its last sign of life. */
+      video_factory_worker: {
+        Row: { id: string; seen_at: string; info: unknown };
+        Insert: { id: string; seen_at?: string; info?: unknown };
+        Update: Partial<Database["public"]["Tables"]["video_factory_worker"]["Insert"]>;
+        Relationships: [];
+      };
       /** Videos a learner has finished (the finish screen of Video dictation was reached): one row per learner and video. See 20250355000000_video_finishes.sql. */
       video_finishes: {
         Row: {

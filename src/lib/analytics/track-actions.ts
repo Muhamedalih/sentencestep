@@ -17,7 +17,7 @@ import {
 import { STARTING_LEVEL_TIERS } from "@/lib/progress/starting-level";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { isCountryCode } from "@/lib/i18n/country-codes";
-import { getVideoLessons } from "@/lib/video-dictation/content";
+import { getAllLessons } from "@/lib/video-dictation/factory-store";
 import { parseVideoTrackReport } from "@/lib/video-dictation/tracking";
 import { parseWordsRoundReport } from "@/lib/words-round/round";
 import type { WordsRoundReport } from "@/lib/words-round/round";
@@ -274,7 +274,7 @@ export async function trackWordsRoundAction(report: WordsRoundReport): Promise<v
  */
 export async function trackVideoAction(report: unknown): Promise<void> {
   try {
-    const lessons = getVideoLessons();
+    const lessons = await getAllLessons();
     const parsed = parseVideoTrackReport(report, new Set(lessons.map((lesson) => lesson.id)));
     if (!parsed) return;
     const { videoId } = parsed;
