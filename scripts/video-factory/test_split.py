@@ -48,6 +48,15 @@ class SplitTest(unittest.TestCase):
             self.assertLessEqual(a["end"], b["start"] + 1e-6)
             self.assertGreaterEqual(a["end"], a["words"][-1]["end"])
 
+    def test_two_voices_at_once_do_not_overlap(self):
+        # The aligner's last word of one speaker ends after the next speaker's first word starts.
+        a = W("Oh my, having a little sneezing fit, are we?", t=87.88)
+        b = W("Yeah, I think you were right.", t=a[-1]["start"] - 0.02)
+        s = split.build(a + b)
+        self.assertEqual(len(s), 2)
+        self.assertLessEqual(s[0]["end"], s[1]["start"])
+        self.assertLess(s[0]["start"], s[0]["end"])
+
     def test_words_match_text(self):
         s = split.build(W("Hello there, my friend. 3 cats ran 1st."))
         for x in s:

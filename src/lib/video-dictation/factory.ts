@@ -78,6 +78,22 @@ export function lessonFromRow(row: FactoryRow): FactoryLesson | null {
 }
 
 /**
+ * The stops made safe before a lesson is saved or published: a sentence ends where the next one starts
+ * at the latest (two voices at once give the aligner's last word an end after the next speaker's first
+ * word), and the last one ends with the clip. Only an end is moved, and only when the sentence still ends
+ * after it starts; anything else is left for the checks to refuse.
+ */
+export function tidyStops(lesson: VideoLesson): VideoLesson {
+  const sentences = lesson.sentences.map((sentence, at) => {
+    const next = lesson.sentences[at + 1];
+    const limit = next ? next.startSeconds : lesson.clipEndSeconds;
+    if (sentence.endSeconds <= limit || limit <= sentence.startSeconds) return sentence;
+    return { ...sentence, endSeconds: limit };
+  });
+  return { ...lesson, sentences };
+}
+
+/**
  * The lessons a viewer's library lists: the ones in the files, then the factory's ones open to everyone,
  * and the Admins-only ones when the "videoFactory" permission is open to this viewer. A factory lesson
  * whose id a file lesson already uses is left out (the file wins).

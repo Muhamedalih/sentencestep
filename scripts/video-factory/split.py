@@ -215,6 +215,9 @@ def build(words):
             end = min(end, nxt - NEXT_GAP)
             if end < p[-1]["end"]:  # speech runs on: stop half way between the two words
                 end = (p[-1]["end"] + nxt) / 2
+            # Two voices at once (the aligner gives the last word an end after the next speaker's first
+            # word): the sentence stops where the next one starts, never after it.
+            end = min(end, nxt)
         out.append({
             "en": tidy_text(p, i == 0 or bool(ENDS.search(ps[i - 1][-1]["w"]))),
             "start": round(start, 2),

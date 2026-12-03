@@ -80,6 +80,10 @@ def prepare(link, start=None, end=None, slug=None, level="B1", keep_audio=False,
     if end is not None:
         words = [x for x in words if x["end"] is None or x["end"] <= end]
     sents = split.build(words)
+    # The clip ends at the video's real end at most; the last sentence never runs past the clip.
+    clip_end = round(min(float(meta.get("duration") or 0) or 1e9, sents[-1]["end"] + 1), 2) if sents else None
+    if sents:
+        sents[-1]["end"] = min(sents[-1]["end"], clip_end)
     slug = slug or slugify(meta["title"])
 
     duration = int(round(meta.get("duration") or 0))
@@ -93,7 +97,7 @@ def prepare(link, start=None, end=None, slug=None, level="B1", keep_audio=False,
         "level": level,
         "durationSeconds": duration,
         "clipStartSeconds": max(0, int(sents[0]["start"])) if sents else 0,
-        "clipEndSeconds": min(duration, int(sents[-1]["end"] + 1)) if sents else duration,
+        "clipEndSeconds": clip_end if sents else duration,
         "textSource": "trial",
         "sourceNote": (f"{meta['title']} by {meta.get('channel') or meta.get('uploader')} on YouTube "
                        f"(https://www.youtube.com/watch?v={vid}). Text: Whisper large-v3 on the voice separated by "

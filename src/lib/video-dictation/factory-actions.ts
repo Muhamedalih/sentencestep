@@ -8,7 +8,7 @@ import type { ActionResult } from "@/lib/admin/content-actions";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { createServiceRoleClient, isServiceRoleConfigured } from "@/lib/supabase/service-role";
 
-import { lessonFromRow } from "./factory";
+import { lessonFromRow, tidyStops } from "./factory";
 import { isVideoLevel, parseQueueRequest, parseSentenceEdits } from "./factory-input";
 import { VIDEO_FACTORY_CACHE_TAG } from "./factory-store";
 import type { VideoLesson } from "./types";
@@ -107,7 +107,7 @@ export async function publishFactoryVideoAction(
   const row = await readRow(id);
   if (!row || (row.status !== "ready" && row.status !== "published"))
     return { error: "This video is not ready." };
-  const lesson = { ...(row.lesson as VideoLesson), level };
+  const lesson = tidyStops({ ...(row.lesson as VideoLesson), level });
   // The same check the library makes when it reads the row: a lesson it would drop is never published.
   if (!lessonFromRow({ lesson, word_starts: row.word_starts, audience: row.audience })) {
     return { error: "This lesson does not pass the checks (overlapping or empty sentences)." };
@@ -201,15 +201,22 @@ export async function saveFactoryEditsAction(id: unknown, edits: unknown): Promi
 
   const byId = new Map(parsed.map((edit) => [edit.id, edit]));
   const starts = { ...((row.word_starts ?? {}) as Record<string, number[]>) };
-  const sentences = lesson.sentences.map((sentence) => {
+  const sentences = lesson.sentences.flatMap((sentence) => {
     const edit = byId.get(sentence.id);
-    if (!edit) return sentence;
+    if (!edit) return [sentence];
+    if (edit.remove) {
+      delete starts[sentence.id];
+      return [];
+    }
     if (edit.wordStarts) starts[sentence.id] = edit.wordStarts;
     else if (edit.en !== sentence.en) delete starts[sentence.id];
     // New words: the meanings are rebuilt (empty) when the row is read.
-    return edit.en === sentence.en ? sentence : { ...sentence, en: edit.en, wordTranslations: [] };
+    return [
+      edit.en === sentence.en ? sentence : { ...sentence, en: edit.en, wordTranslations: [] },
+    ];
   });
-  const next = { ...lesson, sentences };
+  if (sentences.length === 0) return { error: "A lesson needs at least one sentence." };
+  const next = tidyStops({ ...lesson, sentences });
   if (!lessonFromRow({ lesson: next, word_starts: starts, audience: row.audience })) {
     return { error: "After these changes the lesson does not pass the checks." };
   }
