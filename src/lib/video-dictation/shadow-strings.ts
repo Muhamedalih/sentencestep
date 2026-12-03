@@ -13,6 +13,10 @@ export interface ShadowStrings {
   modeFlowHint: string;
   modeWrite: string;
   modeWriteHint: string;
+  /** The laptop chooser's cards (videoLaptopLook): one short line under each way. */
+  cardListen: string;
+  cardShadow: string;
+  cardType: string;
   start: string;
   /** "{n}" of "{total}", "{count}" sentences. */
   partLine: string;
@@ -86,6 +90,9 @@ export interface ShadowStrings {
 }
 
 const ar: ShadowStrings = {
+  cardListen: "تابع الفيديو مع النص",
+  cardShadow: "انطق ونقيّم كل كلمة",
+  cardType: "اكتب ما تسمعه",
   chooseTitle: "كيف تريد أن تتدرب؟",
   modeShadow: "اقرأ بصوتك",
   modeShadowHint: "اسمع الجملة ثم اقرأها بالمايكروفون، ونقيّم نطقك كلمة كلمة",
@@ -154,6 +161,9 @@ const ar: ShadowStrings = {
 };
 
 const en: ShadowStrings = {
+  cardListen: "Follow the video and its text",
+  cardShadow: "Say it, we check each word",
+  cardType: "Type what you hear",
   chooseTitle: "How do you want to practise?",
   modeShadow: "Read aloud",
   modeShadowHint: "Listen, then read it into the microphone; we check every word",
@@ -225,6 +235,9 @@ const en: ShadowStrings = {
 
 const es: ShadowStrings = {
   ...en,
+  cardListen: "Sigue el vídeo con su texto",
+  cardShadow: "Dilo y revisamos cada palabra",
+  cardType: "Escribe lo que oyes",
   chooseTitle: "¿Cómo quieres practicar?",
   modeShadow: "Leer en voz alta",
   modeShadowHint: "Escucha y léela al micrófono; revisamos cada palabra",
@@ -295,6 +308,9 @@ const es: ShadowStrings = {
 
 const tr: ShadowStrings = {
   ...en,
+  cardListen: "Videoyu metniyle izle",
+  cardShadow: "Söyle, her kelimeyi kontrol ederiz",
+  cardType: "Duyduğunu yaz",
   chooseTitle: "Nasıl çalışmak istersin?",
   modeShadow: "Sesli oku",
   modeShadowHint: "Dinle, sonra mikrofona oku; her kelimeyi kontrol ederiz",

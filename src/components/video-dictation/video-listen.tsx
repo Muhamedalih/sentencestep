@@ -491,3 +491,146 @@ export function ListenBar({
     </div>
   );
 }
+
+/**
+ * The laptop's bar (videoLaptopLook): the phone's floating bar, made for a mouse. The three ways side by
+ * side with their names (the chosen one filled), then previous, play/pause, next, Slow and Subtitles. It
+ * sits at the foot of the screen under the sentence, never over it.
+ */
+export function LaptopBar({
+  mode,
+  modes,
+  strings,
+  rate,
+  subtitles,
+  playing,
+  canPrevious,
+  canNext,
+  onMode,
+  onSlow,
+  onSubtitles,
+  onPrevious,
+  onPlayPause,
+  onNext,
+}: {
+  mode: PracticeMode;
+  modes: readonly PracticeMode[];
+  strings: ShadowStrings;
+  rate: number;
+  subtitles: boolean;
+  playing: boolean;
+  canPrevious: boolean;
+  canNext: boolean;
+  onMode: (mode: PracticeMode) => void;
+  onSlow: () => void;
+  onSubtitles: () => void;
+  onPrevious: () => void;
+  onPlayPause: () => void;
+  onNext: () => void;
+}) {
+  // A click must not take the focus off the typed sentence.
+  const keep = { onMouseDown: (event: React.MouseEvent) => event.preventDefault() };
+  const round =
+    "grid size-10 shrink-0 place-items-center rounded-full transition-colors hover:bg-foreground/10";
+  return (
+    <div className="flex shrink-0 justify-center px-4 pt-1 pb-4">
+      <div
+        className="border-border bg-muted/80 flex h-[60px] items-center gap-1.5 rounded-full border px-2 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.55)] backdrop-blur"
+        dir="ltr"
+      >
+        <div className="bg-background/60 flex items-center gap-1 rounded-full p-1" role="tablist">
+          {TABS.filter((tab) => modes.includes(tab.id)).map((tab) => {
+            const on = tab.id === mode;
+            const Icon = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                {...keep}
+                onClick={() => onMode(tab.id)}
+                className={cn(
+                  "flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold transition-colors",
+                  on
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-foreground/70 hover:bg-foreground/10 hover:text-foreground",
+                )}
+              >
+                <Icon className="size-[17px]" aria-hidden="true" />
+                <span dir="auto">{strings[tab.label]}</span>
+              </button>
+            );
+          })}
+        </div>
+        <span className="bg-border mx-1 h-7 w-px" aria-hidden="true" />
+        <button
+          type="button"
+          {...keep}
+          onClick={onPrevious}
+          disabled={!canPrevious}
+          aria-label={strings.previous}
+          title={strings.previous}
+          className={cn(round, "text-foreground disabled:opacity-35 disabled:hover:bg-transparent")}
+        >
+          <ChevronLeft className="size-6" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          {...keep}
+          onClick={onPlayPause}
+          aria-label={playing ? strings.pause : strings.play}
+          title={playing ? strings.pause : strings.play}
+          className="bg-foreground text-background grid size-11 shrink-0 place-items-center rounded-full transition-transform hover:scale-105"
+        >
+          {playing ? (
+            <Pause className="size-5 fill-current" aria-hidden="true" />
+          ) : (
+            <Play className="size-5 translate-x-0.5 fill-current" aria-hidden="true" />
+          )}
+        </button>
+        <button
+          type="button"
+          {...keep}
+          onClick={onNext}
+          disabled={!canNext}
+          aria-label={strings.next}
+          title={strings.next}
+          className={cn(round, "text-foreground disabled:opacity-35 disabled:hover:bg-transparent")}
+        >
+          <ChevronRight className="size-6" aria-hidden="true" />
+        </button>
+        <span className="bg-border mx-1 h-7 w-px" aria-hidden="true" />
+        <button
+          type="button"
+          {...keep}
+          onClick={onSlow}
+          aria-label={strings.barSlow}
+          title={strings.barSlow}
+          className={cn(round, rate !== 1 ? "text-primary" : "text-foreground/80")}
+        >
+          {rate === 1 ? (
+            <Turtle className="size-5" aria-hidden="true" />
+          ) : (
+            <span className="text-[13px] font-semibold tabular-nums">{rate}×</span>
+          )}
+        </button>
+        <button
+          type="button"
+          {...keep}
+          onClick={onSubtitles}
+          aria-pressed={subtitles}
+          aria-label={strings.barSubtitles}
+          title={strings.barSubtitles}
+          className={cn(round, "mr-1", subtitles ? "text-primary" : "text-foreground/80")}
+        >
+          {subtitles ? (
+            <Eye className="size-5" aria-hidden="true" />
+          ) : (
+            <EyeOff className="size-5" aria-hidden="true" />
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}

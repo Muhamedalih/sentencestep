@@ -88,6 +88,7 @@ export const ROLLOUT_IDS = [
   "videoMistakeSound",
   "evenBackground",
   "videoMic",
+  "videoLaptopLook",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1134,6 +1135,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "In a video lesson, typing a wrong letter plays a short, soft, low sound (made in the browser, no file), as a gentle hint rather than an alarm. A quick run of wrong keys plays it once, not as a rattle.",
     notes: [
       "Follows the learner's own switch that mutes the typing sounds.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  videoLaptopLook: {
+    id: "videoLaptopLook",
+    audience: "learner",
+    title: "Video on a laptop: the phone-style bar and a large video in every way",
+    description:
+      "On a laptop, a video lesson with shadowing gets the phone look: the video is as large in Read aloud and Listen as in Type, a floating bar at the foot carries the three ways (Listen / Shadow / Type) with previous, play, next, Slow and Subtitles, and the first screen shows the three ways as cards with a small picture of each instead of long lines.",
+    notes: [
+      "Only the laptop layout changes; phones keep their own look.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

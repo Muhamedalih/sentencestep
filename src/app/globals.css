@@ -1323,3 +1323,113 @@ html[data-keyboard] .kb-hide {
     animation: none;
   }
 }
+
+/*
+ * Video lessons. The Read aloud microphone (VoiceOrb) is a soft glowing orb, like a voice assistant's:
+ * two blurred colour clouds turn slowly inside it, and while the learner speaks the whole orb swells
+ * with their voice (the scale is set inline from the input level). The three cards of the chooser
+ * (videoLaptopLook) each carry a small moving picture: a lit word sweeping a line (Listen), a voice
+ * bar row (Shadowing) and a blinking caret (Dictation). Nothing moves for reduced motion.
+ */
+@keyframes vl-orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes vl-orb-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+@keyframes vl-orb-halo {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+.vl-orb-spin {
+  animation: vl-orb-spin 7s linear infinite;
+}
+.vl-orb-spin-back {
+  animation: vl-orb-spin 11s linear infinite reverse;
+}
+.vl-orb-breathe {
+  animation: vl-orb-breathe 2.6s ease-in-out infinite;
+}
+.vl-orb-halo {
+  animation: vl-orb-halo 2.2s ease-out infinite;
+}
+@keyframes vl-eq {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.vl-eq {
+  transform: scaleY(0.45);
+}
+.vl-card[data-live="true"] .vl-eq,
+.vl-card:hover .vl-eq {
+  animation: vl-eq 0.9s ease-in-out infinite;
+}
+@keyframes vl-sweep {
+  0%,
+  12% {
+    transform: translateX(0);
+  }
+  30%,
+  42% {
+    transform: translateX(100%);
+  }
+  60%,
+  72% {
+    transform: translateX(200%);
+  }
+  90%,
+  100% {
+    transform: translateX(0);
+  }
+}
+.vl-card[data-live="true"] .vl-sweep,
+.vl-card:hover .vl-sweep {
+  animation: vl-sweep 3.2s ease-in-out infinite;
+}
+@keyframes vl-caret {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.vl-card[data-live="true"] .vl-caret,
+.vl-card:hover .vl-caret {
+  animation: vl-caret 1s step-end infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vl-orb-spin,
+  .vl-orb-spin-back,
+  .vl-orb-breathe,
+  .vl-orb-halo,
+  .vl-card[data-live="true"] .vl-eq,
+  .vl-card:hover .vl-eq,
+  .vl-card[data-live="true"] .vl-sweep,
+  .vl-card:hover .vl-sweep,
+  .vl-card[data-live="true"] .vl-caret,
+  .vl-card:hover .vl-caret {
+    animation: none;
+  }
+}
