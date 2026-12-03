@@ -586,19 +586,21 @@ function SalePage({
       <div className={styles.page}>
         <div className={styles.epNo}>Episode {number}</div>
         <div className={styles.epTitle}>{sale.title}</div>
-        {sale.lines.map((line, index) => (
-          <div
-            key={index}
-            className={cn(styles.line, index === sale.lines.length - 1 && styles.fade)}
-            style={{ animationDelay: `${0.7 + index * 0.8}s` }}
-          >
-            <p>
-              {line.who && <em>{line.who}</em>}
-              {line.text}
-            </p>
-            {line.support && <small dir="auto">{line.support}</small>}
-          </div>
-        ))}
+        <div className={styles.lines}>
+          {sale.lines.map((line, index) => (
+            <div
+              key={index}
+              className={cn(styles.line, index === sale.lines.length - 1 && styles.fade)}
+              style={{ animationDelay: `${0.7 + index * 0.8}s` }}
+            >
+              <p>
+                {line.who && <em>{line.who}</em>}
+                {line.text}
+              </p>
+              {line.support && <small dir="auto">{line.support}</small>}
+            </div>
+          ))}
+        </div>
         <div className={styles.blur} aria-hidden="true">
           <i />
           <i />
