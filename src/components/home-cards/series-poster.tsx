@@ -51,6 +51,20 @@ const SCENES: Record<PosterId, (c: Colours) => ReactNode> = {
       <rect className={styles.lamp} x="144" y="58" width="10" height="10" fill={c.glow} />
     </>
   ),
+  "dads-truck": (c) => (
+    <>
+      <path d="M0 84V42h44v42z M232 84V32h46v52z M286 84V50h30v34z" fill={c.far} />
+      <path d="M0 52Q170 70 340 48" stroke={c.far} strokeWidth="1.5" fill="none" />
+      <rect x="112" y="44" width="78" height="34" rx="3" fill={c.pale} />
+      <path d="M190 54h16q6 0 8 8v16h-24z" fill={c.pale} />
+      <path d="M194 58h12q4 0 5 6v2h-17z" fill={c.far} />
+      <rect className={styles.lamp} x="121" y="51" width="56" height="15" fill={c.glow} />
+      <path d="M117 51h64l-4-6h-56z" fill={c.solid} />
+      <rect x="112" y="70" width="102" height="4" fill={c.solid} />
+      <circle cx="132" cy="80" r="7" fill={c.near} />
+      <circle cx="198" cy="80" r="7" fill={c.near} />
+    </>
+  ),
   "the-seventh-lock": (c) => (
     <>
       <path d="M40 90V60h30v30z M180 90V60h30v30z" fill={c.far} />
