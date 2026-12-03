@@ -14,7 +14,7 @@ import { parseVideoFinishId } from "@/lib/video-dictation/finishes";
  */
 export async function recordVideoFinishAction(videoId: unknown): Promise<{ ok: boolean }> {
   try {
-    const id = parseVideoFinishId(videoId, knownVideoIds());
+    const id = parseVideoFinishId(videoId, await knownVideoIds());
     if (!id) return { ok: false };
     const [features, user] = await Promise.all([getEffectiveFeatures(), getCurrentUser()]);
     if (!features.rollouts.homeCards || !user) return { ok: false };

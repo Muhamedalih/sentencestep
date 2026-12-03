@@ -4,7 +4,7 @@ import { createServiceRoleClient, isServiceRoleConfigured } from "@/lib/supabase
 
 import { decodeStored, sanitizeArrangement } from "./arrange";
 import type { VideoArrangement } from "./arrange";
-import { getVideoLessons } from "./content";
+import { allVideoIds } from "./factory-store";
 
 /** Revalidated by the save and reset actions, so a change shows at once instead of after the expiry below. */
 export const VIDEO_ARRANGEMENT_CACHE_TAG = "video-arrangement";
@@ -50,10 +50,7 @@ export async function getVideoArrangement(
   try {
     const sections = options.fresh ? await readSections() : await readSectionsCached();
     if (sections === null || sections === undefined) return null;
-    return sanitizeArrangement(
-      decodeStored(sections),
-      new Set(getVideoLessons().map((lesson) => lesson.id)),
-    );
+    return sanitizeArrangement(decodeStored(sections), await allVideoIds());
   } catch (error) {
     console.error("[video] couldn't read the saved arrangement; the default order is used", error);
     return null;

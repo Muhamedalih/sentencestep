@@ -30,6 +30,12 @@ export interface VideoSentence {
    * say, marked on the server (reading-skip-server.ts). Absent when every word is read.
    */
   readSkip?: number[];
+  /**
+   * When each word starts, in seconds of the whole video: carried by a lesson made by the video factory
+   * (the forced aligner on the owner's PC). A lesson from the files has none here; its times live in
+   * src/data/videos/word-times.json (see word-times.ts).
+   */
+  wordStarts?: number[];
 }
 
 export type VideoLevel = "A1" | "A2" | "B1" | "B2";

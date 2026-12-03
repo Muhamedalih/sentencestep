@@ -8,7 +8,8 @@ import { isAdmin } from "@/lib/admin/access";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { getVideoArrangement } from "@/lib/video-dictation/arrangement-store";
-import { arrangeVideoLessons, getVideoLessons, videoCard } from "@/lib/video-dictation/content";
+import { arrangeVideoLessons, videoCard } from "@/lib/video-dictation/content";
+import { getLibraryLessons } from "@/lib/video-dictation/factory-store";
 
 export const metadata: Metadata = { title: "Video" };
 
@@ -25,8 +26,12 @@ export default async function VideoLibraryPage() {
   const [features, locale] = await Promise.all([getEffectiveFeatures(), getLocale()]);
   if (!features.rollouts.videoDictation) redirect("/learn");
   // The dashboard layout already resolved who is looking for this request, so this costs nothing.
-  const [admin, saved] = await Promise.all([isAdmin(), getVideoArrangement()]);
-  const lessons = getVideoLessons();
+  // The files' lessons, then the video factory's published ones (its Admins-only ones behind "videoFactory").
+  const [admin, saved, lessons] = await Promise.all([
+    isAdmin(),
+    getVideoArrangement(),
+    getLibraryLessons(features.rollouts.videoFactory),
+  ]);
   const sections = arrangeVideoLessons(lessons, saved);
   // Slim card data only: a card needs none of the sentences, and an Admin's page runs in the browser.
   const cards = Object.fromEntries(lessons.map((lesson) => [lesson.id, videoCard(lesson)]));

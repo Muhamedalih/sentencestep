@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { getVideoLessons } from "@/lib/video-dictation/content";
+import { allVideoIds } from "@/lib/video-dictation/factory-store";
 import { countFinishedVideos, isMissingFinishesSchema } from "@/lib/video-dictation/finishes";
 
 /**
@@ -9,9 +9,9 @@ import { countFinishedVideos, isMissingFinishesSchema } from "@/lib/video-dictat
  * migration answers "nothing recorded" and "no number", and never takes a page down.
  */
 
-/** The set of video ids the library has right now. */
-export function knownVideoIds(): Set<string> {
-  return new Set(getVideoLessons().map((lesson) => lesson.id));
+/** The set of video ids the library has right now (the files' and the video factory's published ones). */
+export function knownVideoIds(): Promise<Set<string>> {
+  return allVideoIds();
 }
 
 /** Records that the learner finished a video. A second finish of the same video changes nothing. */
@@ -44,7 +44,7 @@ export async function fetchFinishedVideoCount(userId: string): Promise<number | 
     }
     return countFinishedVideos(
       (data ?? []).map((row) => row.video_id),
-      knownVideoIds(),
+      await knownVideoIds(),
     );
   } catch (error) {
     console.error("[video-finishes] read failed", error);

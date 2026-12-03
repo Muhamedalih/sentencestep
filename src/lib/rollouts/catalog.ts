@@ -91,6 +91,7 @@ export const ROLLOUT_IDS = [
   "videoLaptopLook",
   "videoModeFinish",
   "episodeLockSale",
+  "videoFactory",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1171,6 +1172,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Needs “seriesGuess” open for the same people. Subscribers keep the countdown and the bell.",
       "An admin counts as a learner without a subscription here, so admins see it at the end of a free episode, and from the quick try on the Series page.",
       "Where the upgrade pop-up is closed (Egypt, or the “upgradeModal” permission closed), the button opens the plans page.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  videoFactory: {
+    id: "videoFactory",
+    audience: "learner",
+    title: "Video: the lessons made by the video factory",
+    description:
+      "The Video library also lists the lessons made from a YouTube link in Admin > Video factory (the owner's PC writes the English and times every word) once an Admin publishes them for Admins. In Listen and Read aloud every word of these lessons lights up as it is said. A factory lesson published for everyone is listed for everyone whatever this permission says.",
+    notes: [
+      "A factory lesson has no Arabic until its batch is translated: the meanings are empty until then.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
