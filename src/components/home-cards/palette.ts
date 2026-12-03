@@ -344,6 +344,14 @@ export const EPISODE_POSTER = {
     pale: "#e9ddd0",
     glow: "#8fd0d8",
   },
+  "dads-truck": {
+    sky: "linear-gradient(180deg,#121a21 0%,#1f2b36 72%,#26313c 73%,#11171d 100%)",
+    far: "#1c2630",
+    near: "#0b0f13",
+    solid: "#b8474f",
+    pale: "#e9ddd0",
+    glow: "#f1c9cc",
+  },
   "the-seventh-lock": {
     sky: "linear-gradient(180deg,#10141c 0%,#1d2530 76%,#2a3340 77%,#151a22 100%)",
     far: "#18202b",

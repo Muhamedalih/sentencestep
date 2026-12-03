@@ -246,6 +246,78 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
     ],
   },
   {
+    id: "dads-truck",
+    level: "B1",
+    title: { en: "Dad's Truck", ar: "شاحنة أبي", es: "El camión de papá", tr: "Babamın Kamyonu" },
+    total: 7,
+    women: ["Kate", "Mom", "Rosa", "Ms. Ford"],
+    episodes: [
+      {
+        passageId: "thirty-days",
+        next: {
+          en: "What is the man's usual?",
+          ar: "ما هو «المعتاد» الذي يطلبه الرجل؟",
+          es: "¿Qué es «lo de siempre» del hombre?",
+          tr: "Adamın «her zamankisi» ne?",
+        },
+      },
+      {
+        passageId: "dads-notebook",
+        next: {
+          en: "Why did Dad borrow the money?",
+          ar: "لماذا اقترض الأب المال؟",
+          es: "¿Por qué pidió papá el dinero prestado?",
+          tr: "Babası parayı neden borç aldı?",
+        },
+      },
+      {
+        passageId: "not-now",
+        next: {
+          en: "Why are a hundred and fifty people waiting at the truck?",
+          ar: "لماذا ينتظر مئة وخمسون شخصاً عند الشاحنة؟",
+          es: "¿Por qué hay ciento cincuenta personas esperando en el camión?",
+          tr: "Kamyonun önünde neden yüz elli kişi bekliyor?",
+        },
+      },
+      {
+        passageId: "the-angry-sister",
+        next: {
+          en: "Who is the man in the black car?",
+          ar: "من هو الرجل الذي في السيارة السوداء؟",
+          es: "¿Quién es el hombre del coche negro?",
+          tr: "Siyah arabadaki adam kim?",
+        },
+      },
+      {
+        passageId: "eight-months",
+        next: {
+          en: "Who is the man in the grey suit?",
+          ar: "من هو الرجل ذو البدلة الرمادية؟",
+          es: "¿Quién es el hombre del traje gris?",
+          tr: "Gri takımlı adam kim?",
+        },
+      },
+      {
+        passageId: "two-coffees",
+        next: {
+          en: "Why does Tony want Dad's truck?",
+          ar: "لماذا يريد توني شاحنة الأب؟",
+          es: "¿Por qué quiere Tony el camión de papá?",
+          tr: "Tony babalarının kamyonunu neden istiyor?",
+        },
+      },
+      {
+        passageId: "the-war-jar",
+        next: {
+          en: "Dad's Truck is back on the road. Thank you for reading.",
+          ar: "عادت «شاحنة أبي» إلى الطريق. شكراً لأنك قرأت.",
+          es: "El camión de papá vuelve a la calle. Gracias por leer.",
+          tr: "Babamın Kamyonu yeniden yolda. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
     id: "the-seventh-lock",
     level: "B2",
     title: {
