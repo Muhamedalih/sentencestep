@@ -272,6 +272,12 @@ export type AnalyticsEvent =
       properties: { app: InAppBrowser; platform: StripPlatform; page: StripPage; bucket?: number };
     }
   | {
+      name: "SEASON_TWO_REMIND_ASKED";
+      category: "ENGAGEMENT";
+      /** A learner who finished a series' first season pressed «Remind me when it starts» (permission seasonEnd), on its finish page or on Home's corner. On the day the second season opens, these learners are the ones to tell. */
+      properties: { seriesId: string; surface: "finish" | "corner" };
+    }
+  | {
       name: "OPENER_STEP";
       category: "ENGAGEMENT";
       /** One step of the opening lesson («First Steps», the first lesson a visitor types), counts only — never what was typed: `tap` the phone's «tap to start» card was pressed, `key` the first letter was typed, `sentence` sentence `n` (1 to 5) was finished, `skipped` the «تخطّي الدرس» button was pressed while on sentence `n`, `keyboard_hint` two wrong Arabic letters in a row were typed on sentence `n` (the keyboard is still on Arabic; recorded whether or not the hint is shown to this learner), `audio_failed` the sound of a sentence could not be played by any of the existing ways (once per lesson, no `n`). `variant` is which text was shown (short or classic), `lessonId` which tier's opening lesson. Each is written at most once per visit and, for `sentence`, once per sentence, so the rows are visitors reaching a step. Where the first lesson is lost, and whether the shorter text or the button changes it. */

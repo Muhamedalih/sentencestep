@@ -40,6 +40,7 @@ import { readGuess, writeGuess, type StoredGuess } from "@/lib/passages/series-g
 import { guessStrings } from "@/lib/passages/series-guess-strings";
 import type { PassageRewards } from "@/lib/passages/engagement";
 import type { PauseMark } from "@/lib/passages/narration-pauses";
+import type { SeasonEnd } from "@/lib/passages/season-two";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import type { Passage, PassageQuestion, PassageSection } from "@/lib/passages/types";
 import { cn } from "@/lib/utils";
@@ -83,6 +84,10 @@ export interface PassageReaderProps {
   introEpisode?: number | null;
   /** A series episode's strip of its cover at the top of the page (permission episodeStrip); null otherwise. */
   episodeStrip?: EpisodeStripInfo | null;
+  /** The last episode of a season (permission seasonEnd): what its finish page says about the season. */
+  seasonEnd?: SeasonEnd | null;
+  /** An admin's look at the finish page (?preview=finish): the reader opens on it. */
+  startComplete?: boolean;
 }
 
 type Phase = "read" | "check";
@@ -103,6 +108,8 @@ export function PassageReader({
   series,
   introEpisode = null,
   episodeStrip = null,
+  seasonEnd = null,
+  startComplete = false,
 }: PassageReaderProps) {
   const { t, locale } = useLocale();
   const userId = useAuthUserId();
@@ -115,7 +122,7 @@ export function PassageReader({
   );
   const [phase, setPhase] = useState<Phase>("read");
   const [questionIndex, setQuestionIndex] = useState(0);
-  const [complete, setComplete] = useState(false);
+  const [complete, setComplete] = useState(startComplete);
   /** The last part is done and the full exam is on screen (between the parts and the end screen). */
   const [examOpen, setExamOpen] = useState(false);
   const [answers, setAnswers] = useState<Record<string, PassageAnswer>>({});
@@ -608,6 +615,7 @@ export function PassageReader({
               todayNext={todayNext ?? null}
               hybridMoment={hybridMoment ?? null}
               wordsLink={wordsLink}
+              seasonEnd={seasonEnd}
               onReadAgain={handleReadAgain}
               guess={
                 asks

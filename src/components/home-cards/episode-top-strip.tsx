@@ -11,6 +11,13 @@ import type { StreakCalendarData } from "@/lib/features/calendar-actions";
 import type { DailyQuest, DailyQuestsPayload } from "@/lib/features/quests";
 import { addDays } from "@/lib/features/streak-freeze";
 import { PASSAGE_SERIES } from "@/lib/passages/series";
+import {
+  SeasonTwoPanel,
+  seasonTwoGoLabel,
+  useSeasonTwoClock,
+} from "@/components/passages/season-end-card";
+import { seasonEndStrings } from "@/lib/passages/season-end-strings";
+import { SEASON_TWO_STARTS } from "@/lib/passages/season-two";
 import { SERIES_ART, SERIES_STRIP } from "@/lib/passages/series-art";
 import { guessAnsweredBy } from "@/lib/passages/series-guess";
 import { holdUntilTasksDone, type TodayEpisode } from "@/lib/today/episode";
@@ -314,9 +321,20 @@ export function EpisodeTopStrip({
   const title = detail ? (locale === "ar" ? detail.titleAr : detail.title) : "";
   const epLine = episode ? strings.epOf(episode.number, episode.total) : strings.about(minutes);
 
+  // The season is over (permission seasonEnd): the strip counts down to season two instead.
+  const seasonClock = useSeasonTwoClock(
+    episode ? (SEASON_TWO_STARTS[episode.seriesId] ?? null) : null,
+  );
+  const seasonTwo = Boolean(rollouts.seasonEnd && episode?.finished && !episode.nextPassageId);
+  const seasonText = seasonEndStrings(locale);
+
   let openLabel = top.open;
   if (!current?.today && episode?.finished) {
-    openLabel = episode.nextPassageId ? strings.goTomorrow(nextNumber) : strings.seasonOver;
+    openLabel = episode.nextPassageId
+      ? strings.goTomorrow(nextNumber)
+      : seasonTwo
+        ? seasonTwoGoLabel(seasonText, seasonClock)
+        : strings.seasonOver;
   }
 
   // The state line under each task card: done, now, next, then.
@@ -537,7 +555,14 @@ export function EpisodeTopStrip({
                       </div>
                       <p className={styles.small}>{note ?? railNote}</p>
                     </div>
-                    {finished ? (
+                    {finished && seasonTwo ? (
+                      <SeasonTwoPanel
+                        seriesId={episode.seriesId}
+                        seriesTitle={seriesTitle}
+                        clock={seasonClock}
+                        heading="h4"
+                      />
+                    ) : finished ? (
                       <div>
                         <h4>
                           {episode.nextPassageId

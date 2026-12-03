@@ -27,6 +27,7 @@ import { resumeSectionIndex } from "@/lib/passages/progress";
 import { fetchPassage, fetchPassageProgress, fetchPassageSummaries } from "@/lib/passages/queries";
 import { dayEpisodes, episodeOf, episodeStripFor } from "@/lib/passages/series";
 import { episodeSaleFor, seriesStagesFor } from "@/lib/passages/series-guess-load";
+import { seasonEndFor } from "@/lib/passages/season-end-load";
 import { viewerSeriesEpisodes } from "@/lib/passages/series-viewer";
 import { fetchProgressCached } from "@/lib/progress/cached";
 import { todayLocalISODate } from "@/lib/progress/streak";
@@ -82,7 +83,7 @@ export default async function PassageReaderPage({
   searchParams,
 }: {
   params: Promise<{ passageId: string }>;
-  searchParams: Promise<{ today?: string; redo?: string }>;
+  searchParams: Promise<{ today?: string; redo?: string; preview?: string }>;
 }) {
   const features = await getEffectiveFeatures();
   if (!features.passages.enabled) notFound();
@@ -116,6 +117,7 @@ export default async function PassageReaderPage({
   // subscription is only looked up when it matters — this passage or a suggested next one is
   // Premium — so a free passage opens with no extra work.
   const learnerView = await isLearnerViewOn();
+  const previewFinish = isAdminUser && (await searchParams).preview === "finish";
   const canOpenPremium =
     (isAdminUser && !learnerView) ||
     (passage.isFree && !summaries.some((summary) => !summary.isFree)) ||
@@ -284,6 +286,10 @@ export default async function PassageReaderPage({
             ? episodeStripFor(passage.id, passage.title, allProgress)
             : null
         }
+        // The last episode of a season ends on season two (permission seasonEnd).
+        seasonEnd={features.rollouts.seasonEnd ? seasonEndFor(passage.id, locale) : null}
+        // An admin opens the finish page straight away with ?preview=finish.
+        startComplete={previewFinish}
       />
     </div>
   );

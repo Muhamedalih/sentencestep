@@ -81,6 +81,7 @@ export const ROLLOUT_IDS = [
   "seriesWords",
   "episodeStrip",
   "seriesTopStrip",
+  "seasonEnd",
   "softPage",
   "subscribeReminder",
   "videoShadowing",
@@ -1064,6 +1065,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Only where the tasks are drawn changes: the tasks, their links and their ticks are the same, and no extra read or write is made (the episode's title, line and cast come from the episodes' own seeds).",
       "Needs the episode corner (episodeCorner) too; without it Home stays as it is.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  seasonEnd: {
+    id: "seasonEnd",
+    audience: "learner",
+    title: "Series: the season's end",
+    description:
+      "When a learner finishes the last episode of a series, its finish page says «أكملت الموسم الأول» with three counts (episodes, scenes, new words of the season), then a card for season two: its start day with a countdown (or «soon» while it has no date), a «Remind me when it starts» button and, while they wait, the free first episode of the series of the nearest other level. On Home, the series strip and the episode corner show the countdown to season two instead of the grey «انتهى الموسم».",
+    notes: [
+      "The start days live in src/lib/passages/season-two.ts (the 30-day plan's dates): confirm them before opening this to learners.",
+      "«Remind me» only records the wish (event SEASON_TWO_REMIND_ASKED); the message on the day goes out by hand from the admin.",
+      "An admin can see the finish page of any last episode with ?preview=finish.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

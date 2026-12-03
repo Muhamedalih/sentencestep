@@ -11,6 +11,13 @@ import type { StreakCalendarData } from "@/lib/features/calendar-actions";
 import type { DailyQuest, DailyQuestsPayload } from "@/lib/features/quests";
 import { addDays } from "@/lib/features/streak-freeze";
 import { PASSAGE_SERIES } from "@/lib/passages/series";
+import {
+  SeasonTwoPanel,
+  seasonTwoGoLabel,
+  useSeasonTwoClock,
+} from "@/components/passages/season-end-card";
+import { seasonEndStrings } from "@/lib/passages/season-end-strings";
+import { SEASON_TWO_STARTS, startDayLabel } from "@/lib/passages/season-two";
 import { countdown, guessAnsweredBy } from "@/lib/passages/series-guess";
 import { setSeriesReminderAction } from "@/lib/passages/series-guess-actions";
 import { guessStrings } from "@/lib/passages/series-guess-strings";
@@ -472,11 +479,21 @@ export function EpisodeCorner({
   };
 
   const left = current?.today ? { task: name(current), minutes: current.today.minutes } : null;
+  // The season is over (permission seasonEnd): the corner counts down to season two instead.
+  const seasonClock = useSeasonTwoClock(
+    episode ? (SEASON_TWO_STARTS[episode.seriesId] ?? null) : null,
+  );
+  const seasonTwo = Boolean(rollouts.seasonEnd && episode?.finished && !episode.nextPassageId);
+  const seasonText = seasonEndStrings(locale);
 
   let goLabel: string | null = null;
   if (current?.today) goLabel = strings.go;
   else if (episode?.finished) {
-    goLabel = episode.nextPassageId ? strings.goTomorrow(nextNumber) : strings.seasonOver;
+    goLabel = episode.nextPassageId
+      ? strings.goTomorrow(nextNumber)
+      : seasonTwo
+        ? seasonTwoGoLabel(seasonText, seasonClock)
+        : strings.seasonOver;
   }
 
   return (
@@ -503,7 +520,13 @@ export function EpisodeCorner({
               </span>
               <span className={styles.ptext} dir={dir}>
                 <span className="min-w-0">
-                  <small>{strings.epOf(episode.number, episode.total)}</small>
+                  <small>
+                    {seasonTwo
+                      ? seasonClock
+                        ? seasonText.cornerSub(startDayLabel(seasonClock.at, locale))
+                        : seasonText.cornerSoon
+                      : strings.epOf(episode.number, episode.total)}
+                  </small>
                   <b>{seriesTitle}</b>
                 </span>
                 <Ring done={done} total={required.length} fill={EPISODE.ringFill} />
@@ -561,7 +584,24 @@ export function EpisodeCorner({
 
       {open && (
         <div className={styles.pop} dir={dir} role="dialog" aria-label={strings.title}>
-          {episode && finished ? (
+          {episode && finished && seasonTwo ? (
+            <>
+              <SeasonTwoPanel
+                seriesId={episode.seriesId}
+                seriesTitle={seriesTitle}
+                clock={seasonClock}
+              />
+              <div className={styles.acts} dir="ltr">
+                <button
+                  type="button"
+                  className={`${styles.btn} ${styles.ghost}`}
+                  onClick={() => setOpen(false)}
+                >
+                  {strings.close}
+                </button>
+              </div>
+            </>
+          ) : episode && finished ? (
             <>
               <h3>
                 {episode.nextPassageId
