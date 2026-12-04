@@ -29,6 +29,7 @@ import { BETTY_EPISODES } from "@/data/passages/series-betty";
 import { RED_BOOK_EPISODES } from "@/data/passages/series-red-book";
 import { RED_BOOK_FINALE } from "@/data/passages/series-red-book-finale";
 import { LOCK_EPISODES } from "@/data/passages/series-lock";
+import { GHOST_EPISODES } from "@/data/passages/series-ghostwriter";
 import { SNOW_EPISODES } from "@/data/passages/series-snow";
 import { TRUCK_EPISODES } from "@/data/passages/series-truck";
 import type { PassageSeed } from "@/data/passages/types";
@@ -62,6 +63,7 @@ export const PASSAGE_SEEDS: PassageSeed[] = [
   ...SNOW_EPISODES,
   ...TRUCK_EPISODES,
   ...LOCK_EPISODES,
+  ...GHOST_EPISODES,
   ...B2_PASSAGES_PART_1,
   ...B2_PASSAGES_PART_2,
   ...B2_PASSAGES_PART_3,

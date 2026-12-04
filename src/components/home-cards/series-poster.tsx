@@ -66,6 +66,20 @@ const SCENES: Record<PosterId, (c: Colours) => ReactNode> = {
       <circle cx="198" cy="78" r="7" fill={c.near} />
     </>
   ),
+  "the-ghostwriter": (c) => (
+    <>
+      <rect x="230" y="18" width="50" height="46" fill={c.far} />
+      <circle cx="262" cy="32" r="6" fill={c.pale} opacity=".8" />
+      <rect y="80" width="340" height="4" fill={c.far} />
+      <path className={styles.lamp} d="M116 38L90 80h56z" fill={c.glow} opacity=".12" />
+      <path d="M96 80h22v-3H96z M106 77l8-40 3 1-8 39z" fill={c.far} />
+      <path d="M104 38h24l-5-14h-14z" fill={c.solid} />
+      <rect x="140" y="62" width="44" height="18" fill={c.pale} />
+      <path d="M140 68h44M140 74h44" stroke={c.far} strokeWidth="1" />
+      <path d="M196 80l3-8h30l3 8z" fill={c.pale} opacity=".85" />
+      <rect x="200" y="70" width="28" height="2.5" fill={c.glow} />
+    </>
+  ),
   "dads-truck": (c) => (
     <>
       <path d="M0 84V42h44v42z M232 84V32h46v52z M286 84V50h30v34z" fill={c.far} />

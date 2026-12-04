@@ -9,6 +9,7 @@ import { BETTY_EXAMS } from "@/data/passages/series-betty";
 import { RED_BOOK_EXAMS } from "@/data/passages/series-red-book";
 import { RED_BOOK_FINALE_EXAMS } from "@/data/passages/series-red-book-finale";
 import { LOCK_EXAMS } from "@/data/passages/series-lock";
+import { GHOST_EXAMS } from "@/data/passages/series-ghostwriter";
 import { SNOW_EXAMS } from "@/data/passages/series-snow";
 import { TRUCK_EXAMS } from "@/data/passages/series-truck";
 
@@ -26,6 +27,7 @@ export const PASSAGE_EXAMS: Record<string, PassageExamSeed> = {
   ...SNOW_EXAMS,
   ...TRUCK_EXAMS,
   ...LOCK_EXAMS,
+  ...GHOST_EXAMS,
 };
 
 export type { PassageExamQuestionSeed, PassageExamSeed } from "@/data/passages/exams/helpers";
