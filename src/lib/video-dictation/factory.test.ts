@@ -192,3 +192,64 @@ test("tidyStops ends a sentence where the next one starts and the last one with 
   assert.equal(tidy.sentences[0]!.endSeconds, 3.8);
   assert.equal(tidy.sentences[1]!.endSeconds, 87);
 });
+
+import { checkFactoryLesson } from "./factory-checks";
+
+test("checks: a lesson that matches its captions and covers the speech passes", () => {
+  const report = checkFactoryLesson(
+    [
+      { id: "a", startSeconds: 1, endSeconds: 3, en: "Help me now!", starts: [1.1, 1.5, 2] },
+      { id: "b", startSeconds: 3, endSeconds: 5, en: "It's my daughter!", starts: [3.1, 3.5, 4] },
+    ],
+    {
+      text: "captions",
+      cues: [
+        { s: 1, e: 3, t: "Help me now!" },
+        { s: 3, e: 5, t: "It's my daughter!" },
+      ],
+      speech: [[1, 4.8]],
+    },
+  );
+  assert.equal(report.score, 100);
+  assert.equal(report.passed, true);
+});
+
+test("checks: repeated words, a missing caption line and a speech gap are spots", () => {
+  const report = checkFactoryLesson(
+    [
+      {
+        id: "a",
+        startSeconds: 1,
+        endSeconds: 3,
+        en: "It's my My daughter!",
+        starts: [1, 1.5, 2, 2.5],
+      },
+    ],
+    {
+      text: "captions",
+      cues: [
+        { s: 1, e: 3, t: "It's my daughter!" },
+        { s: 10, e: 12, t: "It's the king!" },
+      ],
+      speech: [],
+    },
+  );
+  assert.equal(report.passed, false);
+  assert.ok(report.spots.some((s) => s.key.startsWith("1:repeat:")));
+  const missing = report.spots.find((s) => s.add);
+  assert.deepEqual(missing?.add, { start: 10, end: 12, en: "It's the king!" });
+  assert.ok(report.spots.some((s) => s.check === 2));
+});
+
+test("checks: overlapping stops are blockers; OK marks clear only the others", () => {
+  const sentences = [
+    { id: "a", startSeconds: 1, endSeconds: 4, en: "One two three.", starts: [1, 2, 3] },
+    { id: "b", startSeconds: 3, endSeconds: 6, en: "Four five six.", starts: [3.2, 4, 5] },
+  ];
+  const report = checkFactoryLesson(sentences, { text: "speech", ok: ["1:no-captions", "3:b"] });
+  const spot = report.spots.find((s) => s.check === 3);
+  assert.equal(spot?.blocker, true);
+  assert.equal(spot?.ok, false);
+  assert.equal(report.passed, false);
+  assert.equal(report.spots.find((s) => s.key === "1:no-captions")?.ok, true);
+});

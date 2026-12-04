@@ -131,6 +131,7 @@ def run_job(row):
     log("job", row["id"], row["youtube_id"])
     steps = {
         "reading the video's details": "Reading the video's details",
+        "reading the captions": "Reading the video's captions",
         "fetching the sound": "Fetching the sound",
         "separating the voice, writing the words and timing every word": "Separating the voice, writing and timing every word",
         "building the sentences": "Building the sentences",
@@ -161,7 +162,8 @@ def run_job(row):
         for s in lesson["sentences"]:
             s["wordTranslations"] = [{"en": w, "ar": ""} for w in s["en"].split()]
         update(row["id"], status="ready", step=None, lesson=lesson, word_starts=out["wordStarts"],
-               word_ends=out["wordEnds"], review=out["review"], seconds=round(time.time() - t0, 1))
+               word_ends=out["wordEnds"], review=out["review"], evidence=out["evidence"],
+               seconds=round(time.time() - t0, 1))
         words = sum(len(v) for v in out["wordStarts"].values())
         log("ready", row["id"], lesson["title"], len(lesson["sentences"]), "sentences", words, "words")
         notify("Video ready to check", f"{lesson['title']}: {len(lesson['sentences'])} sentences, {words} words timed")

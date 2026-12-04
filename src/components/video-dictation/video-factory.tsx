@@ -5,13 +5,16 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 
 import type { FactoryItem, FactoryState } from "@/lib/video-dictation/factory-admin";
 import {
+  addFactorySentenceAction,
   deleteFactoryVideoAction,
+  markFactorySpotAction,
   publishFactoryVideoAction,
   queueFactoryVideoAction,
   retryFactoryVideoAction,
   saveFactoryEditsAction,
   unpublishFactoryVideoAction,
 } from "@/lib/video-dictation/factory-actions";
+import { checkFactoryLesson, PASS_SCORE } from "@/lib/video-dictation/factory-checks";
 import { carryStarts } from "@/lib/video-dictation/factory-input";
 import { thumbnailUrl } from "@/lib/video-dictation/format";
 import { splitWords } from "@/lib/video-dictation/words";
@@ -27,6 +30,8 @@ import { useYouTubePlayer } from "./use-youtube-player";
 const LEVELS = ["A1", "A2", "B1", "B2"] as const;
 const BLUE = "#2d6cdf";
 const GREEN = "#2e9d63";
+const RED = "#ef5f5f";
+const OK_GREEN = "#4cc38a";
 
 /** The PC counts as connected when it checked in within this many seconds (it checks every 30 s). */
 const CONNECTED_SECONDS = 90;
@@ -391,6 +396,7 @@ function CheckPanel({
   const [picked, setPicked] = useState<number | null>(null);
   const [time, setTime] = useState(0);
   const [current, setCurrent] = useState(0);
+  const [reviewed, setReviewed] = useState(false);
 
   const sentences = useMemo(
     () =>
@@ -442,9 +448,41 @@ function CheckPanel({
       if (sentence.starts[at]! <= time) lit = at;
   }
 
-  const timed = wordCounts(item);
-  const reviews = Object.keys(item.review).length;
   const dirty = Object.keys(drafts).length > 0;
+  // The four checks, run again on every edit (the server runs them once more before publishing).
+  const report = useMemo(
+    () =>
+      checkFactoryLesson(
+        sentences
+          .filter((s) => !s.removed)
+          .map((s) => ({
+            id: s.id,
+            startSeconds: s.startSeconds,
+            endSeconds: s.endSeconds,
+            en: s.en,
+            starts: s.starts,
+          })),
+        item.evidence,
+      ),
+    [sentences, item.evidence],
+  );
+  const fromCaptions = item.evidence?.text === "captions";
+  const canPublish = report.passed && reviewed && !dirty && !pending;
+  const lockReason = dirty
+    ? "Save your changes first"
+    : !report.passed
+      ? `Locked until all 4 checks pass (score ${PASS_SCORE}+)`
+      : !reviewed
+        ? "Tick the box first"
+        : undefined;
+
+  function playSpot(from: number) {
+    const at = sentences.findIndex((s) => s.endSeconds > from);
+    if (at >= 0) setCurrent(at);
+    setPicked(null);
+    controls.seekTo(Math.max(0, from - 0.3));
+    controls.play();
+  }
   const ghost =
     "border-border text-foreground rounded-lg border px-3.5 py-2 text-sm disabled:opacity-50";
 
@@ -489,25 +527,28 @@ function CheckPanel({
           <p className="text-muted-foreground text-xs tracking-wide uppercase">
             Check — {lesson.title}
           </p>
-          <div className="text-muted-foreground mt-2.5 flex flex-wrap gap-[22px] text-[13px]">
-            <span>
-              <b className="text-foreground font-semibold">{lesson.sentences.length}</b> sentences
+          <p className="mt-1.5 text-sm">
+            Text source:{" "}
+            <b style={{ color: fromCaptions ? OK_GREEN : RED }}>
+              {fromCaptions
+                ? "Manual YouTube captions (copied as-is)"
+                : "Speech recognition (no manual captions)"}
+            </b>{" "}
+            <span className="text-muted-foreground">
+              · {lesson.sentences.length} sentences · made automatically in {minutes(item.seconds)},
+              no Claude
             </span>
-            {timed && (
-              <span>
-                <b className="text-foreground font-semibold">
-                  {timed.timed} / {timed.all}
-                </b>{" "}
-                words timed
-              </span>
-            )}
-            <span>
-              <b className="text-foreground font-semibold">{reviews}</b> marked to look at
-            </span>
-            <span>
-              made in <b className="text-foreground font-semibold">{minutes(item.seconds)}</b>
-            </span>
-          </div>
+          </p>
+        </div>
+        <div className="text-right">
+          <p className="text-muted-foreground text-xs tracking-wide">QUALITY SCORE</p>
+          <p
+            className="text-[40px] leading-tight font-bold tabular-nums"
+            style={{ color: report.score >= PASS_SCORE ? OK_GREEN : RED }}
+          >
+            {report.score} / 100
+          </p>
+          <p className="text-muted-foreground text-[13px]">needs {PASS_SCORE} to publish</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <select
@@ -569,18 +610,7 @@ function CheckPanel({
             >
               Take out of the library
             </button>
-          ) : (
-            <button
-              type="button"
-              className="rounded-lg px-[18px] py-2.5 text-sm text-white disabled:opacity-50"
-              style={{ background: GREEN }}
-              disabled={pending || dirty}
-              title={dirty ? "Save your changes first" : undefined}
-              onClick={() => act(() => publishFactoryVideoAction(item.id, level))}
-            >
-              Publish for Admins
-            </button>
-          )}
+          ) : null}
         </div>
       </div>
       <Message text={message} />
@@ -622,6 +652,36 @@ function CheckPanel({
               </p>
             )}
           </div>
+          {item.status !== "published" && (
+            <div className="mt-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={reviewed}
+                    disabled={!report.passed}
+                    onChange={(event) => setReviewed(event.target.checked)}
+                  />
+                  I reviewed every red spot
+                </label>
+                <button
+                  type="button"
+                  className="rounded-lg px-[18px] py-2.5 text-sm text-white disabled:opacity-40"
+                  style={{ background: GREEN }}
+                  disabled={!canPublish}
+                  title={lockReason}
+                  onClick={() => act(() => publishFactoryVideoAction(item.id, level, true))}
+                >
+                  {canPublish
+                    ? "Approve & publish for Admins"
+                    : "Approve & publish for Admins — locked"}
+                </button>
+              </div>
+              {!canPublish && lockReason && (
+                <p className="text-muted-foreground mt-1.5 text-[13px]">{lockReason}.</p>
+              )}
+            </div>
+          )}
           {picked !== null && sentence.starts ? (
             <div className="text-muted-foreground mt-2 flex items-center gap-2 text-[13px]">
               “{words[picked]}” starts at {clock(sentence.starts[picked]!)} s
@@ -641,6 +701,67 @@ function CheckPanel({
         </div>
 
         <div className="max-h-[640px] overflow-y-auto">
+          <p className="text-muted-foreground mb-2 text-xs tracking-wide">4 AUTOMATIC CHECKS</p>
+          {report.checks.map((check) => (
+            <div
+              key={check.id}
+              className="border-border mb-2 flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm"
+            >
+              <span
+                className="size-2.5 shrink-0 rounded-full"
+                style={{ background: check.pass ? OK_GREEN : RED }}
+              />
+              {check.id} · {check.label}
+              <span className="ml-auto text-[13px]" style={{ color: check.pass ? OK_GREEN : RED }}>
+                {check.detail}
+              </span>
+            </div>
+          ))}
+          {report.spots.length > 0 && (
+            <>
+              <p className="text-muted-foreground mt-3.5 mb-2 text-xs tracking-wide">
+                REVIEW THESE (click to play)
+              </p>
+              {report.spots.map((spot) => (
+                <div
+                  key={spot.key}
+                  className={`mb-1.5 flex cursor-pointer items-start gap-2 rounded-[10px] bg-[#1b1d21] px-2.5 py-2 text-sm ${spot.ok ? "opacity-50" : ""}`}
+                  style={{ borderLeft: `3px solid ${spot.ok ? OK_GREEN : RED}` }}
+                  onClick={() => playSpot(spot.at)}
+                >
+                  <span className="flex-1">{spot.message}</span>
+                  {spot.add && (
+                    <button
+                      type="button"
+                      className="border-border shrink-0 rounded-md border px-2 py-0.5 text-xs"
+                      disabled={pending || dirty}
+                      title={dirty ? "Save your changes first" : undefined}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        act(() => addFactorySentenceAction(item.id, spot.add));
+                      }}
+                    >
+                      Add this line
+                    </button>
+                  )}
+                  {!spot.blocker && (
+                    <button
+                      type="button"
+                      className="border-border shrink-0 rounded-md border px-2 py-0.5 text-xs"
+                      disabled={pending}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        act(() => markFactorySpotAction(item.id, spot.key, !spot.ok));
+                      }}
+                    >
+                      {spot.ok ? "Undo OK" : "OK as it is"}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </>
+          )}
+          <p className="text-muted-foreground mt-3.5 mb-2 text-xs tracking-wide">SENTENCES</p>
           {sentences.map((s, at) => {
             const flags = item.review[s.id] ?? [];
             return (
