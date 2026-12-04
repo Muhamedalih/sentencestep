@@ -9,6 +9,7 @@ import json, os, re, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import captions  # noqa: E402
 import split  # noqa: E402
 
 # No console window flashes up for the helper programs when the worker runs in the background.
@@ -45,6 +46,59 @@ def step(msg, t0):
     print(f"[{time.time() - t0:6.1f}s] {msg}", flush=True)
 
 
+STRAY_SCORE = 0.1
+STRAY_GAP = 1.0
+
+
+def snap_stray_edges(words):
+    """A window's first (or last) word the aligner could not hear (score ~0) is put at the window's
+    edge, often seconds away from the others ("Do" at 42.3 s, "you wanna build a snowman?" at 49.3 s):
+    it is moved next to its neighbour, where it is really said."""
+    timed = [w for w in words if w.get("start") is not None]
+    if len(timed) < 2:
+        return
+    first, second = timed[0], timed[1]
+    if (first.get("score") or 0) < STRAY_SCORE and second["start"] - first["end"] > STRAY_GAP:
+        length = min(max(first["end"] - first["start"], 0.12), 0.4)
+        first["start"], first["end"] = round(second["start"] - length, 3), round(second["start"], 3)
+    last, before = timed[-1], timed[-2]
+    if (last.get("score") or 0) < STRAY_SCORE and last["start"] - before["end"] > STRAY_GAP:
+        length = min(max(last["end"] - last["start"], 0.12), 0.4)
+        last["start"], last["end"] = round(before["end"], 3), round(before["end"] + length, 3)
+
+
+def speech_spans(vocals_path, start=None, end=None):
+    """[start, end] of every stretch where the separated voice track is loud (somebody speaks): the
+    site's check 2 asks that each one has a sentence over it. Frames of 0.1 s; the loudness bar follows
+    the track (a quiet track gets a lower bar, never below 0.004); short dips are joined, blips dropped."""
+    import wave
+    import numpy as np
+    with wave.open(vocals_path) as w:
+        rate, width, raw = w.getframerate(), w.getsampwidth(), w.readframes(w.getnframes())
+    x = np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0 if width == 2 else np.frombuffer(raw, np.float32)
+    hop = int(rate * 0.1)
+    n = len(x) // hop
+    if n == 0:
+        return []
+    rms = np.sqrt((x[: n * hop].reshape(n, hop) ** 2).mean(axis=1))
+    bar = max(0.004, float(np.percentile(rms, 90)) * 0.12)
+    spans, cur = [], None
+    for i, loud in enumerate(rms >= bar):
+        t = i * 0.1
+        if loud:
+            if cur and t - cur[1] <= 0.5:
+                cur[1] = t + 0.1
+            else:
+                if cur:
+                    spans.append(cur)
+                cur = [t, t + 0.1]
+    if cur:
+        spans.append(cur)
+    spans = [[round(a, 2), round(b, 2)] for a, b in spans if b - a >= 0.6
+             and (start is None or b > start) and (end is None or a < end)]
+    return spans
+
+
 def prepare(link, start=None, end=None, slug=None, level="B1", keep_audio=False, status=None, redo=False):
     t0 = time.time()
     status = status or (lambda s: None)
@@ -57,7 +111,22 @@ def prepare(link, start=None, end=None, slug=None, level="B1", keep_audio=False,
     w, h = meta.get("width") or 16, meta.get("height") or 9
     step(f"{meta['title']} ({meta.get('duration')} s)", t0)
 
-    aligned_path = os.path.join(work, "aligned.json")
+    # The video's own manual captions, when it has them, are the text (copied as-is); speech recognition
+    # writes it only when there are none.
+    status("reading the captions")
+    cues_path = os.path.join(work, "captions.json")
+    if os.path.exists(cues_path) and not redo:
+        cues = json.load(open(cues_path, encoding="utf-8")) or None
+    else:
+        cues = captions.fetch(yt, vid, meta, work)
+        json.dump(cues or [], open(cues_path, "w", encoding="utf-8"), ensure_ascii=False)
+    step(f"manual captions: {len(cues) if cues else 'none'}", t0)
+    known_path = None
+    if cues:
+        known_path = os.path.join(work, "windows.json")
+        json.dump(captions.windows(cues, start, end), open(known_path, "w", encoding="utf-8"), ensure_ascii=False)
+
+    aligned_path = os.path.join(work, "aligned.captions.json" if cues else "aligned.json")
     have = os.path.exists(aligned_path) and not redo  # the words are timed already: only rebuild the sentences
     status("fetching the sound")
     wav = os.path.join(work, "audio.wav")
@@ -68,12 +137,16 @@ def prepare(link, start=None, end=None, slug=None, level="B1", keep_audio=False,
 
     status("separating the voice, writing the words and timing every word")
     if not have:
-        subprocess.run([VENV_PY, os.path.join(HERE, "align.py"), wav, aligned_path], check=True,
-                       creationflags=NO_WINDOW)
+        subprocess.run([VENV_PY, os.path.join(HERE, "align.py"), wav, aligned_path]
+                       + (["--known", known_path] if known_path else []), check=True, creationflags=NO_WINDOW)
+    vocals = os.path.join(work, "audio.vocals.wav")
+    speech = speech_spans(vocals, start, end) if os.path.exists(vocals) else []
     step("words timed", t0)
 
     status("building the sentences")
     aligned = json.load(open(aligned_path, encoding="utf-8"))
+    for window in aligned["sentences"]:
+        snap_stray_edges(window["words"])
     words = [x for s in aligned["sentences"] for x in s["words"]]
     if start is not None:
         words = [x for x in words if x["start"] is None or x["start"] >= start]
@@ -87,6 +160,8 @@ def prepare(link, start=None, end=None, slug=None, level="B1", keep_audio=False,
     slug = slug or slugify(meta["title"])
 
     duration = int(round(meta.get("duration") or 0))
+    text_from = ("the video manual English captions, copied as-is" if cues
+                 else "Whisper large-v3 on the voice separated by Demucs")
     lesson = {
         "id": slug,
         "youtubeId": vid,
@@ -98,10 +173,10 @@ def prepare(link, start=None, end=None, slug=None, level="B1", keep_audio=False,
         "durationSeconds": duration,
         "clipStartSeconds": max(0, int(sents[0]["start"])) if sents else 0,
         "clipEndSeconds": clip_end if sents else duration,
-        "textSource": "trial",
+        "textSource": "captions" if cues else "trial",
         "sourceNote": (f"{meta['title']} by {meta.get('channel') or meta.get('uploader')} on YouTube "
-                       f"(https://www.youtube.com/watch?v={vid}). Text: Whisper large-v3 on the voice separated by "
-                       f"Demucs, every word timed by a wav2vec2 forced aligner on this PC "
+                       f"(https://www.youtube.com/watch?v={vid}). Text: "
+                       f"{text_from}, every word timed by a wav2vec2 forced aligner on this PC "
                        f"({time.strftime('%Y-%m-%d')}); a trial lesson for Admins until the owner checks it."),
         "sentences": [{
             "id": f"{slug}-s{i + 1}",
@@ -117,6 +192,11 @@ def prepare(link, start=None, end=None, slug=None, level="B1", keep_audio=False,
         "wordStarts": {f"{slug}-s{i + 1}": [x["start"] for x in s["words"]] for i, s in enumerate(sents)},
         "wordEnds": {f"{slug}-s{i + 1}": [x["end"] for x in s["words"]] for i, s in enumerate(sents)},
         "review": {f"{slug}-s{i + 1}": s["review"] for i, s in enumerate(sents) if s["review"]},
+        "evidence": {
+            "text": "captions" if cues else "speech",
+            "cues": captions.evidence_cues(cues, start, end) if cues else [],
+            "speech": speech,
+        },
         "made": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "seconds": round(time.time() - t0, 1),
     }

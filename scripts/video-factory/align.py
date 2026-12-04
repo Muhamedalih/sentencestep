@@ -262,6 +262,12 @@ def main():
             next_start = windows[k + 1]["start"] if k + 1 < len(windows) else wdw["end"] + 2.0
             t0 = max(wdw["start"] - 0.5, prev_said + 0.02)
             t1 = max(wdw["end"] + 0.5, min(next_start, wdw["end"] + 3.0))
+        elif wdw.get("caption"):
+            # Caption times are hints (often 0.3-0.8 s off): a wider window, never back into the words
+            # already placed, and not far into the next caption line.
+            next_start = windows[k + 1]["start"] if k + 1 < len(windows) else wdw["end"] + 2.0
+            t0 = max(wdw["start"] - 0.8, prev_said + 0.02)
+            t1 = max(wdw["end"] + 0.3, min(wdw["end"] + 0.8, next_start + 0.5))
         else:
             t0, t1 = wdw["start"] - 0.35, wdw["end"] + 0.35
         res = align_window(vocals, t0, t1, words)

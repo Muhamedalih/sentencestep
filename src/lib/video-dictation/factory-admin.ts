@@ -2,6 +2,7 @@ import "server-only";
 
 import { createServiceRoleClient, isServiceRoleConfigured } from "@/lib/supabase/service-role";
 
+import { evidenceFrom, type FactoryEvidence } from "./factory-checks";
 import type { VideoLesson } from "./types";
 
 /** One row of the queue as Admin > Video factory shows it. */
@@ -18,6 +19,8 @@ export interface FactoryItem {
   lesson: VideoLesson | null;
   wordStarts: Record<string, number[]>;
   review: Record<string, string[]>;
+  /** The PC's captions and speech stretches for the checks (null: made before the checks existed). */
+  evidence: FactoryEvidence | null;
 }
 
 export interface FactoryState {
@@ -36,7 +39,7 @@ export async function readFactoryState(): Promise<FactoryState> {
     supabase
       .from("video_factory")
       .select(
-        "id, youtube_id, level, status, step, error, created_at, seconds, audience, lesson, word_starts, review",
+        "id, youtube_id, level, status, step, error, created_at, seconds, audience, lesson, word_starts, review, evidence",
       )
       .order("created_at", { ascending: false })
       .limit(60),
@@ -66,6 +69,7 @@ export async function readFactoryState(): Promise<FactoryState> {
       lesson: (row.lesson as VideoLesson | null) ?? null,
       wordStarts: (row.word_starts as Record<string, number[]> | null) ?? {},
       review: (row.review as Record<string, string[]> | null) ?? {},
+      evidence: evidenceFrom(row.evidence),
     })),
   };
 }

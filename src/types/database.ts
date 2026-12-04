@@ -268,6 +268,7 @@ export interface Database {
           status: "queued" | "working" | "ready" | "published" | "failed";
           step: string | null;
           error: string | null;
+          evidence: unknown;
           /** A whole VideoLesson, checked again on read by lessonFromRow (src/lib/video-dictation/factory.ts). */
           lesson: unknown;
           word_starts: unknown;
@@ -289,6 +290,7 @@ export interface Database {
           status?: "queued" | "working" | "ready" | "published" | "failed";
           step?: string | null;
           error?: string | null;
+          evidence?: unknown;
           lesson?: unknown;
           word_starts?: unknown;
           word_ends?: unknown;
