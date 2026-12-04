@@ -95,6 +95,7 @@ export const ROLLOUT_IDS = [
   "videoLaptopLitWord",
   "videoPcWordTimes",
   "videoShadowLook",
+  "videoLaptopFit",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1172,6 +1173,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "In a video lesson, phone and laptop: the page sits on a softer dark grey (#151515), the sentence's box is a lighter grey (#232323) and the word being said sits on a bright blue pill. In Shadow, a «Listen first…» button fills word by word while the sentence plays and becomes the microphone button when it is full; a tap records (red box and a red Stop button), and the result shows the sentence in colour, a banner with the score, Native (the video) and Me (your own recording), what was heard, Try again and Next. The list marks each sentence read with its score.",
     notes: [
       "Only the look and the steps of Shadow change; the check of the reading is the same.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  videoLaptopFit: {
+    id: "videoLaptopFit",
+    audience: "learner",
+    title: "Video on a laptop: the sentence box no wider than the video",
+    description:
+      "In a video lesson on a laptop, Listen and Read aloud get a larger video (about 12% bigger, close to Type's) and every sentence box under it is no wider than the video, with a slightly smaller sentence. Read aloud's result fits under the video without its words shrinking: the score banner is one line, the buttons a little lower, and Native and Me keep their names whole. Type and the phone are unchanged.",
+    notes: [
+      "The larger video needs the “videoLaptopLook” permission (the laptop's bar) for the same people.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

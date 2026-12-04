@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   CircleCheck,
@@ -34,6 +34,7 @@ import { wordsToRead, type WordMark } from "@/lib/video-dictation/speech-score";
 import type { VideoSentence } from "@/lib/video-dictation/types";
 
 import { useSpeechCheck } from "./use-speech-check";
+import { LaptopFit, useLaptopBoxWidth } from "./video-shadow-card";
 
 /**
  * Shadowing in a video lesson (the "videoShadowing" permission): the screens that stand in for the typed
@@ -350,6 +351,7 @@ function BigSentence({
   strings: ShadowStrings;
 }) {
   const [peek, setPeek] = useState(false);
+  const fit = useContext(LaptopFit);
   useEffect(() => setPeek(false), [sentence.id, blurred]);
   const hidden = blurred && !peek && !marks;
   const words = sentence.en.split(/\s+/).filter(Boolean);
@@ -374,7 +376,12 @@ function BigSentence({
           className={cn(
             card
               ? "text-left text-[22px] leading-[1.35] font-bold transition-[filter] duration-300"
-              : "lesson-sentence font-serif text-[1.55rem] leading-snug transition-[filter] duration-300 sm:text-[2.1rem] lg:text-[calc(2.8rem*var(--stage-zoom,1))] lg:leading-[1.2]",
+              : cn(
+                  "lesson-sentence font-serif text-[1.55rem] leading-snug transition-[filter] duration-300 sm:text-[2.1rem] lg:leading-[1.2]",
+                  fit
+                    ? "lg:text-[calc(2.3rem*var(--stage-zoom,1))]"
+                    : "lg:text-[calc(2.8rem*var(--stage-zoom,1))]",
+                ),
             hidden && "blur-[7px] select-none",
             blurred && "cursor-pointer",
           )}
@@ -572,6 +579,7 @@ export function SpeakCheck({
 }) {
   const speech = useSpeechCheck();
   const { start, reset, stop } = speech;
+  const boxWidth = useLaptopBoxWidth();
   const litWord = useLitWord(sentence, pill && listening, getTime);
   const [leaving, setLeaving] = useState(false);
 
@@ -663,7 +671,7 @@ export function SpeakCheck({
     : "";
 
   return (
-    <div className="mx-auto flex w-full max-w-[560px] flex-col gap-3 lg:max-w-[860px] lg:gap-2">
+    <div className={cn("mx-auto flex w-full max-w-[560px] flex-col gap-3 lg:gap-2", boxWidth)}>
       <BigSentence
         sentence={sentence}
         blurred={hideWords && !result}
@@ -922,6 +930,7 @@ export function FlowPanel({
   onTask: (task: "type" | "say") => void;
 }) {
   const litWord = useLitWord(sentence, playing, getTime);
+  const boxWidth = useLaptopBoxWidth();
 
   // Space pauses and plays (outside a typing field).
   const toggleRef = useRef<() => void>(() => undefined);
@@ -941,7 +950,7 @@ export function FlowPanel({
   if (!playing && task === "say") return <>{speak}</>;
 
   return (
-    <div className="mx-auto flex w-full max-w-[560px] flex-col gap-3 lg:max-w-[860px] lg:gap-2">
+    <div className={cn("mx-auto flex w-full max-w-[560px] flex-col gap-3 lg:gap-2", boxWidth)}>
       {!playing && task === "type" ? (
         typer
       ) : (

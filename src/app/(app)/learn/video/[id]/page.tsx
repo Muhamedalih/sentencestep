@@ -78,6 +78,7 @@ export default async function VideoPracticePage({ params }: { params: Promise<{ 
       laptopLook={features.rollouts.videoLaptopLook}
       laptopLitWord={features.rollouts.videoLaptopLitWord}
       shadowLook={features.rollouts.videoShadowLook}
+      laptopFit={features.rollouts.videoLaptopFit}
       modeFinish={features.rollouts.videoModeFinish}
       mistakeSound={features.rollouts.videoMistakeSound}
     />

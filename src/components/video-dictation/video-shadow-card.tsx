@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { createContext, Fragment, useContext, useEffect, useRef, useState } from "react";
 import { ChevronRight, Headphones, Loader2, Mic, MicOff, RotateCcw, Volume2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -11,6 +11,21 @@ import { spokenWord } from "@/lib/video-dictation/word-times";
 import type { VideoSentence } from "@/lib/video-dictation/types";
 
 import { useSpeechCheck } from "./use-speech-check";
+
+/**
+ * Laptop and wider: a sentence box is never wider than the video above it (the video's height in
+ * Listen / Read aloud is min(48svh, 100svh - 420px), set in VideoSession, so its 16:9 width is that
+ * times 16/9), and never narrower than 560px (an upright Short has a square, narrow box).
+ */
+export const LAPTOP_BOX_WIDTH = "lg:max-w-[max(560px,calc(min(48svh,calc(100svh-420px))*16/9))]";
+
+/** The "videoLaptopFit" permission (Admins only until opened): the boxes and the video above sized to match on a laptop. */
+export const LaptopFit = createContext(false);
+
+/** The width class of a sentence box on a laptop: the video's width under videoLaptopFit, else the older 860px. */
+export function useLaptopBoxWidth(): string {
+  return useContext(LaptopFit) ? LAPTOP_BOX_WIDTH : "lg:max-w-[860px]";
+}
 
 /**
  * Shadow in the competitor's look (the "videoShadowLook" permission), copied from the screenshots the owner
@@ -104,6 +119,7 @@ export function ShadowCard({
   const { start, reset, stop } = speech;
   // "Native" on the result plays the sentence again without wiping the result.
   const [replaying, setReplaying] = useState(false);
+  const fit = useContext(LaptopFit) && wide;
   const { lit, fill: heardPart } = useListenFill(sentence, listening, getTime);
 
   // The sentence plays again from the video (not from Native): a fresh turn.
@@ -207,13 +223,17 @@ export function ShadowCard({
         "rounded-[22px] border-[1.5px] bg-[var(--vl-card)] px-4 pt-4 pb-4 text-left transition-colors duration-200",
         edge,
         wide && "mx-auto w-full max-w-[760px] px-6 pt-5 pb-5",
+        fit && cn("lg:pt-4 lg:pb-4", LAPTOP_BOX_WIDTH),
       )}
       dir="ltr"
     >
       <p
         className={cn(
           "text-[22px] leading-[1.35] font-bold",
-          wide && "lg:text-[calc(1.9rem*var(--stage-zoom,1))] lg:leading-[1.3]",
+          wide &&
+            (fit
+              ? "lg:text-[calc(1.6rem*var(--stage-zoom,1))] lg:leading-[1.3]"
+              : "lg:text-[calc(1.9rem*var(--stage-zoom,1))] lg:leading-[1.3]"),
         )}
         dir="ltr"
       >
@@ -238,7 +258,10 @@ export function ShadowCard({
         <p
           className={cn(
             "text-muted-foreground mt-3 text-right text-[15px] select-none",
-            wide && "lg:text-[calc(1.15rem*var(--stage-zoom,1))]",
+            wide &&
+              (fit
+                ? "lg:text-[calc(1.05rem*var(--stage-zoom,1))]"
+                : "lg:text-[calc(1.15rem*var(--stage-zoom,1))]"),
           )}
           dir="rtl"
         >
@@ -246,7 +269,7 @@ export function ShadowCard({
         </p>
       )}
 
-      <div className="mt-4" aria-live="polite">
+      <div className={cn("mt-4", fit && "lg:mt-3")} aria-live="polite">
         {speech.state === "denied" || speech.state === "unsupported" ? (
           <p className="inline-flex items-start gap-2 text-[13px] text-[var(--vl-red)]">
             <MicOff className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -393,6 +416,7 @@ function ResultPart({
   onTryAgain: () => void;
   onNext: () => void;
 }) {
+  const fit = useContext(LaptopFit) && wide;
   const good = pass && !heardNothing;
   const title = heardNothing
     ? strings.tryAgainTitle
@@ -409,19 +433,28 @@ function ResultPart({
         ? strings.lookAllClear
         : fill(strings.lookSomeClear, { n: clearCount, total: readCount });
   const buttons = (
-    <ResultButtons good={good} strings={strings} onTryAgain={onTryAgain} onNext={onNext} />
+    <ResultButtons
+      good={good}
+      strings={strings}
+      onTryAgain={onTryAgain}
+      onNext={onNext}
+      wide={fit}
+    />
   );
   return (
-    <div className={cn("flex flex-col gap-3", wide && "lg:gap-2.5")}>
+    <div className={cn("flex flex-col gap-3", wide && (fit ? "lg:gap-2" : "lg:gap-2.5"))}>
       <div
         className={cn(
           "flex items-center gap-4 rounded-2xl px-4 py-3.5",
-          wide && "lg:py-2.5",
+          wide && (fit ? "lg:gap-3 lg:py-2" : "lg:py-2.5"),
           good ? "bg-[var(--vl-green-soft)]" : "bg-[var(--vl-red-soft)]",
         )}
       >
         {good ? (
-          <span className="text-[30px] leading-none" aria-hidden="true">
+          <span
+            className={cn("text-[30px] leading-none", fit && "lg:text-[24px]")}
+            aria-hidden="true"
+          >
             🎉
           </span>
         ) : (
@@ -430,14 +463,18 @@ function ResultPart({
         <div
           className={cn(
             "min-w-0 leading-tight",
+            fit && "lg:flex lg:items-baseline lg:gap-3",
             good ? "text-[var(--vl-green-text)]" : "text-[var(--vl-red)]",
           )}
         >
-          <p className="text-[19px] font-bold" dir="auto">
+          <p className={cn("text-[19px] font-bold", fit && "lg:text-[17px]")} dir="auto">
             {title}
           </p>
           {line && (
-            <p className="mt-1 text-[15px] font-semibold" dir="auto">
+            <p
+              className={cn("mt-1 text-[15px] font-semibold", fit && "lg:mt-0 lg:text-[14px]")}
+              dir="auto"
+            >
               {line}
             </p>
           )}
@@ -451,6 +488,7 @@ function ResultPart({
           title={strings.lookNative}
           sub={strings.lookNativeSub}
           onClick={onNative}
+          wide={fit}
         />
         <SoundCard
           tone="green"
@@ -459,12 +497,13 @@ function ResultPart({
           sub={strings.lookMeSub}
           onClick={onMe}
           disabled={!hasRecording}
+          wide={fit}
         />
         {wide && <div className="hidden lg:contents">{buttons}</div>}
       </div>
 
       {heard.trim() !== "" && (
-        <p className="text-[15px] leading-snug">
+        <p className={cn("text-[15px] leading-snug", fit && "lg:text-[14px]")}>
           <span className="text-muted-foreground" dir="auto">
             {strings.lookYouSaid}
           </span>
@@ -485,11 +524,14 @@ function ResultButtons({
   strings,
   onTryAgain,
   onNext,
+  wide = false,
 }: {
   good: boolean;
   strings: ShadowStrings;
   onTryAgain: () => void;
   onNext: () => void;
+  /** Laptop: a little lower, so the result fits under the video without scrolling. */
+  wide?: boolean;
 }) {
   return (
     <>
@@ -498,6 +540,7 @@ function ResultButtons({
         onClick={onTryAgain}
         className={cn(
           "flex h-[52px] items-center justify-center gap-2.5 rounded-full text-[17px] font-semibold transition-transform active:scale-[0.98]",
+          wide && "lg:h-[46px] lg:text-[16px]",
           good ? "text-foreground bg-[var(--vl-btn)]" : "bg-[var(--vl-blue)] text-white",
         )}
       >
@@ -509,6 +552,7 @@ function ResultButtons({
         onClick={onNext}
         className={cn(
           "flex h-[52px] items-center justify-center gap-2 rounded-full text-[17px] font-semibold transition-transform active:scale-[0.98]",
+          wide && "lg:h-[46px] lg:text-[16px]",
           good ? "bg-[var(--vl-green)] text-white" : "text-foreground bg-[var(--vl-btn)]",
         )}
       >
@@ -525,6 +569,7 @@ function SoundCard({
   title,
   sub,
   disabled = false,
+  wide = false,
   onClick,
 }: {
   tone: "blue" | "green";
@@ -532,6 +577,8 @@ function SoundCard({
   title: string;
   sub: string;
   disabled?: boolean;
+  /** Laptop: four buttons share one row, so the card drops its speaker mark to keep its words whole. */
+  wide?: boolean;
   onClick: () => void;
 }) {
   const blue = tone === "blue";
@@ -540,11 +587,15 @@ function SoundCard({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex min-w-0 items-center gap-2.5 rounded-2xl bg-[var(--vl-btn)] px-3 py-3 text-left transition-transform active:scale-[0.98] disabled:opacity-50"
+      className={cn(
+        "flex min-w-0 items-center gap-2.5 rounded-2xl bg-[var(--vl-btn)] px-3 py-3 text-left transition-transform active:scale-[0.98] disabled:opacity-50",
+        wide && "lg:h-[46px] lg:gap-2 lg:py-0",
+      )}
     >
       <span
         className={cn(
           "grid size-9 shrink-0 place-items-center rounded-full",
+          wide && "lg:size-8",
           blue
             ? "bg-[var(--vl-blue-soft)] text-[var(--vl-blue)]"
             : "bg-[var(--vl-green-icon-bg)] text-[var(--vl-green)]",
@@ -563,6 +614,7 @@ function SoundCard({
       <Volume2
         className={cn(
           "size-[19px] shrink-0",
+          wide && "lg:hidden",
           blue ? "text-[var(--vl-blue)]" : "text-[var(--vl-green)]",
         )}
         aria-hidden="true"

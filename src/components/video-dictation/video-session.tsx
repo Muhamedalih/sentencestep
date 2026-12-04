@@ -108,7 +108,7 @@ import { VideoStopsEditor } from "./video-stops-editor";
 import { useLineFollow } from "./use-line-follow";
 import { usePhoneViewport, type PhoneViewport } from "./use-phone-viewport";
 import { VideoFrame } from "./video-frame";
-import { ShadowCard } from "./video-shadow-card";
+import { LaptopFit, ShadowCard } from "./video-shadow-card";
 import {
   FlowPanel,
   HardButton,
@@ -177,7 +177,10 @@ export function VideoSession({
   laptopLitWord = false,
   modeFinish = false,
   shadowLook = false,
+  laptopFit = false,
 }: {
+  /** The "videoLaptopFit" permission: on a laptop, Listen and Read aloud get a larger video and every sentence box is no wider than it. */
+  laptopFit?: boolean;
   /** The "videoShadowLook" permission: the competitor's colours (page, sentence box, lit word) and Shadow's steps (Listen first, Stop, the result card). */
   shadowLook?: boolean;
   /** The "videoLaptopLitWord" permission: on a laptop, a brand-colour pill on the word being said (Listen, Shadow). */
@@ -1233,6 +1236,7 @@ export function VideoSession({
   return (
     <Shell
       look={shadowLook}
+      fit={laptopFit}
       stage={phase !== "done"}
       makeRoom={canEditStops && editingStops && phase !== "done"}
       phone={phoneLayout ? viewport : null}
@@ -1316,7 +1320,9 @@ export function VideoSession({
                 // A said sentence needs more room under the video (the steps, the ring, the buttons).
                 laptopBar
                   ? panel
-                    ? "lg:h-[max(10rem,min(48svh,calc(100svh-460px)))]"
+                    ? laptopFit
+                      ? "lg:h-[max(10rem,min(48svh,calc(100svh-420px)))]"
+                      : "lg:h-[max(10rem,min(48svh,calc(100svh-460px)))]"
                     : "lg:h-[max(11rem,min(48svh,calc(100svh-400px)))]"
                   : panel
                     ? "lg:h-[max(10rem,min(40svh,calc(100svh-480px)))]"
@@ -2011,11 +2017,14 @@ function FitArea({
 function Shell({
   children,
   look = false,
+  fit = false,
   stage = false,
   makeRoom = false,
   phone = null,
 }: {
   children: ReactNode;
+  /** The "videoLaptopFit" permission, handed to the sentence boxes inside (LaptopFit). */
+  fit?: boolean;
   /** The "videoShadowLook" colours: the page and its boxes in the competitor's greys (see .video-look in globals.css). */
   look?: boolean;
   stage?: boolean;
@@ -2040,7 +2049,7 @@ function Shell({
           : undefined
       }
     >
-      {children}
+      <LaptopFit.Provider value={fit}>{children}</LaptopFit.Provider>
     </div>
   );
 }
