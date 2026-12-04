@@ -13,7 +13,9 @@ test("plain letters stand in for ä ö ü ß, in either case", () => {
   assert.equal(isPlainStandIn("ä", "a"), true);
   assert.equal(isPlainStandIn("Ä", "A"), true);
   assert.equal(isPlainStandIn("ß", "s"), true);
-  assert.equal(isPlainStandIn("ä", "o"), false);
+  assert.equal(isPlainStandIn("ä", "o"), true); // any key but a space
+  assert.equal(isPlainStandIn("ß", "b"), true);
+  assert.equal(isPlainStandIn("ä", " "), false);
   assert.equal(isPlainStandIn("a", "a"), false);
 });
 
@@ -30,6 +32,7 @@ test("exact comparison is unchanged when folding is off or not needed", () => {
   assert.equal(isCorrectChar("Käse", 1, "a"), false);
   assert.equal(isCorrectChar("Käse", 1, "ä"), true);
   assert.equal(isCorrectChar("Käse", 1, "a", true), true);
-  assert.equal(isCorrectChar("Käse", 1, "o", true), false);
+  assert.equal(isCorrectChar("Käse", 1, "o", true), true);
+  assert.equal(isCorrectChar("Käse", 2, "x", true), false);
   assert.equal(isCorrectChar("Käse", 0, "k", true), true);
 });
