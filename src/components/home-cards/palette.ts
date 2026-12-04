@@ -352,6 +352,14 @@ export const EPISODE_POSTER = {
     pale: "#e3d6c4",
     glow: "#f1c9cc",
   },
+  "the-ghostwriter": {
+    sky: "linear-gradient(180deg,#14171c 0%,#1f2733 70%,#2a2f38 71%,#0f1115 100%)",
+    far: "#1d2430",
+    near: "#0f1115",
+    solid: "#b8605a",
+    pale: "#e9ddd0",
+    glow: "#f1c9cc",
+  },
   "dads-truck": {
     sky: "linear-gradient(180deg,#121a21 0%,#1f2b36 72%,#26313c 73%,#11171d 100%)",
     far: "#1c2630",

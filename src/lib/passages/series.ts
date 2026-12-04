@@ -466,6 +466,78 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
       },
     ],
   },
+  {
+    id: "the-ghostwriter",
+    level: "B2",
+    title: { en: "The Ghostwriter", ar: "الكاتبة الخفية", es: "La escritora fantasma", tr: "Hayalet Yazar" },
+    total: 7,
+    women: ["Ellie", "Priya", "Joan", "Kasia"],
+    episodes: [
+      {
+        passageId: "forty-thousand-pounds",
+        next: {
+          en: "Who was Tomasz in 1991?",
+          ar: "من كان توماش عام ١٩٩١؟",
+          es: "¿Quién era Tomasz en 1991?",
+          tr: "Tomasz 1991'de kimdi?",
+        },
+      },
+      {
+        passageId: "the-menu-from-1991",
+        next: {
+          en: "Why did the bakery on Mill Street close?",
+          ar: "لماذا أُغلق المخبز في شارع الطاحونة؟",
+          es: "¿Por qué cerró la panadería de Mill Street?",
+          tr: "Mill Sokağı'ndaki fırın neden kapandı?",
+        },
+      },
+      {
+        passageId: "mill-street",
+        next: {
+          en: "What will Raymond say when he reads the true chapter?",
+          ar: "ماذا سيقول ريموند عندما يقرأ الفصل الحقيقي؟",
+          es: "¿Qué dirá Raymond cuando lea el capítulo verdadero?",
+          tr: "Raymond gerçek bölümü okuyunca ne diyecek?",
+        },
+      },
+      {
+        passageId: "delete-it",
+        next: {
+          en: "How will Tomasz greet Raymond after thirty-three years?",
+          ar: "كيف سيستقبل توماش ريموند بعد ثلاثة وثلاثين عاماً؟",
+          es: "¿Cómo recibirá Tomasz a Raymond después de treinta y tres años?",
+          tr: "Tomasz otuz üç yıl sonra Raymond'ı nasıl karşılayacak?",
+        },
+      },
+      {
+        passageId: "a-handful-of-flour",
+        next: {
+          en: "What will the channel do after Raymond's confession?",
+          ar: "ماذا ستفعل القناة بعد اعتراف ريموند؟",
+          es: "¿Qué hará la cadena después de la confesión de Raymond?",
+          tr: "Raymond'ın itirafından sonra kanal ne yapacak?",
+        },
+      },
+      {
+        passageId: "live-at-seven",
+        next: {
+          en: "How many names will be on the cover of the true book?",
+          ar: "كم اسماً سيكون على غلاف الكتاب الحقيقي؟",
+          es: "¿Cuántos nombres llevará la portada del libro verdadero?",
+          tr: "Gerçek kitabın kapağında kaç isim olacak?",
+        },
+      },
+      {
+        passageId: "three-names",
+        next: {
+          en: "The Ghostwriter is finished. Thank you for reading.",
+          ar: "انتهت حكاية «الكاتبة الخفية». شكراً لأنك قرأتها.",
+          es: "La escritora fantasma ha terminado. Gracias por leer.",
+          tr: "Hayalet Yazar sona erdi. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
 ];
 
 /** The written episodes of every series, in order. */
