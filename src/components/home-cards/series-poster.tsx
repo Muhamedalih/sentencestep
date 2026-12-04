@@ -51,6 +51,21 @@ const SCENES: Record<PosterId, (c: Colours) => ReactNode> = {
       <rect className={styles.lamp} x="144" y="58" width="10" height="10" fill={c.glow} />
     </>
   ),
+  "a-car-called-betty": (c) => (
+    <>
+      <path d="M0 80V58h40l6-10h44l6 10h24v22z M226 80V52h20l6-12h40l6 12h42v28z" fill={c.far} />
+      <rect y="80" width="340" height="4" fill={c.near} />
+      <path
+        d="M118 76v-10q0-5 6-6l18-3 12-12q3-3 8-3h22q5 0 8 4l9 11 10 2q6 1 6 7v10z"
+        fill={c.pale}
+      />
+      <path d="M150 57l10-10q2-1 4-1h8v11z M176 46h7q3 0 5 3l7 8h-19z" fill={c.far} />
+      <rect x="118" y="68" width="99" height="3" fill={c.solid} />
+      <rect className={styles.lamp} x="212" y="62" width="5" height="4" fill={c.glow} />
+      <circle cx="138" cy="78" r="7" fill={c.near} />
+      <circle cx="198" cy="78" r="7" fill={c.near} />
+    </>
+  ),
   "dads-truck": (c) => (
     <>
       <path d="M0 84V42h44v42z M232 84V32h46v52z M286 84V50h30v34z" fill={c.far} />
