@@ -260,6 +260,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     videoFactory: false,
     videoLaptopLitWord: false,
     videoPcWordTimes: false,
+    videoShadowLook: false,
     evenBackground: false,
   });
 });

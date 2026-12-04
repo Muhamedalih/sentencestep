@@ -54,6 +54,14 @@ export function useSpeechCheck() {
   const [result, setResult] = useState<SpeechResult | null>(null);
   // Seconds of real speech in the last recording, for "minutes spoken".
   const [voiceSeconds, setVoiceSeconds] = useState(0);
+  // The last recording itself, to play it back ("Me" on Shadow's result card); freed on the next start.
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const keepAudio = useCallback((blob: Blob | null) => {
+    setAudioUrl((was) => {
+      if (was) URL.revokeObjectURL(was);
+      return blob && blob.size > 0 ? URL.createObjectURL(blob) : null;
+    });
+  }, []);
 
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -89,9 +97,10 @@ export function useSpeechCheck() {
       recorder.stop();
     }
     release();
+    keepAudio(null);
     setResult(null);
     setState("idle");
-  }, [release]);
+  }, [keepAudio, release]);
 
   useEffect(() => () => reset(), [reset]);
 
@@ -157,6 +166,7 @@ export function useSpeechCheck() {
         recorderRef.current = null;
         setVoiceSeconds(voiceMs / 1000);
         const blob = new Blob(chunks, { type: recorder.mimeType || type || "audio/webm" });
+        keepAudio(blob);
         if (measured && peak < SILENCE_LEVEL) {
           setResult({ ...scoreSpeech(sentence, "", skip), heard: "" });
           setState("result");
@@ -236,8 +246,8 @@ export function useSpeechCheck() {
       setState("recording");
       timerRef.current = window.setTimeout(stop, maxSeconds * 1000);
     },
-    [release, reset, stop],
+    [keepAudio, release, reset, stop],
   );
 
-  return { state, level, result, voiceSeconds, start, stop, reset };
+  return { state, level, result, voiceSeconds, audioUrl, start, stop, reset };
 }
