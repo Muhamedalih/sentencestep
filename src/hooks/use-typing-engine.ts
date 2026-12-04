@@ -21,7 +21,7 @@ import {
   isValidPrefixEdit,
 } from "@/lib/typing";
 import { backspaceOverRanges, fillRanges, type GivenRange } from "@/lib/given-ranges";
-import { isPlainStandIn, secondLetterToSwallow } from "@/lib/german-typing";
+import { isPlainStandIn, plainLetterFor, secondLetterToSwallow } from "@/lib/german-typing";
 import type { LetterState } from "@/lib/typing";
 
 /** How often the live WPM display re-computes while a sentence is actively being typed, purely to keep it ticking between keystrokes — see the effect below. */
@@ -276,7 +276,7 @@ export function useTypingEngine({
         const targetChar = target.charAt(typed.length);
         const standIn = foldDiacritics && isPlainStandIn(targetChar, nextChar);
         // A stand-in letter is stored as the sentence's own letter (ä, not a), so the typed text stays a prefix of the sentence.
-        if (standIn) {
+        if (standIn && nextChar.toLowerCase() === plainLetterFor(targetChar)) {
           swallowRef.current = secondLetterToSwallow(targetChar, target.charAt(typed.length + 1));
         }
         const updated = fillRanges(

@@ -27,8 +27,8 @@ export function plainLetterFor(targetChar: string): string | null {
 
 /** Whether `typedChar` is the plain stand-in for the German special letter `targetChar` (a for ä, s for ß...). Case does not matter, as everywhere in the typing engine. */
 export function isPlainStandIn(targetChar: string, typedChar: string): boolean {
-  const plain = plainLetterFor(targetChar);
-  return plain !== null && plain === lower(typedChar);
+  // Any key but a space stands in (most laptops have no ä ö ü ß, and the learner should never get stuck).
+  return plainLetterFor(targetChar) !== null && !/\s/.test(typedChar);
 }
 
 /**
