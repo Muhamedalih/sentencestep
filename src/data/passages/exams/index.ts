@@ -5,6 +5,7 @@ import { B2_EXAMS } from "@/data/passages/exams/b2";
 import type { PassageExamSeed } from "@/data/passages/exams/helpers";
 import { PAINTED_HOUSE_FINALE_EXAMS } from "@/data/passages/series-painted-house-finale";
 import { PAINTED_HOUSE_EXAMS } from "@/data/passages/series-painted-house";
+import { BETTY_EXAMS } from "@/data/passages/series-betty";
 import { RED_BOOK_EXAMS } from "@/data/passages/series-red-book";
 import { RED_BOOK_FINALE_EXAMS } from "@/data/passages/series-red-book-finale";
 import { LOCK_EXAMS } from "@/data/passages/series-lock";
@@ -21,6 +22,7 @@ export const PASSAGE_EXAMS: Record<string, PassageExamSeed> = {
   ...RED_BOOK_FINALE_EXAMS,
   ...PAINTED_HOUSE_EXAMS,
   ...PAINTED_HOUSE_FINALE_EXAMS,
+  ...BETTY_EXAMS,
   ...SNOW_EXAMS,
   ...TRUCK_EXAMS,
   ...LOCK_EXAMS,

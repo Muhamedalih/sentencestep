@@ -169,6 +169,78 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
     ],
   },
   {
+    id: "a-car-called-betty",
+    level: "A2",
+    title: { en: "A Car Called Betty", ar: "سيارة اسمها بيتي", es: "Un coche llamado Betty", tr: "Betty Adında Bir Araba" },
+    total: 7,
+    women: ["Lucy", "Grandma", "Dot", "Megan", "Ruth"],
+    episodes: [
+      {
+        passageId: "nine-hundred-dollars",
+        next: {
+          en: "Who stops to help them on the dark highway?",
+          ar: "من يتوقف ليساعدهما على الطريق المظلم؟",
+          es: "¿Quién para a ayudarlos en la autopista oscura?",
+          tr: "Karanlık otoyolda onlara yardım etmek için kim duruyor?",
+        },
+      },
+      {
+        passageId: "dots-garage",
+        next: {
+          en: "What did Nick lose?",
+          ar: "ماذا خسر نِك؟",
+          es: "¿Qué perdió Nick?",
+          tr: "Nick neyi kaybetti?",
+        },
+      },
+      {
+        passageId: "room-twelve",
+        next: {
+          en: "Who in Santa Fe knows Ruth?",
+          ar: "من في سانتا في يعرف روث؟",
+          es: "¿Quién conoce a Ruth en Santa Fe?",
+          tr: "Santa Fe'de Ruth'u kim tanıyor?",
+        },
+      },
+      {
+        passageId: "the-girl-in-the-photo",
+        next: {
+          en: "What will Ruth do when she hears the tape?",
+          ar: "ماذا ستفعل روث عندما تسمع الشريط؟",
+          es: "¿Qué hará Ruth cuando oiga la cinta?",
+          tr: "Ruth kaseti duyunca ne yapacak?",
+        },
+      },
+      {
+        passageId: "side-b",
+        next: {
+          en: "What is Henry's shop full of?",
+          ar: "بماذا يمتلئ محل هنري؟",
+          es: "¿De qué está llena la tienda de Henry?",
+          tr: "Henry'nin dükkânı ne dolu?",
+        },
+      },
+      {
+        passageId: "the-clock-shop",
+        next: {
+          en: "What will Ruth say to Henry first?",
+          ar: "ماذا ستقول روث لهنري أولاً؟",
+          es: "¿Qué le dirá Ruth a Henry primero?",
+          tr: "Ruth, Henry'ye ilk ne diyecek?",
+        },
+      },
+      {
+        passageId: "ninety-candles",
+        next: {
+          en: "Betty made it to San Diego. Thank you for reading.",
+          ar: "وصلت بيتي إلى سان دييغو. شكراً لأنك قرأت.",
+          es: "Betty llegó a San Diego. Gracias por leer.",
+          tr: "Betty San Diego'ya vardı. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
     id: "seven-days-of-snow",
     level: "B1",
     title: {

@@ -344,6 +344,14 @@ export const EPISODE_POSTER = {
     pale: "#e9ddd0",
     glow: "#8fd0d8",
   },
+  "a-car-called-betty": {
+    sky: "linear-gradient(180deg,#1a1828 0%,#3a2d4a 64%,#4a3540 65%,#1c1720 100%)",
+    far: "#2a2338",
+    near: "#120f18",
+    solid: "#b8605a",
+    pale: "#e3d6c4",
+    glow: "#f1c9cc",
+  },
   "dads-truck": {
     sky: "linear-gradient(180deg,#121a21 0%,#1f2b36 72%,#26313c 73%,#11171d 100%)",
     far: "#1c2630",
