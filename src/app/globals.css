@@ -1433,3 +1433,58 @@ html[data-keyboard] .kb-hide {
     animation: none;
   }
 }
+
+/*
+ * The "videoShadowLook" permission (2026-12-04): a video lesson in the colours of the competitor's screen
+ * the owner sent (measured on the screenshots): a softer dark grey page, a lighter grey box for the
+ * sentence, a bright blue pill on the word being said, and Shadow's red (recording) and green (result).
+ * The page colour beats evenBackground's (same selectors, one more class).
+ */
+.video-look {
+  --vl-card: #f2f3f5;
+  --vl-btn: #e6e7ea;
+  --vl-blue: #3b6ff5;
+  --vl-blue-edge: #a9bcec;
+  --vl-blue-soft: #dfe7fd;
+  --vl-red: #dc4437;
+  --vl-red-edge: #eba49d;
+  --vl-red-soft: #fbe4e1;
+  --vl-green: #10a058;
+  --vl-green-text: #0d8a4b;
+  --vl-green-soft: #e1f4e9;
+  --vl-green-icon-bg: #d4efe0;
+  --vl-green-pill: #d9f2e2;
+  --vl-grey-edge: #dcdde1;
+}
+html.dark .lesson-shell.video-look {
+  --background: #151515;
+  --vl-card: #232323;
+  --vl-btn: #2c2c2e;
+  --vl-blue: #5a8cfa;
+  --vl-blue-edge: #4a5d85;
+  --vl-blue-soft: #334053;
+  --vl-red: #dc4437;
+  --vl-red-edge: #82413d;
+  --vl-red-soft: #4d1311;
+  --vl-green: #10a058;
+  --vl-green-text: #14a05c;
+  --vl-green-soft: #1f352b;
+  --vl-green-icon-bg: #2a3d37;
+  --vl-green-pill: #193b1a;
+  --vl-grey-edge: #2d2d2d;
+}
+html.dark body:has(.lesson-shell.video-look) {
+  background-color: #151515;
+}
+@keyframes vl-listen-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.vl-listen-dot {
+  animation: vl-listen-dot 1.1s ease-in-out infinite;
+}

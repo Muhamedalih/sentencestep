@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import type { PracticeMode } from "@/lib/video-dictation/shadow";
 import { spokenWord } from "@/lib/video-dictation/word-times";
 import type { ShadowStrings } from "@/lib/video-dictation/shadow-strings";
+import { PASS_SCORE } from "@/lib/video-dictation/speech-score";
 import type { VideoSentence } from "@/lib/video-dictation/types";
 
 /**
@@ -139,7 +140,13 @@ export function ListenList({
   getTime,
   onJump,
   card,
+  look = false,
+  scores,
 }: {
+  /** The competitor's colours (videoShadowLook): a grey box with a blue edge and a bright blue pill. */
+  look?: boolean;
+  /** Shadow in that look: each row gets a microphone, and a sentence already read its last score. */
+  scores?: Record<number, number>;
   /** Stands in for the plain card of the sentence in hand (Shadow: the reading check in card look). */
   card?: ReactNode;
   sentences: VideoSentence[];
@@ -186,7 +193,12 @@ export function ListenList({
           <div
             key={item.id}
             data-current="true"
-            className="border-primary/80 bg-muted/40 my-1.5 rounded-[22px] border-[1.5px] px-4 pt-4 pb-3.5"
+            className={cn(
+              "my-1.5 rounded-[22px] border-[1.5px] px-4 pt-4 pb-3.5",
+              look
+                ? "border-[var(--vl-blue-edge)] bg-[var(--vl-card)]"
+                : "border-primary/80 bg-muted/40",
+            )}
           >
             <p
               className={cn(
@@ -203,7 +215,10 @@ export function ListenList({
                       className={cn(
                         // Every word has the same room, so the lit one never pushes the others.
                         "-mx-1 rounded-md px-1 py-0.5 transition-colors duration-150",
-                        at === lit && "bg-primary text-primary-foreground",
+                        at === lit &&
+                          (look
+                            ? "bg-[var(--vl-blue)] text-white"
+                            : "bg-primary text-primary-foreground"),
                       )}
                     >
                       {word}
@@ -231,18 +246,44 @@ export function ListenList({
             onClick={() => onJump(index)}
             className="flex items-start gap-3.5 px-2 py-[9px] text-left"
           >
-            <Headphones
-              className="text-muted-foreground/60 mt-[3px] size-[19px] shrink-0"
-              aria-hidden="true"
-            />
+            {scores ? (
+              <Mic
+                className={cn(
+                  "mt-[3px] size-[19px] shrink-0",
+                  scores[index] === undefined
+                    ? "text-muted-foreground/60"
+                    : scores[index] >= PASS_SCORE
+                      ? "text-[var(--vl-green)]"
+                      : "text-[var(--vl-red)]",
+                )}
+                aria-hidden="true"
+              />
+            ) : (
+              <Headphones
+                className="text-muted-foreground/60 mt-[3px] size-[19px] shrink-0"
+                aria-hidden="true"
+              />
+            )}
             <span
               className={cn(
-                "text-muted-foreground/70 text-[18px] leading-snug font-semibold",
+                "text-muted-foreground/70 min-w-0 flex-1 text-[18px] leading-snug font-semibold",
                 hideWords && "blur-[6px] select-none",
               )}
             >
               {item.en}
             </span>
+            {scores?.[index] !== undefined && (
+              <span
+                className={cn(
+                  "mt-[1px] shrink-0 rounded-full px-2.5 py-0.5 text-[14px] font-bold tabular-nums",
+                  scores[index] >= PASS_SCORE
+                    ? "bg-[var(--vl-green-pill)] text-[var(--vl-green-text)]"
+                    : "bg-[var(--vl-red-soft)] text-[var(--vl-red)]",
+                )}
+              >
+                {scores[index]}%
+              </span>
+            )}
           </button>
         ),
       )}

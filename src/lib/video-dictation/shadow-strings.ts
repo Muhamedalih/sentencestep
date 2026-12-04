@@ -87,6 +87,25 @@ export interface ShadowStrings {
   barSlow: string;
   barSubtitles: string;
   barRepeat: string;
+  /** Shadow's card in the competitor's look (videoShadowLook). */
+  lookListenFirst: string;
+  lookSpeak: string;
+  lookStop: string;
+  lookListening: string;
+  lookChecking: string;
+  /** "{score}" */
+  lookPerfect: string;
+  lookGood: string;
+  lookLow: string;
+  lookAllClear: string;
+  /** "{n}" of "{total}" */
+  lookSomeClear: string;
+  lookNative: string;
+  lookNativeSub: string;
+  lookMe: string;
+  lookMeSub: string;
+  lookYouSaid: string;
+  lookTryAgain: string;
 }
 
 const ar: ShadowStrings = {
@@ -158,6 +177,22 @@ const ar: ShadowStrings = {
   barSlow: "أبطأ",
   barSubtitles: "النص",
   barRepeat: "تكرار",
+  lookListenFirst: "استمع أولاً…",
+  lookSpeak: "اضغط وتكلّم",
+  lookStop: "إيقاف",
+  lookListening: "أستمع إليك…",
+  lookChecking: "نتحقق من نطقك…",
+  lookPerfect: "ممتاز! {score}%",
+  lookGood: "أحسنت! {score}%",
+  lookLow: "حاول مرة أخرى · {score}%",
+  lookAllClear: "كل كلمة كانت واضحة",
+  lookSomeClear: "{n} من {total} كلمات كانت واضحة",
+  lookNative: "الأصل",
+  lookNativeSub: "من الفيديو",
+  lookMe: "أنا",
+  lookMeSub: "تسجيلك",
+  lookYouSaid: "قلتَ",
+  lookTryAgain: "حاول مجددًا",
 };
 
 const en: ShadowStrings = {
@@ -231,6 +266,22 @@ const en: ShadowStrings = {
   barSlow: "Slow",
   barSubtitles: "Subtitles",
   barRepeat: "Repeat",
+  lookListenFirst: "Listen first…",
+  lookSpeak: "Tap to speak",
+  lookStop: "Stop",
+  lookListening: "Listening…",
+  lookChecking: "Checking…",
+  lookPerfect: "Perfect! {score}%",
+  lookGood: "Great! {score}%",
+  lookLow: "Try again · {score}%",
+  lookAllClear: "Every word was clear",
+  lookSomeClear: "{n} of {total} words were clear",
+  lookNative: "Native",
+  lookNativeSub: "from the video",
+  lookMe: "Me",
+  lookMeSub: "your recording",
+  lookYouSaid: "You said",
+  lookTryAgain: "Try again",
 };
 
 const es: ShadowStrings = {
@@ -304,6 +355,22 @@ const es: ShadowStrings = {
   barSlow: "Lento",
   barSubtitles: "Subtítulos",
   barRepeat: "Repetir",
+  lookListenFirst: "Escucha primero…",
+  lookSpeak: "Toca y habla",
+  lookStop: "Parar",
+  lookListening: "Escuchando…",
+  lookChecking: "Comprobando…",
+  lookPerfect: "¡Perfecto! {score}%",
+  lookGood: "¡Muy bien! {score}%",
+  lookLow: "Inténtalo de nuevo · {score}%",
+  lookAllClear: "Cada palabra se entendió",
+  lookSomeClear: "{n} de {total} palabras se entendieron",
+  lookNative: "Original",
+  lookNativeSub: "del vídeo",
+  lookMe: "Yo",
+  lookMeSub: "tu grabación",
+  lookYouSaid: "Dijiste",
+  lookTryAgain: "Otra vez",
 };
 
 const tr: ShadowStrings = {
@@ -378,6 +445,22 @@ const tr: ShadowStrings = {
   barSlow: "Yavaş",
   barSubtitles: "Altyazı",
   barRepeat: "Tekrar",
+  lookListenFirst: "Önce dinle…",
+  lookSpeak: "Dokun ve konuş",
+  lookStop: "Durdur",
+  lookListening: "Dinliyorum…",
+  lookChecking: "Kontrol ediliyor…",
+  lookPerfect: "Mükemmel! %{score}",
+  lookGood: "Harika! %{score}",
+  lookLow: "Tekrar dene · %{score}",
+  lookAllClear: "Her kelime netti",
+  lookSomeClear: "{total} kelimeden {n} tanesi netti",
+  lookNative: "Orijinal",
+  lookNativeSub: "videodan",
+  lookMe: "Ben",
+  lookMeSub: "kaydın",
+  lookYouSaid: "Söylediğin",
+  lookTryAgain: "Tekrar dene",
 };
 
 export function shadowStrings(locale: SupportLocale | null): ShadowStrings {

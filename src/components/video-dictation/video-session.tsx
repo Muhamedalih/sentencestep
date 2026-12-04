@@ -108,6 +108,7 @@ import { VideoStopsEditor } from "./video-stops-editor";
 import { useLineFollow } from "./use-line-follow";
 import { usePhoneViewport, type PhoneViewport } from "./use-phone-viewport";
 import { VideoFrame } from "./video-frame";
+import { ShadowCard } from "./video-shadow-card";
 import {
   FlowPanel,
   HardButton,
@@ -175,7 +176,10 @@ export function VideoSession({
   laptopLook = false,
   laptopLitWord = false,
   modeFinish = false,
+  shadowLook = false,
 }: {
+  /** The "videoShadowLook" permission: the competitor's colours (page, sentence box, lit word) and Shadow's steps (Listen first, Stop, the result card). */
+  shadowLook?: boolean;
   /** The "videoLaptopLitWord" permission: on a laptop, a brand-colour pill on the word being said (Listen, Shadow). */
   laptopLitWord?: boolean;
   /** The "videoModeFinish" permission: Read aloud and Listen end on the typing finish page's look (VideoFinishLook). */
@@ -934,8 +938,12 @@ export function VideoSession({
 
   // Read aloud's finish page (videoModeFinish): the best checked reading of each sentence on this visit.
   const readBest = useRef(new Map<number, ReadAttempt>());
+  // The last score of each sentence read on this visit, for the marks in the list (videoShadowLook).
+  const [readScores, setReadScores] = useState<Record<number, number>>({});
   const addScore = useCallback((result: ReadAttempt) => {
-    keepBestReading(readBest.current, live.current.index, result);
+    const at = live.current.index;
+    keepBestReading(readBest.current, at, result);
+    setReadScores((was) => (was[at] === result.score ? was : { ...was, [at]: result.score }));
   }, []);
 
   /** Seconds of the learner's own voice, for "minutes spoken". */
@@ -1042,7 +1050,7 @@ export function VideoSession({
   const phoneLayout = playerV2 && viewport.phone && phase !== "done";
   // The phone look copied from the owner's reference (2026-12-02): top row, tabs, sentence card and list, floating bar.
   const listenLayout = shadowing && phoneLayout;
-  const litPill = laptopLitWord && !phoneLayout;
+  const litPill = (laptopLitWord || shadowLook) && !phoneLayout;
   // Type on a phone: no top row (the back button and the counter sit on the video), a slightly lower video,
   // and the sentence a little higher, so a whole sentence shows between the video and the bar.
   const writeOnly = listenLayout && mode === "write";
@@ -1224,6 +1232,7 @@ export function VideoSession({
 
   return (
     <Shell
+      look={shadowLook}
       stage={phase !== "done"}
       makeRoom={canEditStops && editingStops && phase !== "done"}
       phone={phoneLayout ? viewport : null}
@@ -1528,6 +1537,7 @@ export function VideoSession({
                 areaRef={sentenceAreaRef}
                 phone={phoneLayout}
                 compact={writeOnly}
+                refit={shadowLook && spoken}
               >
                 <div className="lg:hidden">
                   {phase === "armed" && !shadowing && (
@@ -1570,8 +1580,22 @@ export function VideoSession({
                         hideWords={hideWords}
                         getTime={getSpokenTime}
                         onJump={jumpTo}
+                        look={shadowLook}
+                        scores={spoken && shadowLook ? readScores : undefined}
                         card={
-                          spoken && phase !== "armed" ? (
+                          spoken && phase !== "armed" && shadowLook ? (
+                            <ShadowCard
+                              sentence={sentence}
+                              listening={phase === "listening"}
+                              getTime={getSpokenTime}
+                              maxSeconds={recordSeconds(sentence.startSeconds, sentence.endSeconds)}
+                              strings={shadowCopy}
+                              onListen={replay}
+                              onNext={handleSentenceDone}
+                              onVoice={addVoice}
+                              onScore={addScore}
+                            />
+                          ) : spoken && phase !== "armed" ? (
                             <SpeakCheck
                               pill={litPill}
                               getTime={getSpokenTime}
@@ -1617,6 +1641,19 @@ export function VideoSession({
                         onStart={startFromChooser}
                         cards={laptopBar}
                       />
+                    ) : spoken && shadowLook ? (
+                      <ShadowCard
+                        wide
+                        sentence={sentence}
+                        listening={phase === "listening"}
+                        getTime={getSpokenTime}
+                        maxSeconds={recordSeconds(sentence.startSeconds, sentence.endSeconds)}
+                        strings={shadowCopy}
+                        onListen={replay}
+                        onNext={handleSentenceDone}
+                        onVoice={addVoice}
+                        onScore={addScore}
+                      />
                     ) : spoken ? (
                       <SpeakCheck
                         pill={litPill}
@@ -1656,6 +1693,7 @@ export function VideoSession({
                         onTask={chooseFlowTask}
                         bare={laptopBar}
                         pill={litPill}
+                        look={shadowLook}
                         typer={
                           <SentenceTyper
                             key={sentence.id}
@@ -1896,9 +1934,12 @@ function FitArea({
   areaRef,
   phone = false,
   compact = false,
+  refit = false,
 }: {
   children: ReactNode;
   watch: string;
+  /** Fit again whenever the content changes size (Shadow's card in videoShadowLook grows into its result). */
+  refit?: boolean;
   /** The phone layout's scrolling sentence box (see useLineFollow). */
   areaRef?: RefObject<HTMLDivElement | null>;
   /** The phone layout ("videoPlayerV2"): this box is the only thing that scrolls, the video above stays put. */
@@ -1939,13 +1980,14 @@ function FitArea({
     fit();
     const observer = new ResizeObserver(schedule);
     observer.observe(block);
+    if (refit) observer.observe(measure);
     window.addEventListener("resize", schedule);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener("resize", schedule);
     };
-  }, [watch]);
+  }, [watch, refit]);
 
   return (
     <div
@@ -1968,11 +2010,14 @@ function FitArea({
 
 function Shell({
   children,
+  look = false,
   stage = false,
   makeRoom = false,
   phone = null,
 }: {
   children: ReactNode;
+  /** The "videoShadowLook" colours: the page and its boxes in the competitor's greys (see .video-look in globals.css). */
+  look?: boolean;
   stage?: boolean;
   /** The Admin's stops editor is open at the right edge (laptop and wider): the screen leaves its width free. */
   makeRoom?: boolean;
@@ -1983,6 +2028,7 @@ function Shell({
     <div
       className={cn(
         "lesson-shell bg-background text-foreground flex min-h-svh flex-col",
+        look && "video-look",
         // The practice screen on a laptop is one screen: exactly the window's height, nothing scrolls.
         stage && "lg:h-svh lg:overflow-hidden",
         makeRoom && "lg:pr-[410px]",

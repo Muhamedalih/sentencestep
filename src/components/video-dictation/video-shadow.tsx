@@ -331,7 +331,10 @@ function BigSentence({
   card = false,
   skip,
   pill = false,
+  look = false,
 }: {
+  /** The competitor's colours (videoShadowLook): the pill is bright blue and the sentence sits in a grey box. */
+  look?: boolean;
   sentence: VideoSentence;
   blurred: boolean;
   /** The laptop's lit word (videoLaptopLitWord): the word being said sits on a brand-colour pill, the others stay as they are. */
@@ -355,7 +358,9 @@ function BigSentence({
       className={cn(
         card
           ? "border-primary/80 bg-muted/40 rounded-[22px] border-[1.5px] px-4 pt-4 pb-3.5 text-left"
-          : "text-center",
+          : look
+            ? "rounded-[22px] border-[1.5px] border-[var(--vl-blue-edge)] bg-[var(--vl-card)] px-5 py-4 text-center"
+            : "text-center",
       )}
     >
       <button
@@ -386,7 +391,10 @@ function BigSentence({
                     : skip?.includes(at)
                       ? SKIP_CLASS
                       : pill
-                        ? at === litWord && "bg-primary text-primary-foreground"
+                        ? at === litWord &&
+                          (look
+                            ? "bg-[var(--vl-blue)] text-white"
+                            : "bg-primary text-primary-foreground")
                         : litWord !== null &&
                           (at <= litWord ? "text-primary" : "text-foreground/45"),
                 )}
@@ -846,7 +854,11 @@ export function HardButton({
  * as they are said. A pause (here or on the video) offers to type or read the sentence in hand.
  */
 /** The word being said while `active`: rAF on the video's clock; null when the sentence has no measured word times. */
-function useLitWord(sentence: VideoSentence, active: boolean, getTime?: () => number | undefined) {
+export function useLitWord(
+  sentence: VideoSentence,
+  active: boolean,
+  getTime?: () => number | undefined,
+) {
   // The lit word is kept with its sentence, so a new sentence never shows the last one's word for a frame.
   const [litAt, setLit] = useState<{ id: string; at: number | null } | null>(null);
   useEffect(() => {
@@ -884,7 +896,10 @@ export function FlowPanel({
   onTask,
   bare = false,
   pill = false,
+  look = false,
 }: {
+  /** The competitor's colours (videoShadowLook): the sentence in a grey box, a bright blue pill. */
+  look?: boolean;
   /** The laptop's lit word (videoLaptopLitWord): a brand-colour pill on the word being said. */
   pill?: boolean;
   /** The laptop look (videoLaptopLook): previous / play / next live in the bar at the foot, not here. */
@@ -943,6 +958,7 @@ export function FlowPanel({
             marks={null}
             strings={strings}
             pill={pill}
+            look={look}
           />
         </>
       )}

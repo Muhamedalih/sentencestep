@@ -94,6 +94,7 @@ export const ROLLOUT_IDS = [
   "videoFactory",
   "videoLaptopLitWord",
   "videoPcWordTimes",
+  "videoShadowLook",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1160,6 +1161,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     description:
       "On a laptop, in Listen and while a sentence plays in Shadow, the word being said sits on a pill in the site's colour, like on the phone. Only sentences with measured word times light up.",
     notes: [
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  videoShadowLook: {
+    id: "videoShadowLook",
+    audience: "learner",
+    title: "Video: the competitor's look for Listen and Shadow",
+    description:
+      "In a video lesson, phone and laptop: the page sits on a softer dark grey (#151515), the sentence's box is a lighter grey (#232323) and the word being said sits on a bright blue pill. In Shadow, a «Listen first…» button fills word by word while the sentence plays and becomes the microphone button when it is full; a tap records (red box and a red Stop button), and the result shows the sentence in colour, a banner with the score, Native (the video) and Me (your own recording), what was heard, Try again and Next. The list marks each sentence read with its score.",
+    notes: [
+      "Only the look and the steps of Shadow change; the check of the reading is the same.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
