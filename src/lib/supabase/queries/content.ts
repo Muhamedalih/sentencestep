@@ -16,6 +16,13 @@ import {
   deriveStoryVocabulary,
 } from "@/lib/content/story-vocabulary";
 import type { SupportLocale } from "@/lib/i18n/locales";
+import {
+  OPENER_SCENE_IDS,
+  OPENER_SCENE_TIERS,
+  openerSceneRowId,
+  type OpenerSceneId,
+  type OpenerSceneTier,
+} from "@/lib/opener/scenes";
 import type { Database } from "@/types/database";
 import type { Lesson, LearningMode, LessonUnit, PreviewSentence, Sentence } from "@/types/content";
 
@@ -690,6 +697,40 @@ export async function fetchOpenerShortSentences(
       )
     : undefined;
   return rows.map((row) => toSentence(row, locale, translations));
+}
+
+/**
+ * The «مشهدك» texts (permission openerScenes) of one tier: the four draft rows
+ * `onboarding-scene-<scene>-<tier>` read in ONE query, with the same service-role client and
+ * translations as fetchOpenerShortSentences. A scene with no rows is left out.
+ */
+export async function fetchOpenerSceneSentences(
+  tier: OpenerSceneTier,
+  locale?: SupportLocale,
+): Promise<Partial<Record<OpenerSceneId, Sentence[]>>> {
+  if (!OPENER_SCENE_TIERS.includes(tier)) return {};
+  const rowIds = OPENER_SCENE_IDS.map((scene) => openerSceneRowId(scene, tier));
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase
+    .from("sentences")
+    .select("*")
+    .in("lesson_id", rowIds)
+    .order("order_index");
+  if (error) throw error;
+  const rows = data ?? [];
+  const translations = locale
+    ? await getContentTranslations(
+        "sentence",
+        rows.map((row) => row.id),
+        locale,
+      )
+    : undefined;
+  const result: Partial<Record<OpenerSceneId, Sentence[]>> = {};
+  for (const scene of OPENER_SCENE_IDS) {
+    const own = rows.filter((row) => row.lesson_id === openerSceneRowId(scene, tier));
+    if (own.length > 0) result[scene] = own.map((row) => toSentence(row, locale, translations));
+  }
+  return result;
 }
 
 /**

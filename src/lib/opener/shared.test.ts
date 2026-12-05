@@ -106,11 +106,19 @@ test("the skipped-openers cookie: one letter per tier, any order in, tier order 
 });
 
 test("the measurement events accept only known steps and variants, and whole sentence numbers in range", () => {
-  for (const step of ["tap", "key", "sentence", "skipped", "keyboard_hint", "audio_failed"]) {
+  for (const step of [
+    "tap",
+    "key",
+    "sentence",
+    "skipped",
+    "keyboard_hint",
+    "audio_failed",
+    "scene",
+  ]) {
     assert.equal(isOpenerStep(step), true);
   }
   // Which steps carry a sentence number: the ones tied to a sentence, not the whole-lesson ones.
-  for (const step of ["sentence", "skipped", "keyboard_hint"] as const) {
+  for (const step of ["sentence", "skipped", "keyboard_hint", "scene"] as const) {
     assert.equal(openerStepNeedsSentence(step), true, step);
   }
   for (const step of ["tap", "key", "audio_failed"] as const) {
@@ -119,6 +127,7 @@ test("the measurement events accept only known steps and variants, and whole sen
   for (const step of ["", "TAP", "typed", undefined, 3]) assert.equal(isOpenerStep(step), false);
   assert.equal(isOpenerVariant("short"), true);
   assert.equal(isOpenerVariant("classic"), true);
+  assert.equal(isOpenerVariant("scene"), true);
   assert.equal(isOpenerVariant("long"), false);
   assert.equal(parseSentenceNumber(1), 1);
   assert.equal(parseSentenceNumber(OPENER_MAX_SENTENCES), OPENER_MAX_SENTENCES);

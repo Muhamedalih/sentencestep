@@ -12,6 +12,8 @@ export interface OpenerArms {
   short: boolean;
   /** This visitor gets the «تخطّي الدرس» button (permission openerSkip). */
   skip: boolean;
+  /** This visitor gets «مشهدك», the scene picker and their own story (permission openerScenes). */
+  scenes: boolean;
 }
 
 /**
@@ -29,7 +31,7 @@ export const getOpenerArms = cache(async (): Promise<OpenerArms> => {
     ]);
     const token = parseVisitorToken(cookieStore.get(VISITOR_TOKEN_COOKIE)?.value);
 
-    async function decide(id: "shortOpener" | "openerSkip"): Promise<boolean> {
+    async function decide(id: "shortOpener" | "openerSkip" | "openerScenes"): Promise<boolean> {
       const entry = config[id];
       // In "admin" mode the access answer is exactly "an admin or a previewing browser".
       if (entry.mode !== "everyone") return access[id];
@@ -38,13 +40,17 @@ export const getOpenerArms = cache(async (): Promise<OpenerArms> => {
       return (await isRolloutPreviewActive()) || (await isAdmin().catch(() => false));
     }
 
-    const [short, skip] = await Promise.all([decide("shortOpener"), decide("openerSkip")]);
-    return { short, skip };
+    const [short, skip, scenes] = await Promise.all([
+      decide("shortOpener"),
+      decide("openerSkip"),
+      decide("openerScenes"),
+    ]);
+    return { short, skip, scenes };
   } catch (error) {
     console.error(
       "[opener] couldn't decide the opening lesson's tests; ordinary lesson served",
       error,
     );
-    return { short: false, skip: false };
+    return { short: false, skip: false, scenes: false };
   }
 });
