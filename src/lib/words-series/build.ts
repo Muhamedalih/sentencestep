@@ -17,6 +17,8 @@ export const SERIES_ROUND_SIZE = 10;
 export interface SeriesShelf {
   seriesId: string;
   title: string;
+  /** The level its episodes are written for. */
+  level: string;
   total: number;
   /** The finished episodes, in order. */
   finished: { passageId: string; number: number; completedAt: string }[];
@@ -53,6 +55,7 @@ export function seriesShelves(
       {
         seriesId: series.id,
         title: series.title[locale ?? "en"],
+        level: series.level,
         total: series.total,
         finished,
         nextNumber: next?.number ?? null,

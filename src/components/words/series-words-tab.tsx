@@ -32,15 +32,20 @@ export async function SeriesWordsTab({
     );
   }
 
-  const counts = Object.fromEntries(
-    await Promise.all(
-      shelves
-        .flatMap((shelf) => shelf.finished)
-        .map(async ({ passageId }) => {
-          const found = await loadEpisodeWords(passageId, locale);
-          return [passageId, found?.words.length ?? 0] as const;
-        }),
-    ),
+  const finished = shelves.flatMap((shelf) => shelf.finished);
+  const found = await Promise.all(
+    finished.map(({ passageId }) => loadEpisodeWords(passageId, locale)),
   );
-  return <SeriesWordsOverview shelves={shelves} counts={counts} locale={locale} />;
+  // One read of the series voice for every word shown.
+  const voiced = await withSeriesVoice(found.flatMap((episode) => episode?.words ?? []));
+  let at = 0;
+  const words = Object.fromEntries(
+    finished.map(({ passageId }, index) => {
+      const length = found[index]?.words.length ?? 0;
+      const slice = voiced.slice(at, at + length);
+      at += length;
+      return [passageId, slice] as const;
+    }),
+  );
+  return <SeriesWordsOverview shelves={shelves} words={words} locale={locale} />;
 }
