@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
 
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useProgress } from "@/hooks/use-progress";
 import { useOnboardingStepTracking } from "@/hooks/use-onboarding-step-tracking";
@@ -16,7 +17,7 @@ import { germanLettersStrings } from "@/lib/german-letters";
 import { setGermanZeroPick } from "@/lib/german-letters-state";
 import { isMarketingHomePath } from "@/lib/i18n/locales";
 import { useLearnChoice, useLearnStepDone } from "@/lib/learn-choice";
-import { tierSupportLabel } from "@/lib/levels";
+import { cefrTierCode, tierSupportLabel } from "@/lib/levels";
 import { STARTING_LEVEL_TIERS, type PlacementTier } from "@/lib/progress/starting-level";
 
 const TIER_BODY_KEY = {
@@ -92,25 +93,16 @@ export function StartingLevelOnboarding() {
   const pathname = usePathname();
   // A visitor who chose German in the first step gets the same questions and opening as an English learner, worded for German.
   const germanChoice = useLearnChoice() === "de";
+  // The "cefrLevels" permission: each English level shows its CEFR code (A1–A2 / B1 / B2).
+  // The marketing pages carry no permissions, so it comes with the same read as «From zero» below.
+  const [cefrOpen, setCefrOpen] = useState(false);
+  const showCefr = (useFeatures().rollouts.cefrLevels || cefrOpen) && !germanChoice;
   // The «what do you want to learn?» step (FirstTimeLearnPicker) comes before the level questions: they wait for it.
   const learnStepDone = useLearnStepDone();
   const waitingForLearnStep = introContinued && !learnStepDone;
   const isShort = firstRunVariant === "short";
   // The fourth level, «From zero» (permission germanZero): asked once, only for a learner of German, and only when the permission is open to them.
   const [zeroOpen, setZeroOpen] = useState(false);
-  useEffect(() => {
-    if (!germanChoice || waitingForLearnStep) return;
-    let cancelled = false;
-    fetch("/api/learn-language", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : { zero: false }))
-      .then((body: { zero?: boolean }) => {
-        if (!cancelled) setZeroOpen(body.zero === true);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [germanChoice, waitingForLearnStep]);
   const zeroStrings = germanLettersStrings(locale);
   const Chevron = dir === "rtl" ? ChevronLeft : ChevronRight;
   const BackIcon = dir === "rtl" ? ChevronRight : ChevronLeft;
@@ -123,6 +115,22 @@ export function StartingLevelOnboarding() {
     completions.length === 0 &&
     (startingLevel === null || forceLevelStep);
   useOnboardingStepTracking("level", isShown && !waitingForLearnStep);
+  useEffect(() => {
+    // Only while the level step is on screen: no read on any other page or for anyone past it.
+    if (waitingForLearnStep || !isShown) return;
+    let cancelled = false;
+    fetch("/api/learn-language", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : { zero: false }))
+      .then((body: { zero?: boolean; cefrLevels?: boolean }) => {
+        if (cancelled) return;
+        setZeroOpen(germanChoice && body.zero === true);
+        setCefrOpen(body.cefrLevels === true);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [germanChoice, waitingForLearnStep, isShown]);
 
   if (waitingForLearnStep) return null;
   if (!isMarketingHomePath(pathname)) return null;
@@ -211,8 +219,16 @@ export function StartingLevelOnboarding() {
               >
                 <Chevron aria-hidden="true" className="text-muted-foreground size-5 shrink-0" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-lg font-semibold">
+                  <span className="flex items-baseline gap-2 text-lg font-semibold">
                     {tierSupportLabel(difficulty, locale)}
+                    {showCefr && (
+                      <span
+                        dir="ltr"
+                        className="text-muted-foreground border-border rounded-md border px-1.5 text-xs font-medium tabular-nums"
+                      >
+                        {cefrTierCode(difficulty)}
+                      </span>
+                    )}
                   </span>
                   <span className="text-muted-foreground mt-0.5 block text-sm">
                     {t.onboarding[(germanChoice ? TIER_BODY_KEY_DE : TIER_BODY_KEY)[difficulty]]}

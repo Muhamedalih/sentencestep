@@ -40,6 +40,7 @@ export default async function TodayGoPage({
     isPremium: premium,
     admin,
     hybridOffers: features.rollouts.hybridOffers,
+    cefrLevels: features.rollouts.cefrLevels,
     passagesEnabled: features.passages.enabled,
     scene: features.rollouts.dailyScene,
   });

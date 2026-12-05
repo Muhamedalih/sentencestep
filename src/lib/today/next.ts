@@ -11,8 +11,17 @@ import type { LessonUnit } from "@/types/content";
  * a lower level only comes up once nothing at or above it is left open.
  */
 
-/** The passage level a learner's chosen level (1 Beginner, 2 Intermediate, 3 Advanced) starts on. */
-export function passageStartIndex(startingLevel: number | null): number {
+/**
+ * The passage level a learner's chosen level (1 Beginner, 2 Intermediate, 3 Advanced) starts on: A1,
+ * A2, B1. Under the "cefrLevels" permission the levels mean A1–A2 / B1 / B2, so they start on A1 (then
+ * A2), B1 and B2.
+ */
+export function passageStartIndex(startingLevel: number | null, cefrLevels = false): number {
+  if (cefrLevels) {
+    if (startingLevel === 2) return PASSAGE_LEVELS.indexOf("B1");
+    if (startingLevel === 3) return PASSAGE_LEVELS.indexOf("B2");
+    return 0;
+  }
   if (startingLevel === 2) return 1;
   if (startingLevel === 3) return 2;
   return 0;
@@ -28,8 +37,9 @@ export function pickPassage(
   progressById: ReadonlyMap<string, PassageProgress>,
   canOpenPremium: boolean,
   startingLevel: number | null,
+  cefrLevels = false,
 ): PassageSummary | null {
-  const start = passageStartIndex(startingLevel);
+  const start = passageStartIndex(startingLevel, cefrLevels);
   const rank = (passage: PassageSummary) => {
     const index = PASSAGE_LEVELS.indexOf(passage.level);
     return (index >= start ? 0 : 10) + index;

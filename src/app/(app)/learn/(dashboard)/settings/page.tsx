@@ -152,6 +152,7 @@ export default async function SettingsPage() {
                     locale={locale}
                     level={levelProgress.level}
                     counts={levelProgress.counts}
+                    cefrLevels={(await getEffectiveFeatures()).rollouts.cefrLevels}
                   />
                 )}
               </>

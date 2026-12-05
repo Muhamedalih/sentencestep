@@ -5,12 +5,13 @@ import Link from "next/link";
 import { ArrowRight, Check, Lock } from "lucide-react";
 
 import { LessonIllustration } from "@/components/learning/lesson-illustration";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useCurrentLesson } from "@/hooks/use-current-lesson";
 import { useProgress } from "@/hooks/use-progress";
 import type { LessonCounts } from "@/lib/content";
 import { getLessonsByLevel, getLevels, getUnits } from "@/lib/content-helpers";
-import { levelCodeOf, minutesForWords } from "@/lib/levels";
+import { cefrLevelCode, levelCodeOf, minutesForWords } from "@/lib/levels";
 import {
   countDone,
   pathStations,
@@ -39,6 +40,7 @@ export function PathView({
   isPremiumUser: boolean;
 }) {
   const { t } = useLocale();
+  const { rollouts } = useFeatures();
   const progress = useProgress();
   const { completedIds, currentLesson } = useCurrentLesson(units, isPremiumUser, progress);
   const [picked, setPicked] = useState<number | null>(null);
@@ -49,7 +51,7 @@ export function PathView({
 
   const levelLabel = (value: number) => {
     const course = courseUnits.find((unit) => unit.level === value);
-    if (course) return levelCodeOf(course.title);
+    if (course) return rollouts.cefrLevels ? cefrLevelCode(value) : levelCodeOf(course.title);
     return levelNames[value]?.title ?? t.lesson.level.replace("{n}", String(value));
   };
 

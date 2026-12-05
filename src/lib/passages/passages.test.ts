@@ -7,6 +7,7 @@ import { PASSAGE_SEEDS } from "@/data/passages";
 import {
   episodeOf,
   episodeStripFor,
+  PASSAGE_SERIES,
   SERIES_PASSAGE_IDS,
   dayEpisodes,
   seriesDayEpisode,
@@ -1979,6 +1980,41 @@ test("the series of the learner's level comes first, then the nearest", () => {
     ["the-ghostwriter", false],
   ]);
   assert.deepEqual(seriesForLearner([], 1), []);
+});
+
+test("cefrLevels: Beginner reads A1 then A2 (both its own), Intermediate B1, Advanced B2", () => {
+  const episodes = SERIES_PASSAGE_IDS.map((id) => ({ id }));
+  const shown = (level: number | null) =>
+    seriesForLearner(episodes, level, true).map((entry) => [entry.series.id, entry.yours]);
+  assert.deepEqual(shown(1).slice(0, 5), [
+    ["red-book", true],
+    ["the-other-me", true],
+    ["painted-house", true],
+    ["a-car-called-betty", true],
+    ["seven-days-of-snow", false],
+  ]);
+  assert.deepEqual(shown(2).slice(0, 3), [
+    ["seven-days-of-snow", true],
+    ["dads-truck", true],
+    ["the-seventh-lock", false],
+  ]);
+  assert.deepEqual(shown(3).slice(0, 3), [
+    ["the-seventh-lock", true],
+    ["the-ghostwriter", true],
+    ["seven-days-of-snow", false],
+  ]);
+  assert.deepEqual(shown(null).slice(0, 1), [["red-book", false]]);
+  // The day's own series follows the same map.
+  const free = episodes.map((episode) => ({ ...episode, isFree: true }));
+  const firstOf = (level: number) =>
+    PASSAGE_SERIES.find((series) =>
+      series.episodes.some(
+        (one) => one.passageId === dayEpisodes(free, level, false, true).upcoming[0]?.id,
+      ),
+    )?.level;
+  assert.equal(firstOf(1), "A1");
+  assert.equal(firstOf(2), "B1");
+  assert.equal(firstOf(3), "B2");
 });
 
 test("the day's episode is the one finished today, else the first one still to finish", () => {

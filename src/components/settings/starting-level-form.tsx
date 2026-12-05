@@ -4,8 +4,9 @@ import { useActionState } from "react";
 import { Check } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
-import { tierSupportLabel } from "@/lib/levels";
+import { cefrTierCode, tierSupportLabel } from "@/lib/levels";
 import { STARTING_LEVEL_TIERS } from "@/lib/progress/starting-level";
 import { cn } from "@/lib/utils";
 import { updateStartingLevelAction } from "@/lib/supabase/profile-actions";
@@ -17,6 +18,8 @@ const initialState: ProfileActionState = {};
 export function StartingLevelForm({ startingLevel }: { startingLevel: number | null }) {
   const [state, formAction, pending] = useActionState(updateStartingLevelAction, initialState);
   const { t, locale } = useLocale();
+  // The "cefrLevels" permission: each level shows its CEFR code (A1–A2 / B1 / B2).
+  const { rollouts } = useFeatures();
 
   return (
     <Card>
@@ -46,6 +49,11 @@ export function StartingLevelForm({ startingLevel }: { startingLevel: number | n
                 >
                   {isSelected && <Check className="size-4" aria-hidden="true" />}
                   {locale ? tierSupportLabel(difficulty, locale) : ""}
+                  {rollouts.cefrLevels && (
+                    <span dir="ltr" className="text-muted-foreground text-xs tabular-nums">
+                      {cefrTierCode(difficulty)}
+                    </span>
+                  )}
                 </button>
               </form>
             );

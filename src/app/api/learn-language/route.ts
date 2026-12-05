@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin/access";
 import { track } from "@/lib/analytics/track";
 import { VISITOR_TOKEN_COOKIE, parseVisitorToken } from "@/lib/opener/shared";
+import { getEffectiveFeatures } from "@/lib/features/queries";
 import { isGermanOpen, isGermanZeroOpen } from "@/lib/learn-language-server";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
@@ -20,10 +21,17 @@ import {
  */
 export const dynamic = "force-dynamic";
 
-/** Whether German is open to this visitor (the first-run step asks before it shows itself). */
+/**
+ * Whether German is open to this visitor (the first-run step asks before it shows itself), and whether
+ * the level step shows each level's CEFR code (permission cefrLevels): the first-run steps sit on the
+ * static marketing pages, which read no permission themselves.
+ */
 export async function GET() {
+  const cefrLevels = await getEffectiveFeatures()
+    .then((features) => features.rollouts.cefrLevels)
+    .catch(() => false);
   return NextResponse.json(
-    { open: await isGermanOpen(), zero: await isGermanZeroOpen() },
+    { open: await isGermanOpen(), zero: await isGermanZeroOpen(), cefrLevels },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

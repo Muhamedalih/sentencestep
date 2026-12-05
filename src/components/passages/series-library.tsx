@@ -8,6 +8,7 @@ import { PassagesMobileTabs } from "@/components/passages/passages-mobile-tabs";
 import { SeriesAdminPreview } from "@/components/passages/series-admin-preview";
 import { SeriesIntro } from "@/components/passages/series-intro";
 import type { SeriesPreview } from "@/components/passages/series-stage-props";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { EPISODE_CROPS, SERIES_ART } from "@/lib/passages/series-art";
 import { passageStatus } from "@/lib/passages/progress";
@@ -82,7 +83,8 @@ export function SeriesLibrary({
   const labels = seriesSectionLabels(locale);
   const textDir = locale === "ar" ? "rtl" : "ltr";
   const progressById = new Map(progress.map((entry) => [entry.passageId, entry]));
-  const shelves = seriesForLearner(series, startingLevel);
+  const { rollouts } = useFeatures();
+  const shelves = seriesForLearner(series, startingLevel, rollouts.cefrLevels);
   const [chosenId, setChosenId] = useState<string | null>(null);
   const chosen = shelves.find((entry) => entry.series.id === chosenId) ?? shelves[0];
   const episodes = chosen ? placed(chosen, progressById) : [];
