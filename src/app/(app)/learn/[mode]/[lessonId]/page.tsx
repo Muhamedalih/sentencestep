@@ -210,7 +210,7 @@ export default async function LessonPage({
                 />
               }
               title={unit.supportTitle ?? unit.title}
-              level={cefrForLevel(unit.level)}
+              level={cefrForLevel(unit.level, features.rollouts.cefrLevels)}
               minutes={storyMinutes}
               kind="story"
               progress={progress}

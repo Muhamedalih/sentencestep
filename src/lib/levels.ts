@@ -116,6 +116,24 @@ export function tierSupportLabel(difficulty: Difficulty, locale: SupportLocale):
  * and the original string renders completely unchanged).
  */
 /**
+ * The CEFR codes the levels are shown with under the "cefrLevels" permission: what the lessons really
+ * are, with no overlap and no C1 we have no content for. Beginner A1–A2, Intermediate B1, Advanced B2,
+ * and the Stories' level 4 (rare words, still B2) B2+.
+ */
+const CEFR_LEVEL_CODES: Record<number, string> = { 1: "A1–A2", 2: "B1", 3: "B2", 4: "B2+" };
+
+/** A level's CEFR code under "cefrLevels" (levels past 4 read as 4, below 1 as 1). */
+export function cefrLevelCode(level: number): string {
+  return CEFR_LEVEL_CODES[Math.min(Math.max(Math.round(level), 1), 4)]!;
+}
+
+/** The same code for a tier ("expert" is the Stories' level 4). */
+export function cefrTierCode(difficulty: Difficulty): string {
+  const level = { beginner: 1, intermediate: 2, advanced: 3, expert: 4 }[difficulty];
+  return cefrLevelCode(level);
+}
+
+/**
  * The short CEFR label of a course level for chips and strips: "Beginner A1" → "A1", "Intermediate A2-B1" →
  * "A2–B1". A title without a code is returned whole.
  */

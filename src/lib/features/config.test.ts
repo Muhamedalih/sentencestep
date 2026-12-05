@@ -483,6 +483,7 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       videoPcWordTimes: false,
       videoShadowLook: false,
       videoLaptopFit: false,
+      cefrLevels: false,
       evenBackground: false,
     });
   }

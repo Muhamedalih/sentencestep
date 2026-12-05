@@ -52,6 +52,7 @@ export default async function TodayEndPage({
       isPremium: premium,
       admin,
       hybridOffers: features.rollouts.hybridOffers,
+      cefrLevels: features.rollouts.cefrLevels,
       passagesEnabled: features.passages.enabled,
       scene: features.rollouts.dailyScene,
     }),
@@ -83,6 +84,7 @@ export default async function TodayEndPage({
       isPremium: premium,
       admin,
       hybridOffers: features.rollouts.hybridOffers,
+      cefrLevels: features.rollouts.cefrLevels,
       passagesEnabled: features.passages.enabled,
     }).catch(() => false),
   ]);

@@ -96,6 +96,7 @@ export const ROLLOUT_IDS = [
   "videoPcWordTimes",
   "videoShadowLook",
   "videoLaptopFit",
+  "cefrLevels",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1173,6 +1174,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "In a video lesson, phone and laptop: the page sits on a softer dark grey (#151515), the sentence's box is a lighter grey (#232323) and the word being said sits on a bright blue pill. In Shadow, a «Listen first…» button fills word by word while the sentence plays and becomes the microphone button when it is full; a tap records (red box and a red Stop button), and the result shows the sentence in colour, a banner with the score, Native (the video) and Me (your own recording), what was heard, Try again and Next. The list marks each sentence read with its score.",
     notes: [
       "Only the look and the steps of Shadow change; the check of the reading is the same.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  cefrLevels: {
+    id: "cefrLevels",
+    audience: "learner",
+    title: "Levels: honest CEFR codes (A1–A2 / B1 / B2)",
+    description:
+      "The three levels are shown as what the lessons really are: Beginner A1–A2, Intermediate B1, Advanced B2, and the Stories' top level B2+ instead of C1 (no lesson is C1). The level chooser shows the code beside each level. The series and the day's passages follow the same map: Intermediate starts on the B1 passages and series, Advanced on the B2 ones, Beginner on A1 and then A2.",
+    notes: [
+      "Only the labels and where the passages start change: no lesson moves, and the level each learner chose (1, 2 or 3) stays as it is.",
+      "The rule course keeps its own A1 / A2–B1 / B2 labels (they name its grammar, which is unchanged).",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

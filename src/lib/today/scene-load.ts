@@ -29,6 +29,7 @@ async function viewer(userId: string, features: EffectiveFeatures) {
     isPremium,
     admin,
     hybridOffers: features.rollouts.hybridOffers,
+    cefrLevels: features.rollouts.cefrLevels,
     passagesEnabled: features.passages.enabled,
   };
 }

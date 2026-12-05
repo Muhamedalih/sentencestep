@@ -58,12 +58,14 @@ export async function generateMetadata({
 }
 
 /** Whether this series episode is of the series the learner's day is made of. */
-async function isOwnLevelEpisode(passageId: string): Promise<boolean> {
+async function isOwnLevelEpisode(passageId: string, cefrLevels: boolean): Promise<boolean> {
   const [episodes, { startingLevel }] = await Promise.all([
     viewerSeriesEpisodes(),
     fetchProgressCached(todayLocalISODate()),
   ]);
-  return dayEpisodes(episodes, startingLevel, false).upcoming.some((one) => one.id === passageId);
+  return dayEpisodes(episodes, startingLevel, false, cefrLevels).upcoming.some(
+    (one) => one.id === passageId,
+  );
 }
 
 /** Where the passage's end screen carries on in Today's session, from the address it was opened with; null outside Today. */
@@ -274,7 +276,7 @@ export default async function PassageReaderPage({
           features.rollouts.dailyScene &&
           user &&
           episodeOf(passage.id, locale) &&
-          (canOpenPremium || (await isOwnLevelEpisode(passage.id)))
+          (canOpenPremium || (await isOwnLevelEpisode(passage.id, features.rollouts.cefrLevels)))
             ? { href: "/learn/today/scene", scene: true }
             : await todayNextLink(
                 features.rollouts.todaySession,

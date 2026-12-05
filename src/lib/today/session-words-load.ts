@@ -52,6 +52,8 @@ export async function loadLinkedWords(args: {
   isPremium: boolean;
   admin: boolean;
   hybridOffers: boolean;
+  /** The "cefrLevels" permission (see passageStartIndex). */
+  cefrLevels?: boolean;
   passagesEnabled: boolean;
 }): Promise<LinkedWords> {
   const { locale } = args;

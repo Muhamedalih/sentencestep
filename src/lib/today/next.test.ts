@@ -60,6 +60,15 @@ describe("pickPassage", () => {
     assert.equal(pickPassage(passages, new Map(), true, 3)?.id, "b1-one");
   });
 
+  it("cefrLevels: Intermediate starts on B1 and Advanced on B2, Beginner on A1", () => {
+    assert.equal(passageStartIndex(1, true), 0);
+    assert.equal(passageStartIndex(2, true), 2);
+    assert.equal(passageStartIndex(3, true), 3);
+    assert.equal(passageStartIndex(null, true), 0);
+    assert.equal(pickPassage(passages, new Map(), true, 1, true)?.id, "a1-one");
+    assert.equal(pickPassage(passages, new Map(), true, 2, true)?.id, "b1-one");
+  });
+
   it("lower levels only come after the ones at or above", () => {
     const done = new Map([["b1-one", progress("b1-one", 3, true)]]);
     assert.equal(pickPassage(passages, done, true, 3)?.id, "a1-one");

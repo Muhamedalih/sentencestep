@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useProgress } from "@/hooks/use-progress";
-import { difficultyForLevel, tierSupportLabel, type Difficulty } from "@/lib/levels";
+import { cefrTierCode, difficultyForLevel, tierSupportLabel, type Difficulty } from "@/lib/levels";
 import { staggerChildren } from "@/lib/motion";
 import { TIER_DOT_CLASS, TIER_TEXT_CLASS } from "@/lib/tier-colors";
 import { cn } from "@/lib/utils";
@@ -269,7 +269,7 @@ export function StoriesLibrary({
                   isActive ? "font-semibold" : "opacity-80",
                 )}
               >
-                {CEFR_BY_TIER[tier]}
+                {rollouts.cefrLevels ? cefrTierCode(tier) : CEFR_BY_TIER[tier]}
               </span>
               {isActive && (
                 <motion.span

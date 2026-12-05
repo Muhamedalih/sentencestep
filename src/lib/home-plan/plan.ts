@@ -1,3 +1,4 @@
+import { cefrLevelCode } from "@/lib/levels";
 import { getCurrentLevel } from "@/lib/progress/level";
 import { resumePoint } from "@/lib/word-mastery/schedule";
 import type { WordGroupSummary } from "@/types/word-lists";
@@ -55,8 +56,12 @@ export function summarizeLevel(counts: Record<Track, TrackCount>): LevelSummary 
 
 const CEFR = ["A1", "A2-B1", "B2"] as const;
 
-/** The CEFR code of a level, matching the unit names in src/data/units.ts. */
-export function cefrForLevel(level: number): string {
+/**
+ * The CEFR code of a level, matching the unit names in src/data/units.ts; under the "cefrLevels"
+ * permission the honest codes instead (A1–A2 / B1 / B2 / B2+, see cefrLevelCode).
+ */
+export function cefrForLevel(level: number, cefrLevels = false): string {
+  if (cefrLevels) return cefrLevelCode(level);
   return CEFR[Math.min(Math.max(level, 1), CEFR.length) - 1]!;
 }
 

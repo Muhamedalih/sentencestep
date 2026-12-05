@@ -1,7 +1,26 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { difficultyForLevel, splitLevelTitle, tierSupportLabel } from "./levels";
+import {
+  cefrLevelCode,
+  cefrTierCode,
+  difficultyForLevel,
+  splitLevelTitle,
+  tierSupportLabel,
+} from "./levels";
+
+test("cefrLevels codes: A1–A2 / B1 / B2, the Stories' level 4 B2+, never C1", () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 0].map(cefrLevelCode), [
+    "A1–A2",
+    "B1",
+    "B2",
+    "B2+",
+    "B2+",
+    "A1–A2",
+  ]);
+  assert.equal(cefrTierCode("intermediate"), "B1");
+  assert.equal(cefrTierCode("expert"), "B2+");
+});
 
 // --- difficultyForLevel: Stories level 4 is the Expert tier above Advanced ---
 

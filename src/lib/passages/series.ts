@@ -243,7 +243,12 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
   {
     id: "a-car-called-betty",
     level: "A2",
-    title: { en: "A Car Called Betty", ar: "سيارة اسمها بيتي", es: "Un coche llamado Betty", tr: "Betty Adında Bir Araba" },
+    title: {
+      en: "A Car Called Betty",
+      ar: "سيارة اسمها بيتي",
+      es: "Un coche llamado Betty",
+      tr: "Betty Adında Bir Araba",
+    },
     total: 7,
     women: ["Lucy", "Grandma", "Dot", "Megan", "Ruth"],
     episodes: [
@@ -541,7 +546,12 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
   {
     id: "the-ghostwriter",
     level: "B2",
-    title: { en: "The Ghostwriter", ar: "الكاتبة الخفية", es: "La escritora fantasma", tr: "Hayalet Yazar" },
+    title: {
+      en: "The Ghostwriter",
+      ar: "الكاتبة الخفية",
+      es: "La escritora fantasma",
+      tr: "Hayalet Yazar",
+    },
     total: 7,
     women: ["Ellie", "Priya", "Joan", "Kasia"],
     episodes: [
@@ -679,15 +689,22 @@ export interface SeriesShelfEntry<Episode> {
 export function seriesForLearner<Episode extends { id: string }>(
   episodes: readonly Episode[],
   startingLevel: number | null,
+  /** The "cefrLevels" permission: Intermediate reads the B1 series and Advanced the B2 one. */
+  cefrLevels = false,
 ): SeriesShelfEntry<Episode>[] {
   // Level 4 (the hardest a learner can choose) reads the B2 series; the rest as the day's passages.
-  const own = startingLevel === 4 ? PASSAGE_LEVELS.indexOf("B2") : passageStartIndex(startingLevel);
+  const own =
+    startingLevel === 4
+      ? PASSAGE_LEVELS.indexOf("B2")
+      : passageStartIndex(startingLevel, cefrLevels);
   const at = (series: PassageSeries) => PASSAGE_LEVELS.indexOf(series.level);
   return PASSAGE_SERIES.flatMap((series) => {
     const found = series.episodes.flatMap(({ passageId }) =>
       episodes.filter((episode) => episode.id === passageId),
     );
-    const yours = Boolean(startingLevel) && at(series) === own;
+    // Under "cefrLevels" Beginner is A1–A2, so the A2 series are a beginner's own too.
+    const beginnerA2 = cefrLevels && startingLevel === 1 && series.level === "A2";
+    const yours = Boolean(startingLevel) && (at(series) === own || beginnerA2);
     return found.length ? [{ series, episodes: found, yours }] : [];
   }).sort(
     (a, b) =>
@@ -704,8 +721,9 @@ export function dayEpisodes<Episode extends { id: string; isFree: boolean }>(
   episodes: readonly Episode[],
   startingLevel: number | null,
   opensAll: boolean,
+  cefrLevels = false,
 ): { open: Episode[]; upcoming: Episode[] } {
-  const shelves = seriesForLearner(episodes, startingLevel);
+  const shelves = seriesForLearner(episodes, startingLevel, cefrLevels);
   const opens = (episode: Episode) => opensAll || episode.isFree;
   const open = shelves.flatMap((entry) => entry.episodes).filter(opens);
   return { open, upcoming: opensAll ? open : (shelves[0]?.episodes.filter(opens) ?? []) };

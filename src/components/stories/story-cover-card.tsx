@@ -8,7 +8,7 @@ import { BookOpen, Check, Lock } from "lucide-react";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { FALLBACK_PALETTE, PALETTES, storyScene } from "@/components/stories/story-cover-scenes";
-import { difficultyForLevel } from "@/lib/levels";
+import { cefrTierCode, difficultyForLevel } from "@/lib/levels";
 import { fadeIn, fadeInUp } from "@/lib/motion";
 import { TIER_DOT_CLASS } from "@/lib/tier-colors";
 import { cn } from "@/lib/utils";
@@ -129,7 +129,7 @@ export function StoryCoverCard({
               className="text-muted-foreground shrink-0 text-[12.5px] tabular-nums sm:text-sm"
               dir="ltr"
             >
-              {CEFR[difficulty]}
+              {rollouts.cefrLevels ? cefrTierCode(difficulty) : CEFR[difficulty]}
             </span>
           </span>
           <span

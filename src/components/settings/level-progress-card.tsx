@@ -41,10 +41,13 @@ export function LevelProgressCard({
   locale,
   level,
   counts,
+  cefrLevels = false,
 }: {
   locale: SupportLocale | null;
   level: number;
   counts: Record<Track, TrackCount>;
+  /** The "cefrLevels" permission: the honest codes (A1–A2 / B1 / B2). */
+  cefrLevels?: boolean;
 }) {
   const c = planCopy(locale);
   const summary = summarizeLevel(counts);
@@ -83,7 +86,7 @@ export function LevelProgressCard({
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-lg font-extrabold tracking-tight md:text-xl">{tierName}</span>
             <Badge variant="muted" className="md:px-3 md:py-1 md:text-sm">
-              <span dir="ltr">{cefrForLevel(level)}</span>
+              <span dir="ltr">{cefrForLevel(level, cefrLevels)}</span>
             </Badge>
           </div>
           <p className="text-muted-foreground mt-0.5 text-sm md:text-base">
@@ -134,7 +137,7 @@ export function LevelProgressCard({
                   }}
                 />
               </span>
-              <span dir="ltr">{cefrForLevel(zone)}</span>
+              <span dir="ltr">{cefrForLevel(zone, cefrLevels)}</span>
             </div>
           ))}
         </div>

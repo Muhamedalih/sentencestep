@@ -74,6 +74,8 @@ async function readLessonPicks(args: {
   todayISO: string;
   isPremium: boolean;
   hybridOffers: boolean;
+  /** The "cefrLevels" permission (see passageStartIndex). */
+  cefrLevels?: boolean;
   startingLevel: number | null;
   passagesEnabled: boolean;
   storiesUnits: LessonUnit[];
@@ -92,7 +94,12 @@ async function readLessonPicks(args: {
   ]);
   // The series of the learner's level comes first, so the day takes its episode from there. A
   // Premium episode is never the day's for someone it does not open for.
-  const { open: series, upcoming } = dayEpisodes(shown, startingLevel, args.isPremium);
+  const { open: series, upcoming } = dayEpisodes(
+    shown,
+    startingLevel,
+    args.isPremium,
+    args.cefrLevels,
+  );
   const summaries = [...published.filter((one) => !series.some((e) => e.id === one.id)), ...series];
   // An unfinished episode is the passage open next, ahead of the usual list.
   const done = new Set(
@@ -106,6 +113,7 @@ async function readLessonPicks(args: {
     isPremium: args.isPremium,
     taste: args.hybridOffers,
     startingLevel,
+    cefrLevels: args.cefrLevels,
     passages: { summaries: published, progress: passageProgress },
     storiesUnits: args.storiesUnits,
     completedStoryIds: args.completedStoryIds,
@@ -197,6 +205,8 @@ export async function loadTodaySteps(args: {
   progress: ProgressState | undefined;
   isPremium: boolean;
   hybridOffers: boolean;
+  /** The "cefrLevels" permission (see passageStartIndex). */
+  cefrLevels?: boolean;
   passagesEnabled: boolean;
   quests: readonly DailyQuest[];
   /** The dailyScene permission: the three steps are built around one passage. */
@@ -219,6 +229,7 @@ export async function loadTodaySteps(args: {
     todayISO,
     isPremium: args.isPremium,
     hybridOffers: args.hybridOffers,
+    cefrLevels: args.cefrLevels,
     startingLevel: progress?.startingLevel ?? null,
     passagesEnabled: args.passagesEnabled,
     storiesUnits,
@@ -316,7 +327,7 @@ export async function loadTodaySteps(args: {
     story: {
       title: storyShown?.title ?? "",
       supportTitle: storyShown?.supportTitle ?? null,
-      levelCode: storyShown ? cefrForLevel(storyShown.level) : null,
+      levelCode: storyShown ? cefrForLevel(storyShown.level, args.cefrLevels) : null,
       href: picks.story ? `/learn/stories/${picks.story.id}?today=1` : "/learn/stories",
       redoHref: storyDoneUnit ? `/learn/stories/${storyDoneUnit.id}` : null,
       accuracy: storyToday?.accuracy ?? null,
@@ -441,6 +452,7 @@ export async function enrichTodayQuests(args: {
         // An admin who asked to see the learner's view (learner-view.ts) gets the learner's Today.
         isPremium: premium || (admin && !learnerView),
         hybridOffers: args.features.rollouts.hybridOffers,
+        cefrLevels: args.features.rollouts.cefrLevels,
         passagesEnabled: args.features.passages.enabled,
         quests: todayRows,
         scene: args.features.rollouts.dailyScene,
@@ -519,6 +531,8 @@ export async function loadTodayNext(args: {
   isPremium: boolean;
   admin: boolean;
   hybridOffers: boolean;
+  /** The "cefrLevels" permission (see passageStartIndex). */
+  cefrLevels?: boolean;
   passagesEnabled: boolean;
   /** The dailyScene permission. */
   scene?: boolean;
@@ -553,6 +567,7 @@ export async function loadTodayNext(args: {
       todayISO,
       isPremium: args.isPremium || (args.admin && !learnerView),
       hybridOffers: args.hybridOffers,
+      cefrLevels: args.cefrLevels,
       startingLevel: progress?.startingLevel ?? null,
       passagesEnabled: args.passagesEnabled,
       storiesUnits,
@@ -662,6 +677,8 @@ export async function loadTodayLessonIds(args: {
   isPremium: boolean;
   admin: boolean;
   hybridOffers: boolean;
+  /** The "cefrLevels" permission (see passageStartIndex). */
+  cefrLevels?: boolean;
   passagesEnabled: boolean;
 }): Promise<{ passageId: string | null; storyId: string | null }> {
   const { picks, storiesUnits, storyCompletions, todayISO, dayOf } = await readToday(args);
@@ -710,6 +727,7 @@ async function readToday(args: Parameters<typeof loadTodayLessonIds>[0]) {
     todayISO,
     isPremium: args.isPremium || (args.admin && !learnerView),
     hybridOffers: args.hybridOffers,
+    cefrLevels: args.cefrLevels,
     startingLevel: progress?.startingLevel ?? null,
     passagesEnabled: args.passagesEnabled,
     storiesUnits,

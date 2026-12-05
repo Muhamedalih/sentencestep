@@ -133,6 +133,7 @@ export async function fetchTodayWordsAction(size: number, more = false): Promise
       isPremium: premium,
       admin,
       hybridOffers: features.rollouts.hybridOffers,
+      cefrLevels: features.rollouts.cefrLevels,
       passagesEnabled: features.passages.enabled,
     });
     const { story, passage } = more ? sessionLeftovers({ ...linked, size }) : linked;

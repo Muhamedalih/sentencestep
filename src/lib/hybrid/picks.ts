@@ -19,6 +19,8 @@ export interface TodayPicksInput {
   /** Whether the taste applies to this viewer: the hybrid offers are open to them, and they are signed in. */
   taste: boolean;
   startingLevel: number | null;
+  /** The "cefrLevels" permission: the chosen level starts the passages on A1 / B1 / B2 (see passageStartIndex). */
+  cefrLevels?: boolean;
   /** The passage side; a page that only needs the story leaves it out, and the passage pick is then null. */
   passages?: { summaries: readonly PassageSummary[]; progress: readonly PassageProgress[] };
   storiesUnits: readonly LessonUnit[];
@@ -41,7 +43,7 @@ export function todayPicks(input: TodayPicksInput): TodayPicks {
   const stories = [...input.storiesUnits];
   const completed = [...input.completedStoryIds];
   const freePassage = input.passages
-    ? pickPassage(summaries, progressById, input.isPremium, input.startingLevel)
+    ? pickPassage(summaries, progressById, input.isPremium, input.startingLevel, input.cefrLevels)
     : null;
   const freeStory = pickStory(stories, completed, input.isPremium, input.startingLevel);
   if (!input.taste || input.isPremium) {
@@ -59,7 +61,7 @@ export function todayPicks(input: TodayPicksInput): TodayPicks {
           level: PASSAGE_LEVELS.indexOf(passage.level),
           summary: passage,
         })),
-      minLevel: passageStartIndex(input.startingLevel),
+      minLevel: passageStartIndex(input.startingLevel, input.cefrLevels),
       freeLeft: freePassage !== null,
     },
     stories: {
