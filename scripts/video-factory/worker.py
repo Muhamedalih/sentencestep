@@ -115,7 +115,7 @@ def short_error(e):
 
 
 def take_job():
-    rows = rest("GET", "video_factory?select=id,youtube_id,level,clip_from,clip_to&status=eq.queued"
+    rows = rest("GET", "video_factory?select=id,youtube_id,level,clip_from,clip_to,text_from&status=eq.queued"
                         "&order=created_at.asc&limit=1") or []
     if not rows:
         return None
@@ -147,7 +147,8 @@ def run_job(row):
     try:
         meta_slug = None
         out = prepare.prepare(row["youtube_id"], row.get("clip_from"), row.get("clip_to"), slug=meta_slug,
-                              level=row.get("level") or "B1", status=status)
+                              level=row.get("level") or "B1", status=status,
+                              text="speech" if row.get("text_from") == "speech" else "captions")
         lesson = out["lesson"]
         if not lesson["sentences"]:
             raise RuntimeError("no English speech was found")

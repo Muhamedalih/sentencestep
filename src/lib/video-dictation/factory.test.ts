@@ -124,8 +124,14 @@ test("youtube links, times and the queue request", () => {
       level: "A2",
       from: null,
       to: 80,
+      textFrom: "captions",
     },
   );
+  assert.equal(
+    parseQueueRequest({ link: "K9kga9c0u2I", level: "B1", textFrom: "speech" })?.textFrom,
+    "speech",
+  );
+  assert.equal(parseQueueRequest({ link: "K9kga9c0u2I", level: "B1", textFrom: "ai" }), null);
   assert.equal(parseQueueRequest({ link: "K9kga9c0u2I", level: "C1" }), null);
   assert.equal(parseQueueRequest({ link: "K9kga9c0u2I", level: "B1", from: "50", to: "10" }), null);
 });
@@ -239,6 +245,23 @@ test("checks: repeated words, a missing caption line and a speech gap are spots"
   const missing = report.spots.find((s) => s.add);
   assert.deepEqual(missing?.add, { start: 10, end: 12, en: "It's the king!" });
   assert.ok(report.spots.some((s) => s.check === 2));
+});
+
+test("checks: words joined by a hyphen or a comma are repeated on purpose, not a spot", () => {
+  const report = checkFactoryLesson(
+    [
+      { id: "a", startSeconds: 1, endSeconds: 3, en: "Chugga -chugga -ha!", starts: [1, 1.5, 2] },
+      {
+        id: "b",
+        startSeconds: 4,
+        endSeconds: 6,
+        en: "Junket, junket, junket.",
+        starts: [4, 4.5, 5],
+      },
+    ],
+    { text: "speech", cues: [], speech: [] },
+  );
+  assert.ok(!report.spots.some((s) => s.key.startsWith("1:repeat:")));
 });
 
 test("checks: overlapping stops are blockers; OK marks clear only the others", () => {

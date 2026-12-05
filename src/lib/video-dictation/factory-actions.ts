@@ -66,6 +66,7 @@ export async function queueFactoryVideoAction(input: unknown): Promise<ActionRes
       level: request.level,
       clip_from: request.from,
       clip_to: request.to,
+      text_from: request.textFrom,
       status: "queued",
       step: "Waiting for your PC",
       created_by: user?.id ?? null,

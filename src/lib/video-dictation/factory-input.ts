@@ -35,11 +35,15 @@ export function secondsFrom(input: unknown): number | null | undefined {
   return Number.isFinite(value) && value < 6 * 3600 ? value : undefined;
 }
 
+/** Where a video's English text comes from: its own captions (copied as-is) or speech recognition. */
+export type FactoryTextFrom = "captions" | "speech";
+
 export interface QueueRequest {
   youtubeId: string;
   level: VideoLevel;
   from: number | null;
   to: number | null;
+  textFrom: FactoryTextFrom;
 }
 
 export function parseQueueRequest(input: unknown): QueueRequest | null {
@@ -50,7 +54,9 @@ export function parseQueueRequest(input: unknown): QueueRequest | null {
   const to = secondsFrom(raw.to);
   if (!youtubeId || !isVideoLevel(raw.level) || from === undefined || to === undefined) return null;
   if (from !== null && to !== null && to <= from) return null;
-  return { youtubeId, level: raw.level, from, to };
+  if (raw.textFrom !== undefined && raw.textFrom !== "captions" && raw.textFrom !== "speech")
+    return null;
+  return { youtubeId, level: raw.level, from, to, textFrom: raw.textFrom ?? "captions" };
 }
 
 /**

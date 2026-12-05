@@ -33,6 +33,19 @@ const GREEN = "#2e9d63";
 const RED = "#ef5f5f";
 const OK_GREEN = "#4cc38a";
 
+const TEXT_FROM = [
+  {
+    value: "captions",
+    title: "Copy the video's subtitles",
+    note: "The text is copied from YouTube's subtitles: the manual ones if the video has them, otherwise YouTube's automatic ones (capitals and “>>” cleaned).",
+  },
+  {
+    value: "speech",
+    title: "Our speech system",
+    note: "Our own system writes the text from the voice (for videos with no subtitles, or bad ones).",
+  },
+] as const;
+
 /** The PC counts as connected when it checked in within this many seconds (it checks every 30 s). */
 const CONNECTED_SECONDS = 90;
 
@@ -218,6 +231,7 @@ function NewVideo({ onQueued }: { onQueued: () => void }) {
   const [level, setLevel] = useState<(typeof LEVELS)[number]>("B1");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [textFrom, setTextFrom] = useState<"captions" | "speech">("captions");
   const [message, setMessage] = useState<{ ok: boolean; message: string } | null>(null);
   const [pending, start] = useTransition();
   const field =
@@ -231,7 +245,7 @@ function NewVideo({ onQueued }: { onQueued: () => void }) {
         onSubmit={(event) => {
           event.preventDefault();
           start(async () => {
-            const result = await queueFactoryVideoAction({ link, level, from, to });
+            const result = await queueFactoryVideoAction({ link, level, from, to, textFrom });
             if (result.error) setMessage({ ok: false, message: result.error });
             else {
               setMessage({ ok: true, message: result.success ?? "Added." });
@@ -282,10 +296,41 @@ function NewVideo({ onQueued }: { onQueued: () => void }) {
         >
           {pending ? "Adding…" : "Prepare"}
         </button>
+        <div className="flex w-full flex-wrap gap-2.5" role="radiogroup" aria-label="Text from">
+          {TEXT_FROM.map((option) => {
+            const on = textFrom === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setTextFrom(option.value)}
+                className="border-border min-w-[260px] flex-1 rounded-[10px] border px-3.5 py-3 text-left"
+                style={on ? { borderColor: BLUE, background: "rgba(45,108,223,0.10)" } : undefined}
+              >
+                <span className="flex items-center gap-2 text-sm font-semibold">
+                  <span
+                    className="inline-block size-3 rounded-full border-2"
+                    style={{
+                      borderColor: on ? BLUE : "#555",
+                      background: on ? `radial-gradient(${BLUE} 45%, transparent 50%)` : undefined,
+                    }}
+                  />
+                  {option.title}
+                </span>
+                <span className="text-muted-foreground mt-1 block text-[12.5px]">
+                  {option.note}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </form>
       <p className="text-muted-foreground mt-2.5 text-xs">
-        Optional: from / to keep only part of a long video. Nothing is shown to learners until you
-        publish.
+        You choose for each video. If you pick subtitles and the video has none at all, it says so
+        and uses our speech system. Optional: from / to keep only part of a long video. Nothing is
+        shown to learners until you publish.
       </p>
       <Message text={message} />
     </section>
@@ -531,8 +576,12 @@ function CheckPanel({
             Text source:{" "}
             <b style={{ color: fromCaptions ? OK_GREEN : RED }}>
               {fromCaptions
-                ? "Manual YouTube captions (copied as-is)"
-                : "Speech recognition (no manual captions)"}
+                ? item.evidence?.captions === "auto"
+                  ? "Video's subtitles (YouTube automatic, copied as-is)"
+                  : "Video's subtitles (manual, copied as-is)"
+                : item.evidence?.asked === "speech"
+                  ? "Our speech system (your choice)"
+                  : "Our speech system (the video has no subtitles)"}
             </b>{" "}
             <span className="text-muted-foreground">
               · {lesson.sentences.length} sentences · made automatically in {minutes(item.seconds)},
