@@ -83,7 +83,7 @@ export default async function PassageReaderPage({
   searchParams,
 }: {
   params: Promise<{ passageId: string }>;
-  searchParams: Promise<{ today?: string; redo?: string; preview?: string }>;
+  searchParams: Promise<{ today?: string; redo?: string; preview?: string; open?: string }>;
 }) {
   const features = await getEffectiveFeatures();
   if (!features.passages.enabled) notFound();
@@ -201,8 +201,19 @@ export default async function PassageReaderPage({
     summaries.some((summary) => summary.id === saleNext && !summary.isFree)
       ? episodeSaleFor(saleNext, locale, await getFromMonthlyPrice())
       : null;
-  const series =
+  const sold =
     stages && stages.after && sale ? { ...stages, after: { ...stages.after, sale } } : stages;
+  // An admin need not wait for tomorrow: the wait offers «Open now», which comes back here with
+  // ?open=now; the episode then opens at once, its envelope worded as it is the next day.
+  const openNow = isAdminUser && (await searchParams).open === "now";
+  const series =
+    sold && isAdminUser
+      ? {
+          after: sold.after && { ...sold.after, adminOpenNow: true },
+          answers: sold.answers && { ...sold.answers, asIfTomorrow: openNow },
+          closed: openNow ? null : sold.closed && { ...sold.closed, adminOpenNow: true },
+        }
+      : sold;
   if (series?.closed) {
     return (
       <div className="lesson-shell bg-background text-foreground min-h-svh w-full">

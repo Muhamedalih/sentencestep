@@ -212,6 +212,7 @@ export function SeriesGuessStage({
   onOpenNext,
   waitOnly,
   sale,
+  adminOpenNow,
 }: {
   userId: string;
   guess: SeriesGuess;
@@ -229,6 +230,8 @@ export function SeriesGuessStage({
   waitOnly?: boolean;
   /** The next episode is Premium for this learner: its first page instead of the wait. */
   sale?: EpisodeSale | null;
+  /** An admin: «Open now» next to the wait. */
+  adminOpenNow?: boolean;
 }) {
   const { locale } = useLocale();
   const strings = guessStrings(locale);
@@ -327,6 +330,7 @@ export function SeriesGuessStage({
           questionSupport={questionSupport}
           onClose={onClose}
           paying={paying}
+          adminOpenNow={adminOpenNow}
         />
       )}
 
@@ -339,6 +343,7 @@ export function SeriesGuessStage({
           onClose={onClose}
           onOpenNext={onOpenNext}
           ring={sounds.bell}
+          adminOpenNow={adminOpenNow}
         />
       )}
     </Overlay>
@@ -353,6 +358,7 @@ function Wait({
   onClose,
   onOpenNext,
   ring,
+  adminOpenNow,
 }: {
   guess: SeriesGuess;
   tomorrow: boolean;
@@ -361,6 +367,7 @@ function Wait({
   onClose: () => void;
   onOpenNext: () => void;
   ring: () => void;
+  adminOpenNow?: boolean;
 }) {
   const { locale } = useLocale();
   const strings = guessStrings(locale);
@@ -507,10 +514,27 @@ function Wait({
           )}
         </div>
       )}
+      {closed && adminOpenNow && <AdminOpenNow next={guess.next} />}
       <button type="button" className={styles.link} onClick={onClose}>
         <span dir="auto">{closeLabel}</span>
       </button>
     </>
+  );
+}
+
+/**
+ * Admins only: the next episode at once, without waiting for midnight. It opens as a learner meets it
+ * the next day (the envelope, then the episode); the wait itself stays exactly as a learner sees it.
+ */
+function AdminOpenNow({ next }: { next: string }) {
+  return (
+    <button
+      type="button"
+      className={styles.adminNow}
+      onClick={() => window.location.assign(`/learn/passages/${next}?open=now`)}
+    >
+      افتح الآن · للأدمن
+    </button>
   );
 }
 
@@ -530,6 +554,7 @@ function SalePage({
   questionSupport,
   onClose,
   paying,
+  adminOpenNow,
 }: {
   sale: EpisodeSale;
   guess: SeriesGuess;
@@ -538,6 +563,7 @@ function SalePage({
   questionSupport: string | null;
   onClose: () => void;
   paying: { current: boolean };
+  adminOpenNow?: boolean;
 }) {
   const { locale } = useLocale();
   const strings = guessStrings(locale);
@@ -633,6 +659,7 @@ function SalePage({
         <button type="button" className={styles.later} onClick={onClose}>
           <span dir="auto">{strings.saleLater}</span>
         </button>
+        {adminOpenNow && <AdminOpenNow next={guess.next} />}
       </div>
       {opened && (
         <UpgradeModal request={opened.request} dataPromise={opened.data} onClose={closeModal} />
@@ -657,9 +684,12 @@ export function SeriesReveal({
   line,
   lineSupport,
   onClose,
+  asIfTomorrow,
 }: {
   guess: SeriesGuess;
   place: SeasonPlace;
+  /** An admin opened this episode at once («Open now»): worded as a learner reads it the next day. */
+  asIfTomorrow?: boolean;
   /** The word the learner wrote after the last episode. */
   written: string;
   /** When it was sealed (ISO). */
@@ -675,7 +705,8 @@ export function SeriesReveal({
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
   const heading =
-    sealedAt && todayLocalISODate(new Date(sealedAt)) === todayLocalISODate(yesterday)
+    asIfTomorrow ||
+    (sealedAt && todayLocalISODate(new Date(sealedAt)) === todayLocalISODate(yesterday))
       ? strings.youWroteYesterday
       : strings.youWrote;
   const { thump, bell } = sounds;

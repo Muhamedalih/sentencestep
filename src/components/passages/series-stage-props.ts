@@ -11,6 +11,11 @@ export interface SeriesAsk {
   tomorrow: boolean;
   canRemind: boolean;
   /**
+   * An admin: the wait (countdown, bell and all) also offers «Open now», which opens the next episode at
+   * once, as a learner meets it the next day. Nobody else ever gets it.
+   */
+  adminOpenNow?: boolean;
+  /**
    * The next episode is Premium and this learner has no subscription (permission episodeLockSale):
    * after the guess is sealed its first page is shown with the way to open it, instead of the wait.
    */
@@ -45,7 +50,7 @@ export interface PassageSeriesStages {
   /** The guess asked at the end of this episode. */
   after: SeriesAsk | null;
   /** The last episode's guess, opened in this one. */
-  answers: { guess: SeriesGuess; place: SeasonPlace } | null;
+  answers: { guess: SeriesGuess; place: SeasonPlace; asIfTomorrow?: boolean } | null;
   /** This episode is not open yet: its waiting screen is shown instead of the reader. */
   closed: SeriesAsk | null;
 }
