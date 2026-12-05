@@ -352,6 +352,14 @@ export const EPISODE_POSTER = {
     pale: "#e3d6c4",
     glow: "#f1c9cc",
   },
+  "the-other-me": {
+    sky: "linear-gradient(180deg,#18161f 0%,#272236 70%,#2e2838 71%,#121017 100%)",
+    far: "#241f30",
+    near: "#3d5a45",
+    solid: "#b8605a",
+    pale: "#e9ddd0",
+    glow: "#f1c9cc",
+  },
   "the-ghostwriter": {
     sky: "linear-gradient(180deg,#14171c 0%,#1f2733 70%,#2a2f38 71%,#0f1115 100%)",
     far: "#1d2430",

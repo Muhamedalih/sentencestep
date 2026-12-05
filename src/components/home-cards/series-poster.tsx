@@ -66,6 +66,24 @@ const SCENES: Record<PosterId, (c: Colours) => ReactNode> = {
       <circle cx="198" cy="78" r="7" fill={c.near} />
     </>
   ),
+  "the-other-me": (c) => (
+    <>
+      <rect x="40" y="14" width="60" height="44" fill={c.far} />
+      <rect x="120" y="64" width="100" height="4" fill={c.far} />
+      <rect x="166" y="68" width="8" height="16" fill={c.far} />
+      <circle cx="112" cy="46" r="8" fill={c.pale} />
+      <path d="M98 84Q100 58 112 56Q124 58 126 84z" fill={c.near} />
+      <circle cx="228" cy="46" r="8" fill={c.pale} />
+      <path d="M214 84Q216 58 228 56Q240 58 242 84z" fill={c.near} />
+      <path d="M235 42q9 3 6 15q-4-7-7-10z" fill="#7a93b8" />
+      <rect x="160" y="54" width="20" height="10" fill={c.solid} />
+      <rect x="160" y="52" width="20" height="3" fill={c.pale} />
+      <rect x="165" y="45" width="2" height="7" fill={c.pale} />
+      <rect x="173" y="45" width="2" height="7" fill={c.pale} />
+      <ellipse className={styles.lamp} cx="166" cy="43" rx="1.5" ry="2.5" fill={c.glow} />
+      <ellipse className={styles.lamp} cx="174" cy="43" rx="1.5" ry="2.5" fill={c.glow} />
+    </>
+  ),
   "the-ghostwriter": (c) => (
     <>
       <rect x="230" y="18" width="50" height="46" fill={c.far} />

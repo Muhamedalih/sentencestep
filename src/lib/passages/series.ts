@@ -97,6 +97,78 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
     ],
   },
   {
+    id: "the-other-me",
+    level: "A1",
+    title: { en: "The Other Me", ar: "نسختي الأخرى", es: "La otra yo", tr: "Öteki Ben" },
+    total: 7,
+    women: ["Nina", "Ana", "Jen", "Mom", "Mrs. Grant"],
+    episodes: [
+      {
+        passageId: "match-found",
+        next: {
+          en: "What does Ana send to Nina?",
+          ar: "ماذا ترسل آنا إلى نينا؟",
+          es: "¿Qué le manda Ana a Nina?",
+          tr: "Ana, Nina'ya ne gönderir?",
+        },
+      },
+      {
+        passageId: "blue-hair",
+        next: {
+          en: "What will Mom do when she sees Ana's photo?",
+          ar: "ماذا ستفعل الأم عندما ترى صورة آنا؟",
+          es: "¿Qué hará mamá cuando vea la foto de Ana?",
+          tr: "Annesi Ana'nın fotoğrafını görünce ne yapacak?",
+        },
+      },
+      {
+        passageId: "sunday-dinner",
+        next: {
+          en: "What will the twins wear when they meet?",
+          ar: "ماذا سترتدي التوأمان عندما تلتقيان؟",
+          es: "¿Qué llevarán las gemelas cuando se vean?",
+          tr: "İkizler buluştuklarında ne giyecek?",
+        },
+      },
+      {
+        passageId: "table-for-three",
+        next: {
+          en: "Why did Mrs. Grant separate the twins?",
+          ar: "لماذا فرّقت السيدة غرانت بين التوأمين؟",
+          es: "¿Por qué separó la señora Grant a las gemelas?",
+          tr: "Bayan Grant ikizleri neden ayırdı?",
+        },
+      },
+      {
+        passageId: "mrs-grant",
+        next: {
+          en: "What does the letter ask for?",
+          ar: "ماذا تطلب الرسالة؟",
+          es: "¿Qué pide la carta?",
+          tr: "Mektup ne istiyor?",
+        },
+      },
+      {
+        passageId: "seventeen",
+        next: {
+          en: "What will Nina take to Denver?",
+          ar: "ماذا ستأخذ نينا معها إلى دنفر؟",
+          es: "¿Qué llevará Nina a Denver?",
+          tr: "Nina Denver'a ne götürecek?",
+        },
+      },
+      {
+        passageId: "march-third",
+        next: {
+          en: "The Other Me is finished. Thank you for reading.",
+          ar: "انتهت حكاية «نسختي الأخرى». شكراً لأنك قرأتها.",
+          es: "La otra yo ha terminado. Gracias por leer.",
+          tr: "Öteki Ben sona erdi. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
     id: "painted-house",
     level: "A2",
     title: { en: "The Painted House", ar: "البيت المرسوم", es: "La casa pintada", tr: "Boyalı Ev" },

@@ -8,6 +8,7 @@ import { PAINTED_HOUSE_EXAMS } from "@/data/passages/series-painted-house";
 import { BETTY_EXAMS } from "@/data/passages/series-betty";
 import { RED_BOOK_EXAMS } from "@/data/passages/series-red-book";
 import { RED_BOOK_FINALE_EXAMS } from "@/data/passages/series-red-book-finale";
+import { OTHER_ME_EXAMS } from "@/data/passages/series-other-me";
 import { LOCK_EXAMS } from "@/data/passages/series-lock";
 import { GHOST_EXAMS } from "@/data/passages/series-ghostwriter";
 import { SNOW_EXAMS } from "@/data/passages/series-snow";
@@ -21,6 +22,7 @@ export const PASSAGE_EXAMS: Record<string, PassageExamSeed> = {
   ...B2_EXAMS,
   ...RED_BOOK_EXAMS,
   ...RED_BOOK_FINALE_EXAMS,
+  ...OTHER_ME_EXAMS,
   ...PAINTED_HOUSE_EXAMS,
   ...PAINTED_HOUSE_FINALE_EXAMS,
   ...BETTY_EXAMS,
