@@ -808,6 +808,7 @@ export function PassageReader({
           place={series.answers.place}
           written={revealing.word}
           sealedAt={revealing.sealedAt}
+          asIfTomorrow={series.answers.asIfTomorrow}
           line={revealLine?.en ?? ""}
           lineSupport={translationAvailable ? (revealLine?.ar ?? null) : null}
           onClose={closeReveal}
