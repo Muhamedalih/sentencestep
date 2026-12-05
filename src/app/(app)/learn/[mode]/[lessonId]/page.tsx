@@ -25,11 +25,23 @@ import { viewerTaste } from "@/lib/hybrid/viewer";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
 import type { SupportLocale } from "@/lib/i18n/locales";
+import { cookies } from "next/headers";
+
+import { OpenerSceneLesson } from "@/components/learning/opener-scene-lesson";
 import { getOpenerArms } from "@/lib/opener/arms";
+import {
+  OPENER_SCENE_COOKIE,
+  OPENER_SCENE_IDS,
+  isOpenerSceneId,
+  openerSceneTier,
+  type OpenerSceneId,
+  type OpenerSceneTier,
+} from "@/lib/opener/scenes";
 import { shortOpenerRowId } from "@/lib/opener/shared";
 import { GERMAN_OPENING_LESSON_ID } from "@/lib/progress/starting-level";
 import {
   fetchLessonSentenceStats,
+  fetchOpenerSceneSentences,
   fetchOpenerShortSentences,
 } from "@/lib/supabase/queries/content";
 import type { Sentence } from "@/types/content";
@@ -82,10 +94,43 @@ export async function generateMetadata({
 async function loadOpenerVariant(
   lessonId: string,
   locale: SupportLocale | undefined,
-): Promise<{ skip: boolean; sentences: Sentence[] | null } | null> {
+): Promise<{
+  skip: boolean;
+  sentences: Sentence[] | null;
+  scenes: {
+    tier: OpenerSceneTier;
+    sentences: Record<OpenerSceneId, Sentence[]>;
+    initial: OpenerSceneId | null;
+  } | null;
+} | null> {
   const shortRowId = shortOpenerRowId(lessonId);
   if (!shortRowId) return null;
   const arms = await getOpenerArms();
+  // «مشهدك» (permission openerScenes): all four scenes' stories for this tier, in one read. It takes
+  // the short text's place; only when every scene can be read, else the lesson goes on as before.
+  const tier = openerSceneTier(lessonId);
+  if (arms.scenes && tier) {
+    try {
+      const [found, cookieStore] = await Promise.all([
+        fetchOpenerSceneSentences(tier, locale),
+        cookies(),
+      ]);
+      if (OPENER_SCENE_IDS.every((scene) => (found[scene]?.length ?? 0) > 0)) {
+        const saved = cookieStore.get(OPENER_SCENE_COOKIE)?.value;
+        return {
+          skip: arms.skip,
+          sentences: null,
+          scenes: {
+            tier,
+            sentences: found as Record<OpenerSceneId, Sentence[]>,
+            initial: isOpenerSceneId(saved) ? saved : null,
+          },
+        };
+      }
+    } catch (error) {
+      console.error("[opener] couldn't read the opening scenes; ordinary lesson served", error);
+    }
+  }
   let sentences: Sentence[] | null = null;
   if (arms.short) {
     try {
@@ -95,7 +140,7 @@ async function loadOpenerVariant(
       console.error("[opener] couldn't read the short opening text; ordinary text served", error);
     }
   }
-  return { skip: arms.skip, sentences };
+  return { skip: arms.skip, sentences, scenes: null };
 }
 
 export default async function LessonPage({
@@ -376,25 +421,44 @@ export default async function LessonPage({
         mode === "stories" && "lesson-shell-stories",
       )}
     >
-      <LessonSession
-        unit={{ ...unit, sentences }}
-        nextLesson={nextLesson}
-        nextLessonLocked={nextLessonLocked}
-        resolvedVoiceId={resolvedVoiceId}
-        defaultVoiceId={defaultVoiceId}
-        storyNarratorVoiceId={storyNarratorVoiceId}
-        speakerVoiceMap={speakerVoiceMap}
-        firstSentenceWordAudio={firstSentenceWordAudio}
-        wordQuiz={wordQuiz}
-        openerVariant={opener ? (opener.sentences ? "short" : "classic") : undefined}
-        openerSkip={opener?.skip === true || germanOpenerSkip}
-        // Today's taste story: its completion offers the full plan at 90% or more (see lib/hybrid).
-        hybridStar={
-          tasteOpen && taste
-            ? { passages: taste.premiumPassages, stories: taste.premiumStories }
-            : null
-        }
-      />
+      {opener?.scenes ? (
+        // «مشهدك» (permission openerScenes): the scene picker first, then the chosen scene's story
+        // in this same opening lesson. The first sentence's word clips belong to the ordinary text.
+        <OpenerSceneLesson
+          scenes={opener.scenes.sentences}
+          tier={opener.scenes.tier}
+          initialScene={opener.scenes.initial}
+          unit={unit}
+          nextLesson={nextLesson}
+          nextLessonLocked={nextLessonLocked}
+          resolvedVoiceId={resolvedVoiceId}
+          defaultVoiceId={defaultVoiceId}
+          storyNarratorVoiceId={storyNarratorVoiceId}
+          speakerVoiceMap={speakerVoiceMap}
+          openerVariant="scene"
+          openerSkip={opener.skip}
+        />
+      ) : (
+        <LessonSession
+          unit={{ ...unit, sentences }}
+          nextLesson={nextLesson}
+          nextLessonLocked={nextLessonLocked}
+          resolvedVoiceId={resolvedVoiceId}
+          defaultVoiceId={defaultVoiceId}
+          storyNarratorVoiceId={storyNarratorVoiceId}
+          speakerVoiceMap={speakerVoiceMap}
+          firstSentenceWordAudio={firstSentenceWordAudio}
+          wordQuiz={wordQuiz}
+          openerVariant={opener ? (opener.sentences ? "short" : "classic") : undefined}
+          openerSkip={opener?.skip === true || germanOpenerSkip}
+          // Today's taste story: its completion offers the full plan at 90% or more (see lib/hybrid).
+          hybridStar={
+            tasteOpen && taste
+              ? { passages: taste.premiumPassages, stories: taste.premiumStories }
+              : null
+          }
+        />
+      )}
       {reportProblemButton}
     </div>
   );

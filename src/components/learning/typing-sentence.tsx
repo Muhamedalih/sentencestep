@@ -96,6 +96,8 @@ interface TypingSentenceProps {
    * doesn't pass it, including Conversation and the admin preview).
    */
   showTapToStart?: boolean;
+  /** Normal mode only («مشهدك»): the tools row keeps only a visible sound button — no speed, no settings. */
+  minimalTools?: boolean;
   /** Fired once, the first time the learner taps the mobile-only "tap to start" overlay below — see `showTapToStart`'s own doc comment. */
   onStart?: () => void;
   /** Personal word cards (admin feature): when present, the current-word label shows a save star. null/undefined = the feature is off here. */
@@ -131,6 +133,7 @@ export function TypingSentence({
   wordAudioUrls,
   hasStarted = true,
   showTapToStart = false,
+  minimalTools = false,
   onStart,
   onGoBack,
   onGoForward,
@@ -538,6 +541,7 @@ export function TypingSentence({
           contentType="sentence"
           contentId={sentence.id}
           onAllAudioFailed={onAudioFailed}
+          minimal={minimalTools}
         />
       </div>
       {/* The current-word translation now lives INSIDE this centered group,

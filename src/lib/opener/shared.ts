@@ -98,15 +98,17 @@ export const OPENER_STEPS = [
   "skipped",
   "keyboard_hint",
   "audio_failed",
+  "scene",
 ] as const;
 
 /** The steps that carry a sentence number (the others carry none). */
 export function openerStepNeedsSentence(step: OpenerStep): boolean {
-  return step === "sentence" || step === "skipped" || step === "keyboard_hint";
+  // "scene" carries the picked scene's number (1 airport, 2 work, 3 university, 4 movies).
+  return step === "sentence" || step === "skipped" || step === "keyboard_hint" || step === "scene";
 }
 export type OpenerStep = (typeof OPENER_STEPS)[number];
 
-export const OPENER_VARIANTS = ["short", "classic"] as const;
+export const OPENER_VARIANTS = ["short", "classic", "scene"] as const;
 export type OpenerVariant = (typeof OPENER_VARIANTS)[number];
 
 /** The most sentences an opening lesson can have, so a made-up number is turned away. */
@@ -117,7 +119,7 @@ export function isOpenerStep(value: unknown): value is OpenerStep {
 }
 
 export function isOpenerVariant(value: unknown): value is OpenerVariant {
-  return value === "short" || value === "classic";
+  return OPENER_VARIANTS.some((variant) => variant === value);
 }
 
 /** A sentence number (1 to the most an opening lesson has), or null when it is anything else. */

@@ -97,6 +97,7 @@ export const ROLLOUT_IDS = [
   "videoShadowLook",
   "videoLaptopFit",
   "cefrLevels",
+  "openerScenes",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1175,6 +1176,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Only the look and the steps of Shadow change; the check of the reading is the same.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  openerScenes: {
+    id: "openerScenes",
+    audience: "visitor",
+    title: "Opening lesson: «مشهدك» (pick a scene, type your own story)",
+    description:
+      "The opening lesson (First Steps) starts with one question, «وين تتمنى تحچي إنجليزي؟», and four photo cards: at the airport, at work, at university, at the movies (2×2 on a phone, a row of four on a laptop, keys 1–4). The tap starts the lesson at once: a four-sentence story about the visitor there, in the second person, at the level they chose (Beginner A1–A2, Intermediate B1, Advanced B2), with the scene's photo as a band on a phone and as the picture beside the sentence on a laptop, four dots instead of the bar, and only the sound button (no Dictation, speed or settings). Finished sentences gather above as the story. The finish shows the whole story with «You» tinted, «هذه أول 4 جمل كتبتها بالإنجليزية», and today's episode of the series at the visitor's level (The Red Book, Seven Days of Snow or The Seventh Lock, episode 1, free) with «ابدأ حلقة اليوم».",
+    notes: [
+      "The texts live in twelve new draft lessons (onboarding-scene-<scene>-<tier>) that are never listed anywhere; the learner stays on their own opening lesson, so progress, the level read at sign-up and the next-lesson pick are untouched. The old lessons and their recordings are not changed.",
+      "Before opening it to anyone: the 48 new sentences need their recordings (Admin → Voice → each onboarding-scene lesson, or the Voice Studio). Until a sentence has one the lesson plays the browser voice for it.",
+      "It replaces the short text (shortOpener) for whoever has both. The finish leads to the episode instead of the opening lesson's sign-up screen.",
+      "A share of new visitors, cut by the same random token as the other opening-lesson tests (ss_vt). Every event carries variant «scene», and the pick is recorded (OPENER_STEP, step scene, n = 1 airport, 2 work, 3 university, 4 movies).",
     ],
   },
   cefrLevels: {

@@ -87,8 +87,13 @@ export const LessonSettings = forwardRef<
     className?: string;
     /** Whether a touch screen gets its own big replay button here. A screen with its own replay controls (the day's scene) leaves it out. */
     touchReplay?: boolean;
+    /** Only a sound button, visible on every screen (the opening lesson's «مشهدك»): no speed, no settings. */
+    minimal?: boolean;
   }
->(function LessonSettings({ inputRef, className, touchReplay = true, ...pronunciation }, ref) {
+>(function LessonSettings(
+  { inputRef, className, touchReplay = true, minimal = false, ...pronunciation },
+  ref,
+) {
   const { t, dir } = useLocale();
   const reducedMotion = useReducedMotion() ?? false;
   const { isActive, speedIndex, setSpeed } = usePronunciationSettings();
@@ -126,10 +131,10 @@ export const LessonSettings = forwardRef<
     [],
   );
 
-  const showSpeed = isActive;
+  const showSpeed = isActive && !minimal;
   const showReplay = status.supported;
   const showKeySounds = soundSettings.enabled && soundSettings.volume > 0;
-  const hasAnyRow = showSpeed || showReplay || showKeySounds;
+  const hasAnyRow = !minimal && (showSpeed || showReplay || showKeySounds);
   const audioBusy = status.loading || status.playing;
 
   // Closes on a press anywhere outside, and on Escape. Escape is only
@@ -227,7 +232,7 @@ export const LessonSettings = forwardRef<
       {/* Touch devices have no Shift key, so the replay and speed controls live
           on the screen itself (one tap each) instead of behind the gear. Fine
           pointers keep the original gear-only layout. */}
-      {showReplay && touchReplay && (
+      {showReplay && (touchReplay || minimal) && (
         <button
           type="button"
           onMouseDown={keepInputFocus}
@@ -238,6 +243,7 @@ export const LessonSettings = forwardRef<
           className={cn(
             "hidden size-14 shrink-0 items-center justify-center rounded-full bg-[var(--lesson-secondary)] text-[var(--lesson-icon)] shadow-sm transition-[transform,opacity] outline-none active:scale-95 disabled:opacity-60 pointer-coarse:flex",
             phoneUx && "max-md:size-11",
+            minimal && "flex size-11",
           )}
         >
           {status.loading ? (
@@ -271,7 +277,7 @@ export const LessonSettings = forwardRef<
         </button>
       )}
 
-      {phoneUx && phoneToolsLead && <div className="md:hidden">{phoneToolsLead}</div>}
+      {phoneUx && phoneToolsLead && !minimal && <div className="md:hidden">{phoneToolsLead}</div>}
 
       {hasAnyRow && (
         <button

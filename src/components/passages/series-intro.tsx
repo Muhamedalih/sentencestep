@@ -11,7 +11,8 @@ import { cn } from "@/lib/utils";
 
 import styles from "./series-intro.module.css";
 
-const SEEN_KEY = "ss_series_intro_seen";
+export const SERIES_INTRO_SEEN_KEY = "ss_series_intro_seen";
+const SEEN_KEY = SERIES_INTRO_SEEN_KEY;
 
 /**
  * The series explained, once per browser, the first time the Series page or an episode is opened

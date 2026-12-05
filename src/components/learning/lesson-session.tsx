@@ -47,6 +47,7 @@ import {
   type KeyboardHintKey,
   type KeyboardHintState,
 } from "@/lib/opener/help";
+import { openerSceneCopy, openerSceneDir, type OpenerSceneView } from "@/lib/opener/scenes";
 import type { OpenerStep, OpenerVariant } from "@/lib/opener/shared";
 import { MOBILE_MEDIA_QUERY, useIsMobileViewport } from "@/hooks/use-is-mobile-viewport";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -96,6 +97,9 @@ const FromMemorySession = dynamic(() =>
 );
 const LessonCompletion = dynamic(() =>
   import("@/components/learning/lesson-completion").then((m) => m.LessonCompletion),
+);
+const OpenerSceneEnd = dynamic(() =>
+  import("@/components/learning/opener-scene-end").then((m) => m.OpenerSceneEnd),
 );
 const OpeningLessonEnd = dynamic(() =>
   import("@/components/learning/opening-lesson-end").then((m) => m.OpeningLessonEnd),
@@ -151,6 +155,8 @@ export function LessonSession({
   wordQuiz,
   openerVariant,
   openerSkip = false,
+  openerScene = null,
+  startTapped = false,
 }: {
   unit: Lesson;
   nextLesson?: NextLessonRef;
@@ -176,6 +182,10 @@ export function LessonSession({
   openerVariant?: OpenerVariant;
   /** The three opening lessons only: this visitor is in the group that gets the «تخطّي الدرس» button (permission openerSkip, decided on the server). */
   openerSkip?: boolean;
+  /** «مشهدك» (permission openerScenes): the scene whose story is being typed — its photo as the band/picture, four dots, only the sound button, finished sentences gathered above, and its own finish. Null everywhere else. */
+  openerScene?: OpenerSceneView | null;
+  /** The lesson was started by a tap already (the scene card), so the phone's tap-to-start card is not shown. */
+  startTapped?: boolean;
 }) {
   // Never true in previewMode: an admin previewing content has no
   // "get started" flow underway, so the real dashboard pitch would be a
@@ -248,7 +258,7 @@ export function LessonSession({
   // that component's own per-sentence remount (key={sentence.id} below) and
   // the overlay only ever shows once per lesson session, not once per
   // sentence.
-  const [tapped, setTapped] = useState(false);
+  const [tapped, setTapped] = useState(startTapped);
   const isMobileViewport = useIsMobileViewport();
   // Below lg the box stacks above the sentence (phones and tablets alike), so it starts collapsed there.
   const stacksAboveSentence = useMediaQuery("(max-width: 1023px)");
@@ -259,7 +269,8 @@ export function LessonSession({
   // an effect below, after hydration, for the same reason sentenceIndex
   // above does).
   const features = useFeatures();
-  const dictationAvailable = features.dictation.sections[unit.mode];
+  // «مشهدك» keeps only the sound button: no Dictation.
+  const dictationAvailable = features.dictation.sections[unit.mode] && !openerScene;
   const [dictationOn, setDictationOn] = useState(false);
   // The sentence Dictation was just switched on for: only that one plays the
   // "letters dissolve into blanks" intro. Every later sentence (and a page
@@ -347,6 +358,9 @@ export function LessonSession({
   const hasTrackedAudioRef = useRef(false);
   const { prefetchPronunciation, setWordWindow, replayCurrent } = usePronunciationSettings();
   const { t, locale } = useLocale();
+  const dir = openerSceneDir(locale);
+  const sceneCopy = openerSceneCopy(locale);
+  const sceneTag = openerScene ? `${sceneCopy.tag} · ${sceneCopy.place[openerScene.id]}` : "";
   // The accuracy and the XP bar of the finish page of a daily lesson (permission sessionFinish).
   const previousLevel = getLearnerLevel(Math.max(0, xp - xpEarned));
   const sessionFinishStats = {
@@ -419,7 +433,8 @@ export function LessonSession({
   const openerSkippedRef = useRef(false);
   const showsSkipButton = openerSkip && isOpeningLesson && !isComplete;
   // The Black Friday pop-up (permission blackFriday) opens a moment after a finished lesson, story or word list.
-  useAnnounceLessonFinished(isComplete && !previewMode);
+  // Not after «مشهدك»: its finish leads to today's free episode, and a pop-up would cover it.
+  useAnnounceLessonFinished(isComplete && !previewMode && !openerScene);
   function handleSkipOpener() {
     if (openerSkippedRef.current) return;
     openerSkippedRef.current = true;
@@ -448,8 +463,9 @@ export function LessonSession({
     if (features.rollouts.todaySession && isTodayRunUrl()) setTodayStep(true);
   }, [features.rollouts.todaySession]);
   // Stories never get its recall round: they end with their own words step and finish page.
+  // «مشهدك» ends on its own finish (the story and today's episode), never the recall round.
   const usesSessionEnd = lessonUsesSessionEnd({
-    enabled: features.rollouts.sessionEnd,
+    enabled: features.rollouts.sessionEnd && !openerScene,
     previewMode,
     mode: unit.mode,
   });
@@ -922,7 +938,11 @@ export function LessonSession({
   // The phone lesson screen (permission mobilePhoneUx, below md: only): one slim top bar with the
   // exit cross, the progress bar and the count, and the Dictation switch moved into the tools row.
   const phoneBar =
-    features.rollouts.mobilePhoneUx && !isComplete && !previewMode && !showsSkipButton;
+    features.rollouts.mobilePhoneUx &&
+    !isComplete &&
+    !previewMode &&
+    !showsSkipButton &&
+    !openerScene;
   const phoneToggle =
     phoneBar && dictationAvailable ? (
       <button
@@ -982,7 +1002,26 @@ export function LessonSession({
     // bg-background + min-h-full: the shell's own backdrop only spans one screen height,
     // so on a phone, where a screen can run taller than that, this keeps the black going
     // all the way down instead of showing the page behind it.
-    <div className="bg-background flex min-h-full flex-col lg:h-full">
+    <div
+      className={cn("bg-background flex min-h-full flex-col lg:h-full", openerScene && "relative")}
+    >
+      {openerScene && (
+        // «مشهدك» on a phone: the scene's photo as a band across the top, melting into the black,
+        // under the logo row, with the scene's tag at its foot.
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[200px] bg-cover bg-center sm:hidden"
+          style={{ backgroundImage: `url(${openerScene.image})` }}
+        >
+          <span className="absolute inset-0 bg-[linear-gradient(180deg,#00000066_0%,#0000_35%,#000_100%)]" />
+          <span
+            dir={dir}
+            className="absolute top-[150px] right-5 rounded-full border border-[#ffffff33] bg-[#0009] px-3 py-[5px] text-[13px] text-white"
+          >
+            {sceneTag}
+          </span>
+        </div>
+      )}
       {/* Kept as one persistent, invisible (sr-only has no layout footprint)
           sibling outside the screen switch below, rather than duplicated
           into each of its branches — one <h1> for the whole session. */}
@@ -1006,7 +1045,7 @@ export function LessonSession({
         // its top right, a real button: a 40px-tall bordered pill on the card colour (14px text on a
         // phone, 16px from lg) whose negative vertical margins keep the row exactly as tall as the
         // plain logo row; 12px from the screen's edge on a phone, 30px on a laptop.
-        <div className="land-kb-hide flex shrink-0 items-center justify-between px-3 pt-2.5 pb-2">
+        <div className="land-kb-hide relative z-10 flex shrink-0 items-center justify-between px-3 pt-2.5 pb-2">
           <Link href="/learn" aria-label={t.marketing.dashboardLinkAriaLabel} className="flex">
             <Logo size="sm" />
           </Link>
@@ -1025,6 +1064,7 @@ export function LessonSession({
           aria-label={t.marketing.dashboardLinkAriaLabel}
           className={cn(
             "land-kb-hide flex shrink-0 items-center px-3 pt-2.5 pb-2",
+            openerScene && "relative z-10",
             showsPlainCompletion && "bg-black text-white",
             phoneBar && "max-md:hidden",
           )}
@@ -1032,6 +1072,9 @@ export function LessonSession({
           <Logo size="sm" />
         </Link>
       )}
+
+      {/* «مشهدك» on a phone: room for the band above, so the dots start at its foot. */}
+      {openerScene && <div aria-hidden="true" className="h-[150px] shrink-0 sm:hidden" />}
 
       {phoneBar && (
         <div className="flex h-[52px] shrink-0 items-center gap-2 ps-1 pe-4 md:hidden">
@@ -1102,6 +1145,19 @@ export function LessonSession({
               }
             />
           </div>
+        ) : isComplete && isOpeningLesson && openerScene ? (
+          <OpenerSceneEnd
+            key="opener-scene-end"
+            scene={openerScene.id}
+            tier={openerScene.tier}
+            image={openerScene.image}
+            sentences={unit.sentences}
+            words={unit.sentences.reduce(
+              (sum, sentence) => sum + sentence.en.trim().split(/\s+/).filter(Boolean).length,
+              0,
+            )}
+            accuracy={finalAccuracy}
+          />
         ) : isComplete && isOpeningLesson ? (
           <OpeningLessonEnd
             key="onboarding-complete"
@@ -1309,7 +1365,27 @@ export function LessonSession({
                   "compact-hide max-sm:hidden",
                 )}
               >
-                {illustrationView === "list" ? (
+                {openerScene ? (
+                  // «مشهدك» on a laptop: the scene's photo in the picture's place, with its tag.
+                  <>
+                    <LessonIllustration
+                      mode={unit.mode}
+                      lessonId={unit.id}
+                      title={sceneTag}
+                      illustrationUrl={openerScene.image}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-2xl bg-[linear-gradient(0deg,#000a,#0000_40%)]"
+                    />
+                    <span
+                      dir={dir}
+                      className="absolute bottom-[22px] left-[22px] text-lg font-semibold text-white"
+                    >
+                      {sceneTag}
+                    </span>
+                  </>
+                ) : illustrationView === "list" ? (
                   <StoryPreviousSentences
                     sentences={previousSentences}
                     resolvedVoiceId={resolvedVoiceId}
@@ -1322,7 +1398,7 @@ export function LessonSession({
                     illustrationUrl={unit.illustrationUrl}
                   />
                 )}
-                {unit.mode === "normal" && (
+                {unit.mode === "normal" && !openerScene && (
                   <div className="border-border/60 bg-background/85 absolute end-3 top-3 z-10 flex items-center gap-1 rounded-full border p-1 shadow-sm backdrop-blur-md">
                     <button
                       type="button"
@@ -1376,13 +1452,13 @@ export function LessonSession({
                 drifting toward the middle of the row. */}
             <SharedInputProvider>
               <PhoneToolsLeadProvider value={phoneToggle}>
-              <div
-                className={cn(
-                  "flex flex-col lg:h-full lg:overflow-y-auto",
-                  unit.mode === "stories" && "relative",
-                )}
-              >
-                {/* Soft spotlight behind the sentence column, Stories mode only
+                <div
+                  className={cn(
+                    "flex flex-col lg:h-full lg:overflow-y-auto",
+                    unit.mode === "stories" && "relative",
+                  )}
+                >
+                  {/* Soft spotlight behind the sentence column, Stories mode only
                   — a still, off-center radial glow (not centered on the
                   column, which would visibly compete with the sentence text
                   sitting above/left of true center) that reads as ambient
@@ -1391,75 +1467,123 @@ export function LessonSession({
                   breaks up. pointer-events-none + -z-10 keep it purely
                   decorative and never in the way of the textbox/buttons
                   above it. */}
-                {unit.mode === "stories" && (
+                  {unit.mode === "stories" && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 -z-10"
+                      style={{
+                        background:
+                          "radial-gradient(60% 50% at 50% 35%, color-mix(in oklch, var(--lesson-primary) 10%, transparent), transparent 70%)",
+                      }}
+                    />
+                  )}
                   <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 -z-10"
-                    style={{
-                      background:
-                        "radial-gradient(60% 50% at 50% 35%, color-mix(in oklch, var(--lesson-primary) 10%, transparent), transparent 70%)",
-                    }}
-                  />
-                )}
-                <div
-                  className={cn(
-                    unit.mode === "stories"
-                      ? "shrink-0 px-6 pt-4 lg:px-12 lg:pt-5"
-                      : "shrink-0 px-6 pt-4 lg:px-16 lg:pt-5",
-                    phoneBar && "max-md:pt-0",
-                  )}
-                >
-                  {previewMode && (
-                    <div className="border-accent/40 bg-accent/10 text-accent-foreground mb-4 rounded-lg border px-4 py-2.5 text-sm font-medium">
-                      {t.wordLists.previewModeNotice}
-                    </div>
-                  )}
-                  {/* Centered on this column's own width (matching the
+                    className={cn(
+                      unit.mode === "stories"
+                        ? "shrink-0 px-6 pt-4 lg:px-12 lg:pt-5"
+                        : "shrink-0 px-6 pt-4 lg:px-16 lg:pt-5",
+                      phoneBar && "max-md:pt-0",
+                    )}
+                  >
+                    {previewMode && (
+                      <div className="border-accent/40 bg-accent/10 text-accent-foreground mb-4 rounded-lg border px-4 py-2.5 text-sm font-medium">
+                        {t.wordLists.previewModeNotice}
+                      </div>
+                    )}
+                    {/* Centered on this column's own width (matching the
                       counter/progress bar right below it), not the full
                       page width — the illustration column to the side isn't
                       part of what it's centered against. aria-hidden since
                       it restates the same title the sr-only <h1>
                       (sessionLabel, above) already gives assistive tech. */}
-                  <div
-                    aria-hidden="true"
-                    className={cn(
-                      "compact-hide mb-1.5 text-center text-base font-semibold tracking-wide text-balance text-[var(--lesson-title)] sm:text-lg",
-                      phoneBar && "max-md:hidden",
-                    )}
-                  >
-                    {unit.title}
-                  </div>
-                  <div className={cn("land-kb-hide mb-3 flex flex-col gap-1.5", phoneBar && "max-md:hidden")}>
-                    {unit.mode !== "stories" && (
-                      <div className="flex items-center justify-end gap-1" dir="ltr">
-                        {sentenceIndex > 0 && (
-                          <button
-                            type="button"
-                            onClick={handleGoBackSentence}
-                            aria-label={t.lesson.previousSentenceButton}
-                            title={t.lesson.previousSentenceButton}
-                            className="text-muted-foreground hover:text-foreground hover:bg-muted -my-1 flex size-6 shrink-0 items-center justify-center rounded-full transition-colors pointer-coarse:-my-2 pointer-coarse:size-11"
+                    {openerScene && (
+                      // «مشهدك»: four dots in place of the title, counter and bar; the sentences
+                      // already typed gather above as the visitor's story; a short hint on the first.
+                      <div className="mb-3">
+                        <div className="flex gap-1.5" dir="ltr" aria-hidden="true">
+                          {unit.sentences.map((entry, index) => (
+                            <i
+                              key={entry.id}
+                              className={cn(
+                                "block h-1 flex-1 rounded",
+                                index <= sentenceIndex ? "bg-[#6e78f0]" : "bg-[#2a2a2e]",
+                              )}
+                            />
+                          ))}
+                        </div>
+                        {sentenceIndex > 0 ? (
+                          <p
+                            dir="ltr"
+                            className="mt-3 text-[16px] leading-[1.55] text-[#9d9ea5] lg:mt-6 lg:text-[26px]"
                           >
-                            <ChevronLeft className="size-3.5" aria-hidden="true" />
-                          </button>
-                        )}
-                        <span className="text-muted-foreground shrink-0 text-sm font-medium">
-                          {Math.min(sentenceIndex + 1, total)} / {total}
-                        </span>
-                        {sentenceIndex < maxSentenceIndexReached && (
-                          <button
-                            type="button"
-                            onClick={handleGoForwardSentence}
-                            aria-label={t.lesson.nextSentenceButton}
-                            title={t.lesson.nextSentenceButton}
-                            className="text-muted-foreground hover:text-foreground hover:bg-muted -my-1 flex size-6 shrink-0 items-center justify-center rounded-full transition-colors pointer-coarse:-my-2 pointer-coarse:size-11"
+                            {unit.sentences.slice(0, sentenceIndex).map((entry, index) => (
+                              <b key={entry.id} className="font-semibold text-[#c9c9ce]">
+                                {index > 0 && " "}
+                                {entry.en.trim().replace(/[.!?]*$/, ".")}
+                              </b>
+                            ))}
+                          </p>
+                        ) : (
+                          <p
+                            dir={dir}
+                            className="mt-3 text-start text-[14px] text-[#8d8e95] lg:mt-6 lg:text-[19px]"
                           >
-                            <ChevronRight className="size-3.5" aria-hidden="true" />
-                          </button>
+                            {sceneCopy.listen}
+                            <span className="text-[#6f7077] max-lg:hidden">
+                              {" "}
+                              — {sceneCopy.aboutYou}
+                            </span>
+                          </p>
                         )}
                       </div>
                     )}
-                    {/* How much of the lesson is already behind the learner —
+                    <div
+                      aria-hidden="true"
+                      className={cn(
+                        "compact-hide mb-1.5 text-center text-base font-semibold tracking-wide text-balance text-[var(--lesson-title)] sm:text-lg",
+                        phoneBar && "max-md:hidden",
+                        openerScene && "hidden",
+                      )}
+                    >
+                      {unit.title}
+                    </div>
+                    <div
+                      className={cn(
+                        "land-kb-hide mb-3 flex flex-col gap-1.5",
+                        phoneBar && "max-md:hidden",
+                        openerScene && "hidden",
+                      )}
+                    >
+                      {unit.mode !== "stories" && (
+                        <div className="flex items-center justify-end gap-1" dir="ltr">
+                          {sentenceIndex > 0 && (
+                            <button
+                              type="button"
+                              onClick={handleGoBackSentence}
+                              aria-label={t.lesson.previousSentenceButton}
+                              title={t.lesson.previousSentenceButton}
+                              className="text-muted-foreground hover:text-foreground hover:bg-muted -my-1 flex size-6 shrink-0 items-center justify-center rounded-full transition-colors pointer-coarse:-my-2 pointer-coarse:size-11"
+                            >
+                              <ChevronLeft className="size-3.5" aria-hidden="true" />
+                            </button>
+                          )}
+                          <span className="text-muted-foreground shrink-0 text-sm font-medium">
+                            {Math.min(sentenceIndex + 1, total)} / {total}
+                          </span>
+                          {sentenceIndex < maxSentenceIndexReached && (
+                            <button
+                              type="button"
+                              onClick={handleGoForwardSentence}
+                              aria-label={t.lesson.nextSentenceButton}
+                              title={t.lesson.nextSentenceButton}
+                              className="text-muted-foreground hover:text-foreground hover:bg-muted -my-1 flex size-6 shrink-0 items-center justify-center rounded-full transition-colors pointer-coarse:-my-2 pointer-coarse:size-11"
+                            >
+                              <ChevronRight className="size-3.5" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
+                      )}
+                      {/* How much of the lesson is already behind the learner —
                       complements the counter above rather than duplicating
                       it: the counter reads as "position," this reads as
                       "how far I've come." Deliberately thinner than the
@@ -1470,230 +1594,237 @@ export function LessonSession({
                       (alongside the story label/reading time/sound button)
                       instead of duplicating it up here — this bar is all
                       that's left of the original counter row for that mode. */}
-                    <Progress value={(sentenceIndex / total) * 100} className="h-1" />
-                    {dictationAvailable && (
-                      // Under the progress bar, big and labelled as a switch:
-                      // Dictation is a different way to play the lesson, so it
-                      // has to read as a clear on/off choice, not a tag.
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={dictationOn}
-                        onClick={handleToggleDictation}
-                        title={dictationOn ? t.dictation.toggleTitleOn : t.dictation.toggleTitleOff}
-                        className={cn(
-                          "kb-hide mt-2 flex h-11 w-fit items-center gap-3 self-center rounded-full border-2 pr-3 pl-4 text-sm font-semibold shadow-sm transition-all duration-200 active:scale-[0.97]",
-                          dictationOn
-                            ? "border-[var(--lesson-primary)] bg-[var(--lesson-secondary)] text-[var(--lesson-icon)] shadow-[var(--lesson-primary)]/20"
-                            : "border-border bg-card/70 text-foreground/80 hover:bg-muted hover:border-[var(--lesson-primary)]/60",
-                        )}
-                      >
-                        <Headphones className="size-5" aria-hidden="true" />
-                        <span>{t.dictation.toggleLabel}</span>
-                        <span
-                          aria-hidden="true"
+                      <Progress value={(sentenceIndex / total) * 100} className="h-1" />
+                      {dictationAvailable && (
+                        // Under the progress bar, big and labelled as a switch:
+                        // Dictation is a different way to play the lesson, so it
+                        // has to read as a clear on/off choice, not a tag.
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={dictationOn}
+                          onClick={handleToggleDictation}
+                          title={
+                            dictationOn ? t.dictation.toggleTitleOn : t.dictation.toggleTitleOff
+                          }
                           className={cn(
-                            "relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200",
-                            dictationOn ? "bg-[var(--lesson-primary)]" : "bg-foreground/25",
+                            "kb-hide mt-2 flex h-11 w-fit items-center gap-3 self-center rounded-full border-2 pr-3 pl-4 text-sm font-semibold shadow-sm transition-all duration-200 active:scale-[0.97]",
+                            dictationOn
+                              ? "border-[var(--lesson-primary)] bg-[var(--lesson-secondary)] text-[var(--lesson-icon)] shadow-[var(--lesson-primary)]/20"
+                              : "border-border bg-card/70 text-foreground/80 hover:bg-muted hover:border-[var(--lesson-primary)]/60",
                           )}
                         >
+                          <Headphones className="size-5" aria-hidden="true" />
+                          <span>{t.dictation.toggleLabel}</span>
                           <span
+                            aria-hidden="true"
                             className={cn(
-                              "absolute top-0.5 size-5 rounded-full bg-white shadow transition-all duration-200",
-                              dictationOn ? "left-[22px]" : "left-0.5",
+                              "relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200",
+                              dictationOn ? "bg-[var(--lesson-primary)]" : "bg-foreground/25",
                             )}
-                          />
-                        </span>
-                      </button>
-                    )}
+                          >
+                            <span
+                              className={cn(
+                                "absolute top-0.5 size-5 rounded-full bg-white shadow transition-all duration-200",
+                                dictationOn ? "left-[22px]" : "left-0.5",
+                              )}
+                            />
+                          </span>
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-                <div
-                  className={cn(
-                    unit.mode === "stories"
-                      ? // justify-start (not justify-center, unlike every
-                        // other mode here): Stories' own header row (story
-                        // label + counter, see TypingSentence's stories
-                        // branch) used to be part of this same centered
-                        // block, which on a tall lg:+ viewport visibly
-                        // floated it far below the progress bar right above
-                        // it. That header now sits right after this div's
-                        // own top edge; TypingSentence's stories branch
-                        // recreates the centering ONLY for the word
-                        // label/sentence/translation/stats group below its
-                        // header (its own lg:flex-1 lg:justify-center
-                        // wrapper), matching the "normal" branch's identical
-                        // existing pattern for the same split.
-                        "relative flex flex-1 flex-col justify-start px-6 pb-8 lg:px-12"
-                      : unit.mode === "normal"
-                        ? "relative flex flex-1 flex-col justify-center px-6 pb-8 lg:justify-center lg:px-16"
-                        : "relative flex flex-1 flex-col justify-center px-6 pb-8 lg:justify-start lg:px-16",
-                    phoneBar && "max-md:justify-start max-md:pt-2 max-md:pb-4",
-                  )}
-                >
-                  {/* The one typing input for every sentence (see shared-input.tsx). Before the sentences so it is attached first. */}
-                  <SharedInputHost />
-                  {sentence &&
-                    (() => {
-                      const quizQuestion = quiz?.questions[quiz.index];
-                      const handedOver = carryOver?.sentenceId === sentence.id ? carryOver : null;
-                      const typingSentence =
-                        dictationAvailable && dictationOn && !handedOver ? (
-                          <DictationSentence
-                            key={`dictation-${sentence.id}`}
-                            sentence={sentence}
-                            mode={unit.mode}
-                            resolvedVoiceId={resolvedVoiceId}
-                            speakerVoiceMap={speakerVoiceMap}
-                            showWordBlanks={features.dictation.showWordBlanks}
-                            playIntro={dictationIntroFor === sentence.id}
-                            wordAudioUrls={sentenceIndex === 0 ? firstSentenceWordAudio : undefined}
-                            hasStarted={hasStarted}
-                            onStart={handleStart}
-                            onAudioPlay={handleAudioPlay}
-                            onKeystroke={() => {
-                              trackOpener("key");
-                              play("letter");
-                              vibrateLightly();
-                            }}
-                            onExact={playSentenceCompleteSound}
-                            onComplete={handleDictationComplete}
-                            letterByLetter={features.dictation.letterByLetter}
-                            // A practice try (the retry button) sounds like any other but
-                            // only the first try goes into the lesson's tallies.
-                            onCorrectLetter={(counted) => {
-                              trackOpener("key");
-                              if (counted) correctCountRef.current += 1;
-                              play("letter");
-                              vibrateLightly();
-                            }}
-                            onErrorLetter={(counted) => {
-                              trackOpener("key");
-                              if (counted) errorCountRef.current += 1;
-                              play("error");
-                              vibrateLightly();
-                            }}
-                            helpFreeStreak={helpFreeStreak}
-                            giftStars={giftState.gifts}
-                            giftRun={giftState.run}
-                            onGiveUp={handleDictationGiveUp}
-                            onProgress={(progress) => {
-                              dictationProgressRef.current = progress;
-                            }}
-                            storyTitle={unit.title}
-                            sentenceNumber={sentenceIndex + 1}
-                            totalSentences={total}
-                            storyTimeRemainingLabel={storyTimeRemainingLabel}
-                            onGoBack={handleGoBackSentence}
-                            onGoForward={
-                              sentenceIndex < maxSentenceIndexReached
-                                ? handleGoForwardSentence
-                                : undefined
-                            }
-                          />
-                        ) : (
-                          <TypingSentence
-                            key={sentence.id}
-                            sentence={sentence}
-                            mode={unit.mode}
-                            resolvedVoiceId={resolvedVoiceId}
-                            speakerVoiceMap={speakerVoiceMap}
-                            wordAudioUrls={sentenceIndex === 0 ? firstSentenceWordAudio : undefined}
-                            onComplete={handleSentenceComplete}
-                            onCorrectLetter={() => {
-                              trackOpener("key");
-                              noteHelpKey({ type: "correct" });
-                              correctCountRef.current += 1;
-                              play("letter");
-                              vibrateLightly();
-                            }}
-                            onErrorLetter={(char) => {
-                              trackOpener("key");
-                              noteHelpKey({ type: "wrong", char });
-                              errorCountRef.current += 1;
-                              play("error");
-                              vibrateLightly();
-                            }}
-                            onAudioPlay={handleAudioPlay}
-                            onSentenceMistakes={previewMode ? undefined : handleSentenceMistakes}
-                            storyTitle={unit.title}
-                            sentenceNumber={sentenceIndex + 1}
-                            totalSentences={total}
-                            storyTimeRemainingLabel={storyTimeRemainingLabel}
-                            hasStarted={hasStarted}
-                            showTapToStart={!tapped}
-                            onStart={handleStart}
-                            onAudioFailed={openerTracking ? handleAudioFailed : undefined}
-                            belowTranslation={
-                              showsOpenerHelp && (keyboardHint.visible || audioFailed) ? (
-                                <>
-                                  {keyboardHint.visible && (
-                                    <KeyboardHint phone={isMobileViewport} />
-                                  )}
-                                  {audioFailed && <AudioFailedNote onRetry={handleRetryAudio} />}
-                                </>
-                              ) : null
-                            }
-                            wordCards={wordCards}
-                            initialTyped={handedOver?.typed}
-                            initialMistakes={handedOver?.mistakes}
-                            onGoBack={handleGoBackSentence}
-                            onGoForward={
-                              sentenceIndex < maxSentenceIndexReached
-                                ? handleGoForwardSentence
-                                : undefined
-                            }
-                          />
-                        );
-                      // Stories only: a plain mount-in transition (no
-                      // AnimatePresence, no exit) so each new sentence visibly
-                      // slides in from the right and settles at its normal
-                      // position — see TypingSentence's own doc comment for
-                      // why an exit animation on this subtree (two useSpeech
-                      // instances plus a layout-effect-driven underline) is
-                      // deliberately avoided.
-                      if (unit.mode !== "stories") return typingSentence;
-                      return (
-                        <motion.div
-                          key={sentence.id}
-                          initial={{ opacity: 0, x: 28 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={transitions.snappy}
-                          // lg:flex lg:h-full lg:flex-col: without this, this
-                          // plain wrapper has no height of its own at lg:+ (a
-                          // flex child's height defaults to its content, not
-                          // its flex-column parent's), which broke the
-                          // percentage-based lg:h-full TypingSentence's own
-                          // stories-branch root relies on to fill this row —
-                          // silently collapsing that root to its own content
-                          // height and, with it, the lg:flex-1/justify-center
-                          // wrapper inside it (see that branch's own doc
-                          // comment) that re-centers the word label/sentence/
-                          // translation/stats group below the now top-pinned
-                          // header. This class chain is what makes that
-                          // height actually reach TypingSentence.
-                          className="lg:flex lg:h-full lg:flex-col"
-                        >
-                          {quizQuestion ? (
-                            <StoryWordQuiz
-                              key={quizQuestion.id}
-                              question={quizQuestion}
-                              voiceId={storyNarratorVoiceId ?? defaultVoiceId}
-                              number={
-                                (wordQuiz?.findIndex((q) => q.id === quizQuestion.id) ?? 0) + 1
+                  <div
+                    className={cn(
+                      unit.mode === "stories"
+                        ? // justify-start (not justify-center, unlike every
+                          // other mode here): Stories' own header row (story
+                          // label + counter, see TypingSentence's stories
+                          // branch) used to be part of this same centered
+                          // block, which on a tall lg:+ viewport visibly
+                          // floated it far below the progress bar right above
+                          // it. That header now sits right after this div's
+                          // own top edge; TypingSentence's stories branch
+                          // recreates the centering ONLY for the word
+                          // label/sentence/translation/stats group below its
+                          // header (its own lg:flex-1 lg:justify-center
+                          // wrapper), matching the "normal" branch's identical
+                          // existing pattern for the same split.
+                          "relative flex flex-1 flex-col justify-start px-6 pb-8 lg:px-12"
+                        : unit.mode === "normal"
+                          ? "relative flex flex-1 flex-col justify-center px-6 pb-8 lg:justify-center lg:px-16"
+                          : "relative flex flex-1 flex-col justify-center px-6 pb-8 lg:justify-start lg:px-16",
+                      phoneBar && "max-md:justify-start max-md:pt-2 max-md:pb-4",
+                    )}
+                  >
+                    {/* The one typing input for every sentence (see shared-input.tsx). Before the sentences so it is attached first. */}
+                    <SharedInputHost />
+                    {sentence &&
+                      (() => {
+                        const quizQuestion = quiz?.questions[quiz.index];
+                        const handedOver = carryOver?.sentenceId === sentence.id ? carryOver : null;
+                        const typingSentence =
+                          dictationAvailable && dictationOn && !handedOver ? (
+                            <DictationSentence
+                              key={`dictation-${sentence.id}`}
+                              sentence={sentence}
+                              mode={unit.mode}
+                              resolvedVoiceId={resolvedVoiceId}
+                              speakerVoiceMap={speakerVoiceMap}
+                              showWordBlanks={features.dictation.showWordBlanks}
+                              playIntro={dictationIntroFor === sentence.id}
+                              wordAudioUrls={
+                                sentenceIndex === 0 ? firstSentenceWordAudio : undefined
                               }
-                              total={wordQuiz?.length ?? 1}
-                              onResult={handleQuizResult}
-                              onDone={handleQuizDone}
+                              hasStarted={hasStarted}
+                              onStart={handleStart}
+                              onAudioPlay={handleAudioPlay}
+                              onKeystroke={() => {
+                                trackOpener("key");
+                                play("letter");
+                                vibrateLightly();
+                              }}
+                              onExact={playSentenceCompleteSound}
+                              onComplete={handleDictationComplete}
+                              letterByLetter={features.dictation.letterByLetter}
+                              // A practice try (the retry button) sounds like any other but
+                              // only the first try goes into the lesson's tallies.
+                              onCorrectLetter={(counted) => {
+                                trackOpener("key");
+                                if (counted) correctCountRef.current += 1;
+                                play("letter");
+                                vibrateLightly();
+                              }}
+                              onErrorLetter={(counted) => {
+                                trackOpener("key");
+                                if (counted) errorCountRef.current += 1;
+                                play("error");
+                                vibrateLightly();
+                              }}
+                              helpFreeStreak={helpFreeStreak}
+                              giftStars={giftState.gifts}
+                              giftRun={giftState.run}
+                              onGiveUp={handleDictationGiveUp}
+                              onProgress={(progress) => {
+                                dictationProgressRef.current = progress;
+                              }}
+                              storyTitle={unit.title}
+                              sentenceNumber={sentenceIndex + 1}
+                              totalSentences={total}
+                              storyTimeRemainingLabel={storyTimeRemainingLabel}
+                              onGoBack={handleGoBackSentence}
+                              onGoForward={
+                                sentenceIndex < maxSentenceIndexReached
+                                  ? handleGoForwardSentence
+                                  : undefined
+                              }
                             />
                           ) : (
-                            typingSentence
-                          )}
-                        </motion.div>
-                      );
-                    })()}
+                            <TypingSentence
+                              key={sentence.id}
+                              sentence={sentence}
+                              mode={unit.mode}
+                              resolvedVoiceId={resolvedVoiceId}
+                              speakerVoiceMap={speakerVoiceMap}
+                              wordAudioUrls={
+                                sentenceIndex === 0 ? firstSentenceWordAudio : undefined
+                              }
+                              onComplete={handleSentenceComplete}
+                              onCorrectLetter={() => {
+                                trackOpener("key");
+                                noteHelpKey({ type: "correct" });
+                                correctCountRef.current += 1;
+                                play("letter");
+                                vibrateLightly();
+                              }}
+                              onErrorLetter={(char) => {
+                                trackOpener("key");
+                                noteHelpKey({ type: "wrong", char });
+                                errorCountRef.current += 1;
+                                play("error");
+                                vibrateLightly();
+                              }}
+                              onAudioPlay={handleAudioPlay}
+                              onSentenceMistakes={previewMode ? undefined : handleSentenceMistakes}
+                              storyTitle={unit.title}
+                              sentenceNumber={sentenceIndex + 1}
+                              totalSentences={total}
+                              storyTimeRemainingLabel={storyTimeRemainingLabel}
+                              hasStarted={hasStarted}
+                              showTapToStart={!tapped}
+                              minimalTools={Boolean(openerScene)}
+                              onStart={handleStart}
+                              onAudioFailed={openerTracking ? handleAudioFailed : undefined}
+                              belowTranslation={
+                                showsOpenerHelp && (keyboardHint.visible || audioFailed) ? (
+                                  <>
+                                    {keyboardHint.visible && (
+                                      <KeyboardHint phone={isMobileViewport} />
+                                    )}
+                                    {audioFailed && <AudioFailedNote onRetry={handleRetryAudio} />}
+                                  </>
+                                ) : null
+                              }
+                              wordCards={wordCards}
+                              initialTyped={handedOver?.typed}
+                              initialMistakes={handedOver?.mistakes}
+                              onGoBack={handleGoBackSentence}
+                              onGoForward={
+                                sentenceIndex < maxSentenceIndexReached
+                                  ? handleGoForwardSentence
+                                  : undefined
+                              }
+                            />
+                          );
+                        // Stories only: a plain mount-in transition (no
+                        // AnimatePresence, no exit) so each new sentence visibly
+                        // slides in from the right and settles at its normal
+                        // position — see TypingSentence's own doc comment for
+                        // why an exit animation on this subtree (two useSpeech
+                        // instances plus a layout-effect-driven underline) is
+                        // deliberately avoided.
+                        if (unit.mode !== "stories") return typingSentence;
+                        return (
+                          <motion.div
+                            key={sentence.id}
+                            initial={{ opacity: 0, x: 28 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={transitions.snappy}
+                            // lg:flex lg:h-full lg:flex-col: without this, this
+                            // plain wrapper has no height of its own at lg:+ (a
+                            // flex child's height defaults to its content, not
+                            // its flex-column parent's), which broke the
+                            // percentage-based lg:h-full TypingSentence's own
+                            // stories-branch root relies on to fill this row —
+                            // silently collapsing that root to its own content
+                            // height and, with it, the lg:flex-1/justify-center
+                            // wrapper inside it (see that branch's own doc
+                            // comment) that re-centers the word label/sentence/
+                            // translation/stats group below the now top-pinned
+                            // header. This class chain is what makes that
+                            // height actually reach TypingSentence.
+                            className="lg:flex lg:h-full lg:flex-col"
+                          >
+                            {quizQuestion ? (
+                              <StoryWordQuiz
+                                key={quizQuestion.id}
+                                question={quizQuestion}
+                                voiceId={storyNarratorVoiceId ?? defaultVoiceId}
+                                number={
+                                  (wordQuiz?.findIndex((q) => q.id === quizQuestion.id) ?? 0) + 1
+                                }
+                                total={wordQuiz?.length ?? 1}
+                                onResult={handleQuizResult}
+                                onDone={handleQuizDone}
+                              />
+                            ) : (
+                              typingSentence
+                            )}
+                          </motion.div>
+                        );
+                      })()}
+                  </div>
                 </div>
-              </div>
               </PhoneToolsLeadProvider>
             </SharedInputProvider>
           </div>
