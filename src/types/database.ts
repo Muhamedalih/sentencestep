@@ -265,6 +265,7 @@ export interface Database {
           level: "A1" | "A2" | "B1" | "B2";
           clip_from: number | null;
           clip_to: number | null;
+          text_from: "captions" | "speech";
           status: "queued" | "working" | "ready" | "published" | "failed";
           step: string | null;
           error: string | null;
@@ -287,6 +288,7 @@ export interface Database {
           level?: "A1" | "A2" | "B1" | "B2";
           clip_from?: number | null;
           clip_to?: number | null;
+          text_from?: "captions" | "speech";
           status?: "queued" | "working" | "ready" | "published" | "failed";
           step?: string | null;
           error?: string | null;

@@ -1,9 +1,11 @@
-"""The video's own MANUAL English captions (never YouTube's automatic ones), cleaned for a lesson.
+"""The video's own English captions, cleaned for a lesson.
 
-When a video has them, the lesson's text is copied from them word for word: the aligner only finds
-where each word is said. Speech recognition writes the text only when there are none.
+The Admin picks the text's source for each video. "captions": the lesson's text is copied from the
+video's captions word for word (the aligner only finds where each word is said): its manual ones, or
+YouTube's automatic ones when it has no manual ones (their capitals and ">>" cleaned). "speech": speech
+recognition writes the text. With "captions" and no captions at all, speech recognition writes it too.
 
-usage (a test): python captions.py <youtube id>
+usage (a test): python captions.py <youtube id> [--auto]
 """
 import html, json, os, re, subprocess, sys
 
@@ -22,7 +24,19 @@ GAP_CUT = 1.5
 
 def english_track(meta):
     """The language code of the manual English captions, or None."""
-    subs = meta.get("subtitles") or {}
+    return _english_code(meta.get("subtitles") or {})
+
+
+def auto_track(meta):
+    """The language code of YouTube's automatic English captions (the original language's first), or None."""
+    auto = meta.get("automatic_captions") or {}
+    for code in ("en-orig", "en"):
+        if code in auto:
+            return code
+    return None
+
+
+def _english_code(subs):
     codes = [c for c in subs if c.lower() == "en" or c.lower().startswith("en-") or c.lower().startswith("en_")]
     codes = [c for c in codes if "live_chat" not in c]
     if not codes:
@@ -34,6 +48,7 @@ def clean_text(text):
     text = html.unescape(text).replace("\n", " ")
     text = TAGS.sub(" ", text)
     text = SPEAKER.sub("", text.strip())
+    text = re.sub(r"(^|\s)>>\s*", r"\1", text)  # the speaker change mark of automatic captions
     text = re.sub(r"(^|\s)[-–—]\s+", r"\1", text)  # "- Hi. - Hello." (two speakers in one cue)
     text = re.sub(r"\s+", " ", text).strip()
     return text
@@ -74,22 +89,79 @@ def parse_json3(data):
     return out
 
 
-def fetch(yt, vid, meta, work):
+def fetch(yt, vid, meta, work, auto=False):
     """[{s, e, t}] of the manual English captions, or None when the video has none."""
-    code = english_track(meta)
+    code = auto_track(meta) if auto else english_track(meta)
     if not code:
         return None
     base = os.path.join(work, "captions")
     for f in os.listdir(work):
         if f.startswith("captions.") and f.endswith(".json3"):
             os.remove(os.path.join(work, f))
-    yt("--skip-download", "--write-subs", "--sub-langs", code, "--sub-format", "json3", "-o", base, "--", vid)
+    yt("--skip-download", "--write-auto-subs" if auto else "--write-subs", "--sub-langs", code,
+       "--sub-format", "json3", "-o", base, "--", vid)
     got = [f for f in os.listdir(work) if f.startswith("captions.") and f.endswith(".json3")]
     if not got:
         return None
     data = json.load(open(os.path.join(work, got[0]), encoding="utf-8"))
     cues = parse_json3(data)
+    if cues and auto:
+        cues = fix_capitals(cues)
     return cues or None
+
+
+def fetch_any(yt, vid, meta, work):
+    """(cues, "manual" | "auto"): the manual English captions, else YouTube's automatic ones; (None, None)
+    when the video has neither."""
+    cues = fetch(yt, vid, meta, work)
+    if cues:
+        return cues, "manual"
+    cues = fetch(yt, vid, meta, work, auto=True)
+    return (cues, "auto") if cues else (None, None)
+
+
+WORD = re.compile(r"[A-Za-z][A-Za-z']*")
+
+
+def fix_capitals(cues):
+    """YouTube's automatic captions shout whole stretches ("YOU'RE A GOOD looking group."): a word in
+    capitals takes the way the same word is written elsewhere in the captions ("Marty"), else small
+    letters ("I" stays); then every sentence starts with a capital."""
+    seen = {}
+    for c in cues:
+        for w in WORD.findall(c["t"]):
+            if not (w.isupper() and len(w) > 1):
+                seen.setdefault(w.lower(), {}).setdefault(w, 0)
+                seen[w.lower()][w] += 1
+
+    def word(m):
+        w = m.group(0)
+        if w == "A":  # "A GOOD" (a sentence's first word gets its capital back below)
+            return "a"
+        if not (w.isupper() and len(w) > 1):
+            return w
+        low = w.lower()
+        if low == "i" or low.startswith("i'"):
+            return "I" + low[1:]
+        forms = seen.get(low)
+        if forms:
+            # The commonest form, a capital one only when the word never appears in small letters.
+            if low in forms:
+                return low
+            return max(forms.items(), key=lambda kv: kv[1])[0]
+        return low
+
+    out, start = [], True
+    for c in cues:
+        t = WORD.sub(word, c["t"])
+        parts = re.split(r"([.?!…][\"')\]]*\s+)", t)
+        for i in range(0, len(parts), 2):
+            if (i > 0 or start) and parts[i]:
+                parts[i] = parts[i][0].upper() + parts[i][1:]
+        t = "".join(parts)
+        start = bool(SENT_END.search(t))
+        out.append({**c, "t": t})
+    return out
 
 
 def windows(cues, start=None, end=None):
@@ -120,7 +192,7 @@ if __name__ == "__main__":
     meta = json.loads(prepare.yt("-J", "--", vid).stdout)
     work = os.path.join(HERE, "jobs", vid)
     os.makedirs(work, exist_ok=True)
-    cues = fetch(prepare.yt, vid, meta, work)
-    print("manual captions:", english_track(meta), "cues:", len(cues or []))
+    cues = fetch(prepare.yt, vid, meta, work, auto="--auto" in sys.argv)
+    print("manual captions:", english_track(meta), "automatic:", auto_track(meta), "cues:", len(cues or []))
     for w in windows(cues or [])[:8]:
         print(w["start"], w["end"], w["text"])

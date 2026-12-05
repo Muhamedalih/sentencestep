@@ -21,6 +21,10 @@ export interface CaptionCue {
 export interface FactoryEvidence {
   /** Where the lesson's English came from. */
   text: "captions" | "speech";
+  /** With captions: the video's manual ones or YouTube's automatic ones. */
+  captions?: "manual" | "auto" | null;
+  /** What the Admin asked for (rows made before the choice have none: they asked for captions). */
+  asked?: "captions" | "speech";
   cues?: CaptionCue[];
   /** [start, end] of every stretch where the voice track is loud. */
   speech?: [number, number][];
@@ -148,11 +152,18 @@ export function checkFactoryLesson(
   const spots: Omit<Spot, "ok">[] = [];
   const cues = evidence?.text === "captions" ? (evidence.cues ?? []) : [];
 
-  // 1 · The text is the captions' text, word for word; no word said twice in a row by mistake.
+  // 1 · The text is the captions' text, word for word; no word said twice in a row by mistake. Words
+  // joined by a hyphen or a comma are repeated on purpose ("Chugga -chugga", "Ha -ha -ha", "No, no").
   sentences.forEach((s) => {
-    const words = tokens(s.en);
+    const raw = splitWords(s.en).filter((word) => bareWord(word));
+    const words = raw.map(bareWord);
     for (let at = 1; at < words.length; at += 1)
-      if (words[at] === words[at - 1] && words[at]!.length > 1)
+      if (
+        words[at] === words[at - 1] &&
+        words[at]!.length > 1 &&
+        !/^[-‐–]/.test(raw[at]!) &&
+        !/[-‐–,]$/.test(raw[at - 1]!)
+      )
         spots.push({
           key: `1:repeat:${s.id}:${at}`,
           check: 1,
@@ -208,7 +219,10 @@ export function checkFactoryLesson(
       check: 1,
       at: sentences[0]?.startSeconds ?? 0,
       to: sentences[0]?.endSeconds ?? 0,
-      message: "The video has no manual captions: the text was written by speech recognition",
+      message:
+        evidence?.asked === "speech"
+          ? "The text was written by our speech system (as you chose): listen to it once"
+          : "The video has no captions: the text was written by speech recognition",
       blocker: false,
     });
   }
@@ -367,6 +381,8 @@ export function evidenceFrom(value: unknown): FactoryEvidence | null {
   const number = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
   return {
     text: raw.text === "captions" ? "captions" : "speech",
+    captions: raw.captions === "manual" || raw.captions === "auto" ? raw.captions : null,
+    asked: raw.asked === "speech" ? "speech" : "captions",
     cues: Array.isArray(raw.cues)
       ? raw.cues.filter((c) => c && number(c.s) && number(c.e) && typeof c.t === "string")
       : [],

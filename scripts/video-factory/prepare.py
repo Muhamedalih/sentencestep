@@ -1,6 +1,7 @@
 """One YouTube link -> a draft video lesson (English sentences, stops, every word's start and end).
 
 usage: python prepare.py <youtube link or id> [--start S] [--end E] [--slug my-video] [--level B1] [--keep-audio]
+                         [--text captions|speech]
 
 Writes jobs/<youtubeId>/lesson.json. The audio is fetched to this PC only for the measurement and deleted
 at the end (unless --keep-audio). Runs with the system Python; the GPU steps run in VoiceStudio's venv.
@@ -99,7 +100,8 @@ def speech_spans(vocals_path, start=None, end=None):
     return spans
 
 
-def prepare(link, start=None, end=None, slug=None, level="B1", keep_audio=False, status=None, redo=False):
+def prepare(link, start=None, end=None, slug=None, level="B1", keep_audio=False, status=None, redo=False,
+            text="captions"):
     t0 = time.time()
     status = status or (lambda s: None)
     vid = youtube_id(link)
@@ -111,22 +113,28 @@ def prepare(link, start=None, end=None, slug=None, level="B1", keep_audio=False,
     w, h = meta.get("width") or 16, meta.get("height") or 9
     step(f"{meta['title']} ({meta.get('duration')} s)", t0)
 
-    # The video's own manual captions, when it has them, are the text (copied as-is); speech recognition
-    # writes it only when there are none.
-    status("reading the captions")
-    cues_path = os.path.join(work, "captions.json")
-    if os.path.exists(cues_path) and not redo:
-        cues = json.load(open(cues_path, encoding="utf-8")) or None
-    else:
-        cues = captions.fetch(yt, vid, meta, work)
-        json.dump(cues or [], open(cues_path, "w", encoding="utf-8"), ensure_ascii=False)
-    step(f"manual captions: {len(cues) if cues else 'none'}", t0)
+    # The Admin's choice. "captions": the video's own captions are the text, copied as-is (its manual ones,
+    # else YouTube's automatic ones); speech recognition writes it only when there are none. "speech":
+    # speech recognition writes it.
+    cues, kind = None, None
+    if text != "speech":
+        status("reading the captions")
+        cues_path = os.path.join(work, "captions.any.json")
+        if os.path.exists(cues_path) and not redo:
+            got = json.load(open(cues_path, encoding="utf-8"))
+            cues, kind = got.get("cues") or None, got.get("kind")
+        else:
+            cues, kind = captions.fetch_any(yt, vid, meta, work)
+            json.dump({"kind": kind, "cues": cues or []}, open(cues_path, "w", encoding="utf-8"), ensure_ascii=False)
+        if not cues:
+            kind = None
+    step(f"captions: {f'{len(cues)} ({kind})' if cues else 'none'} (asked for {text})", t0)
     known_path = None
     if cues:
         known_path = os.path.join(work, "windows.json")
         json.dump(captions.windows(cues, start, end), open(known_path, "w", encoding="utf-8"), ensure_ascii=False)
 
-    aligned_path = os.path.join(work, "aligned.captions.json" if cues else "aligned.json")
+    aligned_path = os.path.join(work, {"manual": "aligned.captions.json", "auto": "aligned.auto.json"}.get(kind, "aligned.json"))
     have = os.path.exists(aligned_path) and not redo  # the words are timed already: only rebuild the sentences
     status("fetching the sound")
     wav = os.path.join(work, "audio.wav")
@@ -160,8 +168,9 @@ def prepare(link, start=None, end=None, slug=None, level="B1", keep_audio=False,
     slug = slug or slugify(meta["title"])
 
     duration = int(round(meta.get("duration") or 0))
-    text_from = ("the video manual English captions, copied as-is" if cues
-                 else "Whisper large-v3 on the voice separated by Demucs")
+    text_from = {"manual": "the video manual English captions, copied as-is",
+                 "auto": "YouTube's automatic English captions, copied as-is (capitals cleaned)"}.get(
+        kind, "Whisper large-v3 on the voice separated by Demucs")
     lesson = {
         "id": slug,
         "youtubeId": vid,
@@ -194,6 +203,8 @@ def prepare(link, start=None, end=None, slug=None, level="B1", keep_audio=False,
         "review": {f"{slug}-s{i + 1}": s["review"] for i, s in enumerate(sents) if s["review"]},
         "evidence": {
             "text": "captions" if cues else "speech",
+            "captions": kind,
+            "asked": text,
             "cues": captions.evidence_cues(cues, start, end) if cues else [],
             "speech": speech,
         },
@@ -215,4 +226,4 @@ if __name__ == "__main__":
     a = sys.argv[1]
     s, e = arg("--start"), arg("--end")
     prepare(a, float(s) if s else None, float(e) if e else None, arg("--slug"), arg("--level", "B1"),
-            "--keep-audio" in sys.argv, redo="--redo" in sys.argv)
+            "--keep-audio" in sys.argv, redo="--redo" in sys.argv, text=arg("--text", "captions"))
