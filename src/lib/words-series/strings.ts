@@ -18,6 +18,14 @@ export interface SeriesWordsStrings {
   emptyHeading: string;
   emptyBody: string;
   openSeries: string;
+  /** The words card at the top: its small label, the line by the number, the line under it, its corner tag. */
+  cardLabel: string;
+  cardCollected: string;
+  cardLine: string;
+  cardTag: string;
+  /** "words" under a series' count. */
+  wordsUnit: string;
+  reviewSeries: (title: string) => string;
 }
 
 const AR: SeriesWordsStrings = {
@@ -32,6 +40,12 @@ const AR: SeriesWordsStrings = {
   emptyHeading: "لا توجد كلمات بعد",
   emptyBody: "أكمل حلقة من المسلسلات وستجد كلماتها هنا لتراجعها متى تشاء.",
   openSeries: "اذهب إلى المسلسلات",
+  cardLabel: "كلماتك",
+  cardCollected: "كلمة جمعتها",
+  cardLine: "كلمات المسلسلات، في مكان واحد",
+  cardTag: "مسلسلات",
+  wordsUnit: "كلمة",
+  reviewSeries: (title) => `راجع كلمات «${title}»`,
 };
 
 const EN: SeriesWordsStrings = {
@@ -46,6 +60,12 @@ const EN: SeriesWordsStrings = {
   emptyHeading: "No words yet",
   emptyBody: "Finish a series episode and its words will be here to review any time.",
   openSeries: "Go to the series",
+  cardLabel: "Your words",
+  cardCollected: "words collected",
+  cardLine: "Your series words, in one place",
+  cardTag: "Series",
+  wordsUnit: "words",
+  reviewSeries: (title) => `Review “${title}”`,
 };
 
 const ES: SeriesWordsStrings = {
@@ -60,6 +80,12 @@ const ES: SeriesWordsStrings = {
   emptyHeading: "Todavía no hay palabras",
   emptyBody: "Termina un episodio y sus palabras estarán aquí para repasarlas cuando quieras.",
   openSeries: "Ir a las series",
+  cardLabel: "Tus palabras",
+  cardCollected: "palabras reunidas",
+  cardLine: "Las palabras de tus series, en un solo lugar",
+  cardTag: "Series",
+  wordsUnit: "palabras",
+  reviewSeries: (title) => `Repasa «${title}»`,
 };
 
 const TR: SeriesWordsStrings = {
@@ -74,6 +100,12 @@ const TR: SeriesWordsStrings = {
   emptyHeading: "Henüz kelime yok",
   emptyBody: "Bir bölümü bitir; kelimeleri istediğin zaman tekrar etmen için burada olsun.",
   openSeries: "Dizilere git",
+  cardLabel: "Kelimelerin",
+  cardCollected: "kelime topladın",
+  cardLine: "Dizi kelimelerin tek bir yerde",
+  cardTag: "Diziler",
+  wordsUnit: "kelime",
+  reviewSeries: (title) => `"${title}" kelimelerini tekrar et`,
 };
 
 const STRINGS: Record<SupportLocale, SeriesWordsStrings> = { ar: AR, es: ES, tr: TR };

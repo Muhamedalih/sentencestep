@@ -15,15 +15,15 @@ export const metadata: Metadata = { title: "Series words" };
 
 /**
  * A review round of the series words (permission seriesWords), in the bank's own review screen: up to
- * ten words of the learner's finished episodes, or one finished episode's (`?episode=`). The words
+ * ten words of the learner's finished episodes, one series' (`?series=`) or one finished episode's (`?episode=`). The words
  * bank hears the answers only where it is open (see recordBankWordAction).
  */
 export default async function SeriesReviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ episode?: string | string[] }>;
+  searchParams: Promise<{ episode?: string | string[]; series?: string | string[] }>;
 }) {
-  const [features, user, locale, { episode }] = await Promise.all([
+  const [features, user, locale, { episode, series }] = await Promise.all([
     getEffectiveFeatures(),
     getCurrentUser(),
     getLocale(),
@@ -31,7 +31,9 @@ export default async function SeriesReviewPage({
   ]);
   if (!features.rollouts.seriesWords || !user) redirect("/learn");
 
-  const finished = (await loadSeriesShelves(user.id, locale)).flatMap((shelf) => shelf.finished);
+  const finished = (await loadSeriesShelves(user.id, locale))
+    .filter((shelf) => typeof series !== "string" || shelf.seriesId === series)
+    .flatMap((shelf) => shelf.finished);
   const wanted =
     typeof episode === "string"
       ? finished.filter((entry) => entry.passageId === episode)
