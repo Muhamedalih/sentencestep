@@ -336,10 +336,10 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
       {
         passageId: "dads-notebook",
         next: {
-          en: "Why did Dad borrow the money?",
-          ar: "لماذا اقترض الأب المال؟",
-          es: "¿Por qué pidió papá el dinero prestado?",
-          tr: "Babası parayı neden borç aldı?",
+          en: "Whose debts did Dad borrow the money for?",
+          ar: "لِسَداد ديون مَن اقترض الأب المال؟",
+          es: "¿Para pagar las deudas de quién pidió papá el dinero prestado?",
+          tr: "Babası kimin borçlarını ödemek için borç aldı?",
         },
       },
       {
