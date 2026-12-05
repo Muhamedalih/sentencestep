@@ -1043,7 +1043,7 @@ test("Home's card: finish what you started, else the first one not started, else
 
 test("the passages cover A1, A2, B1 and B2, numbered 1, 2, 3… inside each level", () => {
   for (const [level, count] of [
-    ["A1", 22],
+    ["A1", 29],
     ["A2", 29],
     ["B1", 26],
     ["B2", 25],
@@ -1928,6 +1928,7 @@ test("the series of the learner's level comes first, then the nearest", () => {
     seriesForLearner(episodes, level).map((entry) => [entry.series.id, entry.yours]);
   assert.deepEqual(shown(1), [
     ["red-book", true],
+    ["the-other-me", true],
     ["painted-house", false],
     ["a-car-called-betty", false],
     ["seven-days-of-snow", false],
@@ -1941,6 +1942,7 @@ test("the series of the learner's level comes first, then the nearest", () => {
     ["seven-days-of-snow", false],
     ["dads-truck", false],
     ["red-book", false],
+    ["the-other-me", false],
     ["the-seventh-lock", false],
     ["the-ghostwriter", false],
   ]);
@@ -1952,6 +1954,7 @@ test("the series of the learner's level comes first, then the nearest", () => {
     ["painted-house", false],
     ["a-car-called-betty", false],
     ["red-book", false],
+    ["the-other-me", false],
   ]);
   // Level 4, the hardest a learner can choose, is the B2 series' own.
   assert.deepEqual(shown(4), [
@@ -1962,10 +1965,12 @@ test("the series of the learner's level comes first, then the nearest", () => {
     ["painted-house", false],
     ["a-car-called-betty", false],
     ["red-book", false],
+    ["the-other-me", false],
   ]);
   // A learner who chose no level starts from A1, and no series is called theirs.
   assert.deepEqual(shown(null), [
     ["red-book", false],
+    ["the-other-me", false],
     ["painted-house", false],
     ["a-car-called-betty", false],
     ["seven-days-of-snow", false],
