@@ -34,6 +34,21 @@ staging.sentencestep.com {
 	import app
 }
 
+# The copy used to rehearse the move to this server (netcup, Nuremberg). Same image.
+eu-staging.sentencestep.com {
+	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin.key
+	header X-Robots-Tag "noindex, nofollow, noarchive"
+	import app
+}
+
+# The self-hosted Supabase API (Auth, REST, Storage), running on this same machine
+# from /opt/supabase/stack; its gateway listens only inside Docker.
+eu-api.sentencestep.com {
+	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin.key
+	header X-Robots-Tag "noindex, nofollow, noarchive"
+	reverse_proxy supabase-envoy:8000
+}
+
 # Anything else that reaches the machine (a request by raw IP, or by a hostname
 # that is not ours) gets nothing — the connection is dropped.
 :443 {
