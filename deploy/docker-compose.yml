@@ -18,6 +18,12 @@ x-app: &app
   init: true
   env_file: ./server.env
   networks: [web]
+  # The self-hosted Supabase API runs on this same machine (/opt/supabase/stack).
+  # Server-side calls to it go straight to the local Caddy instead of out through
+  # Cloudflare and back; Caddy's certificate there is Cloudflare's Origin CA, so
+  # node is told to trust that CA (the file sits next to the certificate).
+  extra_hosts:
+    - "eu-api.sentencestep.com:host-gateway"
   # A runaway process is stopped by the kernel rather than taking the whole
   # machine (and Caddy) down with it.
   mem_limit: 1800m
@@ -47,7 +53,9 @@ services:
       - ./caddy:/etc/caddy:ro
       - caddy_data:/data
       - caddy_config:/config
-    networks: [web]
+    # supabase: the self-hosted Supabase stack's network, so Caddy can reach its
+    # API gateway (supabase-envoy) for eu-api.sentencestep.com.
+    networks: [web, supabase]
     logging:
       driver: json-file
       options:
@@ -59,19 +67,26 @@ services:
     image: ${APP_IMAGE_BLUE:-sentencestep:none}
     environment:
       GIT_COMMIT_SHA: ${SHA_BLUE:-unknown}
+      NODE_EXTRA_CA_CERTS: /certs/cf-origin-ca-root.pem
     volumes:
       - next_cache_blue:/app/.next/cache
+      - ./caddy/certs/cf-origin-ca-root.pem:/certs/cf-origin-ca-root.pem:ro
 
   app-green:
     <<: *app
     image: ${APP_IMAGE_GREEN:-sentencestep:none}
     environment:
       GIT_COMMIT_SHA: ${SHA_GREEN:-unknown}
+      NODE_EXTRA_CA_CERTS: /certs/cf-origin-ca-root.pem
     volumes:
       - next_cache_green:/app/.next/cache
+      - ./caddy/certs/cf-origin-ca-root.pem:/certs/cf-origin-ca-root.pem:ro
 
 networks:
   web:
+  supabase:
+    external: true
+    name: supabase_default
 
 volumes:
   caddy_data:
