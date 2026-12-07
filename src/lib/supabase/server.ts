@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 
+import { SUPABASE_AUTH_COOKIE_NAME } from "@/lib/supabase/config";
 import { supabaseServerFetchWithTimeout } from "@/lib/supabase/server-fetch-with-timeout";
 import type { Database } from "@/types/database";
 
@@ -16,6 +17,7 @@ export async function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       global: { fetch: supabaseServerFetchWithTimeout },
+      cookieOptions: { name: SUPABASE_AUTH_COOKIE_NAME },
       cookies: {
         getAll() {
           return cookieStore.getAll();
