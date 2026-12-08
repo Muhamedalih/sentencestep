@@ -13,6 +13,9 @@ import { RateAppCard } from "@/components/settings/rate-app-card";
 import { SettingsTabs } from "@/components/settings/settings-tabs";
 import { ReportProblemButton } from "@/components/app/report-problem-button";
 import { StartingLevelForm } from "@/components/settings/starting-level-form";
+import { BackButton } from "@/components/layout/back-button";
+import { phoneBarStrings } from "@/components/app/phone-bar/strings";
+import { getRolloutAccess } from "@/lib/rollouts/queries";
 import { TwoFactorSettings } from "@/components/settings/two-factor-settings";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -43,8 +46,13 @@ export const metadata: Metadata = {
 // on every request — same reasoning as /upgrade's own dynamic export.
 export const dynamic = "force-dynamic";
 
-export default async function SettingsPage() {
-  const [user, locale] = await Promise.all([getCurrentUser(), getLocale()]);
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string | string[] }>;
+}) {
+  const [user, locale, query] = await Promise.all([getCurrentUser(), getLocale(), searchParams]);
+  const askedTab = typeof query.tab === "string" ? query.tab : undefined;
   const t = locale ? getDictionary(locale) : fallbackDictionary;
 
   if (!user) {
@@ -105,6 +113,105 @@ export default async function SettingsPage() {
     levelProgressPromise,
   ]);
 
+  const tabs: Parameters<typeof SettingsTabs>[0]["tabs"] = [
+    {
+      id: "profile",
+      label: t.settings.tabProfile,
+      icon: <UserRound />,
+      content: (
+        <>
+          <AccountSection
+            t={t}
+            locale={locale}
+            userId={user.id}
+            displayName={user.displayName}
+            email={user.email}
+            access={access}
+            memberSince={createdAt}
+            country={country}
+            xp={xp}
+            streak={streak}
+            sessionCount={sessionCount}
+            wordsLearnedCount={wordsLearned.length}
+          />
+          {levelProgress && (
+            <LevelProgressCard
+              locale={locale}
+              level={levelProgress.level}
+              counts={levelProgress.counts}
+              cefrLevels={(await getEffectiveFeatures()).rollouts.cefrLevels}
+            />
+          )}
+        </>
+      ),
+    },
+    {
+      id: "security",
+      label: t.settings.tabSecurity,
+      icon: <KeyRound />,
+      content: (
+        <>
+          <PasswordForm />
+          <TwoFactorSettings />
+        </>
+      ),
+    },
+    {
+      id: "preferences",
+      label: t.settings.tabPreferences,
+      icon: <SlidersHorizontal />,
+      content: (
+        <>
+          <DailyGoalForm dailyGoal={dailyGoal} />
+          <StartingLevelForm startingLevel={startingLevel} />
+          <EmailPreferencesForm preferences={preferences} />
+          <PushNotificationsForm
+            initialEnabled={pushEnabled}
+            vapidPublicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null}
+          />
+          <RateAppCard />
+          <div className="sm:hidden">
+            <ReportProblemButton variant="inline" />
+          </div>
+        </>
+      ),
+    },
+    {
+      id: "danger-zone",
+      label: t.settings.tabDangerZone,
+      icon: <AlertTriangle />,
+      tone: "danger",
+      content: <DangerZone canDeleteAccount={isServiceRoleConfigured()} />,
+    },
+  ];
+
+  // The phone side menu (permission phoneProfileBar) opens one section alone: ?tab=<id> shows that
+  // section on its own page under a back arrow and its name, without the tab row.
+  const single = askedTab ? tabs.find((tab) => tab.id === askedTab) : undefined;
+  if (single && (await getRolloutAccess()).phoneProfileBar) {
+    return (
+      <div className="w-full px-4 pt-2 pb-16 sm:px-6 md:px-10 md:pt-6">
+        <div className="mb-5 flex items-center gap-2">
+          <BackButton
+            label={phoneBarStrings(locale).back}
+            fallbackHref="/learn"
+            className="-ms-2 text-[15px]"
+          />
+        </div>
+        <h1
+          className={
+            single.tone === "danger"
+              ? "text-danger mb-6 text-[1.75rem] font-bold tracking-tight"
+              : "mb-6 text-[1.75rem] font-bold tracking-tight"
+          }
+        >
+          {single.label}
+        </h1>
+        <div className="flex flex-col gap-6">{single.content}</div>
+      </div>
+    );
+  }
+
   return (
     <div className="relative w-full px-6 py-16 sm:py-24 md:px-10 md:pt-6 md:pb-16">
       {/* Only shown at md:+, where DashboardChrome hides the header/sidebar
@@ -124,80 +231,7 @@ export default async function SettingsPage() {
         </h1>
       </div>
 
-      <SettingsTabs
-        defaultTab="profile"
-        tabs={[
-          {
-            id: "profile",
-            label: t.settings.tabProfile,
-            icon: <UserRound />,
-            content: (
-              <>
-                <AccountSection
-                  t={t}
-                  locale={locale}
-                  userId={user.id}
-                  displayName={user.displayName}
-                  email={user.email}
-                  access={access}
-                  memberSince={createdAt}
-                  country={country}
-                  xp={xp}
-                  streak={streak}
-                  sessionCount={sessionCount}
-                  wordsLearnedCount={wordsLearned.length}
-                />
-                {levelProgress && (
-                  <LevelProgressCard
-                    locale={locale}
-                    level={levelProgress.level}
-                    counts={levelProgress.counts}
-                    cefrLevels={(await getEffectiveFeatures()).rollouts.cefrLevels}
-                  />
-                )}
-              </>
-            ),
-          },
-          {
-            id: "security",
-            label: t.settings.tabSecurity,
-            icon: <KeyRound />,
-            content: (
-              <>
-                <PasswordForm />
-                <TwoFactorSettings />
-              </>
-            ),
-          },
-          {
-            id: "preferences",
-            label: t.settings.tabPreferences,
-            icon: <SlidersHorizontal />,
-            content: (
-              <>
-                <DailyGoalForm dailyGoal={dailyGoal} />
-                <StartingLevelForm startingLevel={startingLevel} />
-                <EmailPreferencesForm preferences={preferences} />
-                <PushNotificationsForm
-                  initialEnabled={pushEnabled}
-                  vapidPublicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null}
-                />
-                <RateAppCard />
-                <div className="sm:hidden">
-                  <ReportProblemButton variant="inline" />
-                </div>
-              </>
-            ),
-          },
-          {
-            id: "danger-zone",
-            label: t.settings.tabDangerZone,
-            icon: <AlertTriangle />,
-            tone: "danger",
-            content: <DangerZone canDeleteAccount={isServiceRoleConfigured()} />,
-          },
-        ]}
-      />
+      <SettingsTabs defaultTab="profile" tabs={tabs} />
     </div>
   );
 }

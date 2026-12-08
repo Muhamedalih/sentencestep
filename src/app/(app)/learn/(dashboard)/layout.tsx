@@ -10,7 +10,9 @@ import { isAdmin } from "@/lib/admin/access";
 import { LearnLanguagePicker } from "@/components/app/learn-language-picker";
 import { LEARN_LANGUAGE_ASKED_COOKIE } from "@/lib/learn-language";
 import { getLearnLanguage, isGermanOpen } from "@/lib/learn-language-server";
+import { getRolloutAccess } from "@/lib/rollouts/queries";
 import { getCurrentUser } from "@/lib/supabase/auth";
+import { fetchStreak } from "@/lib/supabase/queries/progress";
 import { fetchMySavedSentencesCount } from "@/lib/supabase/queries/saved-sentences";
 
 /**
@@ -50,9 +52,15 @@ export default async function LearnDashboardLayout({ children }: { children: Rea
   // user.id), so they used to wait on isAdmin's role lookup for no reason,
   // adding a full round trip to every dashboard page.
   const user = await getCurrentUser();
-  const [isAdminUser, savedCount] = await Promise.all([
+  const [isAdminUser, savedCount, streak] = await Promise.all([
     isAdmin(),
     user ? fetchMySavedSentencesCount(user.id) : 0,
+    // The phone bar's streak flame (permission phoneProfileBar): one row, read only for whoever it is open to.
+    user
+      ? getRolloutAccess()
+          .then((access) => (access.phoneProfileBar ? fetchStreak(user.id) : null))
+          .catch(() => null)
+      : null,
   ]);
   // The learning-language chip is there for everyone German is open to (permission germanTrack).
   const learnLanguage = (await isGermanOpen()) ? await getLearnLanguage() : undefined;
@@ -62,7 +70,14 @@ export default async function LearnDashboardLayout({ children }: { children: Rea
   return (
     <div className="app-shell bg-background flex min-h-svh flex-col">
       <DashboardChrome
-        header={<AppHeader user={user} savedCount={savedCount} learnLanguage={learnLanguage} />}
+        header={
+          <AppHeader
+            user={user}
+            savedCount={savedCount}
+            learnLanguage={learnLanguage}
+            streak={streak}
+          />
+        }
         sidebar={<ViewerLearnSidebar />}
       >
         {askLanguage && <LearnLanguagePicker />}
