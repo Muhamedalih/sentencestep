@@ -77,6 +77,26 @@ function sentryConnectSrc(): string {
 }
 
 /**
+ * The Supabase API's own host when it is not a `*.supabase.co` one (the
+ * self-hosted API at eu-api.sentencestep.com): the browser client talks to
+ * it (Auth, REST, Realtime) and new Storage files are served from it, so
+ * connect-src, img-src and media-src must name it. Taken from
+ * NEXT_PUBLIC_SUPABASE_URL itself, like sentryConnectSrc, so the policy
+ * follows the URL the app is built with. `*.supabase.co` stays allowed for
+ * links stored before the move.
+ */
+function supabaseHost(): string {
+  try {
+    const host = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").host;
+    return host && !host.endsWith(".supabase.co") ? host : "";
+  } catch {
+    return "";
+  }
+}
+const SUPABASE_HTTP = supabaseHost() ? ` https://${supabaseHost()}` : "";
+const SUPABASE_WS = supabaseHost() ? ` wss://${supabaseHost()}` : "";
+
+/**
  * The exact SHA-256 hash (`openssl dgst -sha256 -binary | openssl base64`,
  * or Node's `crypto.createHash("sha256")`) of layout.tsx's THEME_INIT_SCRIPT
  * string, byte for byte — CSP hashes the literal text a `<script>` tag
@@ -165,9 +185,9 @@ function buildCsp(nonce: string, isStaticRoute: boolean, withYouTube = false): s
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self' data:",
     // https://*.googleusercontent.com: the profile picture of a learner who signed in with Google (the Home cards' header).
-    `img-src 'self' data: blob: https://*.supabase.co https://*.clarity.ms https://*.googleusercontent.com${withYouTube ? " https://i.ytimg.com" : ""}`,
-    "media-src 'self' blob: https://*.supabase.co",
-    `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com https://*.clarity.ms${sentryConnectSrc()}`,
+    `img-src 'self' data: blob: https://*.supabase.co${SUPABASE_HTTP} https://*.clarity.ms https://*.googleusercontent.com${withYouTube ? " https://i.ytimg.com" : ""}`,
+    `media-src 'self' blob: https://*.supabase.co${SUPABASE_HTTP}`,
+    `connect-src 'self' https://*.supabase.co wss://*.supabase.co${SUPABASE_HTTP}${SUPABASE_WS} https://challenges.cloudflare.com https://*.clarity.ms${sentryConnectSrc()}`,
     `frame-src https://challenges.cloudflare.com${withYouTube ? " https://www.youtube-nocookie.com" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
