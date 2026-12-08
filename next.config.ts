@@ -20,6 +20,15 @@ const isNetlifyBuild = process.env.NETLIFY === "true";
  */
 const skipBuildChecks = isNetlifyBuild || process.env.SKIP_BUILD_CHECKS === "1";
 
+const selfHostedSupabaseHost = (() => {
+  try {
+    const host = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").host;
+    return host && !host.endsWith(".supabase.co") ? host : "";
+  } catch {
+    return "";
+  }
+})();
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Do not announce the framework (and so its version) in an `X-Powered-By` header on every response.
@@ -103,6 +112,17 @@ const nextConfig: NextConfig = {
         hostname: "**.supabase.co",
         pathname: "/storage/v1/object/public/**",
       },
+      // The self-hosted Supabase API (eu-api.sentencestep.com): Storage files
+      // stored or uploaded since the move are served from its own host.
+      ...(selfHostedSupabaseHost
+        ? [
+            {
+              protocol: "https" as const,
+              hostname: selfHostedSupabaseHost,
+              pathname: "/storage/v1/object/public/**",
+            },
+          ]
+        : []),
     ],
   },
   async headers() {
