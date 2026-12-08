@@ -1,0 +1,197 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Check, Flame, Snowflake } from "lucide-react";
+
+import { useLocale } from "@/components/providers/locale-provider";
+import { fetchStreakCalendarAction } from "@/lib/features/calendar-actions";
+import type { StreakCalendarData } from "@/lib/features/calendar-actions";
+import { addDays } from "@/lib/features/streak-freeze";
+import { liveStreakDays, todayLocalISODate } from "@/lib/progress/streak";
+import type { StreakState } from "@/lib/progress/types";
+import { cn } from "@/lib/utils";
+
+import { PHONE_BAR, phoneBarStrings } from "./strings";
+
+/**
+ * The streak flame of the phone top bar (permission "phoneProfileBar"): a pill with the flame in a
+ * small circle and the days in a row beside it. Lit (orange) once a lesson is done today, grey until
+ * then, and 0 once the streak has lapsed (the same reading as liveStreakDays: today, yesterday or the
+ * one forgiven day). A tap opens a small sheet under it with the last seven days (practised, forgiven,
+ * covered by a freeze) and the freezes left this month; that week is read only on the first tap.
+ */
+export function StreakFlame({ streak }: { streak: StreakState | null }) {
+  const { t, locale } = useLocale();
+  const s = phoneBarStrings(locale);
+  const [open, setOpen] = useState(false);
+  const [today, setToday] = useState<string | null>(null);
+  const [week, setWeek] = useState<StreakCalendarData | null | undefined>(undefined);
+  const box = useRef<HTMLDivElement>(null);
+
+  // The learner's own calendar day is only known in the browser.
+  useEffect(() => setToday(todayLocalISODate()), []);
+
+  useEffect(() => {
+    if (!open || !today || week !== undefined) return;
+    fetchStreakCalendarAction(addDays(today, -6), today, today)
+      .then((data) => setWeek(data))
+      .catch(() => setWeek(null));
+  }, [open, today, week]);
+
+  useEffect(() => {
+    if (!open) return;
+    function onDown(event: PointerEvent) {
+      if (box.current && !box.current.contains(event.target as Node)) setOpen(false);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const days = streak && today ? liveStreakDays(streak, today) : 0;
+  const lit = Boolean(streak && today && streak.lastActiveDate === today);
+  const headline =
+    days === 0
+      ? s.streakNone
+      : days === 1
+        ? s.streakOne
+        : days === 2
+          ? s.streakTwo
+          : (days > 10 ? s.streakMany : s.streakDays).replace("{n}", String(days));
+
+  const remaining = week?.freezesRemaining ?? 0;
+  const freezeText =
+    remaining === 0
+      ? t.streakCalendar.noFreezes
+      : remaining === 1
+        ? t.streakCalendar.freezesLeftOne
+        : t.streakCalendar.freezesLeft.replace("{n}", String(remaining));
+  const weekDays = today ? Array.from({ length: 7 }, (_unused, i) => addDays(today, i - 6)) : [];
+  const dayFormat = new Intl.DateTimeFormat(locale ?? "en", { weekday: "narrow" });
+
+  return (
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-label={headline}
+        className="flex h-10 items-center gap-1.5 rounded-full ps-1 pe-3 transition-transform active:scale-95"
+        style={{ background: PHONE_BAR.pill }}
+      >
+        <span
+          className="grid size-8 place-items-center rounded-full"
+          style={{ background: PHONE_BAR.pillInner }}
+          aria-hidden="true"
+        >
+          <Flame
+            className="size-[18px]"
+            strokeWidth={2}
+            style={{
+              color: lit ? PHONE_BAR.flame : PHONE_BAR.flameOff,
+              fill: lit ? PHONE_BAR.flame : PHONE_BAR.flameOff,
+              fillOpacity: lit ? 0.9 : 0.35,
+            }}
+          />
+        </span>
+        <b
+          className="text-[16px] leading-none font-bold tabular-nums"
+          style={{ color: lit ? "#fff" : PHONE_BAR.mute }}
+        >
+          {days}
+        </b>
+      </button>
+
+      {open && (
+        <div
+          className="absolute end-0 top-[calc(100%+8px)] z-[70] w-[17.5rem] rounded-2xl border p-4 text-white shadow-2xl shadow-black/50"
+          style={{ background: PHONE_BAR.drawer, borderColor: PHONE_BAR.hairline }}
+        >
+          <div className="flex items-center gap-3">
+            <span
+              className="grid size-11 shrink-0 place-items-center rounded-full"
+              style={{ background: PHONE_BAR.pillInner }}
+              aria-hidden="true"
+            >
+              <Flame
+                className="size-6"
+                style={{
+                  color: lit ? PHONE_BAR.flame : PHONE_BAR.flameOff,
+                  fill: lit ? PHONE_BAR.flame : PHONE_BAR.flameOff,
+                  fillOpacity: lit ? 0.9 : 0.35,
+                }}
+              />
+            </span>
+            <span className="min-w-0" dir="auto">
+              <b className="block text-[16px] leading-tight font-bold">{headline}</b>
+              <small className="mt-0.5 block text-[12px]" style={{ color: PHONE_BAR.mute }}>
+                {lit ? s.doneToday : s.notYetToday}
+              </small>
+            </span>
+          </div>
+
+          {week !== null && (
+            <>
+              <div className="mt-4 flex justify-between" dir="ltr">
+                {weekDays.map((iso) => {
+                  const kind = week?.days.find((day) => day.day === iso)?.kind ?? "none";
+                  const [y, m, d] = iso.split("-").map(Number);
+                  const date = new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1);
+                  return (
+                    <span key={iso} className="flex flex-col items-center gap-1.5">
+                      <span
+                        className={cn(
+                          "grid size-[30px] place-items-center rounded-full border-2",
+                          week === undefined && "animate-pulse",
+                          iso === today && kind === "none" && "border-dashed",
+                        )}
+                        style={
+                          kind === "active"
+                            ? { background: PHONE_BAR.flame, borderColor: PHONE_BAR.flame }
+                            : kind === "frozen"
+                              ? { background: "rgba(56,189,248,.15)", borderColor: "#38bdf8" }
+                              : kind === "grace"
+                                ? { borderColor: "rgba(255,122,26,.5)" }
+                                : { borderColor: PHONE_BAR.hairline }
+                        }
+                      >
+                        {kind === "frozen" ? (
+                          <Snowflake className="size-3.5 text-sky-400" aria-hidden="true" />
+                        ) : kind === "none" ? null : (
+                          <Check
+                            className="size-3.5"
+                            style={{ color: kind === "active" ? "#fff" : PHONE_BAR.flame }}
+                            aria-hidden="true"
+                          />
+                        )}
+                      </span>
+                      <small className="text-[11px]" style={{ color: PHONE_BAR.mute }}>
+                        {dayFormat.format(date)}
+                      </small>
+                    </span>
+                  );
+                })}
+              </div>
+              {week && (
+                <p
+                  className="mt-3.5 flex items-center gap-2 border-t pt-3 text-[12.5px]"
+                  style={{ borderColor: PHONE_BAR.hairline, color: PHONE_BAR.mute }}
+                  dir="auto"
+                >
+                  <Snowflake className="size-4 shrink-0 text-sky-400" aria-hidden="true" />
+                  {freezeText}
+                </p>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

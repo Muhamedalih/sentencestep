@@ -99,6 +99,7 @@ export const ROLLOUT_IDS = [
   "videoLaptopFit",
   "cefrLevels",
   "openerScenes",
+  "phoneProfileBar",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1204,6 +1205,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Before opening it to anyone: the 48 new sentences need their recordings (Admin → Voice → each onboarding-scene lesson, or the Voice Studio). Until a sentence has one the lesson plays the browser voice for it.",
       "It replaces the short text (shortOpener) for whoever has both. The finish leads to the episode instead of the opening lesson's sign-up screen.",
       "A share of new visitors, cut by the same random token as the other opening-lesson tests (ss_vt). Every event carries variant «scene», and the pick is recorded (OPENER_STEP, step scene, n = 1 airport, 2 work, 3 university, 4 movies).",
+    ],
+  },
+  phoneProfileBar: {
+    id: "phoneProfileBar",
+    audience: "learner",
+    title: "Phone: Profile button, streak flame and the side menu",
+    description:
+      "On a phone (below 768px) the top bar becomes: a «Profile» button (picture and the word) on the left, and on the right a «Saved» button and the streak flame with the days in a row (lit once a lesson is done today, grey until then; a tap shows the last seven days, the days a freeze covered, and the freezes left this month). The person icon and the ☰ menu leave the bar. «Profile» opens a side menu (avatar, name, email) with the account rows as coloured tiles: Profile, Premium, the interface language and the dark mode right there, Security, Preferences, Danger zone and Sign out; each settings row opens that one section alone on its own page with a back arrow. The achievements box («تقدّمك») leaves the phone Home, and the page background on a phone becomes the softer dark grey #151515.",
+    notes: [
+      "Laptops and tablets (768px and up) are unchanged. The levels, the Home cards and the bottom tab bar are unchanged.",
+      "One extra small read per page view for whoever the permission is open to: the learner's streak row (one row). The week and the freezes are read only when the flame is tapped.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
   cefrLevels: {

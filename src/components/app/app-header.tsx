@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Bookmark, Menu, Trophy, UserRound, X } from "lucide-react";
 
 import { AccountMenu } from "@/components/app/account-menu";
+import { PhoneTopBar } from "@/components/app/phone-bar/phone-top-bar";
+import { PHONE_BAR } from "@/components/app/phone-bar/strings";
 import { LanguageSwitcher } from "@/components/app/language-switcher";
 import { LearnLanguageChip } from "@/components/app/learn-language-chip";
 import type { TargetLanguage } from "@/lib/learn-language";
@@ -15,6 +17,7 @@ import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { cn } from "@/lib/utils";
 import type { CurrentUser } from "@/lib/supabase/auth";
+import type { StreakState } from "@/lib/progress/types";
 
 /**
  * The calm top bar, the same for every account: no line under it, no streak flame (the streak
@@ -30,17 +33,22 @@ export function AppHeader({
   user,
   savedCount,
   learnLanguage,
+  streak = null,
 }: {
   user: CurrentUser | null;
   /** The learning-language chip (permission germanTrack, Admins): the current language, or undefined for no chip. */
   learnLanguage?: TargetLanguage;
   /** This learner's saved-sentence count, for the bookmark icon's badge — 0/undefined renders no badge at all. */
   savedCount?: number;
+  /** The streak row, read only when the phone bar (permission phoneProfileBar) is open to this learner. */
+  streak?: StreakState | null;
 }) {
   const { t } = useLocale();
   const features = useFeatures();
   // The Home polish permission: the saved-items bookmark uses the brand colour, not the amber accent.
   const polish = features.rollouts.homePolish;
+  // The phone bar (permission phoneProfileBar): below md a Profile button, Saved and the streak flame replace the bar.
+  const phoneBar = features.rollouts.phoneProfileBar && Boolean(user);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -121,7 +129,21 @@ export function AppHeader({
         scrolled && "shadow-sm shadow-black/5",
       )}
     >
-      <div className="grid h-16 grid-cols-[auto_1fr_auto] items-center gap-2 px-3 sm:gap-4 sm:px-6 md:h-[4.75rem] md:px-12">
+      {phoneBar && user && (
+        <>
+          {/* The phone look: the softer dark grey of the reference app on every page below md. */}
+          <style>{`@media (max-width:767.98px){html.dark,html.dark [data-soft-page]{--background:${PHONE_BAR.page}}html.dark body,html.dark [data-soft-page]{background-color:${PHONE_BAR.page}}}`}</style>
+          <div className="md:hidden">
+            <PhoneTopBar user={user} savedCount={savedCount} streak={streak} />
+          </div>
+        </>
+      )}
+      <div
+        className={cn(
+          "grid h-16 grid-cols-[auto_1fr_auto] items-center gap-2 px-3 sm:gap-4 sm:px-6 md:h-[4.75rem] md:px-12",
+          phoneBar && "max-md:hidden",
+        )}
+      >
         <Link
           href="/learn"
           aria-label={t.marketing.dashboardLinkAriaLabel}
@@ -170,7 +192,7 @@ export function AppHeader({
         </div>
       </div>
 
-      {menuOpen && (
+      {menuOpen && !phoneBar && (
         <div
           id="app-header-menu"
           className="border-border/60 bg-background flex flex-wrap items-center gap-3 border-t px-3 py-3 sm:hidden"

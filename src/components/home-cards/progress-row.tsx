@@ -5,9 +5,11 @@ import { AlignLeft, BookOpen, SquarePlay } from "lucide-react";
 
 import { useHeaderTotals } from "@/components/app/home-header-bar";
 import type { LessonStatsMap } from "@/components/app/home-hero";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useSharedProgress } from "@/components/providers/progress-provider";
 import { learnerLevelSupportLabel } from "@/lib/progress/learner-level";
+import { cn } from "@/lib/utils";
 
 import { ACHIEVEMENTS_CARD, PROGRESS_ROW } from "./palette";
 import { countFinishedStories } from "./stats";
@@ -74,6 +76,8 @@ export function ProgressRow({
   const s = homeCardsStrings(locale);
   const dir = locale === "ar" ? "rtl" : "ltr";
   const { isLoaded, completions, learnerLevel } = useSharedProgress();
+  // The phone bar (permission phoneProfileBar): the streak flame sits in the top bar, so the box leaves phones (below md).
+  const phoneBar = useFeatures().rollouts.phoneProfileBar;
   const totals = useHeaderTotals(lessonStats, sessionCount);
   const stories = countFinishedStories(completions, lessonStats);
   // The level alone («متقدم»), with no «· أعلى مستوى» or «to the next level» note after it (owner, 2026-11-30).
@@ -134,7 +138,7 @@ export function ProgressRow({
   );
 
   return (
-    <section aria-label={s.statsLabel} className={className}>
+    <section aria-label={s.statsLabel} className={cn(className, phoneBar && "max-md:hidden")}>
       {card ? (
         // As the reference (2026-11-30): 214px wide, as tall as the banner (340px), 20px / 22px inside,
         // the level tag on top, then one row per count: a 44px flat tile, the number and its label.

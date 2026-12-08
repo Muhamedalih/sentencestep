@@ -265,6 +265,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     cefrLevels: false,
     openerScenes: false,
     evenBackground: false,
+    phoneProfileBar: false,
   });
 });
 
