@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Lock } from "lucide-react";
 
+import { StoriesLessonsTabs } from "@/components/app/stories-lessons-tabs";
 import { LessonIllustration } from "@/components/learning/lesson-illustration";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
@@ -67,6 +68,7 @@ export function PathView({
 
   return (
     <div className="mx-auto max-w-xl px-5 pt-5 pb-28">
+      {rollouts.phoneStoriesTab && <StoriesLessonsTabs active="lessons" className="mb-6" />}
       <h1 className="text-2xl font-bold tracking-tight">{t.nav.normalLessons}</h1>
       <p className="text-primary mt-1 text-base font-semibold" dir="auto">
         {t.mobilePath.writingFocus}

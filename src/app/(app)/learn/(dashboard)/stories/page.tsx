@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 
 import { ReportProblemButton } from "@/components/app/report-problem-button";
 import { StoriesLibrary } from "@/components/app/stories-library";
+import { StoriesLessonsTabs } from "@/components/app/stories-lessons-tabs";
 import { StoriesMobileTabs } from "@/components/app/stories-mobile-tabs";
 import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
@@ -15,7 +16,6 @@ import { fetchProgressCached } from "@/lib/progress/cached";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { cn } from "@/lib/utils";
-import { fetchVocabularyRecallCountAction } from "@/lib/vocabulary-recall/actions";
 import { loadLessonWords } from "@/lib/word-bank/lesson-words";
 import { readinessByLesson } from "@/lib/word-bank/readiness";
 
@@ -33,12 +33,11 @@ export default async function StoriesLibraryPage() {
   const locale = await getLocale();
   // Cards only — the story grid never reads a sentence, so don't load them
   // (see getLessonSummaries). The lesson page fetches the real body on open.
-  const [lessons, hasPremium, isAdminUser, recallCount, user, features, learnerView] =
+  const [lessons, hasPremium, isAdminUser, user, features, learnerView] =
     await Promise.all([
       getLessonSummaries("stories", locale ?? undefined),
       hasPremiumAccess(),
       isAdmin(),
-      fetchVocabularyRecallCountAction("stories"),
       getCurrentUser(),
       getEffectiveFeatures(),
       isLearnerViewOn(),
@@ -105,12 +104,15 @@ export default async function StoriesLibraryPage() {
         phoneRollouts.mobilePhoneUx && "max-md:pt-4",
       )}
     >
-      <StoriesMobileTabs active="simplified" className={mobilePath ? "hidden" : "mb-6"} />
+      {mobilePath && phoneRollouts.phoneStoriesTab ? (
+        <StoriesLessonsTabs active="stories" className="mb-6" />
+      ) : (
+        <StoriesMobileTabs active="simplified" className={mobilePath ? "hidden" : "mb-6"} />
+      )}
       <StoriesLibrary
         lessons={listedLessons}
         isPremiumUser={isPremiumUser}
         openTodayId={openTodayId}
-        recallCount={recallCount}
         readiness={readiness}
         coverTitles={coverTitles}
       />

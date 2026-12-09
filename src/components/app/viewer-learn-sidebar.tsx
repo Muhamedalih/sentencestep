@@ -29,6 +29,7 @@ export async function ViewerLearnSidebar() {
       passagesEnabled={features.passages.enabled}
       seriesSection={seriesSection}
       mobilePath={features.rollouts.mobilePath}
+      storiesTab={features.rollouts.mobilePath && features.rollouts.phoneStoriesTab}
       rulesEnabled={Boolean(user) && features.rollouts.dailyRule}
       videoEnabled={features.rollouts.videoDictation}
       videoLocked={learnLanguage === "de"}

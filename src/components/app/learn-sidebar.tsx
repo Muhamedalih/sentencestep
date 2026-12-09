@@ -91,6 +91,7 @@ export function LearnSidebar({
   passagesEnabled = false,
   seriesSection = false,
   mobilePath = false,
+  storiesTab = false,
   rulesEnabled = false,
   videoEnabled = false,
   videoLocked = false,
@@ -109,6 +110,8 @@ export function LearnSidebar({
   seriesSection?: boolean;
   /** The mobilePath permission, resolved for this visitor: below md: the bottom bar becomes Path, Passages, Stories, Lessons and More, whose sheet holds Words, the rule library, the Library and Video (the desktop sidebar is unchanged). */
   mobilePath?: boolean;
+  /** The "phoneStoriesTab" permission (with mobilePath): the phone's «Stories» tab also holds the daily Lessons (/learn/path, reached by a switch at the top of both pages), and «Video» takes the Lessons tab's place in the bar. */
+  storiesTab?: boolean;
   /** The "dailyRule" permission, resolved for this visitor (and signed in): the rule library, «قواعدي», is a menu item from md: up, and a tile in the phone's More sheet. */
   rulesEnabled?: boolean;
   /** The "videoDictation" permission, resolved for this visitor: «فيديو» is a menu item from md: up, and a tile in the phone's More sheet. */
@@ -148,7 +151,9 @@ export function LearnSidebar({
     pathname === "/learn"
       ? "home"
       : pathname.startsWith("/learn/path")
-        ? "path"
+        ? storiesTab
+          ? "stories"
+          : "path"
         : pathname.startsWith("/learn/normal")
           ? "stories"
           : pathname.startsWith("/learn/conversation")
@@ -230,7 +235,19 @@ export function LearnSidebar({
           ? [{ key: "passages", href: passagesHref, label: t.nav.passages, icon: Headphones }]
           : []),
         { key: "stories", href: "/learn/stories", label: t.nav.stories, icon: NotebookText },
-        { key: "path", href: "/learn/path", label: t.mobilePath.navLessons, icon: Route },
+        ...(!storiesTab
+          ? [{ key: "path", href: "/learn/path", label: t.mobilePath.navLessons, icon: Route }]
+          : videoEnabled && !videoLocked
+            ? [
+                {
+                  key: "video",
+                  href: "/learn/video",
+                  label: videoStrings(locale).navLabel,
+                  icon: Play,
+                  fullLoad: true,
+                },
+              ]
+            : []),
       ]
     : null;
 
@@ -280,7 +297,7 @@ export function LearnSidebar({
               },
             ]
           : []),
-        ...(videoEnabled && !videoLocked
+        ...(videoEnabled && !videoLocked && !storiesTab
           ? [
               {
                 key: "video",
@@ -312,7 +329,9 @@ export function LearnSidebar({
   // intermittent "button didn't respond" lag.
   const subNavHrefs =
     active === "stories"
-      ? ["/learn/stories", "/learn/normal"]
+      ? storiesTab
+        ? ["/learn/stories", "/learn/path", "/learn/normal"]
+        : ["/learn/stories", "/learn/normal"]
       : active === "passages" && seriesSection
         ? ["/learn/passages/series", "/learn/passages"]
         : active === "library" && showLibrary
