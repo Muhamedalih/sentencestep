@@ -26,6 +26,11 @@ function write(key: string) {
   }
 }
 
+/** Another dialog is already on screen (the upgrade pop-up, a rating): do not stack on top of it. */
+function anotherDialogOpen(): boolean {
+  return document.querySelector('[role="dialog"][aria-modal="true"]') !== null;
+}
+
 /**
  * A guest who has not yet finished (or skipped) their opening lesson is still in the get-started flow:
  * the pop-up must not open over it when the site opens. Read from this browser only (no request); the
@@ -45,7 +50,9 @@ function guestStillInIntro(): boolean {
  * (once per visit) and a moment after any lesson, story, passage, video, word list or book chapter is
  * finished (see announceLessonFinished). The server action that fills it says no to a learner who
  * already has Premium (or when the pop-up is not for this visitor); that answer is remembered for the
- * visit, so a subscriber makes one small read per visit and sees nothing.
+ * visit, so a subscriber makes one small read per visit and sees nothing. The answer is waited for
+ * BEFORE anything is drawn: nobody pressed a button here, so there is no press to answer at once, and
+ * opening first made the page dim and clear again in front of every subscriber.
  */
 export function TimedPopupHost({
   request,
@@ -62,18 +69,36 @@ export function TimedPopupHost({
   const [opened, setOpened] = useState<Promise<UpgradeModalData | null> | null>(null);
   const openRef = useRef(false);
   openRef.current = opened !== null;
+  const askingRef = useRef(false);
+  const mountedRef = useRef(false);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const close = useCallback(() => setOpened(null), []);
 
-  const open = useCallback(() => {
-    if (openRef.current || read(noneKey)) return;
-    // Another dialog is already on screen (the upgrade pop-up, a rating): do not stack on top of it.
-    if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
-    write(shownKey);
-    const data = startUpgradeModalLoad(request).then((result) => {
-      if (!result) write(noneKey);
-      return result;
-    });
-    setOpened(data);
+  const open = useCallback(async () => {
+    if (openRef.current || askingRef.current || read(noneKey)) return;
+    if (anotherDialogOpen()) return;
+    askingRef.current = true;
+    try {
+      const data = startUpgradeModalLoad(request);
+      const result = await data;
+      if (!result) {
+        write(noneKey);
+        return;
+      }
+      // Asked again: the learner may have opened something else, or left, while the answer was on its way.
+      if (!mountedRef.current || anotherDialogOpen()) return;
+      write(shownKey);
+      setOpened(data);
+    } catch {
+      // No answer (offline, a failed read): nothing was drawn, so there is nothing to undo.
+    } finally {
+      askingRef.current = false;
+    }
   }, [request, shownKey, noneKey]);
 
   useEffect(() => {
