@@ -49,7 +49,7 @@ export interface UpgradeModalData {
   egyptWalletOpen: boolean;
   /** True for a visitor whose country is Egypt: Vodafone Cash starts chosen (still free to change). */
   preferEgyptWallet: boolean;
-  /** A visitor in Egypt with Vodafone Cash on offer: the pop-up says so in one line (prices stay in dollars). */
+  /** Vodafone Cash on offer (a visitor in Egypt, or an admin): the pop-up says so in a clear box (prices stay in dollars). */
   egyptWalletNote: boolean;
   /** True for a visitor in Iraq, who is shown the Iraqi wallets beside cards. */
   showIraqiWallets: boolean;
@@ -195,7 +195,8 @@ export async function loadUpgradeModal(
     egyptWalletOpen,
     // Egypt starts like everyone (card, dollars); Vodafone Cash is in the list and named in one line.
     preferEgyptWallet: false,
-    egyptWalletNote: egyptWalletOpen && country === EGYPT_COUNTRY,
+    // Egypt and the admins (who check it) see it; everyone else never does.
+    egyptWalletNote: egyptWalletOpen,
     showIraqiWallets: country === "iq",
     payStrip,
     next,
