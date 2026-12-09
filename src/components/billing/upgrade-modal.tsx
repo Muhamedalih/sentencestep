@@ -620,14 +620,25 @@ function Content({
         </span>
       </Link>
     );
-    // A visitor in Egypt sees the same window as everyone, in dollars, and this one line about Vodafone Cash.
+    // A visitor in Egypt (and an admin) sees the same window as everyone, in dollars, with a clear
+    // Vodafone Cash box just above the button.
     const cta = data.egyptWalletNote ? (
       <>
+        <div className="mb-3 flex items-center gap-3 rounded-[16px] border border-[#e60000]/45 bg-[#2a1214] px-3.5 py-3 text-start">
+          <VodafoneTile className="size-10 shrink-0 overflow-hidden rounded-[11px]" />
+          <div className="min-w-0">
+            <p className="text-[15px] leading-snug font-bold text-white" dir="auto">
+              {s.egyptNote}
+            </p>
+            <p className="mt-0.5 text-[13px] text-[#f3b4b4]" dir="auto">
+              <Template
+                text={s.egyptNoteFrom}
+                values={{ amount: <Amount>{`${egpPerMonth(best)} ${s.egpUnit}`}</Amount> }}
+              />
+            </p>
+          </div>
+        </div>
         {button}
-        <p className="mt-3 flex items-center justify-center gap-2 text-[13.5px] text-[#c7c7cc]">
-          <VodafoneTile className="size-5 shrink-0 overflow-hidden rounded-[6px]" />
-          <span dir="auto">{s.egyptNote}</span>
-        </p>
       </>
     ) : (
       button

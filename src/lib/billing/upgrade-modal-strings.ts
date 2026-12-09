@@ -57,6 +57,8 @@ export interface UpgradeModalStrings {
   egyptDesc: string;
   /** Under the first button, for a visitor in Egypt only. */
   egyptNote: string;
+  /** Under egyptNote: "from {amount} a month". */
+  egyptNoteFrom: string;
   autoPicked: string;
   /** {amount} */
   pay: string;
@@ -105,7 +107,8 @@ const ar: UpgradeModalStrings = {
   cardDesc: "ادفع بالدولار",
   binanceDesc: "ادفع بـ USDT",
   egyptDesc: "من محفظتك، بالجنيه",
-  egyptNote: "الدفع عن طريق فودافون كاش متاح أيضاً، بالجنيه المصري",
+  egyptNote: "في مصر؟ ادفع بفودافون كاش بالجنيه المصري",
+  egyptNoteFrom: "من {amount} شهرياً، تختاره في الخطوة التالية",
   autoPicked: "اخترناها حسب بلدك، ويمكنك تغييرها",
   pay: "ادفع {amount}",
   payVia: "ادفع {amount} عبر {method}",
@@ -152,7 +155,8 @@ const en: UpgradeModalStrings = {
   cardDesc: "Pay in dollars",
   binanceDesc: "Pay with USDT",
   egyptDesc: "From your wallet, in pounds",
-  egyptNote: "You can also pay with Vodafone Cash, in Egyptian pounds",
+  egyptNote: "In Egypt? Pay with Vodafone Cash in Egyptian pounds",
+  egyptNoteFrom: "From {amount} a month, pick it on the next step",
   autoPicked: "We picked it for your country. You can change it.",
   pay: "Pay {amount}",
   payVia: "Pay {amount} with {method}",
