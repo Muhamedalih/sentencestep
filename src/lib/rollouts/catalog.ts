@@ -101,6 +101,7 @@ export const ROLLOUT_IDS = [
   "phoneProfileBar",
   "sceneScript",
   "profileV2",
+  "profileLaptop",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1203,6 +1204,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Only the look changes: the typing, the stars and help, the sounds, the scoring and what is recorded are the same as before.",
       "A scene that is not from a series keeps the same layout with no cover strip and a calm blue.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  profileLaptop: {
+    id: "profileLaptop",
+    audience: "learner",
+    title: "Laptop: the new Profile page with a side menu",
+    description:
+      "On a laptop, Settings opens the new Profile page (the one phones get from the side menu) with a fixed menu column on the left: Profile, Security, Rating, Add a feature, Settings, Sign out. Profile shows the picture, name, Edit, @handle, language, level and bio, with the Premium card beside them; the other rows open their page next to the menu.",
+    notes: [
+      "Laptops only (768px and wider); phones keep their side menu.",
+      "Needs “profileV2” open for the same people.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
