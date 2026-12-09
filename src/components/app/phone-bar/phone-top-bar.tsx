@@ -269,15 +269,6 @@ export function PhoneTopBar({
             </div>
 
             <div className="flex flex-col gap-3.5">
-              {languageRow && (
-                <LearnLanguageRow
-                  current={languageRow}
-                  onOpen={() => {
-                    close();
-                    setLanguageSheet(true);
-                  }}
-                />
-              )}
               <Group>
                 <RowLink
                   href={settings("profile")}
@@ -287,6 +278,15 @@ export function PhoneTopBar({
                   onGo={close}
                 />
               </Group>
+              {languageRow && (
+                <LearnLanguageRow
+                  current={languageRow}
+                  onOpen={() => {
+                    close();
+                    setLanguageSheet(true);
+                  }}
+                />
+              )}
               <Group>
                 <RowLink
                   href="/upgrade"
