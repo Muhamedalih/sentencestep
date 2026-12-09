@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Bookmark, Menu, Trophy, UserRound, X } from "lucide-react";
 
 import { AccountMenu } from "@/components/app/account-menu";
@@ -49,6 +50,12 @@ export function AppHeader({
   const polish = features.rollouts.homePolish;
   // The phone bar (permission phoneProfileBar): below md a Profile button, Saved and the streak flame replace the bar.
   const phoneBar = features.rollouts.phoneProfileBar && Boolean(user);
+  // Permission profileV2: a page opened from the side menu (/learn/settings?tab=…) stands alone on a
+  // phone, like the reference: no Profile, Saved or flame pills above it.
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const menuPage =
+    features.rollouts.profileV2 && pathname === "/learn/settings" && searchParams.has("tab");
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -133,7 +140,7 @@ export function AppHeader({
         <>
           {/* The phone look: the softer dark grey of the reference app on every page below md. */}
           <style>{`@media (max-width:767.98px){html.dark,html.dark [data-soft-page]{--background:${PHONE_BAR.page}}html.dark body,html.dark [data-soft-page]{background-color:${PHONE_BAR.page}}}`}</style>
-          <div className="md:hidden">
+          <div className={cn("md:hidden", menuPage && "hidden")}>
             <PhoneTopBar user={user} savedCount={savedCount} streak={streak} />
           </div>
         </>

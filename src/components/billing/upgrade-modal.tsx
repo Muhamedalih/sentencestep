@@ -607,7 +607,7 @@ function Content({
   }
 
   if (step === "offer") {
-    const cta = data.signedIn ? (
+    const button = data.signedIn ? (
       <button type="button" autoFocus onClick={() => setStep("pay")} className={BIG_BUTTON}>
         <span dir="auto">
           <Template text={s.startFrom} values={{ amount: <Amount>{startAmount}</Amount> }} />
@@ -619,6 +619,18 @@ function Content({
           <Template text={s.startFrom} values={{ amount: <Amount>{startAmount}</Amount> }} />
         </span>
       </Link>
+    );
+    // A visitor in Egypt sees the same window as everyone, in dollars, and this one line about Vodafone Cash.
+    const cta = data.egyptWalletNote ? (
+      <>
+        {button}
+        <p className="mt-3 flex items-center justify-center gap-2 text-[13.5px] text-[#c7c7cc]">
+          <VodafoneTile className="size-5 shrink-0 overflow-hidden rounded-[6px]" />
+          <span dir="auto">{s.egyptNote}</span>
+        </p>
+      </>
+    ) : (
+      button
     );
     return (
       <OfferStep

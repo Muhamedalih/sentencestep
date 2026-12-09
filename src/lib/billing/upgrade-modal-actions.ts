@@ -49,6 +49,8 @@ export interface UpgradeModalData {
   egyptWalletOpen: boolean;
   /** True for a visitor whose country is Egypt: Vodafone Cash starts chosen (still free to change). */
   preferEgyptWallet: boolean;
+  /** A visitor in Egypt with Vodafone Cash on offer: the pop-up says so in one line (prices stay in dollars). */
+  egyptWalletNote: boolean;
   /** True for a visitor in Iraq, who is shown the Iraqi wallets beside cards. */
   showIraqiWallets: boolean;
   payStrip: StripDecision | null;
@@ -135,8 +137,11 @@ export async function loadUpgradeModal(
           )
         : features.rollouts.upgradeModal;
   if (!open) return null;
-  // Already subscribed (the page offers to extend), or free for everyone right now: nothing to buy here.
-  if (access.isPremium) return null;
+  // Free for everyone right now: nothing to buy here. A subscriber gets the same pop-up as everyone
+  // (the owner's call, 2026-12-09): buying again adds the days to the ones they have, as on the plans
+  // page. The sale and the reminder pop-ups still skip subscribers; the free-for-all promotion has no
+  // end date, so it never buys here.
+  if (access.isPremium && (variant !== "upgrade" || access.expiresAt === null)) return null;
 
   const params = paramsOf(search);
   const next = safeLessonPath(nextCandidate ?? params.get("next"));
@@ -188,7 +193,9 @@ export async function loadUpgradeModal(
     passagesOpen,
     binancePayOpen,
     egyptWalletOpen,
-    preferEgyptWallet: country === EGYPT_COUNTRY,
+    // Egypt starts like everyone (card, dollars); Vodafone Cash is in the list and named in one line.
+    preferEgyptWallet: false,
+    egyptWalletNote: egyptWalletOpen && country === EGYPT_COUNTRY,
     showIraqiWallets: country === "iq",
     payStrip,
     next,

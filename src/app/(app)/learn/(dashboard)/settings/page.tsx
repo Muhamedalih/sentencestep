@@ -20,7 +20,7 @@ import { getRolloutAccess } from "@/lib/rollouts/queries";
 import { TwoFactorSettings } from "@/components/settings/two-factor-settings";
 import { ProfileView } from "@/components/settings/profile-v2/profile-view";
 import { SettingsHub } from "@/components/settings/profile-v2/settings-hub";
-import { profileV2Strings } from "@/components/settings/profile-v2/strings";
+import { PHONE_CARDS, profileV2Strings } from "@/components/settings/profile-v2/strings";
 import { SuggestFeatureForm } from "@/components/settings/profile-v2/suggest-feature-form";
 import { getLearnLanguage } from "@/lib/learn-language-server";
 import { Button } from "@/components/ui/button";
@@ -200,14 +200,6 @@ export default async function SettingsPage({
   if (askedTab && rolloutAccess?.phoneProfileBar && rolloutAccess.profileV2) {
     const s2 = profileV2Strings(locale);
     if (askedTab === "profile") {
-      const levelCard = levelProgress ? (
-        <LevelProgressCard
-          locale={locale}
-          level={levelProgress.level}
-          counts={levelProgress.counts}
-          cefrLevels={(await getEffectiveFeatures()).rollouts.cefrLevels}
-        />
-      ) : null;
       return (
         <div className="w-full px-[26px] pt-1 pb-16">
           <ProfileView
@@ -218,14 +210,7 @@ export default async function SettingsPage({
             bio={user.bio ?? null}
             learnLanguage={await getLearnLanguage()}
             xp={xp}
-            streakDays={streak?.currentStreak ?? 0}
-            sessionCount={sessionCount}
-            wordsLearned={wordsLearned.length}
             isPremium={access.isPremium}
-            premiumUntil={access.expiresAt ?? null}
-            memberSince={createdAt}
-            country={country}
-            levelCard={levelCard}
             editExtras={
               <>
                 <StartingLevelForm startingLevel={startingLevel} />
@@ -274,7 +259,7 @@ export default async function SettingsPage({
             />
           </div>
           <h1 className="mb-6 text-[1.75rem] font-bold tracking-tight">{page.label}</h1>
-          <div className="flex flex-col gap-4">{page.content}</div>
+          <div className={`flex flex-col gap-4 ${PHONE_CARDS}`}>{page.content}</div>
         </div>
       );
     }
