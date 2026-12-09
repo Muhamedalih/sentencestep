@@ -14,8 +14,11 @@ import {
   Pause,
   Play,
   Repeat,
+  SkipBack,
+  SkipForward,
   SquarePen,
   Turtle,
+  Volume2,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -553,7 +556,15 @@ export function LaptopBar({
   onPrevious,
   onPlayPause,
   onNext,
+  onRepeat,
+  repeating = false,
+  calm = false,
 }: {
+  /**
+   * The owner's design A (videoLaptopFit, 2026-12-09): no bright colour in the bar. The chosen way is a light grey
+   * pill, every icon a soft grey that turns white on hover, skip icons for previous / next; only Play stays white.
+   */
+  calm?: boolean;
   mode: PracticeMode;
   modes: readonly PracticeMode[];
   strings: ShadowStrings;
@@ -568,18 +579,34 @@ export function LaptopBar({
   onPrevious: () => void;
   onPlayPause: () => void;
   onNext: () => void;
+  /** Hear the paused sentence once more (Listen's Read it, videoLaptopFit): a button beside the slow one. */
+  onRepeat?: () => void;
+  /** That sentence is playing again now. */
+  repeating?: boolean;
 }) {
   // A click must not take the focus off the typed sentence.
   const keep = { onMouseDown: (event: React.MouseEvent) => event.preventDefault() };
   const round =
     "grid size-10 shrink-0 place-items-center rounded-full transition-colors hover:bg-foreground/10";
+  // Design A: a soft grey icon, white on hover; an icon that is "on" is white rather than blue.
+  const soft = "text-foreground/60 hover:text-foreground";
+  const lit = calm ? "text-foreground" : "text-primary";
   return (
     <div className="flex shrink-0 justify-center px-4 pt-1 pb-4">
       <div
-        className="border-border bg-muted/80 flex h-[60px] items-center gap-1.5 rounded-full border px-2 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.55)] backdrop-blur"
+        className={cn(
+          "border-border flex h-[60px] items-center gap-1.5 rounded-full border px-2 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.55)] backdrop-blur",
+          calm ? "bg-muted/70" : "bg-muted/80",
+        )}
         dir="ltr"
       >
-        <div className="bg-background/60 flex items-center gap-1 rounded-full p-1" role="tablist">
+        <div
+          className={cn(
+            "flex items-center gap-1 rounded-full p-1",
+            calm ? "bg-background/70 gap-0.5" : "bg-background/60",
+          )}
+          role="tablist"
+        >
           {TABS.filter((tab) => modes.includes(tab.id)).map((tab) => {
             const on = tab.id === mode;
             const Icon = tab.icon;
@@ -594,8 +621,12 @@ export function LaptopBar({
                 className={cn(
                   "flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold transition-colors",
                   on
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-foreground/70 hover:bg-foreground/10 hover:text-foreground",
+                    ? calm
+                      ? "bg-foreground/[0.13] text-foreground"
+                      : "bg-primary text-primary-foreground shadow-sm"
+                    : calm
+                      ? "text-foreground/50 hover:text-foreground/85"
+                      : "text-foreground/70 hover:bg-foreground/10 hover:text-foreground",
                 )}
               >
                 <Icon className="size-[17px]" aria-hidden="true" />
@@ -612,9 +643,17 @@ export function LaptopBar({
           disabled={!canPrevious}
           aria-label={strings.previous}
           title={strings.previous}
-          className={cn(round, "text-foreground disabled:opacity-35 disabled:hover:bg-transparent")}
+          className={cn(
+            round,
+            calm ? soft : "text-foreground",
+            "disabled:opacity-35 disabled:hover:bg-transparent",
+          )}
         >
-          <ChevronLeft className="size-6" aria-hidden="true" />
+          {calm ? (
+            <SkipBack className="size-5 fill-current" aria-hidden="true" />
+          ) : (
+            <ChevronLeft className="size-6" aria-hidden="true" />
+          )}
         </button>
         <button
           type="button"
@@ -637,18 +676,44 @@ export function LaptopBar({
           disabled={!canNext}
           aria-label={strings.next}
           title={strings.next}
-          className={cn(round, "text-foreground disabled:opacity-35 disabled:hover:bg-transparent")}
+          className={cn(
+            round,
+            calm ? soft : "text-foreground",
+            "disabled:opacity-35 disabled:hover:bg-transparent",
+          )}
         >
-          <ChevronRight className="size-6" aria-hidden="true" />
+          {calm ? (
+            <SkipForward className="size-5 fill-current" aria-hidden="true" />
+          ) : (
+            <ChevronRight className="size-6" aria-hidden="true" />
+          )}
         </button>
         <span className="bg-border mx-1 h-7 w-px" aria-hidden="true" />
+        {onRepeat && (
+          <button
+            type="button"
+            {...keep}
+            onClick={onRepeat}
+            disabled={repeating}
+            aria-label={strings.listenAgain}
+            title={strings.listenAgain}
+            className={cn(
+              round,
+              calm ? soft : "text-foreground/80",
+              "disabled:hover:bg-transparent",
+              calm ? "disabled:text-foreground" : "disabled:text-primary",
+            )}
+          >
+            <Volume2 className="size-5" aria-hidden="true" />
+          </button>
+        )}
         <button
           type="button"
           {...keep}
           onClick={onSlow}
           aria-label={strings.barSlow}
           title={strings.barSlow}
-          className={cn(round, rate !== 1 ? "text-primary" : "text-foreground/80")}
+          className={cn(round, rate !== 1 ? lit : calm ? soft : "text-foreground/80")}
         >
           {rate === 1 ? (
             <Turtle className="size-5" aria-hidden="true" />
@@ -663,7 +728,11 @@ export function LaptopBar({
           aria-pressed={subtitles}
           aria-label={strings.barSubtitles}
           title={strings.barSubtitles}
-          className={cn(round, "mr-1", subtitles ? "text-primary" : "text-foreground/80")}
+          className={cn(
+            round,
+            "mr-1",
+            calm ? soft : subtitles ? "text-primary" : "text-foreground/80",
+          )}
         >
           {subtitles ? (
             <Eye className="size-5" aria-hidden="true" />

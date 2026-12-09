@@ -1552,7 +1552,7 @@ export function VideoSession({
                 areaRef={sentenceAreaRef}
                 phone={phoneLayout}
                 compact={writeOnly}
-                refit={shadowLook && spoken}
+                refit={(shadowLook && spoken) || (flowing && flowTask === "say")}
               >
                 <div className="lg:hidden">
                   {phase === "armed" && !shadowing && (
@@ -1709,6 +1709,7 @@ export function VideoSession({
                         bare={laptopBar}
                         pill={litPill}
                         look={shadowLook}
+                        steady={laptopFit && laptopBar}
                         typer={
                           <SentenceTyper
                             key={sentence.id}
@@ -1735,6 +1736,8 @@ export function VideoSession({
                             strings={shadowCopy}
                             nextLabel={shadowCopy.resume}
                             autoNext
+                            look={shadowLook}
+                            bare={laptopFit && laptopBar}
                             onListen={flowListenOnce}
                             onNext={flowPlay}
                             onVoice={addVoice}
@@ -1852,6 +1855,14 @@ export function VideoSession({
           onPrevious={() => jumpTo(Math.max(listRange.start, index - 1))}
           onPlayPause={listenPlayPause}
           onNext={listenNext}
+          // Reading the paused sentence in Listen: the bar hears it once more (the panel has no button row then).
+          onRepeat={
+            laptopFit && flowing && flowTask === "say" && !listenPlaying
+              ? flowListenOnce
+              : undefined
+          }
+          repeating={flowListening}
+          calm={laptopFit}
         />
       )}
       {listenLayout && mode === "write" && (
