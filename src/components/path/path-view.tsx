@@ -65,6 +65,9 @@ export function PathView({
   const minutesOf = (lesson: LessonUnit) =>
     minutesForWords(lessonStats[`normal:${lesson.id}`]?.words ?? 0);
   const numberOf = (station: PathStation) => lessons.indexOf(station.lesson) + 1;
+  // Permission phoneStoriesTab: the lessons wear the Stories page's look (cover cards in two columns,
+  // the same level bar), since both now live under one tab.
+  const grid = rollouts.phoneStoriesTab;
 
   return (
     <div className="mx-auto max-w-xl px-5 pt-5 pb-28">
@@ -74,25 +77,51 @@ export function PathView({
         {t.mobilePath.writingFocus}
       </p>
 
-      <div role="tablist" aria-label={t.nav.normalLessons} className="mt-4 flex flex-wrap gap-2">
-        {levels.map((value) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={value === level}
-            onClick={() => setPicked(value)}
-            className={cn(
-              "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
-              value === level
-                ? "border-primary bg-brand-muted text-primary"
-                : "border-border text-muted-foreground hover:text-foreground",
-            )}
-          >
-            <span dir="ltr">{levelLabel(value)}</span>
-          </button>
-        ))}
-      </div>
+      {grid ? (
+        <div
+          role="tablist"
+          aria-label={t.nav.normalLessons}
+          className="bg-muted mt-4 flex rounded-[10px] p-[3px]"
+        >
+          {levels.map((value) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={value === level}
+              onClick={() => setPicked(value)}
+              className={cn(
+                "flex-1 rounded-lg px-3.5 py-1.5 text-[13px] font-semibold transition-colors duration-150",
+                value === level
+                  ? "bg-brand-muted text-primary"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <span dir="ltr">{levelLabel(value)}</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div role="tablist" aria-label={t.nav.normalLessons} className="mt-4 flex flex-wrap gap-2">
+          {levels.map((value) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={value === level}
+              onClick={() => setPicked(value)}
+              className={cn(
+                "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
+                value === level
+                  ? "border-primary bg-brand-muted text-primary"
+                  : "border-border text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <span dir="ltr">{levelLabel(value)}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="mt-5">
         <div className="text-muted-foreground flex items-center justify-between text-xs">
@@ -113,33 +142,48 @@ export function PathView({
         </p>
       )}
 
-      <ol className="mt-5 flex flex-col gap-2.5">
-        {before.map((station) => (
-          <StationRow
-            key={station.lesson.id}
-            station={station}
-            number={numberOf(station)}
-            minutes={minutesOf(station.lesson)}
-          />
-        ))}
-      </ol>
+      {grid ? (
+        <ol className="mt-5 grid grid-cols-2 gap-x-3.5 gap-y-[22px]">
+          {stations.map((station) => (
+            <LessonCoverCard
+              key={station.lesson.id}
+              station={station}
+              current={station.lesson.id === current?.lesson.id}
+              minutes={minutesOf(station.lesson)}
+            />
+          ))}
+        </ol>
+      ) : (
+        <>
+          <ol className="mt-5 flex flex-col gap-2.5">
+            {before.map((station) => (
+              <StationRow
+                key={station.lesson.id}
+                station={station}
+                number={numberOf(station)}
+                minutes={minutesOf(station.lesson)}
+              />
+            ))}
+          </ol>
 
-      {current && (
-        <div className="mt-2.5 mb-2.5">
-          <CurrentStation lesson={current.lesson} minutes={minutesOf(current.lesson)} />
-        </div>
+          {current && (
+            <div className="mt-2.5 mb-2.5">
+              <CurrentStation lesson={current.lesson} minutes={minutesOf(current.lesson)} />
+            </div>
+          )}
+
+          <ol className="flex flex-col gap-2.5">
+            {after.map((station) => (
+              <StationRow
+                key={station.lesson.id}
+                station={station}
+                number={numberOf(station)}
+                minutes={minutesOf(station.lesson)}
+              />
+            ))}
+          </ol>
+        </>
       )}
-
-      <ol className="flex flex-col gap-2.5">
-        {after.map((station) => (
-          <StationRow
-            key={station.lesson.id}
-            station={station}
-            number={numberOf(station)}
-            minutes={minutesOf(station.lesson)}
-          />
-        ))}
-      </ol>
     </div>
   );
 }
@@ -247,6 +291,99 @@ function StationRow({
             {t.mobilePath.lessonLength.replace("{minutes}", String(minutes))}
           </span>
         )}
+      </Link>
+    </li>
+  );
+}
+
+/**
+ * One lesson as a cover card, the same shape as a story's (StoryCoverCard): its picture at 4:3, a check
+ * once finished or a lock, then the English title and the learner's-language title. The lesson to do now
+ * wears a blue ring, «أنت هنا» and its length.
+ */
+function LessonCoverCard({
+  station,
+  current,
+  minutes,
+}: {
+  station: PathStation;
+  current: boolean;
+  minutes: number;
+}) {
+  const { t, dir } = useLocale();
+  const { lesson, state } = station;
+  const locked = state === "locked";
+  const badge = "absolute top-2 left-2 flex size-7 items-center justify-center rounded-full border";
+  return (
+    <li className="group relative">
+      <Link
+        href={`/learn/normal/${lesson.id}`}
+        data-upgrade-next={locked ? `/learn/normal/${lesson.id}` : undefined}
+        data-upgrade-title={locked ? lesson.title : undefined}
+        className="focus-visible:ring-ring focus-visible:ring-offset-background block rounded-[14px] outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+      >
+        <span
+          className={cn(
+            "relative block aspect-[4/3] w-full overflow-hidden rounded-[14px] ring-1 ring-black/[0.06] transition-transform duration-[250ms] ring-inset motion-safe:group-hover:-translate-y-[3px] dark:ring-transparent",
+            current && "ring-primary dark:ring-primary ring-2",
+          )}
+        >
+          <span
+            aria-hidden="true"
+            className={cn("absolute inset-0 block", locked && "brightness-[.55] saturate-[.7]")}
+          >
+            <LessonIllustration
+              mode="normal"
+              lessonId={lesson.id}
+              title={lesson.title}
+              illustrationUrl={lesson.illustrationUrl}
+              className="absolute inset-0 size-full rounded-none border-0 shadow-none"
+            />
+          </span>
+          {locked && (
+            <span
+              aria-hidden="true"
+              className={cn(badge, "border-white/20 bg-black/60 text-white backdrop-blur-sm")}
+            >
+              <Lock className="size-3.5" />
+            </span>
+          )}
+          {state === "done" && (
+            <span
+              aria-hidden="true"
+              className={cn(badge, "bg-success border-transparent text-white")}
+            >
+              <Check className="size-3.5" strokeWidth={2.5} />
+            </span>
+          )}
+          {current && (
+            <span className="absolute end-2 top-2 rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm">
+              {t.mobilePath.youAreHere}
+            </span>
+          )}
+        </span>
+        <span className={cn("block pt-3", locked && "opacity-60")}>
+          <span
+            className="block truncate text-start text-[15.5px] leading-tight font-semibold"
+            dir="ltr"
+          >
+            {lesson.title}
+          </span>
+          <span
+            className="text-muted-foreground mt-0.5 block truncate text-start text-[13px]"
+            dir={dir}
+          >
+            {lesson.supportTitle ?? lesson.title}
+          </span>
+          {current && (
+            <span
+              className="text-primary mt-1.5 flex items-center gap-1 text-[13px] font-semibold"
+              dir={dir}
+            >
+              {t.mobilePath.continueMinutes.replace("{minutes}", String(minutes))}
+            </span>
+          )}
+        </span>
       </Link>
     </li>
   );

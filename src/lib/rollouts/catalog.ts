@@ -104,6 +104,7 @@ export const ROLLOUT_IDS = [
   "profileLaptop",
   "phoneLearnLanguage",
   "phoneStoriesTab",
+  "videoLevelLibrary",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1230,6 +1231,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Phones only (below 768px), and only with “mobilePath” open for the same people (it is that bottom bar).",
       "Nothing about the lessons themselves changes: «Lessons» opens the same daily lessons page as before.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  videoLevelLibrary: {
+    id: "videoLevelLibrary",
+    audience: "learner",
+    title: "Phone: the video library ordered by level, in the reference look",
+    description:
+      "On a phone the «Video» page is laid out like the owner's reference screen: a dark #151515 page, the title, a bar of levels (All, A1 to C2), «Continue» with the last video opened in this browser as one big card with a blue button, a row of small cards with how far each got, then one sliding shelf per level, easiest first. Picking a level shows that level's «Continue» and all its videos in two columns. There is no field for pasting a YouTube link.",
+    notes: [
+      "Phones only (below 768px); laptops keep the current library.",
+      "What was opened or finished is read from the learner's browser only; nothing new is stored on the server.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

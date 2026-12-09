@@ -38,6 +38,7 @@ import { solveFitZoom } from "@/lib/today/fit-zoom";
 import { getCurrentWordIndex, locateWordAtCharIndex } from "@/lib/typing";
 import { cn } from "@/lib/utils";
 import { watchUrl } from "@/lib/video-dictation/content";
+import { rememberOpenedVideo } from "@/lib/video-dictation/opened";
 import {
   initialLead,
   isAppleWebKit,
@@ -319,6 +320,11 @@ export function VideoSession({
     missed: new Map<string, MissedWord>(),
     mistakeSentences: new Set<number>(),
   });
+
+  // The library's «Continue» card (permission videoLevelLibrary) picks the last video opened here.
+  useEffect(() => {
+    rememberOpenedVideo(lesson.id);
+  }, [lesson.id]);
 
   const move = useCallback((next: { index?: number; phase?: Phase }) => {
     if (next.index !== undefined) {
