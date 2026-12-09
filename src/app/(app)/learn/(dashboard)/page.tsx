@@ -49,6 +49,8 @@ import { fetchBookContentCounts } from "@/lib/supabase/queries/book-content";
 import { fetchAttemptCount } from "@/lib/supabase/queries/progress";
 import { fetchFinishedVideoCount } from "@/lib/supabase/queries/video-finishes";
 import { fetchWordCardHints } from "@/lib/supabase/queries/word-hints";
+import { HomeMaps } from "@/components/home-maps/home-maps";
+import { loadSeriesMap } from "@/lib/home-maps/load";
 import { loadBankCard } from "@/lib/word-bank/card-load";
 import { getWordGroupSummaries } from "@/lib/word-lists";
 import { getLearnerToday } from "@/lib/word-mastery/access";
@@ -93,12 +95,13 @@ export const dynamic = "force-dynamic";
 export default async function LearnHomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ classic?: string | string[] }>;
+  searchParams: Promise<{ classic?: string | string[]; map?: string | string[] }>;
 }) {
   const locale = await getLocale();
   const t = locale ? getDictionary(locale) : fallbackDictionary;
   // `?classic=1` is the way back to the current Home while the new page ("newHome") is open for you.
-  const classicRequested = (await searchParams).classic === "1";
+  const params = await searchParams;
+  const classicRequested = params.classic === "1";
   // The phone-only layout of the mobilePath permission (see the Path page and HomeToday's phone pieces).
   const features = await getEffectiveFeatures();
   const mobilePath = features.rollouts.mobilePath;
@@ -407,58 +410,88 @@ export default async function LearnHomePage({
         ? getWordGroupSummaries(locale ?? undefined).catch(() => [])
         : Promise.resolve(null),
     ]);
+    const banners = (
+      <>
+        {expiryEndsAt && <PremiumExpiryBanner endsAt={expiryEndsAt} className="mb-6" />}
+        {openCheckout && !isPremiumUser && (
+          <FinishPaymentBanner
+            reference={openCheckout.reference}
+            url={openCheckout.url}
+            className="mb-6"
+          />
+        )}
+      </>
+    );
+    const footer = isAdminUser ? (
+      <div className="mt-6">
+        <ClassicHomeSwitch everyone={classicForEveryone} />
+      </div>
+    ) : undefined;
+    // The phone's Home as two maps (permission phoneTwoMaps), below 768px only: the page under it is
+    // the same as ever from there up. A browser's very first visit has no day yet (no time zone), so it
+    // gets the usual page once. The map's own read streams in with the day.
+    const twoMaps =
+      features.rollouts.phoneTwoMaps && user && engagement && wordsFirstGroups ? (
+        <div className="md:hidden">
+          <HomeMaps
+            stream={engagement}
+            map={loadSeriesMap({
+              userId: user.id,
+              locale: locale ?? null,
+              startingLevel: initialProgress?.startingLevel ?? null,
+              stories: storiesUnits,
+              finishedStoryIds: (initialProgress?.completions ?? [])
+                .filter((completion) => completion.mode === "stories")
+                .map((completion) => completion.lessonId),
+              videosOpen: features.rollouts.videoDictation,
+            })}
+            groups={wordsFirstGroups}
+            isPremiumUser={isPremiumUser}
+            initialTab={params.map === "words" ? "words" : "series"}
+            banners={banners}
+            footer={footer}
+          />
+        </div>
+      ) : null;
+    const page = (
+      <HomeCardsPage
+        engagement={engagement}
+        heading={t.progress.upNextLabel}
+        banners={banners}
+        premiumStrip={features.rollouts.premiumStrip && !access.isPremium}
+        footer={footer}
+        units={units}
+        storiesUnits={storiesUnits}
+        isPremiumUser={isPremiumUser}
+        lessonStats={lessonStats}
+        sessionCount={attemptCount}
+        reviewCount={reviewWaiting.count}
+        dueWords={reviewWords}
+        passages={passages}
+        video={
+          homeVideo
+            ? {
+                card: videoCard(homeVideo),
+                heading: videoStrings(locale).navLabel,
+                cta: videoHomeCopy(locale).cta,
+              }
+            : undefined
+        }
+        videosFinished={videosFinished}
+        wordHints={wordHints}
+        wordsBank={wordsBank}
+        calm={features.rollouts.homeCalm}
+        wordsFirst={wordsFirstGroups}
+        episodeCorner={features.rollouts.episodeCorner}
+        seriesTopStrip={features.rollouts.seriesTopStrip}
+        learnerName={user?.displayName ?? null}
+      />
+    );
     return (
       <ProgressProvider initialProgress={initialProgress}>
         <h1 className="sr-only">{t.nav.home}</h1>
-        <HomeCardsPage
-          engagement={engagement}
-          heading={t.progress.upNextLabel}
-          banners={
-            <>
-              {expiryEndsAt && <PremiumExpiryBanner endsAt={expiryEndsAt} className="mb-6" />}
-              {openCheckout && !isPremiumUser && (
-                <FinishPaymentBanner
-                  reference={openCheckout.reference}
-                  url={openCheckout.url}
-                  className="mb-6"
-                />
-              )}
-            </>
-          }
-          premiumStrip={features.rollouts.premiumStrip && !access.isPremium}
-          footer={
-            isAdminUser ? (
-              <div className="mt-6">
-                <ClassicHomeSwitch everyone={classicForEveryone} />
-              </div>
-            ) : undefined
-          }
-          units={units}
-          storiesUnits={storiesUnits}
-          isPremiumUser={isPremiumUser}
-          lessonStats={lessonStats}
-          sessionCount={attemptCount}
-          reviewCount={reviewWaiting.count}
-          dueWords={reviewWords}
-          passages={passages}
-          video={
-            homeVideo
-              ? {
-                  card: videoCard(homeVideo),
-                  heading: videoStrings(locale).navLabel,
-                  cta: videoHomeCopy(locale).cta,
-                }
-              : undefined
-          }
-          videosFinished={videosFinished}
-          wordHints={wordHints}
-          wordsBank={wordsBank}
-          calm={features.rollouts.homeCalm}
-          wordsFirst={wordsFirstGroups}
-          episodeCorner={features.rollouts.episodeCorner}
-          seriesTopStrip={features.rollouts.seriesTopStrip}
-          learnerName={user?.displayName ?? null}
-        />
+        {twoMaps}
+        {twoMaps ? <div className="max-md:hidden">{page}</div> : page}
       </ProgressProvider>
     );
   }

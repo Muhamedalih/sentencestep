@@ -1,0 +1,234 @@
+/**
+ * The words of the phone's two-maps Home (permission phoneTwoMaps). They live here, not in the shared
+ * dictionaries, so the page can be removed in one piece. English is what a learner with no support
+ * language reads.
+ */
+
+import type { StopKind } from "@/lib/home-maps/model";
+import type { SupportLocale } from "@/lib/i18n/locales";
+
+export interface HomeMapsStrings {
+  tabs: { series: string; words: string; label: string };
+  pickLevel: string;
+  yourLevel: string;
+  seriesCount: (n: number) => string;
+  browsing: string;
+  /** Followed by the level's code. */
+  back: string;
+  firstFree: string;
+  finishedOf: (done: number, total: number) => string;
+  episode: (n: number) => string;
+  episodeOf: (n: number, total: number) => string;
+  finished: string;
+  premium: string;
+  tomorrow: string;
+  today: string;
+  start: string;
+  free: string;
+  finale: string;
+  tasksLeft: (n: number) => string;
+  episodes: (n: number) => string;
+  seriesDone: string;
+  stop: Record<StopKind, string>;
+  tasks: [string, string, string];
+  minutes: (n: number) => string;
+  startWith: (task: string) => string;
+  goOn: (task: string) => string;
+  openEpisode: string;
+  again: string;
+  unlock: string;
+  opensAfter: (n: number) => string;
+  opensTomorrow: string;
+  close: string;
+  learned: (n: number) => string;
+  parts: (n: number) => string;
+  resume: string;
+  openTopics: string;
+  partDone: string;
+  partOf: (met: number, total: number) => string;
+  words: (n: number) => string;
+  part: (n: number) => string;
+  locked: string;
+}
+
+/** Arabic counts: one and two have their own forms, 3 to 10 take the plural, 11 and over the singular. */
+const arCount = (n: number, one: string, two: string, few: string, many: string) =>
+  n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? `${n} ${few}` : `${n} ${many}`;
+
+const AR: HomeMapsStrings = {
+  tabs: { series: "المسلسلات", words: "المفردات", label: "أقسام الرئيسية" },
+  pickLevel: "اختر المستوى",
+  yourLevel: "مستواك",
+  seriesCount: (n) => arCount(n, "مسلسل واحد", "مسلسلان", "مسلسلات", "مسلسلاً"),
+  browsing: "تتصفّح مستوى آخر",
+  back: "ارجع إلى مستواك",
+  firstFree: "الحلقة الأولى مجانية",
+  finishedOf: (done, total) => `أنهيت ${done} من ${total} حلقات`,
+  episode: (n) => `الحلقة ${n}`,
+  episodeOf: (n, total) => `الحلقة ${n} من ${total}`,
+  finished: "اكتملت",
+  premium: "ضمن Premium",
+  tomorrow: "تُفتح غداً",
+  today: "اليوم",
+  start: "ابدأ",
+  free: "مجاناً",
+  finale: "النهاية",
+  tasksLeft: (n) => (n === 1 ? "بقيت مهمة" : n === 2 ? "بقيت مهمتان" : `${n} مهام`),
+  episodes: (n) => arCount(n, "حلقة واحدة", "حلقتان", "حلقات", "حلقة"),
+  seriesDone: "اكتمل المسلسل",
+  stop: { story: "قصة قصيرة", video: "فيديو", text: "نص مسموع" },
+  tasks: ["اسمع الحلقة", "اكتب مشهدها", "كلمات المشهد"],
+  minutes: (n) => arCount(n, "دقيقة", "دقيقتان", "دقائق", "دقيقة"),
+  startWith: (task) => `ابدأ: ${task}`,
+  goOn: (task) => `أكمل: ${task}`,
+  openEpisode: "افتح الحلقة",
+  again: "أعد الحلقة",
+  unlock: "افتح الموسم كله مع Premium",
+  opensAfter: (n) => `تُفتح بعد الحلقة ${n}`,
+  opensTomorrow: "تُفتح لك غداً",
+  close: "إغلاق",
+  learned: (n) => (n >= 3 && n <= 10 ? "كلمات تعلّمتها" : "كلمة تعلّمتها"),
+  parts: (n) => arCount(n, "جزء واحد", "جزآن", "أجزاء", "جزءاً"),
+  resume: "تابع",
+  openTopics: "افتح المواضيع",
+  partDone: "اكتمل",
+  partOf: (met, total) => `${met} من ${total}`,
+  words: (n) => arCount(n, "كلمة", "كلمتان", "كلمات", "كلمة"),
+  part: (n) => `الجزء ${n}`,
+  locked: "ضمن Premium",
+};
+
+const EN: HomeMapsStrings = {
+  tabs: { series: "Series", words: "Words", label: "Home sections" },
+  pickLevel: "Choose the level",
+  yourLevel: "Your level",
+  seriesCount: (n) => (n === 1 ? "1 series" : `${n} series`),
+  browsing: "Browsing another level",
+  back: "Back to your level",
+  firstFree: "The first episode is free",
+  finishedOf: (done, total) => `${done} of ${total} episodes finished`,
+  episode: (n) => `Episode ${n}`,
+  episodeOf: (n, total) => `Episode ${n} of ${total}`,
+  finished: "done",
+  premium: "with Premium",
+  tomorrow: "Opens tomorrow",
+  today: "Today",
+  start: "Start",
+  free: "free",
+  finale: "The ending",
+  tasksLeft: (n) => (n === 1 ? "1 task left" : `${n} tasks`),
+  episodes: (n) => (n === 1 ? "1 episode" : `${n} episodes`),
+  seriesDone: "Series finished",
+  stop: { story: "Short story", video: "Video", text: "Listening text" },
+  tasks: ["Listen to it", "Write its scene", "Scene's words"],
+  minutes: (n) => `${n} min`,
+  startWith: (task) => `Start: ${task}`,
+  goOn: (task) => `Continue: ${task}`,
+  openEpisode: "Open the episode",
+  again: "Play it again",
+  unlock: "Open the whole season with Premium",
+  opensAfter: (n) => `Opens after episode ${n}`,
+  opensTomorrow: "It opens for you tomorrow",
+  close: "Close",
+  learned: (n) => (n === 1 ? "word learned" : "words learned"),
+  parts: (n) => (n === 1 ? "1 part" : `${n} parts`),
+  resume: "Continue",
+  openTopics: "Open the topics",
+  partDone: "Done",
+  partOf: (met, total) => `${met} of ${total}`,
+  words: (n) => (n === 1 ? "1 word" : `${n} words`),
+  part: (n) => `Part ${n}`,
+  locked: "with Premium",
+};
+
+const ES: HomeMapsStrings = {
+  tabs: { series: "Series", words: "Palabras", label: "Secciones de Inicio" },
+  pickLevel: "Elige el nivel",
+  yourLevel: "Tu nivel",
+  seriesCount: (n) => (n === 1 ? "1 serie" : `${n} series`),
+  browsing: "Viendo otro nivel",
+  back: "Volver a tu nivel",
+  firstFree: "El primer episodio es gratis",
+  finishedOf: (done, total) => `${done} de ${total} episodios terminados`,
+  episode: (n) => `Episodio ${n}`,
+  episodeOf: (n, total) => `Episodio ${n} de ${total}`,
+  finished: "terminado",
+  premium: "con Premium",
+  tomorrow: "Se abre mañana",
+  today: "Hoy",
+  start: "Empieza",
+  free: "gratis",
+  finale: "El final",
+  tasksLeft: (n) => (n === 1 ? "Queda 1 tarea" : `${n} tareas`),
+  episodes: (n) => (n === 1 ? "1 episodio" : `${n} episodios`),
+  seriesDone: "Serie terminada",
+  stop: { story: "Cuento corto", video: "Vídeo", text: "Texto con audio" },
+  tasks: ["Escúchalo", "Escribe la escena", "Sus palabras"],
+  minutes: (n) => `${n} min`,
+  startWith: (task) => `Empieza: ${task}`,
+  goOn: (task) => `Continúa: ${task}`,
+  openEpisode: "Abrir el episodio",
+  again: "Repetir el episodio",
+  unlock: "Abre toda la temporada con Premium",
+  opensAfter: (n) => `Se abre después del episodio ${n}`,
+  opensTomorrow: "Se abre mañana",
+  close: "Cerrar",
+  learned: (n) => (n === 1 ? "palabra aprendida" : "palabras aprendidas"),
+  parts: (n) => (n === 1 ? "1 parte" : `${n} partes`),
+  resume: "Continuar",
+  openTopics: "Abrir los temas",
+  partDone: "Hecho",
+  partOf: (met, total) => `${met} de ${total}`,
+  words: (n) => (n === 1 ? "1 palabra" : `${n} palabras`),
+  part: (n) => `Parte ${n}`,
+  locked: "con Premium",
+};
+
+const TR: HomeMapsStrings = {
+  tabs: { series: "Diziler", words: "Kelimeler", label: "Ana sayfa bölümleri" },
+  pickLevel: "Seviyeyi seç",
+  yourLevel: "Seviyen",
+  seriesCount: (n) => `${n} dizi`,
+  browsing: "Başka bir seviyeye bakıyorsun",
+  back: "Seviyene dön",
+  firstFree: "İlk bölüm ücretsiz",
+  finishedOf: (done, total) => `${total} bölümden ${done} tanesi bitti`,
+  episode: (n) => `Bölüm ${n}`,
+  episodeOf: (n, total) => `Bölüm ${n}/${total}`,
+  finished: "bitti",
+  premium: "Premium ile",
+  tomorrow: "Yarın açılır",
+  today: "Bugün",
+  start: "Başla",
+  free: "ücretsiz",
+  finale: "Son",
+  tasksLeft: (n) => (n === 1 ? "1 görev kaldı" : `${n} görev`),
+  episodes: (n) => `${n} bölüm`,
+  seriesDone: "Dizi bitti",
+  stop: { story: "Kısa hikâye", video: "Video", text: "Sesli metin" },
+  tasks: ["Bölümü dinle", "Sahneyi yaz", "Sahne kelimeleri"],
+  minutes: (n) => `${n} dk`,
+  startWith: (task) => `Başla: ${task}`,
+  goOn: (task) => `Devam et: ${task}`,
+  openEpisode: "Bölümü aç",
+  again: "Bölümü tekrarla",
+  unlock: "Tüm sezonu Premium ile aç",
+  opensAfter: (n) => `Bölüm ${n} bitince açılır`,
+  opensTomorrow: "Yarın açılır",
+  close: "Kapat",
+  learned: () => "kelime öğrendin",
+  parts: (n) => `${n} kısım`,
+  resume: "Devam et",
+  openTopics: "Konuları aç",
+  partDone: "Bitti",
+  partOf: (met, total) => `${met}/${total}`,
+  words: (n) => `${n} kelime`,
+  part: (n) => `Kısım ${n}`,
+  locked: "Premium ile",
+};
+
+export function homeMapsStrings(locale: SupportLocale | null | undefined): HomeMapsStrings {
+  if (locale === "ar") return AR;
+  if (locale === "es") return ES;
+  return locale === "tr" ? TR : EN;
+}

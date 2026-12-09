@@ -95,6 +95,8 @@ export interface LadderRoundProps {
   roundLabel?: string;
   /** A round of mixed topics has no topic to be "N of M" in: the finish page leaves the topic's progress bar out. */
   mixed?: boolean;
+  /** On a phone the top bar takes two rows instead of running past the screen's edge (permission phoneTwoMaps). */
+  phoneBar?: boolean;
 }
 
 /** After a choice: how long the answer stays on screen before the next screen (a miss stays longer, to be read). */
@@ -132,6 +134,7 @@ export function LadderRound({
   backHref = "/learn/word-lists",
   roundLabel,
   mixed = false,
+  phoneBar = false,
 }: LadderRoundProps) {
   const exam = mode === "exam";
   const { locale } = useLocale();
@@ -349,7 +352,12 @@ export function LadderRound({
         <SharedInputHost />
         {!finished && audio && typedWrong === null && <ShiftReplayHint />}
         <div className="shrink-0 px-6 pt-4 lg:px-16 lg:pt-5 [html[data-keyboard]_&]:pt-2">
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+          <div
+            className={cn(
+              "grid grid-cols-[1fr_auto_1fr] items-center gap-4",
+              phoneBar && "max-md:grid-cols-[auto_1fr_auto] max-md:gap-x-3 max-md:gap-y-1",
+            )}
+          >
             <Link
               href={backHref}
               className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 justify-self-start text-sm font-medium pointer-coarse:min-h-11"
@@ -360,11 +368,24 @@ export function LadderRound({
             {finished ? (
               <div />
             ) : (
-              <LadderProgress queue={queue} pos={pos} phases={exam ? ["type"] : LADDER_PHASES} />
+              <LadderProgress
+                queue={queue}
+                pos={pos}
+                phases={exam ? ["type"] : LADDER_PHASES}
+                className={phoneBar ? "max-md:order-4 max-md:col-span-2 max-md:w-full" : undefined}
+              />
             )}
-            <div className="flex items-center gap-3 justify-self-end">
+            <div
+              className={cn(
+                "flex items-center gap-3 justify-self-end",
+                phoneBar && "max-md:contents",
+              )}
+            >
               {!finished && (
-                <div className="flex items-center gap-0.5" dir="ltr">
+                <div
+                  className={cn("flex items-center gap-0.5", phoneBar && "max-md:order-5")}
+                  dir="ltr"
+                >
                   <StepArrow
                     direction="back"
                     label={s.previousScreen}
@@ -383,7 +404,13 @@ export function LadderRound({
                 </div>
               )}
               {!finished && (
-                <span className="text-muted-foreground text-sm font-medium" dir="auto">
+                <span
+                  className={cn(
+                    "text-muted-foreground text-sm font-medium",
+                    phoneBar && "max-md:justify-self-center",
+                  )}
+                  dir="auto"
+                >
                   {exam ? s.examTitle : (roundLabel ?? s.nextRound(number))}
                 </span>
               )}
@@ -539,13 +566,19 @@ function LadderProgress({
   queue,
   pos,
   phases,
+  className,
 }: {
   queue: LadderCard[];
   pos: number;
   phases: readonly LadderPhase[];
+  className?: string;
 }) {
   return (
-    <div className="flex w-[190px] gap-1.5 sm:w-[300px]" dir="ltr" aria-hidden="true">
+    <div
+      className={cn("flex w-[190px] gap-1.5 sm:w-[300px]", className)}
+      dir="ltr"
+      aria-hidden="true"
+    >
       {phases.map((phase) => {
         // The screens a miss adds are not counted: a segment never un-fills.
         const screens = queue

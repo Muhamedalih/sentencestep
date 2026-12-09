@@ -61,7 +61,9 @@ export async function fetchWordGroupSummaries(locale?: SupportLocale): Promise<W
     .select("*, vocabulary_words(id)")
     .eq("status", "published")
     .not("id", "like", "de-%")
-    .order("order_index");
+    .order("order_index")
+    // The ids in the topic's own order: the phone's words map cuts them into parts of five.
+    .order("order_index", { referencedTable: "vocabulary_words" });
   if (error) throw error;
   // Defensive double-check, see isLearnerVisibleStatus's doc comment.
   const groups = ((data ?? []) as unknown as GroupWithWordIds[]).filter((group) =>

@@ -1,0 +1,88 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+
+import { useLocale } from "@/components/providers/locale-provider";
+import { homeMapsStrings } from "@/lib/home-maps/strings";
+
+import styles from "./home-maps.module.css";
+import { MapIcon } from "./icons";
+
+export type MapTab = "series" | "words";
+
+/**
+ * The phone's Home as two maps (permission phoneTwoMaps): one tab for the series, one for the words.
+ * The open tab is kept in the address (?map=words), so coming back from a round opens the same one. The
+ * words are put on the page the first time their tab is opened, so a learner who only follows the
+ * series pays nothing for them.
+ */
+export function TwoMaps({
+  initialTab,
+  series,
+  words,
+  banners,
+  footer,
+}: {
+  initialTab: MapTab;
+  series: ReactNode;
+  words: ReactNode;
+  banners?: ReactNode;
+  footer?: ReactNode;
+}) {
+  const { locale } = useLocale();
+  const s = homeMapsStrings(locale);
+  const [tab, setTab] = useState<MapTab>(initialTab);
+  const [wordsOpened, setWordsOpened] = useState(initialTab === "words");
+
+  function open(next: MapTab) {
+    if (next === tab) return;
+    setTab(next);
+    if (next === "words") setWordsOpened(true);
+    const url = new URL(window.location.href);
+    if (next === "words") url.searchParams.set("map", "words");
+    else url.searchParams.delete("map");
+    window.history.replaceState(window.history.state, "", url);
+    window.scrollTo({ top: 0 });
+  }
+
+  const button = (id: MapTab, icon: "film" | "words") => (
+    <button
+      type="button"
+      role="tab"
+      id={`home-map-tab-${id}`}
+      aria-selected={tab === id}
+      aria-controls={`home-map-${id}`}
+      onClick={() => open(id)}
+    >
+      <MapIcon name={icon} />
+      <span dir="auto">{s.tabs[id]}</span>
+    </button>
+  );
+
+  return (
+    <div className={styles.page}>
+      {banners}
+      <div className={styles.tabs} role="tablist" aria-label={s.tabs.label}>
+        {button("series", "film")}
+        {button("words", "words")}
+      </div>
+      <div
+        role="tabpanel"
+        id="home-map-series"
+        aria-labelledby="home-map-tab-series"
+        hidden={tab !== "series"}
+      >
+        {series}
+      </div>
+      <div
+        role="tabpanel"
+        id="home-map-words"
+        aria-labelledby="home-map-tab-words"
+        hidden={tab !== "words"}
+      >
+        {wordsOpened && words}
+      </div>
+      {footer}
+    </div>
+  );
+}

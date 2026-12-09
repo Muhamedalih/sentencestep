@@ -196,6 +196,49 @@ export async function fetchSeriesSummaries(): Promise<PassageSummary[]> {
   }
 }
 
+/** A series episode as the phone's series map draws it: what opens it and what it is called. */
+export interface SeriesEpisodeCard {
+  id: string;
+  title: string;
+  titleAr: string;
+  isFree: boolean;
+  published: boolean;
+}
+
+const readSeriesCards = unstable_cache(
+  async (): Promise<SeriesEpisodeCard[]> => {
+    const { data, error } = await createServiceRoleClient()
+      .from("passages")
+      .select("id, title, title_ar, is_free, status")
+      .in("id", [...SERIES_PASSAGE_IDS]);
+    if (error) throw error;
+    return (data ?? []).map((row) => ({
+      id: row.id,
+      title: row.title,
+      titleAr: row.title_ar,
+      isFree: row.is_free,
+      published: row.status === "published",
+    }));
+  },
+  ["series-episode-cards"],
+  { tags: [PASSAGES_CACHE_TAG], revalidate: CACHE_SECONDS },
+);
+
+/**
+ * Every series episode's name and state, drafts included (`published` says which; the caller decides
+ * who may see a draft). One small read shared by everyone for a while, so Home's series map costs a
+ * visit nothing. A failed read gives none.
+ */
+export const fetchSeriesEpisodeCards = cache(async (): Promise<SeriesEpisodeCard[]> => {
+  if (!isSupabaseConfigured()) return [];
+  try {
+    return await readSeriesCards();
+  } catch (error) {
+    console.error("[passages] fetchSeriesEpisodeCards failed", error);
+    return [];
+  }
+});
+
 /**
  * The German passages (permission germanTrack) as cards, for an admin's list only: the caller MUST have
  * checked isAdmin() first. Not cached; a failed read gives none.
