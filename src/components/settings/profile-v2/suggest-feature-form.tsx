@@ -160,7 +160,7 @@ export function SuggestFeatureForm() {
           {s.picturesHint}
         </span>
       </div>
-      <div className="mt-2.5 grid grid-cols-3 gap-2.5">
+      <div className="mt-2.5 grid grid-cols-3 gap-2.5 md:grid-cols-8 md:gap-3">
         {picked.map((item, index) => (
           <div key={item.url} className="relative aspect-square overflow-hidden rounded-2xl">
             {/* eslint-disable-next-line @next/next/no-img-element -- a local preview of the learner's own pick (blob: URL) */}
