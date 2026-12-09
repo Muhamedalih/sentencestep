@@ -36,6 +36,9 @@ export interface SceneStrings {
   /** A wrong letter, said to a screen reader. */
   wrongLetter: string;
   sideTitle: string;
+  /** The screenplay look (permission sceneScript): the main button, and the words count at the foot. */
+  listen: string;
+  wordsCount: (done: number, total: number) => string;
   exit: string;
   /** The end of the lines. */
   doneTitle: string;
@@ -71,6 +74,8 @@ const EN: SceneStrings = {
   typeLine: "Type what you hear",
   wrongLetter: "Wrong letter",
   sideTitle: "Scene words",
+  listen: "Listen",
+  wordsCount: (done, total) => `Words ${done}/${total}`,
   exit: "Close",
   doneTitle: "Scene complete",
   doneBody: "You wrote its lines by ear. Now its words.",
@@ -104,6 +109,8 @@ const AR: SceneStrings = {
   typeLine: "اكتب ما تسمعه",
   wrongLetter: "حرف خاطئ",
   sideTitle: "كلمات المشهد",
+  listen: "استمع",
+  wordsCount: (done, total) => `كلمات المشهد ${done}/${total}`,
   exit: "إغلاق",
   doneTitle: "أكملت المشهد",
   doneBody: "كتبت أسطره من أذنك. الآن كلماته.",
@@ -136,6 +143,8 @@ const ES: SceneStrings = {
   typeLine: "Escribe lo que oyes",
   wrongLetter: "Letra incorrecta",
   sideTitle: "Palabras de la escena",
+  listen: "Escuchar",
+  wordsCount: (done, total) => `Palabras ${done}/${total}`,
   exit: "Cerrar",
   doneTitle: "Escena completa",
   doneBody: "Escribiste sus líneas de oído. Ahora sus palabras.",
@@ -168,6 +177,8 @@ const TR: SceneStrings = {
   typeLine: "Duyduğunu yaz",
   wrongLetter: "Yanlış harf",
   sideTitle: "Sahne kelimeleri",
+  listen: "Dinle",
+  wordsCount: (done, total) => `Kelimeler ${done}/${total}`,
   exit: "Kapat",
   doneTitle: "Sahne tamamlandı",
   doneBody: "Satırlarını kulaktan yazdın. Şimdi kelimeleri.",
