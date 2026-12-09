@@ -19,6 +19,10 @@ export interface LearnLanguageStrings {
   /** The locked Video button while German is chosen: the tag on it and the hint on hover. */
   videoLockedTag: string;
   videoLockedHint: string;
+  /** The phone side-menu row and its sheet (permission phoneLearnLanguage): title, «Switch to {lang}», the sheet's note. */
+  learningTitle: string;
+  switchTo: string;
+  learningNote: string;
 }
 
 const ar: LearnLanguageStrings = {
@@ -31,6 +35,9 @@ const ar: LearnLanguageStrings = {
   announceClose: "إغلاق",
   videoLockedTag: "قريبًا",
   videoLockedHint: "غير متاح بالألمانية بعد",
+  learningTitle: "اللغة التي تتعلمها",
+  switchTo: "غيّر إلى {lang}",
+  learningNote: "تقدمك في كل لغة محفوظ بشكل منفصل",
 };
 
 const en: LearnLanguageStrings = {
@@ -38,11 +45,15 @@ const en: LearnLanguageStrings = {
   englishNote: "English",
   germanNote: "German · stories, passages, words and lessons",
   announceLead: "New:",
-  announceBody: "You can now learn German from the same account. Your progress in each language is separate.",
+  announceBody:
+    "You can now learn German from the same account. Your progress in each language is separate.",
   announceCta: "Try Deutsch",
   announceClose: "Close",
   videoLockedTag: "Soon",
   videoLockedHint: "Not available in German yet",
+  learningTitle: "The language you're learning",
+  switchTo: "Switch to {lang}",
+  learningNote: "Your progress in each language is kept separately",
 };
 
 const es: LearnLanguageStrings = {
@@ -50,11 +61,15 @@ const es: LearnLanguageStrings = {
   englishNote: "Inglés",
   germanNote: "Alemán · historias, textos, palabras y lecciones",
   announceLead: "Nuevo:",
-  announceBody: "Ya puedes aprender alemán desde la misma cuenta. Tu progreso en cada idioma es aparte.",
+  announceBody:
+    "Ya puedes aprender alemán desde la misma cuenta. Tu progreso en cada idioma es aparte.",
   announceCta: "Probar Deutsch",
   announceClose: "Cerrar",
   videoLockedTag: "Pronto",
   videoLockedHint: "Aún no disponible en alemán",
+  learningTitle: "El idioma que aprendes",
+  switchTo: "Cambiar a {lang}",
+  learningNote: "Tu progreso en cada idioma se guarda por separado",
 };
 
 const tr: LearnLanguageStrings = {
@@ -67,6 +82,9 @@ const tr: LearnLanguageStrings = {
   announceClose: "Kapat",
   videoLockedTag: "Yakında",
   videoLockedHint: "Almancada henüz yok",
+  learningTitle: "Öğrendiğin dil",
+  switchTo: "{lang} diline geç",
+  learningNote: "Her dildeki ilerlemen ayrı saklanır",
 };
 
 const BY_LOCALE: Record<SupportLocale, LearnLanguageStrings> = { ar, es, tr };
