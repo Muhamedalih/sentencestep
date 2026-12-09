@@ -129,7 +129,7 @@ function PremiumCard({ isPremium, wide }: { isPremium: boolean; wide?: boolean }
       </div>
       <Link
         href="/upgrade"
-        className="mt-5 flex h-[52px] w-full items-center justify-center rounded-full text-[17px] font-bold text-white transition-transform active:scale-[0.98] md:mt-auto"
+        className="mt-5 flex h-[52px] w-full items-center justify-center rounded-full text-[17px] font-bold text-white transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_22px_-8px_rgba(79,142,247,0.7)] hover:brightness-105 focus-visible:ring-2 focus-visible:ring-[#4f8ef7] focus-visible:ring-offset-2 focus-visible:outline-none active:translate-y-0 active:scale-[0.98] md:mt-auto"
         style={{ background: "linear-gradient(90deg,#9cc0ff 0%,#5b93f7 55%,#4f8ef7 100%)" }}
         dir="auto"
       >
@@ -192,7 +192,7 @@ function AccountRow({
         {tiles.map((tile) => (
           <div
             key={tile.label}
-            className="min-w-0 rounded-[22px] px-6 py-6"
+            className="min-w-0 rounded-[22px] border border-transparent px-6 py-6 transition-colors duration-150 hover:border-[#3a3a3d] hover:bg-[#232326]"
             style={{ background: PROFILE_LOOK.card }}
           >
             <dt className="text-left text-[14px]" style={{ color: PROFILE_LOOK.mute }} dir="auto">
@@ -214,8 +214,9 @@ function QuickCards() {
   const s = profileV2Strings(locale);
   const [rating, setRating] = useState(false);
   const card =
-    "flex min-w-0 items-center gap-5 rounded-[22px] px-6 py-6 text-left transition-colors hover:bg-[#252528]";
-  const tile = "grid size-[52px] shrink-0 place-items-center rounded-[15px] [&_svg]:size-[24px]";
+    "group flex min-w-0 cursor-pointer items-center gap-5 rounded-[22px] border border-transparent px-6 py-6 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[#3a3a3d] hover:bg-[#252528] focus-visible:ring-2 focus-visible:ring-[#4f8ef7] focus-visible:outline-none active:translate-y-0 active:scale-[0.99]";
+  const tile =
+    "grid size-[52px] shrink-0 place-items-center rounded-[15px] transition-transform duration-150 group-hover:scale-110 [&_svg]:size-[24px]";
   return (
     <section className="mt-7 hidden grid-cols-2 gap-4 md:grid">
       <Link
@@ -243,7 +244,7 @@ function QuickCards() {
           </span>
         </span>
         <ChevronRight
-          className="size-5 shrink-0"
+          className="size-5 shrink-0 transition-transform duration-150 group-hover:translate-x-1"
           style={{ color: PROFILE_LOOK.mute }}
           aria-hidden
         />
@@ -275,7 +276,7 @@ function QuickCards() {
           </span>
         </span>
         <ChevronRight
-          className="size-5 shrink-0"
+          className="size-5 shrink-0 transition-transform duration-150 group-hover:translate-x-1"
           style={{ color: PROFILE_LOOK.mute }}
           aria-hidden
         />
@@ -398,7 +399,7 @@ export function ProfileView(props: ProfileViewProps) {
                 <button
                   type="button"
                   onClick={() => setEditing(true)}
-                  className="flex h-[42px] shrink-0 items-center gap-1.5 rounded-full px-5 text-[17px] font-bold text-white transition-transform active:scale-95"
+                  className="flex h-[42px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-5 text-[17px] font-bold text-white transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-8px_rgba(79,142,247,0.8)] hover:brightness-110 focus-visible:ring-2 focus-visible:ring-[#4f8ef7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1f1f21] focus-visible:outline-none active:translate-y-0 active:scale-95 [&_svg]:transition-transform hover:[&_svg]:-rotate-12"
                   style={{ background: PROFILE_LOOK.blue }}
                 >
                   <Pencil className="size-4" aria-hidden="true" />
@@ -412,7 +413,7 @@ export function ProfileView(props: ProfileViewProps) {
                   type="button"
                   onClick={copyHandle}
                   aria-label={copied ? s.copied : s.copy}
-                  className="grid size-8 place-items-center rounded-lg active:bg-white/10"
+                  className="grid size-8 cursor-pointer place-items-center rounded-lg transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-[#4f8ef7] focus-visible:outline-none active:scale-90"
                 >
                   {copied ? (
                     <Check

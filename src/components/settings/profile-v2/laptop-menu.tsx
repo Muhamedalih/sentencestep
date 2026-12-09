@@ -2,9 +2,20 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Home, KeyRound, Lightbulb, LogOut, Settings, Smile, UserRound } from "lucide-react";
+import {
+  Bell,
+  Home,
+  KeyRound,
+  Lightbulb,
+  LogOut,
+  SlidersHorizontal,
+  Smile,
+  TriangleAlert,
+  UserRound,
+} from "lucide-react";
 
 import { TILES, type Tile } from "@/components/app/phone-bar/phone-top-bar";
+import { ReportProblemButton } from "@/components/app/report-problem-button";
 import { RatingModal } from "@/components/learning/rating-modal";
 import { useLocale } from "@/components/providers/locale-provider";
 import { clearProgress } from "@/lib/progress/store";
@@ -13,13 +24,8 @@ import { cn } from "@/lib/utils";
 
 import { PROFILE_LOOK, profileV2Strings } from "./strings";
 
-/** Which menu row a settings tab belongs to (Preferences and Notifications sit under Settings). */
-function rowOf(tab: string): string {
-  return tab === "preferences" || tab === "notifications" ? "settings" : tab;
-}
-
 const rowClass =
-  "flex h-[58px] w-full items-center gap-3.5 rounded-[16px] px-3 text-start text-[16.5px] font-semibold transition-colors";
+  "flex h-[58px] w-full cursor-pointer items-center gap-3.5 rounded-[16px] px-3 text-start text-[16.5px] font-semibold transition-all duration-150 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#4f8ef7] focus-visible:outline-none [&>span:first-child]:transition-transform hover:[&>span:first-child]:scale-105";
 
 function Glyph({ tile, children }: { tile: Tile; children: ReactNode }) {
   return (
@@ -75,7 +81,7 @@ export function LaptopProfileMenu({ tab }: { tab: string }) {
   const { t, locale } = useLocale();
   const s = profileV2Strings(locale);
   const [rating, setRating] = useState(false);
-  const active = rowOf(tab);
+  const active = tab;
   const href = (id: string) => `/learn/settings?tab=${id}`;
 
   return (
@@ -128,11 +134,36 @@ export function LaptopProfileMenu({ tab }: { tab: string }) {
       />
       <Line />
       <Row
-        href={href("settings")}
+        href={href("preferences")}
         tile="grey"
-        icon={<Settings />}
-        label={s.settings}
-        active={active === "settings"}
+        icon={<SlidersHorizontal />}
+        label={t.settings.tabPreferences}
+        active={active === "preferences"}
+      />
+      <Row
+        href={href("notifications")}
+        tile="teal"
+        icon={<Bell />}
+        label={s.notifications}
+        active={active === "notifications"}
+      />
+      <ReportProblemButton
+        variant="inline"
+        trigger={(open) => (
+          <button
+            type="button"
+            onClick={open}
+            aria-haspopup="dialog"
+            className={cn(rowClass, "text-[#d4d4d8] hover:bg-white/5")}
+          >
+            <Glyph tile="red">
+              <TriangleAlert />
+            </Glyph>
+            <span className="min-w-0 flex-1 truncate text-left" dir="auto">
+              {t.reportProblem.buttonLabel}
+            </span>
+          </button>
+        )}
       />
       <div className="mt-auto">
         <button
