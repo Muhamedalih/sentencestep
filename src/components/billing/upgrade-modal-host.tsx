@@ -60,6 +60,29 @@ function requestFor(target: Element | null): UpgradeModalRequest | null {
   };
 }
 
+/**
+ * Set for this tab once the server said there is nothing to buy (a subscriber): from then on a plans
+ * link is a plain link again, so the pop-up never opens and closes again on the next press (the
+ * flash a subscriber saw on «Premium»). Permission profileV2.
+ */
+const NOTHING_TO_BUY_KEY = "ss_upgrade_nothing_to_buy";
+
+function nothingToBuy(): boolean {
+  try {
+    return window.sessionStorage.getItem(NOTHING_TO_BUY_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function rememberNothingToBuy(data: Promise<UpgradeModalData | null>) {
+  data
+    .then((result) => {
+      if (result === null) window.sessionStorage.setItem(NOTHING_TO_BUY_KEY, "1");
+    })
+    .catch(() => undefined);
+}
+
 /** How long a read started by a press stays usable by the click that follows it. */
 const PREFETCH_MS = 15_000;
 
@@ -77,7 +100,9 @@ const PREFETCH_MS = 15_000;
  * read for nothing.
  */
 export function UpgradeModalHost() {
-  const open = useFeatures().rollouts.upgradeModal;
+  const { rollouts } = useFeatures();
+  const open = rollouts.upgradeModal;
+  const quietForSubscribers = rollouts.profileV2;
   const [opened, setOpened] = useState<{
     request: UpgradeModalRequest;
     data: Promise<UpgradeModalData | null>;
@@ -99,6 +124,7 @@ export function UpgradeModalHost() {
 
     const onPointerDown = (event: PointerEvent) => {
       if (event.pointerType !== "mouse" || !plain(event) || openRef.current) return;
+      if (quietForSubscribers && nothingToBuy()) return;
       const request = requestFor(event.target instanceof Element ? event.target : null);
       if (!request) return;
       prefetched.current = {
@@ -110,6 +136,7 @@ export function UpgradeModalHost() {
 
     const onClick = (event: MouseEvent) => {
       if (event.defaultPrevented || openRef.current || !plain(event)) return;
+      if (quietForSubscribers && nothingToBuy()) return;
       const request = requestFor(event.target instanceof Element ? event.target : null);
       if (!request) return;
       event.preventDefault();
@@ -120,6 +147,7 @@ export function UpgradeModalHost() {
         ready && ready.key === keyOf(request) && Date.now() - ready.at < PREFETCH_MS
           ? ready.data
           : startUpgradeModalLoad(request);
+      if (quietForSubscribers) rememberNothingToBuy(data);
       setOpened({ request, data });
     };
 
@@ -129,8 +157,15 @@ export function UpgradeModalHost() {
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("click", onClick, true);
     };
-  }, [open]);
+  }, [open, quietForSubscribers]);
 
   if (!open || !opened) return null;
-  return <UpgradeModal request={opened.request} dataPromise={opened.data} onClose={close} />;
+  return (
+    <UpgradeModal
+      request={opened.request}
+      dataPromise={opened.data}
+      onClose={close}
+      quietStart={quietForSubscribers}
+    />
+  );
 }

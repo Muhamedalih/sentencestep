@@ -2169,6 +2169,31 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["problem_reports"]["Insert"]>;
         Relationships: [];
       };
+      /** «Add a feature» from the phone menu (permission profileV2), read in Admin > Suggestions. See 20250366000000_feature_suggestions.sql. */
+      feature_suggestions: {
+        Row: {
+          id: string;
+          user_id: string | null;
+          user_email: string;
+          message: string;
+          image_paths: string[];
+          locale: string | null;
+          status: "new" | "read" | "planned" | "done" | "dismissed";
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string | null;
+          user_email: string;
+          message: string;
+          image_paths?: string[];
+          locale?: string | null;
+          status?: "new" | "read" | "planned" | "done" | "dismissed";
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["feature_suggestions"]["Insert"]>;
+        Relationships: [];
+      };
       /** A reply a learner emailed to our support address, surfaced in Admin > Inbox. See 20250326000000_inbound_emails.sql. */
       inbound_emails: {
         Row: {

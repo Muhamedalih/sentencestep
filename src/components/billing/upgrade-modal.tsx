@@ -158,11 +158,17 @@ export function UpgradeModal({
   request,
   dataPromise,
   onClose,
+  quietStart = false,
 }: {
   request: UpgradeModalRequest;
   /** The pop-up's figures (see startUpgradeModalLoad), already on their way when this opens. */
   dataPromise: Promise<UpgradeModalData | null>;
   onClose: () => void;
+  /**
+   * Permission profileV2: the dimmed page waits a moment before it shows, so a press that turns out
+   * to have nothing to buy (a subscriber) just goes to the plans page without a flash.
+   */
+  quietStart?: boolean;
 }) {
   const router = useRouter();
   const { locale } = useLocale();
@@ -171,6 +177,7 @@ export function UpgradeModal({
   const panelRef = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<UpgradeModalData | null>(null);
   const [slow, setSlow] = useState(false);
+  const [dimmed, setDimmed] = useState(!quietStart);
 
   // The pop-up appears whole, once its figures are here (the dimmed page answers the press at once
   // and a small spinner shows only if that takes a while): never a window with a missing button. If
@@ -192,9 +199,11 @@ export function UpgradeModal({
       })
       .catch(fallback);
     const timer = window.setTimeout(() => setSlow(true), 400);
+    const dimTimer = window.setTimeout(() => setDimmed(true), 250);
     return () => {
       active = false;
       window.clearTimeout(timer);
+      window.clearTimeout(dimTimer);
     };
   }, [dataPromise, fallbackHref, router, onClose]);
 
@@ -245,6 +254,7 @@ export function UpgradeModal({
         request.variant
           ? "items-center bg-black/65 p-4 backdrop-blur-md"
           : "items-end bg-black/70 backdrop-blur-sm sm:items-center sm:p-4",
+        !dimmed && !data && "opacity-0",
       )}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();

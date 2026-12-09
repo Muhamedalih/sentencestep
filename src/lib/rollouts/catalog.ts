@@ -101,6 +101,7 @@ export const ROLLOUT_IDS = [
   "openerScenes",
   "phoneProfileBar",
   "sceneScript",
+  "profileV2",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1217,6 +1218,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Only the look changes: the typing, the stars and help, the sounds, the scoring and what is recorded are the same as before.",
       "A scene that is not from a series keeps the same layout with no cover strip and a calm blue.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  profileV2: {
+    id: "profileV2",
+    audience: "learner",
+    title: "Phone: the new Profile page, Settings, Rating and Add a feature",
+    description:
+      "In the phone side menu: «Profile» opens a page laid out like the owner's reference (big picture, name, an Edit button, @handle with a copy button, the language they speak, their level as dots, a short bio) with the learner's numbers, plan and level under it; Edit changes the name, the bio, the starting level and the daily goal. «Danger zone» leaves the menu; «Preferences» becomes «Rating» (the faces card opens right there); a new «Settings» row holds Preferences (email only), Notifications and Report a problem, each on its own; a new «Add a feature» row opens a form where a learner describes a feature and adds up to 3 pictures (read in Admin > Suggestions). The Security page gets a calmer look with full-width buttons. A subscriber who presses Premium no longer sees the upgrade pop-up flash for a moment.",
+    notes: [
+      "Phones only (the side menu exists below 768px); the laptop settings tabs are unchanged.",
+      "Needs “phoneProfileBar” open for the same people (it is the side menu).",
+      "The bio is kept on the account itself (no new column); suggestions go to their own table and a private picture bucket (migration 20250366000000_feature_suggestions.sql).",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

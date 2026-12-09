@@ -11,6 +11,8 @@ export interface CurrentUser {
   displayName: string | null;
   /** The Google profile picture of a learner who signed in with Google (it is in the sign-in token already), null otherwise. */
   avatarUrl: string | null;
+  /** The short bio a learner writes on their phone Profile page (permission profileV2), kept on the account like the name. */
+  bio?: string | null;
 }
 
 /**
@@ -63,5 +65,6 @@ export const getCurrentUser = cache(async function getCurrentUser(): Promise<Cur
     email: claims.email ?? "",
     displayName: (claims.user_metadata?.display_name as string | undefined) ?? null,
     avatarUrl: googleAvatarUrl(claims.user_metadata as Record<string, unknown> | undefined),
+    bio: (claims.user_metadata?.bio as string | undefined) ?? null,
   };
 });

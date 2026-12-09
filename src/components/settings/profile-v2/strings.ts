@@ -1,0 +1,224 @@
+/**
+ * The words of the new phone Profile, Settings, Security and «Add a feature» screens (permission
+ * "profileV2"), in the four languages, the way the phone bar keeps its own (see phone-bar/strings.ts).
+ * What the dictionaries already say (the settings forms' headings, Report a problem, Sign out) is
+ * read from them.
+ */
+
+import type { SupportLocale } from "@/lib/i18n/locales";
+
+export interface ProfileV2Strings {
+  edit: string;
+  editHeading: string;
+  speaks: string;
+  /** "{lang}" is the language being learned (English or German), in the interface language. */
+  levelOf: string;
+  noBio: string;
+  copy: string;
+  copied: string;
+  nameLabel: string;
+  bioLabel: string;
+  bioPlaceholder: string;
+  save: string;
+  saving: string;
+  saved: string;
+  cancel: string;
+  /** The heading over the learner's numbers and plan. */
+  yourNumbers: string;
+  settings: string;
+  rating: string;
+  addFeature: string;
+  notifications: string;
+  // Security
+  passwordHint: string;
+  twoFactorOn: string;
+  twoFactorOff: string;
+  // Add a feature
+  suggestTitle: string;
+  suggestSubtitle: string;
+  suggestPlaceholder: string;
+  addPictures: string;
+  picturesHint: string;
+  removePicture: string;
+  send: string;
+  sending: string;
+  sentTitle: string;
+  sentBody: string;
+  sendAnother: string;
+  errorEmpty: string;
+  errorPicture: string;
+  errorGeneric: string;
+}
+
+const ar: ProfileV2Strings = {
+  edit: "تعديل",
+  editHeading: "تعديل الملف الشخصي",
+  speaks: "يتحدث",
+  levelOf: "مستوى {lang}",
+  noBio: "لا توجد نبذة بعد",
+  copy: "نسخ",
+  copied: "تم النسخ",
+  nameLabel: "الاسم",
+  bioLabel: "نبذة عنك",
+  bioPlaceholder: "سطر قصير عنك ولماذا تتعلّم…",
+  save: "حفظ",
+  saving: "جارٍ الحفظ…",
+  saved: "تم الحفظ",
+  cancel: "إلغاء",
+  yourNumbers: "تقدّمك",
+  settings: "الإعدادات",
+  rating: "التقييم",
+  addFeature: "إضافة ميزة",
+  notifications: "الإشعارات",
+  passwordHint: "8 أحرف على الأقل",
+  twoFactorOn: "مفعّلة",
+  twoFactorOff: "غير مفعّلة",
+  suggestTitle: "إضافة ميزة",
+  suggestSubtitle: "اكتب الميزة التي تتمنى أن تجدها في الموقع. نقرأ كل اقتراح.",
+  suggestPlaceholder: "صف الميزة التي تريدها، وكيف ستساعدك في التعلّم…",
+  addPictures: "أضف صوراً",
+  picturesHint: "حتى 3 صور (اختياري)",
+  removePicture: "إزالة الصورة",
+  send: "إرسال الاقتراح",
+  sending: "جارٍ الإرسال…",
+  sentTitle: "وصلنا اقتراحك، شكراً لك!",
+  sentBody: "سنقرأه بعناية، وقد تراه قريباً في الموقع.",
+  sendAnother: "اقتراح آخر",
+  errorEmpty: "اكتب اقتراحك أولاً.",
+  errorPicture: "تعذّرت قراءة إحدى الصور. جرّب صورة أخرى (JPG أو PNG، أقل من 10 ميغابايت).",
+  errorGeneric: "تعذّر الإرسال. حاول مرة أخرى.",
+};
+
+const en: ProfileV2Strings = {
+  edit: "Edit",
+  editHeading: "Edit profile",
+  speaks: "Speaks",
+  levelOf: "{lang} level",
+  noBio: "No bio yet",
+  copy: "Copy",
+  copied: "Copied",
+  nameLabel: "Name",
+  bioLabel: "Bio",
+  bioPlaceholder: "A short line about you and why you're learning…",
+  save: "Save",
+  saving: "Saving…",
+  saved: "Saved",
+  cancel: "Cancel",
+  yourNumbers: "Your progress",
+  settings: "Settings",
+  rating: "Rating",
+  addFeature: "Add a feature",
+  notifications: "Notifications",
+  passwordHint: "At least 8 characters",
+  twoFactorOn: "On",
+  twoFactorOff: "Off",
+  suggestTitle: "Add a feature",
+  suggestSubtitle: "Tell us the feature you wish the site had. We read every suggestion.",
+  suggestPlaceholder: "Describe the feature you want and how it would help you learn…",
+  addPictures: "Add pictures",
+  picturesHint: "Up to 3 pictures (optional)",
+  removePicture: "Remove picture",
+  send: "Send suggestion",
+  sending: "Sending…",
+  sentTitle: "Got it, thank you!",
+  sentBody: "We'll read it carefully, and you may see it on the site soon.",
+  sendAnother: "Another suggestion",
+  errorEmpty: "Write your suggestion first.",
+  errorPicture: "One of the pictures couldn't be read. Try another one (JPG or PNG, under 10 MB).",
+  errorGeneric: "Couldn't send it. Please try again.",
+};
+
+const es: ProfileV2Strings = {
+  edit: "Editar",
+  editHeading: "Editar perfil",
+  speaks: "Habla",
+  levelOf: "Nivel de {lang}",
+  noBio: "Sin biografía todavía",
+  copy: "Copiar",
+  copied: "Copiado",
+  nameLabel: "Nombre",
+  bioLabel: "Biografía",
+  bioPlaceholder: "Una línea sobre ti y por qué aprendes…",
+  save: "Guardar",
+  saving: "Guardando…",
+  saved: "Guardado",
+  cancel: "Cancelar",
+  yourNumbers: "Tu progreso",
+  settings: "Ajustes",
+  rating: "Valoración",
+  addFeature: "Añadir una función",
+  notifications: "Notificaciones",
+  passwordHint: "Al menos 8 caracteres",
+  twoFactorOn: "Activada",
+  twoFactorOff: "Desactivada",
+  suggestTitle: "Añadir una función",
+  suggestSubtitle: "Cuéntanos qué función te gustaría encontrar. Leemos cada sugerencia.",
+  suggestPlaceholder: "Describe la función que quieres y cómo te ayudaría a aprender…",
+  addPictures: "Añadir imágenes",
+  picturesHint: "Hasta 3 imágenes (opcional)",
+  removePicture: "Quitar imagen",
+  send: "Enviar sugerencia",
+  sending: "Enviando…",
+  sentTitle: "¡Recibida, gracias!",
+  sentBody: "La leeremos con atención, y quizá la veas pronto en el sitio.",
+  sendAnother: "Otra sugerencia",
+  errorEmpty: "Escribe tu sugerencia primero.",
+  errorPicture: "No se pudo leer una de las imágenes. Prueba otra (JPG o PNG, menos de 10 MB).",
+  errorGeneric: "No se pudo enviar. Inténtalo de nuevo.",
+};
+
+const tr: ProfileV2Strings = {
+  edit: "Düzenle",
+  editHeading: "Profili düzenle",
+  speaks: "Konuşuyor",
+  levelOf: "{lang} seviyesi",
+  noBio: "Henüz biyografi yok",
+  copy: "Kopyala",
+  copied: "Kopyalandı",
+  nameLabel: "Ad",
+  bioLabel: "Biyografi",
+  bioPlaceholder: "Kendin ve neden öğrendiğin hakkında kısa bir satır…",
+  save: "Kaydet",
+  saving: "Kaydediliyor…",
+  saved: "Kaydedildi",
+  cancel: "İptal",
+  yourNumbers: "İlerlemen",
+  settings: "Ayarlar",
+  rating: "Değerlendirme",
+  addFeature: "Özellik ekle",
+  notifications: "Bildirimler",
+  passwordHint: "En az 8 karakter",
+  twoFactorOn: "Açık",
+  twoFactorOff: "Kapalı",
+  suggestTitle: "Özellik ekle",
+  suggestSubtitle: "Sitede görmek istediğin özelliği yaz. Her öneriyi okuyoruz.",
+  suggestPlaceholder: "İstediğin özelliği ve öğrenmene nasıl yardım edeceğini anlat…",
+  addPictures: "Resim ekle",
+  picturesHint: "En fazla 3 resim (isteğe bağlı)",
+  removePicture: "Resmi kaldır",
+  send: "Öneriyi gönder",
+  sending: "Gönderiliyor…",
+  sentTitle: "Aldık, teşekkürler!",
+  sentBody: "Dikkatle okuyacağız; belki yakında sitede görürsün.",
+  sendAnother: "Başka bir öneri",
+  errorEmpty: "Önce önerini yaz.",
+  errorPicture: "Resimlerden biri okunamadı. Başka birini dene (JPG veya PNG, 10 MB altı).",
+  errorGeneric: "Gönderilemedi. Lütfen tekrar dene.",
+};
+
+const BY_LOCALE: Record<SupportLocale, ProfileV2Strings> = { ar, es, tr };
+
+export function profileV2Strings(locale: SupportLocale | null | undefined): ProfileV2Strings {
+  return locale ? BY_LOCALE[locale] : en;
+}
+
+/** The phone screens' greys (the side menu's own, see PHONE_BAR) and the reference's blue and green. */
+export const PROFILE_LOOK = {
+  card: "#1f1f21",
+  field: "#2a2a2d",
+  line: "#333336",
+  mute: "#9a9a9e",
+  blue: "#4f8ef7",
+  green: "#30c45e",
+  dotOff: "#3a3a3d",
+} as const;

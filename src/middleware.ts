@@ -484,6 +484,7 @@ const ADMIN_ONLY_SEGMENTS = [
   "lesson-completion",
   "reports",
   "ratings",
+  "suggestions",
   "german",
   "payments",
   "binance-pay",

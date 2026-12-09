@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle, Home, KeyRound, SlidersHorizontal, UserRound } from "lucide-react";
 
@@ -17,6 +18,11 @@ import { BackButton } from "@/components/layout/back-button";
 import { phoneBarStrings } from "@/components/app/phone-bar/strings";
 import { getRolloutAccess } from "@/lib/rollouts/queries";
 import { TwoFactorSettings } from "@/components/settings/two-factor-settings";
+import { ProfileView } from "@/components/settings/profile-v2/profile-view";
+import { SettingsHub } from "@/components/settings/profile-v2/settings-hub";
+import { profileV2Strings } from "@/components/settings/profile-v2/strings";
+import { SuggestFeatureForm } from "@/components/settings/profile-v2/suggest-feature-form";
+import { getLearnLanguage } from "@/lib/learn-language-server";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { isAdmin } from "@/lib/admin/access";
@@ -187,8 +193,95 @@ export default async function SettingsPage({
 
   // The phone side menu (permission phoneProfileBar) opens one section alone: ?tab=<id> shows that
   // section on its own page under a back arrow and its name, without the tab row.
+  const rolloutAccess = askedTab ? await getRolloutAccess() : null;
+
+  // Permission profileV2: the phone menu's new pages. «profile» draws its own top (back arrow and the
+  // settings gear) like the owner's reference; the others keep the back arrow and their name.
+  if (askedTab && rolloutAccess?.phoneProfileBar && rolloutAccess.profileV2) {
+    const s2 = profileV2Strings(locale);
+    if (askedTab === "profile") {
+      const levelCard = levelProgress ? (
+        <LevelProgressCard
+          locale={locale}
+          level={levelProgress.level}
+          counts={levelProgress.counts}
+          cefrLevels={(await getEffectiveFeatures()).rollouts.cefrLevels}
+        />
+      ) : null;
+      return (
+        <div className="w-full px-[26px] pt-1 pb-16">
+          <ProfileView
+            userId={user.id}
+            email={user.email}
+            displayName={user.displayName}
+            avatarUrl={user.avatarUrl}
+            bio={user.bio ?? null}
+            learnLanguage={await getLearnLanguage()}
+            xp={xp}
+            streakDays={streak?.currentStreak ?? 0}
+            sessionCount={sessionCount}
+            wordsLearned={wordsLearned.length}
+            isPremium={access.isPremium}
+            premiumUntil={access.expiresAt ?? null}
+            memberSince={createdAt}
+            country={country}
+            levelCard={levelCard}
+            editExtras={
+              <>
+                <StartingLevelForm startingLevel={startingLevel} />
+                <DailyGoalForm dailyGoal={dailyGoal} />
+              </>
+            }
+          />
+        </div>
+      );
+    }
+    const pages: Record<string, { label: string; content: ReactNode }> = {
+      security: {
+        label: t.settings.tabSecurity,
+        content: (
+          <>
+            <PasswordForm look="phone" />
+            <TwoFactorSettings look="phone" />
+          </>
+        ),
+      },
+      settings: { label: s2.settings, content: <SettingsHub /> },
+      preferences: {
+        label: t.settings.tabPreferences,
+        content: <EmailPreferencesForm preferences={preferences} />,
+      },
+      notifications: {
+        label: s2.notifications,
+        content: (
+          <PushNotificationsForm
+            initialEnabled={pushEnabled}
+            vapidPublicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null}
+          />
+        ),
+      },
+      suggest: { label: s2.suggestTitle, content: <SuggestFeatureForm /> },
+    };
+    const page = pages[askedTab];
+    if (page) {
+      return (
+        <div className="w-full px-4 pt-2 pb-16 sm:px-6">
+          <div className="mb-5 flex items-center gap-2">
+            <BackButton
+              label={phoneBarStrings(locale).back}
+              fallbackHref="/learn"
+              className="-ms-2 text-[15px]"
+            />
+          </div>
+          <h1 className="mb-6 text-[1.75rem] font-bold tracking-tight">{page.label}</h1>
+          <div className="flex flex-col gap-4">{page.content}</div>
+        </div>
+      );
+    }
+  }
+
   const single = askedTab ? tabs.find((tab) => tab.id === askedTab) : undefined;
-  if (single && (await getRolloutAccess()).phoneProfileBar) {
+  if (single && rolloutAccess?.phoneProfileBar) {
     return (
       <div className="w-full px-4 pt-2 pb-16 sm:px-6 md:px-10 md:pt-6">
         <div className="mb-5 flex items-center gap-2">
