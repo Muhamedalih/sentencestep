@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { flushSync } from "react-dom";
 
 /**
  * One typing <input> for a whole session.
@@ -55,6 +56,8 @@ interface Slot {
 
 class InputStore {
   element: HTMLInputElement | null = null;
+  /** Set by hold(): the idle input is focused and editable, with its keyboard kept down, until the next screen publishes. */
+  held = false;
   private slot: Slot | null = null;
   private listeners = new Set<() => void>();
 
@@ -79,10 +82,28 @@ class InputStore {
     this.emit();
   }
 
+  /**
+   * Call inside a tap while nothing is publishing (a Story's word question). iOS only opens the
+   * keyboard for an input focused by a tap, and the next sentence arrives from a timer, so the input
+   * takes focus now with `inputmode="none"` (no keyboard yet); SharedInputHost raises the keyboard
+   * when the next sentence publishes.
+   */
+  hold = () => {
+    if ((this.slot && this.slot.token !== HOLD_TOKEN) || !this.element) return;
+    this.held = true;
+    // The input has to be editable before the focus.
+    flushSync(() => this.publish({ token: HOLD_TOKEN, props: HELD_PROPS }));
+    // It may still be focused from the last sentence; focusing it again would then do nothing.
+    this.element.blur();
+    this.element.focus({ preventScroll: true });
+  };
+
   private emit() {
     this.listeners.forEach((listener) => listener());
   }
 }
+
+const HOLD_TOKEN = Symbol("shared-input-hold");
 
 const SharedInputContext = createContext<InputStore | null>(null);
 
@@ -98,6 +119,14 @@ const IDLE_PROPS: InputProps = {
   "aria-hidden": true,
   onChange: noop,
 };
+
+/** Idle, but editable: a read-only input never gets a keyboard. Anything typed is dropped. */
+const HELD_PROPS: InputProps = { ...IDLE_PROPS, readOnly: false, inputMode: "none" };
+
+/** Keeps the right to open the phone keyboard from this tap until the next sentence (see InputStore.hold). Does nothing outside a provider. */
+export function useHoldKeyboard(): () => void {
+  return useContext(SharedInputContext)?.hold ?? noop;
+}
 
 export function SharedInputProvider({ children }: { children: ReactNode }) {
   const storeRef = useRef<InputStore | null>(null);
@@ -121,6 +150,13 @@ export function SharedInputHost() {
     },
     [store],
   );
+  // The screen after a hold has published: its own props are on the input now (no more
+  // inputmode="none"), and Android raises the keyboard only on a focus() made after that.
+  useLayoutEffect(() => {
+    if (!store?.held || !slot || slot.token === HOLD_TOKEN) return;
+    store.held = false;
+    if (document.activeElement === store.element) store.element?.focus({ preventScroll: true });
+  }, [store, slot]);
   if (!store) return null;
   const { className: _slotClassName, ...props } = slot?.props ?? IDLE_PROPS;
   void _slotClassName;
