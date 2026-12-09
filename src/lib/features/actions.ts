@@ -24,6 +24,16 @@ export async function saveFeatureConfig(input: FeatureConfig): Promise<ActionRes
   const config = sanitizeFeatureConfig(input);
   const supabase = await createClient();
 
+  // The map's stops are edited on the map, not on this form: keep the ones saved now, so a form that
+  // was open since before an edit cannot undo it.
+  const { data: current, error: readError } = await supabase
+    .from("feature_settings")
+    .select("config")
+    .eq("id", 1)
+    .maybeSingle();
+  if (readError) return { error: "Couldn't save the feature settings. Please try again." };
+  config.mapStops = sanitizeFeatureConfig(current?.config).mapStops;
+
   // `.select("id")` so a write that matched no row (RLS refusing a session that is not
   // really an admin updates nothing and raises no error) is reported, not mistaken for a save.
   const { data: updated, error } = await supabase

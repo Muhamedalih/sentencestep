@@ -7,11 +7,13 @@ import {
   levelSeries,
   mapLevel,
   pickStops,
+  pinStops,
   stopStates,
   type MapSeries,
   type MapStop,
   type StopKind,
 } from "@/lib/home-maps/model";
+import { sanitizePins, sanitizePlaces } from "@/lib/home-maps/pins";
 import type { PassageLevel } from "@/lib/passages/types";
 
 const make = (id: string, cefr: PassageLevel, finished: number, freeFirst = true): MapSeries => ({
@@ -140,4 +142,30 @@ test("the stop to take now is the one after the last finished episode, only when
   assert.equal(waiting[0], "now");
   assert.equal(waiting[1], "quiet");
   assert.equal(stopStates([stop("story", 1, true)], ["done", "today"])[0], "done");
+});
+
+test("a stop chosen by hand stands, an emptied place is empty, a vanished one falls back to the automatic", () => {
+  const automatic = pickStops(lists, 0);
+  const chosen = stop("text", 9);
+  const result = pinStops(automatic, ["text:t9", "none", null, "story:gone", null, null], (key) =>
+    key === "text:t9" ? chosen : null,
+  );
+  assert.equal(result[0], chosen);
+  assert.equal(result[1], null);
+  assert.deepEqual(result.slice(2), automatic.slice(2));
+});
+
+test("saved stops: bad values read as automatic, one thing stands once, an all-automatic series is not kept", () => {
+  assert.deepEqual(sanitizePlaces(["story:a", "story:a", "page:x", "none", 4]), [
+    "story:a",
+    null,
+    null,
+    "none",
+    null,
+    null,
+  ]);
+  assert.deepEqual(sanitizePins({ one: [null], "Bad Id": ["none"], two: ["none"] }), {
+    two: ["none", null, null, null, null, null],
+  });
+  assert.deepEqual(sanitizePins("x"), {});
 });
