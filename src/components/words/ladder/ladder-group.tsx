@@ -148,7 +148,6 @@ export function LadderGroup({
         onExam={exam}
         {...(initialPart
           ? {
-              phoneBar: true,
               backHref: "/learn?map=words",
               roundLabel: homeMapsStrings(locale).part(active.number),
             }

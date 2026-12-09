@@ -97,8 +97,6 @@ export interface LadderRoundProps {
   mixed?: boolean;
   /** One word opened from the words list: four steps (no hearing test) and no exam button at the end. */
   single?: boolean;
-  /** On a phone the top bar takes two rows instead of running past the screen's edge (permission phoneTwoMaps). */
-  phoneBar?: boolean;
 }
 
 /** After a choice: how long the answer stays on screen before the next screen (a miss stays longer, to be read). */
@@ -139,7 +137,6 @@ export function LadderRound({
   roundLabel,
   mixed = false,
   single = false,
-  phoneBar = false,
 }: LadderRoundProps) {
   const exam = mode === "exam";
   const { locale } = useLocale();
@@ -363,12 +360,8 @@ export function LadderRound({
         <SharedInputHost />
         {!finished && audio && typedWrong === null && <ShiftReplayHint />}
         <div className="shrink-0 px-6 pt-4 lg:px-16 lg:pt-5 [html[data-keyboard]_&]:pt-2">
-          <div
-            className={cn(
-              "grid grid-cols-[1fr_auto_1fr] items-center gap-4",
-              phoneBar && "max-md:grid-cols-[auto_1fr_auto] max-md:gap-x-3 max-md:gap-y-1",
-            )}
-          >
+          {/* On a phone the bar takes two rows: in one it ran past the screen's edge. */}
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 max-md:grid-cols-[auto_1fr_auto] max-md:gap-x-3 max-md:gap-y-1">
             <Link
               href={backHref}
               className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 justify-self-start text-sm font-medium pointer-coarse:min-h-11"
@@ -383,20 +376,12 @@ export function LadderRound({
                 queue={queue}
                 pos={pos}
                 phases={exam ? ["type"] : single ? SINGLE_PHASES : LADDER_PHASES}
-                className={phoneBar ? "max-md:order-4 max-md:col-span-2 max-md:w-full" : undefined}
+                className="max-md:order-4 max-md:col-span-2 max-md:w-full"
               />
             )}
-            <div
-              className={cn(
-                "flex items-center gap-3 justify-self-end",
-                phoneBar && "max-md:contents",
-              )}
-            >
+            <div className="flex items-center gap-3 justify-self-end max-md:contents">
               {!finished && (
-                <div
-                  className={cn("flex items-center gap-0.5", phoneBar && "max-md:order-5")}
-                  dir="ltr"
-                >
+                <div className="flex items-center gap-0.5 max-md:order-5" dir="ltr">
                   <StepArrow
                     direction="back"
                     label={s.previousScreen}
@@ -416,10 +401,7 @@ export function LadderRound({
               )}
               {!finished && (
                 <span
-                  className={cn(
-                    "text-muted-foreground text-sm font-medium",
-                    phoneBar && "max-md:justify-self-center",
-                  )}
+                  className="text-muted-foreground text-sm font-medium max-md:justify-self-center"
                   dir="auto"
                 >
                   {exam ? s.examTitle : (roundLabel ?? s.nextRound(number))}
