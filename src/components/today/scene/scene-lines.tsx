@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -27,6 +28,7 @@ import { ShiftReplayHint } from "@/components/learning/shift-replay-hint";
 import { TapToStartOverlay } from "@/components/learning/typing-sentence";
 import { TypingStats } from "@/components/learning/typing-stats";
 import { TypingText } from "@/components/learning/typing-text";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLessonFontSettings } from "@/components/providers/lesson-font-settings-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import {
@@ -48,7 +50,8 @@ import {
 } from "@/lib/features/dictation";
 import { foldsDiacritics, languageOfContentId } from "@/lib/learn-language";
 import { isTrackableWord, normalizeMistakeWord } from "@/lib/mistakes/normalize";
-import { episodeOf, seriesLabels, type EpisodeInfo } from "@/lib/passages/series";
+import { episodeOf, episodeStripFor, seriesLabels, type EpisodeInfo } from "@/lib/passages/series";
+import { DEFAULT_SCENE_ACCENT, SERIES_ACCENT } from "@/lib/passages/series-art";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import {
   bareWord,
@@ -64,6 +67,7 @@ import { makeSceneWordClipAction, recordSceneLinesAction } from "@/lib/today/sce
 import { sceneStrings } from "@/lib/today/scene-strings";
 import type { SceneStrings } from "@/lib/today/scene-strings";
 import { locateWordAtCharIndex } from "@/lib/typing";
+import { ScriptBar, ScriptCard, ScriptHeader, ScriptRow, WordTip } from "./scene-script";
 import { cn } from "@/lib/utils";
 import { termOf } from "@/lib/word-ladder/options";
 
@@ -166,6 +170,14 @@ export function SceneLines({
   useEffect(() => setMounted(true), []);
   const hasStarted = mounted && (!isMobile || tapped);
   const { speedIndex, setSpeed } = usePronunciationSettings();
+  // The screenplay look (permission sceneScript), in the series' own calm colour.
+  const script = useFeatures().rollouts.sceneScript;
+  const series = useMemo(
+    () => (script ? episodeStripFor(passageId, title, []) : null),
+    [script, passageId, title],
+  );
+  const accent = (series && SERIES_ACCENT[series.seriesId]) || DEFAULT_SCENE_ACCENT;
+  const [accuracy, setAccuracy] = useState<number | null>(null);
 
   const total = scene.steps.length;
   const step = scene.steps[index];
@@ -227,7 +239,8 @@ export function SceneLines({
   /** Puts the lines where they belong (the CSS slides them there) and the current word beside its sentence. */
   const arrange = useCallback(() => {
     const stage = stageRef.current;
-    if (!stage) return;
+    // The screenplay places its lines in the page's own flow.
+    if (!stage || script) return;
     const sizes = window.matchMedia("(min-width: 768px)").matches ? SIZES.wide : SIZES.phone;
     const base = parseFloat(getComputedStyle(stage).fontSize) || 29;
     const items = [...stage.querySelectorAll<HTMLElement>("[data-stage-line]")].map((node) => {
@@ -276,7 +289,7 @@ export function SceneLines({
     const sentenceMiddle = anchor + sentence.offsetTop + sentence.offsetHeight / 2;
     const cardsMiddle = (first.offsetTop + last.offsetTop + last.offsetHeight) / 2;
     rail.style.transform = `translateY(${sentenceMiddle - cardsMiddle}px)`;
-  }, []);
+  }, [script]);
 
   useLayoutEffect(() => {
     arrange();
@@ -300,6 +313,7 @@ export function SceneLines({
     if (lineMistakesRef.current === 0) totalsRef.current.clean += 1;
     lineMistakesRef.current = 0;
     setShown(false);
+    setAccuracy(null);
     setIndex((current) => current + 1);
   }
 
@@ -319,6 +333,44 @@ export function SceneLines({
   }
 
   const rows = allDone ? [] : stageRows(scene, index);
+
+  /** The line being typed: the same on the stage and in the screenplay. */
+  const renderCurrent = () =>
+    step ? (
+      <CurrentLine
+        step={step}
+        names={names}
+        inputRef={inputRef}
+        hasStarted={hasStarted}
+        settled={settledIndex === index}
+        shown={shown}
+        capacity={capacity}
+        isMobile={isMobile}
+        onGiveUp={() => {
+          setShown(true);
+          inputRef.current?.focus();
+        }}
+        reducedMotion={reducedMotion}
+        onCorrect={() => {
+          play("letter");
+          vibrateLightly();
+        }}
+        onWrong={(word) => {
+          totalsRef.current.mistakes += 1;
+          lineMistakesRef.current += 1;
+          play("error");
+          vibrateLightly();
+          if (word) void sayWord(word);
+        }}
+        onWordClick={(word) => {
+          lastWordRef.current = null;
+          void sayWord(word);
+        }}
+        onComplete={finishLine}
+        script={script}
+        onAccuracy={setAccuracy}
+      />
+    ) : null;
   const words = scene.steps.flatMap((entry, position) =>
     entry.words.map((word) => ({
       word,
@@ -329,9 +381,18 @@ export function SceneLines({
 
   return (
     <SharedInputProvider>
-      <div className="h-app relative flex w-full flex-col overflow-hidden" dir="ltr">
+      <div
+        className="h-app relative flex w-full flex-col overflow-hidden"
+        dir="ltr"
+        style={
+          script
+            ? ({ "--scene-accent": accent, "--lesson-underline": accent } as CSSProperties)
+            : undefined
+        }
+      >
         <SharedInputHost />
-        {!allDone && <ShiftReplayHint />}
+        {/* The screenplay's «Listen» button shows the Shift key itself. */}
+        {!allDone && !script && <ShiftReplayHint />}
         {/* A series episode's lines are written: the series is rated here, before its words. */}
         {allDone && episodeOf(passageId, locale) && <SeriesRatingPrompt passageId={passageId} />}
         {mounted && !hasStarted && !allDone && (
@@ -360,49 +421,58 @@ export function SceneLines({
           />
         )}
 
-        <header className="flex shrink-0 items-center gap-2.5 px-3.5 pt-3 md:gap-3.5 md:px-7 md:pt-4">
-          <Link
-            href="/learn"
-            aria-label={strings.exit}
-            className="text-muted-foreground hover:text-foreground focus-visible:ring-ring grid size-8 shrink-0 place-items-center rounded-lg outline-none focus-visible:ring-2"
-          >
-            <X className="size-[22px]" aria-hidden="true" />
-          </Link>
-          <span className="flex min-w-0 flex-col leading-[1.4]">
-            <small
-              className="text-muted-foreground truncate text-left text-[11px] md:text-[13px]"
-              dir="auto"
+        {script ? (
+          <ScriptHeader
+            series={series}
+            title={title}
+            position={strings.position(Math.min(index + 1, total), total)}
+            exitLabel={strings.exit}
+          />
+        ) : (
+          <header className="flex shrink-0 items-center gap-2.5 px-3.5 pt-3 md:gap-3.5 md:px-7 md:pt-4">
+            <Link
+              href="/learn"
+              aria-label={strings.exit}
+              className="text-muted-foreground hover:text-foreground focus-visible:ring-ring grid size-8 shrink-0 place-items-center rounded-lg outline-none focus-visible:ring-2"
             >
-              {strings.position(Math.min(index + 1, total), total)}
-            </small>
-            <b className="truncate text-[15px] md:text-[17px]">{title}</b>
-          </span>
-          {!allDone && (
-            <div className="bg-foreground/6 ml-auto flex shrink-0 items-center gap-0.5 rounded-2xl p-1">
-              <ToolButton
-                label={strings.showSentence}
-                icon={<Eye className="size-4" aria-hidden="true" />}
-                pressed={shown}
-                onClick={toggleSentence}
-              />
-              <ToolButton
-                label={t.lessonSettings.speedTitle}
-                icon={<Gauge className="size-4" aria-hidden="true" />}
-                onClick={cycleSpeed}
+              <X className="size-[22px]" aria-hidden="true" />
+            </Link>
+            <span className="flex min-w-0 flex-col leading-[1.4]">
+              <small
+                className="text-muted-foreground truncate text-left text-[11px] md:text-[13px]"
+                dir="auto"
               >
-                <span className="min-w-[2.2rem] text-left tabular-nums">
-                  {PRONUNCIATION_SPEED_STEPS[speedIndex]?.multiplier}×
-                </span>
-              </ToolButton>
-              <ToolButton
-                label={strings.replay}
-                icon={<RotateCcw className="size-4" aria-hidden="true" />}
-                active={audio.playing}
-                onClick={replay}
-              />
-            </div>
-          )}
-        </header>
+                {strings.position(Math.min(index + 1, total), total)}
+              </small>
+              <b className="truncate text-[15px] md:text-[17px]">{title}</b>
+            </span>
+            {!allDone && (
+              <div className="bg-foreground/6 ml-auto flex shrink-0 items-center gap-0.5 rounded-2xl p-1">
+                <ToolButton
+                  label={strings.showSentence}
+                  icon={<Eye className="size-4" aria-hidden="true" />}
+                  pressed={shown}
+                  onClick={toggleSentence}
+                />
+                <ToolButton
+                  label={t.lessonSettings.speedTitle}
+                  icon={<Gauge className="size-4" aria-hidden="true" />}
+                  onClick={cycleSpeed}
+                >
+                  <span className="min-w-[2.2rem] text-left tabular-nums">
+                    {PRONUNCIATION_SPEED_STEPS[speedIndex]?.multiplier}×
+                  </span>
+                </ToolButton>
+                <ToolButton
+                  label={strings.replay}
+                  icon={<RotateCcw className="size-4" aria-hidden="true" />}
+                  active={audio.playing}
+                  onClick={replay}
+                />
+              </div>
+            )}
+          </header>
+        )}
 
         <div className="mx-3.5 mt-2.5 flex shrink-0 gap-1.5 md:mx-7 md:mt-3" aria-hidden="true">
           {scene.steps.map((entry, position) => (
@@ -410,18 +480,24 @@ export function SceneLines({
               key={entry.line.id}
               className={cn(
                 "h-1 flex-1 rounded-[3px] transition-colors duration-400",
-                position < index
-                  ? "bg-brand"
-                  : position === index
-                    ? "bg-brand/45"
-                    : "bg-foreground/12",
+                script
+                  ? position < index
+                    ? "bg-[var(--scene-accent)]"
+                    : position === index
+                      ? "bg-[var(--scene-accent)] opacity-45"
+                      : "bg-foreground/12"
+                  : position < index
+                    ? "bg-brand"
+                    : position === index
+                      ? "bg-brand/45"
+                      : "bg-foreground/12",
               )}
             />
           ))}
         </div>
 
         {/* On a phone the words of this line stand under the progress line. */}
-        {!allDone && (
+        {!allDone && !script && (
           <ul className="mx-3.5 mt-2 flex shrink-0 flex-col gap-1.5 md:hidden">
             {words
               .filter((entry) => entry.current)
@@ -456,6 +532,38 @@ export function SceneLines({
                 }
               />
             </div>
+          ) : script && step ? (
+            <SceneScriptBody
+              onTap={() => inputRef.current?.focus()}
+              rows={rows}
+              names={names}
+              speaker={step.line.speaker ?? undefined}
+              bar={
+                <ScriptBar
+                  listenLabel={strings.listen}
+                  showLabel={strings.showSentence}
+                  speedLabel={t.lessonSettings.speedTitle}
+                  speed={`${PRONUNCIATION_SPEED_STEPS[speedIndex]?.multiplier}×`}
+                  shown={shown}
+                  playing={audio.playing}
+                  onListen={replay}
+                  onShow={toggleSentence}
+                  onSpeed={cycleSpeed}
+                  words={words.map((entry) => ({
+                    id: entry.word.id,
+                    done: entry.done,
+                    current: entry.current,
+                  }))}
+                  wordsLabel={strings.wordsCount(
+                    words.filter((entry) => entry.done).length,
+                    words.length,
+                  )}
+                  accuracy={accuracy === null ? null : `${t.lesson.accuracyLabel} ${accuracy}%`}
+                />
+              }
+            >
+              {renderCurrent()}
+            </SceneScriptBody>
           ) : (
             <div
               ref={stageRef}
@@ -482,37 +590,7 @@ export function SceneLines({
                       </span>
                     )}
                     {row.role === "current" && row.step ? (
-                      <CurrentLine
-                        step={row.step}
-                        names={names}
-                        inputRef={inputRef}
-                        hasStarted={hasStarted}
-                        settled={settledIndex === index}
-                        shown={shown}
-                        capacity={capacity}
-                        isMobile={isMobile}
-                        onGiveUp={() => {
-                          setShown(true);
-                          inputRef.current?.focus();
-                        }}
-                        reducedMotion={reducedMotion}
-                        onCorrect={() => {
-                          play("letter");
-                          vibrateLightly();
-                        }}
-                        onWrong={(word) => {
-                          totalsRef.current.mistakes += 1;
-                          lineMistakesRef.current += 1;
-                          play("error");
-                          vibrateLightly();
-                          if (word) void sayWord(word);
-                        }}
-                        onWordClick={(word) => {
-                          lastWordRef.current = null;
-                          void sayWord(word);
-                        }}
-                        onComplete={finishLine}
-                      />
+                      renderCurrent()
                     ) : (
                       <StageText row={row} names={names} />
                     )}
@@ -521,7 +599,7 @@ export function SceneLines({
               })}
             </div>
           )}
-          {!allDone && (
+          {!allDone && !script && (
             <SceneWordRail words={words} shown={shown} strings={strings} railRef={railRef} />
           )}
         </div>
@@ -551,6 +629,8 @@ function CurrentLine({
   onWrong,
   onWordClick,
   onComplete,
+  script = false,
+  onAccuracy,
 }: {
   step: SceneStep;
   names: ReadonlySet<string>;
@@ -570,6 +650,10 @@ function CurrentLine({
   onWordClick: (word: string) => void;
   /** Told whether the line cost a star. */
   onComplete: (usedStar: boolean) => void;
+  /** The screenplay look (permission sceneScript): the word's meaning over the word, smaller type. */
+  script?: boolean;
+  /** The screenplay shows the live accuracy in its bar (whole percent, from the first key). */
+  onAccuracy?: (accuracy: number | null) => void;
 }) {
   const { dir, t } = useLocale();
   const font = resolveSectionFontFamily(useLessonFontSettings(), "stories");
@@ -632,6 +716,12 @@ function CurrentLine({
   });
   positionRef.current = engine.typed.length;
 
+  const accuracyNow = engine.typed.length > 0 ? Math.round(engine.accuracy) : null;
+  useEffect(() => {
+    onAccuracy?.(accuracyNow);
+  }, [onAccuracy, accuracyNow]);
+  const sentenceRef = useRef<HTMLDivElement>(null);
+
   // A new array when the line arrives or is shown, so the underline is measured again where it now stands.
   const letterStates = useMemo(
     () => (settled || shown ? [...engine.letterStates] : engine.letterStates),
@@ -647,6 +737,20 @@ function CurrentLine({
           bareWord(typedWords(step.typed)[currentIndex]!.text).toLowerCase(),
       )
     : undefined;
+
+  // The screenplay's tip: the meaning of the day's word the cursor has reached, kept over it to the line's end.
+  const reachedTarget = [...targets]
+    .filter((word) => word <= currentIndex)
+    .sort((a, b) => b - a)[0];
+  const tipWord =
+    reachedTarget === undefined
+      ? undefined
+      : step.words.find(
+          (word) =>
+            normalizeMistakeWord(word.word) ===
+            bareWord(typedWords(step.typed)[reachedTarget]!.text).toLowerCase(),
+        );
+  const tipText = tipWord ? termOf(tipWord.hintAr) : null;
 
   function showWord() {
     setHelps((count) => count + 1);
@@ -693,19 +797,42 @@ function CurrentLine({
   return (
     <div>
       {step.before.trim() && (
-        <p className="text-muted-foreground mb-3 text-[clamp(16px,2vw,24px)] leading-[1.7] dark:text-[#6f7382] [html[data-keyboard]_&]:hidden">
+        <p
+          className={cn(
+            "text-muted-foreground mb-3 leading-[1.7] dark:text-[#6f7382] [html[data-keyboard]_&]:hidden",
+            script ? "text-[16px] md:text-[18px]" : "text-[clamp(16px,2vw,24px)]",
+          )}
+        >
           {step.before.trim()}
         </p>
       )}
-      <div className="mb-1 min-h-9 font-sans sm:min-h-[52px] [html[data-keyboard]_&]:hidden">
-        <CurrentWordLabel
-          word={
-            labelled ? { en: shown ? labelled.word : "", text: termOf(labelled.hintAr) } : undefined
-          }
-          dir={dir}
-        />
-      </div>
-      <div data-scene-sentence="" className={cn(!settled && "[--lesson-underline:transparent]")}>
+      {!script && (
+        <div className="mb-1 min-h-9 font-sans sm:min-h-[52px] [html[data-keyboard]_&]:hidden">
+          <CurrentWordLabel
+            word={
+              labelled
+                ? { en: shown ? labelled.word : "", text: termOf(labelled.hintAr) }
+                : undefined
+            }
+            dir={dir}
+          />
+        </div>
+      )}
+      <div
+        ref={sentenceRef}
+        data-scene-sentence=""
+        className={cn(
+          !settled && "[--lesson-underline:transparent]",
+          script && "relative pt-9 md:pt-10 [html[data-keyboard]_&]:pt-8",
+        )}
+      >
+        {script && (
+          <WordTip
+            boxRef={sentenceRef}
+            text={tipText}
+            watch={`${engine.typed.length}|${shown}|${settled}`}
+          />
+        )}
         <TypingText
           target={step.typed}
           typed={engine.typed}
@@ -718,14 +845,26 @@ function CurrentLine({
           writtenWords={given}
           peekWord={peekWord}
           errorChar={engine.errorChar}
-          textClassName={cn(
-            "font-serif max-sm:text-[2rem] lesson-sentence max-md:[html[data-keyboard]_&]:text-[24px]",
-            SENTENCE_SIZE[sentenceSize(step.typed)],
-          )}
+          textClassName={
+            script
+              ? "font-serif lesson-sentence text-[26px] leading-[1.85] md:text-[clamp(26px,1rem+1.6vw,36px)] max-md:[html[data-keyboard]_&]:text-[22px]"
+              : cn(
+                  "font-serif max-sm:text-[2rem] lesson-sentence max-md:[html[data-keyboard]_&]:text-[24px]",
+                  SENTENCE_SIZE[sentenceSize(step.typed)],
+                )
+          }
           textStyle={font ? { fontFamily: font } : undefined}
           onWordClick={settled ? onWordClick : undefined}
           wordClassName={(word) =>
-            targets.has(word) ? TARGET_WORD : given.has(word) ? NAME_WORD : undefined
+            script
+              ? word === reachedTarget
+                ? "scene-target"
+                : undefined
+              : targets.has(word)
+                ? TARGET_WORD
+                : given.has(word)
+                  ? NAME_WORD
+                  : undefined
           }
           autoFocus={hasStarted}
         />
@@ -733,19 +872,29 @@ function CurrentLine({
       {/* On a phone the help stands right under the sentence, above the keyboard. */}
       {isMobile && help}
       {step.after.trim() && (
-        <p className="text-muted-foreground mt-3 text-[clamp(16px,2vw,24px)] leading-[1.7] dark:text-[#6f7382] [html[data-keyboard]_&]:hidden">
+        <p
+          className={cn(
+            "text-muted-foreground mt-3 leading-[1.7] dark:text-[#6f7382] [html[data-keyboard]_&]:hidden",
+            script ? "text-[16px] md:text-[18px]" : "text-[clamp(16px,2vw,24px)]",
+          )}
+        >
           {step.after.trim()}
         </p>
       )}
       <p
-        className="mt-4 font-sans text-xl font-normal text-[var(--lesson-subtitle)] select-none sm:text-2xl [html[data-keyboard]_&]:text-base"
+        className={cn(
+          "font-sans font-normal text-[var(--lesson-subtitle)] select-none [html[data-keyboard]_&]:text-base",
+          script ? "mt-2.5 text-[17px] md:text-[18px]" : "mt-4 text-xl sm:text-2xl",
+        )}
         dir={dir}
       >
         {step.line.ar}
       </p>
-      <div className="compact-hide font-sans text-base font-normal">
-        <TypingStats wpm={engine.wpm} accuracy={engine.accuracy} centered />
-      </div>
+      {!script && (
+        <div className="compact-hide font-sans text-base font-normal">
+          <TypingStats wpm={engine.wpm} accuracy={engine.accuracy} centered />
+        </div>
+      )}
       {!isMobile && help}
     </div>
   );
@@ -818,7 +967,16 @@ function ToolButton({
 }
 
 /** Any line but the one being typed: what was written, the passage around it, or only a bar. */
-function StageText({ row, names }: { row: StageRow; names: ReadonlySet<string> }) {
+function StageText({
+  row,
+  names,
+  plain = false,
+}: {
+  row: StageRow;
+  names: ReadonlySet<string>;
+  /** The screenplay: no colour for names and words, only the text. */
+  plain?: boolean;
+}) {
   if (row.role === "locked") {
     return (
       <span
@@ -833,11 +991,13 @@ function StageText({ row, names }: { row: StageRow; names: ReadonlySet<string> }
     <>
       {text.split(/(\s+)/).map((piece, position) => {
         const bare = bareWord(piece);
-        const tone = targets.has(bare.toLowerCase())
-          ? TARGET_TEXT
-          : names.has(bare)
-            ? NAME_TEXT
-            : null;
+        const tone = plain
+          ? null
+          : targets.has(bare.toLowerCase())
+            ? TARGET_TEXT
+            : names.has(bare)
+              ? NAME_TEXT
+              : null;
         return tone ? (
           <span key={position} className={tone}>
             {piece}
@@ -848,6 +1008,60 @@ function StageText({ row, names }: { row: StageRow; names: ReadonlySet<string> }
       })}
       {row.role === "done" && <span className="text-success ml-[.3em] text-[.6em]">✓</span>}
     </>
+  );
+}
+
+/**
+ * The screenplay (permission sceneScript): the last lines in grey above (one on a phone, none while
+ * its keyboard is up), the line being typed in its card, the next one below (dots while it is still
+ * to be typed), then the buttons. The card, the next line and the buttons stay together near the middle.
+ */
+function SceneScriptBody({
+  rows,
+  names,
+  speaker,
+  bar,
+  onTap,
+  children,
+}: {
+  rows: StageRow[];
+  names: ReadonlySet<string>;
+  speaker?: string;
+  bar: ReactNode;
+  onTap: () => void;
+  children: ReactNode;
+}) {
+  const above = rows.filter((row) => row.distance < 0).slice(-2);
+  const below = rows.find((row) => row.distance > 0);
+  return (
+    <div
+      onClick={onTap}
+      className="mx-auto flex min-h-0 w-full max-w-[960px] min-w-0 flex-1 flex-col"
+    >
+      <div className="flex min-h-0 flex-1 flex-col justify-end gap-3.5 overflow-hidden pb-3.5 [html[data-keyboard]_&]:hidden">
+        {above.map((row, position) => (
+          <div
+            key={row.line.id}
+            className={position < above.length - 1 ? "max-md:hidden" : undefined}
+          >
+            <ScriptRow row={row}>
+              <StageText row={row} names={names} plain />
+            </ScriptRow>
+          </div>
+        ))}
+      </div>
+      <ScriptCard speaker={speaker}>{children}</ScriptCard>
+      <div className="shrink-0 pt-3.5 [html[data-keyboard]_&]:hidden">
+        {below && (
+          <ScriptRow row={below}>
+            <StageText row={below} names={names} plain />
+          </ScriptRow>
+        )}
+      </div>
+      {bar}
+      {/* The free height is shared above and below, so the card stays near the middle. */}
+      <div className="min-h-0 flex-1 [html[data-keyboard]_&]:hidden" />
+    </div>
   );
 }
 

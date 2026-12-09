@@ -51,3 +51,22 @@ export const SERIES_STRIP: Readonly<Record<string, { sky: string; view: string; 
     "the-ghostwriter": { sky: "#15181d 0%, #1d2430 70%, #15181d 100%", view: "0 140 200 150" },
     "dads-truck": { sky: "#141b22 0%, #1c2630 70%, #141b22 100%", view: "0 100 200 150" },
   };
+
+/**
+ * Each series' own calm colour, taken from its cover and softened (permission sceneScript): the main
+ * button of the scene's typing screen and its few accents. Never the cover's loud tone itself: a red
+ * cover gets a quiet dusty red, a teal one a soft sage teal. Dark text sits on it.
+ */
+export const SERIES_ACCENT: Readonly<Record<string, string>> = {
+  "red-book": "#c98d93",
+  "the-seventh-lock": "#c4898d",
+  "dads-truck": "#c28a82",
+  "painted-house": "#86b4b1",
+  "seven-days-of-snow": "#97afd8",
+  "a-car-called-betty": "#b7a3c9",
+  "the-other-me": "#97b8a0",
+  "the-ghostwriter": "#c79f91",
+};
+
+/** The same role for a scene from no series: a calm blue. */
+export const DEFAULT_SCENE_ACCENT = "#8fa9d8";

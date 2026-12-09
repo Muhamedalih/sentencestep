@@ -100,6 +100,7 @@ export const ROLLOUT_IDS = [
   "cefrLevels",
   "openerScenes",
   "phoneProfileBar",
+  "sceneScript",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1205,6 +1206,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Before opening it to anyone: the 48 new sentences need their recordings (Admin → Voice → each onboarding-scene lesson, or the Voice Studio). Until a sentence has one the lesson plays the browser voice for it.",
       "It replaces the short text (shortOpener) for whoever has both. The finish leads to the episode instead of the opening lesson's sign-up screen.",
       "A share of new visitors, cut by the same random token as the other opening-lesson tests (ss_vt). Every event carries variant «scene», and the pick is recorded (OPENER_STEP, step scene, n = 1 airport, 2 work, 3 university, 4 movies).",
+    ],
+  },
+  sceneScript: {
+    id: "sceneScript",
+    audience: "learner",
+    title: "Today's scene: the typing screen as a screenplay, in the series' own colour",
+    description:
+      "The typing step of the day's scene, rebuilt as the approved mock-up B (reports/series-typing-screen-mockup-2026-12-09.html): the series' cover as a strip at the top, the lines as a screenplay (the speaker's name on the left, the words on the right), the lines already typed in grey above, the line being typed in one card with its translation, the next one only as dots. The word's meaning sits right above the word itself instead of in the side table, which is gone; the episode's words are dots at the bottom («كلمات الحلقة 4/5»). The buttons sit under the line with their names: «استمع» (Shift) in the series' own calm colour taken from its cover (a soft red for The Red Book, a soft teal for The Painted House…), «أظهر الجملة» and the speed. Names and the day's words are no longer purple.",
+    notes: [
+      "Only the look changes: the typing, the stars and help, the sounds, the scoring and what is recorded are the same as before.",
+      "A scene that is not from a series keeps the same layout with no cover strip and a calm blue.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
   phoneProfileBar: {
