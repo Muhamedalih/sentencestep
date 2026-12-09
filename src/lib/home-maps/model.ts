@@ -5,6 +5,7 @@
  * load.ts.
  */
 
+import { NO_STOP, type StopPin } from "@/lib/home-maps/pins";
 import type { PassageLevel } from "@/lib/passages/types";
 import type { TodayEpisode } from "@/lib/today/episode";
 
@@ -131,6 +132,22 @@ export function pickStops(
   const next: Record<StopKind, number> = { story: 0, video: 0, text: 0 };
   for (const kind of STOP_ORDER) next[kind] += walked;
   return STOP_ORDER.map((kind) => lists[kind][next[kind]++] ?? null);
+}
+
+/**
+ * A series' stops where an Admin chose some by hand: a chosen one stands as it is, "none" is an empty
+ * place, and the rest (also a chosen one that no longer exists) keep the automatic pick of that place.
+ */
+export function pinStops(
+  automatic: readonly (MapStop | null)[],
+  places: readonly StopPin[],
+  find: (key: string) => MapStop | null,
+): (MapStop | null)[] {
+  return STOP_ORDER.map((_, index) => {
+    const pin = places[index] ?? null;
+    if (pin === NO_STOP) return null;
+    return (pin ? find(pin) : null) ?? automatic[index] ?? null;
+  });
 }
 
 /**

@@ -1,14 +1,20 @@
 import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
+import { getFeatureConfig } from "@/lib/features/queries";
 import {
   finishedSeriesCount,
   levelOfCefr,
   mapLevel,
   pickStops,
+  pinStops,
   type MapLevel,
   type MapSeries,
   type MapStop,
+  type StopKind,
 } from "@/lib/home-maps/model";
+import type { StopPin } from "@/lib/home-maps/pins";
+import { stopItems, type StopItem } from "@/lib/home-maps/stop-items";
+import { orderedVideos } from "@/lib/home-maps/videos";
 import { isLearnerViewOn } from "@/lib/hybrid/learner-view";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import {
@@ -18,9 +24,7 @@ import {
 } from "@/lib/passages/queries";
 import { PASSAGE_SERIES } from "@/lib/passages/series";
 import { fetchFinishedVideoIds } from "@/lib/supabase/queries/video-finishes";
-import { applyLevelOrder, flattenSections } from "@/lib/video-dictation/arrange";
 import { getVideoArrangement } from "@/lib/video-dictation/arrangement-store";
-import { arrangeVideoLessons, getVideoLessons } from "@/lib/video-dictation/content";
 import type { LessonUnit } from "@/types/content";
 
 /**
@@ -35,12 +39,23 @@ export interface SeriesMapData {
   series: MapSeries[];
   /** The stops of the path at the learner's own level. */
   stops: (MapStop | null)[];
+  /** The paths an Admin chose stops for, by series id. */
+  pinned: Record<string, (MapStop | null)[]>;
   own: MapLevel;
   /** Premium episodes open for this viewer. */
   opensAll: boolean;
+  /** An Admin (not looking as a learner) can change the stops. */
+  canArrange: boolean;
 }
 
-const EMPTY: SeriesMapData = { series: [], stops: [], own: 1, opensAll: false };
+const EMPTY: SeriesMapData = {
+  series: [],
+  stops: [],
+  pinned: {},
+  own: 1,
+  opensAll: false,
+  canArrange: false,
+};
 
 export async function loadSeriesMap(args: {
   userId: string;
@@ -51,7 +66,7 @@ export async function loadSeriesMap(args: {
   videosOpen: boolean;
 }): Promise<SeriesMapData> {
   try {
-    const [cards, progress, texts, videoIds, arrangement, admin, learnerView, premium] =
+    const [cards, progress, texts, videoIds, arrangement, admin, learnerView, premium, config] =
       await Promise.all([
         fetchSeriesEpisodeCards(),
         fetchPassageProgress(args.userId),
@@ -61,6 +76,7 @@ export async function loadSeriesMap(args: {
         isAdmin(),
         isLearnerViewOn(),
         hasPremiumAccess(),
+        getFeatureConfig(),
       ]);
     const ownAdmin = admin && !learnerView;
     const opensAll = ownAdmin || premium;
@@ -105,52 +121,46 @@ export async function loadSeriesMap(args: {
         : [...items.filter((one) => one.isFree), ...items.filter((one) => !one.isFree)];
     const storyDone = new Set(args.finishedStoryIds);
     const videoDone = new Set(videoIds ?? []);
-    const lessons = args.videosOpen ? getVideoLessons() : [];
-    const lessonOf = new Map(lessons.map((lesson) => [lesson.id, lesson]));
-    const stops = pickStops(
-      {
-        story: openFirst(
-          args.stories
-            .filter((story) => mapLevel(story.level) === own && story.level <= 3)
-            .map((story) => ({
-              kind: "story" as const,
-              href: `/learn/stories/${story.id}`,
-              title: story.title,
-              isFree: story.isFree,
-              done: storyDone.has(story.id),
-            })),
-        ),
-        video: applyLevelOrder(
-          flattenSections(arrangeVideoLessons(lessons, arrangement)),
-          arrangement?.levelOrder,
-        ).flatMap((id) => {
-          const lesson = lessonOf.get(id);
-          if (!lesson || levelOfCefr(lesson.level) !== own) return [];
-          return [
-            {
-              kind: "video" as const,
-              href: `/learn/video/${id}`,
-              title: lesson.title,
-              isFree: true,
-              done: videoDone.has(id),
-            },
-          ];
-        }),
-        text: openFirst(
-          texts
-            .filter((text) => levelOfCefr(text.level) === own)
-            .map((text) => ({
-              kind: "text" as const,
-              href: `/learn/passages/${text.id}`,
-              title: text.title,
-              isFree: text.isFree,
-              done: finished.has(text.id),
-            })),
-        ),
-      },
-      finishedSeriesCount(series, own),
-    );
-    return { series, stops, own, opensAll };
+    const isDone = (item: StopItem) => {
+      if (item.kind === "story") return storyDone.has(item.id);
+      return item.kind === "video" ? videoDone.has(item.id) : finished.has(item.id);
+    };
+    const toStop = (item: StopItem): MapStop => ({
+      kind: item.kind,
+      href: item.href,
+      title: item.title,
+      isFree: item.isFree,
+      done: isDone(item),
+    });
+    const items = stopItems({
+      stories: args.stories,
+      videos: args.videosOpen ? orderedVideos(arrangement) : [],
+      texts,
+    });
+    const walked = finishedSeriesCount(series, own);
+    // The automatic stops, without what is already chosen by hand on the same path.
+    const automatic = (chosen: readonly StopPin[]) => {
+      const of = (kind: StopKind) =>
+        items
+          .filter((item) => item.kind === kind && item.level === own && !chosen.includes(item.key))
+          .map(toStop);
+      return pickStops(
+        { story: openFirst(of("story")), video: of("video"), text: openFirst(of("text")) },
+        walked,
+      );
+    };
+    const stops = automatic([]);
+    const itemOf = new Map(items.map((item) => [item.key, item]));
+    const pinned: SeriesMapData["pinned"] = {};
+    for (const { id } of series) {
+      const places = config.mapStops[id];
+      if (!places) continue;
+      pinned[id] = pinStops(automatic(places), places, (key) => {
+        const item = itemOf.get(key);
+        return item ? toStop(item) : null;
+      });
+    }
+    return { series, stops, pinned, own, opensAll, canArrange: ownAdmin };
   } catch (error) {
     console.error("[home-maps] loadSeriesMap failed", error);
     return EMPTY;

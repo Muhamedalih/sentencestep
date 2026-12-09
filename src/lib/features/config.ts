@@ -1,3 +1,4 @@
+import { sanitizePins, type MapStopPins } from "@/lib/home-maps/pins";
 import {
   BADGE_IDS,
   DAILY_QUEST_COUNT,
@@ -116,6 +117,8 @@ export interface FeatureOptions {
 export interface FeatureConfig {
   features: Record<FeatureId, FeatureEntry>;
   options: FeatureOptions;
+  /** The stops an Admin chose for the phone's series map (edited on the map itself, see src/lib/home-maps/pins.ts). */
+  mapStops: MapStopPins;
 }
 
 export const DAILY_SESSION_SIZE_RANGE = { min: 5, max: 30 } as const;
@@ -157,6 +160,7 @@ export function defaultFeatureConfig(): FeatureConfig {
       badges: { disabled: [] },
       streakCalendar: { monthlyFreezes: 2 },
     },
+    mapStops: {},
   };
 }
 
@@ -274,6 +278,8 @@ export function sanitizeFeatureConfig(raw: unknown): FeatureConfig {
     MONTHLY_FREEZES_RANGE.max,
     base.options.streakCalendar.monthlyFreezes,
   );
+
+  base.mapStops = sanitizePins(raw.mapStops);
 
   return base;
 }

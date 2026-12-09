@@ -19,7 +19,7 @@ import {
   type MapSeries,
   type MapStop,
 } from "@/lib/home-maps/model";
-import { homeMapsStrings, type HomeMapsStrings } from "@/lib/home-maps/strings";
+import { homeMapsStrings, stopsEditorStrings, type HomeMapsStrings } from "@/lib/home-maps/strings";
 import { cefrLevelCode } from "@/lib/levels";
 import { SERIES_ART } from "@/lib/passages/series-art";
 import { holdUntilTasksDone } from "@/lib/today/episode";
@@ -29,6 +29,7 @@ import { requiredQuests } from "@/lib/today/quests";
 import { EpisodeSheet, type SheetTask } from "./episode-sheet";
 import styles from "./home-maps.module.css";
 import { MapIcon } from "./icons";
+import { StopsEditor } from "./stops-editor";
 
 /** The drawing is made on a map 342 wide; on a wider or narrower phone the places stretch with it. */
 const WIDTH = 342;
@@ -276,6 +277,7 @@ export function SeriesMap({
   const [level, setLevel] = useState<MapLevel>(data.own);
   const [picking, setPicking] = useState(false);
   const [unfolded, setUnfolded] = useState<string | null>(null);
+  const [editing, setEditing] = useState<MapSeries | null>(null);
   const [sheet, setSheet] = useState<{ seriesId: string; number: number } | "day" | null>(null);
 
   const required = requiredQuests(quests?.quests ?? []);
@@ -365,6 +367,13 @@ export function SeriesMap({
         ? (data.series.find((series) => series.id === sheet.seriesId) ?? null)
         : null;
   const sheetNumber = sheet === "day" ? (day?.number ?? 0) : (sheet?.number ?? 0);
+
+  const arrange = (series: MapSeries) =>
+    data.canArrange && (
+      <button type="button" className={styles.arrange} dir={dir} onClick={() => setEditing(series)}>
+        {stopsEditorStrings(locale).open}
+      </button>
+    );
 
   const finishedCount = (series: MapSeries) => series.episodes.filter((one) => one.done).length;
   const heading = (series: MapSeries) =>
@@ -473,10 +482,11 @@ export function SeriesMap({
             </span>
             <span className={styles.cefr}>{active.cefr}</span>
           </div>
+          {arrange(active)}
           <SeriesPath
             series={active}
             states={states}
-            stops={own ? data.stops : []}
+            stops={own ? (data.pinned[active.id] ?? data.stops) : []}
             tasksDone={day ? tasksDone : 0}
             opensAll={data.opensAll}
             onPick={pickEpisode(active)}
@@ -507,6 +517,7 @@ export function SeriesMap({
                 <MapIcon name="down" size={16} />
               </i>
             </button>
+            {open && arrange(series)}
             {open && (
               <SeriesPath
                 series={series}
@@ -521,6 +532,7 @@ export function SeriesMap({
         );
       })}
 
+      {editing && <StopsEditor series={editing} onClose={() => setEditing(null)} />}
       {sheet && (
         <EpisodeSheet
           series={sheetSeries}

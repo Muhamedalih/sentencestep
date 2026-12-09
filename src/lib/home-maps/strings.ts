@@ -232,3 +232,43 @@ export function homeMapsStrings(locale: SupportLocale | null | undefined): HomeM
   if (locale === "es") return ES;
   return locale === "tr" ? TR : EN;
 }
+
+/** The Admin's stops editor: Arabic, else English (no learner ever reads it). */
+export function stopsEditorStrings(locale: SupportLocale | null | undefined) {
+  if (locale === "ar") {
+    return {
+      title: "المحطات بين الحلقات",
+      open: "غيّر المحطات",
+      note: "ما تختاره يظهر لكل من عنده هذه الخريطة. «تلقائي» يختار حسب مستوى المتعلّم وتقدّمه.",
+      between: (n: number) => `بين الحلقة ${n} و${n + 1}`,
+      automatic: "تلقائي",
+      none: "بلا محطة",
+      change: "غيّر",
+      search: "ابحث بالاسم",
+      nothing: "لا يوجد شيء هنا.",
+      back: "رجوع إلى المحطات",
+      loading: "جارٍ التحميل…",
+      loadFailed: "تعذّر تحميل المحطات. أغلق النافذة وحاول مرة أخرى.",
+      save: "حفظ",
+      saving: "جارٍ الحفظ…",
+      saveFailed: "لم تُحفظ المحطات. حاول مرة أخرى.",
+    };
+  }
+  return {
+    title: "Stops between episodes",
+    open: "Change the stops",
+    note: "Your choice shows to everyone who has this map. Automatic goes by the learner's level and progress.",
+    between: (n: number) => `Between episodes ${n} and ${n + 1}`,
+    automatic: "Automatic",
+    none: "No stop",
+    change: "Change",
+    search: "Search by name",
+    nothing: "Nothing here.",
+    back: "Back to the stops",
+    loading: "Loading…",
+    loadFailed: "Couldn't load the stops. Close this and try again.",
+    save: "Save",
+    saving: "Saving…",
+    saveFailed: "The stops were not saved. Please try again.",
+  };
+}
