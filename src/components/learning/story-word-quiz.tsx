@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, X, Zap } from "lucide-react";
 
 import { PronunciationButton } from "@/components/learning/pronunciation-button";
+import { useHoldKeyboard } from "@/components/learning/shared-input";
 import { useLocale } from "@/components/providers/locale-provider";
 import { easeOut, transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -66,6 +67,9 @@ export function StoryWordQuiz({
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
 
+  // The phone keyboard is down while choosing and comes back by itself with the next sentence.
+  const holdKeyboard = useHoldKeyboard();
+
   const answered = picked !== null;
   const correct = picked === question.answerIndex;
 
@@ -76,8 +80,9 @@ export function StoryWordQuiz({
       setPicked(index);
       setPhase("feedback");
       onResultRef.current(index === question.answerIndex);
+      holdKeyboard();
     },
-    [phase, question.answerIndex],
+    [phase, question.answerIndex, holdKeyboard],
   );
 
   const finish = useCallback(() => {
