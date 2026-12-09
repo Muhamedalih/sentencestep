@@ -20,7 +20,10 @@ export function SettingsHub() {
   const noop = () => undefined;
 
   return (
-    <div dir="ltr" className="flex flex-col gap-3.5 text-white">
+    <div
+      dir="ltr"
+      className="flex flex-col gap-3.5 text-white md:grid md:grid-cols-3 md:gap-5 md:[&>div>*]:min-h-[104px] md:[&>div>*]:px-6 md:[&>div>*]:text-[17px]"
+    >
       <Group>
         <RowLink
           href="/learn/settings?tab=preferences"

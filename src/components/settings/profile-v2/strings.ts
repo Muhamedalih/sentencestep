@@ -30,6 +30,15 @@ export interface ProfileV2Strings {
   premiumRows: readonly [string, string, string];
   seeAllPremium: string;
   extendPremium: string;
+  /** The laptop account row under the profile. */
+  accountTitle: string;
+  /** Laptop quick cards under the account row. */
+  suggestHint: string;
+  ratingHint: string;
+  emailLabel: string;
+  planLabel: string;
+  memberSinceLabel: string;
+  countryLabel: string;
   settings: string;
   rating: string;
   addFeature: string;
@@ -76,6 +85,13 @@ const ar: ProfileV2Strings = {
   premiumRows: ["كل القصص بلا حدود", "كل الدروس والنصوص", "كل قوائم الكلمات"],
   seeAllPremium: "شاهد كل مزايا المميز",
   extendPremium: "أضف المزيد من الأيام",
+  accountTitle: "حسابك",
+  suggestHint: "عندك فكرة تجعل الموقع أفضل؟ اكتبها وأرفق صوراً.",
+  ratingHint: "كيف تجد SentenceStep؟ قيّمه بضغطة.",
+  emailLabel: "البريد الإلكتروني",
+  planLabel: "الخطة",
+  memberSinceLabel: "عضو منذ",
+  countryLabel: "البلد",
   settings: "الإعدادات",
   rating: "التقييم",
   addFeature: "إضافة ميزة",
@@ -120,6 +136,13 @@ const en: ProfileV2Strings = {
   premiumRows: ["Unlimited stories", "Every lesson and passage", "Every word list"],
   seeAllPremium: "See all Premium features",
   extendPremium: "Add more days",
+  accountTitle: "Your account",
+  suggestHint: "Have an idea that would make the site better? Write it and add pictures.",
+  ratingHint: "How do you find SentenceStep? Rate it in one tap.",
+  emailLabel: "Email",
+  planLabel: "Plan",
+  memberSinceLabel: "Member since",
+  countryLabel: "Country",
   settings: "Settings",
   rating: "Rating",
   addFeature: "Add a feature",
@@ -161,9 +184,20 @@ const es: ProfileV2Strings = {
   premiumTitle: "Ventajas Premium",
   freeColumn: "Gratis",
   premiumColumn: "Premium",
-  premiumRows: ["Historias sin límite", "Todas las lecciones y textos", "Todas las listas de palabras"],
+  premiumRows: [
+    "Historias sin límite",
+    "Todas las lecciones y textos",
+    "Todas las listas de palabras",
+  ],
   seeAllPremium: "Ver todas las ventajas Premium",
   extendPremium: "Añadir más días",
+  accountTitle: "Tu cuenta",
+  suggestHint: "¿Tienes una idea para mejorar el sitio? Escríbela y añade imágenes.",
+  ratingHint: "¿Qué te parece SentenceStep? Valóralo con un toque.",
+  emailLabel: "Correo",
+  planLabel: "Plan",
+  memberSinceLabel: "Miembro desde",
+  countryLabel: "País",
   settings: "Ajustes",
   rating: "Valoración",
   addFeature: "Añadir una función",
@@ -208,6 +242,13 @@ const tr: ProfileV2Strings = {
   premiumRows: ["Sınırsız hikâye", "Tüm dersler ve metinler", "Tüm kelime listeleri"],
   seeAllPremium: "Tüm Premium özelliklerini gör",
   extendPremium: "Daha fazla gün ekle",
+  accountTitle: "Hesabın",
+  suggestHint: "Siteyi daha iyi yapacak bir fikrin mi var? Yaz ve resim ekle.",
+  ratingHint: "SentenceStep nasıl? Tek dokunuşla puanla.",
+  emailLabel: "E-posta",
+  planLabel: "Plan",
+  memberSinceLabel: "Üyelik tarihi",
+  countryLabel: "Ülke",
   settings: "Ayarlar",
   rating: "Değerlendirme",
   addFeature: "Özellik ekle",

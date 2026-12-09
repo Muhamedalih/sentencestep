@@ -3,7 +3,19 @@
 import { Fragment, useState, useTransition, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronLeft, Copy, Crown, Minus, Pencil, Settings, X } from "lucide-react";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Crown,
+  Lightbulb,
+  Minus,
+  Pencil,
+  Settings,
+  Smile,
+  X,
+} from "lucide-react";
 
 import { InitialsAvatar } from "@/components/app/initials-avatar";
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
@@ -17,6 +29,8 @@ import {
 } from "@/lib/progress/learner-level";
 import { MAX_BIO_LENGTH } from "@/lib/supabase/display-name";
 import { saveProfileEditAction } from "@/lib/supabase/profile-v2-actions";
+import { RatingModal } from "@/components/learning/rating-modal";
+import { formatLongDate } from "@/lib/i18n/format-date";
 import { cn } from "@/lib/utils";
 
 import { PHONE_CARDS, PROFILE_LOOK, profileV2Strings } from "./strings";
@@ -67,10 +81,13 @@ function PremiumCard({ isPremium, wide }: { isPremium: boolean; wide?: boolean }
   const navy = "#1b3b8f";
   return (
     <section
-      className={cn("mt-8 rounded-[28px] px-5 pt-6 pb-5", wide && "md:mt-0")}
+      className={cn(
+        "mt-8 rounded-[28px] px-5 pt-6 pb-5",
+        wide && "md:mt-0 md:flex md:flex-col md:px-7 md:pt-7 md:pb-7",
+      )}
       style={{ background: "linear-gradient(180deg,#eaf2ff 0%,#e3edfd 100%)" }}
     >
-      <div className="grid grid-cols-[1fr_58px_68px] items-center gap-y-0">
+      <div className="grid grid-cols-[1fr_58px_68px] items-center gap-y-0 md:mb-6">
         <h2
           className="flex items-center gap-2 text-left text-[19px] font-extrabold"
           style={{ color: navy }}
@@ -112,12 +129,158 @@ function PremiumCard({ isPremium, wide }: { isPremium: boolean; wide?: boolean }
       </div>
       <Link
         href="/upgrade"
-        className="mt-5 flex h-[52px] w-full items-center justify-center rounded-full text-[17px] font-bold text-white transition-transform active:scale-[0.98]"
+        className="mt-5 flex h-[52px] w-full items-center justify-center rounded-full text-[17px] font-bold text-white transition-transform active:scale-[0.98] md:mt-auto"
         style={{ background: "linear-gradient(90deg,#9cc0ff 0%,#5b93f7 55%,#4f8ef7 100%)" }}
         dir="auto"
       >
         {isPremium ? s.extendPremium : s.seeAllPremium}
       </Link>
+    </section>
+  );
+}
+
+/** Laptop only: four plain facts about the account, in one row of tiles under the profile. */
+function AccountRow({
+  email,
+  isPremium,
+  memberSince,
+  country,
+}: {
+  email: string;
+  isPremium: boolean;
+  memberSince: string | null;
+  country: string | null;
+}) {
+  const { t, locale } = useLocale();
+  const s = profileV2Strings(locale);
+  const countryName = country
+    ? (new Intl.DisplayNames([locale ?? "en"], { type: "region" }).of(country.toUpperCase()) ??
+      country.toUpperCase())
+    : null;
+  const tiles: { label: string; value: ReactNode }[] = [
+    { label: s.emailLabel, value: <span dir="ltr">{email}</span> },
+    {
+      label: s.planLabel,
+      value: (
+        <span style={{ color: isPremium ? PROFILE_LOOK.blue : undefined }}>
+          {isPremium ? t.common.premium : t.common.freePlan}
+        </span>
+      ),
+    },
+    { label: s.memberSinceLabel, value: memberSince ? formatLongDate(memberSince, locale) : "—" },
+    {
+      label: s.countryLabel,
+      value: countryName ? (
+        <span className="inline-flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className={`fi fi-${country} !block !h-3.5 !w-5 rounded-[3px] bg-center`}
+          />
+          {countryName}
+        </span>
+      ) : (
+        "—"
+      ),
+    },
+  ];
+  return (
+    <section className="mt-7 hidden md:block">
+      <h2 className="mb-3.5 text-left text-[19px] font-bold" dir="auto">
+        {s.accountTitle}
+      </h2>
+      <dl className="grid grid-cols-4 gap-4">
+        {tiles.map((tile) => (
+          <div
+            key={tile.label}
+            className="min-w-0 rounded-[22px] px-6 py-6"
+            style={{ background: PROFILE_LOOK.card }}
+          >
+            <dt className="text-left text-[14px]" style={{ color: PROFILE_LOOK.mute }} dir="auto">
+              {tile.label}
+            </dt>
+            <dd className="mt-1.5 truncate text-left text-[16.5px] font-bold text-white" dir="auto">
+              {tile.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+/** Laptop only: two quiet cards under the account row, Add a feature and Rating. */
+function QuickCards() {
+  const { locale } = useLocale();
+  const s = profileV2Strings(locale);
+  const [rating, setRating] = useState(false);
+  const card =
+    "flex min-w-0 items-center gap-5 rounded-[22px] px-6 py-6 text-left transition-colors hover:bg-[#252528]";
+  const tile = "grid size-[52px] shrink-0 place-items-center rounded-[15px] [&_svg]:size-[24px]";
+  return (
+    <section className="mt-7 hidden grid-cols-2 gap-4 md:grid">
+      <Link
+        href="/learn/settings?tab=suggest"
+        className={card}
+        style={{ background: PROFILE_LOOK.card }}
+      >
+        <span
+          className={tile}
+          style={{ background: "#2e394a", color: "#5b8cff" }}
+          aria-hidden="true"
+        >
+          <Lightbulb />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[17px] font-bold text-white" dir="auto">
+            {s.addFeature}
+          </span>
+          <span
+            className="mt-1 block text-[14.5px]"
+            style={{ color: PROFILE_LOOK.mute }}
+            dir="auto"
+          >
+            {s.suggestHint}
+          </span>
+        </span>
+        <ChevronRight
+          className="size-5 shrink-0"
+          style={{ color: PROFILE_LOOK.mute }}
+          aria-hidden
+        />
+      </Link>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => setRating(true)}
+        className={card}
+        style={{ background: PROFILE_LOOK.card }}
+      >
+        <span
+          className={tile}
+          style={{ background: "#46283a", color: "#f472b6" }}
+          aria-hidden="true"
+        >
+          <Smile />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[17px] font-bold text-white" dir="auto">
+            {s.rating}
+          </span>
+          <span
+            className="mt-1 block text-[14.5px]"
+            style={{ color: PROFILE_LOOK.mute }}
+            dir="auto"
+          >
+            {s.ratingHint}
+          </span>
+        </span>
+        <ChevronRight
+          className="size-5 shrink-0"
+          style={{ color: PROFILE_LOOK.mute }}
+          aria-hidden
+        />
+      </button>
+      <RatingModal open={rating} onOpenChange={setRating} lessonId="settings" mode="settings" />
     </section>
   );
 }
@@ -134,6 +297,8 @@ export interface ProfileViewProps {
   isPremium: boolean;
   /** Laptop layout (permission profileLaptop): no back/gear row above md, the Premium card beside the details. */
   wide?: boolean;
+  /** Laptop only: the account row under the profile. */
+  account?: { memberSince: string | null; country: string | null };
   /** The starting level and daily goal forms, shown in the Edit sheet. */
   editExtras: ReactNode;
 }
@@ -198,58 +363,78 @@ export function ProfileView(props: ProfileViewProps) {
         </Link>
       </div>
 
-      <div
-        className={cn(
-          props.wide && "md:grid md:grid-cols-[minmax(0,1fr)_360px] md:items-start md:gap-12",
-        )}
-      >
-        <div>
-          <div
+      <div className={cn(props.wide && "md:grid md:grid-cols-[minmax(0,1fr)_420px] md:gap-7")}>
+        <div className={cn(props.wide && "md:rounded-[28px] md:bg-[#1f1f21] md:p-10")}>
+          <div className={cn(props.wide && "md:flex md:items-center md:gap-7")}>
+            <div
+              className={cn(
+                "mt-4 grid size-[104px] shrink-0 place-items-center overflow-hidden rounded-full",
+                props.wide && "md:mt-0 md:size-[132px]",
+              )}
+            >
+              <Picture
+                userId={props.userId}
+                displayName={props.displayName}
+                email={props.email}
+                avatarUrl={props.avatarUrl}
+              />
+            </div>
+
+            <div className={cn(props.wide && "md:min-w-0 md:flex-1")}>
+              <div
+                className={cn(
+                  "mt-5 flex items-center justify-between gap-3",
+                  props.wide && "md:mt-0",
+                )}
+              >
+                <h1
+                  className={cn(
+                    "min-w-0 truncate text-left text-[29px] leading-tight font-extrabold",
+                    props.wide && "md:text-[32px]",
+                  )}
+                >
+                  {name}
+                </h1>
+                <button
+                  type="button"
+                  onClick={() => setEditing(true)}
+                  className="flex h-[42px] shrink-0 items-center gap-1.5 rounded-full px-5 text-[17px] font-bold text-white transition-transform active:scale-95"
+                  style={{ background: PROFILE_LOOK.blue }}
+                >
+                  <Pencil className="size-4" aria-hidden="true" />
+                  {s.edit}
+                </button>
+              </div>
+
+              <div className="mt-1.5 flex items-center gap-2" style={{ color: PROFILE_LOOK.mute }}>
+                <span className="truncate text-[15.5px]">@{handle}</span>
+                <button
+                  type="button"
+                  onClick={copyHandle}
+                  aria-label={copied ? s.copied : s.copy}
+                  className="grid size-8 place-items-center rounded-lg active:bg-white/10"
+                >
+                  {copied ? (
+                    <Check
+                      className="size-[17px]"
+                      style={{ color: PROFILE_LOOK.green }}
+                      aria-hidden
+                    />
+                  ) : (
+                    <Copy className="size-[17px]" aria-hidden />
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <dl
             className={cn(
-              "mt-4 grid size-[104px] place-items-center overflow-hidden rounded-full",
-              props.wide && "md:mt-0",
+              "mt-4 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-[14px]",
+              props.wide &&
+                "md:mt-7 md:gap-y-3 md:border-t md:border-[#333336] md:pt-7 md:text-[15.5px]",
             )}
           >
-            <Picture
-              userId={props.userId}
-              displayName={props.displayName}
-              email={props.email}
-              avatarUrl={props.avatarUrl}
-            />
-          </div>
-
-          <div className="mt-5 flex items-center justify-between gap-3">
-            <h1 className="min-w-0 truncate text-left text-[29px] leading-tight font-extrabold">
-              {name}
-            </h1>
-            <button
-              type="button"
-              onClick={() => setEditing(true)}
-              className="flex h-[42px] shrink-0 items-center gap-1.5 rounded-full px-5 text-[17px] font-bold text-white transition-transform active:scale-95"
-              style={{ background: PROFILE_LOOK.blue }}
-            >
-              <Pencil className="size-4" aria-hidden="true" />
-              {s.edit}
-            </button>
-          </div>
-
-          <div className="mt-1.5 flex items-center gap-2" style={{ color: PROFILE_LOOK.mute }}>
-            <span className="truncate text-[15.5px]">@{handle}</span>
-            <button
-              type="button"
-              onClick={copyHandle}
-              aria-label={copied ? s.copied : s.copy}
-              className="grid size-8 place-items-center rounded-lg active:bg-white/10"
-            >
-              {copied ? (
-                <Check className="size-[17px]" style={{ color: PROFILE_LOOK.green }} aria-hidden />
-              ) : (
-                <Copy className="size-[17px]" aria-hidden />
-              )}
-            </button>
-          </div>
-
-          <dl className="mt-4 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-[14px]">
             <dt
               className="border-r pr-3 text-left"
               style={{ color: PROFILE_LOOK.mute, borderColor: PROFILE_LOOK.line }}
@@ -291,6 +476,12 @@ export function ProfileView(props: ProfileViewProps) {
         </div>
         <PremiumCard isPremium={props.isPremium} wide={props.wide} />
       </div>
+
+      {props.wide && props.account && (
+        <AccountRow email={props.email} isPremium={props.isPremium} {...props.account} />
+      )}
+
+      {props.wide && <QuickCards />}
 
       {editing && (
         <EditSheet

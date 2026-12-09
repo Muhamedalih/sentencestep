@@ -25,6 +25,7 @@ import { PHONE_CARDS, profileV2Strings } from "@/components/settings/profile-v2/
 import { SuggestFeatureForm } from "@/components/settings/profile-v2/suggest-feature-form";
 import { getLearnLanguage } from "@/lib/learn-language-server";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { isAdmin } from "@/lib/admin/access";
 import { getEffectiveFeatures } from "@/lib/features/queries";
@@ -206,11 +207,11 @@ export default async function SettingsPage({
     const s2 = profileV2Strings(locale);
     const frame = (body: ReactNode) =>
       laptop ? (
-        <div className="w-full md:mx-auto md:grid md:max-w-[1180px] md:grid-cols-[260px_minmax(0,1fr)] md:gap-12 md:px-10 md:pt-8 md:pb-16">
+        <div className="w-full md:grid md:min-h-dvh md:grid-cols-[300px_minmax(0,1fr)]">
           <div className="hidden md:block">
             <LaptopProfileMenu tab={v2Tab} />
           </div>
-          <div className="min-w-0">{body}</div>
+          <div className="min-w-0 md:px-12 md:pt-10 md:pb-16">{body}</div>
         </div>
       ) : (
         body
@@ -228,6 +229,7 @@ export default async function SettingsPage({
             xp={xp}
             isPremium={access.isPremium}
             wide={laptop}
+            account={laptop ? { memberSince: createdAt, country } : undefined}
             editExtras={
               <>
                 <StartingLevelForm startingLevel={startingLevel} />
@@ -238,9 +240,10 @@ export default async function SettingsPage({
         </div>,
       );
     }
-    const pages: Record<string, { label: string; content: ReactNode }> = {
+    const pages: Record<string, { label: string; content: ReactNode; wide?: string }> = {
       security: {
         label: t.settings.tabSecurity,
+        wide: "md:grid md:grid-cols-2 md:items-start md:gap-6",
         content: (
           <>
             <PasswordForm look="phone" />
@@ -254,6 +257,7 @@ export default async function SettingsPage({
         content: <EmailPreferencesForm preferences={preferences} />,
       },
       notifications: {
+        wide: "md:max-w-[900px]",
         label: s2.notifications,
         content: (
           <PushNotificationsForm
@@ -270,7 +274,7 @@ export default async function SettingsPage({
         <div
           className={
             laptop
-              ? "w-full px-4 pt-2 pb-16 sm:px-6 md:max-w-[720px] md:px-0"
+              ? "w-full px-4 pt-2 pb-16 sm:px-6 md:px-0 md:pt-0"
               : "w-full px-4 pt-2 pb-16 sm:px-6"
           }
         >
@@ -285,8 +289,12 @@ export default async function SettingsPage({
               className="-ms-2 text-[15px]"
             />
           </div>
-          <h1 className="mb-6 text-[1.75rem] font-bold tracking-tight">{page.label}</h1>
-          <div className={`flex flex-col gap-4 ${PHONE_CARDS}`}>{page.content}</div>
+          <h1 className="mb-6 text-[1.75rem] font-bold tracking-tight md:mb-8 md:text-[2rem]">
+            {page.label}
+          </h1>
+          <div className={cn("flex flex-col gap-4", PHONE_CARDS, laptop && page.wide)}>
+            {page.content}
+          </div>
         </div>,
       );
     }
