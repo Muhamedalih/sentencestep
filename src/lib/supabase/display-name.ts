@@ -15,3 +15,6 @@ const ANGLE_BRACKETS_ERROR: Record<SupportLocale | "en", string> = {
 export function angleBracketsError(locale: SupportLocale | null): string {
   return ANGLE_BRACKETS_ERROR[locale ?? "en"];
 }
+
+/** The longest bio a learner may write on the phone Profile page (permission profileV2). */
+export const MAX_BIO_LENGTH = 160;

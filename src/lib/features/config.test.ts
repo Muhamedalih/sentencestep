@@ -488,6 +488,7 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       evenBackground: false,
       phoneProfileBar: false,
       sceneScript: false,
+      profileV2: false,
     });
   }
 });

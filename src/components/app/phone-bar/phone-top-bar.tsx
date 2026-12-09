@@ -10,9 +10,12 @@ import {
   Gem,
   KeyRound,
   Languages,
+  Lightbulb,
   LogOut,
   Moon,
+  Settings,
   SlidersHorizontal,
+  Smile,
   UserRound,
   X,
 } from "lucide-react";
@@ -20,6 +23,9 @@ import {
 import { InitialsAvatar } from "@/components/app/initials-avatar";
 import { LanguageSwitcher } from "@/components/app/language-switcher";
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
+import { RatingModal } from "@/components/learning/rating-modal";
+import { useFeatures } from "@/components/providers/feature-provider";
+import { profileV2Strings } from "@/components/settings/profile-v2/strings";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useTheme } from "@/hooks/use-theme";
 import { clearProgress } from "@/lib/progress/store";
@@ -32,16 +38,18 @@ import { StreakFlame } from "./streak-flame";
 import { PHONE_BAR, phoneBarStrings } from "./strings";
 
 /** One tile colour per row, tinted like the reference: a dark fill and a bright glyph of the same hue. */
-const TILES = {
+export const TILES = {
   blue: { fill: "#2e394a", ink: "#5b8cff" },
   green: { fill: "#1f3a33", ink: "#34d399" },
   purple: { fill: "#3c2c49", ink: "#b57cf2" },
   indigo: { fill: "#2f2f4f", ink: "#8b8cf6" },
   grey: { fill: "#393b3a", ink: "#c9c9c9" },
   red: { fill: "#472929", ink: "#f05252" },
+  pink: { fill: "#46283a", ink: "#f472b6" },
+  teal: { fill: "#1e3a3c", ink: "#2dd4bf" },
 } as const;
 
-type Tile = keyof typeof TILES;
+export type Tile = keyof typeof TILES;
 
 function Avatar({ user, size }: { user: CurrentUser; size: number }) {
   const [failed, setFailed] = useState(false);
@@ -70,7 +78,7 @@ function Avatar({ user, size }: { user: CurrentUser; size: number }) {
   );
 }
 
-function Glyph({ tile, children }: { tile: Tile; children: ReactNode }) {
+export function Glyph({ tile, children }: { tile: Tile; children: ReactNode }) {
   return (
     <span
       aria-hidden="true"
@@ -82,10 +90,10 @@ function Glyph({ tile, children }: { tile: Tile; children: ReactNode }) {
   );
 }
 
-const rowClass =
+export const rowClass =
   "flex min-h-[3.75rem] w-full items-center gap-3.5 px-3.5 py-2.5 text-start text-[15.5px] font-semibold transition-colors active:bg-white/5";
 
-function RowLink({
+export function RowLink({
   href,
   tile,
   icon,
@@ -116,7 +124,7 @@ function RowLink({
   );
 }
 
-function Group({ children }: { children: ReactNode }) {
+export function Group({ children }: { children: ReactNode }) {
   return (
     <div
       className="overflow-hidden rounded-2xl [&>*+*]:border-t [&>*+*]:border-[#3a3a3a]"
@@ -147,6 +155,10 @@ export function PhoneTopBar({
   const { isDark, toggle } = useTheme();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  // Permission profileV2: no Danger zone, Rating in place of Preferences, a Settings row and «Add a feature».
+  const v2 = useFeatures().rollouts.profileV2;
+  const s2 = profileV2Strings(locale);
+  const [rating, setRating] = useState(false);
   const name = user.displayName?.trim() || user.email.split("@")[0] || user.email;
   const close = () => setOpen(false);
 
@@ -306,32 +318,85 @@ export function PhoneTopBar({
                   </span>
                 </button>
               </Group>
-              <Group>
-                <RowLink
-                  href={settings("security")}
-                  tile="indigo"
-                  icon={<KeyRound />}
-                  label={t.settings.tabSecurity}
-                  onGo={close}
-                />
-                <RowLink
-                  href={settings("preferences")}
-                  tile="grey"
-                  icon={<SlidersHorizontal />}
-                  label={t.settings.tabPreferences}
-                  onGo={close}
-                />
-              </Group>
-              <Group>
-                <RowLink
-                  href={settings("danger-zone")}
-                  tile="red"
-                  icon={<AlertTriangle />}
-                  label={t.settings.tabDangerZone}
-                  danger
-                  onGo={close}
-                />
-              </Group>
+              {v2 ? (
+                <>
+                  <Group>
+                    <RowLink
+                      href={settings("security")}
+                      tile="indigo"
+                      icon={<KeyRound />}
+                      label={t.settings.tabSecurity}
+                      onGo={close}
+                    />
+                    <RowLink
+                      href={settings("settings")}
+                      tile="grey"
+                      icon={<Settings />}
+                      label={s2.settings}
+                      onGo={close}
+                    />
+                    <button
+                      type="button"
+                      className={rowClass}
+                      aria-haspopup="dialog"
+                      onClick={() => {
+                        close();
+                        setRating(true);
+                      }}
+                    >
+                      <Glyph tile="pink">
+                        <Smile />
+                      </Glyph>
+                      <span className="min-w-0 flex-1 truncate text-left" dir="auto">
+                        {s2.rating}
+                      </span>
+                      <ChevronRight
+                        className="size-5 shrink-0"
+                        style={{ color: PHONE_BAR.mute }}
+                        aria-hidden
+                      />
+                    </button>
+                  </Group>
+                  <Group>
+                    <RowLink
+                      href={settings("suggest")}
+                      tile="blue"
+                      icon={<Lightbulb />}
+                      label={s2.addFeature}
+                      onGo={close}
+                    />
+                  </Group>
+                </>
+              ) : (
+                <>
+                  <Group>
+                    <RowLink
+                      href={settings("security")}
+                      tile="indigo"
+                      icon={<KeyRound />}
+                      label={t.settings.tabSecurity}
+                      onGo={close}
+                    />
+                    <RowLink
+                      href={settings("preferences")}
+                      tile="grey"
+                      icon={<SlidersHorizontal />}
+                      label={t.settings.tabPreferences}
+                      onGo={close}
+                    />
+                  </Group>
+                  <Group>
+                    <RowLink
+                      href={settings("danger-zone")}
+                      tile="red"
+                      icon={<AlertTriangle />}
+                      label={t.settings.tabDangerZone}
+                      danger
+                      onGo={close}
+                    />
+                  </Group>
+                </>
+              )}
               <Group>
                 <button
                   type="button"
@@ -352,6 +417,9 @@ export function PhoneTopBar({
             </div>
           </nav>
         </div>
+      )}
+      {v2 && (
+        <RatingModal open={rating} onOpenChange={setRating} lessonId="settings" mode="settings" />
       )}
     </div>
   );

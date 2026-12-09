@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Loader2, TriangleAlert, X } from "lucide-react";
@@ -48,11 +48,14 @@ export function ReportProblemButton({
   variant = "floating",
   size = "default",
   className,
+  trigger,
 }: {
   variant?: "floating" | "inline";
   size?: "default" | "compact";
   /** Extra classes for the floating button (e.g. to hide it on phones). */
   className?: string;
+  /** Draws its own control in place of the pill or the card (the phone Settings row, permission profileV2); it is handed what opens the form. */
+  trigger?: (open: () => void) => ReactNode;
 }) {
   const { t } = useLocale();
   const pathname = usePathname();
@@ -106,7 +109,9 @@ export function ReportProblemButton({
 
   return (
     <>
-      {variant === "floating" ? (
+      {trigger ? (
+        trigger(() => setIsOpen(true))
+      ) : variant === "floating" ? (
         <motion.button
           type="button"
           onClick={() => setIsOpen(true)}

@@ -238,6 +238,12 @@ export default async function AdminConsoleLayout({ children }: { children: React
                     {newRatingsCount > 0 && <Badge variant="secondary">{newRatingsCount}</Badge>}
                   </Link>
                   <Link
+                    href="/admin/suggestions"
+                    className="text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Suggestions
+                  </Link>
+                  <Link
                     href="/admin/german"
                     className="text-muted-foreground hover:text-foreground transition-colors"
                   >
