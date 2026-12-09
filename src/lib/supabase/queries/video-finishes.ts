@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { createClient } from "@/lib/supabase/server";
 import { allVideoIds } from "@/lib/video-dictation/factory-store";
 import { countFinishedVideos, isMissingFinishesSchema } from "@/lib/video-dictation/finishes";
@@ -30,8 +32,8 @@ export async function recordVideoFinish(userId: string, videoId: string): Promis
   return true;
 }
 
-/** How many of the library's videos the learner has finished, or null when the number cannot be read (the table is missing, anything failed). */
-export async function fetchFinishedVideoCount(userId: string): Promise<number | null> {
+/** The ids of the videos the learner has finished, read once per request, or null when they cannot be read. */
+export const fetchFinishedVideoIds = cache(async (userId: string): Promise<string[] | null> => {
   try {
     const supabase = await createClient();
     const { data, error } = await supabase
@@ -42,10 +44,18 @@ export async function fetchFinishedVideoCount(userId: string): Promise<number | 
       if (!isMissingFinishesSchema(error)) console.error("[video-finishes] read failed", error);
       return null;
     }
-    return countFinishedVideos(
-      (data ?? []).map((row) => row.video_id),
-      await knownVideoIds(),
-    );
+    return (data ?? []).map((row) => row.video_id);
+  } catch (error) {
+    console.error("[video-finishes] read failed", error);
+    return null;
+  }
+});
+
+/** How many of the library's videos the learner has finished, or null when the number cannot be read (the table is missing, anything failed). */
+export async function fetchFinishedVideoCount(userId: string): Promise<number | null> {
+  try {
+    const ids = await fetchFinishedVideoIds(userId);
+    return ids ? countFinishedVideos(ids, await knownVideoIds()) : null;
   } catch (error) {
     console.error("[video-finishes] read failed", error);
     return null;

@@ -4,8 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 
 import { LadderRound } from "@/components/words/ladder/ladder-round";
 import { LadderTopic } from "@/components/words/ladder/ladder-topic";
+import { useLocale } from "@/components/providers/locale-provider";
 import { WordSplit } from "@/components/words/word-split";
 import { useWordProgress } from "@/hooks/use-word-progress";
+import { homeMapsStrings } from "@/lib/home-maps/strings";
+import { openPart, planPart } from "@/lib/word-ladder/parts";
 import { pickRound, planRound } from "@/lib/word-ladder/rounds";
 import type { RoundPlan } from "@/lib/word-ladder/rounds";
 import type { LadderWord } from "@/lib/word-ladder/types";
@@ -26,6 +29,7 @@ export function LadderGroup({
   todayISO,
   split,
   initialRound,
+  initialPart,
 }: {
   group: { id: string; title: string; supportTitle?: string; level: number };
   words: LadderWord[];
@@ -36,7 +40,13 @@ export function LadderGroup({
   split?: { coverUrl: string | null };
   /** The round picked on the topic's word page (?round=N): it opens once the learner's progress is read. */
   initialRound?: number;
+  /**
+   * The part tapped on the phone's words map (?part=N, permission phoneTwoMaps): the visit is then made
+   * of the topic's parts of five words instead of rounds of four, and leads back to that map.
+   */
+  initialPart?: number;
 }) {
+  const { locale } = useLocale();
   const { isLoaded, completedWordIds, markWordComplete } = useWordProgress();
   const [view, setView] = useState<"topic" | "round" | "exam">("topic");
   const [active, setActive] = useState<RoundPlan<LadderWord> | null>(null);
@@ -51,19 +61,28 @@ export function LadderGroup({
     if (!fresh) for (const id of completedWordIds) if (topicIds.has(id)) finished.add(id);
     return finished;
   }, [completedWordIds, fresh, topicIds, visitDone]);
-  const plan = useMemo(() => planRound(words, done), [words, done]);
+  const plan = useMemo(() => {
+    if (!initialPart) return planRound(words, done);
+    const next = openPart(
+      words.map((word) => word.id),
+      done,
+    );
+    return next ? planPart(words, next, done) : null;
+  }, [words, done, initialPart]);
 
   // The picked round opens once, as soon as the saved progress is known (so the "N of M" before it is true).
   const pickedOnce = useRef(false);
   useEffect(() => {
-    if (!initialRound || pickedOnce.current || !isLoaded) return;
+    if ((!initialRound && !initialPart) || pickedOnce.current || !isLoaded) return;
     pickedOnce.current = true;
-    const picked = pickRound(words, initialRound, done);
+    const picked = initialPart
+      ? planPart(words, initialPart, done)
+      : pickRound(words, initialRound!, done);
     if (!picked) return;
     setActive(picked);
     setRunKey((key) => key + 1);
     setView("round");
-  }, [initialRound, isLoaded, words, done]);
+  }, [initialRound, initialPart, isLoaded, words, done]);
 
   const start = useCallback((next: RoundPlan<LadderWord> | null) => {
     if (!next) return;
@@ -89,7 +108,7 @@ export function LadderGroup({
   function again() {
     setFresh(true);
     setVisitDone(new Set());
-    start(planRound(words, new Set()));
+    start(initialPart ? planPart(words, 1, new Set()) : planRound(words, new Set()));
   }
 
   // With the picture beside the words every screen of the visit (the topic, a round, its exam) sits in
@@ -127,6 +146,13 @@ export function LadderGroup({
         next={plan ? { number: plan.number, firstWord: plan.words[0]!.word } : null}
         onNext={() => (plan ? start(plan) : setView("topic"))}
         onExam={exam}
+        {...(initialPart
+          ? {
+              phoneBar: true,
+              backHref: "/learn?map=words",
+              roundLabel: homeMapsStrings(locale).part(active.number),
+            }
+          : {})}
       />,
     );
   }
@@ -136,7 +162,7 @@ export function LadderGroup({
       group={group}
       plan={plan}
       words={words}
-      loading={!isLoaded || Boolean(initialRound && !pickedOnce.current)}
+      loading={!isLoaded || Boolean((initialRound || initialPart) && !pickedOnce.current)}
       split={Boolean(split)}
       onStart={() => start(plan)}
       onAgain={again}

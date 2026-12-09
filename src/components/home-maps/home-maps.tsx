@@ -1,0 +1,66 @@
+import { Suspense, type ReactNode } from "react";
+
+import { CardSkeleton } from "@/components/app/home-engagement";
+import { TasksBox } from "@/components/home-cards/tasks-box";
+import type { HomeEngagementStream } from "@/lib/features/home-engagement";
+import type { SeriesMapData } from "@/lib/home-maps/load";
+import type { WordGroupSummary } from "@/types/word-lists";
+
+import { SeriesMap } from "./series-map";
+import { TwoMaps, type MapTab } from "./two-maps";
+import { WordsMap } from "./words-map";
+
+async function SeriesSlot({
+  stream,
+  map,
+}: {
+  stream: HomeEngagementStream;
+  map: Promise<SeriesMapData>;
+}) {
+  const [quests, streak, data] = await Promise.all([stream.quests, stream.streak, map]);
+  const hasDay = Boolean(quests?.quests.some((quest) => quest.today));
+  return (
+    <>
+      {/* A day without Today's tasks keeps the usual tasks box, so the day is never missing. */}
+      {!hasDay && (
+        <div className="mb-4">
+          <TasksBox today={stream.todayISO} quests={quests} streak={streak} />
+        </div>
+      )}
+      <SeriesMap quests={hasDay ? quests : null} data={data} />
+    </>
+  );
+}
+
+/** The server half of the phone's two maps: the series tab streams in by itself, the words are drawn in the browser. */
+export function HomeMaps({
+  stream,
+  map,
+  groups,
+  isPremiumUser,
+  initialTab,
+  banners,
+  footer,
+}: {
+  stream: HomeEngagementStream;
+  map: Promise<SeriesMapData>;
+  groups: WordGroupSummary[];
+  isPremiumUser: boolean;
+  initialTab: MapTab;
+  banners?: ReactNode;
+  footer?: ReactNode;
+}) {
+  return (
+    <TwoMaps
+      initialTab={initialTab}
+      banners={banners}
+      footer={footer}
+      series={
+        <Suspense fallback={<CardSkeleton feature="strip" className="h-[11rem]" />}>
+          <SeriesSlot stream={stream} map={map} />
+        </Suspense>
+      }
+      words={<WordsMap groups={groups} isPremiumUser={isPremiumUser} />}
+    />
+  );
+}

@@ -6,6 +6,7 @@ import { useAnnounceLessonFinished } from "@/lib/billing/lesson-finished";
 import { PAPER } from "@/components/home-cards/palette";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useEnterToContinue } from "@/hooks/use-enter-to-continue";
+import { cn } from "@/lib/utils";
 import { ladderStrings } from "@/lib/word-ladder/strings";
 import type { LadderWord } from "@/lib/word-ladder/types";
 
@@ -64,6 +65,8 @@ export function LadderFinish({
   const allRight = right.length === words.length;
   useEnterToContinue(next !== null, onNext);
   const columns = Math.max(words.length, 3);
+  // A part of five words (permission phoneTwoMaps) sits two to a row on a phone, where five would not fit.
+  const part = words.length > 4;
   const doneAfter = Math.min(total, done + right.length);
 
   return (
@@ -96,7 +99,7 @@ export function LadderFinish({
       )}
 
       <div
-        className="mt-6 grid gap-3"
+        className={cn("mt-6 grid gap-3", part && "max-md:!grid-cols-2 max-md:gap-2.5")}
         style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
       >
         {words.map((word) => {
@@ -110,10 +113,19 @@ export function LadderFinish({
           return (
             <div
               key={word.id}
-              className="flex min-h-[112px] flex-col justify-between rounded-xl px-4 py-3.5"
+              className={cn(
+                "flex min-h-[112px] flex-col justify-between rounded-xl px-4 py-3.5",
+                part && "max-md:min-h-[82px] max-md:px-3.5 max-md:py-3",
+              )}
               style={{ background: paper, color: PAPER.ink, boxShadow: PAPER.stackShadow }}
             >
-              <span className="text-[24px] leading-tight font-bold tracking-tight" dir="ltr">
+              <span
+                className={cn(
+                  "text-[24px] leading-tight font-bold tracking-tight",
+                  part && "max-md:text-[19px]",
+                )}
+                dir="ltr"
+              >
                 {word.word}
               </span>
               <span className="text-left text-[17px] font-medium opacity-80" dir={dir}>
@@ -130,7 +142,10 @@ export function LadderFinish({
             {s.nextFirst}
           </p>
           <div
-            className="border-success/40 bg-success/10 flex h-[64px] items-center rounded-xl border px-5"
+            className={cn(
+              "border-success/40 bg-success/10 flex h-[64px] items-center rounded-xl border px-5",
+              part && "max-md:!w-fit max-md:max-w-full",
+            )}
             style={{ width: `calc((100% - ${(columns - 1) * 12}px) / ${columns})` }}
           >
             <span className="text-foreground/90 font-mono text-[22px] tracking-[0.22em]" dir="ltr">
