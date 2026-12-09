@@ -243,7 +243,7 @@ export default async function SettingsPage({
     const pages: Record<string, { label: string; content: ReactNode; wide?: string }> = {
       security: {
         label: t.settings.tabSecurity,
-        wide: "md:grid md:grid-cols-2 md:items-start md:gap-6",
+        wide: "md:max-w-[1000px] md:gap-6",
         content: (
           <>
             <PasswordForm look="phone" />
@@ -253,11 +253,12 @@ export default async function SettingsPage({
       },
       settings: { label: s2.settings, content: <SettingsHub /> },
       preferences: {
+        wide: "md:max-w-[1000px] md:[&_[data-slot=card]]:gap-7 md:[&_[data-slot=card]]:py-9 md:[&_[data-slot=card-header]]:px-9 md:[&_[data-slot=card-content]]:px-9 md:[&_[data-slot=card-footer]]:px-9 md:[&_[data-slot=card-title]]:text-[22px] md:[&_[data-slot=card-description]]:text-[16px] md:[&_.text-sm]:text-[16px] md:[&_.text-xs]:text-[14px] md:[&_button[type=submit]]:h-12 md:[&_button[type=submit]]:rounded-full md:[&_button[type=submit]]:px-8 md:[&_button[type=submit]]:text-[16px]",
         label: t.settings.tabPreferences,
         content: <EmailPreferencesForm preferences={preferences} />,
       },
       notifications: {
-        wide: "md:max-w-[900px]",
+        wide: "md:max-w-[1000px] md:[&_[data-slot=card]]:gap-7 md:[&_[data-slot=card]]:py-9 md:[&_[data-slot=card-header]]:px-9 md:[&_[data-slot=card-content]]:px-9 md:[&_[data-slot=card-footer]]:px-9 md:[&_[data-slot=card-title]]:text-[22px] md:[&_[data-slot=card-description]]:text-[16px] md:[&_.text-sm]:text-[16px] md:[&_.text-xs]:text-[14px] md:[&_button[type=submit]]:h-12 md:[&_button[type=submit]]:rounded-full md:[&_button[type=submit]]:px-8 md:[&_button[type=submit]]:text-[16px]",
         label: s2.notifications,
         content: (
           <PushNotificationsForm

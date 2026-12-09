@@ -23,7 +23,10 @@ export function SecuritySection({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-[24px] p-5 text-white" style={{ background: PROFILE_LOOK.card }}>
+    <section
+      className="rounded-[24px] p-5 text-white md:rounded-[28px] md:p-8"
+      style={{ background: PROFILE_LOOK.card }}
+    >
       <div className="mb-5 flex items-start gap-3.5">
         <span
           aria-hidden="true"
