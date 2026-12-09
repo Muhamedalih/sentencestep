@@ -103,6 +103,7 @@ export const ROLLOUT_IDS = [
   "profileV2",
   "profileLaptop",
   "phoneLearnLanguage",
+  "phoneStoriesTab",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1217,6 +1218,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Phones only (below 768px); the laptop chip in the top bar is unchanged.",
       "Shows only where German is open (germanTrack), and needs “phoneProfileBar” open for the same people (it is the side menu).",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  phoneStoriesTab: {
+    id: "phoneStoriesTab",
+    audience: "learner",
+    title: "Phone: Stories and Lessons under one tab, Video in the bottom bar",
+    description:
+      "On a phone the bottom bar's «Stories» tab holds both the stories and the daily lessons: it opens on the stories, with a two-part switch at the top («Stories» / «Lessons»), the same way Passages holds the series and the listening texts. The freed place in the bar becomes «Video» (it leaves the «More» sheet).",
+    notes: [
+      "Phones only (below 768px), and only with “mobilePath” open for the same people (it is that bottom bar).",
+      "Nothing about the lessons themselves changes: «Lessons» opens the same daily lessons page as before.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

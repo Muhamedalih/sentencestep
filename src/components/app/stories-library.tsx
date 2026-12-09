@@ -6,7 +6,6 @@ import { BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { StoryCard } from "@/components/app/story-card";
 import type { Readiness } from "@/lib/word-bank/readiness";
-import { VocabularySectionRecallCard } from "@/components/app/vocabulary-section-recall-card";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { StoryCoverCard } from "@/components/stories/story-cover-card";
 import { Button } from "@/components/ui/button";
@@ -46,7 +45,6 @@ export function StoriesLibrary({
   lessons,
   isPremiumUser,
   openTodayId = null,
-  recallCount = 0,
   readiness = {},
   coverTitles = {},
 }: {
@@ -54,8 +52,6 @@ export function StoriesLibrary({
   isPremiumUser: boolean;
   /** The story that is today's taste of the day for this free learner, if any (see lib/hybrid). */
   openTodayId?: string | null;
-  /** This section's own due Vocabulary Recall count (see fetchVocabularyRecallCountAction) — drives VocabularySectionRecallCard, shown right under the title. */
-  recallCount?: number;
   /** How much of each unfinished story the learner has typed before, by story id (see readinessByLesson). Empty for everyone the words bank is closed to. */
   readiness?: Record<string, Readiness>;
   /** The English title whose drawing a story wears, by story id: a German story (id "de-…") wears its English twin's cover. */
@@ -130,8 +126,6 @@ export function StoriesLibrary({
             </p>
           </div>
         </div>
-
-        <VocabularySectionRecallCard mode="stories" count={recallCount} />
 
         <div className="bg-muted mt-5 flex rounded-[10px] p-[3px] md:inline-flex">
           {visibleTiers.map((tier) => (
@@ -227,8 +221,6 @@ export function StoriesLibrary({
           </p>
         </div>
       </div>
-
-      <VocabularySectionRecallCard mode="stories" count={recallCount} />
 
       {/* Editorial underline tabs, deliberately not the filled/ringed pill
           style Word Lists' tier badges use (see WordGroupCard/
