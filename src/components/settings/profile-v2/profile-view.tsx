@@ -61,13 +61,13 @@ function Picture({
 }
 
 /** In place of the reference's VIP card: what Premium opens, free against Premium, and the plans. */
-function PremiumCard({ isPremium }: { isPremium: boolean }) {
+function PremiumCard({ isPremium, wide }: { isPremium: boolean; wide?: boolean }) {
   const { locale } = useLocale();
   const s = profileV2Strings(locale);
   const navy = "#1b3b8f";
   return (
     <section
-      className="mt-8 rounded-[28px] px-5 pt-6 pb-5"
+      className={cn("mt-8 rounded-[28px] px-5 pt-6 pb-5", wide && "md:mt-0")}
       style={{ background: "linear-gradient(180deg,#eaf2ff 0%,#e3edfd 100%)" }}
     >
       <div className="grid grid-cols-[1fr_58px_68px] items-center gap-y-0">
@@ -132,6 +132,8 @@ export interface ProfileViewProps {
   learnLanguage: string;
   xp: number;
   isPremium: boolean;
+  /** Laptop layout (permission profileLaptop): no back/gear row above md, the Premium card beside the details. */
+  wide?: boolean;
   /** The starting level and daily goal forms, shown in the Edit sheet. */
   editExtras: ReactNode;
 }
@@ -178,7 +180,7 @@ export function ProfileView(props: ProfileViewProps) {
 
   return (
     <div dir="ltr" className="text-white">
-      <div className="flex h-12 items-center justify-between">
+      <div className={cn("flex h-12 items-center justify-between", props.wide && "md:hidden")}>
         <Link
           href="/learn"
           onClick={goBack}
@@ -196,87 +198,99 @@ export function ProfileView(props: ProfileViewProps) {
         </Link>
       </div>
 
-      <div className="mt-4 grid size-[104px] place-items-center overflow-hidden rounded-full">
-        <Picture
-          userId={props.userId}
-          displayName={props.displayName}
-          email={props.email}
-          avatarUrl={props.avatarUrl}
-        />
-      </div>
-
-      <div className="mt-5 flex items-center justify-between gap-3">
-        <h1 className="min-w-0 truncate text-left text-[29px] leading-tight font-extrabold">
-          {name}
-        </h1>
-        <button
-          type="button"
-          onClick={() => setEditing(true)}
-          className="flex h-[42px] shrink-0 items-center gap-1.5 rounded-full px-5 text-[17px] font-bold text-white transition-transform active:scale-95"
-          style={{ background: PROFILE_LOOK.blue }}
-        >
-          <Pencil className="size-4" aria-hidden="true" />
-          {s.edit}
-        </button>
-      </div>
-
-      <div className="mt-1.5 flex items-center gap-2" style={{ color: PROFILE_LOOK.mute }}>
-        <span className="truncate text-[15.5px]">@{handle}</span>
-        <button
-          type="button"
-          onClick={copyHandle}
-          aria-label={copied ? s.copied : s.copy}
-          className="grid size-8 place-items-center rounded-lg active:bg-white/10"
-        >
-          {copied ? (
-            <Check className="size-[17px]" style={{ color: PROFILE_LOOK.green }} aria-hidden />
-          ) : (
-            <Copy className="size-[17px]" aria-hidden />
-          )}
-        </button>
-      </div>
-
-      <dl className="mt-4 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-[14px]">
-        <dt
-          className="border-r pr-3 text-left"
-          style={{ color: PROFILE_LOOK.mute, borderColor: PROFILE_LOOK.line }}
-        >
-          {s.speaks}
-        </dt>
-        <dd className="text-[15px] font-bold">{speaks}</dd>
-        <dt
-          className="border-r pr-3 text-left"
-          style={{ color: PROFILE_LOOK.mute, borderColor: PROFILE_LOOK.line }}
-        >
-          {s.levelOf.replace("{lang}", learning)}
-        </dt>
-        <dd className="flex items-center gap-3">
-          <span className="text-[15px] font-bold" style={{ color: PROFILE_LOOK.green }}>
-            {learnerLevelSupportLabel(level.level.name, t)}
-          </span>
-          <span className="flex items-center gap-[3px]" aria-hidden="true">
-            {LEARNER_LEVELS.map((item, index) => (
-              <span
-                key={item.name}
-                className="h-[7px] w-[11px] rounded-full"
-                style={{
-                  background: index <= levelIndex ? PROFILE_LOOK.green : PROFILE_LOOK.dotOff,
-                }}
-              />
-            ))}
-          </span>
-        </dd>
-      </dl>
-
-      <p
-        className="mt-5 text-left text-[17px] leading-snug break-words"
-        style={{ color: props.bio ? "#e8e8ea" : PROFILE_LOOK.mute }}
-        dir="auto"
+      <div
+        className={cn(
+          props.wide && "md:grid md:grid-cols-[minmax(0,1fr)_360px] md:items-start md:gap-12",
+        )}
       >
-        {props.bio || s.noBio}
-      </p>
+        <div>
+          <div
+            className={cn(
+              "mt-4 grid size-[104px] place-items-center overflow-hidden rounded-full",
+              props.wide && "md:mt-0",
+            )}
+          >
+            <Picture
+              userId={props.userId}
+              displayName={props.displayName}
+              email={props.email}
+              avatarUrl={props.avatarUrl}
+            />
+          </div>
 
-      <PremiumCard isPremium={props.isPremium} />
+          <div className="mt-5 flex items-center justify-between gap-3">
+            <h1 className="min-w-0 truncate text-left text-[29px] leading-tight font-extrabold">
+              {name}
+            </h1>
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="flex h-[42px] shrink-0 items-center gap-1.5 rounded-full px-5 text-[17px] font-bold text-white transition-transform active:scale-95"
+              style={{ background: PROFILE_LOOK.blue }}
+            >
+              <Pencil className="size-4" aria-hidden="true" />
+              {s.edit}
+            </button>
+          </div>
+
+          <div className="mt-1.5 flex items-center gap-2" style={{ color: PROFILE_LOOK.mute }}>
+            <span className="truncate text-[15.5px]">@{handle}</span>
+            <button
+              type="button"
+              onClick={copyHandle}
+              aria-label={copied ? s.copied : s.copy}
+              className="grid size-8 place-items-center rounded-lg active:bg-white/10"
+            >
+              {copied ? (
+                <Check className="size-[17px]" style={{ color: PROFILE_LOOK.green }} aria-hidden />
+              ) : (
+                <Copy className="size-[17px]" aria-hidden />
+              )}
+            </button>
+          </div>
+
+          <dl className="mt-4 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-[14px]">
+            <dt
+              className="border-r pr-3 text-left"
+              style={{ color: PROFILE_LOOK.mute, borderColor: PROFILE_LOOK.line }}
+            >
+              {s.speaks}
+            </dt>
+            <dd className="text-[15px] font-bold">{speaks}</dd>
+            <dt
+              className="border-r pr-3 text-left"
+              style={{ color: PROFILE_LOOK.mute, borderColor: PROFILE_LOOK.line }}
+            >
+              {s.levelOf.replace("{lang}", learning)}
+            </dt>
+            <dd className="flex items-center gap-3">
+              <span className="text-[15px] font-bold" style={{ color: PROFILE_LOOK.green }}>
+                {learnerLevelSupportLabel(level.level.name, t)}
+              </span>
+              <span className="flex items-center gap-[3px]" aria-hidden="true">
+                {LEARNER_LEVELS.map((item, index) => (
+                  <span
+                    key={item.name}
+                    className="h-[7px] w-[11px] rounded-full"
+                    style={{
+                      background: index <= levelIndex ? PROFILE_LOOK.green : PROFILE_LOOK.dotOff,
+                    }}
+                  />
+                ))}
+              </span>
+            </dd>
+          </dl>
+
+          <p
+            className="mt-5 text-left text-[17px] leading-snug break-words"
+            style={{ color: props.bio ? "#e8e8ea" : PROFILE_LOOK.mute }}
+            dir="auto"
+          >
+            {props.bio || s.noBio}
+          </p>
+        </div>
+        <PremiumCard isPremium={props.isPremium} wide={props.wide} />
+      </div>
 
       {editing && (
         <EditSheet

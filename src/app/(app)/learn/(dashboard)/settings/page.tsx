@@ -19,6 +19,7 @@ import { phoneBarStrings } from "@/components/app/phone-bar/strings";
 import { getRolloutAccess } from "@/lib/rollouts/queries";
 import { TwoFactorSettings } from "@/components/settings/two-factor-settings";
 import { ProfileView } from "@/components/settings/profile-v2/profile-view";
+import { LaptopProfileMenu } from "@/components/settings/profile-v2/laptop-menu";
 import { SettingsHub } from "@/components/settings/profile-v2/settings-hub";
 import { PHONE_CARDS, profileV2Strings } from "@/components/settings/profile-v2/strings";
 import { SuggestFeatureForm } from "@/components/settings/profile-v2/suggest-feature-form";
@@ -193,15 +194,30 @@ export default async function SettingsPage({
 
   // The phone side menu (permission phoneProfileBar) opens one section alone: ?tab=<id> shows that
   // section on its own page under a back arrow and its name, without the tab row.
-  const rolloutAccess = askedTab ? await getRolloutAccess() : null;
+  const rolloutAccess = await getRolloutAccess();
+  // Permission profileLaptop: on a laptop the same pages sit beside a fixed menu column, and Settings
+  // with no tab opens the Profile page.
+  const laptop = rolloutAccess.profileV2 && rolloutAccess.profileLaptop;
 
   // Permission profileV2: the phone menu's new pages. «profile» draws its own top (back arrow and the
   // settings gear) like the owner's reference; the others keep the back arrow and their name.
-  if (askedTab && rolloutAccess?.phoneProfileBar && rolloutAccess.profileV2) {
+  const v2Tab = askedTab ?? (laptop ? "profile" : undefined);
+  if (v2Tab && ((rolloutAccess.phoneProfileBar && rolloutAccess.profileV2) || laptop)) {
     const s2 = profileV2Strings(locale);
-    if (askedTab === "profile") {
-      return (
-        <div className="w-full px-[26px] pt-1 pb-16">
+    const frame = (body: ReactNode) =>
+      laptop ? (
+        <div className="w-full md:mx-auto md:grid md:max-w-[1180px] md:grid-cols-[260px_minmax(0,1fr)] md:gap-12 md:px-10 md:pt-8 md:pb-16">
+          <div className="hidden md:block">
+            <LaptopProfileMenu tab={v2Tab} />
+          </div>
+          <div className="min-w-0">{body}</div>
+        </div>
+      ) : (
+        body
+      );
+    if (v2Tab === "profile") {
+      return frame(
+        <div className="w-full px-[26px] pt-1 pb-16 md:px-0 md:pt-2">
           <ProfileView
             userId={user.id}
             email={user.email}
@@ -211,6 +227,7 @@ export default async function SettingsPage({
             learnLanguage={await getLearnLanguage()}
             xp={xp}
             isPremium={access.isPremium}
+            wide={laptop}
             editExtras={
               <>
                 <StartingLevelForm startingLevel={startingLevel} />
@@ -218,7 +235,7 @@ export default async function SettingsPage({
               </>
             }
           />
-        </div>
+        </div>,
       );
     }
     const pages: Record<string, { label: string; content: ReactNode }> = {
@@ -247,11 +264,21 @@ export default async function SettingsPage({
       },
       suggest: { label: s2.suggestTitle, content: <SuggestFeatureForm /> },
     };
-    const page = pages[askedTab];
+    const page = pages[v2Tab];
     if (page) {
-      return (
-        <div className="w-full px-4 pt-2 pb-16 sm:px-6">
-          <div className="mb-5 flex items-center gap-2">
+      return frame(
+        <div
+          className={
+            laptop
+              ? "w-full px-4 pt-2 pb-16 sm:px-6 md:max-w-[720px] md:px-0"
+              : "w-full px-4 pt-2 pb-16 sm:px-6"
+          }
+        >
+          <div
+            className={
+              laptop ? "mb-5 flex items-center gap-2 md:hidden" : "mb-5 flex items-center gap-2"
+            }
+          >
             <BackButton
               label={phoneBarStrings(locale).back}
               fallbackHref="/learn"
@@ -260,13 +287,13 @@ export default async function SettingsPage({
           </div>
           <h1 className="mb-6 text-[1.75rem] font-bold tracking-tight">{page.label}</h1>
           <div className={`flex flex-col gap-4 ${PHONE_CARDS}`}>{page.content}</div>
-        </div>
+        </div>,
       );
     }
   }
 
   const single = askedTab ? tabs.find((tab) => tab.id === askedTab) : undefined;
-  if (single && rolloutAccess?.phoneProfileBar) {
+  if (single && rolloutAccess.phoneProfileBar) {
     return (
       <div className="w-full px-4 pt-2 pb-16 sm:px-6 md:px-10 md:pt-6">
         <div className="mb-5 flex items-center gap-2">
