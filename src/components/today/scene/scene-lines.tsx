@@ -134,12 +134,15 @@ export function SceneLines({
   title,
   passageId,
   wordClips,
+  wordMeanings = {},
 }: {
   scene: Scene;
   title: string;
   passageId: string;
   /** word (normalized), or "<line id>:<word>" in a series -> its recorded clip. */
   wordClips: Record<string, string>;
+  /** The screenplay (permission sceneScript): line id -> word -> its meaning in the learner's language. */
+  wordMeanings?: Record<string, Record<string, string>>;
 }) {
   const { locale, t } = useLocale();
   const strings = sceneStrings(locale);
@@ -368,6 +371,7 @@ export function SceneLines({
         }}
         onComplete={finishLine}
         script={script}
+        meanings={wordMeanings[step.line.id]}
         onAccuracy={setAccuracy}
       />
     ) : null;
@@ -631,6 +635,7 @@ function CurrentLine({
   onComplete,
   script = false,
   onAccuracy,
+  meanings,
 }: {
   step: SceneStep;
   names: ReadonlySet<string>;
@@ -654,8 +659,10 @@ function CurrentLine({
   script?: boolean;
   /** The screenplay shows the live accuracy in its bar (whole percent, from the first key). */
   onAccuracy?: (accuracy: number | null) => void;
+  /** The screenplay: each word of this line (lowercase, bare) -> its meaning in the learner's language. */
+  meanings?: Record<string, string>;
 }) {
-  const { dir, t } = useLocale();
+  const { dir, locale, t } = useLocale();
   const font = resolveSectionFontFamily(useLessonFontSettings(), "stories");
   const targets = useMemo(() => targetWordIndexes(step.typed, step.words), [step]);
   const given = useMemo(() => {
@@ -738,19 +745,26 @@ function CurrentLine({
       )
     : undefined;
 
-  // The screenplay's tip: the meaning of the day's word the cursor has reached, kept over it to the line's end.
-  const reachedTarget = [...targets]
-    .filter((word) => word <= currentIndex)
-    .sort((a, b) => b - a)[0];
-  const tipWord =
-    reachedTarget === undefined
+  // The screenplay's tip. With the line's word meanings: the meaning of the word being typed, over it
+  // (none over a name). Without them: the day's word the cursor has reached, kept over it to the line's end.
+  const hasMeanings = meanings !== undefined && Object.keys(meanings).length > 0;
+  const tipIndex = hasMeanings
+    ? given.has(currentIndex)
       ? undefined
-      : step.words.find(
-          (word) =>
-            normalizeMistakeWord(word.word) ===
-            bareWord(typedWords(step.typed)[reachedTarget]!.text).toLowerCase(),
-        );
-  const tipText = tipWord ? termOf(tipWord.hintAr) : null;
+      : currentIndex
+    : [...targets].filter((word) => word <= currentIndex).sort((a, b) => b - a)[0];
+  const tipBare =
+    tipIndex === undefined
+      ? ""
+      : bareWord(typedWords(step.typed)[tipIndex]?.text ?? "").toLowerCase();
+  const tipWord =
+    tipIndex !== undefined && targets.has(tipIndex)
+      ? step.words.find((word) => normalizeMistakeWord(word.word) === tipBare)
+      : undefined;
+  // The day's word keeps its written Arabic hint for an Arabic reader; everyone else reads the line's own meaning.
+  const tipText =
+    (tipWord && (locale === "ar" || !meanings?.[tipBare]) ? termOf(tipWord.hintAr) : null) ??
+    (tipBare ? (meanings?.[tipBare] ?? null) : null);
 
   function showWord() {
     setHelps((count) => count + 1);
@@ -857,9 +871,8 @@ function CurrentLine({
           onWordClick={settled ? onWordClick : undefined}
           wordClassName={(word) =>
             script
-              ? word === reachedTarget
-                ? "scene-target"
-                : undefined
+              ? // Room between the lines for the meaning over the word being typed.
+                cn("my-[7px]", word === tipIndex && "scene-target")
               : targets.has(word)
                 ? TARGET_WORD
                 : given.has(word)

@@ -3,9 +3,11 @@ import { redirect } from "next/navigation";
 
 import { SceneLines } from "@/components/today/scene/scene-lines";
 import { getEffectiveFeatures } from "@/lib/features/queries";
+import { getLocale } from "@/lib/i18n/get-locale";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { loadTodayScene } from "@/lib/today/scene-load";
 import { loadSceneWordClips } from "@/lib/today/scene-word-clips";
+import { sceneWordMeanings } from "@/lib/today/scene-word-meanings";
 
 // Which passage is today's is read live, per learner.
 export const dynamic = "force-dynamic";
@@ -25,6 +27,10 @@ export default async function TodayScenePage() {
   if (!today) redirect("/learn/today/go?step=words");
 
   const wordClips = await loadSceneWordClips(today.passage.id, today.scene);
+  // The screenplay (permission sceneScript) shows each typed word's meaning: only this scene's lines are sent.
+  const wordMeanings = features.rollouts.sceneScript
+    ? sceneWordMeanings(today.scene, await getLocale())
+    : {};
 
   return (
     <div className="lesson-shell bg-background text-foreground min-h-svh w-full">
@@ -34,6 +40,7 @@ export default async function TodayScenePage() {
         scene={today.scene}
         title={today.passage.title}
         wordClips={wordClips}
+        wordMeanings={wordMeanings}
       />
     </div>
   );
