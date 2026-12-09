@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { MarkVideoNewsSeen } from "@/components/video-dictation/mark-news-seen";
 import { VideoLibrary } from "@/components/video-dictation/video-library";
+import { VideoLevelLibrary } from "@/components/video-dictation/video-level-library";
 import { VideoLibraryAdmin } from "@/components/video-dictation/video-library-admin";
 import { isAdmin } from "@/lib/admin/access";
 import { getEffectiveFeatures } from "@/lib/features/queries";
@@ -10,6 +11,7 @@ import { getLocale } from "@/lib/i18n/get-locale";
 import { getVideoArrangement } from "@/lib/video-dictation/arrangement-store";
 import { arrangeVideoLessons, videoCard } from "@/lib/video-dictation/content";
 import { getLibraryLessons } from "@/lib/video-dictation/factory-store";
+import { videoStrings } from "@/lib/video-dictation/strings";
 
 export const metadata: Metadata = { title: "Video" };
 
@@ -36,28 +38,48 @@ export default async function VideoLibraryPage() {
   // Slim card data only: a card needs none of the sentences, and an Admin's page runs in the browser.
   const cards = Object.fromEntries(lessons.map((lesson) => [lesson.id, videoCard(lesson)]));
 
+  // Permission videoLevelLibrary: on a phone the library is ordered by level, in the reference look;
+  // the same videos in the same order as the sections, nothing more is read.
+  const levelLook = features.rollouts.videoLevelLibrary;
+  const levelCards = levelLook
+    ? sections.flatMap((section) =>
+        section.ids.map((id) => cards[id]).filter((card) => card !== undefined),
+      )
+    : [];
+
   return (
     <>
       <MarkVideoNewsSeen />
-      {admin ? (
-        <VideoLibraryAdmin
-          sections={sections}
-          defaultSections={arrangeVideoLessons(lessons, null)}
-          removed={saved?.removed ?? []}
-          cards={cards}
-          locale={locale}
-          shelves={features.rollouts.videoShelves}
-          playerHeader={features.rollouts.videoHeader}
-        />
-      ) : (
-        <VideoLibrary
-          sections={sections}
-          cards={cards}
-          locale={locale}
-          shelves={features.rollouts.videoShelves}
-          playerHeader={features.rollouts.videoHeader}
-        />
+      {levelLook && (
+        <div className="md:hidden">
+          <VideoLevelLibrary
+            cards={levelCards}
+            title={videoStrings(locale).navLabel}
+            locale={locale}
+          />
+        </div>
       )}
+      <div className={levelLook ? "max-md:hidden" : "contents"}>
+        {admin ? (
+          <VideoLibraryAdmin
+            sections={sections}
+            defaultSections={arrangeVideoLessons(lessons, null)}
+            removed={saved?.removed ?? []}
+            cards={cards}
+            locale={locale}
+            shelves={features.rollouts.videoShelves}
+            playerHeader={features.rollouts.videoHeader}
+          />
+        ) : (
+          <VideoLibrary
+            sections={sections}
+            cards={cards}
+            locale={locale}
+            shelves={features.rollouts.videoShelves}
+            playerHeader={features.rollouts.videoHeader}
+          />
+        )}
+      </div>
     </>
   );
 }

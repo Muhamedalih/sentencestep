@@ -39,6 +39,7 @@ import { solveFitZoom } from "@/lib/today/fit-zoom";
 import { getCurrentWordIndex, locateWordAtCharIndex } from "@/lib/typing";
 import { cn } from "@/lib/utils";
 import { watchUrl } from "@/lib/video-dictation/content";
+import { rememberOpenedVideo } from "@/lib/video-dictation/opened";
 import {
   initialLead,
   isAppleWebKit,
@@ -327,6 +328,7 @@ export function VideoSession({
     if (reportedOpen.current === lesson.id) return;
     reportedOpen.current = lesson.id;
     trackVideoAction({ event: "started", videoId: lesson.id }).catch(() => undefined);
+    rememberOpenedVideo(lesson.id);
   }, [lesson.id]);
 
   const move = useCallback((next: { index?: number; phase?: Phase }) => {
