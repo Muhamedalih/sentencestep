@@ -2,17 +2,23 @@ import { EGYPT_COUNTRY } from "@/lib/billing/egypt-wallet/constants";
 
 /**
  * Whether the upgrade pop-up (permission upgradeModal) is used for a visitor from `country`
- * (as resolvePricingCountry returns it). Not for Egypt: after the pop-up opened to everyone, pay
- * presses from Egypt almost stopped while they held elsewhere, so a visitor there gets the lock
- * page and the plans page again.
+ * (as resolvePricingCountry returns it). Everywhere, Egypt included (the owner's call, 2026-12-09):
+ * a visitor in Egypt gets the same pop-up as everyone, in dollars, with a line saying Vodafone Cash
+ * is there too. From 2026-11-27 to 2026-12-09 Egypt got the lock page and the plans page instead.
  */
 export function upgradeModalForCountry(country: string | null): boolean {
+  void country;
+  return true;
+}
+
+/** The subscribe reminder keeps its own rule: not in Egypt (see subscribeReminderOpen). */
+export function subscribeReminderForCountry(country: string | null): boolean {
   return country !== EGYPT_COUNTRY;
 }
 
 /**
- * An admin looking at the site as someone in Egypt: "now" is what Egyptians get today (no pop-up),
- * "popup" is the pop-up they got before it was switched off for them.
+ * An admin looking at the site as someone in Egypt: "now" is what Egyptians get today, "popup" the
+ * pop-up (both are the pop-up since 2026-12-09; the view still draws Egypt's prices and payment line).
  */
 export type EgyptView = "now" | "popup";
 

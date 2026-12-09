@@ -231,8 +231,8 @@ test("resolvePricingCountry: the secret is read from ORIGIN_AUTH_SECRET when not
   }
 });
 
-test("the upgrade pop-up is used everywhere except Egypt", () => {
-  assert.equal(upgradeModalForCountry("eg"), false);
+test("the upgrade pop-up is used everywhere, Egypt included", () => {
+  assert.equal(upgradeModalForCountry("eg"), true);
   assert.equal(upgradeModalForCountry("iq"), true);
   assert.equal(upgradeModalForCountry(null), true);
 });
@@ -242,8 +242,8 @@ test("an admin's Egypt view shows either today's Egypt or the pop-up from before
   assert.equal(parseEgyptView("popup"), "popup");
   assert.equal(parseEgyptView("off"), null);
   assert.equal(parseEgyptView(undefined), null);
-  assert.equal(upgradeModalForViewer("eg", "now"), false);
+  assert.equal(upgradeModalForViewer("eg", "now"), true);
   assert.equal(upgradeModalForViewer("eg", "popup"), true);
-  assert.equal(upgradeModalForViewer("eg", null), false);
+  assert.equal(upgradeModalForViewer("eg", null), true);
   assert.equal(upgradeModalForViewer("iq", null), true);
 });

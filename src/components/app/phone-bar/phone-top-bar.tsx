@@ -328,13 +328,6 @@ export function PhoneTopBar({
                       label={t.settings.tabSecurity}
                       onGo={close}
                     />
-                    <RowLink
-                      href={settings("settings")}
-                      tile="grey"
-                      icon={<Settings />}
-                      label={s2.settings}
-                      onGo={close}
-                    />
                     <button
                       type="button"
                       className={rowClass}
@@ -363,6 +356,15 @@ export function PhoneTopBar({
                       tile="blue"
                       icon={<Lightbulb />}
                       label={s2.addFeature}
+                      onGo={close}
+                    />
+                  </Group>
+                  <Group>
+                    <RowLink
+                      href={settings("settings")}
+                      tile="grey"
+                      icon={<Settings />}
+                      label={s2.settings}
                       onGo={close}
                     />
                   </Group>

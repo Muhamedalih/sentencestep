@@ -1,16 +1,15 @@
 "use client";
 
-import { useState, useTransition, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useState, useTransition, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronLeft, Copy, Pencil, Settings, X } from "lucide-react";
+import { Check, ChevronLeft, Copy, Crown, Minus, Pencil, Settings, X } from "lucide-react";
 
 import { InitialsAvatar } from "@/components/app/initials-avatar";
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import { phoneBarStrings } from "@/components/app/phone-bar/strings";
 import { canGoBackInSite } from "@/components/layout/back-button";
 import { useLocale } from "@/components/providers/locale-provider";
-import { formatLongDate } from "@/lib/i18n/format-date";
 import {
   getLearnerLevel,
   LEARNER_LEVELS,
@@ -20,7 +19,7 @@ import { MAX_BIO_LENGTH } from "@/lib/supabase/display-name";
 import { saveProfileEditAction } from "@/lib/supabase/profile-v2-actions";
 import { cn } from "@/lib/utils";
 
-import { PROFILE_LOOK, profileV2Strings } from "./strings";
+import { PHONE_CARDS, PROFILE_LOOK, profileV2Strings } from "./strings";
 
 /** The @handle under the name: the start of the learner's own email, as letters, digits, dots and underscores. */
 function handleOf(email: string): string {
@@ -61,19 +60,65 @@ function Picture({
   );
 }
 
-function Stat({ value, label }: { value: number; label: string }) {
+/** In place of the reference's VIP card: what Premium opens, free against Premium, and the plans. */
+function PremiumCard({ isPremium }: { isPremium: boolean }) {
+  const { locale } = useLocale();
+  const s = profileV2Strings(locale);
+  const navy = "#1b3b8f";
   return (
-    <div
-      className="flex flex-col items-center gap-1 rounded-2xl py-3.5 text-center"
-      style={{ background: PROFILE_LOOK.field }}
+    <section
+      className="mt-8 rounded-[28px] px-5 pt-6 pb-5"
+      style={{ background: "linear-gradient(180deg,#eaf2ff 0%,#e3edfd 100%)" }}
     >
-      <span className="text-[22px] leading-none font-extrabold text-white tabular-nums" dir="ltr">
-        {value}
-      </span>
-      <span className="text-[12.5px] font-semibold" style={{ color: PROFILE_LOOK.mute }} dir="auto">
-        {label}
-      </span>
-    </div>
+      <div className="grid grid-cols-[1fr_58px_68px] items-center gap-y-0">
+        <h2
+          className="flex items-center gap-2 text-left text-[19px] font-extrabold"
+          style={{ color: navy }}
+        >
+          <Crown className="size-[22px] shrink-0 text-[#ff8a3d]" aria-hidden="true" />
+          <span dir="auto">{s.premiumTitle}</span>
+        </h2>
+        <span className="text-center text-[14px] font-bold text-[#5b8fe0]" dir="auto">
+          {s.freeColumn}
+        </span>
+        <span className="row-span-4 flex h-full flex-col items-center rounded-[18px] bg-[#cfe0fb]/70 pt-2.5 pb-1">
+          <span
+            className="mt-2.5 mb-[5px] rounded-full px-3 py-[5px] text-[12px] leading-none font-extrabold text-white"
+            style={{ background: "linear-gradient(90deg,#ff9a4d,#ff6b2c)" }}
+            dir="auto"
+          >
+            {s.premiumColumn}
+          </span>
+          {s.premiumRows.map((row) => (
+            <span key={row} className="flex h-[52px] items-center">
+              <Check className="size-[20px] text-[#4f8ef7]" strokeWidth={2.2} aria-hidden="true" />
+            </span>
+          ))}
+        </span>
+        {s.premiumRows.map((row) => (
+          <Fragment key={row}>
+            <span
+              className="flex h-[52px] items-center text-left text-[15.5px] font-bold"
+              style={{ color: navy }}
+              dir="auto"
+            >
+              {row}
+            </span>
+            <span className="flex h-[52px] items-center justify-center">
+              <Minus className="size-[18px] text-[#8fb2ec]" aria-hidden="true" />
+            </span>
+          </Fragment>
+        ))}
+      </div>
+      <Link
+        href="/upgrade"
+        className="mt-5 flex h-[52px] w-full items-center justify-center rounded-full text-[17px] font-bold text-white transition-transform active:scale-[0.98]"
+        style={{ background: "linear-gradient(90deg,#9cc0ff 0%,#5b93f7 55%,#4f8ef7 100%)" }}
+        dir="auto"
+      >
+        {isPremium ? s.extendPremium : s.seeAllPremium}
+      </Link>
+    </section>
   );
 }
 
@@ -86,15 +131,7 @@ export interface ProfileViewProps {
   /** The language being learned ("en" or "de"). */
   learnLanguage: string;
   xp: number;
-  streakDays: number;
-  sessionCount: number;
-  wordsLearned: number;
   isPremium: boolean;
-  premiumUntil: string | null;
-  memberSince: string | null;
-  country: string | null;
-  /** The level card (Home's level, read on the server), drawn under the numbers. */
-  levelCard?: ReactNode;
   /** The starting level and daily goal forms, shown in the Edit sheet. */
   editExtras: ReactNode;
 }
@@ -120,10 +157,6 @@ export function ProfileView(props: ProfileViewProps) {
   const learning = names.of(props.learnLanguage) ?? props.learnLanguage;
   const level = getLearnerLevel(props.xp);
   const levelIndex = LEARNER_LEVELS.findIndex((item) => item.name === level.level.name);
-  const countryName = props.country
-    ? (new Intl.DisplayNames([uiLanguage], { type: "region" }).of(props.country.toUpperCase()) ??
-      props.country.toUpperCase())
-    : null;
 
   function goBack(event: MouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
@@ -243,84 +276,7 @@ export function ProfileView(props: ProfileViewProps) {
         {props.bio || s.noBio}
       </p>
 
-      <section className="mt-7 rounded-[24px] p-4" style={{ background: PROFILE_LOOK.card }}>
-        <h2 className="mb-3 text-left text-[17px] font-bold">{s.yourNumbers}</h2>
-        <div className="grid grid-cols-2 gap-2.5">
-          <Stat value={props.xp} label={t.settings.xpLabel} />
-          <Stat value={props.streakDays} label={t.lesson.streakLabel} />
-          <Stat value={props.sessionCount} label={t.stats.sessionsLabel} />
-          <Stat value={props.wordsLearned} label={t.settings.wordsLearnedLabel} />
-        </div>
-
-        <div
-          className="mt-4 flex items-center justify-between gap-3 border-t pt-4"
-          style={{ borderColor: PROFILE_LOOK.line }}
-        >
-          <div className="min-w-0">
-            <span
-              className="inline-block rounded-full px-3 py-1 text-[13px] font-bold"
-              style={
-                props.isPremium
-                  ? { background: PROFILE_LOOK.blue, color: "#fff" }
-                  : { background: PROFILE_LOOK.field, color: "#d4d4d8" }
-              }
-              dir="auto"
-            >
-              {props.isPremium ? t.common.premium : t.common.freePlan}
-            </span>
-            {props.isPremium && props.premiumUntil && (
-              <p
-                className="mt-1.5 text-left text-[13px]"
-                style={{ color: PROFILE_LOOK.mute }}
-                dir="auto"
-              >
-                {t.premium.premiumUntil.replace(
-                  "{date}",
-                  formatLongDate(props.premiumUntil, locale),
-                )}
-              </p>
-            )}
-          </div>
-          <Link
-            href="/upgrade"
-            data-no-upgrade-modal={props.isPremium ? "" : undefined}
-            className="shrink-0 rounded-full border px-4 py-2 text-[14px] font-semibold text-white active:bg-white/10"
-            style={{ borderColor: PROFILE_LOOK.line }}
-            dir="auto"
-          >
-            {props.isPremium ? t.premium.extendHeading : t.common.upgrade}
-          </Link>
-        </div>
-
-        {(props.memberSince || countryName) && (
-          <p
-            className="mt-3 flex flex-wrap items-center gap-x-1.5 text-left text-[13px]"
-            style={{ color: PROFILE_LOOK.mute }}
-            dir="auto"
-          >
-            {props.memberSince && (
-              <span>
-                {t.settings.memberSinceLabel.replace(
-                  "{date}",
-                  formatLongDate(props.memberSince, locale),
-                )}
-              </span>
-            )}
-            {props.memberSince && countryName && <span aria-hidden="true">·</span>}
-            {countryName && (
-              <span className="inline-flex items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className={`fi fi-${props.country} !block !h-3 !w-4 rounded-[2px] bg-center`}
-                />
-                {countryName}
-              </span>
-            )}
-          </p>
-        )}
-      </section>
-
-      {props.levelCard && <div className="mt-5">{props.levelCard}</div>}
+      <PremiumCard isPremium={props.isPremium} />
 
       {editing && (
         <EditSheet
@@ -457,7 +413,7 @@ function EditSheet({
           {pending ? s.saving : s.save}
         </button>
 
-        <div className="mt-7 flex flex-col gap-4">{children}</div>
+        <div className={`mt-7 flex flex-col gap-4 ${PHONE_CARDS}`}>{children}</div>
       </div>
     </div>
   );

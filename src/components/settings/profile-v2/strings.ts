@@ -23,8 +23,13 @@ export interface ProfileV2Strings {
   saving: string;
   saved: string;
   cancel: string;
-  /** The heading over the learner's numbers and plan. */
-  yourNumbers: string;
+  /** The Premium card in place of the reference's VIP card. */
+  premiumTitle: string;
+  freeColumn: string;
+  premiumColumn: string;
+  premiumRows: readonly [string, string, string];
+  seeAllPremium: string;
+  extendPremium: string;
   settings: string;
   rating: string;
   addFeature: string;
@@ -65,7 +70,12 @@ const ar: ProfileV2Strings = {
   saving: "جارٍ الحفظ…",
   saved: "تم الحفظ",
   cancel: "إلغاء",
-  yourNumbers: "تقدّمك",
+  premiumTitle: "مزايا المميز",
+  freeColumn: "مجاني",
+  premiumColumn: "مميز",
+  premiumRows: ["كل القصص بلا حدود", "كل الدروس والنصوص", "كل قوائم الكلمات"],
+  seeAllPremium: "شاهد كل مزايا المميز",
+  extendPremium: "أضف المزيد من الأيام",
   settings: "الإعدادات",
   rating: "التقييم",
   addFeature: "إضافة ميزة",
@@ -104,7 +114,12 @@ const en: ProfileV2Strings = {
   saving: "Saving…",
   saved: "Saved",
   cancel: "Cancel",
-  yourNumbers: "Your progress",
+  premiumTitle: "Premium benefits",
+  freeColumn: "Free",
+  premiumColumn: "Premium",
+  premiumRows: ["Unlimited stories", "Every lesson and passage", "Every word list"],
+  seeAllPremium: "See all Premium features",
+  extendPremium: "Add more days",
   settings: "Settings",
   rating: "Rating",
   addFeature: "Add a feature",
@@ -143,7 +158,12 @@ const es: ProfileV2Strings = {
   saving: "Guardando…",
   saved: "Guardado",
   cancel: "Cancelar",
-  yourNumbers: "Tu progreso",
+  premiumTitle: "Ventajas Premium",
+  freeColumn: "Gratis",
+  premiumColumn: "Premium",
+  premiumRows: ["Historias sin límite", "Todas las lecciones y textos", "Todas las listas de palabras"],
+  seeAllPremium: "Ver todas las ventajas Premium",
+  extendPremium: "Añadir más días",
   settings: "Ajustes",
   rating: "Valoración",
   addFeature: "Añadir una función",
@@ -182,7 +202,12 @@ const tr: ProfileV2Strings = {
   saving: "Kaydediliyor…",
   saved: "Kaydedildi",
   cancel: "İptal",
-  yourNumbers: "İlerlemen",
+  premiumTitle: "Premium avantajları",
+  freeColumn: "Ücretsiz",
+  premiumColumn: "Premium",
+  premiumRows: ["Sınırsız hikâye", "Tüm dersler ve metinler", "Tüm kelime listeleri"],
+  seeAllPremium: "Tüm Premium özelliklerini gör",
+  extendPremium: "Daha fazla gün ekle",
   settings: "Ayarlar",
   rating: "Değerlendirme",
   addFeature: "Özellik ekle",
@@ -222,3 +247,7 @@ export const PROFILE_LOOK = {
   green: "#30c45e",
   dotOff: "#3a3a3d",
 } as const;
+
+/** The site cards (data-slot="card") inside these phone pages take the same grey as the «Add a feature» box. */
+export const PHONE_CARDS =
+  "[&_[data-slot=card]]:rounded-[24px] [&_[data-slot=card]]:border-transparent [&_[data-slot=card]]:bg-[#1f1f21] [&_[data-slot=card]]:shadow-none [&_[data-slot=card]_input:not([type=checkbox])]:border-transparent [&_[data-slot=card]_input:not([type=checkbox])]:bg-[#2a2a2d]";
