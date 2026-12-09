@@ -847,7 +847,7 @@ function CurrentLine({
           errorChar={engine.errorChar}
           textClassName={
             script
-              ? "font-serif lesson-sentence text-[26px] leading-[1.85] md:text-[clamp(26px,1rem+1.6vw,36px)] max-md:[html[data-keyboard]_&]:text-[22px]"
+              ? "font-serif lesson-sentence text-[26px] leading-[1.85] md:text-[clamp(30px,1.15rem+1.9vw,42px)] max-md:[html[data-keyboard]_&]:text-[22px]"
               : cn(
                   "font-serif max-sm:text-[2rem] lesson-sentence max-md:[html[data-keyboard]_&]:text-[24px]",
                   SENTENCE_SIZE[sentenceSize(step.typed)],
