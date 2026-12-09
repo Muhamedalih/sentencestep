@@ -493,6 +493,7 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       phoneLearnLanguage: false,
       phoneStoriesTab: false,
       videoLevelLibrary: false,
+      phoneTopBarHomeOnly: false,
     });
   }
 });

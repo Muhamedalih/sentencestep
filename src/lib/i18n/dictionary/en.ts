@@ -964,6 +964,7 @@ export const en: Dictionary = {
   },
   library: {
     storiesHeading: "Stories (stories focused on learning the language)",
+    storiesFocus: "Focused on learning the language",
     storiesSubtitle:
       "Choose a fun story and start your learning journey. Every story is built around a handful of carefully chosen words for you to pick up along the way.",
     normalHeading: "Ordinary lessons (focused on learning to write)",

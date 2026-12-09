@@ -22,6 +22,11 @@ export interface VideoArrangement {
    * stays in the code. Left out when nothing is deleted.
    */
   removed?: string[];
+  /**
+   * The order an Admin set in the level library (permission videoLevelLibrary): every video it lists comes
+   * in this order inside its level; one it does not list follows the sections' order. Left out when unset.
+   */
+  levelOrder?: string[];
 }
 
 /**
@@ -30,24 +35,36 @@ export interface VideoArrangement {
  * takes it out again before the usual checks.
  */
 export const REMOVED_ENTRY = "removed";
+/** The level library's order travels the same way, as `{ kind: "levelOrder", ids }`. */
+export const LEVEL_ORDER_ENTRY = "levelOrder";
 
 /** What goes into the `sections` column: the sections, plus the entry of the deleted videos when there are any. */
 export function encodeStored(arrangement: VideoArrangement): unknown[] {
   const removed = arrangement.removed ?? [];
-  return removed.length > 0
-    ? [...arrangement.sections, { kind: REMOVED_ENTRY, ids: removed }]
-    : [...arrangement.sections];
+  const levelOrder = arrangement.levelOrder ?? [];
+  return [
+    ...arrangement.sections,
+    ...(removed.length > 0 ? [{ kind: REMOVED_ENTRY, ids: removed }] : []),
+    ...(levelOrder.length > 0 ? [{ kind: LEVEL_ORDER_ENTRY, ids: levelOrder }] : []),
+  ];
 }
 
 /** The inverse of encodeStored, for what the column holds: the input sanitizeArrangement expects. A value that is not a list is passed on as it is, so the check refuses it. */
 export function decodeStored(stored: unknown): unknown {
   if (!Array.isArray(stored)) return { sections: stored };
-  const isRemoved = (entry: unknown): boolean =>
-    typeof entry === "object" &&
-    entry !== null &&
-    (entry as { kind?: unknown }).kind === REMOVED_ENTRY;
-  const entry = stored.find(isRemoved) as { ids?: unknown } | undefined;
-  return { sections: stored.filter((candidate) => !isRemoved(candidate)), removed: entry?.ids };
+  const kindOf = (entry: unknown): unknown =>
+    typeof entry === "object" && entry !== null ? (entry as { kind?: unknown }).kind : undefined;
+  const isExtra = (entry: unknown): boolean =>
+    kindOf(entry) === REMOVED_ENTRY || kindOf(entry) === LEVEL_ORDER_ENTRY;
+  const removed = stored.find((entry) => kindOf(entry) === REMOVED_ENTRY) as
+    { ids?: unknown } | undefined;
+  const levelOrder = stored.find((entry) => kindOf(entry) === LEVEL_ORDER_ENTRY) as
+    { ids?: unknown } | undefined;
+  return {
+    sections: stored.filter((candidate) => !isExtra(candidate)),
+    removed: removed?.ids,
+    levelOrder: levelOrder?.ids,
+  };
 }
 
 /** The most ids one saved section can hold: far more than there will ever be, a guard against a hostile request. */
@@ -172,7 +189,21 @@ export function sanitizeArrangement(
     }
     sections.push({ kind, ids: clean });
   }
-  return removed.length > 0 ? { sections, removed } : { sections };
+  const levelOrderInput = (input as { levelOrder?: unknown }).levelOrder;
+  const levelOrder: string[] = [];
+  if (levelOrderInput !== undefined && levelOrderInput !== null) {
+    if (!Array.isArray(levelOrderInput) || levelOrderInput.length > MAX_IDS_PER_SECTION)
+      return null;
+    for (const id of levelOrderInput) {
+      if (typeof id !== "string") return null;
+      if (knownIds.has(id) && !levelOrder.includes(id)) levelOrder.push(id);
+    }
+  }
+  return {
+    sections,
+    ...(removed.length > 0 ? { removed } : {}),
+    ...(levelOrder.length > 0 ? { levelOrder } : {}),
+  };
 }
 
 function copySections(sections: readonly VideoSection[]): VideoSection[] {
@@ -255,4 +286,21 @@ export function sameIds(a: readonly string[], b: readonly string[]): boolean {
 /** Whether two lists of sections are the same arrangement (same kinds, same videos, same order). */
 export function sameSections(a: readonly VideoSection[], b: readonly VideoSection[]): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
+}
+
+/** The ids in the level library's order: those `levelOrder` lists first in its order, the others after in theirs. */
+export function applyLevelOrder(
+  ids: readonly string[],
+  levelOrder: readonly string[] | undefined,
+): string[] {
+  if (!levelOrder || levelOrder.length === 0) return [...ids];
+  const rank = new Map(levelOrder.map((id, index) => [id, index] as const));
+  return ids
+    .map((id, index) => ({ id, index }))
+    .sort(
+      (a, b) =>
+        (rank.get(a.id) ?? levelOrder.length + a.index) -
+        (rank.get(b.id) ?? levelOrder.length + b.index),
+    )
+    .map(({ id }) => id);
 }

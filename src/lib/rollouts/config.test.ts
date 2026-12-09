@@ -271,6 +271,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     phoneLearnLanguage: false,
     phoneStoriesTab: false,
     videoLevelLibrary: false,
+    phoneTopBarHomeOnly: false,
   });
 });
 

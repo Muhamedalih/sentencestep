@@ -105,6 +105,7 @@ export const ROLLOUT_IDS = [
   "phoneLearnLanguage",
   "phoneStoriesTab",
   "videoLevelLibrary",
+  "phoneTopBarHomeOnly",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1243,6 +1244,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Phones only (below 768px); laptops keep the current library.",
       "What was opened or finished is read from the learner's browser only; nothing new is stored on the server.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  phoneTopBarHomeOnly: {
+    id: "phoneTopBarHomeOnly",
+    audience: "learner",
+    title: "Phone: the Profile, Saved and streak buttons only on Home",
+    description:
+      "On a phone the top row (Profile with the side menu, Saved, the streak flame) shows on Home only; every other page (Video, Stories, Passages, a lesson list…) starts straight with its own title.",
+    notes: [
+      "Phones only (below 768px), and only where “phoneProfileBar” is open (it is that top row).",
+      "The side menu is then reached from Home.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
