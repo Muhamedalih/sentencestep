@@ -456,12 +456,15 @@ function MicButton({
   starting,
   level,
   label,
+  small = false,
   onClick,
 }: {
   recording: boolean;
   starting: boolean;
   level: number;
   label: string;
+  /** Under a result (read again): the same orb at about two thirds of the size. */
+  small?: boolean;
   onClick: () => void;
 }) {
   const live = recording || starting;
@@ -470,7 +473,12 @@ function MicButton({
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="group relative grid size-[96px] place-items-center"
+      title={small ? label : undefined}
+      className={cn(
+        "group relative grid size-[96px] place-items-center",
+        // The orb breathes by its own transform, so the whole button is scaled, and its margins give back the room.
+        small && "-my-3 scale-[0.7]",
+      )}
     >
       {recording && (
         <>
@@ -546,6 +554,8 @@ export function SpeakCheck({
   extra,
   card = false,
   pill = false,
+  look = false,
+  bare = false,
   getTime,
   onListen,
   onNext,
@@ -553,6 +563,13 @@ export function SpeakCheck({
   onScore,
 }: {
   sentence: VideoSentence;
+  /** The competitor's colours (videoShadowLook): the sentence in the same grey box as Listen's paused sentence. */
+  look?: boolean;
+  /**
+   * The laptop's bar does Listen again and Go on (videoLaptopFit with videoLaptopLook): no row of buttons here,
+   * the orb stays under the result and a tap reads again, the sentence and the orb sit together in the middle.
+   */
+  bare?: boolean;
   /** The laptop's lit word (videoLaptopLitWord): while the sentence plays, a brand-colour pill on the word being said. */
   pill?: boolean;
   /** The video's clock, for the lit word (with `pill`). */
@@ -680,6 +697,7 @@ export function SpeakCheck({
         marks={result && !heardNothing ? result.marks : null}
         strings={strings}
         card={card}
+        look={look && !card}
         skip={sentence.readSkip}
       />
 
@@ -687,6 +705,7 @@ export function SpeakCheck({
         className={cn(
           "flex flex-col items-center justify-center gap-1.5",
           card ? "min-h-[8rem]" : "min-h-[8.5rem]",
+          bare && "lg:mt-3",
         )}
         aria-live="polite"
       >
@@ -702,6 +721,19 @@ export function SpeakCheck({
           </p>
         ) : result ? (
           <div className="flex flex-col items-center gap-1 text-center">
+            {bare && (
+              <MicButton
+                recording={false}
+                starting={false}
+                level={0}
+                small
+                label={strings.readAgain}
+                onClick={() => {
+                  setLeaving(false);
+                  void start(sentence.en, maxSeconds, sentence.readSkip);
+                }}
+              />
+            )}
             {heardNothing ? (
               <p className="text-destructive text-[14px]" dir="auto">
                 {strings.nothingHeard}
@@ -782,6 +814,7 @@ export function SpeakCheck({
       <div
         className={cn(
           card ? "pb-2" : "bg-background sticky bottom-0 z-10 pt-2 pb-1 lg:static lg:pt-0",
+          bare && "lg:hidden",
         )}
       >
         <div className="mx-auto flex w-full max-w-[460px] gap-2" dir="ltr">
@@ -905,7 +938,13 @@ export function FlowPanel({
   bare = false,
   pill = false,
   look = false,
+  steady = false,
 }: {
+  /**
+   * The laptop (videoLaptopFit): while the video plays, the paused hint and the Type / Read buttons keep their
+   * room unseen, so the sentence's fitted size is the same playing and paused and nothing jumps at a pause.
+   */
+  steady?: boolean;
   /** The competitor's colours (videoShadowLook): the sentence in a grey box, a bright blue pill. */
   look?: boolean;
   /** The laptop's lit word (videoLaptopLitWord): a brand-colour pill on the word being said. */
@@ -955,8 +994,15 @@ export function FlowPanel({
         typer
       ) : (
         <>
-          {!playing && (
-            <p className="text-muted-foreground text-center text-[12px]" dir="auto">
+          {(!playing || steady) && (
+            <p
+              className={cn(
+                "text-muted-foreground text-center text-[12px]",
+                playing && "invisible",
+              )}
+              dir="auto"
+              aria-hidden={playing || undefined}
+            >
               {strings.pausedHint}
             </p>
           )}
@@ -973,8 +1019,12 @@ export function FlowPanel({
       )}
 
       <div className="bg-background sticky bottom-0 z-10 flex flex-col items-center gap-2 pt-2 pb-1 lg:static lg:pt-1">
-        {!playing && task === null && (
-          <div className="mx-auto flex w-full max-w-[460px] gap-2" dir="ltr">
+        {(!playing || steady) && task === null && (
+          <div
+            className={cn("mx-auto flex w-full max-w-[460px] gap-2", playing && "invisible")}
+            dir="ltr"
+            aria-hidden={playing || undefined}
+          >
             <button
               type="button"
               onClick={() => onTask("type")}

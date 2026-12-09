@@ -1224,6 +1224,7 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "In a video lesson on a laptop, Listen and Read aloud get a larger video (about 12% bigger, close to Type's) and every sentence box under it is no wider than the video, with a slightly smaller sentence. Read aloud's result fits under the video without its words shrinking: the score banner is one line, the buttons a little lower, and Native and Me keep their names whole. Type and the phone are unchanged.",
     notes: [
       "The larger video needs the “videoLaptopLook” permission (the laptop's bar) for the same people.",
+      "With the laptop's bar: Listen's sentence keeps one size playing and paused; Read it has no row of buttons (the bar's Play goes on, a speaker button in the bar hears it again, the orb under the result reads again); the bar itself is quiet grey, no blue.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
