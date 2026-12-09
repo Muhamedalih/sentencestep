@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { ChevronRight, Play } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowDown, ArrowUp, ChevronRight, Play } from "lucide-react";
 
 import type { SupportLocale } from "@/lib/i18n/locales";
 import type { VideoCardData } from "@/lib/video-dictation/content";
 import { thumbnailUrl } from "@/lib/video-dictation/format";
 import { levelLibraryStrings } from "@/lib/video-dictation/level-library-strings";
 import { OPENED_STORAGE_KEY, parseOpened } from "@/lib/video-dictation/opened";
+import { saveVideoLevelOrderAction } from "@/lib/video-dictation/arrangement-actions";
 import { DONE_STORAGE_PREFIX } from "@/lib/video-dictation/shadow";
+import { videoStrings } from "@/lib/video-dictation/strings";
 import { cn } from "@/lib/utils";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
@@ -41,13 +44,22 @@ export function VideoLevelLibrary({
   cards,
   title,
   locale,
+  canArrange = false,
 }: {
   /** Every video shown to this viewer, in the library's order. */
   cards: readonly VideoCardData[];
   title: string;
   locale: SupportLocale | null;
+  /** An Admin: a «ترتيب الفيديوهات» button sets the order every viewer gets inside each level. */
+  canArrange?: boolean;
 }) {
   const strings = levelLibraryStrings(locale);
+  const arrangeStrings = videoStrings(locale);
+  const router = useRouter();
+  const [arranging, setArranging] = useState(false);
+  const [order, setOrder] = useState<string[]>(() => cards.map((card) => card.id));
+  const [note, setNote] = useState<string | null>(null);
+  const [saving, startSaving] = useTransition();
   const [chip, setChip] = useState<Chip>("all");
   const [opened, setOpened] = useState<string[]>([]);
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
@@ -121,7 +133,49 @@ export function VideoLevelLibrary({
         ))}
       </div>
 
-      {shown.length === 0 ? (
+      {canArrange && !arranging && (
+        <button
+          type="button"
+          onClick={() => {
+            setOrder(cards.map((card) => card.id));
+            setNote(null);
+            setArranging(true);
+          }}
+          className="mb-5 w-full rounded-2xl border border-white/15 py-3 text-[15px] font-semibold"
+          dir="auto"
+        >
+          {arrangeStrings.arrange}
+        </button>
+      )}
+      {note && !arranging && (
+        <p className="mb-4 text-center text-[13px] text-[#8a8a8a]" dir="auto">
+          {note}
+        </p>
+      )}
+
+      {arranging ? (
+        <ArrangeList
+          cards={cards}
+          order={order}
+          levels={chip === "all" ? LEVELS : [chip]}
+          onMove={(id, delta) => setOrder((current) => shiftInLevel(current, cards, id, delta))}
+          levelNames={strings.levelNames}
+          saveLabel={saving ? arrangeStrings.arrangeSaving : arrangeStrings.arrangeSave}
+          cancelLabel={arrangeStrings.arrangeCancel}
+          saving={saving}
+          onCancel={() => setArranging(false)}
+          onSave={() =>
+            startSaving(async () => {
+              const result = await saveVideoLevelOrderAction(order);
+              setNote(result.error ?? result.success ?? null);
+              if (!result.error) {
+                setArranging(false);
+                router.refresh();
+              }
+            })
+          }
+        />
+      ) : shown.length === 0 ? (
         <p className="py-16 text-center text-[15px] text-[#8a8a8a]" dir="auto">
           {strings.soon}
         </p>
@@ -307,5 +361,122 @@ function BigCard({ card, rank }: { card: VideoCardData; rank: number }) {
         {card.title}
       </span>
     </Link>
+  );
+}
+
+/** The order with `id` one place up or down among the videos of its own level (the others keep their places). */
+function shiftInLevel(
+  order: readonly string[],
+  cards: readonly VideoCardData[],
+  id: string,
+  delta: -1 | 1,
+): string[] {
+  const levelOf = new Map(cards.map((card) => [card.id, card.level] as const));
+  const level = levelOf.get(id);
+  const same = order.filter((other) => levelOf.get(other) === level);
+  const at = same.indexOf(id);
+  const to = at + delta;
+  if (at < 0 || to < 0 || to >= same.length) return [...order];
+  const swapWith = same[to] as string;
+  return order.map((other) => (other === id ? swapWith : other === swapWith ? id : other));
+}
+
+/** The Admin's «ترتيب» mode: each level's videos as rows with up and down buttons, then Save or Cancel. */
+function ArrangeList({
+  cards,
+  order,
+  levels,
+  onMove,
+  levelNames,
+  saveLabel,
+  cancelLabel,
+  saving,
+  onSave,
+  onCancel,
+}: {
+  cards: readonly VideoCardData[];
+  order: readonly string[];
+  levels: readonly Level[];
+  onMove: (id: string, delta: -1 | 1) => void;
+  levelNames: Record<Level, string>;
+  saveLabel: string;
+  cancelLabel: string;
+  saving: boolean;
+  onSave: () => void;
+  onCancel: () => void;
+}) {
+  const byId = new Map(cards.map((card) => [card.id, card] as const));
+  const sorted = order.map((id) => byId.get(id)).filter((card) => card !== undefined);
+  return (
+    <div>
+      {levels.map((level) => {
+        const list = sorted.filter((card) => card.level === level);
+        if (list.length === 0) return null;
+        return (
+          <section key={level} className="mb-6">
+            <h2 className="mb-2 text-left text-[17px] font-extrabold" dir="auto">
+              {level} · {levelNames[level]}
+            </h2>
+            <ol className="flex flex-col gap-2">
+              {list.map((card, index) => (
+                <li key={card.id} className="flex items-center gap-2.5 rounded-xl bg-[#232323] p-2">
+                  <span className="w-6 shrink-0 text-center text-[13px] font-bold text-[#8a8a8a]">
+                    {index + 1}
+                  </span>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- YouTube's own thumbnail, served by YouTube */}
+                  <img
+                    src={thumbnailUrl(card.youtubeId)}
+                    alt=""
+                    loading="lazy"
+                    className="h-9 w-16 shrink-0 rounded-md object-cover"
+                  />
+                  <span className="line-clamp-2 min-w-0 flex-1 text-[13px] leading-tight font-semibold">
+                    {card.title}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Up"
+                    disabled={index === 0}
+                    onClick={() => onMove(card.id, -1)}
+                    className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/10 disabled:opacity-30"
+                  >
+                    <ArrowUp className="size-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Down"
+                    disabled={index === list.length - 1}
+                    onClick={() => onMove(card.id, 1)}
+                    className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/10 disabled:opacity-30"
+                  >
+                    <ArrowDown className="size-4" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </section>
+        );
+      })}
+      <div className="sticky bottom-20 flex gap-2 py-2">
+        <button
+          type="button"
+          onClick={onSave}
+          disabled={saving}
+          className="flex-1 rounded-full py-3 text-[15px] font-extrabold disabled:opacity-60"
+          style={{ background: ACCENT }}
+          dir="auto"
+        >
+          {saveLabel}
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="rounded-full bg-[#232323] px-5 py-3 text-[15px] font-semibold"
+          dir="auto"
+        >
+          {cancelLabel}
+        </button>
+      </div>
+    </div>
   );
 }

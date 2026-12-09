@@ -40,8 +40,11 @@ export async function saveVideoArrangementAction(input: unknown): Promise<Action
   if (forbidden) return { error: strings.arrangeNotAllowed };
   if (!isServiceRoleConfigured()) return { error: strings.arrangeFailed };
 
-  const arrangement = sanitizeArrangement(input, await allVideoIds());
-  if (!arrangement) return { error: strings.arrangeInvalid };
+  const checked = sanitizeArrangement(input, await allVideoIds());
+  if (!checked) return { error: strings.arrangeInvalid };
+  // The sections' arrange mode does not send the level library's order: keep the one saved.
+  const levelOrder = checked.levelOrder ?? (await getVideoArrangement({ fresh: true }))?.levelOrder;
+  const arrangement = levelOrder ? { ...checked, levelOrder } : checked;
 
   const user = await getCurrentUser();
   const supabase = createServiceRoleClient();
@@ -78,14 +81,17 @@ export async function resetVideoArrangementAction(): Promise<ActionResult> {
   if (!isServiceRoleConfigured()) return { error: strings.arrangeFailed };
 
   const supabase = createServiceRoleClient();
-  const removed = (await getVideoArrangement({ fresh: true }))?.removed ?? [];
+  const current = await getVideoArrangement({ fresh: true });
+  const removed = current?.removed ?? [];
+  // The level library's order is its own: a reset of the sections keeps it.
+  const levelOrder = current?.levelOrder ?? [];
   const user = await getCurrentUser();
   const { error } =
-    removed.length > 0
+    removed.length > 0 || levelOrder.length > 0
       ? await supabase.from("video_arrangement").upsert(
           {
             id: "library",
-            sections: encodeStored({ sections: [], removed }),
+            sections: encodeStored({ sections: [], removed, levelOrder }),
             updated_at: new Date().toISOString(),
             updated_by: user?.id ?? null,
           },
@@ -100,4 +106,20 @@ export async function resetVideoArrangementAction(): Promise<ActionResult> {
   void logAdminAction("video.arrangement_reset", "video_arrangement", "library");
   refreshPages();
   return { success: strings.arrangeResetDone };
+}
+
+/**
+ * Saves the order of the level library (permission videoLevelLibrary) from the Admin's «ترتيب» mode:
+ * every video id in the order he set. The sections and the deleted videos stay as they are saved (or the
+ * default sections when nothing is). Admin-only, checked like the arrangement.
+ */
+export async function saveVideoLevelOrderAction(ids: unknown): Promise<ActionResult> {
+  const forbidden = await requireAdmin();
+  if (forbidden) return { error: strings.arrangeNotAllowed };
+  const saved = await getVideoArrangement({ fresh: true });
+  return saveVideoArrangementAction({
+    sections: saved?.sections ?? [],
+    removed: saved?.removed ?? [],
+    levelOrder: ids,
+  });
 }

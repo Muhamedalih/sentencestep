@@ -969,6 +969,7 @@ export const tr: Dictionary = {
   },
   library: {
     storiesHeading: "Hikayeler (dil öğrenmeye odaklı hikayeler)",
+    storiesFocus: "Dil öğrenmeye odaklı",
     storiesSubtitle:
       "Eğlenceli bir hikaye seçin ve öğrenme yolculuğunuza başlayın. Her hikaye, okurken öğreneceğiniz özenle seçilmiş birkaç kelime etrafında kurulur.",
     normalHeading: "Normal dersler (yazmayı öğrenmeye odaklı)",

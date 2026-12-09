@@ -107,7 +107,23 @@ export function StoriesLibrary({
   if (rollouts.storyCovers) {
     return (
       <div>
-        <div className="mb-6 flex items-center gap-4">
+        {rollouts.phoneStoriesTab && (
+          // Same heading as the daily lessons beside it (PathView), on a phone.
+          <div className="md:hidden">
+            <h1 className="text-2xl font-bold tracking-tight" dir={dir}>
+              {t.nav.stories}
+            </h1>
+            <p className="text-primary mt-1 text-base font-semibold" dir={dir}>
+              {t.library.storiesFocus}
+            </p>
+          </div>
+        )}
+        <div
+          className={cn(
+            "mb-6 flex items-center gap-4",
+            rollouts.phoneStoriesTab && "max-md:hidden",
+          )}
+        >
           <div
             aria-hidden="true"
             className="from-primary/15 text-primary flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br to-transparent sm:size-14"

@@ -9,6 +9,7 @@ import { isAdmin } from "@/lib/admin/access";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { getVideoArrangement } from "@/lib/video-dictation/arrangement-store";
+import { applyLevelOrder, flattenSections } from "@/lib/video-dictation/arrange";
 import { arrangeVideoLessons, videoCard } from "@/lib/video-dictation/content";
 import { getLibraryLessons } from "@/lib/video-dictation/factory-store";
 import { videoStrings } from "@/lib/video-dictation/strings";
@@ -42,9 +43,9 @@ export default async function VideoLibraryPage() {
   // the same videos in the same order as the sections, nothing more is read.
   const levelLook = features.rollouts.videoLevelLibrary;
   const levelCards = levelLook
-    ? sections.flatMap((section) =>
-        section.ids.map((id) => cards[id]).filter((card) => card !== undefined),
-      )
+    ? applyLevelOrder(flattenSections(sections), saved?.levelOrder)
+        .map((id) => cards[id])
+        .filter((card) => card !== undefined)
     : [];
 
   return (
@@ -56,6 +57,7 @@ export default async function VideoLibraryPage() {
             cards={levelCards}
             title={videoStrings(locale).navLabel}
             locale={locale}
+            canArrange={admin}
           />
         </div>
       )}

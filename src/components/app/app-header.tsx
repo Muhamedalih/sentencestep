@@ -140,7 +140,15 @@ export function AppHeader({
         <>
           {/* The phone look: the softer dark grey of the reference app on every page below md. */}
           <style>{`@media (max-width:767.98px){html.dark,html.dark [data-soft-page]{--background:${PHONE_BAR.page}}html.dark body,html.dark [data-soft-page]{background-color:${PHONE_BAR.page}}}`}</style>
-          <div className={cn("md:hidden", menuPage && "hidden")}>
+          <div
+            className={cn(
+              "md:hidden",
+              (menuPage ||
+                // Permission phoneTopBarHomeOnly: the Profile / Saved / streak buttons only on Home.
+                (features.rollouts.phoneTopBarHomeOnly && pathname !== "/learn")) &&
+                "hidden",
+            )}
+          >
             <PhoneTopBar
               user={user}
               savedCount={savedCount}
