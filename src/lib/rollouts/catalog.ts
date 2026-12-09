@@ -103,6 +103,7 @@ export const ROLLOUT_IDS = [
   "sceneScript",
   "profileV2",
   "profileLaptop",
+  "phoneLearnLanguage",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1219,6 +1220,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Only the look changes: the typing, the stars and help, the sounds, the scoring and what is recorded are the same as before.",
       "A scene that is not from a series keeps the same layout with no cover strip and a calm blue.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  phoneLearnLanguage: {
+    id: "phoneLearnLanguage",
+    audience: "learner",
+    title: "Phone: switch the learning language from the side menu",
+    description:
+      "On a phone the side menu (from the «Profile» button) gets a first row «The language you are learning» with the current one (EN or DE) and the other one to switch to. A tap opens a sheet from the bottom with English and Deutsch as two big rows; choosing German for the first time still asks the German level first, the same as the laptop chip.",
+    notes: [
+      "Phones only (below 768px); the laptop chip in the top bar is unchanged.",
+      "Shows only where German is open (germanTrack), and needs “phoneProfileBar” open for the same people (it is the side menu).",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

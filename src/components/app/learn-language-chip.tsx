@@ -18,22 +18,23 @@ import { TARGET_LANGUAGES, type TargetLanguage } from "@/lib/learn-language";
 import { learnLanguageStrings } from "@/lib/learn-language-strings";
 import { cn } from "@/lib/utils";
 
-const NAMES: Record<TargetLanguage, string> = { en: "English", de: "Deutsch" };
+export const LEARN_LANGUAGE_NAMES: Record<TargetLanguage, string> = {
+  en: "English",
+  de: "Deutsch",
+};
+const NAMES = LEARN_LANGUAGE_NAMES;
 
 /**
- * The learning-language chip in the top bar (permission germanTrack, Admins only for now): one tap
- * opens a small list, the choice is kept on this browser and the page reloads in that language.
+ * Switching the learning language, shared by the laptop chip and the phone side-menu sheet
+ * (permission phoneLearnLanguage): the first switch to German may ask the level first (permission
+ * germanZero), then the choice is posted, kept on this browser, and the page reloads in it.
+ * Render `levelPopup` somewhere on the page.
  */
-export function LearnLanguageChip({ current }: { current: TargetLanguage }) {
+export function useLearnLanguageSwitch(current: TargetLanguage) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   // The level pop-up (permission germanZero), shown once to a learner of English who adds German.
   const [levelPopup, setLevelPopup] = useState(false);
-  const { locale, dir } = useLocale();
-  const s = learnLanguageStrings(locale);
-  // True until German has been chosen once on this device: a dot on the chip and «new» beside Deutsch.
-  const germanIsNew = useGermanNew(current === "de");
 
   async function switchTo(language: TargetLanguage, afterSwitch?: () => void) {
     setBusy(true);
@@ -54,7 +55,6 @@ export function LearnLanguageChip({ current }: { current: TargetLanguage }) {
   }
 
   async function choose(language: TargetLanguage) {
-    setOpen(false);
     if (language === current || busy) return;
     // English -> German, first time on this browser, permission germanZero open: ask the level first.
     if (language === "de" && !readGermanLevelPopupAnswered()) {
@@ -80,9 +80,35 @@ export function LearnLanguageChip({ current }: { current: TargetLanguage }) {
     });
   }
 
+  return {
+    busy,
+    choose,
+    levelPopup: levelPopup ? (
+      <GermanLevelPopup onPick={pickLevel} onClose={() => setLevelPopup(false)} />
+    ) : null,
+  };
+}
+
+/**
+ * The learning-language chip in the top bar (permission germanTrack, Admins only for now): one tap
+ * opens a small list, the choice is kept on this browser and the page reloads in that language.
+ */
+export function LearnLanguageChip({ current }: { current: TargetLanguage }) {
+  const [open, setOpen] = useState(false);
+  const { busy, choose: switchLanguage, levelPopup } = useLearnLanguageSwitch(current);
+  const { locale, dir } = useLocale();
+  const s = learnLanguageStrings(locale);
+  // True until German has been chosen once on this device: a dot on the chip and «new» beside Deutsch.
+  const germanIsNew = useGermanNew(current === "de");
+
+  function choose(language: TargetLanguage) {
+    setOpen(false);
+    void switchLanguage(language);
+  }
+
   return (
     <div className="relative" dir="ltr">
-      {levelPopup && <GermanLevelPopup onPick={pickLevel} onClose={() => setLevelPopup(false)} />}
+      {levelPopup}
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}

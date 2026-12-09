@@ -269,6 +269,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     sceneScript: false,
     profileV2: false,
     profileLaptop: false,
+    phoneLearnLanguage: false,
   });
 });
 

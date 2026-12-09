@@ -34,6 +34,9 @@ import { signOut } from "@/lib/supabase/auth-actions";
 import type { CurrentUser } from "@/lib/supabase/auth";
 import { cn } from "@/lib/utils";
 
+import type { TargetLanguage } from "@/lib/learn-language";
+
+import { LearnLanguageRow, LearnLanguageSheet } from "./learn-language-sheet";
 import { StreakFlame } from "./streak-flame";
 import { PHONE_BAR, phoneBarStrings } from "./strings";
 
@@ -145,10 +148,13 @@ export function PhoneTopBar({
   user,
   savedCount,
   streak,
+  learnLanguage,
 }: {
   user: CurrentUser;
   savedCount?: number;
   streak: StreakState | null;
+  /** The language being learned where German is open (germanTrack); undefined = no language row. */
+  learnLanguage?: TargetLanguage;
 }) {
   const { t, locale } = useLocale();
   const s = phoneBarStrings(locale);
@@ -156,7 +162,11 @@ export function PhoneTopBar({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   // Permission profileV2: no Danger zone, Rating in place of Preferences, a Settings row and «Add a feature».
-  const v2 = useFeatures().rollouts.profileV2;
+  const rollouts = useFeatures().rollouts;
+  const v2 = rollouts.profileV2;
+  // Permission phoneLearnLanguage: the learning language as the menu's first row, switched in a sheet.
+  const languageRow = rollouts.phoneLearnLanguage && learnLanguage ? learnLanguage : null;
+  const [languageSheet, setLanguageSheet] = useState(false);
   const s2 = profileV2Strings(locale);
   const [rating, setRating] = useState(false);
   const name = user.displayName?.trim() || user.email.split("@")[0] || user.email;
@@ -259,6 +269,15 @@ export function PhoneTopBar({
             </div>
 
             <div className="flex flex-col gap-3.5">
+              {languageRow && (
+                <LearnLanguageRow
+                  current={languageRow}
+                  onOpen={() => {
+                    close();
+                    setLanguageSheet(true);
+                  }}
+                />
+              )}
               <Group>
                 <RowLink
                   href={settings("profile")}
@@ -422,6 +441,13 @@ export function PhoneTopBar({
       )}
       {v2 && (
         <RatingModal open={rating} onOpenChange={setRating} lessonId="settings" mode="settings" />
+      )}
+      {languageRow && (
+        <LearnLanguageSheet
+          current={languageRow}
+          open={languageSheet}
+          onClose={() => setLanguageSheet(false)}
+        />
       )}
     </div>
   );
