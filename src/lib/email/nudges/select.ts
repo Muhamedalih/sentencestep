@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
-import type { CheckoutHelp } from "@/lib/email/nudges/copy";
+import { nudgeLanguage } from "@/lib/email/nudges/copy";
+import type { CheckoutHelp, NudgeLanguage } from "@/lib/email/nudges/copy";
 
 /**
  * Who gets a nudge email, as small pure rules so each can be tested on its own. The runners
@@ -37,11 +38,37 @@ export const ABANDONED_MAX_AGE_MS = 30 * HOUR_MS;
 export const ABANDONED_STATUSES = ["created", "pending", "cancelled", "expired"] as const;
 
 /**
- * The Vodafone Cash email: an order still unpaid ten minutes after it was opened. The scheduler runs
- * every five minutes (and can be late), so an order is looked for from ten minutes to three hours old.
+ * The waiting-order email: a Vodafone Cash or Binance Pay order still unpaid ten minutes after it was
+ * opened. The server's timer asks every five minutes and GitHub's schedule (often hours late) is the
+ * fallback, so an order is looked for from ten minutes to three hours old. An order that ran out of
+ * its hour ("expired") is still waiting for this purpose: a late transfer counts, and a new order is one tap.
  */
-export const VODAFONE_SOON_MIN_AGE_MS = 10 * 60 * 1000;
-export const VODAFONE_SOON_MAX_AGE_MS = 3 * HOUR_MS;
+export const WAITING_ORDER_MIN_AGE_MS = 10 * 60 * 1000;
+export const WAITING_ORDER_MAX_AGE_MS = 3 * HOUR_MS;
+export const WAITING_ORDER_STATUSES = ["created", "pending", "expired"] as const;
+
+/** Countries whose learners get Arabic when their account has no language saved. */
+const ARABIC_COUNTRIES = new Set(
+  "ae bh dj dz eg eh iq jo km kw lb ly ma mr om ps qa sa sd so sy tn ye".split(" "),
+);
+const SPANISH_COUNTRIES = new Set(
+  "ar bo cl co cr cu do ec es gq gt hn mx ni pa pe pr py sv uy ve".split(" "),
+);
+
+/**
+ * The language of a checkout email: the learner's saved one, and for an account with none saved the
+ * one of the country the order was priced in, so an Egyptian's reminder is never in English by accident.
+ */
+export function checkoutLanguage(
+  saved: string | null | undefined,
+  country: string | null | undefined,
+): NudgeLanguage {
+  if (saved) return nudgeLanguage(saved);
+  const code = country?.trim().toLowerCase() ?? "";
+  if (ARABIC_COUNTRIES.has(code)) return "ar";
+  if (SPANISH_COUNTRIES.has(code)) return "es";
+  return code === "tr" ? "tr" : "en";
+}
 
 /** A declined payment. A learner with one in the window gets no checkout reminder. */
 export const FAILED_STATUS = "failed";
