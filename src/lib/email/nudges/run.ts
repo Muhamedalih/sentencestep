@@ -4,6 +4,7 @@ import { getLaunchOffer } from "@/lib/billing/launch-offer-queries";
 import { effectiveRate } from "@/lib/billing/egypt-wallet/rate";
 import { createEgyptWalletStore } from "@/lib/billing/egypt-wallet/store";
 import { buildPlanViews } from "@/lib/billing/plan-views";
+import { BINANCE_PAY_PROVIDER } from "@/lib/billing/binance/constants";
 import { EGYPT_WALLET_PROVIDER } from "@/lib/billing/egypt-wallet/constants";
 import { PLAN_IDS, planPriceCents } from "@/lib/billing/plans";
 import type { PlanId } from "@/lib/billing/plans";
@@ -22,9 +23,9 @@ import {
   reminderEmail,
   render,
   sessionReminderEmail,
-  vodafoneSoonEmail,
+  waitingOrderEmail,
 } from "@/lib/email/nudges/copy";
-import type { CheckoutHelp, NudgeLanguage } from "@/lib/email/nudges/copy";
+import type { CheckoutHelp, NudgeLanguage, WaitingOrder } from "@/lib/email/nudges/copy";
 import {
   ABANDONED_MAX_AGE_MS,
   ABANDONED_MIN_AGE_MS,
@@ -34,11 +35,13 @@ import {
   DAY_ONE_MAX_AGE_MS,
   DAY_ONE_MIN_AGE_MS,
   FAILED_STATUS,
-  VODAFONE_SOON_MAX_AGE_MS,
-  VODAFONE_SOON_MIN_AGE_MS,
+  WAITING_ORDER_MAX_AGE_MS,
+  WAITING_ORDER_MIN_AGE_MS,
+  WAITING_ORDER_STATUSES,
   abandonedBucket,
   canEmailAccount,
   checkoutHelpFor,
+  checkoutLanguage,
   holdoutPercent,
   isDayOneCandidate,
   isHoldout,
@@ -149,6 +152,8 @@ interface Recipient {
   priceCents?: number | null;
   /** The other way to pay the checkout reminder offers (Vodafone Cash in Egypt, otherwise Binance Pay), or null for the plain reminder. */
   help?: CheckoutHelp | null;
+  /** The Vodafone Cash or Binance Pay order the learner left unpaid (the checkout emails only): it has its own wording. */
+  waiting?: WaitingOrder | null;
   /** The date (YYYY-MM-DD) a session reminder was due (the session reminder only). */
   reminderDay?: string;
   /** The session reminder only: what the learner's chosen reminder names (null for a plain one, set before the return loop) and the channel they chose. */
@@ -223,13 +228,16 @@ async function processRecipients(args: {
   priority: "important" | "bulk";
   summary: NudgeRunSummary;
   limit: number;
-  /** True for an email the learner asked for themselves: nobody is held out of it. */
+  /** True for an email the learner asked for themselves, and for every checkout email: nobody is held out of it. */
   skipHoldout?: boolean;
+  /** True for the checkout emails: someone who opened a payment is written to whichever way they signed up. */
+  anyAccount?: boolean;
 }): Promise<void> {
   const { db, origin, recipients, makeEvent, buildEmail, priority, summary, limit } = args;
   const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const percent = args.skipHoldout ? 0 : holdoutPercent(process.env.NUDGE_EMAIL_HOLDOUT_PERCENT);
-  const allowPassword = process.env.NUDGE_EMAIL_ALLOW_PASSWORD_ACCOUNTS === "true";
+  const allowPassword =
+    args.anyAccount === true || process.env.NUDGE_EMAIL_ALLOW_PASSWORD_ACCOUNTS === "true";
   let lookups = 0;
 
   for (const recipient of recipients) {
@@ -836,6 +844,27 @@ function planOfOrder(tier: string, priceCents: number): PlanId | null {
   return PLAN_IDS.find((id) => planPriceCents(tier, id) === priceCents) ?? null;
 }
 
+/** The waiting Vodafone Cash or Binance Pay order behind a checkout email, or null for an order by card. */
+function waitingOrderOf(order: {
+  provider: string;
+  pricing_tier: string;
+  price_usd_cents: number;
+  charge_amount: number | null;
+}): WaitingOrder | null {
+  const method =
+    order.provider === EGYPT_WALLET_PROVIDER
+      ? ("vodafone" as const)
+      : order.provider === BINANCE_PAY_PROVIDER
+        ? ("binance" as const)
+        : null;
+  if (!method) return null;
+  return {
+    method,
+    plan: planOfOrder(order.pricing_tier, order.price_usd_cents),
+    amount: order.charge_amount && order.charge_amount > 0 ? String(order.charge_amount) : null,
+  };
+}
+
 /** What the checkout reminder may truthfully say about the offer right now, for this plan. */
 function checkoutOffer(
   offer: LaunchOffer | null,
@@ -875,7 +904,9 @@ export async function runAbandonedCheckoutNudge(options: {
   const db = createServiceRoleClient();
   const { data: orders, error } = await db
     .from("payment_orders")
-    .select("user_id, status, created_at, pricing_tier, pricing_country, price_usd_cents")
+    .select(
+      "user_id, status, created_at, provider, pricing_tier, pricing_country, price_usd_cents, charge_amount",
+    )
     .eq("provider_env", "live")
     .in("status", [...ABANDONED_STATUSES, FAILED_STATUS])
     .gte(
@@ -888,7 +919,10 @@ export async function runAbandonedCheckoutNudge(options: {
   if (error) throw error;
 
   // Newest order first, so the first row seen for a learner is the checkout they left last.
-  const lastOrder = new Map<string, { tier: string; cents: number; country: string | null }>();
+  const lastOrder = new Map<
+    string,
+    { tier: string; cents: number; country: string | null; waiting: WaitingOrder | null }
+  >();
   const orderCount = new Map<string, number>();
   const hadFailure = new Set<string>();
   for (const o of orders ?? []) {
@@ -899,6 +933,7 @@ export async function runAbandonedCheckoutNudge(options: {
         tier: o.pricing_tier,
         cents: o.price_usd_cents,
         country: o.pricing_country ?? null,
+        waiting: waitingOrderOf(o),
       });
     }
   }
@@ -939,7 +974,12 @@ export async function runAbandonedCheckoutNudge(options: {
       recipients.push({
         userId: id,
         displayName: profile?.display_name ?? null,
-        language: nudgeLanguage(profile?.preferred_language),
+        language: checkoutLanguage(profile?.preferred_language, order?.country),
+        waiting:
+          order?.waiting &&
+          (order.waiting.method === "vodafone" ? ways.vodafoneOpen : ways.binanceOpen)
+            ? order.waiting
+            : null,
         plan,
         priceCents: order?.cents ?? null,
         help: checkoutHelpFor({
@@ -962,24 +1002,30 @@ export async function runAbandonedCheckoutNudge(options: {
     origin,
     // The reminder that matters most goes out through Resend first, from the room kept for important mail.
     priority: "important",
-    // The one-off to learners who were stuck is not an experiment: nobody is held out of it.
-    skipHoldout: blocked,
-    makeEvent: (_r, holdout) => ({
-      type: "CHECKOUT_ABANDONED",
-      bucket,
-      ...(holdout ? { holdout } : {}),
-    }),
+    // Everyone who opened a payment and left it is reminded (owner, 2026-12-10): nobody is held out
+    // and an account made with a password counts too.
+    skipHoldout: true,
+    anyAccount: true,
+    makeEvent: () => ({ type: "CHECKOUT_ABANDONED", bucket }),
     buildEmail: (r, unsubscribe) =>
-      abandonedCheckoutEmail({
-        origin,
-        displayName: r.displayName,
-        language: r.language,
-        unsubscribe,
-        plan: r.plan ?? null,
-        priceCents: r.plan ? (r.priceCents ?? null) : null,
-        offer: checkoutOffer(offer, now, r.plan ?? null),
-        help: r.help ?? null,
-      }),
+      r.waiting
+        ? waitingOrderEmail({
+            origin,
+            displayName: r.displayName,
+            language: r.language,
+            unsubscribe,
+            order: r.waiting,
+          })
+        : abandonedCheckoutEmail({
+            origin,
+            displayName: r.displayName,
+            language: r.language,
+            unsubscribe,
+            plan: r.plan ?? null,
+            priceCents: r.plan ? (r.priceCents ?? null) : null,
+            offer: checkoutOffer(offer, now, r.plan ?? null),
+            help: r.help ?? null,
+          }),
   });
   return summary;
 }
@@ -1022,13 +1068,13 @@ function egpPriceOf(tier: string, plan: PlanId, ratePerUsd: number | undefined):
 }
 
 /**
- * "You can finish whenever you like": a learner whose Vodafone Cash order is still unpaid ten minutes
- * after they opened it (looked for from 10 minutes to 3 hours old, the scheduler running every five).
- * Nobody is held out of it, and it shares the checkout reminder's two-week ledger entry, so a learner
- * who got this one is not also sent the daily checkout reminder (and never gets either twice in two
- * weeks). One narrow read when nothing is waiting: no learner, no further query.
+ * "Only the transfer is left": a learner whose Vodafone Cash or Binance Pay order is still unpaid ten
+ * minutes after they opened it (looked for from 10 minutes to 3 hours old). Nobody is held out of it,
+ * and it shares the checkout reminder's two-week ledger entry, so a learner who got this one is not
+ * also sent the daily checkout reminder (and never gets either twice in two weeks). One narrow read
+ * when nothing is waiting: no learner, no further query.
  */
-export async function runVodafoneSoonNudge(options: {
+export async function runWaitingOrderNudge(options: {
   origin: string;
   now: Date;
   dryRun: boolean;
@@ -1041,15 +1087,19 @@ export async function runVodafoneSoonNudge(options: {
   const db = createServiceRoleClient();
   const { data: orders, error } = await db
     .from("payment_orders")
-    .select("user_id")
-    .eq("provider", EGYPT_WALLET_PROVIDER)
+    .select("user_id, provider, pricing_tier, pricing_country, price_usd_cents, charge_amount")
+    .in("provider", [EGYPT_WALLET_PROVIDER, BINANCE_PAY_PROVIDER])
     .eq("provider_env", "live")
-    .in("status", ["created", "pending"])
-    .gte("created_at", new Date(now.getTime() - VODAFONE_SOON_MAX_AGE_MS).toISOString())
-    .lte("created_at", new Date(now.getTime() - VODAFONE_SOON_MIN_AGE_MS).toISOString())
+    .in("status", [...WAITING_ORDER_STATUSES])
+    .gte("created_at", new Date(now.getTime() - WAITING_ORDER_MAX_AGE_MS).toISOString())
+    .lte("created_at", new Date(now.getTime() - WAITING_ORDER_MIN_AGE_MS).toISOString())
+    .order("created_at", { ascending: false })
     .limit(500);
   if (error) throw error;
-  const ids = Array.from(new Set((orders ?? []).map((o) => o.user_id)));
+  // Newest first, so the first row seen for a learner is the order they left last.
+  const lastOrder = new Map<string, NonNullable<typeof orders>[number]>();
+  for (const o of orders ?? []) if (!lastOrder.has(o.user_id)) lastOrder.set(o.user_id, o);
+  const ids = Array.from(lastOrder.keys());
   if (ids.length === 0) return summary;
 
   summary.warmup = await warmupStatus(now);
@@ -1081,7 +1131,8 @@ export async function runVodafoneSoonNudge(options: {
       recipients.push({
         userId: id,
         displayName: profile?.display_name ?? null,
-        language: nudgeLanguage(profile?.preferred_language),
+        language: checkoutLanguage(profile?.preferred_language, lastOrder.get(id)?.pricing_country),
+        waiting: waitingOrderOf(lastOrder.get(id)!),
       });
     }
   }
@@ -1095,9 +1146,16 @@ export async function runVodafoneSoonNudge(options: {
     origin,
     priority: "important",
     skipHoldout: true,
+    anyAccount: true,
     makeEvent: () => ({ type: "CHECKOUT_ABANDONED", bucket }),
     buildEmail: (r, unsubscribe) =>
-      vodafoneSoonEmail({ origin, displayName: r.displayName, language: r.language, unsubscribe }),
+      waitingOrderEmail({
+        origin,
+        displayName: r.displayName,
+        language: r.language,
+        unsubscribe,
+        order: r.waiting!,
+      }),
   });
   return summary;
 }
@@ -1120,7 +1178,15 @@ export async function sendNudgePreview(options: {
     kind === "day-one"
       ? dayOneNudgeEmail({ origin, displayName: null, language })
       : kind === "vodafone-soon"
-        ? vodafoneSoonEmail({ origin, displayName: null, language })
+        ? waitingOrderEmail({
+            origin,
+            displayName: null,
+            language,
+            order:
+              options.help === "binance"
+                ? { method: "binance", plan: "6m", amount: "7" }
+                : { method: "vodafone", plan: "6m", amount: "378" },
+          })
         : kind === "session-reminder"
           ? sessionReminderEmail({ origin, displayName: null, language })
           : kind === "reminder"

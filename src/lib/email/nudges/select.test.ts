@@ -5,14 +5,16 @@ import assert from "node:assert/strict";
 
 import { dedupeKeyFor, shouldNotify } from "@/lib/email/events";
 import {
-  VODAFONE_SOON_MAX_AGE_MS,
-  VODAFONE_SOON_MIN_AGE_MS,
+  WAITING_ORDER_MAX_AGE_MS,
+  WAITING_ORDER_MIN_AGE_MS,
+  WAITING_ORDER_STATUSES,
   BLOCKED_MAX_AGE_MS,
   BLOCKED_MIN_ORDERS,
   HOUR_MS,
   abandonedBucket,
   canEmailAccount,
   checkoutHelpFor,
+  checkoutLanguage,
   holdoutPercent,
   isDayOneCandidate,
   isHoldout,
@@ -129,8 +131,20 @@ test("the one-off for stuck payers: two weeks back, at least two orders", () => 
   assert.equal(BLOCKED_MIN_ORDERS, 2);
 });
 
-test("the Vodafone Cash email window: from ten minutes to three hours after the order opened", () => {
-  assert.equal(VODAFONE_SOON_MIN_AGE_MS, 10 * 60 * 1000);
-  assert.ok(VODAFONE_SOON_MAX_AGE_MS > VODAFONE_SOON_MIN_AGE_MS * 5, "a late scheduler run still catches the order");
-  assert.ok(VODAFONE_SOON_MAX_AGE_MS < 24 * 3_600_000);
+test("the waiting-order window: ten minutes to three hours, an order past its hour included, a cancelled one not", () => {
+  assert.equal(WAITING_ORDER_MIN_AGE_MS, 10 * 60 * 1000);
+  assert.equal(WAITING_ORDER_MAX_AGE_MS, 3 * HOUR_MS);
+  assert.deepEqual([...WAITING_ORDER_STATUSES], ["created", "pending", "expired"]);
+});
+
+test("checkoutLanguage: the saved language wins, otherwise the country the order was priced in", () => {
+  assert.equal(checkoutLanguage("tr", "eg"), "tr");
+  assert.equal(checkoutLanguage("en", "eg"), "en");
+  for (const country of ["eg", "sd", "IQ", " ma "]) {
+    assert.equal(checkoutLanguage(null, country), "ar", country);
+  }
+  assert.equal(checkoutLanguage(undefined, "mx"), "es");
+  assert.equal(checkoutLanguage(undefined, "tr"), "tr");
+  assert.equal(checkoutLanguage(undefined, "us"), "en");
+  assert.equal(checkoutLanguage(null, null), "en");
 });

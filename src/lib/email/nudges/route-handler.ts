@@ -7,7 +7,7 @@ import {
   runDayOneNudge,
   runReminderNudge,
   runSessionReminders,
-  runVodafoneSoonNudge,
+  runWaitingOrderNudge,
   sendNudgePreview,
 } from "@/lib/email/nudges/run";
 import { getRequestOrigin } from "@/lib/request-origin";
@@ -75,10 +75,22 @@ export async function handleNudgeRequest(
         : kind === "reminder"
           ? runReminderNudge
           : kind === "vodafone-soon"
-            ? runVodafoneSoonNudge
+            ? runWaitingOrderNudge
             : runSessionReminders;
-    const summary = await run({ origin, now: new Date(), dryRun: params.get("dry") === "1" });
-    return NextResponse.json(summary);
+    const dryRun = params.get("dry") === "1";
+    const summary = await run({ origin, now: new Date(), dryRun });
+    if (kind !== "session-reminder") return NextResponse.json(summary);
+
+    // The server's own timer calls the session reminders every five minutes, while GitHub's schedule
+    // can be hours late, so the waiting-order email rides on the same call to go out on time. The
+    // ledger keeps a learner from getting it twice, and a failure here never fails the reminders.
+    const waitingOrders = await runWaitingOrderNudge({ origin, now: new Date(), dryRun }).catch(
+      (error: unknown) => {
+        console.error("[cron:waiting-order-nudge] failed", error);
+        return { error: "The waiting-order run failed." };
+      },
+    );
+    return NextResponse.json({ ...summary, waitingOrders });
   } catch (error) {
     console.error(`[cron:${kind}-nudge] failed`, error);
     return NextResponse.json({ error: "The run failed." }, { status: 500 });

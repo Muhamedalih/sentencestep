@@ -9,7 +9,7 @@ import {
   nudgeLanguage,
   reminderEmail,
   sessionReminderEmail,
-  vodafoneSoonEmail,
+  waitingOrderEmail,
 } from "./copy";
 import type { NudgeLanguage } from "./copy";
 
@@ -305,15 +305,39 @@ test("sessionReminderEmail: carries the one-click unsubscribe link and headers w
   assert.match(email.text, /^Hi,/);
 });
 
-test("vodafoneSoonEmail: every language is short, links to the upgrade page, promises nothing extra, and Arabic is gender-neutral", () => {
+test("waitingOrderEmail: names the plan, the amount and only the way the learner chose, in every language", () => {
   for (const language of LANGUAGES) {
-    const email = vodafoneSoonEmail({ origin: ORIGIN, displayName: null, language });
-    assert.ok(email.subject.length > 5 && email.subject.length < 70, language);
-    assert.ok(email.html.includes(`${ORIGIN}/upgrade`), language);
-    assert.ok(email.text.includes(`${ORIGIN}/upgrade`), language);
-    assert.ok(!FORBIDDEN.test(email.text), language);
-    assert.ok(!/\$|USD|EGP|جنيه/.test(email.text), `no price in ${language}`);
+    const make = (method: "vodafone" | "binance", amount: string | null) =>
+      waitingOrderEmail({
+        origin: ORIGIN,
+        displayName: null,
+        language,
+        order: { method, plan: "6m", amount },
+      });
+    const vodafone = make("vodafone", "378");
+    const binance = make("binance", "7");
+    for (const email of [vodafone, binance]) {
+      assert.ok(email.subject.length > 5 && email.subject.length < 70, language);
+      assert.ok(email.html.includes(`${ORIGIN}/upgrade`), language);
+      assert.ok(email.text.includes(`${ORIGIN}/upgrade`), language);
+      assert.ok(!FORBIDDEN.test(email.text), language);
+      assert.ok(
+        !/بطاقة|\bcard\b|tarjeta|\bkart/i.test(email.text),
+        `${language} never blames a card`,
+      );
+    }
+    assert.match(vodafone.text, /378 (EGP|جنيه)/);
+    assert.ok(!/Binance|USDT/.test(vodafone.text), language);
+    assert.match(binance.text, /7 USDT/);
+    assert.match(binance.text, /Note|note/);
+    assert.ok(!/Vodafone|فودافون/.test(binance.text), language);
+    assert.ok(!/null|undefined/.test(make("binance", null).text), language);
   }
-  const ar = vodafoneSoonEmail({ origin: ORIGIN, displayName: null, language: "ar" });
+  const ar = waitingOrderEmail({
+    origin: ORIGIN,
+    displayName: null,
+    language: "ar",
+    order: { method: "binance", plan: "6m", amount: "7" },
+  });
   assert.ok(!/تقدر|بدأتِ|بدأت |تحبين/.test(ar.text), "no gendered address");
 });

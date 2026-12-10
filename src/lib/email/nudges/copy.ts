@@ -569,72 +569,131 @@ export function abandonedCheckoutEmail({
 }
 
 /**
- * The ten-minute Vodafone Cash email (owner's request 2026-11-24): someone opened a Vodafone Cash
- * order and ten minutes later it is still unpaid. Short and kind, a gentle "you can finish whenever
- * you like"; written without gender (an account has none), and with no price, offer or countdown.
+ * The waiting-order email: someone opened a Vodafone Cash or Binance Pay order and it is still unpaid.
+ * It names the plan and price they picked, what opens, the one step left and how to get help. Written
+ * without gender in Arabic (an account has none), with no countdown and no promise beyond what the
+ * method does (both open Premium by themselves when the transfer arrives).
  */
-interface VodafoneSoonCopy {
+export interface WaitingOrder {
+  method: "vodafone" | "binance";
+  plan: PlanId | null;
+  /** What to send, as the order itself says it: whole Egyptian pounds or USDT. Null when not known. */
+  amount: string | null;
+}
+
+interface WaitingOrderCopy {
   subject: string;
   preview: string;
   heading: string;
-  lead: string;
-  how: string;
+  picked: (plan: string, amount: string) => string;
+  pickedGeneric: string;
+  value: string;
+  vodafone: string;
+  binance: string;
   reply: string;
   cta: string;
+  amountVodafone: (amount: string) => string;
 }
 
-const VODAFONE_SOON: Record<NudgeLanguage, VodafoneSoonCopy> = {
+const WAITING_ORDER: Record<NudgeLanguage, WaitingOrderCopy> = {
   ar: {
-    subject: "يمكنك إكمال الدفع متى ما أحببت",
-    preview: "طلب فودافون كاش ما زال بانتظارك",
-    heading: "طلبك ما زال بانتظارك",
-    lead: "لاحظنا أن طلب تفعيل Premium عبر فودافون كاش لم يكتمل بعد، ربما نُسي أو شغلتك أمور أخرى.",
-    how: "يمكنك إكمال الدفع في أي وقت من صفحة الترقية، وتنفتح Premium تلقائياً عند وصول التحويل.",
-    reply: "وإن واجهتك أي مشكلة، ردّ على هذه الرسالة ونساعدك.",
-    cta: "أكمل الدفع",
+    subject: "باقي خطوة واحدة ويفتح لك Premium",
+    preview: "طلبك جاهز، وباقي التحويل فقط",
+    heading: "طلبك جاهز، وباقي التحويل فقط",
+    picked: (plan, amount) => `اخترت باقة ${plan} بسعر ${amount}، ولم يبقَ إلا إرسال المبلغ.`,
+    pickedGeneric: "اخترت باقة Premium، ولم يبقَ إلا إرسال المبلغ.",
+    value:
+      "بعدها تُفتح لك كل الدروس والقصص والمسلسلات من دون قفل. دفعة واحدة فقط، ولا يوجد تجديد تلقائي.",
+    vodafone:
+      "افتح صفحة الترقية، اختر فودافون كاش، وحوّل المبلغ من محفظتك. يتفعّل Premium تلقائياً عند وصول التحويل.",
+    binance:
+      "افتح صفحة الترقية، اختر Binance Pay، وأرسل المبلغ مع كتابة رمز الطلب في خانة الملاحظة (Note). يتفعّل Premium تلقائياً عند وصول التحويل، وخطوات التحويل مشروحة في الصفحة.",
+    reply: "وإن توقفت عند أي خطوة، ردّ على هذه الرسالة بجملة واحدة ونساعدك حتى يكتمل الدفع.",
+    cta: "أكمل الدفع الآن",
+    amountVodafone: (amount) => `${amount} جنيه`,
   },
   es: {
-    subject: "Puedes completar el pago cuando quieras",
-    preview: "Tu pedido de Vodafone Cash sigue esperando",
-    heading: "Tu pedido sigue esperando",
-    lead: "Vimos que tu pedido de Premium con Vodafone Cash aún no se completó; quizá se olvidó o te surgió algo.",
-    how: "Puedes terminar el pago en cualquier momento desde la página de Premium, y Premium se activa solo cuando llega la transferencia.",
-    reply: "Si tuviste algún problema, responde a este correo y te ayudamos.",
+    subject: "Te falta un paso para abrir Premium",
+    preview: "Tu pedido está listo, solo falta la transferencia",
+    heading: "Tu pedido está listo, solo falta la transferencia",
+    picked: (plan, amount) =>
+      `Elegiste el plan de ${plan} por ${amount}; solo queda enviar el importe.`,
+    pickedGeneric: "Elegiste un plan Premium; solo queda enviar el importe.",
+    value:
+      "Después se abren todas las lecciones, historias y series. Es un solo pago, sin renovación automática.",
+    vodafone:
+      "Abre la página de Premium, elige Vodafone Cash y transfiere el importe desde tu billetera. Premium se activa solo cuando llega la transferencia.",
+    binance:
+      "Abre la página de Premium, elige Binance Pay y envía el importe con el código del pedido en la nota (Note). Premium se activa solo cuando llega la transferencia, y la página explica cada paso.",
+    reply:
+      "Si te quedaste en algún paso, responde a este correo con una frase y te ayudamos a terminar.",
     cta: "Completar el pago",
+    amountVodafone: (amount) => `${amount} EGP`,
   },
   tr: {
-    subject: "Ödemeyi istediğiniz zaman tamamlayabilirsiniz",
-    preview: "Vodafone Cash siparişiniz sizi bekliyor",
-    heading: "Siparişiniz sizi bekliyor",
-    lead: "Vodafone Cash ile Premium siparişinizin henüz tamamlanmadığını gördük; belki unutuldu ya da başka bir iş çıktı.",
-    how: "Ödemeyi istediğiniz zaman yükseltme sayfasından tamamlayabilirsiniz; transfer ulaşınca Premium kendiliğinden açılır.",
-    reply: "Bir sorun yaşadıysanız bu e-postayı yanıtlayın, yardımcı olalım.",
+    subject: "Premium'un açılmasına tek adım kaldı",
+    preview: "Siparişiniz hazır, yalnızca transfer kaldı",
+    heading: "Siparişiniz hazır, yalnızca transfer kaldı",
+    picked: (plan, amount) =>
+      `${plan} planı seçtiniz (${amount}); geriye yalnızca tutarı göndermek kaldı.`,
+    pickedGeneric: "Bir Premium planı seçtiniz; geriye yalnızca tutarı göndermek kaldı.",
+    value: "Ardından tüm dersler, hikayeler ve diziler açılır. Tek ödeme, otomatik yenileme yok.",
+    vodafone:
+      "Yükseltme sayfasını açın, Vodafone Cash'i seçin ve tutarı cüzdanınızdan gönderin. Transfer ulaşınca Premium kendiliğinden açılır.",
+    binance:
+      "Yükseltme sayfasını açın, Binance Pay'i seçin ve tutarı, not (Note) alanına sipariş kodunu yazarak gönderin. Transfer ulaşınca Premium kendiliğinden açılır; adımlar sayfada anlatılıyor.",
+    reply:
+      "Bir adımda takıldıysanız bu e-postayı tek cümleyle yanıtlayın, tamamlamanıza yardımcı olalım.",
     cta: "Ödemeyi tamamla",
+    amountVodafone: (amount) => `${amount} EGP`,
   },
   en: {
-    subject: "You can finish your payment whenever you like",
-    preview: "Your Vodafone Cash order is still waiting",
-    heading: "Your order is still waiting",
-    lead: "We noticed your Premium order with Vodafone Cash hasn't been completed yet; maybe it slipped your mind or something came up.",
-    how: "You can finish the payment any time from the upgrade page, and Premium opens by itself when the transfer arrives.",
-    reply: "If anything got in the way, just reply to this email and we'll help.",
+    subject: "One step left and Premium opens",
+    preview: "Your order is ready, only the transfer is left",
+    heading: "Your order is ready, only the transfer is left",
+    picked: (plan, amount) =>
+      `You picked the ${plan} plan for ${amount}; all that's left is sending the amount.`,
+    pickedGeneric: "You picked a Premium plan; all that's left is sending the amount.",
+    value:
+      "Then every lesson, story and series opens for you. It's one payment, with no auto-renewal.",
+    vodafone:
+      "Open the upgrade page, choose Vodafone Cash and transfer the amount from your wallet. Premium opens by itself when the transfer arrives.",
+    binance:
+      "Open the upgrade page, choose Binance Pay and send the amount with your order code in the note. Premium opens by itself when the transfer arrives, and the page shows every step.",
+    reply:
+      "If you got stuck on any step, reply to this email with one sentence and we'll help you finish.",
     cta: "Finish paying",
+    amountVodafone: (amount) => `${amount} EGP`,
   },
 };
 
-export function vodafoneSoonEmail({
+export function waitingOrderEmail({
   origin,
   displayName,
   language,
   unsubscribe,
-}: NudgeEmailInput): EmailContent {
-  const v = VODAFONE_SOON[language];
+  order,
+}: NudgeEmailInput & { order: WaitingOrder }): EmailContent {
+  const w = WAITING_ORDER[language];
+  const amount =
+    order.amount === null
+      ? null
+      : order.method === "vodafone"
+        ? w.amountVodafone(order.amount)
+        : `${order.amount} USDT`;
   return render(language, {
-    subject: v.subject,
-    preview: v.preview,
-    heading: v.heading,
-    paragraphs: [v.lead, v.how, v.reply],
-    cta: v.cta,
+    subject: w.subject,
+    preview: w.preview,
+    heading: w.heading,
+    paragraphs: [
+      order.plan && amount
+        ? w.picked(CHECKOUT[language].planLabel[order.plan], amount)
+        : w.pickedGeneric,
+      w.value,
+      order.method === "vodafone" ? w.vodafone : w.binance,
+      w.reply,
+    ],
+    cta: w.cta,
     ctaUrl: `${origin}/upgrade`,
     settingsUrl: `${origin}/learn/settings`,
     displayName,
