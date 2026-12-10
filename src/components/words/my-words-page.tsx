@@ -263,7 +263,7 @@ export interface SavedWordsTileData {
 function SavedWordsTile({ saved, t }: { saved: SavedWordsTileData; t: Dictionary }) {
   return (
     <Link
-      href="/learn/words/saved"
+      href="/learn/saved?tab=words"
       prefetch={false}
       className="bg-card border-border hover:border-primary/40 focus-visible:ring-ring mt-3 flex items-center gap-4 rounded-2xl border px-[18px] py-4 transition-colors duration-150 outline-none focus-visible:ring-2 md:mt-4 md:px-7"
     >

@@ -7,13 +7,14 @@ import { DashboardChrome } from "@/components/app/dashboard-chrome";
 import { ViewerLearnSidebar } from "@/components/app/viewer-learn-sidebar";
 import { ReportProblemButton } from "@/components/app/report-problem-button";
 import { isAdmin } from "@/lib/admin/access";
+import { fetchDueCardCount } from "@/lib/cards/queries";
+import { getEffectiveFeatures } from "@/lib/features/queries";
 import { LearnLanguagePicker } from "@/components/app/learn-language-picker";
 import { LEARN_LANGUAGE_ASKED_COOKIE } from "@/lib/learn-language";
 import { getLearnLanguage, isGermanOpen } from "@/lib/learn-language-server";
 import { getRolloutAccess } from "@/lib/rollouts/queries";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { fetchStreak } from "@/lib/supabase/queries/progress";
-import { fetchMySavedSentencesCount } from "@/lib/supabase/queries/saved-sentences";
 
 /**
  * The dashboard chrome (header + sidebar) for every /learn/* page except
@@ -48,13 +49,18 @@ export default async function LearnDashboardLayout({ children }: { children: Rea
   // (matching every other isAdmin() call site in the app, e.g. the Home
   // dashboard page.tsx) rather than being gated behind `user` — it has its own
   // non-production dev-cookie override that works without a real session.
-  // None of them depends on another (the saved-items count needs only
+  // None of them depends on another (the count of due saved words needs only
   // user.id), so they used to wait on isAdmin's role lookup for no reason,
   // adding a full round trip to every dashboard page.
   const user = await getCurrentUser();
-  const [isAdminUser, savedCount, streak] = await Promise.all([
+  const [isAdminUser, savedDue, streak] = await Promise.all([
     isAdmin(),
-    user ? fetchMySavedSentencesCount(user.id) : 0,
+    // The dot on «محفوظاتي»: saved words wait for review. A failed read draws no dot, never an error page.
+    user
+      ? getEffectiveFeatures()
+          .then((features) => (features.personalCards.page ? fetchDueCardCount(user.id) : 0))
+          .catch(() => 0)
+      : 0,
     // The phone bar's streak flame (permission phoneProfileBar): one row, read only for whoever it is open to.
     user
       ? getRolloutAccess()
@@ -73,7 +79,7 @@ export default async function LearnDashboardLayout({ children }: { children: Rea
         header={
           <AppHeader
             user={user}
-            savedCount={savedCount}
+            savedDue={savedDue}
             learnLanguage={learnLanguage}
             streak={streak}
           />

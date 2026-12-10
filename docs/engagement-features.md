@@ -11,7 +11,7 @@ the live site only admins see anything until a feature is set to **On**.
 | ------------------------ | ------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------ |
 | Dictation                | "Dictation" toggle under the lesson title                           | Normal, Stories, Conversation | works                                                  |
 | From memory              | Button on the lesson-completion screen                              | Normal, Stories, Conversation | works                                                  |
-| Personal word cards      | Star on the current-word label, `/learn/cards`, Anki export         | save star: Normal, Stories    | sign-in prompt                                         |
+| Personal word cards      | Star on the current-word label, `/learn/saved`, Anki export         | save star: Normal, Stories    | sign-in prompt                                         |
 | Daily session            | Card at the top of Home, `/learn/session`                           | global                        | sign-in prompt                                         |
 | Daily quests             | Card on Home, quest lines on the completion screen                  | global                        | sign-in prompt                                         |
 | Badges                   | Completion-screen celebration, `/learn/achievements`, header trophy | global                        | sign-in prompt                                         |

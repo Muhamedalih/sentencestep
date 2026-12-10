@@ -2,12 +2,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { MyWordsList, MyWordsOverview, isBankListView } from "@/components/words/my-words-page";
-import { SavedWordsView } from "@/components/words/saved-words-view";
 import { fetchSavedCards } from "@/lib/cards/queries";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { fallbackDictionary, getDictionary } from "@/lib/i18n/dictionary";
 import { getLocale } from "@/lib/i18n/get-locale";
-import { dirFor } from "@/lib/i18n/locales";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { fetchBankStates, isMissingBankSchema } from "@/lib/supabase/queries/learner-words";
 import { bankOverview, shelveBank } from "@/lib/word-bank/shelves";
@@ -26,9 +24,8 @@ export const metadata: Metadata = { title: "My Words" };
  * goes back to Home. One read (the learner's own rows); a project without the table, or a failed
  * read, shows an empty bank instead of an error.
  *
- * It is also where the words saved with the star live ("Personal word cards"): a tile at the foot
- * of the overview opens them, and a learner who has the saved words but not the bank sees them here
- * directly (the section is then just that place).
+ * The words saved with the star ("Personal word cards") live in «محفوظاتي» (/learn/saved): a tile at the
+ * foot of the overview opens them, and a learner who has the saved words but not the bank is sent there.
  */
 export default async function MyWordsPage({
   searchParams,
@@ -49,16 +46,8 @@ export default async function MyWordsPage({
   }
 
   if (!features.rollouts.wordBank) {
-    // The saved words only: no bank to show, so the section is the saved list itself.
-    const cards = await fetchSavedCards(user.id).catch(() => []);
-    return (
-      <SavedWordsView
-        cards={cards}
-        heading={(locale ? getDictionary(locale) : fallbackDictionary).myWords.title}
-        dir={locale ? dirFor(locale) : "ltr"}
-        t={locale ? getDictionary(locale) : fallbackDictionary}
-      />
-    );
+    // The saved words only: no bank to show, and they have a page of their own.
+    redirect("/learn/saved?tab=words");
   }
 
   const [todayISO, states, params, savedCards] = await Promise.all([

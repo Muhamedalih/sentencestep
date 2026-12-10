@@ -9,8 +9,8 @@ import { useLocale } from "@/components/providers/locale-provider";
 const NOTICE_MS = 9000;
 
 /**
- * The one-time note after a learner's very first saved word: the word went to «كلماتي» → Saved
- * words, not somewhere they would have to guess. A quiet card at the top of the screen (it never
+ * The one-time note after a learner's very first saved word: the word went to «محفوظاتي», not
+ * somewhere they would have to guess. A quiet card at the top of the screen (it never
  * takes the typing focus, so the sentence carries on), closed by its button or after a few seconds.
  * Its link opens the saved words in a new tab so the lesson in progress is not left.
  */
@@ -35,7 +35,7 @@ export function SavedWordsNotice({ onClose }: { onClose: () => void }) {
             {t.myCards.savedNoticeBody}
           </p>
           <a
-            href="/learn/words/saved"
+            href="/learn/saved?tab=words"
             target="_blank"
             rel="noopener"
             className="text-primary mt-2 inline-block text-[13.5px] font-semibold hover:underline"
