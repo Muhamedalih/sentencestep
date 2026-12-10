@@ -214,7 +214,7 @@ function Book({ topic }: { topic: BannerTopic }) {
 /**
  * The words half of the phone's Home (permission phoneTwoMaps): the small green box with the number of
  * words learned and the book shelf, then every topic of the three levels in one map, each cut into
- * numbered parts of five words (see word-ladder/parts.ts). A part opens as one round. It is drawn from
+ * numbered parts of four words (three where needed) (see word-ladder/parts.ts). A part opens as one round. It is drawn from
  * the topic list Home already has and the learner's finished words, so nothing else is read.
  */
 export function WordsMap({
