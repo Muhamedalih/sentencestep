@@ -7,25 +7,27 @@ import { buildQueue } from "@/lib/word-ladder/sequence";
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `w${i + 1}`);
 const sizes = (n: number) => splitParts(ids(n)).map((part) => part.length);
 
-test("a topic is cut into parts of five, and a lone last word joins the part before", () => {
+test("a topic is cut into parts of four, with threes only where the count needs them", () => {
   assert.deepEqual(sizes(0), []);
   assert.deepEqual(sizes(1), [1]);
-  assert.deepEqual(sizes(25), [5, 5, 5, 5, 5]);
-  assert.deepEqual(sizes(30), [5, 5, 5, 5, 5, 5]);
-  assert.deepEqual(sizes(31), [5, 5, 5, 5, 5, 6]);
-  assert.deepEqual(sizes(28), [5, 5, 5, 5, 5, 3]);
+  assert.deepEqual(sizes(25), [4, 4, 4, 4, 3, 3, 3]);
+  assert.deepEqual(sizes(30), [4, 4, 4, 4, 4, 4, 3, 3]);
+  assert.deepEqual(sizes(31), [4, 4, 4, 4, 4, 4, 4, 3]);
+  assert.deepEqual(sizes(28), [4, 4, 4, 4, 4, 4, 4]);
   assert.deepEqual(splitParts(ids(31)).flat(), ids(31));
 });
 
 test("parts read their state from the finished words, and the open one is the first with a word left", () => {
-  const met = new Set(["w1", "w2", "w3", "w4", "w5", "w6", "w11"]);
+  const met = new Set(["w1", "w2", "w3", "w4", "w5", "w11"]);
   const parts = partProgress(ids(25), met);
   assert.deepEqual(
     parts.map((part) => [part.met, part.done]),
     [
-      [5, true],
+      [4, true],
       [1, false],
       [1, false],
+      [0, false],
+      [0, false],
       [0, false],
       [0, false],
     ],
@@ -36,17 +38,17 @@ test("parts read their state from the finished words, and the open one is the fi
 
 test("a part is played whole, and the topic's count leaves its own words out", () => {
   const words = ids(25).map((id) => ({ id }));
-  const plan = planPart(words, 2, new Set(["w1", "w2", "w3", "w4", "w5", "w6", "other"]));
+  const plan = planPart(words, 2, new Set(["w1", "w2", "w3", "w4", "w5", "other"]));
   assert.deepEqual(
     plan?.words.map((word) => word.id),
-    ["w6", "w7", "w8", "w9", "w10"],
+    ["w5", "w6", "w7", "w8"],
   );
-  assert.deepEqual([plan?.number, plan?.count, plan?.done, plan?.total], [2, 5, 5, 25]);
-  assert.equal(planPart(words, 6, new Set()), null);
+  assert.deepEqual([plan?.number, plan?.count, plan?.done, plan?.total], [2, 7, 4, 25]);
+  assert.equal(planPart(words, 8, new Set()), null);
 });
 
-test("a part's five words are all met, spelled, heard and typed, and no word follows itself into a test", () => {
-  for (const size of [5, 6]) {
+test("a part's words are all met, spelled, heard and typed, and no word follows itself into a test", () => {
+  for (const size of [3, 4]) {
     const words = ids(size).map((id, index) => ({
       id,
       word: ["apple", "bread", "cheese", "butter", "honey", "grape"][index]!,

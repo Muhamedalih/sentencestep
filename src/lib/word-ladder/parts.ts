@@ -1,23 +1,24 @@
 /**
- * A topic cut into numbered parts of five words (the phone's words map, permission phoneTwoMaps):
- * part 1 is its first five words, part 2 the next five, and so on. A part is played as one round of
- * the ladder. Nothing is stored about parts: which of them are finished is worked out from the words
- * the learner has finished. Pure and client-safe.
+ * A topic cut into numbered parts of four words, three only where the count needs it (the phone's
+ * words map, permission phoneTwoMaps): the same split as the laptop's rounds (roundSizes), which the
+ * order of a round is built for (five words gave every lesson 25 screens or more, and the fifth word
+ * met its letters right after meeting it). A part is played as one round of the ladder. Nothing is
+ * stored about parts: which of them are finished is worked out from the words the learner has
+ * finished. Pure and client-safe.
  */
 
-import type { RoundPlan } from "@/lib/word-ladder/rounds";
+import { LADDER_ROUND_SIZE, roundSizes, type RoundPlan } from "@/lib/word-ladder/rounds";
 
-/** Words in a part. */
-export const PART_SIZE = 5;
+/** Words in a part (a few parts have three). */
+export const PART_SIZE = LADDER_ROUND_SIZE;
 
-/** The topic's words cut into parts. A single word left over joins the part before it (31 words: the last part has six). */
+/** The topic's words cut into parts, in order: fours, then the threes the count needs (25 words: four fours and three threes; 5 words: a three and a two). */
 export function splitParts<T>(words: readonly T[]): T[][] {
   const parts: T[][] = [];
-  for (let from = 0; from < words.length; from += PART_SIZE)
-    parts.push(words.slice(from, from + PART_SIZE));
-  if (parts.length > 1 && parts[parts.length - 1]!.length === 1) {
-    const [left] = parts.pop()!;
-    parts[parts.length - 1]!.push(left!);
+  let from = 0;
+  for (const size of roundSizes(words.length)) {
+    parts.push(words.slice(from, from + size));
+    from += size;
   }
   return parts;
 }

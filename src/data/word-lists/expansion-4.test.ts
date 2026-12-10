@@ -95,11 +95,11 @@ test("every word has its pronunciation, and its type (linking words have none of
   }
 });
 
-test("a part on the words map is one of the topic's five sets", () => {
+test("a topic of 25 words makes seven parts on the words map (four fours, three threes)", () => {
   for (const group of EXPANSION_4_GROUPS) {
     assert.deepEqual(
       splitParts(group.words).map((part) => part.length),
-      [5, 5, 5, 5, 5],
+      [4, 4, 4, 4, 3, 3, 3],
     );
   }
 });
