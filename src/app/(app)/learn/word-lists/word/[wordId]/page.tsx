@@ -55,10 +55,12 @@ export default async function SingleWordPage({
     getDefaultPronunciationVoiceId(),
     getLearnerToday(),
   ]);
-  const built = buildLadderWords(group.words, checks).find((word) => word.id === wordId);
+  const voiceId = (await resolveWordGroupPlaybackVoiceId(group, defaultVoiceId)) ?? null;
+  const built = buildLadderWords(group.words, { ...checks, voiceId }).find(
+    (word) => word.id === wordId,
+  );
   if (!built) redirect(WORD_LIST_HREF);
 
-  const voiceId = (await resolveWordGroupPlaybackVoiceId(group, defaultVoiceId)) ?? null;
   return (
     <SingleWordRound
       word={{ ...built, topic: { id: group.id, title: group.title, voiceId } }}

@@ -2,6 +2,7 @@
 
 import { isTrackableWord, normalizeMistakeWord } from "@/lib/mistakes/normalize";
 import { tokenize } from "@/lib/typing";
+import { secondVoiceFor } from "@/lib/voice/german-voice-pair";
 import { hashText, normalizeTextForVoice } from "@/lib/voice/resolution";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import {
@@ -337,6 +338,12 @@ export async function resolvePronunciationAudioAction(input: {
 
   const cached = await lookupCachedAudioUrl(text, voiceId);
   if (cached) return cached;
+
+  // A Word Lists topic with two voices keeps each word in ONE of them (see german-voice-pair.ts). The
+  // ladder asks for the right one; a screen that only knows the topic's voice (Learn, Practice, Review)
+  // finds the other person's words here instead of falling back to the browser's speech.
+  const second = contentType === "word" ? secondVoiceFor(voiceId) : null;
+  if (second) return lookupCachedAudioUrl(text, second);
 
   if (contentType !== "sentence_word" && contentType !== "book_sentence_word") return null;
 

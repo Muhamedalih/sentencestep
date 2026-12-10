@@ -1,16 +1,28 @@
 /**
- * German Word Lists are spoken by two people, a woman and a man, each word by ONE of them: in a topic's
+ * Word Lists topics spoken by two people: every German topic, and the English topics of the fourth
+ * expansion (src/data/word-lists/expansion-4.ts). German Word Lists are spoken by two people, a woman and a man, each word by ONE of them: in a topic's
  * words (by their order) the 1st, 3rd, 5th... are the woman's and the 2nd, 4th... the man's, so a round of
  * four consecutive words has two of each. The topic's own voice (word_groups.voice_id) is the woman; this
  * module names the man who goes with her. Both are studio voices made on the owner's PC
- * (scripts/voice-studio, whose `words:<id>~f` / `~m` halves use the same rule).
+ * (scripts/voice-studio, whose `words:<id>~f` / `~m` halves use the same rule). The English pair are two
+ * American ElevenLabs voices, Matilda and Brian, with the same turn-taking.
  */
 export const GERMAN_FEMALE_VOICE_ID = "voicestudio-8a6b1085";
 export const GERMAN_MALE_VOICE_ID = "voicestudio-29633a7a";
 
-/** The man's voice that pairs with this voice, or null when the voice has no pair (every English topic). */
+/** The English pair (ElevenLabs, American): Matilda and Brian. */
+export const ENGLISH_FEMALE_VOICE_ID = "elevenlabs-xrexe9ykig1wjnnlvkgx";
+export const ENGLISH_MALE_VOICE_ID = "elevenlabs-npczcjzi2devnbz1zqrb";
+
+/** The woman's voice (the topic's own) -> the man's that goes with it. */
+const PAIRS = new Map<string, string>([
+  [GERMAN_FEMALE_VOICE_ID, GERMAN_MALE_VOICE_ID],
+  [ENGLISH_FEMALE_VOICE_ID, ENGLISH_MALE_VOICE_ID],
+]);
+
+/** The man's voice that pairs with this voice, or null when the voice has no pair (a topic with one voice). */
 export function secondVoiceFor(voiceId: string | null | undefined): string | null {
-  return voiceId === GERMAN_FEMALE_VOICE_ID ? GERMAN_MALE_VOICE_ID : null;
+  return (voiceId && PAIRS.get(voiceId)) || null;
 }
 
 /**

@@ -2,14 +2,18 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  ENGLISH_FEMALE_VOICE_ID,
+  ENGLISH_MALE_VOICE_ID,
   GERMAN_FEMALE_VOICE_ID,
   GERMAN_MALE_VOICE_ID,
   secondVoiceFor,
   voiceForWordAt,
 } from "./german-voice-pair";
 
-test("the German woman has the German man as her pair, no other voice has one", () => {
+test("the German and the English woman each have their man as a pair, no other voice has one", () => {
   assert.equal(secondVoiceFor(GERMAN_FEMALE_VOICE_ID), GERMAN_MALE_VOICE_ID);
+  assert.equal(secondVoiceFor(ENGLISH_FEMALE_VOICE_ID), ENGLISH_MALE_VOICE_ID);
+  assert.equal(secondVoiceFor(ENGLISH_MALE_VOICE_ID), null);
   assert.equal(secondVoiceFor("some-english-voice"), null);
   assert.equal(secondVoiceFor(null), null);
 });
