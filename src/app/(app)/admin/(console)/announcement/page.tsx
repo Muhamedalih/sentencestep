@@ -33,8 +33,8 @@ export default async function AdminAnnouncementPage() {
       <div>
         <h1 className="text-3xl font-semibold tracking-tight">Announcement</h1>
         <p className="text-muted-foreground mt-1 max-w-3xl">
-          The «series section» push to everyone who turned the bell on. Each person gets it once, in
-          their own language, and tapping it opens the series page. A sent notification cannot be
+          The «four new series» push to everyone who turned the bell on. Each person gets it once,
+          in their own language, and tapping it opens the series page. A sent notification cannot be
           recalled.
         </p>
         <p className="mt-2 text-sm">

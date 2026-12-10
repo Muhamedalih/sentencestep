@@ -12,22 +12,23 @@ import { PushSubscriptionGoneError, type PushPayload } from "@/lib/push/send";
 import type { PushSubscriptionRecord } from "@/lib/push/subscriptions";
 
 /** The campaign's name in the ledger. A new announcement needs a new name, or nobody receives it. */
-export const SERIES_CAMPAIGN = "series-launch";
+export const SERIES_CAMPAIGN = "series-round-three";
 
+/** The four new series of December 2026; the story told is the first episode of Six Penguins. */
 export const SERIES_ANNOUNCEMENT: Record<SupportLocale, PushPayload> = {
   ar: {
-    title: "🤫 أضفنا شيئًا جديدًا…",
-    body: "لن نخبرك بكل شيء. لكنّ الحلقة الأولى تنتهي بسؤال لن تستطيع تجاهله. قسم المسلسلات أصبح متاحًا الآن.",
+    title: "🐧 كانوا ستة. هذا الصباح خمسة.",
+    body: "البوابة مقفلة، والجدار عالٍ، والبطاريق لا تطير. فأين ذهب بوتون؟ أربعة مسلسلات جديدة، واحد لكل مستوى.",
     url: "/learn/passages/series",
   },
   es: {
-    title: "🤫 Hemos añadido algo nuevo…",
-    body: "No te lo vamos a contar todo. Pero el primer episodio termina con una pregunta que no podrás ignorar. La sección de series ya está disponible.",
+    title: "🐧 Eran seis. Esta mañana hay cinco.",
+    body: "La puerta está cerrada, el muro es alto y los pingüinos no vuelan. ¿Dónde está Button? Cuatro series nuevas, una para cada nivel.",
     url: "/learn/passages/series",
   },
   tr: {
-    title: "🤫 Yeni bir şey ekledik…",
-    body: "Her şeyi anlatmayacağız. Ama ilk bölüm, görmezden gelemeyeceğin bir soruyla bitiyor. Diziler bölümü artık açık.",
+    title: "🐧 Altı taneydiler. Bu sabah beş.",
+    body: "Kapı kilitli, duvar yüksek, penguenler uçamaz. Peki Button nerede? Her seviyeye bir tane, dört yeni dizi.",
     url: "/learn/passages/series",
   },
 };
