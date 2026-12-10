@@ -8,6 +8,7 @@ import {
   WORD_LIST_ELEVENLABS_STABILITY,
   wordListModelFor,
 } from "@/lib/voice/content-provider-map";
+import { secondVoiceFor, voiceForWordAt } from "@/lib/voice/german-voice-pair";
 import type { TTSProvider } from "@/lib/voice/provider";
 import { createProviderForSource } from "@/lib/voice/provider-registry";
 import { cacheKeyParts } from "@/lib/voice/resolution";
@@ -107,14 +108,19 @@ export async function generateWordGroupVoiceDraft(
   supabase: DbClient,
   groupId: string,
   forceWordIds?: ReadonlySet<string>,
-  options: { deadlineMs?: number } = {},
+  options: {
+    deadlineMs?: number;
+    /** Set by this function itself for a topic with two voices: only the words this voice speaks. */
+    onlyVoiceId?: string;
+  } = {},
 ): Promise<VoiceGenerationOutcome> {
   const deadlineAt = Date.now() + (options.deadlineMs ?? DEFAULT_GENERATION_DEADLINE_MS);
 
   const { data: words, error: wordsError } = await supabase
     .from("vocabulary_words")
     .select("id, target_word")
-    .eq("group_id", groupId);
+    .eq("group_id", groupId)
+    .order("order_index");
   if (wordsError)
     return { generated: 0, skipped: 0, failed: 0, error: "Couldn't load the word group's words." };
   if (!words || words.length === 0) return { generated: 0, skipped: 0, failed: 0 };
@@ -150,6 +156,29 @@ export async function generateWordGroupVoiceDraft(
     }
   }
 
+  // A topic with two voices (see german-voice-pair.ts) is made in two halves, each word in the voice
+  // that speaks it, so nobody's words are ever made (or paid for) in the other person's voice.
+  const topicVoiceId = candidateVoiceId;
+  const secondVoiceId = usingGroupVoice ? secondVoiceFor(topicVoiceId) : null;
+  if (secondVoiceId && !options.onlyVoiceId) {
+    const total: VoiceGenerationOutcome = { generated: 0, skipped: 0, failed: 0 };
+    for (const onlyVoiceId of [topicVoiceId, secondVoiceId]) {
+      const half = await generateWordGroupVoiceDraft(supabase, groupId, forceWordIds, {
+        deadlineMs: Math.max(0, deadlineAt - Date.now()),
+        onlyVoiceId,
+      });
+      total.generated += half.generated;
+      total.skipped += half.skipped;
+      total.failed += half.failed;
+      if (half.error) total.error = total.error ? `${total.error} ${half.error}` : half.error;
+    }
+    return total;
+  }
+  if (secondVoiceId && options.onlyVoiceId) candidateVoiceId = options.onlyVoiceId;
+  const spokenWords = secondVoiceId
+    ? words.filter((_, index) => voiceForWordAt(topicVoiceId, index) === candidateVoiceId)
+    : words;
+
   const { data: voiceRow } = await supabase
     .from("voices")
     .select("id, provider_voice_id, source")
@@ -164,7 +193,7 @@ export async function generateWordGroupVoiceDraft(
     return {
       generated: 0,
       skipped: 0,
-      failed: words.length,
+      failed: spokenWords.length,
       error: `The Word Lists voice (${candidateVoiceId}) is missing or isn't an Edge-TTS, Fish Audio or (for a group's own voice) ElevenLabs voice.`,
     };
   }
@@ -188,7 +217,7 @@ export async function generateWordGroupVoiceDraft(
       ? { ...NEUTRAL_VOICE_SETTINGS, stability: WORD_LIST_ELEVENLABS_STABILITY }
       : NEUTRAL_VOICE_SETTINGS;
 
-  const keyedWords = (words as VocabularyWordRow[]).map((word) => ({
+  const keyedWords = (spokenWords as VocabularyWordRow[]).map((word) => ({
     word,
     key: cacheKeyParts(word.target_word, voiceId, generationVersion),
   }));

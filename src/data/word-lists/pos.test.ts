@@ -7,7 +7,11 @@ import { wordGroups } from "@/data/word-lists";
 import { WORD_POS_VALUES } from "@/types/word-lists";
 
 test("every word that has an IPA fallback has a word type, so the badge never goes missing for shipped content", () => {
-  const missing = Object.keys(WORD_IPA).filter((word) => !(word in WORD_POS));
+  // Linking words are none of the four types, so they show no badge.
+  const linking = ["although", "despite", "whereas"];
+  const missing = Object.keys(WORD_IPA).filter(
+    (word) => !(word in WORD_POS) && !linking.includes(word),
+  );
   assert.deepEqual(missing, []);
 });
 
