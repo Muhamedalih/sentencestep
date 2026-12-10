@@ -321,7 +321,9 @@ export function LadderRound({
   );
 
   const step: LadderStep | null = card?.step ?? null;
-  const audio = step === "meet" || step === "listen" || step === "type";
+  // Every screen says its word the moment it opens (meaning and letters too, not only meet,
+  // listen and type), so the learner hears each word at every step.
+  const audio = step !== null;
   const replay = useCallback(() => settingsRef.current?.replay(), []);
 
   // Position of this screen inside its kind ("1 of 4"). The screens a miss adds carry no position:
