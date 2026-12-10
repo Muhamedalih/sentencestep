@@ -507,7 +507,7 @@ export const EMPLOYEE_EPISODES: PassageSeed[] = [
       },
     ],
     closing: {
-      en: "What contradiction is at the centre of this episode?",
+      en: "What contradiction is at the center of this episode?",
       ar: "ما التناقض الذي تدور حوله هذه الحلقة؟",
       options: [
         {

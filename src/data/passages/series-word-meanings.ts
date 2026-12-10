@@ -2902,13 +2902,14 @@ export const SERIES_WORD_MEANINGS: Readonly<
     was: ["كان", "estaba", "-iyordu"],
     trembling: ["يرتجف", "temblando", "titriyor"],
   },
-  "My mother was in hospital that day. She told me, 'Go and play. I'll watch you on television.'": {
-    "i'll": ["سـ (أنا)", "(yo) voy a", "ben -eceğim"],
-    watch: ["أشاهد", "ver", "izlemek"],
-    you: ["ـك", "te", "seni"],
-    on: ["في", "en", "-de"],
-    television: ["التلفاز", "televisión", "televizyon"],
-  },
+  "My mother was in the hospital that day. She told me, 'Go and play. I'll watch you on television.'":
+    {
+      "i'll": ["سـ (أنا)", "(yo) voy a", "ben -eceğim"],
+      watch: ["أشاهد", "ver", "izlemek"],
+      you: ["ـك", "te", "seni"],
+      on: ["في", "en", "-de"],
+      television: ["التلفاز", "televisión", "televizyon"],
+    },
   "The other team was Harford, the best in the league. They looked warm, tall and very dry.": {
     other: ["الآخر", "otro", "diğer"],
     team: ["الفريق", "equipo", "takım"],
