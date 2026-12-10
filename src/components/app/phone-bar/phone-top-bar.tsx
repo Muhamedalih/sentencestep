@@ -146,12 +146,12 @@ export function Group({ children }: { children: ReactNode }) {
  */
 export function PhoneTopBar({
   user,
-  savedCount,
+  savedDue,
   streak,
   learnLanguage,
 }: {
   user: CurrentUser;
-  savedCount?: number;
+  savedDue?: number;
   streak: StreakState | null;
   /** The language being learned where German is open (germanTrack); undefined = no language row. */
   learnLanguage?: TargetLanguage;
@@ -219,7 +219,7 @@ export function PhoneTopBar({
             <Bookmark className="size-4" style={{ color: PHONE_BAR.saved.ink }} />
           </span>
           <span className="text-[14px] font-bold text-white max-[355px]:hidden">{s.saved}</span>
-          {Boolean(savedCount) && (
+          {Boolean(savedDue) && (
             <span
               className="pointer-events-none absolute top-0.5 left-7 size-2 rounded-full bg-[#e4607a]"
               aria-hidden="true"

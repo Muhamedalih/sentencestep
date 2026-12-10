@@ -1805,24 +1805,17 @@ export interface Dictionary {
     emptyState: string;
     items: Record<BadgeId, { name: string; description: string }>;
   };
-  /** Saved words ("Personal word cards"): the save star in lessons, the saved list inside «كلماتي» (/learn/words/saved), its review session, the Anki export and the one-time note after the first save. */
+  /** Saved words ("Personal word cards"): the save star in lessons, the words in «محفوظاتي» (/learn/saved), their review session, the Anki export and the one-time note after the first save. */
   myCards: {
     title: string;
     navLabel: string;
-    subtitle: string;
     saveWord: string;
     removeWord: string;
-    practiceDue: string;
-    practiceAll: string;
-    nothingDue: string;
     exportAnki: string;
     exportHint: string;
     emptyHeading: string;
     emptyBody: string;
-    cardCount: string;
     dueTag: string;
-    masteredTag: string;
-    nextReview: string;
     removeCard: string;
     cardRemoved: string;
     undoRemove: string;

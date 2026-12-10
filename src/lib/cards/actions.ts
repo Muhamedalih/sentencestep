@@ -17,15 +17,16 @@ import { getEffectiveFeatures } from "@/lib/features/queries";
 import { recordQuestEventsAndBadges } from "@/lib/features/quest-service";
 import { isWordWorthSaving, normalizeMistakeWord } from "@/lib/mistakes/normalize";
 import { createClient } from "@/lib/supabase/server";
+import { lookupWordListVoiceAudio } from "@/lib/voice/word-list-word-audio";
 import { buildBlankSentence } from "@/lib/vocabulary-recall/blank-sentence";
 
 /** How many cards one review session covers — a session, not the whole deck. */
 const REVIEW_SESSION_LIMIT = 20;
 
-/** The saved words live inside «كلماتي»: its page and the saved list under it show them. */
+/** The saved words live in «محفوظاتي»; the overview of «كلماتي» shows the newest few. */
 function revalidateSavedWords(): void {
   revalidatePath("/learn/words");
-  revalidatePath("/learn/words/saved");
+  revalidatePath("/learn/saved");
 }
 
 /** The signed-in learner's id, but only when the personal-cards feature is actually open to them; null otherwise (feature off, preview state, premium-only, or a guest). */
@@ -47,6 +48,13 @@ export async function fetchSavedWordsAction(): Promise<string[]> {
     console.error("[cards] fetchSavedWordsAction failed", error);
     return [];
   }
+}
+
+/** The recorded clip of one word in the Word Lists voice, when there is one: a cache read, nothing is ever synthesized here. */
+export async function savedWordClipAction(word: string): Promise<string | null> {
+  if (typeof word !== "string" || word.length > 60) return null;
+  if (!(await getCardsUserId().catch(() => null))) return null;
+  return (await lookupWordListVoiceAudio([word])).get(word) ?? null;
 }
 
 export interface SaveWordCardInput {

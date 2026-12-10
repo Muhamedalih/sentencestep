@@ -13,7 +13,6 @@ export interface WordsHubStrings {
   tabGroups: string;
   tabCore: string;
   tabMap: string;
-  tabSaved: string;
   /** A topic that has not been started: "25 words". */
   wordsCount: (n: number) => string;
   /** The tab bar's accessible name. */
@@ -25,7 +24,6 @@ const AR: WordsHubStrings = {
   tabGroups: "المجموعات",
   tabCore: "الأساسية",
   tabMap: "الخريطة",
-  tabSaved: "محفوظاتي",
   wordsCount: (n) => `${n} كلمة`,
   tabsLabel: "أقسام المفردات",
 };
@@ -35,7 +33,6 @@ const EN: WordsHubStrings = {
   tabGroups: "Topics",
   tabCore: "Core",
   tabMap: "Map",
-  tabSaved: "Saved",
   wordsCount: (n) => `${n} words`,
   tabsLabel: "Words sections",
 };
@@ -45,7 +42,6 @@ const ES: WordsHubStrings = {
   tabGroups: "Temas",
   tabCore: "Básicas",
   tabMap: "Mapa",
-  tabSaved: "Guardadas",
   wordsCount: (n) => `${n} palabras`,
   tabsLabel: "Secciones de palabras",
 };
@@ -55,7 +51,6 @@ const TR: WordsHubStrings = {
   tabGroups: "Konular",
   tabCore: "Temel",
   tabMap: "Harita",
-  tabSaved: "Kaydedilenler",
   wordsCount: (n) => `${n} kelime`,
   tabsLabel: "Kelime bölümleri",
 };

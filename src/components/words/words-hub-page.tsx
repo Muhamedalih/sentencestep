@@ -53,7 +53,6 @@ export async function WordsHubPage({
     // The Map tab (permission wordsMap) takes the Core tab's place for a signed-in learner.
     map: features.rollouts.wordsMap && Boolean(user),
     series: features.rollouts.seriesWords && Boolean(user),
-    saved: Boolean(user) && features.personalCards.page,
   };
   const tab = parseListsTab(tabParam, available);
   const tabs = showsTabs(available) ? availableTabs(available) : (["groups"] as const);

@@ -32,15 +32,15 @@ import type { StreakState } from "@/lib/progress/types";
  */
 export function AppHeader({
   user,
-  savedCount,
+  savedDue,
   learnLanguage,
   streak = null,
 }: {
   user: CurrentUser | null;
   /** The learning-language chip (permission germanTrack, Admins): the current language, or undefined for no chip. */
   learnLanguage?: TargetLanguage;
-  /** This learner's saved-sentence count, for the bookmark icon's badge — 0/undefined renders no badge at all. */
-  savedCount?: number;
+  /** How many of this learner's saved words wait for review, for the dot on «محفوظاتي»: 0/undefined draws none. */
+  savedDue?: number;
   /** The streak row, read only when the phone bar (permission phoneProfileBar) is open to this learner. */
   streak?: StreakState | null;
 }) {
@@ -93,13 +93,13 @@ export function AppHeader({
               <Bookmark
                 className={cn(
                   "size-4",
-                  savedCount && !polish ? "fill-accent text-accent" : "text-muted-foreground",
+                  savedDue && !polish ? "fill-accent text-accent" : "text-muted-foreground",
                 )}
                 aria-hidden="true"
               />
             </Link>
           </Button>
-          {Boolean(savedCount) && (
+          {Boolean(savedDue) && (
             <span
               className="pointer-events-none absolute end-0.5 top-0.5 size-2 rounded-full bg-[#e4607a]"
               aria-hidden="true"
@@ -151,7 +151,7 @@ export function AppHeader({
           >
             <PhoneTopBar
               user={user}
-              savedCount={savedCount}
+              savedDue={savedDue}
               streak={streak}
               learnLanguage={learnLanguage}
             />

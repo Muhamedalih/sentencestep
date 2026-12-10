@@ -24,7 +24,7 @@ export default async function CardsReviewPage({
 }) {
   const { scope } = await searchParams;
   const words = await fetchCardReviewWordsAction(scope === "all" ? "all" : "due");
-  if (words.length === 0) redirect("/learn/words/saved");
+  if (words.length === 0) redirect("/learn/saved?tab=words");
 
   const defaultVoiceId = await getDefaultPronunciationVoiceId();
   // Same cache-only pre-resolution of the first word as Vocabulary Recall.
@@ -45,7 +45,7 @@ export default async function CardsReviewPage({
       words={hydratedWords}
       defaultVoiceId={defaultVoiceId}
       variant="cards"
-      backHref="/learn/words/saved"
+      backHref="/learn/saved?tab=words"
     />
   );
 }

@@ -218,7 +218,7 @@ export function WordReviewSession({
     (variant === "recall" || variant === "session"
       ? "/learn"
       : variant === "cards"
-        ? "/learn/words/saved"
+        ? "/learn/saved?tab=words"
         : "/learn/word-lists");
   const backLabel =
     variant === "recall" || variant === "session"

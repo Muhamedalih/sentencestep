@@ -8,7 +8,7 @@ import { seriesWordsStrings } from "@/lib/words-series/strings";
 
 /**
  * The head of the one Words page («الكلمات», the wordsPage permission): the title, and under the
- * same title the tabs Topics, Core and Saved. With a single tab there is no bar at all. A server
+ * same title its tabs. With a single tab there is no bar at all. A server
  * component of plain links: switching a tab is a page load, so each tab is an address that can be
  * opened, shared and gone back to.
  */
@@ -27,7 +27,6 @@ export function WordsHubHeader({
     core: s.tabCore,
     map: s.tabMap,
     series: seriesWordsStrings(locale).tab,
-    saved: s.tabSaved,
   };
   return (
     <div className="mb-3.5 flex flex-col gap-3 md:mb-5 md:min-h-[52px] md:flex-row md:items-center md:justify-between md:gap-4">

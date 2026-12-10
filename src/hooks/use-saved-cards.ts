@@ -24,7 +24,7 @@ export interface WordCardsApi {
   dismissNotice: () => void;
 }
 
-/** Set once the "saved to My Words" note has been shown, so a learner who empties the list and saves again is not told twice. */
+/** Set once the "saved to My Saves" note has been shown, so a learner who empties the list and saves again is not told twice. */
 const NOTICE_SEEN_KEY = "ss:saved-words-notice";
 
 function noticeAlreadySeen(): boolean {
@@ -45,7 +45,7 @@ function rememberNoticeSeen(): void {
 
 /**
  * The lesson screen's view of the learner's saved words (feature "Personal word cards": the star
- * saves into «كلماتي» → Saved words): which words are already saved (to draw a filled star) and a
+ * saves into «محفوظاتي»): which words are already saved (to draw a filled star) and a
  * toggle that saves/removes one. Optimistic — the star flips immediately and is put back if the
  * server says no. The server also says when this was the learner's very first saved word, and then
  * `notice` turns true once so the screen can say where the word went. Returns null when the feature
