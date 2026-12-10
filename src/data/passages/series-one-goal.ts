@@ -384,7 +384,7 @@ export const GOAL_EPISODES: PassageSeed[] = [
           },
           { who: "Tilly", en: "And he drank all the tea.", ar: "وشرب الشاي كله." },
           {
-            en: "On Tuesday evening, twelve tired people came to the field to practise in the rain.",
+            en: "On Tuesday evening, twelve tired people came to the field to practice in the rain.",
             ar: "مساء الثلاثاء، جاء اثنا عشر شخصاً متعباً إلى الملعب ليتدربوا تحت المطر.",
           },
           {
@@ -579,7 +579,7 @@ export const GOAL_EPISODES: PassageSeed[] = [
         titleAr: "صباح اليوم التالي",
         lines: [
           {
-            en: "They practised every evening that week. On Thursday, even Pete passed the ball to the right team.",
+            en: "They practiced every evening that week. On Thursday, even Pete passed the ball to the right team.",
             ar: "تدربوا كل مساء ذلك الأسبوع. ويوم الخميس مرّر حتى بيت الكرة إلى الفريق الصحيح.",
           },
           {
@@ -809,7 +809,7 @@ export const GOAL_EPISODES: PassageSeed[] = [
           },
           {
             who: "Kyle",
-            en: "Ten centimetres. I'm so sorry, everybody.",
+            en: "Ten centimeters. I'm so sorry, everybody.",
             ar: "عشرة سنتيمترات. أنا آسف جداً يا جماعة.",
           },
           {
@@ -922,7 +922,7 @@ export const GOAL_EPISODES: PassageSeed[] = [
         lines: [
           {
             who: "Kyle",
-            en: "My mum hurt her back last winter. She can't work, and the boys need shoes.",
+            en: "My mom hurt her back last winter. She can't work, and the boys need shoes.",
             ar: "آذت أمي ظهرها الشتاء الماضي. لا تستطيع العمل، والأولاد يحتاجون إلى أحذية.",
           },
           {
@@ -1185,7 +1185,7 @@ export const GOAL_EPISODES: PassageSeed[] = [
           },
           {
             who: "Jack",
-            en: "My mother was in hospital that day. She told me, 'Go and play. I'll watch you on television.'",
+            en: "My mother was in the hospital that day. She told me, 'Go and play. I'll watch you on television.'",
             ar: "كانت أمي في المستشفى ذلك اليوم. قالت لي: «اذهب والعب. سأشاهدك في التلفاز».",
           },
           {
@@ -1585,7 +1585,7 @@ export const GOAL_EXAMS: Record<string, PassageExamSeed> = {
       ["Eleven", "أحد عشر"],
       ["Four", "أربعة"],
     ),
-    tf("The team practised only once that week.", "تدرّب الفريق مرة واحدة فقط ذلك الأسبوع.", false),
+    tf("The team practiced only once that week.", "تدرّب الفريق مرة واحدة فقط ذلك الأسبوع.", false),
     q(
       "How did Amy travel on Friday morning?",
       "كيف تنقّلت إيمي صباح الجمعة؟",
