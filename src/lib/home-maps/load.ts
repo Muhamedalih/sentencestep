@@ -64,6 +64,8 @@ export async function loadSeriesMap(args: {
   stories: readonly LessonUnit[];
   finishedStoryIds: readonly string[];
   videosOpen: boolean;
+  /** The stops between episodes (permission mapStops); closed, the path is the episodes alone. */
+  stopsOpen: boolean;
 }): Promise<SeriesMapData> {
   try {
     const [cards, progress, texts, videoIds, arrangement, admin, learnerView, premium, config] =
@@ -113,6 +115,8 @@ export async function loadSeriesMap(args: {
         },
       ];
     });
+
+    if (!args.stopsOpen) return { ...EMPTY, series, own, opensAll };
 
     // What the learner can open comes first, so a stop is never a closed door while there is an open one.
     const openFirst = <T extends { isFree: boolean }>(items: T[]) =>

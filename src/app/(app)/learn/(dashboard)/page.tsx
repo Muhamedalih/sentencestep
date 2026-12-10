@@ -444,6 +444,7 @@ export default async function LearnHomePage({
                 .filter((completion) => completion.mode === "stories")
                 .map((completion) => completion.lessonId),
               videosOpen: features.rollouts.videoDictation,
+              stopsOpen: features.rollouts.mapStops,
             })}
             groups={wordsFirstGroups}
             isPremiumUser={isPremiumUser}
