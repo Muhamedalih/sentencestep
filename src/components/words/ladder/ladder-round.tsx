@@ -327,7 +327,9 @@ export function LadderRound({
   );
 
   const step: LadderStep | null = card?.step ?? null;
-  const audio = step === "meet" || step === "listen" || step === "type";
+  // Every screen says its word the moment it opens (meaning and letters too, not only meet,
+  // listen and type), so the learner hears each word at every step.
+  const audio = step !== null;
   // A German topic has two voices (see german-voice-pair.ts), each word spoken by one of them in every step:
   // the word carries its own voice, set when the round was built. Every other topic is unchanged.
   const topicVoice = word?.topic ? word.topic.voiceId : voiceId;
