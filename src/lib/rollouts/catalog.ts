@@ -108,6 +108,7 @@ export const ROLLOUT_IDS = [
   "videoLevelLibrary",
   "phoneTopBarHomeOnly",
   "phoneTwoMaps",
+  "mapStops",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1280,11 +1281,22 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     audience: "learner",
     title: "Phone: Home as two maps, Series and Words",
     description:
-      "On a phone Home is two tabs. Series: the day's episode in its box (with a level picker that only browses; the level from Settings always comes back), then the series as a path, one drawn circle per episode, with a short story, a video or a text as a free stop between episodes. Words: a smaller green box with the book shelf, then every topic of every level cut into numbered parts of five words, each a circle of its own that opens as one round. The Video, Stories and Texts cards leave the phone's Home; the bottom bar still opens those sections.",
+      "On a phone Home is two tabs. Series: the day's episode in its box (with a level picker that only browses; the level from Settings always comes back), then the series as a path, one drawn circle per episode,. Words: a smaller green box with the book shelf, then every topic of every level cut into numbered parts of five words, each a circle of its own that opens as one round. The Video, Stories and Texts cards leave the phone's Home; the bottom bar still opens those sections.",
     notes: [
       "Phones only (below 768px), and only for a signed-in learner; tablets and laptops keep the current Home.",
       "Needs “homeCards” and “homeWordsFirst” (the current Home) and, for the parts, “wordLadder”.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  mapStops: {
+    id: "mapStops",
+    audience: "learner",
+    title: "Phone: the stops between a series' episodes",
+    description:
+      "On the phone's series path a short story, a video or a text stands as a stop between each two episodes: the ones an Admin chose with the button above the path, and automatic ones (the learner's level, in the order of each section) where nothing was chosen.",
+    notes: [
+      "Needs “phoneTwoMaps” (it is that path). While this is closed a learner sees the episodes alone, one under the other.",
+      "Closed by default, so only admins see the stops until they are chosen and opened on the Permissions page.",
     ],
   },
   profileLaptop: {
