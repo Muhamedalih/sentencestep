@@ -26,13 +26,17 @@ import { B2_PASSAGES_PART_6 } from "@/data/passages/b2-part-6";
 import { PAINTED_HOUSE_FINALE } from "@/data/passages/series-painted-house-finale";
 import { PAINTED_HOUSE_EPISODES } from "@/data/passages/series-painted-house";
 import { BETTY_EPISODES } from "@/data/passages/series-betty";
+import { GOAL_EPISODES } from "@/data/passages/series-one-goal";
 import { RED_BOOK_EPISODES } from "@/data/passages/series-red-book";
 import { RED_BOOK_FINALE } from "@/data/passages/series-red-book-finale";
 import { OTHER_ME_EPISODES } from "@/data/passages/series-other-me";
+import { PENGUIN_EPISODES } from "@/data/passages/series-penguins";
 import { LOCK_EPISODES } from "@/data/passages/series-lock";
 import { GHOST_EPISODES } from "@/data/passages/series-ghostwriter";
+import { EMPLOYEE_EPISODES } from "@/data/passages/series-employee";
 import { SNOW_EPISODES } from "@/data/passages/series-snow";
 import { TRUCK_EPISODES } from "@/data/passages/series-truck";
+import { LINE_THREE_EPISODES } from "@/data/passages/series-line-three";
 import type { PassageSeed } from "@/data/passages/types";
 
 /** Every authored passage, in list order. */
@@ -46,6 +50,7 @@ export const PASSAGE_SEEDS: PassageSeed[] = [
   ...RED_BOOK_EPISODES,
   ...RED_BOOK_FINALE,
   ...OTHER_ME_EPISODES,
+  ...PENGUIN_EPISODES,
   ...A2_PASSAGES_PART_1,
   ...A2_PASSAGES_PART_2,
   ...A2_PASSAGES_PART_3,
@@ -55,6 +60,7 @@ export const PASSAGE_SEEDS: PassageSeed[] = [
   ...PAINTED_HOUSE_EPISODES,
   ...PAINTED_HOUSE_FINALE,
   ...BETTY_EPISODES,
+  ...GOAL_EPISODES,
   ...B1_PASSAGES_PART_1,
   ...B1_PASSAGES_PART_2,
   ...B1_PASSAGES_PART_3,
@@ -64,8 +70,10 @@ export const PASSAGE_SEEDS: PassageSeed[] = [
   ...B1_PASSAGES_PART_7,
   ...SNOW_EPISODES,
   ...TRUCK_EPISODES,
+  ...LINE_THREE_EPISODES,
   ...LOCK_EPISODES,
   ...GHOST_EPISODES,
+  ...EMPLOYEE_EPISODES,
   ...B2_PASSAGES_PART_1,
   ...B2_PASSAGES_PART_2,
   ...B2_PASSAGES_PART_3,

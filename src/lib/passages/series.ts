@@ -169,6 +169,78 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
     ],
   },
   {
+    id: "six-penguins",
+    level: "A1",
+    title: { en: "Six Penguins", ar: "ستة بطاريق", es: "Seis pingüinos", tr: "Altı Penguen" },
+    total: 7,
+    women: ["Holly", "Ruby", "Ms. Stone"],
+    episodes: [
+      {
+        passageId: "five-not-six",
+        next: {
+          en: "How many penguins will Holly count tomorrow?",
+          ar: "كم بطريقاً ستعدّ هولي غداً؟",
+          es: "¿Cuántos pingüinos contará Holly mañana?",
+          tr: "Holly yarın kaç penguen sayacak?",
+        },
+      },
+      {
+        passageId: "number-seven",
+        next: {
+          en: "How does Button leave the zoo at night?",
+          ar: "كيف يخرج بوتون من الحديقة في الليل؟",
+          es: "¿Cómo sale Button del zoo por la noche?",
+          tr: "Button geceleri hayvanat bahçesinden nasıl çıkıyor?",
+        },
+      },
+      {
+        passageId: "behind-the-big-rock",
+        next: {
+          en: "Who is the man in the blue house?",
+          ar: "من الرجل في البيت الأزرق؟",
+          es: "¿Quién es el hombre de la casa azul?",
+          tr: "Mavi evdeki adam kim?",
+        },
+      },
+      {
+        passageId: "late-for-work",
+        next: {
+          en: "What number will the woman from the city write?",
+          ar: "أي رقم ستكتب المرأة القادمة من المدينة؟",
+          es: "¿Qué número escribirá la mujer de la ciudad?",
+          tr: "Şehirden gelen kadın hangi sayıyı yazacak?",
+        },
+      },
+      {
+        passageId: "the-woman-with-the-pencil",
+        next: {
+          en: "Where is Mr. Bird?",
+          ar: "أين السيد بيرد؟",
+          es: "¿Dónde está el señor Bird?",
+          tr: "Bay Bird nerede?",
+        },
+      },
+      {
+        passageId: "follow-the-penguins",
+        next: {
+          en: "What is under number seven?",
+          ar: "ماذا يوجد تحت رقم سبعة؟",
+          es: "¿Qué hay debajo del número siete?",
+          tr: "Yedi numaranın altında ne var?",
+        },
+      },
+      {
+        passageId: "number-eight",
+        next: {
+          en: "The penguins are safe. Thank you for reading.",
+          ar: "البطاريق بأمان. شكراً لأنك قرأت.",
+          es: "Los pingüinos están a salvo. Gracias por leer.",
+          tr: "Penguenler güvende. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
     id: "painted-house",
     level: "A2",
     title: { en: "The Painted House", ar: "البيت المرسوم", es: "La casa pintada", tr: "Boyalı Ev" },
@@ -313,6 +385,78 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
           ar: "وصلت بيتي إلى سان دييغو. شكراً لأنك قرأت.",
           es: "Betty llegó a San Diego. Gracias por leer.",
           tr: "Betty San Diego'ya vardı. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
+    id: "one-goal-season",
+    level: "A2",
+    title: { en: "One Goal", ar: "هدف واحد", es: "Un solo gol", tr: "Tek Gol" },
+    total: 7,
+    women: ["Amy", "Tilly", "Ms. Blake"],
+    episodes: [
+      {
+        passageId: "zero-goals",
+        next: {
+          en: "Who is the man on the hill?",
+          ar: "من الرجل الواقف على التلّ؟",
+          es: "¿Quién es el hombre de la colina?",
+          tr: "Tepedeki adam kim?",
+        },
+      },
+      {
+        passageId: "the-man-who-missed",
+        next: {
+          en: "Why does Jack watch the worst team in England?",
+          ar: "لماذا يشاهد جاك أسوأ فريق في إنجلترا؟",
+          es: "¿Por qué ve Jack al peor equipo de Inglaterra?",
+          tr: "Jack neden İngiltere'nin en kötü takımını izliyor?",
+        },
+      },
+      {
+        passageId: "eleven-chairs",
+        next: {
+          en: "Who made the holes in the field?",
+          ar: "من حفر الحفر في الملعب؟",
+          es: "¿Quién hizo los agujeros en el campo?",
+          tr: "Sahadaki çukurları kim kazdı?",
+        },
+      },
+      {
+        passageId: "thirty-holes",
+        next: {
+          en: "Why did Kyle give back his shirt?",
+          ar: "لماذا أعاد كايل قميصه؟",
+          es: "¿Por qué devolvió Kyle su camiseta?",
+          tr: "Kyle formasını neden geri verdi?",
+        },
+      },
+      {
+        passageId: "kyles-shirt",
+        next: {
+          en: "Who still has an old Dunby shirt?",
+          ar: "من ما زال عنده قميص دنبي قديم؟",
+          es: "¿Quién tiene todavía una vieja camiseta del Dunby?",
+          tr: "Hâlâ eski bir Dunby forması olan kim?",
+        },
+      },
+      {
+        passageId: "page-forty",
+        next: {
+          en: "Who will score the goal?",
+          ar: "من سيسجّل الهدف؟",
+          es: "¿Quién marcará el gol?",
+          tr: "Golü kim atacak?",
+        },
+      },
+      {
+        passageId: "one-goal",
+        next: {
+          en: "One goal was enough. Thank you for reading.",
+          ar: "هدف واحد كان كافياً. شكراً لأنك قرأت.",
+          es: "Un gol fue suficiente. Gracias por leer.",
+          tr: "Bir gol yetti. Okuduğun için teşekkürler.",
         },
       },
     ],
@@ -467,6 +611,78 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
     ],
   },
   {
+    id: "line-three",
+    level: "B1",
+    title: { en: "Line Three", ar: "الخط الثالث", es: "La línea tres", tr: "Üçüncü Hat" },
+    total: 7,
+    women: ["Tess", "Gloria", "Diane"],
+    episodes: [
+      {
+        passageId: "eleven-listeners",
+        next: {
+          en: "What will the caller predict next?",
+          ar: "بماذا سيتنبأ المتصل بعد ذلك؟",
+          es: "¿Qué predecirá ahora la voz misteriosa?",
+          tr: "Arayan kişi sırada neyi tahmin edecek?",
+        },
+      },
+      {
+        passageId: "brown-water",
+        next: {
+          en: "How does the caller know the future?",
+          ar: "كيف يعرف المتصل المستقبل؟",
+          es: "¿Cómo conoce el futuro la voz misteriosa?",
+          tr: "Arayan kişi geleceği nereden biliyor?",
+        },
+      },
+      {
+        passageId: "three-hundred-pages",
+        next: {
+          en: "What is the city hiding about the bridge?",
+          ar: "ماذا تخفي المدينة بشأن الجسر؟",
+          es: "¿Qué oculta la ciudad sobre el puente?",
+          tr: "Belediye köprüyle ilgili neyi saklıyor?",
+        },
+      },
+      {
+        passageId: "the-man-who-smiled",
+        next: {
+          en: "Who is G. Ramos?",
+          ar: "من هو غ. راموس؟",
+          es: "¿Quién es G. Ramos?",
+          tr: "G. Ramos kim?",
+        },
+      },
+      {
+        passageId: "the-call-from-inside",
+        next: {
+          en: "What is hidden under Gloria's bucket?",
+          ar: "ماذا يوجد مخفياً تحت دلو غلوريا؟",
+          es: "¿Qué hay escondido debajo del cubo de Gloria?",
+          tr: "Gloria'nın kovasının altında ne saklı?",
+        },
+      },
+      {
+        passageId: "minus-six",
+        next: {
+          en: "Who will come to help at the bridge?",
+          ar: "من سيأتي للمساعدة عند الجسر؟",
+          es: "¿Quién vendrá a ayudar al puente?",
+          tr: "Köprüye yardıma kim gelecek?",
+        },
+      },
+      {
+        passageId: "the-ice-cream-van",
+        next: {
+          en: "Somebody finally listened. Thank you for reading.",
+          ar: "أخيراً استمع أحدهم. شكراً لأنك قرأت.",
+          es: "Por fin alguien escuchó. Gracias por leer.",
+          tr: "Sonunda biri dinledi. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
     id: "the-seventh-lock",
     level: "B2",
     title: {
@@ -616,6 +832,83 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
           ar: "انتهت حكاية «الكاتبة الخفية». شكراً لأنك قرأتها.",
           es: "La escritora fantasma ha terminado. Gracias por leer.",
           tr: "Hayalet Yazar sona erdi. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
+    id: "employee-of-the-year",
+    level: "B2",
+    title: {
+      en: "Employee of the Year",
+      ar: "موظف السنة",
+      es: "El empleado del año",
+      tr: "Yılın Çalışanı",
+    },
+    total: 7,
+    women: ["Naomi", "Bea", "Irene"],
+    episodes: [
+      {
+        passageId: "desk-forty-seven",
+        next: {
+          en: "Why has nobody ever really met Martin Doyle?",
+          ar: "لماذا لم يلتقِ أحد مارتن دويل حقاً؟",
+          es: "¿Por qué nadie ha conocido de verdad a Martin Doyle?",
+          tr: "Martin Doyle ile neden hiç kimse gerçekten tanışmadı?",
+        },
+      },
+      {
+        passageId: "the-man-in-the-picture",
+        next: {
+          en: "Who is really doing Martin Doyle's work?",
+          ar: "من الذي يقوم حقاً بعمل مارتن دويل؟",
+          es: "¿Quién hace en realidad el trabajo de Martin Doyle?",
+          tr: "Martin Doyle'un işini aslında kim yapıyor?",
+        },
+      },
+      {
+        passageId: "one-wrong-letter",
+        next: {
+          en: "Where does Martin's salary go every month?",
+          ar: "إلى أين يذهب راتب مارتن كل شهر؟",
+          es: "¿Adónde va cada mes el sueldo de Martin?",
+          tr: "Martin'in maaşı her ay nereye gidiyor?",
+        },
+      },
+      {
+        passageId: "the-twenty-eighth",
+        next: {
+          en: "What does the director want from Martin Doyle?",
+          ar: "ماذا يريد المدير من مارتن دويل؟",
+          es: "¿Qué quiere el director de Martin Doyle?",
+          tr: "Direktör, Martin Doyle'dan ne istiyor?",
+        },
+      },
+      {
+        passageId: "vice-president-nobody",
+        next: {
+          en: "Who will walk onto the stage as Martin Doyle?",
+          ar: "من سيصعد إلى المنصة باسم مارتن دويل؟",
+          es: "¿Quién subirá al escenario como Martin Doyle?",
+          tr: "Sahneye Martin Doyle olarak kim çıkacak?",
+        },
+      },
+      {
+        passageId: "martin-doyle-speaks",
+        next: {
+          en: "Why was Daniel's form really one day late?",
+          ar: "لماذا تأخرت استمارة دانيال يوماً واحداً حقاً؟",
+          es: "¿Por qué el formulario de Daniel llegó en realidad un día tarde?",
+          tr: "Daniel'in formu aslında neden bir gün geç kalmıştı?",
+        },
+      },
+      {
+        passageId: "the-first-of-may",
+        next: {
+          en: "Martin Doyle has retired. Thank you for reading.",
+          ar: "تقاعد مارتن دويل. شكراً لأنك قرأت.",
+          es: "Martin Doyle se ha jubilado. Gracias por leer.",
+          tr: "Martin Doyle emekli oldu. Okuduğun için teşekkürler.",
         },
       },
     ],

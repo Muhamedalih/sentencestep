@@ -98,6 +98,100 @@ const SCENES: Record<PosterId, (c: Colours) => ReactNode> = {
       <rect x="200" y="70" width="28" height="2.5" fill={c.glow} />
     </>
   ),
+  "six-penguins": (c) => (
+    <>
+      <path d="M0 80Q84 62 170 74T340 68V84H0Z" fill={c.far} />
+      <circle className={styles.lamp} cx="252" cy="32" r="10" fill={c.glow} opacity=".9" />
+      <path d="M78 88q16-16 44-12 34-12 66 2 20-2 30 10z" fill={c.near} />
+      {[
+        [100, 79, 0.9],
+        [121, 76, 1],
+        [143, 74, 1.12],
+        [165, 76, 1],
+        [185, 80, 0.9],
+        [204, 84, 0.62],
+      ].map(([x, y, s]) => (
+        <g key={x} transform={`translate(${x} ${y}) scale(${s})`}>
+          <ellipse cx="0" cy="-13" rx="8.5" ry="13" fill={c.solid} />
+          <circle cx="0" cy="-25" r="7" fill={c.solid} />
+          <ellipse cx="0" cy="-10" rx="5.5" ry="9.5" fill={c.pale} />
+          <circle cx="-2.4" cy="-25.5" r="1.9" fill={c.pale} />
+          <circle cx="2.4" cy="-25.5" r="1.9" fill={c.pale} />
+        </g>
+      ))}
+    </>
+  ),
+  "one-goal-season": (c) => (
+    <>
+      <path d="M150 80Q220 34 340 80Z" fill={c.far} />
+      <path d="M236 58q0-13 5-13t5 13z" fill={c.near} />
+      <circle cx="241" cy="43" r="3" fill={c.pale} opacity=".8" />
+      <path className={styles.lamp} d="M34 18L4 84h92L50 18z" fill={c.glow} opacity=".09" />
+      <path d="M41 22v62" stroke={c.far} strokeWidth="3" />
+      <rect x="32" y="14" width="20" height="8" rx="1" fill={c.far} />
+      <path d="M112 82V36h82v46" stroke={c.pale} strokeWidth="3.5" fill="none" />
+      <path
+        d="M124 38v44M137 38v44M150 38v44M163 38v44M176 38v44M113 50h80M113 64h80"
+        stroke={c.pale}
+        strokeWidth=".8"
+        opacity=".35"
+      />
+      <circle cx="158" cy="77" r="6.5" fill={c.pale} />
+      <path d="M158 73l3.4 2.6-1.3 4h-4.2l-1.3-4z" fill={c.near} />
+      <path d="M88 82V62M88 72h12v10" stroke={c.solid} strokeWidth="2.5" fill="none" />
+    </>
+  ),
+  "line-three": (c) => (
+    <>
+      <path d="M0 80V52h24V40h26v40z M226 80V44h22V30h28v22h30v28z" fill={c.far} />
+      <path d="M0 74h340M60 80V42M196 80V42" stroke={c.far} strokeWidth="3" />
+      <path
+        d="M0 70Q30 44 60 42Q128 88 196 42Q240 44 340 72"
+        stroke={c.far}
+        strokeWidth="2"
+        fill="none"
+      />
+      <rect x="126" y="22" width="22" height="40" rx="11" fill={c.pale} />
+      <path d="M127 34h20M127 41h20M127 48h20" stroke={c.near} strokeWidth="1.8" />
+      <path
+        d="M119 48q0 22 18 22t18-22"
+        stroke={c.pale}
+        strokeWidth="2.5"
+        fill="none"
+        opacity=".6"
+      />
+      <path d="M137 70v12M124 83h26" stroke={c.pale} strokeWidth="3" opacity=".6" />
+      <circle className={styles.lamp} cx="180" cy="72" r="9" fill={c.solid} opacity=".35" />
+      <circle cx="180" cy="72" r="4.5" fill={c.solid} />
+    </>
+  ),
+  "employee-of-the-year": (c) => (
+    <>
+      <path d="M222 16h52v48h-52z" fill={c.far} />
+      <path d="M248 16v48M222 40h52" stroke={c.near} strokeWidth="2" />
+      <rect className={styles.lamp} x="256" y="46" width="5" height="6" fill={c.glow} />
+      <rect x="118" y="38" width="38" height="44" rx="8" fill={c.far} />
+      <path
+        d="M121 44q8-8 12-8l4 5 4-5q4 0 12 8l4 28h-8l-2-14v22h-20V58l-2 14h-8z"
+        fill={c.solid}
+      />
+      <rect x="88" y="78" width="128" height="5" rx="1" fill={c.pale} opacity=".35" />
+      <path d="M96 78V68h11v10z" fill={c.pale} />
+      <path d="M107 70q5 0 5 3t-5 3" stroke={c.pale} strokeWidth="1.6" fill="none" />
+      <path
+        className={styles.lamp}
+        d="M100 65q-2-4 0-7M104 65q-2-4 0-7"
+        stroke={c.pale}
+        strokeWidth="1"
+        fill="none"
+      />
+      <path
+        d="M190 58l3.4 7.4 8 .8-6 5.3 1.8 7.5-7.2-4-7.2 4 1.8-7.5-6-5.3 8-.8z"
+        fill={c.glow}
+        opacity=".9"
+      />
+    </>
+  ),
   "dads-truck": (c) => (
     <>
       <path d="M0 84V42h44v42z M232 84V32h46v52z M286 84V50h30v34z" fill={c.far} />

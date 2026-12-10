@@ -1,9 +1,17 @@
+import { BETTY_EPISODES } from "@/data/passages/series-betty";
+import { EMPLOYEE_EPISODES } from "@/data/passages/series-employee";
+import { GHOST_EPISODES } from "@/data/passages/series-ghostwriter";
+import { LINE_THREE_EPISODES } from "@/data/passages/series-line-three";
 import { LOCK_EPISODES } from "@/data/passages/series-lock";
+import { GOAL_EPISODES } from "@/data/passages/series-one-goal";
+import { OTHER_ME_EPISODES } from "@/data/passages/series-other-me";
 import { PAINTED_HOUSE_EPISODES } from "@/data/passages/series-painted-house";
 import { PAINTED_HOUSE_FINALE } from "@/data/passages/series-painted-house-finale";
+import { PENGUIN_EPISODES } from "@/data/passages/series-penguins";
 import { RED_BOOK_EPISODES } from "@/data/passages/series-red-book";
 import { RED_BOOK_FINALE } from "@/data/passages/series-red-book-finale";
 import { SNOW_EPISODES } from "@/data/passages/series-snow";
+import { TRUCK_EPISODES } from "@/data/passages/series-truck";
 import type { EpisodeFacts } from "@/lib/today/episode";
 
 /**
@@ -19,6 +27,14 @@ const FACTS = new Map<string, EpisodeFacts>(
     ...PAINTED_HOUSE_FINALE,
     ...SNOW_EPISODES,
     ...LOCK_EPISODES,
+    ...OTHER_ME_EPISODES,
+    ...BETTY_EPISODES,
+    ...TRUCK_EPISODES,
+    ...GHOST_EPISODES,
+    ...PENGUIN_EPISODES,
+    ...GOAL_EPISODES,
+    ...LINE_THREE_EPISODES,
+    ...EMPLOYEE_EPISODES,
   ].map((seed) => [
     seed.slug,
     {
