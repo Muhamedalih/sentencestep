@@ -491,7 +491,9 @@ export function EpisodeCorner({
   if (current?.today) goLabel = strings.go;
   else if (episode?.finished) {
     goLabel = episode.nextPassageId
-      ? strings.goTomorrow(nextNumber)
+      ? episode.goOnNow
+        ? strings.goNow(nextNumber)
+        : strings.goTomorrow(nextNumber)
       : seasonTwo
         ? seasonTwoGoLabel(seasonText, seasonClock)
         : strings.seasonOver;

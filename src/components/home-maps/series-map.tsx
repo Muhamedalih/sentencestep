@@ -87,17 +87,20 @@ function nodeText(
   state: EpisodeNodeState,
   tasksDone: number,
   s: HomeMapsStrings,
+  goOnNow: boolean,
 ): { title: string; line: string } {
   const episode = series.episodes[index]!;
   const name = s.episode(episode.number);
+  // A subscriber need not wait for tomorrow: the next episode opens now (TodayEpisode.goOnNow).
+  const wait = goOnNow ? s.openNow : s.tomorrow;
   if (state === "done") return { title: episode.title, line: `${name} · ${s.finished}` };
   if (state === "today")
     return { title: episode.title, line: `${name} · ${s.tasksLeft(3 - tasksDone)}` };
   if (state === "start") return { title: episode.title, line: `${name} · ${s.tasksLeft(3)}` };
   if (state === "premium") return { title: episode.title, line: `${name} · ${s.premium}` };
   if (episode.number === series.total)
-    return { title: s.finale, line: state === "tomorrow" ? s.tomorrow : name };
-  return { title: name, line: state === "tomorrow" ? s.tomorrow : "" };
+    return { title: s.finale, line: state === "tomorrow" ? wait : name };
+  return { title: name, line: state === "tomorrow" ? wait : "" };
 }
 
 /** One series as a path: seven drawn circles, with a small free stop between each two when there are any. */
@@ -107,6 +110,7 @@ function SeriesPath({
   stops,
   tasksDone,
   opensAll,
+  goOnNow = false,
   onPick,
 }: {
   series: MapSeries;
@@ -114,6 +118,7 @@ function SeriesPath({
   stops: (MapStop | null)[];
   tasksDone: number;
   opensAll: boolean;
+  goOnNow?: boolean;
   onPick: (number: number) => void;
 }) {
   const { locale } = useLocale();
@@ -183,9 +188,10 @@ function SeriesPath({
       {series.episodes.map((episode, index) => {
         const state = states[index]!;
         const open = state === "today" || state === "start";
-        const locked = state === "premium" || state === "later" || state === "tomorrow";
+        const locked =
+          state === "premium" || state === "later" || (state === "tomorrow" && !goOnNow);
         const size = open || state === "premium" ? 106 : 90;
-        const text = nodeText(series, index, state, tasksDone, s);
+        const text = nodeText(series, index, state, tasksDone, s, goOnNow);
         const center = X[index] === 165;
         const left = X[index]! < 165;
         const place: CSSProperties = center
@@ -320,7 +326,9 @@ export function SeriesMap({
       name,
       day.finished
         ? day.nextPassageId
-          ? corner.goTomorrow(day.number + 1)
+          ? day.goOnNow
+            ? corner.goNow(day.number + 1)
+            : corner.goTomorrow(day.number + 1)
           : corner.seasonOver
         : corner.about(minutes),
     ]
@@ -489,6 +497,7 @@ export function SeriesMap({
             stops={data.stops[active.id] ?? []}
             tasksDone={day ? tasksDone : 0}
             opensAll={data.opensAll}
+            goOnNow={Boolean(day?.goOnNow && day.seriesId === active.id)}
             onPick={pickEpisode(active)}
           />
         </>

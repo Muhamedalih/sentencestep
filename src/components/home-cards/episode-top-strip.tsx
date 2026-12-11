@@ -332,7 +332,9 @@ export function EpisodeTopStrip({
   let openLabel = top.open;
   if (!current?.today && episode?.finished) {
     openLabel = episode.nextPassageId
-      ? strings.goTomorrow(nextNumber)
+      ? episode.goOnNow
+        ? strings.goNow(nextNumber)
+        : strings.goTomorrow(nextNumber)
       : seasonTwo
         ? seasonTwoGoLabel(seasonText, seasonClock)
         : strings.seasonOver;

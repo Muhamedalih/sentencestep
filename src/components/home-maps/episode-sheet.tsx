@@ -13,6 +13,7 @@ import type { EpisodeNodeState, MapSeries } from "@/lib/home-maps/model";
 import { homeMapsStrings } from "@/lib/home-maps/strings";
 import { SEASON_TWO_STARTS } from "@/lib/passages/season-two";
 import { guessAnsweredBy } from "@/lib/passages/series-guess";
+import { guessStrings } from "@/lib/passages/series-guess-strings";
 import type { TodayEpisode } from "@/lib/today/episode";
 import { episodeCornerStrings } from "@/lib/today/episode-strings";
 
@@ -90,6 +91,8 @@ export function EpisodeSheet({
   const now = dayTasks?.find((task) => task.state === "now") ?? null;
   const passage = episode ? `/learn/passages/${episode.passageId}` : null;
   const finished = Boolean(day?.finished);
+  // A subscriber's next episode opens now instead of tomorrow (TodayEpisode.goOnNow).
+  const goOnNow = state === "tomorrow" && Boolean(day?.goOnNow && day.seriesId === series?.id);
   const seasonTwo = Boolean(rollouts.seasonEnd && day?.finished && !day.nextPassageId);
   const canRemind = Boolean(
     rollouts.seriesGuess && day?.nextPassageId && guessAnsweredBy(day.nextPassageId),
@@ -168,7 +171,7 @@ export function EpisodeSheet({
                   </p>
                 )}
                 {canRemind && <Bell passageId={day.nextPassageId!} strings={corner} />}
-                {day.goOnNow && day.nextPassageId && (
+                {day.goOnNow && day.nextPassageId && !goOnNow && (
                   <GoOnNowLink
                     passageId={day.nextPassageId}
                     number={day.number + 1}
@@ -194,6 +197,10 @@ export function EpisodeSheet({
             data-upgrade-title={episode?.title}
           >
             {s.unlock}
+          </Link>
+        ) : goOnNow && passage ? (
+          <Link href={`${passage}?open=now`} prefetch={false} className={styles.big}>
+            {guessStrings(locale).goOnNow.replace("{n}", String(number))}
           </Link>
         ) : state === "tomorrow" ? (
           <span className={styles.big} data-waiting="">
