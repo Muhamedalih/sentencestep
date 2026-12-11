@@ -109,6 +109,7 @@ export const ROLLOUT_IDS = [
   "phoneTopBarHomeOnly",
   "phoneTwoMaps",
   "mapStops",
+  "sceneKeyboard",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1285,6 +1286,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Phones only (below 768px), and only for a signed-in learner; tablets and laptops keep the current Home.",
       "Needs “homeCards” and “homeWordsFirst” (the current Home) and, for the parts, “wordLadder”.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  sceneKeyboard: {
+    id: "sceneKeyboard",
+    audience: "learner",
+    title: "Series typing on a phone: everything stays above the keyboard",
+    description:
+      "While the phone's keyboard is open on the typing step of a series episode (the screenplay look): the cover strip shrinks to one row with the three buttons «استمع», «أظهر الجملة» and the speed on its right (their old place); the line is shown in a window two lines tall that follows the line being typed, so it never slides under the keyboard; and the stars help (show the word / skip) after a few mistakes stands right above the keyboard. The letters are typed into a plain text box instead of a form field, so Chrome on Android no longer shows its key / card / location strip over the keyboard. Approved mock-up: reports/scene-keyboard-mockup-2026-12-11.html.",
+    notes: [
+      "Without the keyboard (and on a laptop) the screen is the same as before.",
+      "The plain text box applies to the series typing step only; every other typing screen keeps its input.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

@@ -275,6 +275,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     phoneTopBarHomeOnly: false,
     phoneTwoMaps: false,
     mapStops: false,
+    sceneKeyboard: false,
   });
 });
 
