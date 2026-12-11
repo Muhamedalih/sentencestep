@@ -110,28 +110,47 @@ export function levelSeries(
   };
 }
 
-/** What stands between episode 1 and 2, 2 and 3, and so on. */
-export const STOP_ORDER: readonly StopKind[] = [
-  "story",
-  "video",
-  "story",
-  "text",
-  "story",
-  "video",
-];
+/** What stands between episode 1 and 2, 2 and 3, and so on: always a text from Passages. */
+export const STOP_ORDER: readonly StopKind[] = ["text", "text", "text", "text", "text", "text"];
+
+/** A text from Passages that can stand as a stop, with its exact level. */
+export interface TextStop {
+  cefr: PassageLevel;
+  level: MapLevel;
+  stop: MapStop;
+}
 
 /**
- * The six stops of a path. Each kind is taken from its own list in order; `walked` (how many series of
- * the level are finished) moves the start on, so a second series has new stops. A list that runs out
- * leaves the stop out.
+ * The automatic stops of every series: six texts from Passages at the series' own level (A1 series
+ * take A1 texts, B2 series B2 texts), the level's next series going on where the one before it ended,
+ * so two series of a level do not share texts while there are enough. A level with too few texts is
+ * topped up from the other half of its map level (A1 with A2), then starts again from its first text;
+ * none at all leaves the places empty. `texts` is in the order to give them (open ones first).
  */
-export function pickStops(
-  lists: Readonly<Record<StopKind, readonly MapStop[]>>,
-  walked: number,
-): (MapStop | null)[] {
-  const next: Record<StopKind, number> = { story: 0, video: 0, text: 0 };
-  for (const kind of STOP_ORDER) next[kind] += walked;
-  return STOP_ORDER.map((kind) => lists[kind][next[kind]++] ?? null);
+export function seriesTextStops(
+  all: readonly Pick<MapSeries, "id" | "cefr">[],
+  texts: readonly TextStop[],
+): Record<string, (MapStop | null)[]> {
+  const result: Record<string, (MapStop | null)[]> = {};
+  const turn = new Map<PassageLevel, number>();
+  for (const series of all) {
+    const exact = texts.filter((one) => one.cefr === series.cefr);
+    const list =
+      exact.length >= STOP_ORDER.length
+        ? exact
+        : [
+            ...exact,
+            ...texts.filter(
+              (one) => one.cefr !== series.cefr && one.level === levelOfCefr(series.cefr),
+            ),
+          ];
+    const k = turn.get(series.cefr) ?? 0;
+    turn.set(series.cefr, k + 1);
+    result[series.id] = STOP_ORDER.map((_, index) =>
+      list.length === 0 ? null : list[(k * STOP_ORDER.length + index) % list.length]!.stop,
+    );
+  }
+  return result;
 }
 
 /**
@@ -167,6 +186,3 @@ export function stopStates(
     return waiting && index + 1 === walked ? "now" : "open";
   });
 }
-
-export const finishedSeriesCount = (all: readonly MapSeries[], level: MapLevel): number =>
-  all.filter((series) => series.level === level && isFinished(series)).length;

@@ -2,17 +2,14 @@ import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
 import { getFeatureConfig } from "@/lib/features/queries";
 import {
-  finishedSeriesCount,
   levelOfCefr,
   mapLevel,
-  pickStops,
   pinStops,
+  seriesTextStops,
   type MapLevel,
   type MapSeries,
   type MapStop,
-  type StopKind,
 } from "@/lib/home-maps/model";
-import type { StopPin } from "@/lib/home-maps/pins";
 import { stopItems, type StopItem } from "@/lib/home-maps/stop-items";
 import { orderedVideos } from "@/lib/home-maps/videos";
 import { isLearnerViewOn } from "@/lib/hybrid/learner-view";
@@ -37,10 +34,11 @@ import type { LessonUnit } from "@/types/content";
 
 export interface SeriesMapData {
   series: MapSeries[];
-  /** The stops of the path at the learner's own level. */
-  stops: (MapStop | null)[];
-  /** The paths an Admin chose stops for, by series id. */
-  pinned: Record<string, (MapStop | null)[]>;
+  /**
+   * The stops of every series' path, by series id: texts from Passages at the series' own level, with
+   * what an Admin chose by hand in its place. A series not here has no stops.
+   */
+  stops: Record<string, (MapStop | null)[]>;
   own: MapLevel;
   /** Premium episodes open for this viewer. */
   opensAll: boolean;
@@ -50,8 +48,7 @@ export interface SeriesMapData {
 
 const EMPTY: SeriesMapData = {
   series: [],
-  stops: [],
-  pinned: {},
+  stops: {},
   own: 1,
   opensAll: false,
   canArrange: false,
@@ -74,7 +71,8 @@ export async function loadSeriesMap(args: {
         fetchPassageProgress(args.userId),
         fetchPassageSummaries(),
         fetchFinishedVideoIds(args.userId),
-        args.videosOpen ? getVideoArrangement() : Promise.resolve(null),
+        // Videos are read only for a stop an Admin chose by hand (the automatic stops are texts).
+        args.videosOpen && args.stopsOpen ? getVideoArrangement() : Promise.resolve(null),
         isAdmin(),
         isLearnerViewOn(),
         hasPremiumAccess(),
@@ -136,35 +134,36 @@ export async function loadSeriesMap(args: {
       isFree: item.isFree,
       done: isDone(item),
     });
-    const items = stopItems({
-      stories: args.stories,
-      videos: args.videosOpen ? orderedVideos(arrangement) : [],
-      texts,
-    });
-    const walked = finishedSeriesCount(series, own);
-    // The automatic stops, without what is already chosen by hand on the same path.
-    const automatic = (chosen: readonly StopPin[]) => {
-      const of = (kind: StopKind) =>
-        items
-          .filter((item) => item.kind === kind && item.level === own && !chosen.includes(item.key))
-          .map(toStop);
-      return pickStops(
-        { story: openFirst(of("story")), video: of("video"), text: openFirst(of("text")) },
-        walked,
-      );
-    };
-    const stops = automatic([]);
-    const itemOf = new Map(items.map((item) => [item.key, item]));
-    const pinned: SeriesMapData["pinned"] = {};
-    for (const { id } of series) {
-      const places = config.mapStops[id];
-      if (!places) continue;
-      pinned[id] = pinStops(automatic(places), places, (key) => {
-        const item = itemOf.get(key);
-        return item ? toStop(item) : null;
+    const textStops = openFirst(texts).map((text) => ({
+      cefr: text.level,
+      level: levelOfCefr(text.level),
+      stop: {
+        kind: "text" as const,
+        href: `/learn/passages/${text.id}`,
+        title: args.locale === "ar" && text.titleAr ? text.titleAr : text.title,
+        isFree: text.isFree,
+        done: finished.has(text.id),
+      },
+    }));
+    const stops = seriesTextStops(series, textStops);
+
+    // A stop an Admin chose by hand stands in its place (a story or a video too).
+    const chosen = series.filter(({ id }) => config.mapStops[id]);
+    if (chosen.length > 0) {
+      const items = stopItems({
+        stories: args.stories,
+        videos: args.videosOpen ? orderedVideos(arrangement) : [],
+        texts,
       });
+      const itemOf = new Map(items.map((item) => [item.key, item]));
+      for (const { id } of chosen) {
+        stops[id] = pinStops(stops[id] ?? [], config.mapStops[id]!, (key) => {
+          const item = itemOf.get(key);
+          return item ? toStop(item) : null;
+        });
+      }
     }
-    return { series, stops, pinned, own, opensAll, canArrange: ownAdmin };
+    return { series, stops, own, opensAll, canArrange: ownAdmin };
   } catch (error) {
     console.error("[home-maps] loadSeriesMap failed", error);
     return EMPTY;

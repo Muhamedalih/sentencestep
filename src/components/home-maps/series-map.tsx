@@ -486,7 +486,7 @@ export function SeriesMap({
           <SeriesPath
             series={active}
             states={states}
-            stops={own ? (data.pinned[active.id] ?? data.stops) : []}
+            stops={data.stops[active.id] ?? []}
             tasksDone={day ? tasksDone : 0}
             opensAll={data.opensAll}
             onPick={pickEpisode(active)}
@@ -522,7 +522,7 @@ export function SeriesMap({
               <SeriesPath
                 series={series}
                 states={episodeStates(series, null, data.opensAll)}
-                stops={[]}
+                stops={data.stops[series.id] ?? []}
                 tasksDone={0}
                 opensAll={data.opensAll}
                 onPick={pickEpisode(series)}
