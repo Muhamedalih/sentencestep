@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 
 import { NotConfiguredNotice } from "@/components/admin/not-configured-notice";
 import { formatAdminDateTime } from "@/lib/admin/format-date-time";
-import { getEpisodeLockShown, getPremiumStripCounter } from "@/lib/admin/premium-strip-queries";
+import {
+  getEpisodeLockShown,
+  getPremiumStripCounter,
+  getSeriesGoOnNow,
+} from "@/lib/admin/premium-strip-queries";
 import { EPISODE_LOCK_SOURCE } from "@/lib/premium-strip/source";
 import { STRIP_FOLLOW_DAYS, type StripOutcome } from "@/lib/premium-strip/readout";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -37,9 +41,10 @@ function Figure({ label, value, note }: { label: string; value: string | number;
 export default async function AdminEpisodeLockPage() {
   if (!isSupabaseConfigured()) return <NotConfiguredNotice />;
 
-  const [counter, shown] = await Promise.all([
+  const [counter, shown, goOn] = await Promise.all([
     getPremiumStripCounter(EPISODE_LOCK_SOURCE),
     getEpisodeLockShown(),
+    getSeriesGoOnNow(),
   ]);
   const members = counter.people.length;
   const share = (n: number) => (members === 0 ? "—" : `${Math.round((n / members) * 100)}%`);
@@ -109,6 +114,28 @@ export default async function AdminEpisodeLockPage() {
           review or video (Passages are not recorded as events). A payment made later is credited to
           the page even if something else also led to it.
         </p>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Subscribers who did not wait</h2>
+        <p className="text-muted-foreground max-w-3xl text-sm">
+          A subscriber who finishes an episode can open the next one at once with “Continue to
+          episode N now”, under the wait. How many did, and whether they came back on a later day.
+          {goOn.since ? ` Counting since ${formatAdminDateTime(goOn.since)} (Baghdad time).` : ""}
+        </p>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          <Figure label="Episodes opened at once" value={goOn.presses} />
+          <Figure label="Subscribers who did" value={goOn.people} note="Each counted once" />
+          <Figure
+            label="Came back on a later day"
+            value={
+              goOn.people === 0
+                ? "—"
+                : `${goOn.cameBack} (${Math.round((goOn.cameBack / goOn.people) * 100)}%)`
+            }
+            note="Anything recorded on a later day (Passages are not recorded as events)"
+          />
+        </div>
       </section>
 
       {members > 0 && (

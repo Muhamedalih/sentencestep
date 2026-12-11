@@ -9,7 +9,9 @@ import { SeriesClosed } from "@/components/passages/series-closed";
 import { isAdmin } from "@/lib/admin/access";
 import { isGermanOpen } from "@/lib/learn-language-server";
 import { isGermanPassage } from "@/lib/passages/german-twin";
+import type { SeriesAsk } from "@/components/passages/series-stage-props";
 import { trackPaywallViewed } from "@/lib/analytics/paywall";
+import { track } from "@/lib/analytics/track";
 import { hasPremiumAccess } from "@/lib/billing/access";
 import { getFromMonthlyPrice } from "@/lib/billing/from-price";
 import { getGateLean } from "@/lib/billing/gate-lean-queries";
@@ -205,17 +207,33 @@ export default async function PassageReaderPage({
       : null;
   const sold =
     stages && stages.after && sale ? { ...stages, after: { ...stages.after, sale } } : stages;
-  // An admin need not wait for tomorrow: the wait offers «Open now», which comes back here with
-  // ?open=now; the episode then opens at once, its envelope worded as it is the next day.
-  const openNow = isAdminUser && (await searchParams).open === "now";
-  const series =
-    sold && isAdminUser
-      ? {
-          after: sold.after && { ...sold.after, adminOpenNow: true },
-          answers: sold.answers && { ...sold.answers, asIfTomorrow: openNow },
-          closed: openNow ? null : sold.closed && { ...sold.closed, adminOpenNow: true },
-        }
-      : sold;
+  // A subscriber need not wait for tomorrow either: the wait offers «Continue to episode N now», which
+  // comes back here with ?open=now. Only the very next episode is ever closed (the one before it was
+  // finished today), so this never skips ahead. The subscription is looked up only when there is a wait.
+  const subscriber =
+    sold && (sold.closed || sold.after?.tomorrow)
+      ? isAdminUser || (await hasPremiumAccess())
+      : false;
+  const goOn = <Ask extends SeriesAsk>(ask: Ask | null): Ask | null =>
+    ask && subscriber && !ask.sale ? { ...ask, goOnNow: true } : ask;
+  // An admin's own «Open now» stays too; it comes back the same way, its envelope worded as it is the
+  // next day. A subscriber's opens as the same day.
+  const openNow =
+    (await searchParams).open === "now" && (isAdminUser || (subscriber && Boolean(sold?.closed)));
+  if (openNow && !isAdminUser && sold?.closed && user) {
+    await track(
+      { name: "SERIES_GO_ON_NOW", category: "LEARNING", properties: { passageId: passage.id } },
+      user.id,
+    );
+  }
+  const series = sold && {
+    after: goOn(isAdminUser && sold.after ? { ...sold.after, adminOpenNow: true } : sold.after),
+    answers:
+      sold.answers && (isAdminUser ? { ...sold.answers, asIfTomorrow: openNow } : sold.answers),
+    closed: openNow
+      ? null
+      : goOn(isAdminUser && sold.closed ? { ...sold.closed, adminOpenNow: true } : sold.closed),
+  };
   if (series?.closed) {
     return (
       <div className="lesson-shell bg-background text-foreground min-h-svh w-full">

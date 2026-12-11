@@ -6,6 +6,7 @@ import Link from "next/link";
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import { Bell, CORNER_VARS, Countdown } from "@/components/home-cards/episode-corner";
 import { SeasonTwoPanel, useSeasonTwoClock } from "@/components/passages/season-end-card";
+import { GoOnNowLink } from "@/components/passages/go-on-now-link";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import type { EpisodeNodeState, MapSeries } from "@/lib/home-maps/model";
@@ -167,6 +168,13 @@ export function EpisodeSheet({
                   </p>
                 )}
                 {canRemind && <Bell passageId={day.nextPassageId!} strings={corner} />}
+                {day.goOnNow && day.nextPassageId && (
+                  <GoOnNowLink
+                    passageId={day.nextPassageId}
+                    number={day.number + 1}
+                    className={styles.goOn}
+                  />
+                )}
               </>
             )}
           </div>

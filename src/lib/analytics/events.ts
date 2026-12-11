@@ -95,6 +95,8 @@ export type AnalyticsEvent =
     }
   /** The first page of a Premium series episode was shown at the end of the one before it (permission episodeLockSale); Admin > Episode lock counts these. */
   | { name: "EPISODE_LOCK_SHOWN"; category: "PREMIUM"; properties: { passageId: string } }
+  /** A subscriber opened a series episode the same day the one before it was finished («Continue to episode N now» on the wait); Admin > Episode lock counts these. */
+  | { name: "SERIES_GO_ON_NOW"; category: "LEARNING"; properties: { passageId: string } }
   /** A hybrid-offer moment (src/lib/hybrid/moments.ts) was shown, tapped or dismissed: B after the taste's passage, D when the day's tasks are done, star after a story with 90% or more. Two dismissals within a week pause them, so the three are read together. */
   | { name: "OFFER_SHOWN"; category: "PREMIUM"; properties: { moment: HybridMoment } }
   | { name: "OFFER_CLICKED"; category: "PREMIUM"; properties: { moment: HybridMoment } }

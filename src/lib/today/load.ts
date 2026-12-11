@@ -381,12 +381,15 @@ export async function loadTodaySteps(args: {
     allDone: plan.allDone,
     tasteToday: picks.tasteToday,
     episode: sceneOf
-      ? todayEpisode({
-          passageId: sceneOf.passage.id,
-          progress: picks.passageProgress,
-          arabic: locale === "ar",
-          facts: seriesEpisodeFacts,
-        })
+      ? withGoOnNow(
+          todayEpisode({
+            passageId: sceneOf.passage.id,
+            progress: picks.passageProgress,
+            arabic: locale === "ar",
+            facts: seriesEpisodeFacts,
+          }),
+          args.isPremium,
+        )
       : null,
     end: todayEndInfo({
       isPremium: args.isPremium,
@@ -398,6 +401,11 @@ export async function loadTodaySteps(args: {
       hasLessonsToday,
     }),
   };
+}
+
+/** A subscriber's day episode offers the next one at once once it is finished (see TodayEpisode.goOnNow). */
+function withGoOnNow(episode: TodayEpisode | null, isPremium: boolean): TodayEpisode | null {
+  return episode && isPremium ? { ...episode, goOnNow: true } : episode;
 }
 
 /**
