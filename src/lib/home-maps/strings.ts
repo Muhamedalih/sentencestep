@@ -239,7 +239,7 @@ export function stopsEditorStrings(locale: SupportLocale | null | undefined) {
     return {
       title: "المحطات بين الحلقات",
       open: "غيّر المحطات",
-      note: "ما تختاره يظهر لكل من عنده هذه الخريطة. «تلقائي» يختار حسب مستوى المتعلّم وتقدّمه.",
+      note: "ما تختاره يظهر لكل من عنده هذه الخريطة. «تلقائي» يضع نصاً من قسم النصوص بمستوى هذا المسلسل.",
       between: (n: number) => `بين الحلقة ${n} و${n + 1}`,
       automatic: "تلقائي",
       none: "بلا محطة",
@@ -257,7 +257,7 @@ export function stopsEditorStrings(locale: SupportLocale | null | undefined) {
   return {
     title: "Stops between episodes",
     open: "Change the stops",
-    note: "Your choice shows to everyone who has this map. Automatic goes by the learner's level and progress.",
+    note: "Your choice shows to everyone who has this map. Automatic puts a text from Passages at this series' level.",
     between: (n: number) => `Between episodes ${n} and ${n + 1}`,
     automatic: "Automatic",
     none: "No stop",

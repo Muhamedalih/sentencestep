@@ -6,7 +6,7 @@ import {
   levelOfCefr,
   levelSeries,
   mapLevel,
-  pickStops,
+  seriesTextStops,
   pinStops,
   stopStates,
   type MapSeries,
@@ -107,25 +107,50 @@ const stop = (kind: StopKind, n: number, done = false): MapStop => ({
   isFree: true,
   done,
 });
-const lists = {
-  story: [1, 2, 3, 4, 5, 6].map((n) => stop("story", n)),
-  video: [1, 2, 3].map((n) => stop("video", n)),
-  text: [stop("text", 1)],
-};
+const text = (cefr: "A1" | "A2" | "B1" | "B2", n: number) => ({
+  cefr,
+  level: levelOfCefr(cefr),
+  stop: stop("text", n),
+});
+const a1 = Array.from({ length: 8 }, (_, n) => text("A1", n + 1));
+const automatic = seriesTextStops([{ id: "one", cefr: "A1" }], a1)["one"]!;
 
-test("the stops take each list in order, a second series goes on from there, and a short list leaves a gap", () => {
-  assert.deepEqual(
-    pickStops(lists, 0).map((one) => one?.href),
-    ["/story/1", "/video/1", "/story/2", "/text/1", "/story/3", "/video/2"],
+test("every stop is a text at the series' own level, the level's next series goes on from there", () => {
+  const texts = [...a1, text("A2", 20), text("B2", 30)];
+  const stops = seriesTextStops(
+    [
+      { id: "one", cefr: "A1" },
+      { id: "two", cefr: "A1" },
+      { id: "b2", cefr: "B2" },
+      { id: "b1", cefr: "B1" },
+    ],
+    texts,
   );
   assert.deepEqual(
-    pickStops(lists, 1).map((one) => one?.href),
-    ["/story/4", "/video/3", "/story/5", undefined, "/story/6", undefined],
+    stops["one"]!.map((one) => one?.href),
+    ["/text/1", "/text/2", "/text/3", "/text/4", "/text/5", "/text/6"],
+  );
+  // The second A1 series goes on, then starts the A1 texts again.
+  assert.deepEqual(
+    stops["two"]!.map((one) => one?.href),
+    ["/text/7", "/text/8", "/text/1", "/text/2", "/text/3", "/text/4"],
+  );
+  // Too few B2 texts: the one there is, again and again (B2 has no other half).
+  assert.ok(stops["b2"]!.every((one) => one?.href === "/text/30"));
+  // No text at the level at all: empty places.
+  assert.deepEqual(stops["b1"], [null, null, null, null, null, null]);
+});
+
+test("a level with too few texts is topped up from the other half of its map level", () => {
+  const stops = seriesTextStops([{ id: "a2", cefr: "A2" }], [text("A2", 20), ...a1]);
+  assert.deepEqual(
+    stops["a2"]!.map((one) => one?.href),
+    ["/text/20", "/text/1", "/text/2", "/text/3", "/text/4", "/text/5"],
   );
 });
 
 test("the stop to take now is the one after the last finished episode, only when no episode is open", () => {
-  const stops = pickStops(lists, 0);
+  const stops = automatic;
   assert.deepEqual(
     stopStates(stops, ["done", "done", "today", "later", "later", "later", "later"]),
     ["open", "open", "quiet", "quiet", "quiet", "quiet"],
@@ -145,7 +170,6 @@ test("the stop to take now is the one after the last finished episode, only when
 });
 
 test("a stop chosen by hand stands, an emptied place is empty, a vanished one falls back to the automatic", () => {
-  const automatic = pickStops(lists, 0);
   const chosen = stop("text", 9);
   const result = pinStops(automatic, ["text:t9", "none", null, "story:gone", null, null], (key) =>
     key === "text:t9" ? chosen : null,
