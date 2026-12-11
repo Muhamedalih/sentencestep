@@ -862,6 +862,19 @@
 .after > p {
   margin-bottom: 8px;
 }
+/* A subscriber's «Continue to episode N now» (see GoOnNowLink): quiet, under the countdown. */
+.goOn {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  margin-top: 10px;
+  padding: 6px 14px;
+  border-radius: 14px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  color: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+}
 
 /* the Admin's stops editor */
 .arrange {
