@@ -45,6 +45,9 @@ export interface GuessStrings {
   saleLater: string;
   /** The upgrade pop-up's heading: {n} and the episode's {title}. */
   saleHeading: string;
+  /** A subscriber need not wait (see SeriesAsk.goOnNow): {n} is the next episode's number. */
+  goOnNow: string;
+  goOnLater: string;
 }
 
 const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
@@ -83,6 +86,8 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     saleFine: "Every episode of the season · from {price} a month · no auto-renewal",
     saleLater: "Later",
     saleHeading: "Open episode {n}: {title}",
+    goOnNow: "Continue to episode {n} now",
+    goOnLater: "Or wait for tomorrow · your guess opens at its start",
   },
   ar: {
     boxGuess: "خمّن ماذا سيحدث",
@@ -119,6 +124,8 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     saleFine: "كل حلقات الموسم · من {price} شهرياً · بلا تجديد تلقائي",
     saleLater: "لاحقاً",
     saleHeading: "افتح الحلقة {n}: {title}",
+    goOnNow: "كمّل الحلقة {n} الآن",
+    goOnLater: "أو انتظرها غداً · تخمينك ينكشف في أولها",
   },
   es: {
     boxGuess: "Adivina qué pasa",
@@ -156,6 +163,8 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
       "Todos los episodios de la temporada · desde {price} al mes · sin renovación automática",
     saleLater: "Más tarde",
     saleHeading: "Abre el episodio {n}: {title}",
+    goOnNow: "Sigue con el episodio {n} ahora",
+    goOnLater: "O espéralo mañana · tu respuesta se abre al empezar",
   },
   tr: {
     boxGuess: "Ne olacağını tahmin et",
@@ -193,6 +202,8 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
       "Sezonun tüm bölümleri · aylık {price}'dan başlayan fiyatlarla · otomatik yenileme yok",
     saleLater: "Sonra",
     saleHeading: "{n}. bölümü aç: {title}",
+    goOnNow: "{n}. bölüme şimdi devam et",
+    goOnLater: "Ya da yarını bekle · tahminin bölümün başında açılır",
   },
 };
 

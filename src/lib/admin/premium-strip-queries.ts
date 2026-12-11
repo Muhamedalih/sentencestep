@@ -154,6 +154,72 @@ export interface EpisodeLockShown {
   since: string | null;
 }
 
+export interface SeriesGoOnNow {
+  /** Every next episode opened at once by members (admins and editors left out). */
+  presses: number;
+  /** Members who did it at least once. */
+  people: number;
+  /** Of those, members who did anything on the site on a later day than their first press (Baghdad days). */
+  cameBack: number;
+  /** The first press ever recorded, or null before there is one. */
+  since: string | null;
+}
+
+/** A Baghdad day (UTC+3, no summer time) of a stored time, as YYYY-MM-DD. */
+function baghdadDay(iso: string): string {
+  return new Date(new Date(iso).getTime() + 3 * 3600_000).toISOString().slice(0, 10);
+}
+
+/**
+ * Subscribers who opened the next series episode at once instead of the next day (SERIES_GO_ON_NOW),
+ * and whether they came back on a later day, for Admin > Episode lock. Admin gate first.
+ */
+export async function getSeriesGoOnNow(): Promise<SeriesGoOnNow> {
+  const supabase = createServiceRoleClient();
+  const [staff, rows] = await Promise.all([
+    readAll<{ id: string }>((from, to) =>
+      supabase.from("profiles").select("id").in("role", ["admin", "editor"]).range(from, to),
+    ),
+    readAll<{ user_id: string | null; created_at: string }>((from, to) =>
+      supabase
+        .from("analytics_events")
+        .select("user_id, created_at")
+        .eq("event_name", "SERIES_GO_ON_NOW")
+        .order("created_at", { ascending: true })
+        .range(from, to),
+    ),
+  ]);
+  const staffIds = new Set(staff.map((row) => row.id));
+  const firstDay = new Map<string, string>();
+  for (const row of rows) {
+    if (row.user_id && !staffIds.has(row.user_id) && !firstDay.has(row.user_id)) {
+      firstDay.set(row.user_id, baghdadDay(row.created_at));
+    }
+  }
+  const people = [...firstDay.keys()];
+  const back = new Set<string>();
+  // One read per member, for their latest event only: the counter stays a few rows however busy they are.
+  await Promise.all(
+    people.map(async (userId) => {
+      const { data } = await supabase
+        .from("analytics_events")
+        .select("created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(1);
+      const last = data?.[0]?.created_at;
+      if (last && baghdadDay(last) > firstDay.get(userId)!) back.add(userId);
+    }),
+  );
+  const real = rows.filter((row) => row.user_id && !staffIds.has(row.user_id));
+  return {
+    presses: real.length,
+    people: people.length,
+    cameBack: back.size,
+    since: rows[0]?.created_at ?? null,
+  };
+}
+
 /** Who met the next episode's first page (EPISODE_LOCK_SHOWN), for Admin > Episode lock. Admin gate first. */
 export async function getEpisodeLockShown(): Promise<EpisodeLockShown> {
   const supabase = createServiceRoleClient();

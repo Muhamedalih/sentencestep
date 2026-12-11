@@ -39,6 +39,11 @@ export interface TodayEpisode {
   episodes: TodayEpisodeEntry[];
   /** The day's episode itself, for the open top strip; null when its seed is unknown. */
   detail: TodayEpisodeDetail | null;
+  /**
+   * A subscriber need not wait for tomorrow: once the day's episode is finished, Home also offers the
+   * next one at once (see GoOnNowLink). Set by the loader, which knows the subscription.
+   */
+  goOnNow?: boolean;
 }
 
 export interface EpisodeFacts {

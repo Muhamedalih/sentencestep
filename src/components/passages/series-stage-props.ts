@@ -16,6 +16,12 @@ export interface SeriesAsk {
    */
   adminOpenNow?: boolean;
   /**
+   * A subscriber (or an admin): the wait also offers «Continue to episode N now», which opens the next
+   * episode at once. Only ever the very next one: an episode is closed only when the one before it was
+   * finished today, so the button can never skip ahead.
+   */
+  goOnNow?: boolean;
+  /**
    * The next episode is Premium and this learner has no subscription (permission episodeLockSale):
    * after the guess is sealed its first page is shown with the way to open it, instead of the wait.
    */

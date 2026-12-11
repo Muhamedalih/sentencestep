@@ -1,5 +1,6 @@
 "use client";
 
+import { GoOnNowLink } from "@/components/passages/go-on-now-link";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
@@ -625,6 +626,13 @@ export function EpisodeTopStrip({
                 )}
                 {finished && canRemind && episode?.nextPassageId && (
                   <Bell passageId={episode.nextPassageId} strings={strings} />
+                )}
+                {finished && episode?.goOnNow && episode.nextPassageId && (
+                  <GoOnNowLink
+                    passageId={episode.nextPassageId}
+                    number={nextNumber}
+                    className={styles.btn2}
+                  />
                 )}
                 <Week today={today} streak={streak} label={strings.week} />
               </div>

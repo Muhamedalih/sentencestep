@@ -213,6 +213,7 @@ export function SeriesGuessStage({
   waitOnly,
   sale,
   adminOpenNow,
+  goOnNow,
 }: {
   userId: string;
   guess: SeriesGuess;
@@ -232,6 +233,8 @@ export function SeriesGuessStage({
   sale?: EpisodeSale | null;
   /** An admin: «Open now» next to the wait. */
   adminOpenNow?: boolean;
+  /** A subscriber: «Continue to episode N now» under the wait (see SeriesAsk.goOnNow). */
+  goOnNow?: boolean;
 }) {
   const { locale } = useLocale();
   const strings = guessStrings(locale);
@@ -313,7 +316,7 @@ export function SeriesGuessStage({
             <Support>
               {sale
                 ? strings.sealedSale.replace("{n}", String(sale.number))
-                : tomorrow
+                : tomorrow && !goOnNow
                   ? strings.sealedTomorrow
                   : strings.sealedNext}
             </Support>
@@ -344,6 +347,7 @@ export function SeriesGuessStage({
           onOpenNext={onOpenNext}
           ring={sounds.bell}
           adminOpenNow={adminOpenNow}
+          goOnNumber={goOnNow ? place.number + 1 : null}
         />
       )}
     </Overlay>
@@ -359,6 +363,7 @@ function Wait({
   onOpenNext,
   ring,
   adminOpenNow,
+  goOnNumber,
 }: {
   guess: SeriesGuess;
   tomorrow: boolean;
@@ -368,6 +373,8 @@ function Wait({
   onOpenNext: () => void;
   ring: () => void;
   adminOpenNow?: boolean;
+  /** The next episode's number, when this learner may open it now; null to wait. */
+  goOnNumber: number | null;
 }) {
   const { locale } = useLocale();
   const strings = guessStrings(locale);
@@ -514,7 +521,11 @@ function Wait({
           )}
         </div>
       )}
-      {closed && adminOpenNow && <AdminOpenNow next={guess.next} />}
+      {closed && goOnNumber !== null ? (
+        <GoOnNow next={guess.next} number={goOnNumber} />
+      ) : (
+        closed && adminOpenNow && <AdminOpenNow next={guess.next} />
+      )}
       <button type="button" className={styles.link} onClick={onClose}>
         <span dir="auto">{closeLabel}</span>
       </button>
@@ -535,6 +546,31 @@ function AdminOpenNow({ next }: { next: string }) {
     >
       افتح الآن · للأدمن
     </button>
+  );
+}
+
+/**
+ * A subscriber need not wait: the next episode at once, under the wait, which stays the main thing on
+ * the screen. The page lets `?open=now` through only for someone who can open it (see the passage page).
+ */
+function GoOnNow({ next, number }: { next: string; number: number }) {
+  const { locale } = useLocale();
+  const strings = guessStrings(locale);
+  const rtl = locale === "ar";
+  return (
+    <div className={styles.goOn}>
+      <button
+        type="button"
+        dir={rtl ? "rtl" : "ltr"}
+        onClick={() => window.location.assign(`/learn/passages/${next}?open=now`)}
+      >
+        {strings.goOnNow.replace("{n}", String(number))}
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d={rtl ? "M13 8H3M7 4L3 8l4 4" : "M3 8h10M9 4l4 4-4 4"} />
+        </svg>
+      </button>
+      <small dir="auto">{strings.goOnLater}</small>
+    </div>
   );
 }
 
