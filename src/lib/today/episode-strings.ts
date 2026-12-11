@@ -16,6 +16,8 @@ export interface EpisodeCornerStrings {
   done: string;
   go: string;
   goTomorrow: (n: number) => string;
+  /** The same for a subscriber, who need not wait (TodayEpisode.goOnNow). */
+  goNow: (n: number) => string;
   seasonOver: string;
   week: string;
   openLabel: string;
@@ -80,6 +82,7 @@ const AR: EpisodeCornerStrings = {
   done: "تمّت",
   go: "أكمل",
   goTomorrow: (n) => `الحلقة ${n} غداً`,
+  goNow: (n) => `الحلقة ${n} مفتوحة لك الآن`,
   seasonOver: "انتهى الموسم",
   week: "أسبوعك",
   openLabel: "مهام اليوم: كيف تعمل الحلقات",
@@ -148,6 +151,7 @@ const EN: EpisodeCornerStrings = {
   done: "Done",
   go: "Continue",
   goTomorrow: (n) => `Episode ${n} tomorrow`,
+  goNow: (n) => `Episode ${n} is open for you now`,
   seasonOver: "Season finished",
   week: "Your week",
   openLabel: "Today's tasks: how the episodes work",
@@ -217,6 +221,7 @@ const ES: EpisodeCornerStrings = {
   done: "Hecho",
   go: "Continuar",
   goTomorrow: (n) => `Episodio ${n} mañana`,
+  goNow: (n) => `El episodio ${n} ya está abierto para ti`,
   seasonOver: "Temporada terminada",
   week: "Tu semana",
   openLabel: "Tareas de hoy: cómo funcionan los episodios",
@@ -286,6 +291,7 @@ const TR: EpisodeCornerStrings = {
   done: "Tamam",
   go: "Devam et",
   goTomorrow: (n) => `${n}. bölüm yarın`,
+  goNow: (n) => `${n}. bölüm şimdi açık`,
   seasonOver: "Sezon bitti",
   week: "Haftan",
   openLabel: "Bugünün görevleri: bölümler nasıl işler",

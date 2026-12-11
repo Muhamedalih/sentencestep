@@ -22,6 +22,8 @@ export interface HomeMapsStrings {
   finished: string;
   premium: string;
   tomorrow: string;
+  /** A subscriber's next episode, which need not wait for tomorrow. */
+  openNow: string;
   today: string;
   start: string;
   free: string;
@@ -69,6 +71,7 @@ const AR: HomeMapsStrings = {
   finished: "اكتملت",
   premium: "ضمن Premium",
   tomorrow: "تُفتح غداً",
+  openNow: "مفتوحة لك الآن",
   today: "اليوم",
   start: "ابدأ",
   free: "مجاناً",
@@ -112,6 +115,7 @@ const EN: HomeMapsStrings = {
   finished: "done",
   premium: "with Premium",
   tomorrow: "Opens tomorrow",
+  openNow: "Open for you now",
   today: "Today",
   start: "Start",
   free: "free",
@@ -155,6 +159,7 @@ const ES: HomeMapsStrings = {
   finished: "terminado",
   premium: "con Premium",
   tomorrow: "Se abre mañana",
+  openNow: "Ya abierto para ti",
   today: "Hoy",
   start: "Empieza",
   free: "gratis",
@@ -198,6 +203,7 @@ const TR: HomeMapsStrings = {
   finished: "bitti",
   premium: "Premium ile",
   tomorrow: "Yarın açılır",
+  openNow: "Şimdi açık",
   today: "Bugün",
   start: "Başla",
   free: "ücretsiz",
