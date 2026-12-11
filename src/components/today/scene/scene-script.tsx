@@ -22,12 +22,18 @@ export function ScriptHeader({
   title,
   position,
   exitLabel,
+  tools,
 }: {
   series: { seriesId: string; seriesTitle: string; number: number } | null;
   title: string;
   /** «أكمل المشهد · 4 من 5». */
   position: string;
   exitLabel: string;
+  /**
+   * Permission sceneKeyboard: the buttons that stand at the strip's right while the phone keyboard
+   * is open (the strip shrinks to one row and loses its picture). Hidden otherwise.
+   */
+  tools?: ReactNode;
 }) {
   const strip = series ? SERIES_STRIP[series.seriesId] : undefined;
   const art = series ? SERIES_ART[series.seriesId] : undefined;
@@ -48,21 +54,30 @@ export function ScriptHeader({
 
   if (!series || !strip || !art) {
     return (
-      <header className="flex shrink-0 items-center gap-3 px-3.5 pt-3 md:px-7 md:pt-4">
+      <header className="flex shrink-0 items-center gap-3 px-3.5 pt-3 md:px-7 md:pt-4 [html[data-keyboard]_&]:pt-1.5">
         {exit}
         <b className="min-w-0 flex-1 truncate text-[15px] md:text-[17px]">{title}</b>
-        <span className="text-muted-foreground">{place}</span>
+        <span className={cn("text-muted-foreground", tools && "[html[data-keyboard]_&]:hidden")}>
+          {place}
+        </span>
+        {tools && <div className="hidden shrink-0 [html[data-keyboard]_&]:flex">{tools}</div>}
       </header>
     );
   }
 
   return (
     <header
-      className="relative h-[96px] shrink-0 overflow-hidden text-[#eef0f4] md:h-[120px] [html[data-keyboard]_&]:h-[64px]"
+      className={cn(
+        "relative h-[96px] shrink-0 overflow-hidden text-[#eef0f4] md:h-[120px]",
+        tools ? "[html[data-keyboard]_&]:h-[50px]" : "[html[data-keyboard]_&]:h-[64px]",
+      )}
       style={{ backgroundImage: `linear-gradient(180deg, ${strip.sky})` }}
     >
       <svg
-        className="absolute top-0 right-0 h-full w-[200px] [mask-image:linear-gradient(90deg,transparent_0%,#000_45%)] md:w-[340px]"
+        className={cn(
+          "absolute top-0 right-0 h-full w-[200px] [mask-image:linear-gradient(90deg,transparent_0%,#000_45%)] md:w-[340px]",
+          tools && "[html[data-keyboard]_&]:hidden",
+        )}
         viewBox={strip.view}
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
@@ -72,15 +87,45 @@ export function ScriptHeader({
         aria-hidden="true"
         className="absolute inset-0 bg-[linear-gradient(180deg,transparent_0%,transparent_40%,rgba(0,0,0,.3)_70%,var(--background)_100%)]"
       />
-      <div className="absolute top-2 left-2 md:top-3 md:left-4">{exit}</div>
-      <div className="absolute right-[90px] bottom-3 left-14 flex items-end md:right-[300px] md:bottom-4 md:left-16">
+      <div
+        className={cn(
+          "absolute top-2 left-2 md:top-3 md:left-4",
+          tools && "[html[data-keyboard]_&]:top-[7px] [html[data-keyboard]_&]:left-1.5",
+        )}
+      >
+        {exit}
+      </div>
+      <div
+        className={cn(
+          "absolute right-[90px] bottom-3 left-14 flex items-end md:right-[300px] md:bottom-4 md:left-16",
+          tools &&
+            "[html[data-keyboard]_&]:right-[134px] [html[data-keyboard]_&]:bottom-[7px] [html[data-keyboard]_&]:left-12",
+        )}
+      >
         <span className="flex min-w-0 flex-col leading-[1.35]">
-          <small className="truncate text-[11.5px] text-[#c3cad8] md:text-[12.5px]">
+          <small
+            className={cn(
+              "truncate text-[11.5px] text-[#c3cad8] md:text-[12.5px]",
+              tools && "[html[data-keyboard]_&]:text-[10.5px]",
+            )}
+          >
             Episode {series.number} · {series.seriesTitle} · <bdi>{position}</bdi>
           </small>
-          <b className="truncate text-[17px] md:text-[21px]">{title}</b>
+          <b
+            className={cn(
+              "truncate text-[17px] md:text-[21px]",
+              tools && "[html[data-keyboard]_&]:text-[15px]",
+            )}
+          >
+            {title}
+          </b>
         </span>
       </div>
+      {tools && (
+        <div className="absolute top-1/2 right-2 hidden -translate-y-1/2 [html[data-keyboard]_&]:flex">
+          {tools}
+        </div>
+      )}
     </header>
   );
 }
@@ -106,9 +151,24 @@ export function ScriptRow({ row, children }: { row: StageRow; children: ReactNod
 }
 
 /** The card of the line being typed: the speaker in the series' colour, the line beside it. */
-export function ScriptCard({ speaker, children }: { speaker?: string; children: ReactNode }) {
+export function ScriptCard({
+  speaker,
+  tight = false,
+  children,
+}: {
+  speaker?: string;
+  /** Permission sceneKeyboard: less padding while the phone keyboard is open. */
+  tight?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <div className="border-foreground/8 bg-foreground/[.025] grid grid-cols-1 gap-1 rounded-2xl border px-4 pt-3 pb-4 md:grid-cols-[120px_minmax(0,1fr)] md:gap-5 md:py-5 md:pr-6 md:pl-0">
+    <div
+      className={cn(
+        "border-foreground/8 bg-foreground/[.025] grid grid-cols-1 gap-1 rounded-2xl border px-4 pt-3 pb-4 md:grid-cols-[120px_minmax(0,1fr)] md:gap-5 md:py-5 md:pr-6 md:pl-0",
+        tight &&
+          "max-md:[html[data-keyboard]_&]:gap-0 max-md:[html[data-keyboard]_&]:pt-2 max-md:[html[data-keyboard]_&]:pb-2.5",
+      )}
+    >
       <span className="truncate pt-0 font-sans text-[11px] font-bold tracking-[.06em] text-[var(--scene-accent)] uppercase md:pt-4 md:text-right md:text-[11.5px]">
         {speaker ?? ""}
       </span>
@@ -194,6 +254,7 @@ export function ScriptBar({
   words,
   wordsLabel,
   accuracy,
+  hideWithKeyboard = false,
 }: {
   listenLabel: string;
   showLabel: string;
@@ -208,12 +269,19 @@ export function ScriptBar({
   wordsLabel: string;
   /** The live accuracy line, or null before the first key. */
   accuracy: string | null;
+  /** Permission sceneKeyboard: the buttons are in the top strip while the phone keyboard is open. */
+  hideWithKeyboard?: boolean;
 }) {
   const keep = (event: { preventDefault: () => void }) => event.preventDefault();
   const button =
     "focus-visible:ring-ring inline-flex h-11 items-center gap-2 rounded-xl border px-3.5 text-[14px] font-semibold whitespace-nowrap outline-none transition-[filter,background-color] focus-visible:ring-2 md:px-4";
   return (
-    <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2.5 pt-3 pb-4 max-md:justify-center md:pb-5">
+    <div
+      className={cn(
+        "flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2.5 pt-3 pb-4 max-md:justify-center md:pb-5",
+        hideWithKeyboard && "[html[data-keyboard]_&]:hidden",
+      )}
+    >
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
@@ -282,6 +350,81 @@ export function ScriptBar({
         </span>
         {accuracy && <span>· {accuracy}</span>}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Permission sceneKeyboard: «استمع», «أظهر الجملة» and the speed as three small buttons in the top
+ * strip while the phone keyboard is open (the bar under the card would be behind the keyboard).
+ */
+export function KeyboardTools({
+  listenLabel,
+  showLabel,
+  speedLabel,
+  speed,
+  shown,
+  playing,
+  onListen,
+  onShow,
+  onSpeed,
+}: {
+  listenLabel: string;
+  showLabel: string;
+  speedLabel: string;
+  speed: string;
+  shown: boolean;
+  playing: boolean;
+  onListen: () => void;
+  onShow: () => void;
+  onSpeed: () => void;
+}) {
+  // The keyboard stays up: a tap here never takes the focus from the typing box.
+  const keep = (event: { preventDefault: () => void }) => event.preventDefault();
+  const button =
+    "focus-visible:ring-ring inline-flex h-9 min-w-9 items-center justify-center rounded-[10px] border px-2 text-[13px] font-semibold outline-none focus-visible:ring-2";
+  return (
+    <div className="flex items-center gap-1.5">
+      <button
+        type="button"
+        onMouseDown={keep}
+        onClick={onListen}
+        aria-label={listenLabel}
+        title={listenLabel}
+        className={cn(
+          button,
+          "border-transparent bg-[var(--scene-accent)] text-[#16171b]",
+          playing && "brightness-110",
+        )}
+      >
+        <Volume2 className="size-[17px]" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        onMouseDown={keep}
+        onClick={onShow}
+        aria-label={showLabel}
+        title={showLabel}
+        aria-pressed={shown}
+        className={cn(
+          button,
+          shown
+            ? "text-foreground border-transparent bg-[color-mix(in_oklab,var(--scene-accent)_28%,var(--background))]"
+            : "border-white/12 bg-white/[.06] text-[#e6e7ea]",
+        )}
+      >
+        <Eye className="size-[17px]" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        onMouseDown={keep}
+        onClick={onSpeed}
+        aria-label={speedLabel}
+        title={speedLabel}
+        className={cn(button, "border-white/12 bg-white/[.06] text-[#e6e7ea] tabular-nums")}
+      >
+        {speed}
+      </button>
     </div>
   );
 }

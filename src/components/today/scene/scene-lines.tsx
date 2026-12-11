@@ -12,6 +12,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check, Eye, Gauge, RotateCcw, X } from "lucide-react";
 
@@ -67,7 +68,14 @@ import { makeSceneWordClipAction, recordSceneLinesAction } from "@/lib/today/sce
 import { sceneStrings } from "@/lib/today/scene-strings";
 import type { SceneStrings } from "@/lib/today/scene-strings";
 import { locateWordAtCharIndex } from "@/lib/typing";
-import { ScriptBar, ScriptCard, ScriptHeader, ScriptRow, WordTip } from "./scene-script";
+import {
+  KeyboardTools,
+  ScriptBar,
+  ScriptCard,
+  ScriptHeader,
+  ScriptRow,
+  WordTip,
+} from "./scene-script";
 import { cn } from "@/lib/utils";
 import { termOf } from "@/lib/word-ladder/options";
 
@@ -174,7 +182,13 @@ export function SceneLines({
   const hasStarted = mounted && (!isMobile || tapped);
   const { speedIndex, setSpeed } = usePronunciationSettings();
   // The screenplay look (permission sceneScript), in the series' own calm colour.
-  const script = useFeatures().rollouts.sceneScript;
+  const { rollouts } = useFeatures();
+  const script = rollouts.sceneScript;
+  // Permission sceneKeyboard: with the phone keyboard open, the buttons go to the top strip, the line
+  // follows the cursor in a two-line window and the stars stand right above the keyboard.
+  const fitKeyboard = script && rollouts.sceneKeyboard;
+  /** sceneKeyboard: the stars' place right above the keyboard (the foot of the visible screen). */
+  const [helpSlot, setHelpSlot] = useState<HTMLDivElement | null>(null);
   const series = useMemo(
     () => (script ? episodeStripFor(passageId, title, []) : null),
     [script, passageId, title],
@@ -371,6 +385,8 @@ export function SceneLines({
         }}
         onComplete={finishLine}
         script={script}
+        fitKeyboard={fitKeyboard}
+        helpSlot={helpSlot}
         meanings={wordMeanings[step.line.id]}
         onAccuracy={setAccuracy}
       />
@@ -394,7 +410,7 @@ export function SceneLines({
             : undefined
         }
       >
-        <SharedInputHost />
+        <SharedInputHost plainBox={fitKeyboard} />
         {/* The screenplay's «Listen» button shows the Shift key itself. */}
         {!allDone && !script && <ShiftReplayHint />}
         {/* A series episode's lines are written: the series is rated here, before its words. */}
@@ -431,6 +447,21 @@ export function SceneLines({
             title={title}
             position={strings.position(Math.min(index + 1, total), total)}
             exitLabel={strings.exit}
+            tools={
+              fitKeyboard && !allDone ? (
+                <KeyboardTools
+                  listenLabel={strings.listen}
+                  showLabel={strings.showSentence}
+                  speedLabel={t.lessonSettings.speedTitle}
+                  speed={`${PRONUNCIATION_SPEED_STEPS[speedIndex]?.multiplier}×`}
+                  shown={shown}
+                  playing={audio.playing}
+                  onListen={replay}
+                  onShow={toggleSentence}
+                  onSpeed={cycleSpeed}
+                />
+              ) : undefined
+            }
           />
         ) : (
           <header className="flex shrink-0 items-center gap-2.5 px-3.5 pt-3 md:gap-3.5 md:px-7 md:pt-4">
@@ -539,6 +570,7 @@ export function SceneLines({
           ) : script && step ? (
             <SceneScriptBody
               onTap={() => inputRef.current?.focus()}
+              tight={fitKeyboard}
               rows={rows}
               names={names}
               speaker={step.line.speaker ?? undefined}
@@ -563,6 +595,7 @@ export function SceneLines({
                     words.length,
                   )}
                   accuracy={accuracy === null ? null : `${t.lesson.accuracyLabel} ${accuracy}%`}
+                  hideWithKeyboard={fitKeyboard}
                 />
               }
             >
@@ -607,6 +640,12 @@ export function SceneLines({
             <SceneWordRail words={words} shown={shown} strings={strings} railRef={railRef} />
           )}
         </div>
+        {fitKeyboard && !allDone && (
+          <div
+            ref={setHelpSlot}
+            className="hidden shrink-0 px-3 pb-2 empty:pb-0 [html[data-keyboard]_&]:max-md:block"
+          />
+        )}
       </div>
     </SharedInputProvider>
   );
@@ -634,6 +673,8 @@ function CurrentLine({
   onWordClick,
   onComplete,
   script = false,
+  fitKeyboard = false,
+  helpSlot = null,
   onAccuracy,
   meanings,
 }: {
@@ -657,6 +698,12 @@ function CurrentLine({
   onComplete: (usedStar: boolean) => void;
   /** The screenplay look (permission sceneScript): the word's meaning over the word, smaller type. */
   script?: boolean;
+  /**
+   * Permission sceneKeyboard: while the phone keyboard is open the line stands in a window two lines
+   * tall that follows the cursor, and the stars go to `helpSlot` (right above the keyboard).
+   */
+  fitKeyboard?: boolean;
+  helpSlot?: HTMLDivElement | null;
   /** The screenplay shows the live accuracy in its bar (whole percent, from the first key). */
   onAccuracy?: (accuracy: number | null) => void;
   /** The screenplay: each word of this line (lowercase, bare) -> its meaning in the learner's language. */
@@ -729,6 +776,68 @@ function CurrentLine({
   }, [onAccuracy, accuracyNow]);
   const sentenceRef = useRef<HTMLDivElement>(null);
 
+  // sceneKeyboard: the window keeps the line being typed as its last visible line, with the one
+  // before it above (and the word's meaning over the word). Measured on the cursor itself, so any
+  // length of line, size of type or width of phone follows it.
+  const windowRef = useRef<HTMLDivElement>(null);
+  const [windowMoved, setWindowMoved] = useState(false);
+  /** How far the line is moved up inside the window (a transform, so no browser scrolling fights it). */
+  const shiftRef = useRef(0);
+  useLayoutEffect(() => {
+    const box = windowRef.current;
+    if (!fitKeyboard || !box) return;
+    const root = document.documentElement;
+    const sentence = box.querySelector<HTMLElement>("[data-scene-sentence]");
+    const move = (shift: number, animate: boolean) => {
+      if (!sentence) return;
+      sentence.style.transition =
+        animate && !reducedMotion ? "transform .28s cubic-bezier(.22,.8,.2,1)" : "none";
+      sentence.style.transform = shift ? `translateY(${-shift}px)` : "";
+      shiftRef.current = shift;
+    };
+    const follow = () => {
+      // The window never scrolls itself (a focused field can make a browser try).
+      box.scrollTop = 0;
+      if (!root.hasAttribute("data-keyboard")) {
+        box.style.height = "";
+        move(0, false);
+        setWindowMoved(false);
+        return;
+      }
+      // Two lines tall, measured on the words themselves (their spacing includes the room left for
+      // the meaning over the word), plus the room above the first line for its meaning.
+      const words = [...(box.querySelector(".lesson-sentence")?.children ?? [])];
+      const tops = [...new Set(words.map((word) => Math.round(word.getBoundingClientRect().top)))];
+      tops.sort((a, b) => a - b);
+      const pitch =
+        tops.length > 1
+          ? tops[1]! - tops[0]!
+          : (words[0]?.getBoundingClientRect().height ?? 40) + 14;
+      const room = sentence ? parseFloat(getComputedStyle(sentence).paddingTop) || 0 : 0;
+      box.style.height = `${Math.ceil(room + 2 * pitch + 4)}px`;
+      const cursor =
+        box.querySelector<HTMLElement>('[data-current="true"]') ??
+        box.querySelector<HTMLElement>("[data-scene-sentence]");
+      if (!cursor) return;
+      // Where the cursor's line ends inside the line's own box (the line stands at the window's top):
+      // both are moved together, so this reads the same during and after a move.
+      const bottom =
+        cursor.getBoundingClientRect().bottom - (sentence ?? box).getBoundingClientRect().top;
+      const next = Math.max(0, Math.ceil(bottom + 12 - box.clientHeight));
+      if (Math.abs(next - shiftRef.current) > 1) move(next, true);
+      setWindowMoved(next > 0);
+    };
+    follow();
+    const resized = new ResizeObserver(follow);
+    resized.observe(box);
+    const opened = new MutationObserver(follow);
+    opened.observe(root, { attributes: true, attributeFilter: ["data-keyboard"] });
+    return () => {
+      resized.disconnect();
+      opened.disconnect();
+    };
+  }, [fitKeyboard, engine.typed.length, shown, settled, step.line.id, reducedMotion]);
+
   // A new array when the line arrives or is shown, so the underline is measured again where it now stands.
   const letterStates = useMemo(
     () => (settled || shown ? [...engine.letterStates] : engine.letterStates),
@@ -778,11 +887,12 @@ function CurrentLine({
     inputRef.current?.focus();
   }
 
-  const help = stuck && (
-    <div className="mt-4 flex justify-center font-sans text-base font-normal">
+  const helpBox = (showPrompt: boolean) =>
+    stuck && (
       <DictationHelp
         dir={dir}
         prompt={t.dictation.stuckPrompt}
+        showPrompt={showPrompt}
         stars={liveStars}
         maxStars={capacity}
         showStakes
@@ -805,7 +915,13 @@ function CurrentLine({
         giveUpLabel={t.dictation.giveUp}
         giveUpTitle={t.dictation.giveUpTitle}
       />
-    </div>
+    );
+  const help = stuck && (
+    <div className="mt-4 flex justify-center font-sans text-base font-normal">{helpBox(true)}</div>
+  );
+  /** sceneKeyboard: the same help as one row right above the keyboard: the stars and the two buttons. */
+  const keyboardHelp = (
+    <div className="flex justify-center font-sans text-base font-normal">{helpBox(false)}</div>
   );
 
   return (
@@ -833,57 +949,77 @@ function CurrentLine({
         </div>
       )}
       <div
-        ref={sentenceRef}
-        data-scene-sentence=""
+        ref={windowRef}
         className={cn(
-          !settled && "[--lesson-underline:transparent]",
-          script && "relative pt-9 md:pt-10 [html[data-keyboard]_&]:pt-8",
+          fitKeyboard && "[html[data-keyboard]_&]:overflow-hidden",
+          fitKeyboard &&
+            windowMoved &&
+            "[html[data-keyboard]_&]:[mask-image:linear-gradient(180deg,transparent_0,#000_22px)]",
         )}
       >
-        {script && (
-          <WordTip
-            boxRef={sentenceRef}
-            text={tipText}
-            watch={`${engine.typed.length}|${shown}|${settled}`}
+        <div
+          ref={sentenceRef}
+          data-scene-sentence=""
+          className={cn(
+            !settled && "[--lesson-underline:transparent]",
+            script && "relative pt-9 md:pt-10 [html[data-keyboard]_&]:pt-8",
+          )}
+        >
+          {script && (
+            <WordTip
+              boxRef={sentenceRef}
+              text={tipText}
+              watch={`${engine.typed.length}|${shown}|${settled}`}
+            />
+          )}
+          <TypingText
+            target={step.typed}
+            typed={engine.typed}
+            letterStates={letterStates}
+            inputRef={engine.inputRef}
+            onChange={engine.handleChange}
+            onPaste={engine.handlePaste}
+            reducedMotion={reducedMotion}
+            obscureUntyped={!shown}
+            writtenWords={given}
+            peekWord={peekWord}
+            errorChar={engine.errorChar}
+            textClassName={
+              script
+                ? "font-serif lesson-sentence text-[26px] leading-[1.85] md:text-[clamp(30px,1.15rem+1.9vw,42px)] max-md:[html[data-keyboard]_&]:text-[22px]"
+                : cn(
+                    "font-serif max-sm:text-[2rem] lesson-sentence max-md:[html[data-keyboard]_&]:text-[24px]",
+                    SENTENCE_SIZE[sentenceSize(step.typed)],
+                  )
+            }
+            textStyle={font ? { fontFamily: font } : undefined}
+            onWordClick={settled ? onWordClick : undefined}
+            wordClassName={(word) =>
+              script
+                ? // Room between the lines for the meaning over the word being typed.
+                  cn("my-[7px]", word === tipIndex && "scene-target")
+                : targets.has(word)
+                  ? TARGET_WORD
+                  : given.has(word)
+                    ? NAME_WORD
+                    : undefined
+            }
+            autoFocus={hasStarted}
           />
-        )}
-        <TypingText
-          target={step.typed}
-          typed={engine.typed}
-          letterStates={letterStates}
-          inputRef={engine.inputRef}
-          onChange={engine.handleChange}
-          onPaste={engine.handlePaste}
-          reducedMotion={reducedMotion}
-          obscureUntyped={!shown}
-          writtenWords={given}
-          peekWord={peekWord}
-          errorChar={engine.errorChar}
-          textClassName={
-            script
-              ? "font-serif lesson-sentence text-[26px] leading-[1.85] md:text-[clamp(30px,1.15rem+1.9vw,42px)] max-md:[html[data-keyboard]_&]:text-[22px]"
-              : cn(
-                  "font-serif max-sm:text-[2rem] lesson-sentence max-md:[html[data-keyboard]_&]:text-[24px]",
-                  SENTENCE_SIZE[sentenceSize(step.typed)],
-                )
-          }
-          textStyle={font ? { fontFamily: font } : undefined}
-          onWordClick={settled ? onWordClick : undefined}
-          wordClassName={(word) =>
-            script
-              ? // Room between the lines for the meaning over the word being typed.
-                cn("my-[7px]", word === tipIndex && "scene-target")
-              : targets.has(word)
-                ? TARGET_WORD
-                : given.has(word)
-                  ? NAME_WORD
-                  : undefined
-          }
-          autoFocus={hasStarted}
-        />
+        </div>
       </div>
-      {/* On a phone the help stands right under the sentence, above the keyboard. */}
-      {isMobile && help}
+      {/* On a phone the help stands right under the sentence, above the keyboard. With sceneKeyboard
+          and the keyboard open it stands in its own place right above the keyboard instead. */}
+      {isMobile &&
+        stuck &&
+        (fitKeyboard ? (
+          <>
+            <div className="[html[data-keyboard]_&]:hidden">{help}</div>
+            {helpSlot && createPortal(keyboardHelp, helpSlot)}
+          </>
+        ) : (
+          help
+        ))}
       {step.after.trim() && (
         <p
           className={cn(
@@ -897,6 +1033,7 @@ function CurrentLine({
       <p
         className={cn(
           "font-sans font-normal text-[var(--lesson-subtitle)] select-none [html[data-keyboard]_&]:text-base",
+          fitKeyboard && "[html[data-keyboard]_&]:mt-1 [html[data-keyboard]_&]:line-clamp-1",
           script ? "mt-2.5 text-[17px] md:text-[18px]" : "mt-4 text-xl sm:text-2xl",
         )}
         dir={dir}
@@ -1035,6 +1172,7 @@ function SceneScriptBody({
   speaker,
   bar,
   onTap,
+  tight = false,
   children,
 }: {
   rows: StageRow[];
@@ -1042,6 +1180,8 @@ function SceneScriptBody({
   speaker?: string;
   bar: ReactNode;
   onTap: () => void;
+  /** Permission sceneKeyboard: the card is tighter while the phone keyboard is open. */
+  tight?: boolean;
   children: ReactNode;
 }) {
   const above = rows.filter((row) => row.distance < 0).slice(-2);
@@ -1063,7 +1203,9 @@ function SceneScriptBody({
           </div>
         ))}
       </div>
-      <ScriptCard speaker={speaker}>{children}</ScriptCard>
+      <ScriptCard speaker={speaker} tight={tight}>
+        {children}
+      </ScriptCard>
       <div className="shrink-0 pt-3.5 [html[data-keyboard]_&]:hidden">
         {below && (
           <ScriptRow row={below}>
