@@ -26,6 +26,7 @@ export function LibraryMobileTabs({
   return (
     <div
       role="tablist"
+      data-swipe-tabs=""
       aria-label={t.bookLibrary.heading}
       dir={dir}
       className={cn(

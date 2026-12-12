@@ -14,6 +14,7 @@ export function PassagesMobileTabs({ active }: { active: "series" | "texts" }) {
   return (
     <div
       role="tablist"
+      data-swipe-tabs=""
       aria-label={t.nav.passages}
       dir={dir}
       className="bg-muted/60 ring-border/50 mb-6 grid w-full grid-cols-2 gap-0.5 rounded-2xl p-1 ring-1 md:hidden"

@@ -5,6 +5,7 @@ import { AppHeader } from "@/components/app/app-header";
 import { GermanAnnouncement } from "@/components/app/german-announcement";
 import { DashboardChrome } from "@/components/app/dashboard-chrome";
 import { ViewerLearnSidebar } from "@/components/app/viewer-learn-sidebar";
+import { PhoneSwipeTabs } from "@/components/app/phone-swipe-tabs";
 import { ReportProblemButton } from "@/components/app/report-problem-button";
 import { isAdmin } from "@/lib/admin/access";
 import { fetchDueCardCount } from "@/lib/cards/queries";
@@ -88,6 +89,8 @@ export default async function LearnDashboardLayout({ children }: { children: Rea
       >
         {askLanguage && <LearnLanguagePicker />}
         {learnLanguage === "en" && <GermanAnnouncement />}
+        {/* Permission phoneSwipeTabs: on a phone a sideways swipe changes the page's top tabs. */}
+        <PhoneSwipeTabs />
         {children}
       </DashboardChrome>
       {/* Guests have no email to follow up on — see submitProblemReport and problem_reports' RLS insert policy. Phones get the inline buttons instead (see ReportProblemButton). */}

@@ -62,7 +62,7 @@ export function TwoMaps({
   return (
     <div className={styles.page}>
       {banners}
-      <div className={styles.tabs} role="tablist" aria-label={s.tabs.label}>
+      <div className={styles.tabs} role="tablist" data-swipe-tabs="" aria-label={s.tabs.label}>
         {button("series", "film")}
         {button("words", "words")}
       </div>

@@ -277,6 +277,8 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     mapStops: false,
     sceneKeyboard: false,
     wordsFinishFan: false,
+    phoneSwipeTabs: false,
+    passagesTextsFirst: false,
   });
 });
 

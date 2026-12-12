@@ -90,6 +90,7 @@ export function LearnSidebar({
   libraryOpen,
   passagesEnabled = false,
   seriesSection = false,
+  passagesTextsFirst = false,
   mobilePath = false,
   storiesTab = false,
   rulesEnabled = false,
@@ -108,6 +109,8 @@ export function LearnSidebar({
   passagesEnabled?: boolean;
   /** The Passages section is split for this visitor (see viewerHasSeriesSection): «Passages» opens the series and grows «Series» and «Listening texts» beneath it. */
   seriesSection?: boolean;
+  /** The "passagesTextsFirst" permission: with the split section, «Passages» opens the Listening texts instead of the Series. */
+  passagesTextsFirst?: boolean;
   /** The mobilePath permission, resolved for this visitor: below md: the bottom bar becomes Path, Passages, Stories, Lessons and More, whose sheet holds Words, the rule library, the Library and Video (the desktop sidebar is unchanged). */
   mobilePath?: boolean;
   /** The "phoneStoriesTab" permission (with mobilePath): the phone's «Stories» tab also holds the daily Lessons (/learn/path, reached by a switch at the top of both pages), and «Video» takes the Lessons tab's place in the bar. */
@@ -188,7 +191,9 @@ export function LearnSidebar({
   // Passages sits right after Stories (the two reading-flavoured sections) and, like
   // Library, only exists while the section is open to this visitor — see
   // passagesEnabled (the "passages" feature switch: Admin preview = admins only).
-  const passagesHref = seriesSection ? "/learn/passages/series" : "/learn/passages";
+  // Permission passagesTextsFirst: «Passages» opens the Listening texts; the Series stay a tab away.
+  const passagesHref =
+    seriesSection && !passagesTextsFirst ? "/learn/passages/series" : "/learn/passages";
   const NAV_ITEMS = [
     { key: "home", href: "/learn", label: t.nav.home, icon: Home },
     {

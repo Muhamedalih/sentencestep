@@ -111,6 +111,8 @@ export const ROLLOUT_IDS = [
   "mapStops",
   "sceneKeyboard",
   "wordsFinishFan",
+  "phoneSwipeTabs",
+  "passagesTextsFirst",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1299,6 +1301,28 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Without the keyboard (and on a laptop) the screen is the same as before.",
       "The plain text box applies to the series typing step only; every other typing screen keeps its input.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  phoneSwipeTabs: {
+    id: "phoneSwipeTabs",
+    audience: "learner",
+    title: "Phone: swipe sideways to change tab",
+    description:
+      "On a phone, a sideways swipe on a page with two tabs at the top changes the tab, as a tap on it would: Home (Series / Words), Passages (Series / Listening texts), Stories (Stories / Lessons) and the other two-tab pages. A swipe from right to left opens the tab on the right, from left to right the tab on the left; at the last tab nothing happens.",
+    notes: [
+      "Phones only (below 768px). A swipe that starts on something that scrolls sideways (a shelf of covers, a row of level chips), in a text box, in a pop-up or at the very edge of the screen (the phone's own back gesture) is left alone.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  passagesTextsFirst: {
+    id: "passagesTextsFirst",
+    audience: "learner",
+    title: "Passages opens on the Listening texts",
+    description:
+      "The «Passages» button (the phone's bottom bar and the side menu) opens the Listening texts instead of the Series. The Series are one tap (or swipe) away in the tabs at the top, as before.",
+    notes: [
+      "Only where Passages is split into Series and Listening texts; the order of the two tabs is unchanged.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
