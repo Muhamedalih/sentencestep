@@ -23,6 +23,7 @@ export function StoriesLessonsTabs({
   return (
     <div
       role="tablist"
+      data-swipe-tabs=""
       aria-label={t.nav.stories}
       dir={dir}
       className={cn(

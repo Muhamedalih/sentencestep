@@ -28,6 +28,7 @@ export async function ViewerLearnSidebar() {
       libraryOpen={libraryOpen}
       passagesEnabled={features.passages.enabled}
       seriesSection={seriesSection}
+      passagesTextsFirst={features.rollouts.passagesTextsFirst}
       mobilePath={features.rollouts.mobilePath}
       storiesTab={features.rollouts.mobilePath && features.rollouts.phoneStoriesTab}
       rulesEnabled={Boolean(user) && features.rollouts.dailyRule}
