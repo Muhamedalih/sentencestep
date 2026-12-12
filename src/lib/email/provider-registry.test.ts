@@ -158,6 +158,7 @@ test("getEmailProvider: EMAIL_PROVIDER=hybrid is the budgeted route, whichever o
     AWS_SES_ACCESS_KEY_ID: "id",
     AWS_SES_SECRET_ACCESS_KEY: "secret",
     EMAIL_SES_ENABLED: undefined,
+    BREVO_API_KEY: undefined,
   };
   withEnv(both, () => {
     assert.equal(getEmailProvider()?.name, "hybrid");
@@ -178,6 +179,18 @@ test("getEmailProvider: EMAIL_PROVIDER=hybrid is the budgeted route, whichever o
   withEnv({ ...both, EMAIL_FROM_ADDRESS: undefined }, () => {
     assert.equal(getEmailProvider(), null);
   });
+  // Brevo alone is enough for the route.
+  withEnv(
+    {
+      ...both,
+      EMAIL_PROVIDER_API_KEY: undefined,
+      AWS_SES_SECRET_ACCESS_KEY: undefined,
+      BREVO_API_KEY: "brevo-key",
+    },
+    () => {
+      assert.equal(getEmailProvider()?.name, "hybrid");
+    },
+  );
 });
 
 test("isSesRouteEnabled: needs the keys, and EMAIL_SES_ENABLED=false keeps SES out", () => {
