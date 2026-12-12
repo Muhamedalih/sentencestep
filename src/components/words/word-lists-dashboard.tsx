@@ -58,6 +58,7 @@ export function WordListsDashboard({
   weakWords,
   mastery = null,
   homeCardWords = null,
+  initialLevel = 1,
 }: {
   groups: WordGroupSummary[];
   isPremiumUser: boolean;
@@ -70,11 +71,13 @@ export function WordListsDashboard({
    * library shows, instead of the button in the overview. Null keeps the button.
    */
   homeCardWords?: Record<string, string> | null;
+  /** The level the learner chose: its tab is the one open at first. */
+  initialLevel?: Level;
 }) {
   const { locale, dir, t } = useLocale();
   const copy = t.wordLists.redesign;
   const { isLoaded, completedCountIn } = useWordProgress();
-  const [activeLevel, setActiveLevel] = useState<Level>(1);
+  const [activeLevel, setActiveLevel] = useState<Level>(initialLevel);
   const [query, setQuery] = useState("");
   const searching = query.trim().length > 0;
 

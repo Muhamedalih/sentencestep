@@ -12,9 +12,11 @@ import { getEffectiveFeatures } from "@/lib/features/queries";
 import { isLearnerViewOn } from "@/lib/hybrid/learner-view";
 import { viewerTaste } from "@/lib/hybrid/viewer";
 import { getLocale } from "@/lib/i18n/get-locale";
+import { viewerChosenLevel } from "@/lib/progress/chosen-level";
 import { fetchProgressCached } from "@/lib/progress/cached";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { getCurrentUser } from "@/lib/supabase/auth";
+import { difficultyForLevel } from "@/lib/levels";
 import { cn } from "@/lib/utils";
 import { loadLessonWords } from "@/lib/word-bank/lesson-words";
 import { readinessByLesson } from "@/lib/word-bank/readiness";
@@ -33,7 +35,7 @@ export default async function StoriesLibraryPage() {
   const locale = await getLocale();
   // Cards only — the story grid never reads a sentence, so don't load them
   // (see getLessonSummaries). The lesson page fetches the real body on open.
-  const [lessons, hasPremium, isAdminUser, user, features, learnerView] =
+  const [lessons, hasPremium, isAdminUser, user, features, learnerView, chosenLevel] =
     await Promise.all([
       getLessonSummaries("stories", locale ?? undefined),
       hasPremiumAccess(),
@@ -41,6 +43,7 @@ export default async function StoriesLibraryPage() {
       getCurrentUser(),
       getEffectiveFeatures(),
       isLearnerViewOn(),
+      viewerChosenLevel(),
     ]);
   // An admin who asked for the learner's view (see lib/hybrid/learner-view.ts) sees the locks.
   const isPremiumUser = hasPremium || (isAdminUser && !learnerView);
@@ -110,6 +113,7 @@ export default async function StoriesLibraryPage() {
         <StoriesMobileTabs active="simplified" className={mobilePath ? "hidden" : "mb-6"} />
       )}
       <StoriesLibrary
+        initialTier={difficultyForLevel(chosenLevel)}
         lessons={listedLessons}
         isPremiumUser={isPremiumUser}
         openTodayId={openTodayId}

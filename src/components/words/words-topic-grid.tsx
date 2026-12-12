@@ -33,6 +33,7 @@ export function WordsTopicGrid({
   isPremiumUser,
   canEditCovers = false,
   firstTile = null,
+  initialLevel = 1,
 }: {
   groups: WordGroupSummary[];
   isPremiumUser: boolean;
@@ -40,12 +41,14 @@ export function WordsTopicGrid({
   canEditCovers?: boolean;
   /** A card that comes first in the first level (the German letters lesson, permission germanZero). */
   firstTile?: ReactNode;
+  /** The level the learner chose: its tab is the one open at first. */
+  initialLevel?: Level;
 }) {
   const { locale, dir, t } = useLocale();
   const s = wordsHubStrings(locale);
   const { rollouts } = useFeatures();
   const { isLoaded, completedCountIn } = useWordProgress();
-  const [level, setLevel] = useState<Level>(1);
+  const [level, setLevel] = useState<Level>(initialLevel);
   // With the picture covers open (permission wordCovers) moving between the levels is animated: the
   // active tab's pill glides to the new level and the covers of that level rise in one after another.
   const animated = rollouts.wordCovers;

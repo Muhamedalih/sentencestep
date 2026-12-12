@@ -47,6 +47,7 @@ export function StoriesLibrary({
   openTodayId = null,
   readiness = {},
   coverTitles = {},
+  initialTier = "beginner",
 }: {
   lessons: Lesson[];
   isPremiumUser: boolean;
@@ -56,13 +57,15 @@ export function StoriesLibrary({
   readiness?: Record<string, Readiness>;
   /** The English title whose drawing a story wears, by story id: a German story (id "de-…") wears its English twin's cover. */
   coverTitles?: Record<string, string>;
+  /** The level the learner chose: its tab is the one open at first (beginner for a guest). */
+  initialTier?: Difficulty;
 }) {
   const { rollouts } = useFeatures();
   const { isCompleted, isLoaded } = useProgress();
   const { locale, dir, t } = useLocale();
   // The phone list header of the mobilePhoneUx permission (below md: only): one title line, no icon tile or intro, one-line level tabs.
   const phoneUx = rollouts.mobilePhoneUx;
-  const [activeTier, setActiveTier] = useState<Difficulty>("beginner");
+  const [activeTier, setActiveTier] = useState<Difficulty>(initialTier);
   const [page, setPage] = useState(1);
 
   const sorted = useMemo(() => [...lessons].sort((a, b) => a.order - b.order), [lessons]);

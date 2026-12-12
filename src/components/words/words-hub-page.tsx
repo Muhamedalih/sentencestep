@@ -21,6 +21,7 @@ import { bankOverview } from "@/lib/word-bank/shelves";
 import type { BankOverview } from "@/lib/word-bank/shelves";
 import { bankStrings } from "@/lib/word-bank/strings";
 import { getDraftWordGroupSummaries, getWordGroupSummaries } from "@/lib/word-lists";
+import { viewerChosenLevel } from "@/lib/progress/chosen-level";
 import { getLearnerToday } from "@/lib/word-mastery/access";
 import { availableTabs, parseListsTab, showsTabs } from "@/lib/words-hub/tabs";
 import { loadWordsMap } from "@/lib/words-map/load";
@@ -128,6 +129,7 @@ export async function WordsHubPage({
           </div>
         ) : (
           <WordsTopicGrid
+            initialLevel={await viewerChosenLevel()}
             groups={drafts.length > 0 ? [...groups, ...drafts] : groups}
             isPremiumUser={premium}
             canEditCovers={isAdminUser}
