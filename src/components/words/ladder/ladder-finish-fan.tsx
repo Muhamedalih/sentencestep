@@ -52,8 +52,10 @@ function useSpeakWord(voiceId: string | null) {
     speak: useCallback(
       async (word: LadderWord) => {
         audioRef.current?.pause();
-        const voice = word.topic ? word.topic.voiceId : voiceId;
-        let url = word.audioUrl ?? null;
+        // A German word carries its own voice (the woman's or the man's), see german-voice-pair.ts.
+        const own = (word as LadderWord & { voiceId?: string | null }).voiceId ?? null;
+        const voice = own ?? (word.topic ? word.topic.voiceId : voiceId);
+        let url = own ? null : (word.audioUrl ?? null);
         if (!url && voice) {
           url = await resolveAudio({ contentType: "word", contentId: word.id, voiceId: voice });
         }
