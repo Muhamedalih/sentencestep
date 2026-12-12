@@ -217,6 +217,10 @@ export default async function SettingsPage({
         body
       );
     if (v2Tab === "profile") {
+      const learnLanguage = await getLearnLanguage();
+      // A learner of English picks the level from the Profile's level row (its own sheet), so the Edit
+      // sheet no longer repeats it; German keeps the form there and the XP level in the row.
+      const levelInRow = learnLanguage === "en";
       return frame(
         <div className="w-full px-[26px] pt-1 pb-16 md:px-0 md:pt-2">
           <ProfileView
@@ -225,14 +229,15 @@ export default async function SettingsPage({
             displayName={user.displayName}
             avatarUrl={user.avatarUrl}
             bio={user.bio ?? null}
-            learnLanguage={await getLearnLanguage()}
+            learnLanguage={learnLanguage}
             xp={xp}
+            chosenLevel={levelInRow ? startingLevel : undefined}
             isPremium={access.isPremium}
             wide={laptop}
             account={laptop ? { memberSince: createdAt, country } : undefined}
             editExtras={
               <>
-                <StartingLevelForm startingLevel={startingLevel} />
+                {!levelInRow && <StartingLevelForm startingLevel={startingLevel} />}
                 <DailyGoalForm dailyGoal={dailyGoal} />
               </>
             }

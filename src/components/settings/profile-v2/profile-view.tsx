@@ -33,6 +33,7 @@ import { RatingModal } from "@/components/learning/rating-modal";
 import { formatLongDate } from "@/lib/i18n/format-date";
 import { cn } from "@/lib/utils";
 
+import { LevelRow } from "./level-row";
 import { PHONE_CARDS, PROFILE_LOOK, profileV2Strings } from "./strings";
 
 /** The @handle under the name: the start of the learner's own email, as letters, digits, dots and underscores. */
@@ -295,6 +296,11 @@ export interface ProfileViewProps {
   /** The language being learned ("en" or "de"). */
   learnLanguage: string;
   xp: number;
+  /**
+   * The level the learner chose (profiles.starting_level, null or 0 = not chosen). Given (a learner of
+   * English), the level row shows it and opens the level sheet; left out, the row shows the XP level.
+   */
+  chosenLevel?: number | null;
   isPremium: boolean;
   /** Laptop layout (permission profileLaptop): no back/gear row above md, the Premium card beside the details. */
   wide?: boolean;
@@ -449,22 +455,28 @@ export function ProfileView(props: ProfileViewProps) {
             >
               {s.levelOf.replace("{lang}", learning)}
             </dt>
-            <dd className="flex items-center gap-3">
-              <span className="text-[15px] font-bold" style={{ color: PROFILE_LOOK.green }}>
-                {learnerLevelSupportLabel(level.level.name, t)}
-              </span>
-              <span className="flex items-center gap-[3px]" aria-hidden="true">
-                {LEARNER_LEVELS.map((item, index) => (
-                  <span
-                    key={item.name}
-                    className="h-[7px] w-[11px] rounded-full"
-                    style={{
-                      background: index <= levelIndex ? PROFILE_LOOK.green : PROFILE_LOOK.dotOff,
-                    }}
-                  />
-                ))}
-              </span>
-            </dd>
+            {props.chosenLevel !== undefined ? (
+              <dd className="flex items-center">
+                <LevelRow startingLevel={props.chosenLevel} learning={learning} />
+              </dd>
+            ) : (
+              <dd className="flex items-center gap-3">
+                <span className="text-[15px] font-bold" style={{ color: PROFILE_LOOK.green }}>
+                  {learnerLevelSupportLabel(level.level.name, t)}
+                </span>
+                <span className="flex items-center gap-[3px]" aria-hidden="true">
+                  {LEARNER_LEVELS.map((item, index) => (
+                    <span
+                      key={item.name}
+                      className="h-[7px] w-[11px] rounded-full"
+                      style={{
+                        background: index <= levelIndex ? PROFILE_LOOK.green : PROFILE_LOOK.dotOff,
+                      }}
+                    />
+                  ))}
+                </span>
+              </dd>
+            )}
           </dl>
 
           <p
