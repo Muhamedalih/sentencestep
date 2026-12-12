@@ -3,7 +3,7 @@ import { utcDay, utcMonthStart } from "@/lib/email/usage";
 import type { EmailUsageStore } from "@/lib/email/usage";
 
 /**
- * Sends through Resend and Amazon SES together, so each does what it is best at:
+ * Sends through Resend, Brevo and Amazon SES together, so each does what it is best at:
  *
  *  - Resend's free plan allows 100 emails a day (and also carries every reply a learner writes
  *    to us), so it is kept for what matters most: payments, receipts, support replies, alerts
@@ -12,7 +12,11 @@ import type { EmailUsageStore } from "@/lib/email/usage";
  *    up to `sesMonthlyBudget` a month, which is what keeps the bill under a couple of dollars.
  *    A bulk message only borrows Resend's spare room when SES cannot take it, and only up to
  *    `resendBulkCeiling` a day, so bulk can never use up the room the important ones need.
- *  - Each is the other's fallback: an important message that Resend refuses goes to SES.
+ *  - Brevo's free plan allows 300 emails a day. It takes bulk first (free beats cheap), up to
+ *    `brevoBulkCeiling` a day, and is the first fallback for an important message when Resend is
+ *    full or refuses it, up to `brevoDailyBudget` a day. Unset (null) when BREVO_API_KEY is not set.
+ *  - Each is the others' fallback. Important: Resend, then Brevo, then SES. Bulk: Brevo, then SES,
+ *    then Resend's spare room.
  *
  * Every send first reserves a slot in a shared counter (see usage.ts) and gives it back if the
  * send fails. When the counter itself cannot be reached, an important message is sent anyway
@@ -22,11 +26,16 @@ import type { EmailUsageStore } from "@/lib/email/usage";
 export interface RoutedConfig {
   resend: EmailProvider | null;
   ses: EmailProvider | null;
+  brevo?: EmailProvider | null;
   store: EmailUsageStore;
   /** The most Resend sends in a UTC day (its free plan allows 100; the rest is left for the sign-in emails Supabase sends through it). */
   resendDailyBudget: number;
   /** The most Resend sends in a day for bulk messages. */
   resendBulkCeiling: number;
+  /** The most Brevo sends in a UTC day (its free plan allows 300). */
+  brevoDailyBudget?: number;
+  /** The most Brevo sends in a day for bulk messages, so some of its room is left for important ones. */
+  brevoBulkCeiling?: number;
   /** The most SES sends in a UTC month for bulk messages. */
   sesMonthlyBudget: number;
   /**
@@ -46,7 +55,7 @@ export class NoEmailRouteError extends Error {
   }
 }
 
-type Route = "resend" | "ses";
+type Route = "resend" | "brevo" | "ses";
 interface Slot {
   route: Route;
   period: string;
@@ -82,6 +91,15 @@ export function createRoutedProvider(config: RoutedConfig): EmailProvider {
           ? { route, period: day, tracked: true }
           : null;
       }
+      if (route === "brevo") {
+        const limit =
+          priority === "important"
+            ? (config.brevoDailyBudget ?? 0)
+            : Math.min(config.brevoBulkCeiling ?? 0, config.brevoDailyBudget ?? 0);
+        return (await config.store.reserve("brevo", day, limit))
+          ? { route, period: day, tracked: true }
+          : null;
+      }
       if (priority === "bulk" && (await monthlySesUsed()) >= config.sesMonthlyBudget) return null;
       const dailyLimit =
         priority === "bulk" && config.sesBulkDailyBudget
@@ -110,11 +128,17 @@ export function createRoutedProvider(config: RoutedConfig): EmailProvider {
     name: "hybrid",
     async sendEmail(input: SendEmailInput): Promise<SendEmailResult> {
       const priority = input.priority ?? "important";
-      const order: Route[] = priority === "important" ? ["resend", "ses"] : ["ses", "resend"];
+      const order: Route[] =
+        priority === "important" ? ["resend", "brevo", "ses"] : ["brevo", "ses", "resend"];
       let lastError: unknown = null;
 
       for (const route of order) {
-        const provider = route === "resend" ? config.resend : config.ses;
+        const provider =
+          route === "resend"
+            ? config.resend
+            : route === "brevo"
+              ? (config.brevo ?? null)
+              : config.ses;
         if (!provider) continue;
         const slot = await takeSlot(route, priority);
         if (!slot) continue;

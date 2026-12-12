@@ -1,4 +1,5 @@
 import type { EmailProvider } from "@/lib/email/provider";
+import { createBrevoProvider } from "@/lib/email/providers/brevo";
 import { createResendProvider } from "@/lib/email/providers/resend";
 import { createRoutedProvider } from "@/lib/email/providers/routed";
 import { createSesProvider } from "@/lib/email/providers/ses";
@@ -82,6 +83,13 @@ function resendFromEnv(
   return createResendProvider(apiKey, from, replyTo);
 }
 
+/** The Brevo route (hybrid only): on when BREVO_API_KEY is set. Its free plan sends 300 emails a day. */
+function brevoFromEnv(from: string | undefined, replyTo: string | undefined): EmailProvider | null {
+  const apiKey = process.env.BREVO_API_KEY?.trim();
+  if (!apiKey || !from) return null;
+  return createBrevoProvider(apiKey, from, replyTo);
+}
+
 export function getEmailProvider(): EmailProvider | null {
   const from = process.env.EMAIL_FROM_ADDRESS;
   const replyTo = resolveReplyTo(process.env.EMAIL_REPLY_TO_ADDRESS);
@@ -99,15 +107,27 @@ export function getEmailProvider(): EmailProvider | null {
   // Budgets: EMAIL_RESEND_DAILY_BUDGET (default 80, Resend's free plan allows 100),
   // EMAIL_RESEND_BULK_CEILING (default 40) and EMAIL_SES_MONTHLY_BUDGET (default 12000, about two
   // dollars at SES's highest plan price).
+  // With BREVO_API_KEY set, Brevo's free plan (300 a day) joins as a third route: bulk goes to it
+  // first, and it is the first fallback for important mail when Resend is full. Budgets:
+  // EMAIL_BREVO_DAILY_BUDGET (default 280) and EMAIL_BREVO_BULK_CEILING (default 230, so about 50 a
+  // day stay free for important mail).
   if (kind === "hybrid") {
     const resend = resendFromEnv(from, replyTo);
+    const brevo = brevoFromEnv(from, replyTo);
     const ses = isSesRouteEnabled() ? sesFromEnv(from, replyTo) : null;
-    if (!resend && !ses) return null;
+    if (!resend && !brevo && !ses) return null;
     const dailyBudget = intFromEnv(process.env.EMAIL_RESEND_DAILY_BUDGET, 80);
     const store = createSupabaseUsageStore();
+    const brevoDailyBudget = intFromEnv(process.env.EMAIL_BREVO_DAILY_BUDGET, 280);
     return createRoutedProvider({
       resend,
       ses,
+      brevo,
+      brevoDailyBudget,
+      brevoBulkCeiling: Math.min(
+        intFromEnv(process.env.EMAIL_BREVO_BULK_CEILING, 230),
+        brevoDailyBudget,
+      ),
       store,
       ...(ses ? { sesBulkDailyBudget: createWarmupBudget(store) } : {}),
       resendDailyBudget: dailyBudget,

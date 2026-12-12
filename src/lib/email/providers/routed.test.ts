@@ -174,3 +174,54 @@ test("routed: when the warm-up limit cannot be read, bulk is held back", async (
   await assert.rejects(routed.sendEmail({ ...MAIL, priority: "bulk" }), NoEmailRouteError);
   assert.equal(ses.sent.length, 0);
 });
+
+function setupWithBrevo(overrides: Partial<Parameters<typeof createRoutedProvider>[0]> = {}) {
+  const brevo = fakeProvider("brevo");
+  const base = setup({
+    brevo: brevo.provider,
+    brevoDailyBudget: 3,
+    brevoBulkCeiling: 2,
+    ...overrides,
+  });
+  return { ...base, brevo };
+}
+
+test("routed: with Brevo, bulk goes to Brevo first and important still to Resend", async () => {
+  const { routed, resend, ses, brevo } = setupWithBrevo();
+  await routed.sendEmail({ ...MAIL, priority: "bulk" });
+  await routed.sendEmail({ ...MAIL, priority: "important" });
+  assert.equal(brevo.sent.length, 1);
+  assert.equal(resend.sent.length, 1);
+  assert.equal(ses.sent.length, 0);
+});
+
+test("routed: when Resend is full, an important message goes to Brevo before SES", async () => {
+  const { routed, ses, brevo } = setupWithBrevo({ resendDailyBudget: 0 });
+  await routed.sendEmail({ ...MAIL, priority: "important" });
+  assert.equal(brevo.sent.length, 1);
+  assert.equal(ses.sent.length, 0);
+});
+
+test("routed: a Resend refusal falls back to Brevo", async () => {
+  const { routed, brevo } = setupWithBrevo({ resend: fakeProvider("resend", true).provider });
+  const result = await routed.sendEmail({ ...MAIL, priority: "important" });
+  assert.equal(result.providerMessageId, "brevo-1");
+  assert.equal(brevo.sent.length, 1);
+});
+
+test("routed: bulk stops at Brevo's bulk ceiling and leaves the rest of its room for important mail", async () => {
+  const { routed, brevo, ses } = setupWithBrevo({ resendDailyBudget: 0, resendBulkCeiling: 0 });
+  for (let i = 0; i < 3; i += 1) await routed.sendEmail({ ...MAIL, priority: "bulk" });
+  assert.equal(brevo.sent.length, 2);
+  assert.equal(ses.sent.length, 1);
+  await routed.sendEmail({ ...MAIL, priority: "important" });
+  assert.equal(brevo.sent.length, 3);
+});
+
+test("routed: with only Resend and Brevo (no SES), both are used and an important reply still goes out", async () => {
+  const { routed, resend, brevo } = setupWithBrevo({ ses: null, resendDailyBudget: 1 });
+  await routed.sendEmail({ ...MAIL, priority: "important" });
+  await routed.sendEmail({ ...MAIL, priority: "important" });
+  assert.equal(resend.sent.length, 1);
+  assert.equal(brevo.sent.length, 1);
+});
