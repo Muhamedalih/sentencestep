@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -106,6 +107,45 @@ const WRONG_DELAY_MS = 1400;
 const SINGLE_PHASES: readonly LadderPhase[] = ["learn", "type"];
 /** The shake of a wrong choice. */
 const SHAKE = [0, -9, 9, -6, 6, -3, 3, 0];
+
+/** Rough width of one letter, in ems, of the big bold English word (tracking-tight). */
+const WORD_CHAR_EM = 0.58;
+
+/**
+ * A big English word at its usual size, shrunk only as far as it must be for the whole word to
+ * fit one line of the step (100cqi is the step's own width, see its `@container`). On a phone a
+ * long word such as "granddaughter" ran past both edges of the screen at the usual size.
+ */
+function fitWordSize(word: string, size: string): string {
+  const ems = Math.max(word.length, 1) * WORD_CHAR_EM;
+  return `min(${size}, calc(100cqi / ${ems.toFixed(2)}))`;
+}
+
+/**
+ * How many letter boxes stand in one row of the letters step: a short word keeps one row, a long
+ * one is split into two even rows (on a phone at most 7 a row, so each box stays big enough to tap).
+ */
+function letterColumns(length: number, wide: boolean): number {
+  const max = wide ? 12 : 7;
+  return length <= max ? length : Math.ceil(length / Math.ceil(length / max));
+}
+
+/**
+ * The letters step's two grids (the boxes to fill and the letters to tap) share these columns, so a
+ * letter sits right under its box. Each column is at most 4rem and shrinks with the screen; the
+ * letters inside shrink with their box (--c is the columns of the current screen width).
+ */
+const LETTER_GRID =
+  "grid w-full justify-center gap-1.5 sm:gap-2.5 [--c:var(--cols)] sm:[--c:var(--cols-wide)] grid-cols-[repeat(var(--cols),minmax(0,4rem))] sm:grid-cols-[repeat(var(--cols-wide),minmax(0,4rem))]";
+
+function letterGridVars(length: number): CSSProperties {
+  return {
+    "--cols": letterColumns(length, false),
+    "--cols-wide": letterColumns(length, true),
+    "--slot-font": "min(1.875rem, calc(100cqi / var(--c) * 0.5))",
+    "--tile-font": "min(1.5rem, calc(100cqi / var(--c) * 0.42))",
+  } as CSSProperties;
+}
 
 /**
  * One round of up to four words of a Word Lists topic, in five steps: (1) the word with its meaning
@@ -476,7 +516,7 @@ export function LadderRound({
                   animate={{ opacity: 1, y: 0 }}
                   exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
                   transition={{ duration: 0.18 }}
-                  className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-6 text-center lg:px-16 [html[data-keyboard]_&]:gap-3 [html[data-keyboard]_&]:py-3"
+                  className="@container flex w-full flex-1 flex-col items-center justify-center gap-6 px-6 py-6 text-center lg:px-16 [html[data-keyboard]_&]:gap-3 [html[data-keyboard]_&]:py-3"
                 >
                   <p
                     className="text-muted-foreground text-[12.5px] font-semibold tracking-wide"
@@ -614,7 +654,8 @@ function MeetScreen({
   return (
     <>
       <p
-        className="text-foreground text-[clamp(3.5rem,2.6rem+4vw,5.5rem)] leading-none font-bold tracking-tight"
+        className="text-foreground leading-none font-bold tracking-tight whitespace-nowrap"
+        style={{ fontSize: fitWordSize(word.word, "clamp(3.5rem, 2.6rem + 4vw, 5.5rem)") }}
         dir="ltr"
       >
         {word.word}
@@ -740,7 +781,8 @@ export function ChoiceScreen({
     <>
       {kind === "meaning" ? (
         <p
-          className="text-foreground text-[clamp(3rem,2.4rem+3vw,4.5rem)] leading-none font-bold tracking-tight"
+          className="text-foreground leading-none font-bold tracking-tight whitespace-nowrap"
+          style={{ fontSize: fitWordSize(word.word, "clamp(3rem, 2.4rem + 3vw, 4.5rem)") }}
           dir="ltr"
         >
           {word.word}
@@ -905,7 +947,8 @@ export function LettersScreen({
         )}
       </div>
       <motion.div
-        className="flex flex-wrap justify-center gap-2.5"
+        className={LETTER_GRID}
+        style={letterGridVars(tiles.length)}
         dir="ltr"
         animate={result === "wrong" && !reducedMotion ? { x: SHAKE } : { x: 0 }}
         transition={{ duration: 0.42, ease: "easeOut" }}
@@ -921,7 +964,7 @@ export function LettersScreen({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => letter && remove(slot)}
               className={cn(
-                "grid h-[72px] w-16 place-items-center rounded-xl border text-3xl font-semibold transition-colors",
+                "grid aspect-[8/9] w-full place-items-center rounded-xl border text-[length:var(--slot-font)] font-semibold transition-colors max-sm:rounded-lg",
                 letter ? "border-border bg-card" : "border-border/70 border-dashed",
                 result === "right" && "border-success bg-success/10",
                 result === "wrong" && "border-danger bg-danger/10",
@@ -932,7 +975,7 @@ export function LettersScreen({
           );
         })}
       </motion.div>
-      <div className="flex flex-wrap justify-center gap-2.5" dir="ltr">
+      <div className={LETTER_GRID} style={letterGridVars(tiles.length)} dir="ltr">
         {tiles.map((letter, index) => (
           <button
             key={index}
@@ -941,7 +984,7 @@ export function LettersScreen({
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => place(index)}
             className={cn(
-              "bg-muted border-border grid size-[58px] place-items-center rounded-[11px] border text-2xl font-semibold transition-opacity",
+              "bg-muted border-border grid aspect-square w-full max-w-[58px] place-items-center justify-self-center rounded-[11px] border text-[length:var(--tile-font)] font-semibold transition-opacity max-sm:rounded-lg",
               placed.includes(index) && "invisible",
             )}
           >
@@ -1003,7 +1046,8 @@ function TypeScreen({
           </p>
         )}
         <p
-          className="text-success text-[clamp(3rem,2.4rem+3.4vw,4.5rem)] leading-none font-bold tracking-tight"
+          className="text-success leading-none font-bold tracking-tight whitespace-nowrap"
+          style={{ fontSize: fitWordSize(word.word, "clamp(3rem, 2.4rem + 3.4vw, 4.5rem)") }}
           dir="ltr"
         >
           {word.word}

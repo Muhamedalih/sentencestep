@@ -101,7 +101,10 @@ function stageFontSize(word: string, enlarged: boolean): string {
   // word still fits its line, only the words that had room to grow do.
   const maxRem = Math.max(Math.min(STAGE_MAX_REM * scale, lengthCapRem), STAGE_MIN_REM);
   const minRem = Math.min(STAGE_MIN_REM * scale, maxRem);
-  return `clamp(${minRem}rem, ${1.68 * scale}rem + ${7 * scale}vw, ${maxRem}rem)`;
+  // The rem cap above assumes a desktop-wide line; on a phone the line is far narrower, so the word
+  // also never grows past what fits its real width (100cqi: the nearest @container, else the screen).
+  const fitEm = (Math.max(word.length, 1) * STAGE_AVG_CHAR_EM).toFixed(2);
+  return `min(clamp(${minRem}rem, ${1.68 * scale}rem + ${7 * scale}vw, ${maxRem}rem), calc(100cqi / ${fitEm}))`;
 }
 
 /** What the screen can ask of a sentence from outside (the help bar's two buttons). */
@@ -720,6 +723,8 @@ function BlankBox({
 
   const style: CSSProperties = {
     width: `${Math.max(length, 3) * 0.85}em`,
+    // A long word's box never runs past the sentence's line on a narrow phone.
+    maxWidth: "calc(100% - 0.75rem)",
     height: "1.65em",
     ...(active
       ? ({
