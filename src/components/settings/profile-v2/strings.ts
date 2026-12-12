@@ -13,6 +13,12 @@ export interface ProfileV2Strings {
   speaks: string;
   /** "{lang}" is the language being learned (English or German), in the interface language. */
   levelOf: string;
+  /** The level sheet opened from the level row: its heading ("{lang}" as above), the row before a level is chosen, the line under the choices, a hint per level and the error. */
+  levelSheetHeading: string;
+  levelChoose: string;
+  levelSheetNote: string;
+  levelHints: readonly [string, string, string];
+  levelSaveError: string;
   noBio: string;
   copy: string;
   copied: string;
@@ -69,6 +75,11 @@ const ar: ProfileV2Strings = {
   editHeading: "تعديل الملف الشخصي",
   speaks: "يتحدث",
   levelOf: "مستوى {lang}",
+  levelSheetHeading: "مستواك ب{lang}",
+  levelChoose: "اختر مستواك",
+  levelSheetNote: "دروسك بالرئيسية والقصص تبدأ من هذا المستوى. تقدر تغيّره بأي وقت.",
+  levelHints: ["جمل قصيرة وكلمات يومية", "تفهم أغلب الجمل البسيطة", "نصوص أطول ومفردات أصعب"],
+  levelSaveError: "ما انحفظ المستوى، حاول مرة ثانية.",
   noBio: "لا توجد نبذة بعد",
   copy: "نسخ",
   copied: "تم النسخ",
@@ -120,6 +131,15 @@ const en: ProfileV2Strings = {
   editHeading: "Edit profile",
   speaks: "Speaks",
   levelOf: "{lang} level",
+  levelSheetHeading: "Your {lang} level",
+  levelChoose: "Choose your level",
+  levelSheetNote: "Your Home lessons and stories start at this level. You can change it any time.",
+  levelHints: [
+    "Short sentences and everyday words",
+    "You follow most simple sentences",
+    "Longer texts and harder words",
+  ],
+  levelSaveError: "Your level wasn't saved. Please try again.",
   noBio: "No bio yet",
   copy: "Copy",
   copied: "Copied",
@@ -171,6 +191,16 @@ const es: ProfileV2Strings = {
   editHeading: "Editar perfil",
   speaks: "Habla",
   levelOf: "Nivel de {lang}",
+  levelSheetHeading: "Tu nivel de {lang}",
+  levelChoose: "Elige tu nivel",
+  levelSheetNote:
+    "Tus lecciones de Inicio y tus historias empiezan en este nivel. Puedes cambiarlo cuando quieras.",
+  levelHints: [
+    "Frases cortas y palabras cotidianas",
+    "Entiendes la mayoría de frases sencillas",
+    "Textos más largos y palabras más difíciles",
+  ],
+  levelSaveError: "No se guardó tu nivel. Inténtalo de nuevo.",
   noBio: "Sin biografía todavía",
   copy: "Copiar",
   copied: "Copiado",
@@ -226,6 +256,16 @@ const tr: ProfileV2Strings = {
   editHeading: "Profili düzenle",
   speaks: "Konuşuyor",
   levelOf: "{lang} seviyesi",
+  levelSheetHeading: "{lang} seviyen",
+  levelChoose: "Seviyeni seç",
+  levelSheetNote:
+    "Ana sayfadaki derslerin ve hikâyelerin bu seviyeden başlar. İstediğin zaman değiştirebilirsin.",
+  levelHints: [
+    "Kısa cümleler ve günlük kelimeler",
+    "Basit cümlelerin çoğunu anlarsın",
+    "Daha uzun metinler ve zor kelimeler",
+  ],
+  levelSaveError: "Seviyen kaydedilmedi. Lütfen tekrar dene.",
   noBio: "Henüz biyografi yok",
   copy: "Kopyala",
   copied: "Kopyalandı",
