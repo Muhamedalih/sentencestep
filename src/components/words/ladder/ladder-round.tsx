@@ -19,12 +19,14 @@ import type { PronunciationButtonHandle } from "@/components/learning/pronunciat
 import { SharedInputHost, SharedInputProvider } from "@/components/learning/shared-input";
 import { ShiftReplayHint } from "@/components/learning/shift-replay-hint";
 import { VocabularySentence } from "@/components/learning/vocabulary-sentence";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLessonFontSettings } from "@/components/providers/lesson-font-settings-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { usePronunciationSettings } from "@/components/providers/pronunciation-settings-provider";
 import { useTypingSoundSettings } from "@/components/providers/typing-sound-settings-provider";
 import { LadderExamResult } from "@/components/words/ladder/ladder-exam-result";
 import { LadderFinish } from "@/components/words/ladder/ladder-finish";
+import { LadderFinishFan } from "@/components/words/ladder/ladder-finish-fan";
 import { LadderRatingModal } from "@/components/words/ladder/ladder-rating-modal";
 import { WordPosBadge } from "@/components/words/word-pos-badge";
 import { Button } from "@/components/ui/button";
@@ -182,6 +184,8 @@ export function LadderRound({
   const { locale } = useLocale();
   const s = ladderStrings(locale);
   const reducedMotion = useReducedMotion() ?? false;
+  // Permission wordsFinishFan: the finish page as the stack of cards.
+  const finishFan = useFeatures().rollouts.wordsFinishFan;
   const byId = useMemo(() => new Map(words.map((word) => [word.id, word])), [words]);
   const seed = useMemo(
     () => `${group.id}:${words.map((word) => word.id).join(",")}`,
@@ -488,6 +492,22 @@ export function LadderRound({
                     onRetake={onExam}
                     onNext={onNext}
                     backHref={backHref}
+                  />
+                ) : finishFan ? (
+                  <LadderFinishFan
+                    words={words}
+                    runs={runs}
+                    number={number}
+                    done={done}
+                    total={total}
+                    title={group.title}
+                    bankFeed={bankFeed}
+                    voiceId={voiceId}
+                    next={next}
+                    onNext={onNext}
+                    onExam={onExam}
+                    backHref={backHref}
+                    mixed={mixed}
                   />
                 ) : (
                   <LadderFinish

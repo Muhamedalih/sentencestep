@@ -497,6 +497,7 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       phoneTwoMaps: false,
       mapStops: false,
       sceneKeyboard: false,
+      wordsFinishFan: false,
     });
   }
 });

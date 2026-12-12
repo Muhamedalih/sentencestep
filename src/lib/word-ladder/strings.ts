@@ -69,6 +69,15 @@ export interface LadderStrings {
   /** The finish page's big title when every word of the round is secure, and when one is not. */
   roundPassed: string;
   roundOver: (n: number) => string;
+  /** Permission wordsFinishFan: "You passed the Food round", under the big count. */
+  passedIn: (title: string) => string;
+  /** Under the card stack: how to move through it, and on the front card how to hear it. */
+  fanSwipe: string;
+  fanTap: string;
+  /** What follows the bold count on the line with a tick: "of 31 words in Food saved". */
+  savedOf: (total: number, title: string) => string;
+  /** The big button: another round. */
+  newRound: string;
   /** What follows the big "+3": "words are yours". */
   wordsTail: (n: number) => string;
   /** Over the masked first word of the next round. */
@@ -128,6 +137,11 @@ const AR: LadderStrings = {
   comesBackOnce: "ترجع لك هذه الكلمة بعد قليل",
   roundPassed: "اجتزت الجولة",
   roundOver: (n) => `الجولة ${n} انتهت`,
+  passedIn: (title) => `اجتزت جولة ${title} بنجاح`,
+  fanSwipe: "اسحب ↓ للتالية · ↑ للسابقة",
+  fanTap: "اضغط لتسمع النطق",
+  savedOf: (t, title) => `من ${t} كلمة في ${title} محفوظة`,
+  newRound: "ابدأ جولة جديدة",
   wordsTail: (n) =>
     n === 1
       ? "كلمة صارت عندك"
@@ -191,6 +205,11 @@ const EN: LadderStrings = {
   comesBackOnce: "This word comes back in a moment",
   roundPassed: "Round passed",
   roundOver: (n) => `Round ${n} is over`,
+  passedIn: (title) => `You passed the ${title} round`,
+  fanSwipe: "Swipe ↓ next · ↑ back",
+  fanTap: "Tap to hear it",
+  savedOf: (t, title) => `of ${t} words in ${title} saved`,
+  newRound: "Start a new round",
   wordsTail: (n) => (n === 1 ? "word is yours" : "words are yours"),
   nextFirst: "First in your next round",
   progressTail: (t, title) => `of ${t} words in ${title}`,
@@ -247,6 +266,11 @@ const ES: LadderStrings = {
   comesBackOnce: "Esta palabra vuelve en un momento",
   roundPassed: "Ronda superada",
   roundOver: (n) => `La ronda ${n} terminó`,
+  passedIn: (title) => `Superaste la ronda de ${title}`,
+  fanSwipe: "Desliza ↓ siguiente · ↑ anterior",
+  fanTap: "Toca para oírla",
+  savedOf: (t, title) => `de ${t} palabras de ${title} guardadas`,
+  newRound: "Empezar otra ronda",
   wordsTail: (n) => (n === 1 ? "palabra ya es tuya" : "palabras ya son tuyas"),
   nextFirst: "La primera de tu próxima ronda",
   progressTail: (t, title) => `de ${t} palabras en ${title}`,
@@ -303,6 +327,11 @@ const TR: LadderStrings = {
   comesBackOnce: "Bu kelime birazdan tekrar gelir",
   roundPassed: "Tur geçildi",
   roundOver: (n) => `${n}. tur bitti`,
+  passedIn: (title) => `${title} turunu geçtin`,
+  fanSwipe: "Kaydır ↓ sonraki · ↑ önceki",
+  fanTap: "Dinlemek için dokun",
+  savedOf: (t, title) => `/ ${t} kelime kaydedildi (${title})`,
+  newRound: "Yeni tur başlat",
   wordsTail: () => "kelime artık senin",
   nextFirst: "Sonraki turunun ilk kelimesi",
   progressTail: (t, title) => `${title} konusunda ${t} kelimeden`,

@@ -109,6 +109,7 @@ export const ROLLOUT_IDS = [
   "phoneTwoMaps",
   "mapStops",
   "sceneKeyboard",
+  "wordsFinishFan",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1283,6 +1284,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Without the keyboard (and on a laptop) the screen is the same as before.",
       "The plain text box applies to the series typing step only; every other typing screen keeps its input.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  wordsFinishFan: {
+    id: "wordsFinishFan",
+    audience: "learner",
+    title: "Words: the round's finish page as a stack of cards",
+    description:
+      "The page after a word round: a big «+3» and «كلمات صارت عندك» with «اجتزت جولة Food بنجاح» under it, then the round's words as a stack of coloured cards (number, meaning, word). The front card says its word when tapped; swiping down brings the next card forward and up the one before, with dots under the stack. A line with a tick tells how many of the topic's words are saved, and the buttons are «ابدأ جولة جديدة», «اختبر» and «انتهيت».",
+    notes: [
+      "Phones, tablets and laptops (on a laptop the page is a centred column the width of a phone); the arrow keys move through the cards there too.",
+      "The exam and its result page are unchanged.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
