@@ -19,11 +19,11 @@ export function PassagesMobileTabs({ active }: { active: "series" | "texts" }) {
       dir={dir}
       className="bg-muted/60 ring-border/50 mb-6 grid w-full grid-cols-2 gap-0.5 rounded-2xl p-1 ring-1 md:hidden"
     >
-      <TabLink href="/learn/passages/series" active={active === "series"}>
-        {labels.series}
-      </TabLink>
       <TabLink href="/learn/passages" active={active === "texts"}>
         {labels.texts}
+      </TabLink>
+      <TabLink href="/learn/passages/series" active={active === "series"}>
+        {labels.series}
       </TabLink>
     </div>
   );

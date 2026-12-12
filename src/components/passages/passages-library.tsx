@@ -4,7 +4,6 @@ import { AudioLines, Headphones } from "lucide-react";
 
 import { LevelBadge } from "@/components/passages/level-badge";
 import { PassageCard } from "@/components/passages/passage-card";
-import { PassagesAdminBar } from "@/components/passages/passages-admin-bar";
 import { PassagesBanner } from "@/components/passages/passages-banner";
 import { PassagesMobileTabs } from "@/components/passages/passages-mobile-tabs";
 import { useFeatures } from "@/components/providers/feature-provider";
@@ -22,8 +21,7 @@ const LEVEL_KEYS: Record<PassageLevel, "a1" | "a2" | "b1" | "b2"> = {
 
 /**
  * The Passages list: a heading (a "Listening training" tag, the title, one line on how it
- * works), the posters grouped by level, and — for admins
- * only — the preview/publish bar. Levels with nothing in them are not shown at
+ * works), and the posters grouped by level. Levels with nothing in them are not shown at
  * all (no empty "coming soon" boxes). The grid is five posters across on a wide
  * screen, so the ten passages of a level are two tidy rows.
  */
@@ -33,7 +31,6 @@ export function PassagesLibrary({
   progress,
   upNextId,
   lockedIds,
-  adminState,
 }: {
   /** The section is split and this is its «Listening texts» half. */
   split?: boolean;
@@ -43,8 +40,6 @@ export function PassagesLibrary({
   upNextId: string | null;
   /** The Premium passages this viewer can't open (empty for a subscriber and for an admin). */
   lockedIds: string[];
-  /** For an admin: "admin" (preview) or "on" (public). Null for everyone else — they get no bar. */
-  adminState: "admin" | "on" | null;
 }) {
   const { t, locale } = useLocale();
   const { passagesBanner } = useFeatures().rollouts;
@@ -55,7 +50,6 @@ export function PassagesLibrary({
   return (
     <div className="mx-auto max-w-7xl px-6 py-8 sm:py-10">
       {split && <PassagesMobileTabs active="texts" />}
-      {adminState && <PassagesAdminBar isPublic={adminState === "on"} />}
 
       {passagesBanner && passages.length > 0 ? (
         // The banner (permission passagesBanner) takes the page heading's place at the top.

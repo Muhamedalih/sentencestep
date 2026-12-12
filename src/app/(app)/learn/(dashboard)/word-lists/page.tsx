@@ -10,6 +10,7 @@ import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
+import { viewerChosenLevel } from "@/lib/progress/chosen-level";
 import { fetchWordCardHints } from "@/lib/supabase/queries/word-hints";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { fetchWeakWordsAction } from "@/lib/weak-words/actions";
@@ -115,6 +116,7 @@ export default async function WordListsPage({
           everyone else keeps the library exactly as it was. */}
       {redesign && !features.rollouts.wordCovers && language !== "de" ? (
         <WordListsDashboard
+          initialLevel={await viewerChosenLevel()}
           groups={groups}
           isPremiumUser={hasPremium || isAdminUser}
           weakWords={weakWords}

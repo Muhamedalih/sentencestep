@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { PassagesLibrary } from "@/components/passages/passages-library";
 import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
-import { getEffectiveFeatures, getFeatureConfig } from "@/lib/features/queries";
+import { getEffectiveFeatures } from "@/lib/features/queries";
 import { isLearnerViewOn } from "@/lib/hybrid/learner-view";
 import { viewerTaste } from "@/lib/hybrid/viewer";
 import { getLocale } from "@/lib/i18n/get-locale";
@@ -33,11 +33,10 @@ export default async function PassagesPage() {
   if (!features.passages.enabled) notFound();
 
   const user = await getCurrentUser();
-  const [englishPassages, progress, isAdminUser, config] = await Promise.all([
+  const [englishPassages, progress, isAdminUser] = await Promise.all([
     fetchPassageSummaries(),
     user ? fetchPassageProgress(user.id) : Promise.resolve([]),
     isAdmin(),
-    getFeatureConfig(),
   ]);
   // In German (permission germanTrack, an admin's choice) the list is the German passages instead,
   // which are all drafts for now.
@@ -65,10 +64,6 @@ export default async function PassagesPage() {
         }).then(({ picks }) => (picks.passageIsTaste ? (picks.passage?.id ?? null) : null))
       : null;
 
-  const switchState = config.features.passages.state;
-  const adminState =
-    isAdminUser && (switchState === "admin" || switchState === "on") ? switchState : null;
-
   const progressById = new Map(progress.map((entry) => [entry.passageId, entry]));
 
   return (
@@ -83,7 +78,6 @@ export default async function PassagesPage() {
       lockedIds={passages
         .filter((passage) => !canOpenPassage(passage, canOpenPremium, tasteId))
         .map((passage) => passage.id)}
-      adminState={adminState}
     />
   );
 }
