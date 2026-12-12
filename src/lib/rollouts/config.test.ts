@@ -276,6 +276,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     phoneTwoMaps: false,
     mapStops: false,
     sceneKeyboard: false,
+    wordsFinishFan: false,
   });
 });
 
