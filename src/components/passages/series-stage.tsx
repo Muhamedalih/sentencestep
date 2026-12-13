@@ -9,6 +9,8 @@ import type { EpisodeSale } from "@/components/passages/series-stage-props";
 import styles from "@/components/passages/series-stage.module.css";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
+import { BlockedHelp } from "@/components/push-ask/blocked-help";
+import { PullCord } from "@/components/push-ask/pull-cord";
 import { useTypingSoundSettings } from "@/components/providers/typing-sound-settings-provider";
 import type { GuessOption, SeriesGuess } from "@/data/passages/series-guesses";
 import { countdown, readGuess, writeGuess } from "@/lib/passages/series-guess";
@@ -19,6 +21,13 @@ import {
 } from "@/lib/passages/series-guess-actions";
 import { EPISODE_LOCK_SOURCE } from "@/lib/premium-strip/source";
 import { guessStrings } from "@/lib/passages/series-guess-strings";
+import { trackPushAskAction } from "@/lib/push/ask-actions";
+import { pushAskStrings } from "@/lib/push/ask-strings";
+import {
+  pushPermissionState,
+  subscribeAndSave,
+  type PushPermissionState,
+} from "@/lib/push/subscribe-and-save";
 import {
   clockLabel,
   parseClock,
@@ -172,26 +181,6 @@ function Book({ open }: { open?: boolean }) {
         <em>?</em>
       </div>
     </div>
-  );
-}
-
-function BellArt() {
-  return (
-    <svg viewBox="0 0 54 56" aria-hidden="true">
-      <path
-        d="M27 3c3 0 4 2 4 4 10 3 13 12 13 22 0 9 4 12 7 15H3c3-3 7-6 7-15 0-10 3-19 13-22 0-2 1-4 4-4z"
-        fill="#c9cbe0"
-      />
-      <path
-        d="M17 14c-3 5-4 10-4 18"
-        stroke="#fff"
-        strokeWidth="3"
-        fill="none"
-        strokeLinecap="round"
-        opacity=".7"
-      />
-      <circle cx="27" cy="50" r="5" fill="#9d2f42" />
-    </svg>
   );
 }
 
@@ -388,6 +377,36 @@ function Wait({
   const [typed, setTyped] = useState("18:30");
   const [problem, setProblem] = useState<string | null>(null);
   const closed = tomorrow && now < midnight;
+  const ask = pushAskStrings(locale);
+  // The browser's answer about notifications when the stage came (read in the browser only), and
+  // whether this device now takes them (the reminder then goes as a notification, not an email).
+  const [permission, setPermission] = useState<PushPermissionState | null>(null);
+  const [pushReady, setPushReady] = useState(false);
+  const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null;
+  useEffect(() => setPermission(pushPermissionState()), []);
+  const asking = Boolean(vapidPublicKey) && permission === "default";
+  useEffect(() => {
+    if (closed && canRemind && asking) void trackPushAskAction("series", "shown").catch(() => {});
+    // Counted once, when the stage comes with the question still open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asking]);
+
+  /** The cord was pulled: the times show, and the browser is asked (or its yes is put to use). */
+  const pulled = async () => {
+    setRings((count) => count + 1);
+    setSetFor(null);
+    setManual(false);
+    setProblem(null);
+    ring();
+    if (!vapidPublicKey || (permission !== "default" && permission !== "granted")) return;
+    const result = await subscribeAndSave(vapidPublicKey);
+    setPushReady(result === "ok");
+    if (permission === "default") {
+      const answer = result === "ok" ? "granted" : result === "denied" ? "denied" : "error";
+      void trackPushAskAction("series", answer).catch(() => {});
+      if (result === "denied") setPermission("denied");
+    }
+  };
 
   useEffect(() => {
     if (!tomorrow) return;
@@ -397,7 +416,11 @@ function Wait({
 
   const remind = async (at: Date) => {
     setProblem(null);
-    const result = await setSeriesReminderAction(guess.next, at.toISOString()).catch(() => ({
+    const result = await setSeriesReminderAction(
+      guess.next,
+      at.toISOString(),
+      pushReady ? "push" : "email",
+    ).catch(() => ({
       ok: false as const,
       reason: "error" as const,
     }));
@@ -414,33 +437,6 @@ function Wait({
 
   return (
     <>
-      {closed && canRemind && (
-        <button
-          // Pulled again: the same element swings again.
-          key={rings}
-          type="button"
-          className={cn(styles.bell, rings > 0 && styles.ring)}
-          onClick={() => {
-            setRings((count) => count + 1);
-            setSetFor(null);
-            setManual(false);
-            setProblem(null);
-            ring();
-          }}
-        >
-          <i />
-          <BellArt />
-          <small dir="auto">
-            {setFor ? (
-              <>
-                {strings.reminderWord} <bdi dir="ltr">{setFor}</bdi>
-              </>
-            ) : (
-              strings.pull
-            )}
-          </small>
-        </button>
-      )}
       <Book />
       {closed ? (
         <>
@@ -460,6 +456,18 @@ function Wait({
         {guess.teaser.after}”
       </p>
       <Support>{closed ? strings.teaserTomorrow : strings.teaserNext}</Support>
+      {closed && canRemind && (
+        <PullCord
+          label={ask.pull}
+          doneText={null}
+          phase={setFor ? "done" : rings > 0 ? "busy" : "idle"}
+          sound={false}
+          onPulled={() => void pulled()}
+        />
+      )}
+      {closed && canRemind && permission === "denied" && vapidPublicKey && (
+        <BlockedHelp strings={ask} open={rings > 0} tone="night" />
+      )}
       {closed && rings > 0 && (
         <div aria-live="polite">
           {setFor ? (

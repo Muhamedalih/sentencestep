@@ -2,8 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { savePushSubscriptionAction } from "@/lib/push/actions";
-import { isPushSupported, subscribeToPush } from "@/lib/push/client";
+import { trackPushAskAction } from "@/lib/push/ask-actions";
+import { isPushSupported } from "@/lib/push/client";
+import {
+  pushPermissionState,
+  subscribeAndSave,
+  type PushPermissionState,
+} from "@/lib/push/subscribe-and-save";
 import { returnChoices } from "@/lib/return-loop/choices";
 import type { ReturnChoices } from "@/lib/return-loop/choices";
 import { setReturnReminderAction } from "@/lib/return-loop/actions";
@@ -35,6 +40,14 @@ export interface ReturnPlan {
   selectedHour: number | null;
   choose: (hour: number) => void;
   decline: () => void;
+  /**
+   * The notification ask on this card: "slide" when the browser has not been asked yet (the bell is
+   * slid to set the reminder), "blocked" when it blocks this site, null otherwise (already allowed,
+   * or no notifications here).
+   */
+  ask: "slide" | "blocked" | null;
+  /** The slide was on screen: counted once for Admin > Notifications. */
+  askShown: () => void;
 }
 
 function pickChannel(data: ReturnPlanData): ReturnChannel {
@@ -47,25 +60,6 @@ function pickChannel(data: ReturnPlanData): ReturnChannel {
     return "push";
   }
   return data.canEmail ? "email" : "none";
-}
-
-/** Asks the browser for permission (this runs inside a press, which is what browsers want), subscribes, and saves the subscription. "denied" covers a refusal and a closed prompt. */
-async function subscribeAndSave(vapidPublicKey: string): Promise<"ok" | "denied" | "error"> {
-  try {
-    const subscription = await subscribeToPush(vapidPublicKey);
-    if (!subscription.endpoint || !subscription.keys?.p256dh || !subscription.keys?.auth) {
-      return "error";
-    }
-    const saved = await savePushSubscriptionAction({
-      endpoint: subscription.endpoint,
-      keys: { p256dh: subscription.keys.p256dh, auth: subscription.keys.auth },
-    });
-    return saved.error ? "error" : "ok";
-  } catch (error) {
-    return error instanceof Error && (error.message === "denied" || error.message === "dismissed")
-      ? "denied"
-      : "error";
-  }
 }
 
 /**
@@ -84,6 +78,25 @@ export function useReturnPlan(door: ReturnDoor, data: ReturnPlanData | null): Re
   const shown = useRef(false);
 
   const channel = useMemo<ReturnChannel>(() => (data ? pickChannel(data) : "none"), [data]);
+  // The browser's answer as it stood when the card came: fixed, so the card keeps its shape after it.
+  const [permission, setPermission] = useState<PushPermissionState | null>(null);
+  useEffect(() => {
+    if (data && permission === null) setPermission(pushPermissionState());
+  }, [data, permission]);
+  const ask: ReturnPlan["ask"] =
+    !data?.vapidPublicKey || permission === null
+      ? null
+      : channel === "push" && permission === "default"
+        ? "slide"
+        : permission === "denied"
+          ? "blocked"
+          : null;
+  const askCounted = useRef(false);
+  const askShown = useCallback(() => {
+    if (askCounted.current) return;
+    askCounted.current = true;
+    void trackPushAskAction(door, "shown").catch(() => {});
+  }, [door]);
 
   useEffect(() => {
     if (!data || channel === "none" || shown.current) return;
@@ -124,6 +137,10 @@ export function useReturnPlan(door: ReturnDoor, data: ReturnPlanData | null): Re
         try {
           if (channel === "push" && data.vapidPublicKey) {
             const pushed = await subscribeAndSave(data.vapidPublicKey);
+            if (permission === "default") {
+              const answer = pushed === "ok" ? "granted" : pushed === "denied" ? "denied" : "error";
+              void trackPushAskAction(door, answer).catch(() => {});
+            }
             if (pushed === "ok") {
               const result = await setReturnReminderAction({ remindAt, channel: "push", lesson });
               finish(result.ok ? "push" : await byEmail(true));
@@ -140,12 +157,13 @@ export function useReturnPlan(door: ReturnDoor, data: ReturnPlanData | null): Re
         }
       })();
     },
-    [channel, data, finish],
+    [channel, data, door, finish, permission],
   );
 
   const decline = useCallback(() => {
     if (busy.current) return;
     busy.current = true;
+    if (askCounted.current) void trackPushAskAction(door, "later").catch(() => {});
     setSelectedHour(null);
     setStatus("saving");
     void (async () => {
@@ -161,8 +179,8 @@ export function useReturnPlan(door: ReturnDoor, data: ReturnPlanData | null): Re
         busy.current = false;
       }
     })();
-  }, [channel, finish]);
+  }, [channel, door, finish]);
 
   if (!data) return null;
-  return { choices, channel, status, selectedHour, choose, decline };
+  return { choices, channel, status, selectedHour, choose, decline, ask, askShown };
 }

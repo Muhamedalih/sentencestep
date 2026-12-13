@@ -164,6 +164,12 @@ export default async function AdminConsoleLayout({ children }: { children: React
                     Episode lock
                   </Link>
                   <Link
+                    href="/admin/notifications"
+                    className="text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Notifications
+                  </Link>
+                  <Link
                     href="/admin/black-friday"
                     className="text-muted-foreground hover:text-foreground transition-colors"
                   >

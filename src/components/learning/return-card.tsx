@@ -1,11 +1,15 @@
 "use client";
 
 import { BellRing, BookOpen, Check, Loader2, Mail } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { useLocale } from "@/components/providers/locale-provider";
+import { BlockedHelp } from "@/components/push-ask/blocked-help";
+import { SlideBell } from "@/components/push-ask/slide-bell";
 import type { ReturnPlan } from "@/components/learning/use-return-plan";
 import { formatMinuteCount } from "@/lib/i18n/format-minutes";
 import { formatReminderTime, reminderTimeParts } from "@/lib/i18n/format-reminder-time";
+import { pushAskStrings } from "@/lib/push/ask-strings";
 import type { ReturnChoice } from "@/lib/return-loop/choices";
 import { cn } from "@/lib/utils";
 
@@ -81,6 +85,71 @@ function TimeTile({
 }
 
 /**
+ * The ask when the browser has not been asked about notifications yet: the two times pick the hour,
+ * and sliding the bell to the end of its track sets the reminder (and opens the browser's question).
+ */
+function SlideAsk({ plan }: { plan: ReturnPlan }) {
+  const { t, locale } = useLocale();
+  const copy = t.returnLoop;
+  const strings = pushAskStrings(locale);
+  const { choices, status, askShown } = plan;
+  const [hour, setHour] = useState(choices.primary.hour);
+  useEffect(() => askShown(), [askShown]);
+  const phase = status === "saving" ? "busy" : status === "push" ? "done" : "idle";
+  const time = formatReminderTime(plan.selectedHour ?? hour, locale);
+  return (
+    <div>
+      <p className="text-[15px] font-semibold">
+        <span dir="auto">{copy.title}</span>
+      </p>
+      <p className="text-muted-foreground mt-1 text-[13px]">
+        <span dir="auto">{copy.sub}</span>
+      </p>
+      <div
+        role="radiogroup"
+        aria-label={copy.title}
+        className="mt-3 flex flex-wrap items-center gap-2"
+      >
+        {[choices.primary, choices.secondary].map((choice) => (
+          <TimeTile
+            key={choice.hour}
+            choice={choice}
+            selected={hour === choice.hour}
+            disabled={phase !== "idle"}
+            onPress={() => setHour(choice.hour)}
+          />
+        ))}
+      </div>
+      <SlideBell
+        label={strings.slide}
+        doneText={strings.doneAt.replace("{time}", time)}
+        phase={phase}
+        onSlid={() => plan.choose(hour)}
+      />
+      {phase === "busy" && (
+        <p className="text-muted-foreground mt-2 text-[12.5px]" aria-live="polite">
+          <span dir="auto">{strings.waiting}</span>
+        </p>
+      )}
+      {status === "error" && (
+        <p className="text-danger mt-2 text-[12.5px]" aria-live="polite">
+          <span dir="auto">{copy.error}</span>
+        </p>
+      )}
+      {phase === "idle" && (
+        <button
+          type="button"
+          onClick={plan.decline}
+          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring mt-1.5 rounded-md px-1 py-1.5 text-[13px] font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+        >
+          <span dir="auto">{strings.later}</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
  * The ask itself, without a frame (SessionEnd puts it inside its "Tomorrow" card, ReturnCard inside
  * its own): why press a time, the two times, "No thanks", and one line that says what the press did.
  * Renders nothing when no reminder could reach this learner (no notifications, no Google address)
@@ -91,6 +160,12 @@ export function ReturnPlanBody({ plan }: { plan: ReturnPlan }) {
   const copy = t.returnLoop;
   const { channel, status, selectedHour, choices } = plan;
   if (channel === "none" && status === "idle") return null;
+  if (
+    plan.ask === "slide" &&
+    (status === "idle" || status === "saving" || status === "push" || status === "error")
+  ) {
+    return <SlideAsk plan={plan} />;
+  }
 
   const busy = status === "saving";
   const time = selectedHour === null ? "" : formatReminderTime(selectedHour, locale);
@@ -173,6 +248,9 @@ export function ReturnPlanBody({ plan }: { plan: ReturnPlan }) {
                         : ""}
         </span>
       </p>
+      {(plan.ask === "blocked" || (plan.ask === "slide" && status === "fallback_email")) && (
+        <BlockedHelp strings={pushAskStrings(locale)} open={status === "fallback_email"} />
+      )}
     </div>
   );
 }
