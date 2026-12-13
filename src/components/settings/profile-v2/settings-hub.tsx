@@ -22,9 +22,9 @@ export function SettingsHub() {
   return (
     <div
       dir="ltr"
-      className="flex flex-col gap-3.5 text-white md:grid md:grid-cols-3 md:gap-5 md:[&>div>*]:min-h-[104px] md:[&>div>*]:px-6 md:[&>div>*]:text-[17px]"
+      className="flex flex-col gap-3.5 text-[color:var(--lu-ink,#fff)] md:grid md:grid-cols-3 md:gap-5 md:[&>div>*]:min-h-[104px] md:[&>div>*]:px-6 md:[&>div>*]:text-[17px]"
     >
-      <Group>
+      <Group onPage>
         <RowLink
           href="/learn/settings?tab=preferences"
           tile="grey"
@@ -33,7 +33,7 @@ export function SettingsHub() {
           onGo={noop}
         />
       </Group>
-      <Group>
+      <Group onPage>
         <RowLink
           href="/learn/settings?tab=notifications"
           tile="teal"
@@ -42,7 +42,7 @@ export function SettingsHub() {
           onGo={noop}
         />
       </Group>
-      <Group>
+      <Group onPage>
         <ReportProblemButton
           variant="inline"
           trigger={(open) => (

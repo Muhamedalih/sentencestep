@@ -5,6 +5,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { updateEmailPreferencesAction } from "@/lib/email/preferences-actions";
 import type { PreferencesActionState } from "@/lib/email/preferences-actions";
@@ -16,6 +17,8 @@ export function EmailPreferencesForm({ preferences }: { preferences: EmailPrefer
   const [state, formAction, pending] = useActionState(updateEmailPreferencesAction, initialState);
   const timezoneRef = useRef<HTMLInputElement>(null);
   const { t } = useLocale();
+  // Permission lightUi: the calmer switch of the reference.
+  const switchLook = useFeatures().rollouts.lightUi ? "soft" : undefined;
 
   useEffect(() => {
     if (timezoneRef.current) {
@@ -40,7 +43,11 @@ export function EmailPreferencesForm({ preferences }: { preferences: EmailPrefer
                 {t.settings.learningRemindersBody}
               </span>
             </span>
-            <Switch name="learningReminders" defaultChecked={preferences.learningReminders} />
+            <Switch
+              look={switchLook}
+              name="learningReminders"
+              defaultChecked={preferences.learningReminders}
+            />
           </div>
 
           <div className="flex items-start justify-between gap-4">
@@ -50,7 +57,11 @@ export function EmailPreferencesForm({ preferences }: { preferences: EmailPrefer
                 {t.settings.progressEmailsBody}
               </span>
             </span>
-            <Switch name="progressEmails" defaultChecked={preferences.progressEmails} />
+            <Switch
+              look={switchLook}
+              name="progressEmails"
+              defaultChecked={preferences.progressEmails}
+            />
           </div>
 
           <div className="flex items-start justify-between gap-4">
@@ -60,7 +71,7 @@ export function EmailPreferencesForm({ preferences }: { preferences: EmailPrefer
                 {t.settings.offerEmailsBody}
               </span>
             </span>
-            <Switch name="offerEmails" defaultChecked={preferences.offerEmails} />
+            <Switch look={switchLook} name="offerEmails" defaultChecked={preferences.offerEmails} />
           </div>
 
           {state?.error && (

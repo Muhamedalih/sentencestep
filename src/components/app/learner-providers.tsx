@@ -7,6 +7,7 @@ import { SubscribeReminderHost } from "@/components/billing/subscribe-reminder-h
 import { UpgradeModalHost } from "@/components/billing/upgrade-modal-host";
 import { AuthUserProvider } from "@/components/providers/auth-user-provider";
 import { EvenBackgroundStyle } from "@/components/layout/even-background-style";
+import { LightUiStyle } from "@/components/layout/light-ui-style";
 import { FeatureProvider } from "@/components/providers/feature-provider";
 import { LessonCompletionThemeProvider } from "@/components/providers/lesson-completion-theme-provider";
 import { LessonFontSettingsProvider } from "@/components/providers/lesson-font-settings-provider";
@@ -109,6 +110,7 @@ export async function LearnerProviders({
           needed. */}
       {lessonColorCss && <style>{lessonColorCss}</style>}
       {features.rollouts.evenBackground && <EvenBackgroundStyle />}
+      {features.rollouts.lightUi && <LightUiStyle />}
       <AuthUserProvider userId={user?.id ?? null}>
         <FeatureProvider features={features}>
           <VoiceSettingsProvider settings={voiceSettings}>

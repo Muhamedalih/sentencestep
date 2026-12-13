@@ -24,8 +24,8 @@ export function SecuritySection({
 }) {
   return (
     <section
-      className="rounded-[24px] p-5 text-white md:rounded-[28px] md:p-8"
-      style={{ background: PROFILE_LOOK.card }}
+      className="rounded-[24px] p-5 shadow-[inset_0_0_0_1px_var(--lu-card-edge,transparent)] md:rounded-[28px] md:p-8"
+      style={{ background: PROFILE_LOOK.card, color: PROFILE_LOOK.ink }}
     >
       <div className="mb-5 flex items-start gap-3.5">
         <span
@@ -61,11 +61,11 @@ export const phoneButton = {
   primary:
     "h-12 w-full rounded-2xl bg-[#4f8ef7] text-[16px] font-bold text-white transition-opacity active:opacity-85 disabled:opacity-50",
   quiet:
-    "h-12 w-full rounded-2xl bg-[#2a2a2d] text-[16px] font-semibold text-white transition-opacity active:opacity-85 disabled:opacity-50",
+    "h-12 w-full rounded-2xl bg-[color:var(--lu-field,#2a2a2d)] text-[16px] font-semibold text-[color:var(--lu-ink,#fff)] transition-opacity active:opacity-85 disabled:opacity-50",
   danger:
-    "h-12 w-full rounded-2xl bg-[#3a2326] text-[16px] font-semibold text-[#ff7b7b] transition-opacity active:opacity-85 disabled:opacity-50",
+    "h-12 w-full rounded-2xl bg-[color:var(--lu-danger-fill,#3a2326)] text-[16px] font-semibold text-[color:var(--lu-danger-ink,#ff7b7b)] transition-opacity active:opacity-85 disabled:opacity-50",
 } as const;
 
 /** The phone look's text fields. */
 export const phoneField =
-  "h-12 rounded-2xl border-transparent bg-[#2a2a2d] ps-4 pe-11 text-[16px] text-white placeholder:text-[#77777b] focus-visible:border-[#4f8ef7] focus-visible:ring-0";
+  "h-12 rounded-2xl border-transparent bg-[color:var(--lu-field,#2a2a2d)] ps-4 pe-11 text-[16px] text-[color:var(--lu-ink,#fff)] placeholder:text-[color:var(--lu-placeholder,#77777b)] focus-visible:border-[#4f8ef7] focus-visible:ring-0";

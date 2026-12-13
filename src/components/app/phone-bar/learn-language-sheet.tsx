@@ -10,7 +10,7 @@ import { useGermanNew } from "@/hooks/use-video-new";
 import { TARGET_LANGUAGES, type TargetLanguage } from "@/lib/learn-language";
 import { learnLanguageStrings } from "@/lib/learn-language-strings";
 
-import { Glyph, Group, rowClass, type Tile } from "./phone-top-bar";
+import { Glyph, Group, rowClass, TILES, type Tile } from "./phone-top-bar";
 import { PHONE_BAR, phoneBarStrings } from "./strings";
 
 /** Each learning language's tile in the side menu and the sheet: EN blue, DE teal. */
@@ -104,8 +104,8 @@ export function LearnLanguageSheet({
           />
           <div
             dir={dir}
-            className="absolute inset-x-0 bottom-0 [animation:phone-sheet-up_.24s_cubic-bezier(.2,.8,.2,1)] rounded-t-3xl px-4 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-left text-white"
-            style={{ background: PHONE_BAR.drawer }}
+            className="absolute inset-x-0 bottom-0 [animation:phone-sheet-up_.24s_cubic-bezier(.2,.8,.2,1)] rounded-t-3xl px-4 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-left"
+            style={{ background: PHONE_BAR.drawer, color: PHONE_BAR.ink }}
           >
             <style>{`@keyframes phone-sheet-up{from{transform:translateY(100%)}to{transform:none}}@keyframes phone-menu-fade{from{opacity:0}to{opacity:1}}`}</style>
             <div
@@ -148,7 +148,7 @@ export function LearnLanguageSheet({
                         {language === "de" && germanIsNew && (
                           <span
                             className="rounded-full px-2 py-px text-[11px] leading-4 font-bold"
-                            style={{ background: "#1e3a3c", color: "#2dd4bf" }}
+                            style={{ background: TILES.teal.fill, color: TILES.teal.ink }}
                             dir={dir}
                           >
                             {s.newWord}

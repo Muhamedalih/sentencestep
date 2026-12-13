@@ -111,12 +111,18 @@ export function VideoLevelLibrary({
   ].slice(0, 10);
 
   return (
-    <div className="min-h-svh bg-[#151515] px-4 pt-3 pb-28 text-white" dir="ltr">
+    <div
+      className="min-h-svh bg-[color:var(--lu-page,#151515)] px-4 pt-3 pb-28 text-[color:var(--lu-ink,#fff)]"
+      dir="ltr"
+    >
       <h1 className="mt-2 mb-4 text-left text-[32px] leading-tight font-extrabold" dir="auto">
         {title}
       </h1>
 
-      <div role="tablist" className="mb-6 flex justify-between rounded-full bg-[#232323] p-1">
+      <div
+        role="tablist"
+        className="mb-6 flex justify-between rounded-full bg-[color:var(--lu-pill,#232323)] p-1"
+      >
         {(["all", ...LEVELS] as const).map((value) => (
           <button
             key={value}
@@ -124,8 +130,8 @@ export function VideoLevelLibrary({
             role="tab"
             aria-selected={chip === value}
             onClick={() => setChip(value)}
-            className="rounded-full px-2.5 py-2 text-[14px] font-bold text-white transition-colors"
-            style={chip === value ? { background: ACCENT } : undefined}
+            className="rounded-full px-2.5 py-2 text-[14px] font-bold transition-colors"
+            style={chip === value ? { background: ACCENT, color: "#fff" } : undefined}
             dir="auto"
           >
             {value === "all" ? strings.all : value}
@@ -141,14 +147,14 @@ export function VideoLevelLibrary({
             setNote(null);
             setArranging(true);
           }}
-          className="mb-5 w-full rounded-2xl border border-white/15 py-3 text-[15px] font-semibold"
+          className="mb-5 w-full rounded-2xl border border-[color:var(--lu-edge,rgba(255,255,255,0.15))] py-3 text-[15px] font-semibold"
           dir="auto"
         >
           {arrangeStrings.arrange}
         </button>
       )}
       {note && !arranging && (
-        <p className="mb-4 text-center text-[13px] text-[#8a8a8a]" dir="auto">
+        <p className="mb-4 text-center text-[13px] text-[color:var(--lu-mute,#8a8a8a)]" dir="auto">
           {note}
         </p>
       )}
@@ -176,7 +182,7 @@ export function VideoLevelLibrary({
           }
         />
       ) : shown.length === 0 ? (
-        <p className="py-16 text-center text-[15px] text-[#8a8a8a]" dir="auto">
+        <p className="py-16 text-center text-[15px] text-[color:var(--lu-mute,#8a8a8a)]" dir="auto">
           {strings.soon}
         </p>
       ) : (
@@ -188,7 +194,7 @@ export function VideoLevelLibrary({
               </h2>
               <Link
                 href={`/learn/video/${hero.id}`}
-                className="relative mb-3.5 block h-[206px] overflow-hidden rounded-[20px] bg-[#232323]"
+                className="relative mb-3.5 block h-[206px] overflow-hidden rounded-[20px] bg-[color:var(--lu-vid-thumb,#232323)] text-white"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- YouTube's own thumbnail, served by YouTube */}
                 <img
@@ -229,7 +235,7 @@ export function VideoLevelLibrary({
                   <section key={level} className="mb-6">
                     <div className="mb-3 flex items-center gap-2.5">
                       <span
-                        className="grid size-9 place-items-center rounded-[10px] text-[13px] font-extrabold"
+                        className="grid size-9 place-items-center rounded-[10px] text-[13px] font-extrabold text-white"
                         style={{ background: BADGE[level] }}
                       >
                         {level}
@@ -240,7 +246,7 @@ export function VideoLevelLibrary({
                       <button
                         type="button"
                         onClick={() => setChip(level)}
-                        className="inline-flex items-center text-[15px] text-[#8a8a8a]"
+                        className="inline-flex items-center text-[15px] text-[color:var(--lu-mute,#8a8a8a)]"
                       >
                         {list.length}
                         <ChevronRight className="size-4" aria-hidden="true" />
@@ -259,7 +265,9 @@ export function VideoLevelLibrary({
             <>
               <h2 className="mt-2 mb-3 text-left text-[19px] font-extrabold" dir="auto">
                 {strings.allOfLevel.replace("{level}", chip)}{" "}
-                <span className="text-[14px] font-semibold text-[#7b7b7b]">{shown.length}</span>
+                <span className="text-[14px] font-semibold text-[color:var(--lu-mute,#7b7b7b)]">
+                  {shown.length}
+                </span>
               </h2>
               <div className="grid grid-cols-2 gap-x-2.5 gap-y-3.5">
                 {rest.map((card) => (
@@ -307,7 +315,7 @@ function SmallCard({
     >
       <span
         className={cn(
-          "relative block overflow-hidden rounded-[10px] bg-[#232323]",
+          "relative block overflow-hidden rounded-[10px] bg-[color:var(--lu-vid-thumb,#232323)]",
           wide ? "h-[92px]" : "h-[60px]",
         )}
       >
@@ -324,7 +332,7 @@ function SmallCard({
         {card.title}
       </span>
       <span
-        className="mt-[3px] block text-left text-[12.5px] font-semibold text-[#7b7b7b]"
+        className="mt-[3px] block text-left text-[12.5px] font-semibold text-[color:var(--lu-mute,#7b7b7b)]"
         dir="auto"
       >
         {label}
@@ -338,7 +346,7 @@ function BigCard({ card, rank }: { card: VideoCardData; rank: number }) {
   return (
     <Link
       href={`/learn/video/${card.id}`}
-      className="relative block h-[142px] w-[250px] shrink-0 overflow-hidden rounded-2xl bg-[#232323]"
+      className="relative block h-[142px] w-[250px] shrink-0 overflow-hidden rounded-2xl bg-[color:var(--lu-vid-thumb,#232323)] text-white"
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- YouTube's own thumbnail, served by YouTube */}
       <img
@@ -419,8 +427,11 @@ function ArrangeList({
             </h2>
             <ol className="flex flex-col gap-2">
               {list.map((card, index) => (
-                <li key={card.id} className="flex items-center gap-2.5 rounded-xl bg-[#232323] p-2">
-                  <span className="w-6 shrink-0 text-center text-[13px] font-bold text-[#8a8a8a]">
+                <li
+                  key={card.id}
+                  className="flex items-center gap-2.5 rounded-xl bg-[color:var(--lu-pill,#232323)] p-2"
+                >
+                  <span className="w-6 shrink-0 text-center text-[13px] font-bold text-[color:var(--lu-mute,#8a8a8a)]">
                     {index + 1}
                   </span>
                   {/* eslint-disable-next-line @next/next/no-img-element -- YouTube's own thumbnail, served by YouTube */}
@@ -438,7 +449,7 @@ function ArrangeList({
                     aria-label="Up"
                     disabled={index === 0}
                     onClick={() => onMove(card.id, -1)}
-                    className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/10 disabled:opacity-30"
+                    className="grid size-9 shrink-0 place-items-center rounded-lg bg-[color:var(--lu-soft,rgba(255,255,255,0.1))] disabled:opacity-30"
                   >
                     <ArrowUp className="size-4" aria-hidden="true" />
                   </button>
@@ -447,7 +458,7 @@ function ArrangeList({
                     aria-label="Down"
                     disabled={index === list.length - 1}
                     onClick={() => onMove(card.id, 1)}
-                    className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/10 disabled:opacity-30"
+                    className="grid size-9 shrink-0 place-items-center rounded-lg bg-[color:var(--lu-soft,rgba(255,255,255,0.1))] disabled:opacity-30"
                   >
                     <ArrowDown className="size-4" aria-hidden="true" />
                   </button>
@@ -462,7 +473,7 @@ function ArrangeList({
           type="button"
           onClick={onSave}
           disabled={saving}
-          className="flex-1 rounded-full py-3 text-[15px] font-extrabold disabled:opacity-60"
+          className="flex-1 rounded-full py-3 text-[15px] font-extrabold text-white disabled:opacity-60"
           style={{ background: ACCENT }}
           dir="auto"
         >
@@ -471,7 +482,7 @@ function ArrangeList({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-full bg-[#232323] px-5 py-3 text-[15px] font-semibold"
+          className="rounded-full bg-[color:var(--lu-pill,#232323)] px-5 py-3 text-[15px] font-semibold"
           dir="auto"
         >
           {cancelLabel}

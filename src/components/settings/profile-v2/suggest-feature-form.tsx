@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, ImagePlus, Lightbulb, X } from "lucide-react";
 
+import { TILES } from "@/components/app/phone-bar/phone-top-bar";
 import { useLocale } from "@/components/providers/locale-provider";
 
 import { phoneButton } from "./security-section";
@@ -94,8 +95,8 @@ export function SuggestFeatureForm() {
     return (
       <section
         dir="ltr"
-        className="flex flex-col items-center gap-3 rounded-[24px] px-6 py-10 text-center text-white"
-        style={{ background: PROFILE_LOOK.card }}
+        className="flex flex-col items-center gap-3 rounded-[24px] px-6 py-10 text-center shadow-[inset_0_0_0_1px_var(--lu-card-edge,transparent)]"
+        style={{ background: PROFILE_LOOK.card, color: PROFILE_LOOK.ink }}
       >
         <CheckCircle2
           className="size-14"
@@ -122,18 +123,22 @@ export function SuggestFeatureForm() {
   return (
     <section
       dir="ltr"
-      className="rounded-[24px] p-5 text-white"
-      style={{ background: PROFILE_LOOK.card }}
+      className="rounded-[24px] p-5 shadow-[inset_0_0_0_1px_var(--lu-card-edge,transparent)]"
+      style={{ background: PROFILE_LOOK.card, color: PROFILE_LOOK.ink }}
     >
       <div className="mb-5 flex items-start gap-3.5">
         <span
           aria-hidden="true"
           className="grid size-11 shrink-0 place-items-center rounded-2xl"
-          style={{ background: "#2e394a", color: "#5b8cff" }}
+          style={{ background: TILES.blue.fill, color: TILES.blue.ink }}
         >
           <Lightbulb className="size-[21px]" />
         </span>
-        <p className="text-left text-[15px] leading-snug" style={{ color: "#c7c7cc" }} dir="auto">
+        <p
+          className="text-left text-[15px] leading-snug"
+          style={{ color: "var(--lu-sub,#c7c7cc)" }}
+          dir="auto"
+        >
           {s.suggestSubtitle}
         </p>
       </div>
@@ -145,7 +150,7 @@ export function SuggestFeatureForm() {
         rows={6}
         dir="auto"
         disabled={sending}
-        className="w-full resize-none rounded-2xl border border-transparent px-4 py-3.5 text-[16px] leading-relaxed text-white outline-none placeholder:text-[#77777b] focus:border-[#4f8ef7]"
+        className="w-full resize-none rounded-2xl border border-transparent px-4 py-3.5 text-[16px] leading-relaxed text-[color:var(--lu-ink,#fff)] outline-none placeholder:text-[color:var(--lu-placeholder,#77777b)] focus:border-[#4f8ef7]"
         style={{ background: PROFILE_LOOK.field }}
       />
       <p className="mt-1 text-end text-[12px] tabular-nums" style={{ color: PROFILE_LOOK.mute }}>
@@ -181,8 +186,8 @@ export function SuggestFeatureForm() {
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={sending}
-            className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed text-[12.5px] font-semibold transition-colors active:bg-white/5"
-            style={{ borderColor: "#3f3f44", color: PROFILE_LOOK.mute }}
+            className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed text-[12.5px] font-semibold transition-colors active:bg-[color:var(--lu-press,rgba(255,255,255,0.05))]"
+            style={{ borderColor: "var(--lu-dash,#3f3f44)", color: PROFILE_LOOK.mute }}
           >
             <ImagePlus className="size-6" aria-hidden="true" />
             <span dir="ltr" className="tabular-nums">
@@ -204,7 +209,11 @@ export function SuggestFeatureForm() {
       />
 
       {error && (
-        <p role="alert" className="mt-4 text-left text-[14px] text-[#ff7b7b]" dir="auto">
+        <p
+          role="alert"
+          className="mt-4 text-left text-[14px] text-[color:var(--lu-danger-ink,#ff7b7b)]"
+          dir="auto"
+        >
           {error}
         </p>
       )}

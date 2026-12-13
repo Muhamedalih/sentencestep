@@ -443,7 +443,14 @@ export function SeriesMap({
           </span>
           <span className={styles.dayRing} dir="ltr">
             <svg viewBox="0 0 42 42" aria-hidden="true">
-              <circle cx="21" cy="21" r="18" fill="none" stroke="#34363d" strokeWidth="3" />
+              <circle
+                cx="21"
+                cy="21"
+                r="18"
+                fill="none"
+                stroke="var(--lu-strip-ring-track,#34363d)"
+                strokeWidth="3"
+              />
               {ringDone > 0 && (
                 <circle
                   cx="21"

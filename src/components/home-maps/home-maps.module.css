@@ -60,11 +60,13 @@
 }
 
 /* the two tabs */
+/* Every --lu-… value below comes only from the "lightUi" permission in the light theme (LightUiStyle);
+   without it each falls back to the colour that was there. */
 .tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
   direction: ltr;
-  background: var(--m-track);
+  background: var(--lu-tabs-track, var(--m-track));
   border-radius: 14px;
   padding: 4px;
   position: sticky;
@@ -85,8 +87,9 @@
   gap: 8px;
 }
 .tabs button[aria-selected="true"] {
-  background: var(--m-on);
-  color: var(--m-on-ink);
+  background: var(--lu-tabs-on, var(--m-on));
+  color: var(--lu-tabs-on-ink, var(--m-on-ink));
+  box-shadow: var(--lu-tabs-on-shadow, none);
 }
 
 /* the day's box */
@@ -94,16 +97,16 @@
   position: relative;
   border-radius: 22px;
   overflow: hidden;
-  background: linear-gradient(180deg, #1b1420, #0d1223 80%);
-  border: 1px solid rgba(226, 99, 107, 0.33);
+  background: var(--lu-strip-bg, linear-gradient(180deg, #1b1420, #0d1223 80%));
+  border: 1px solid var(--lu-strip-edge, rgba(226, 99, 107, 0.33));
   padding: 14px 15px;
-  color: #f3f4f6;
+  color: var(--lu-strip-ink, #f3f4f6);
 }
 .art {
   position: absolute;
   inset: 0 auto 0 0;
   width: 72%;
-  opacity: 0.5;
+  opacity: var(--lu-strip-art, 0.5);
   -webkit-mask: linear-gradient(90deg, #000 20%, transparent 96%);
   mask: linear-gradient(90deg, #000 20%, transparent 96%);
 }
@@ -130,9 +133,9 @@
   margin-bottom: 11px;
 }
 .tag {
-  background: rgba(58, 26, 30, 0.9);
-  border: 1px solid rgba(226, 99, 107, 0.4);
-  color: #f1c9cc;
+  background: var(--lu-strip-tag, rgba(58, 26, 30, 0.9));
+  border: 1px solid var(--lu-strip-tag-edge, rgba(226, 99, 107, 0.4));
+  color: var(--lu-strip-tag-ink, #f1c9cc);
   border-radius: 99px;
   padding: 2px 10px;
   font-size: 12px;
@@ -147,8 +150,8 @@
   height: 30px;
   padding: 0 11px 0 9px;
   border-radius: 9px;
-  background: #262c52;
-  color: #c3cbff;
+  background: var(--lu-strip-chip, #262c52);
+  color: var(--lu-strip-chip-ink, #c3cbff);
   font-size: 13px;
   font-weight: 700;
   flex: none;
@@ -173,28 +176,28 @@
 .pick button {
   height: 48px;
   border-radius: 11px;
-  background: rgba(8, 10, 18, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--lu-strip-pick, rgba(8, 10, 18, 0.72));
+  border: 1px solid var(--lu-strip-pick-edge, rgba(255, 255, 255, 0.1));
   display: grid;
   place-content: center;
   justify-items: center;
   line-height: 1.25;
-  color: #c9cfdb;
+  color: var(--lu-strip-pick-ink, #c9cfdb);
 }
 .pick b {
   font-size: 14.5px;
 }
 .pick small {
   font-size: 11px;
-  color: #8d94a3;
+  color: var(--lu-strip-pick-sub, #8d94a3);
 }
 .pick [aria-pressed="true"] {
-  background: #262c52;
-  border-color: #5563c9;
-  color: #d3d9ff;
+  background: var(--lu-strip-pick-on, #262c52);
+  border-color: var(--lu-strip-pick-on-edge, #5563c9);
+  color: var(--lu-strip-pick-on-ink, #d3d9ff);
 }
 .pick [aria-pressed="true"] small {
-  color: #a9b3ee;
+  color: var(--lu-strip-pick-on-ink, #a9b3ee);
 }
 .row {
   position: relative;
@@ -210,7 +213,7 @@
   border-radius: 7px;
   overflow: hidden;
   flex: none;
-  background: #222;
+  background: var(--lu-strip-cov, #222);
 }
 .meta {
   flex: 1;
@@ -225,7 +228,7 @@
 .meta span {
   display: block;
   font-size: 12.5px;
-  color: #aab6c6;
+  color: var(--lu-strip-sub, #aab6c6);
   margin-top: 2px;
 }
 .dayRing {
@@ -234,7 +237,7 @@
   border-radius: 50%;
   flex: none;
   position: relative;
-  background: #111;
+  background: var(--lu-strip-ring, #111);
   display: grid;
   place-items: center;
   font-size: 12px;
@@ -262,9 +265,9 @@
   border-radius: 10px;
   font-size: 11.5px;
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #dbe4f2;
+  background: var(--lu-strip-pill, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--lu-strip-pill-edge, rgba(255, 255, 255, 0.08));
+  color: var(--lu-strip-pill-ink, #dbe4f2);
 }
 .pills em {
   font-style: normal;
@@ -276,27 +279,28 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid var(--lu-strip-pill-dot, rgba(255, 255, 255, 0.25));
   display: grid;
   place-items: center;
   font-size: 10.5px;
   flex: none;
 }
 .pills [data-state="now"] {
-  background: rgba(58, 26, 30, 0.85);
-  border-color: rgba(226, 99, 107, 0.45);
+  background: var(--lu-strip-now, rgba(58, 26, 30, 0.85));
+  border-color: var(--lu-strip-now-edge, rgba(226, 99, 107, 0.45));
+  color: var(--lu-strip-now-ink, inherit);
 }
 .pills [data-state="now"] b {
   border-color: #e2636b;
-  color: #f1c9cc;
+  color: var(--lu-strip-now-ink, #f1c9cc);
 }
 .pills [data-state="done"] {
-  color: #8fd8a4;
+  color: var(--lu-strip-done-ink, #8fd8a4);
 }
 .pills [data-state="done"] b {
   background: #4cb868;
   border-color: #4cb868;
-  color: #0c1a10;
+  color: var(--lu-strip-done-dot-ink, #0c1a10);
 }
 .back {
   display: block;
@@ -864,8 +868,8 @@
   max-height: 88svh;
   overflow-y: auto;
   margin: 0 auto;
-  background: #1b1c20;
-  color: #f3f4f6;
+  background: var(--lu-drawer, #1b1c20);
+  color: var(--lu-ink, #f3f4f6);
   border-radius: 26px 26px 0 0;
   padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
   animation: rise 0.24s cubic-bezier(0.2, 0.75, 0.15, 1);
@@ -903,7 +907,7 @@
 }
 .sheetHead p {
   font-size: 13.5px;
-  color: #aeb3bd;
+  color: var(--lu-mute, #aeb3bd);
 }
 .close {
   position: absolute;
@@ -912,7 +916,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #2a2c31;
+  background: var(--lu-pill, #2a2c31);
   display: grid;
   place-items: center;
 }
@@ -924,7 +928,7 @@
   align-items: center;
   gap: 12px;
   padding: 13px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  border-bottom: 1px solid var(--lu-line, rgba(255, 255, 255, 0.09));
   font-size: 15px;
   font-weight: 600;
 }
@@ -932,7 +936,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 2px solid #474a52;
+  border: 2px solid var(--lu-dim, #474a52);
   display: grid;
   place-items: center;
   font-size: 13px;
@@ -940,13 +944,13 @@
 }
 .task small {
   margin-inline-start: auto;
-  color: #8b8f97;
+  color: var(--lu-mute, #8b8f97);
   font-size: 12.5px;
   font-weight: 500;
   white-space: nowrap;
 }
 .task[data-state="done"] {
-  color: #9aa0a9;
+  color: var(--lu-mute, #9aa0a9);
 }
 .task[data-state="done"] b {
   background: #4cb868;
@@ -955,7 +959,7 @@
 }
 .task[data-state="now"] b {
   border-color: #e2636b;
-  color: #f1c9cc;
+  color: var(--lu-strip-now-ink, #f1c9cc);
 }
 .big {
   display: grid;
@@ -964,16 +968,16 @@
   min-height: 50px;
   padding: 8px 14px;
   border-radius: 14px;
-  background: #f3efe3;
-  color: #17181c;
+  background: var(--lu-big, #f3efe3);
+  color: var(--lu-big-ink, #17181c);
   font-weight: 700;
   font-size: 16px;
   text-align: center;
   margin-top: 18px;
 }
 .big[data-waiting] {
-  background: #2a2c31;
-  color: #aeb3bd;
+  background: var(--lu-pill, #2a2c31);
+  color: var(--lu-mute, #aeb3bd);
 }
 .after {
   margin-top: 18px;
@@ -991,7 +995,7 @@
   margin-top: 10px;
   padding: 6px 14px;
   border-radius: 14px;
-  border: 1px solid rgb(255 255 255 / 0.3);
+  border: 1px solid var(--lu-edge, rgb(255 255 255 / 0.3));
   color: inherit;
   font-size: 14.5px;
   font-weight: 600;
