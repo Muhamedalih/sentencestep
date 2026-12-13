@@ -12,6 +12,7 @@ import {
   deletePushSubscriptionByEndpoint,
 } from "@/lib/push/subscriptions";
 import { isPushConfigured, sendPushNotification, PushSubscriptionGoneError } from "@/lib/push/send";
+import { tonightOpenFor } from "@/lib/tonight/run";
 
 /**
  * The push-notification sibling of /api/cron/inactive-learners: same
@@ -55,6 +56,12 @@ async function handleInactiveLearnersPushCron(request: Request): Promise<NextRes
   } catch {
     return NextResponse.json({ error: "Failed to read learner activity." }, { status: 500 });
   }
+
+  // Learners «جملة الليلة» is open for get that instead of this one English line.
+  const tonight = await tonightOpenFor(inactiveLearners.map((row) => row.userId)).catch(
+    () => new Set<string>(),
+  );
+  inactiveLearners = inactiveLearners.filter((row) => !tonight.has(row.userId));
 
   let notified = 0;
   let skipped = 0;

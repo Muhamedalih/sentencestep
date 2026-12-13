@@ -112,6 +112,7 @@ export const ROLLOUT_IDS = [
   "wordsFinishFan",
   "phoneSwipeTabs",
   "passagesTextsFirst",
+  "tonightSentence",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1298,6 +1299,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Phones only (below 768px). A swipe that starts on something that scrolls sideways (a shelf of covers, a row of level chips), in a text box, in a pop-up or at the very edge of the screen (the phone's own back gesture) is left alone.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  tonightSentence: {
+    id: "tonightSentence",
+    audience: "learner",
+    title: "Tonight's sentence (one evening notification)",
+    description:
+      "One notification an evening, at the learner's reminder hour (8 PM on their clock when they set none), to a learner who allowed notifications and has not studied that day. It is a piece of their own story, picked by what they did last: the guess they made and the episode that answers it, a line of the next episode with a word hidden, the next episode when it is locked (no price, no subscription named), a word they got wrong, or a short sentence; after 14 days away a single «من حيث توقفت». Tapping it opens that episode or lesson.",
+    notes: [
+      "Never between 11 PM and 8 AM, never twice a day, never on a day the learner's own reminder is due. After 3 evenings with no visit it goes every other day, after 7 once a week.",
+      "Learners it is open for no longer get the old English «You haven't practiced in a few days» notification.",
+      "Admin > Notifications counts each kind: sent, tapped, and learners who studied that day.",
+      "Closed by default, so only admins get it until it is opened to others on the Permissions page.",
     ],
   },
   passagesTextsFirst: {

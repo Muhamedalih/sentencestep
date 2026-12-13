@@ -170,6 +170,18 @@ export type AnalyticsEvent =
       };
     }
   | {
+      name: "TONIGHT_OPEN";
+      category: "ENGAGEMENT";
+      /** A «جملة الليلة» notification tapped (src/app/api/push/open): `kind` is which message it was. Admin > Notifications reads these. */
+      properties: { kind: string };
+    }
+  | {
+      name: "SERIES_GUESS";
+      category: "LEARNING";
+      /** A guess sealed at the end of a series episode: the episode it was made after, the one that answers it, and the guessed word. «جملة الليلة» reminds the learner of it. */
+      properties: { after: string; next: string; word: string };
+    }
+  | {
       name: "PUSH_ASK";
       category: "ENGAGEMENT";
       /** A notification ask (src/components/push-ask): `place` is where (src/lib/push/ask-events.ts), `result` is shown (on screen while the browser's question was still open), granted, denied, error or later («Not now»). Admin > Notifications reads these. */

@@ -11,6 +11,7 @@ import {
   sendNudgePreview,
 } from "@/lib/email/nudges/run";
 import { getRequestOrigin } from "@/lib/request-origin";
+import { runTonightSentence } from "@/lib/tonight/run";
 
 const EMAIL_SHAPE = /^[^\s<>@"]+@[^\s<>@"]+\.[^\s<>@"]+$/;
 
@@ -90,7 +91,15 @@ export async function handleNudgeRequest(
         return { error: "The waiting-order run failed." };
       },
     );
-    return NextResponse.json({ ...summary, waitingOrders });
+    // «جملة الليلة» rides on the same call too: each learner's slot is twenty past their evening hour,
+    // and its own ledger keeps it to one a day. A failure here never fails the reminders.
+    const tonight = await runTonightSentence({ now: new Date(), dryRun }).catch(
+      (error: unknown) => {
+        console.error("[cron:tonight-sentence] failed", error);
+        return { error: "The tonight run failed." };
+      },
+    );
+    return NextResponse.json({ ...summary, waitingOrders, tonight });
   } catch (error) {
     console.error(`[cron:${kind}-nudge] failed`, error);
     return NextResponse.json({ error: "The run failed." }, { status: 500 });

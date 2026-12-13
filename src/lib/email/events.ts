@@ -69,7 +69,10 @@ export type NotificationEvent =
   | { type: "SESSION_REMINDER_PUSH"; day: string }
   // A one-off push an admin sends to everyone who turned the bell on (src/lib/push/announcement.ts).
   // One per learner per `campaign`.
-  | { type: "ANNOUNCEMENT_PUSH"; campaign: string };
+  | { type: "ANNOUNCEMENT_PUSH"; campaign: string }
+  // «جملة الليلة» (permission tonightSentence, src/lib/tonight): at most one a learner a day. `day` is the
+  // learner's own date (YYYY-MM-DD); `kind` is which message went (src/lib/tonight/pick.ts).
+  | { type: "TONIGHT_PUSH"; day: string; kind: string };
 
 /**
  * Whether this event clears the bar for "meaningful" — the single place
@@ -101,6 +104,7 @@ export function shouldNotify(event: NotificationEvent): boolean {
     case "SESSION_REMINDER":
     case "SESSION_REMINDER_PUSH":
     case "ANNOUNCEMENT_PUSH":
+    case "TONIGHT_PUSH":
       return true;
     default:
       return false;
@@ -180,5 +184,7 @@ export function dedupeKeyFor(event: NotificationEvent, now: Date = new Date()): 
       return `SESSION_REMINDER_PUSH:${event.day}`;
     case "ANNOUNCEMENT_PUSH":
       return `ANNOUNCEMENT_PUSH:${event.campaign}`;
+    case "TONIGHT_PUSH":
+      return `TONIGHT_PUSH:${event.day}`;
   }
 }

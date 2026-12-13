@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 
 import { NotConfiguredNotice } from "@/components/admin/not-configured-notice";
 import { formatAdminDateTime } from "@/lib/admin/format-date-time";
-import { getPushReadout, PUSH_DAYS } from "@/lib/admin/push-queries";
+import { getPushReadout, getTonightReadout, PUSH_DAYS } from "@/lib/admin/push-queries";
+import { TONIGHT_KINDS, type TonightKind } from "@/lib/tonight/pick";
 import { PUSH_ASK_PLACES, type PushAskPlace } from "@/lib/push/ask-events";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -37,9 +38,18 @@ const pct = (part: number, whole: number) =>
  * Admin > Notifications: how many learners take notifications, how many of last week's active
  * learners do, how many join a day, and what each ask (the bell's cord, the slide) brings.
  */
+const TONIGHT_LABELS: Record<TonightKind, string> = {
+  guess: "B · their guess",
+  line: "A · a line of the next episode",
+  locked: "E · the next episode is locked",
+  word: "C · a word they got wrong",
+  short: "D · a short sentence",
+  back: "F · back after 14 days",
+};
+
 export default async function AdminNotificationsPage() {
   if (!isSupabaseConfigured()) return <NotConfiguredNotice />;
-  const data = await getPushReadout();
+  const [data, tonight] = await Promise.all([getPushReadout(), getTonightReadout()]);
 
   return (
     <div className="flex flex-col gap-8">
@@ -111,6 +121,42 @@ export default async function AdminNotificationsPage() {
           times in the last 7 days and chose a notification {data.returnLoop7.push} times (
           {pct(data.returnLoop7.push, data.returnLoop7.shown)}).
         </p>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">«جملة الليلة», last {PUSH_DAYS} days</h2>
+        <p className="text-muted-foreground max-w-3xl text-sm">
+          One evening notification to learners who did not study that day (permission “Tonight’s
+          sentence”). “Tapped” counts opens of the notification; “Studied that day” counts evenings
+          the learner studied on the date it went, before or after it. Staff are included.
+        </p>
+        <div className="border-border overflow-x-auto rounded-xl border">
+          <table className="w-full text-sm">
+            <thead className="text-muted-foreground text-xs">
+              <tr className="border-border border-b">
+                <th className="px-3 py-2 text-start font-medium">Message</th>
+                <th className="px-3 py-2 text-end font-medium">Sent</th>
+                <th className="px-3 py-2 text-end font-medium">Tapped</th>
+                <th className="px-3 py-2 text-end font-medium">Tapped / sent</th>
+                <th className="px-3 py-2 text-end font-medium">Studied that day</th>
+              </tr>
+            </thead>
+            <tbody className="tabular-nums">
+              {TONIGHT_KINDS.map((kind) => {
+                const row = tonight[kind];
+                return (
+                  <tr key={kind} className="border-border border-b last:border-0">
+                    <td className="px-3 py-2">{TONIGHT_LABELS[kind]}</td>
+                    <td className="px-3 py-2 text-end">{row.sent}</td>
+                    <td className="px-3 py-2 text-end font-semibold">{row.opened}</td>
+                    <td className="px-3 py-2 text-end">{pct(row.opened, row.sent)}</td>
+                    <td className="px-3 py-2 text-end">{row.studied}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section className="flex flex-col gap-3">

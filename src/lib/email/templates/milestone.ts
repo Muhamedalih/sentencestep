@@ -15,7 +15,8 @@ export type MilestoneEvent = Exclude<
       | "CHECKOUT_ABANDONED"
       | "SESSION_REMINDER"
       | "SESSION_REMINDER_PUSH"
-      | "ANNOUNCEMENT_PUSH";
+      | "ANNOUNCEMENT_PUSH"
+      | "TONIGHT_PUSH";
   }
 >;
 

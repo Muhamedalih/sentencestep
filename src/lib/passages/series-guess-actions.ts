@@ -1,5 +1,6 @@
 "use server";
 
+import { SERIES_GUESSES } from "@/data/passages/series-guesses";
 import { track } from "@/lib/analytics/track";
 import { canEmailAccount } from "@/lib/email/nudges/select";
 import { getEffectiveFeatures } from "@/lib/features/queries";
@@ -83,5 +84,31 @@ export async function recordEpisodeLockShownAction(passageId: string): Promise<v
     );
   } catch (error) {
     console.error("[series] recordEpisodeLockShownAction failed", error);
+  }
+}
+
+/**
+ * The guess the learner just sealed, kept as one SERIES_GUESS row so «جملة الليلة» can remind them
+ * of it on any device. Only a guess this episode really offers is kept. Never throws.
+ */
+export async function recordSeriesGuessAction(afterPassageId: string, word: string): Promise<void> {
+  try {
+    const guess = SERIES_GUESSES.find((g) => g.after === afterPassageId);
+    const option = guess?.options.find((o) => o.word === word);
+    if (!guess || !option) return;
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getClaims();
+    const userId = data?.claims.sub;
+    if (!userId) return;
+    await track(
+      {
+        name: "SERIES_GUESS",
+        category: "LEARNING",
+        properties: { after: guess.after, next: guess.next, word: option.word },
+      },
+      userId,
+    );
+  } catch (error) {
+    console.error("[series] recordSeriesGuessAction failed", error);
   }
 }
