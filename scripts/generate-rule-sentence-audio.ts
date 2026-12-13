@@ -18,7 +18,12 @@
  *   npx tsx --env-file=.env.local scripts/generate-rule-sentence-audio.ts --limit=5 --key-file=<file with the ElevenLabs key>
  * Options:
  *   --narrator=<premium|free|both>  which voice to record (default both)
- *   --only=<rule id>                just that rule (for example a1-05)
+ *   --source=<rules|stops>          the rules' prepared sentences (default), or the five sentences of every grammar
+ *                                   stop of the words map (src/lib/word-stops: two examples and three answered
+ *                                   questions, read by the same two voices in the same alternation)
+ *   --emma-pause-ms=<ms>            wait this long after each of Emma's recordings (Edge refuses a quick run with 429)
+ *   --all-emma                      Emma reads every sentence (a stand-in until the ElevenLabs voice records its own)
+ *   --only=<rule id|topic id>       just that rule (for example a1-05), or with --source=stops just that topic
  *   --limit=<n>                     at most n new clips per voice (a quick listen-test); the links are printed
  *   --dry-run                       list what would be recorded and what the ElevenLabs part costs, record nothing
  *   --concurrency=<n>               parallel ElevenLabs requests (default 3); Emma goes one at a time
@@ -38,6 +43,7 @@ import {
   type PreparedNarrator,
 } from "../src/lib/daily-rule/prepared-voice";
 import type { SentenceDirection } from "../src/lib/voice/director-types";
+import { stopSentences, WORD_STOPS } from "../src/lib/word-stops";
 import type { TTSProvider, TTSVoiceSettings } from "../src/lib/voice/provider";
 import { createProviderForSource } from "../src/lib/voice/provider-registry";
 import { createElevenLabsProvider } from "../src/lib/voice/providers/elevenlabs";
@@ -60,9 +66,19 @@ const option = (name: string): string | undefined =>
 const dryRun = flag("dry-run");
 const only = option("only");
 const which = option("narrator") ?? "both";
+const source = option("source") ?? "rules";
+/** With --source=stops: Emma reads every sentence, the ones meant for the ElevenLabs voice too, so none is silent while that voice has no credits (the stop page plays the ElevenLabs clip first where there is one). */
+const allEmma = flag("all-emma");
+/** A pause after each of Emma's recordings: Edge answers 429 to a quick run of a few hundred. */
+const emmaPauseMs = Math.max(0, Number(option("emma-pause-ms") ?? 0) || 0);
 const limit = option("limit") ? Number(option("limit")) : Number.POSITIVE_INFINITY;
 const premiumConcurrency = option("concurrency") ? Number(option("concurrency")) : 3;
-if (!["premium", "free", "both"].includes(which) || !(limit > 0) || !(premiumConcurrency >= 1)) {
+if (
+  !["rules", "stops"].includes(source) ||
+  !["premium", "free", "both"].includes(which) ||
+  !(limit > 0) ||
+  !(premiumConcurrency >= 1)
+) {
   console.error("Bad options: --narrator=<premium|free|both> --limit=<n> --concurrency=<n>");
   process.exit(1);
 }
@@ -163,11 +179,25 @@ async function main(): Promise<void> {
   // ---- the sentences, each with the voice that reads it
   const jobs = new Map<string, Job>();
   let total = 0;
-  for (const rule of ALL_RULES) {
-    if (only && rule.id !== only) continue;
-    preparedItems(rule).forEach((item, index) => {
+  const sentencesOf: { id: string; texts: string[] }[] =
+    source === "stops"
+      ? Object.entries(WORD_STOPS).flatMap(([topicId, stops]) =>
+          only && topicId !== only
+            ? []
+            : stops.map((stop, at) => ({
+                id: `${topicId}:${at + 1}`,
+                texts: stopSentences(stop).map((one) => one.text),
+              })),
+        )
+      : ALL_RULES.filter((rule) => !only || rule.id === only).map((rule) => ({
+          id: rule.id,
+          texts: preparedItems(rule).map((item) => item.text),
+        }));
+  for (const rule of sentencesOf) {
+    rule.texts.forEach((text, index) => {
+      const item = { text };
       total += 1;
-      const narrator = preparedNarratorAt(index);
+      const narrator: PreparedNarrator = allEmma ? "free" : preparedNarratorAt(index);
       if (which !== "both" && which !== narrator) return;
       const voiceId = preparedVoiceIdOf(narrator);
       const { textHash } = cacheKeyParts(item.text, voiceId, "");
@@ -217,7 +247,7 @@ async function main(): Promise<void> {
   const premiumTodo = count("premium", todo);
   const freeTodo = count("free", todo);
   console.log(
-    `${total} prepared sentences in ${only ?? "the 150 rules"}; ${jobs.size} (voice, text) pairs selected, ${jobs.size - todo.length} already recorded.`,
+    `${total} sentences in ${only ?? (source === "stops" ? "the grammar stops" : "the 150 rules")}; ${jobs.size} (voice, text) pairs selected, ${jobs.size - todo.length} already recorded.`,
   );
   console.log(
     `To record: ${premiumTodo.length} by the ElevenLabs voice (${chars(premiumTodo)} characters, about ${Math.round(chars(premiumTodo) * 0.45)} credits at 0.45 per character, up to ${chars(premiumTodo)} at 1), ${freeTodo.length} by Emma (free).`,
@@ -378,6 +408,8 @@ async function record(
     while (cursor < queue.length && !result.stopped) {
       const job = queue[cursor++];
       if (job) await one(job);
+      if (job && recorder.narrator === "free" && emmaPauseMs > 0)
+        await new Promise((resolve) => setTimeout(resolve, emmaPauseMs));
     }
   };
   await Promise.all(Array.from({ length: recorder.concurrency }, () => worker()));

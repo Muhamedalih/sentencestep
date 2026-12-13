@@ -116,6 +116,7 @@ export const ROLLOUT_IDS = [
   "tonightSentence",
   "wordTapMeaning",
   "listenFromHere",
+  "wordStops",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1351,6 +1352,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "On the typing screen of Normal lessons and Stories: when the learner stops typing for two seconds in the middle of a sentence and nothing is playing, the sentence's own audio plays again from the word they are on (not from the start), with a small «يُعاد من …» tag; at most 3 times a sentence. A new button «من موضعي» (Ctrl+Space) does the same at any time; the replay button and Shift still play the whole sentence. The automatic replay can be turned off in the lesson's settings. Approved mock-up: reports/word-meaning-and-resume-audio-mockup-2026-12-13.html.",
     notes: [
       "The start of the word comes from the sentence's word timings when it has them (sentence_word_timings, read only when needed); otherwise it is estimated from the word's place in the sentence.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  wordStops: {
+    id: "wordStops",
+    audience: "learner",
+    title: "Phone: grammar stops on the words map, one level at a time",
+    description:
+      "On the phone's words map, after every two parts of a topic, a short optional stop teaches one rule of the rule course with the words just learned: the rule's idea, two example sentences and three quick questions, all with sound. It can be skipped and taken later; once done it counts in «قواعدي» like the rule of the day. The level boxes at the top show one level at a time (the learner's own level first) instead of all three in one scroll. Approved mock-up: reports/grammar-stops-mockup-2026-12-13.html.",
+    notes: [
+      "Needs “phoneTwoMaps” (it is that map) and “dailyRule” (a finished stop is recorded in the rule course).",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

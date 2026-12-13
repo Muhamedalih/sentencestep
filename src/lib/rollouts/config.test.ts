@@ -282,6 +282,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     tonightSentence: false,
     wordTapMeaning: false,
     listenFromHere: false,
+    wordStops: false,
   });
 });
 

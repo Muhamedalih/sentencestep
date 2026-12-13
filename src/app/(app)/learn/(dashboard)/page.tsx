@@ -51,6 +51,7 @@ import { fetchFinishedVideoCount } from "@/lib/supabase/queries/video-finishes";
 import { fetchWordCardHints } from "@/lib/supabase/queries/word-hints";
 import { HomeMaps } from "@/components/home-maps/home-maps";
 import { loadSeriesMap } from "@/lib/home-maps/load";
+import { loadMapWordStops } from "@/lib/word-stops/load";
 import { loadBankCard } from "@/lib/word-bank/card-load";
 import { getWordGroupSummaries } from "@/lib/word-lists";
 import { getLearnerToday } from "@/lib/word-mastery/access";
@@ -448,6 +449,15 @@ export default async function LearnHomePage({
             })}
             groups={wordsFirstGroups}
             isPremiumUser={isPremiumUser}
+            // The grammar stops between the word parts: a finished stop is a rule of the rule course.
+            wordStops={
+              features.rollouts.wordStops && features.rollouts.dailyRule
+                ? loadMapWordStops(
+                    user.id,
+                    wordsFirstGroups.map((group) => group.id),
+                  )
+                : null
+            }
             initialTab={params.map === "words" ? "words" : "series"}
             banners={banners}
             footer={footer}

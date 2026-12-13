@@ -504,6 +504,7 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       tonightSentence: false,
       wordTapMeaning: false,
       listenFromHere: false,
+      wordStops: false,
     });
   }
 });
