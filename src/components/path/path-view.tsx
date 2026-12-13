@@ -34,11 +34,14 @@ export function PathView({
   lessonStats,
   levelNames,
   isPremiumUser,
+  initialLevel,
 }: {
   units: LessonUnit[];
   lessonStats: Record<string, LessonCounts>;
   levelNames: LevelNames;
   isPremiumUser: boolean;
+  /** The level the learner chose (Profile or the first-run question), read on the server. */
+  initialLevel: number;
 }) {
   const { t } = useLocale();
   const { rollouts } = useFeatures();
@@ -48,7 +51,9 @@ export function PathView({
 
   const courseUnits = getUnits("normal");
   const levels = getLevels(units);
-  const level = picked ?? currentLesson?.level ?? levels[0];
+  // Opens on the learner's chosen level straight away (read on the server, like Stories), not on the
+  // first level until the browser's progress loads; the level bar changes it at any time.
+  const level = picked ?? (levels.includes(initialLevel) ? initialLevel : levels[0]);
 
   const levelLabel = (value: number) => {
     const course = courseUnits.find((unit) => unit.level === value);

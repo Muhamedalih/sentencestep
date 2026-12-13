@@ -8,6 +8,7 @@ import { getHomeLessons, getLevelNames } from "@/lib/content";
 import { withOpeningLessonPlacement } from "@/lib/content-helpers";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
+import { viewerChosenLevel } from "@/lib/progress/chosen-level";
 
 export const metadata: Metadata = { title: "Daily lessons" };
 
@@ -26,11 +27,12 @@ export default async function LearnPathPage() {
   if (!features.rollouts.mobilePath) redirect("/learn");
 
   const locale = await getLocale();
-  const [{ units, lessonStats }, levelNames, hasPremium, admin] = await Promise.all([
+  const [{ units, lessonStats }, levelNames, hasPremium, admin, chosenLevel] = await Promise.all([
     getHomeLessons(locale ?? undefined),
     getLevelNames("normal", locale ?? undefined),
     hasPremiumAccess(),
     isAdmin(),
+    viewerChosenLevel(),
   ]);
 
   return (
@@ -39,6 +41,7 @@ export default async function LearnPathPage() {
       lessonStats={lessonStats}
       levelNames={levelNames}
       isPremiumUser={hasPremium || admin}
+      initialLevel={chosenLevel}
     />
   );
 }
