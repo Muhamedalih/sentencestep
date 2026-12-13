@@ -225,3 +225,30 @@ test("routed: with only Resend and Brevo (no SES), both are used and an importan
   assert.equal(resend.sent.length, 1);
   assert.equal(brevo.sent.length, 1);
 });
+
+test("routed: important mail is shared between Resend and Brevo by the share of each one's budget used", async () => {
+  // Resend 3 a day, Brevo 6 a day: of 9 important messages, 3 go to Resend and 6 to Brevo, and
+  // neither runs out before the other.
+  const { routed, resend, brevo, ses } = setupWithBrevo({
+    brevoDailyBudget: 6,
+    sesMonthlyBudget: 0,
+  });
+  for (let i = 0; i < 9; i += 1) await routed.sendEmail({ ...MAIL, priority: "important" });
+  assert.equal(resend.sent.length, 3);
+  assert.equal(brevo.sent.length, 6);
+  assert.equal(ses.sent.length, 0);
+});
+
+test("routed: after a day of bulk on Brevo, important mail leans on Resend", async () => {
+  const { routed, resend, brevo } = setupWithBrevo({
+    resendDailyBudget: 4,
+    brevoDailyBudget: 4,
+    brevoBulkCeiling: 2,
+  });
+  await routed.sendEmail({ ...MAIL, priority: "bulk" });
+  await routed.sendEmail({ ...MAIL, priority: "bulk" });
+  await routed.sendEmail({ ...MAIL, priority: "important" });
+  await routed.sendEmail({ ...MAIL, priority: "important" });
+  assert.equal(brevo.sent.length, 2);
+  assert.equal(resend.sent.length, 2);
+});

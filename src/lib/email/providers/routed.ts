@@ -15,8 +15,12 @@ import type { EmailUsageStore } from "@/lib/email/usage";
  *  - Brevo's free plan allows 300 emails a day. It takes bulk first (free beats cheap), up to
  *    `brevoBulkCeiling` a day, and is the first fallback for an important message when Resend is
  *    full or refuses it, up to `brevoDailyBudget` a day. Unset (null) when BREVO_API_KEY is not set.
- *  - Each is the others' fallback. Important: Resend, then Brevo, then SES. Bulk: Brevo, then SES,
- *    then Resend's spare room.
+ *  - When both free routes exist, an important message goes to whichever of Resend and Brevo has
+ *    used the smaller share of its daily budget so far, so the two fill at the same pace instead of
+ *    Resend running out by midday. Bulk keeps to Brevo first, which leaves Resend's room for the
+ *    important mail and the sign-in emails.
+ *  - Each is the others' fallback. Important: the less used of Resend and Brevo, then the other,
+ *    then SES. Bulk: Brevo, then SES, then Resend's spare room.
  *
  * Every send first reserves a slot in a shared counter (see usage.ts) and gives it back if the
  * send fails. When the counter itself cannot be reached, an important message is sent anyway
@@ -124,12 +128,35 @@ export function createRoutedProvider(config: RoutedConfig): EmailProvider {
     }
   }
 
+  /** Resend and Brevo, the less used (as a share of its daily budget) first. Reading the counter failing keeps Resend first. */
+  async function freeRoutesByShareUsed(): Promise<Route[]> {
+    const resendBudget = config.resendDailyBudget;
+    const brevoBudget = config.brevoDailyBudget ?? 0;
+    if (!config.resend || !config.brevo || resendBudget <= 0 || brevoBudget <= 0) {
+      return ["resend", "brevo"];
+    }
+    try {
+      const day = utcDay(now());
+      const [resendUsed, brevoUsed] = await Promise.all([
+        config.store.sentSince("resend", day),
+        config.store.sentSince("brevo", day),
+      ]);
+      return brevoUsed / brevoBudget < resendUsed / resendBudget
+        ? ["brevo", "resend"]
+        : ["resend", "brevo"];
+    } catch {
+      return ["resend", "brevo"];
+    }
+  }
+
   return {
     name: "hybrid",
     async sendEmail(input: SendEmailInput): Promise<SendEmailResult> {
       const priority = input.priority ?? "important";
       const order: Route[] =
-        priority === "important" ? ["resend", "brevo", "ses"] : ["brevo", "ses", "resend"];
+        priority === "important"
+          ? [...(await freeRoutesByShareUsed()), "ses"]
+          : ["brevo", "ses", "resend"];
       let lastError: unknown = null;
 
       for (const route of order) {
