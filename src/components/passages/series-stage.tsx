@@ -17,6 +17,7 @@ import { countdown, readGuess, writeGuess } from "@/lib/passages/series-guess";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import {
   recordEpisodeLockShownAction,
+  recordSeriesGuessAction,
   setSeriesReminderAction,
 } from "@/lib/passages/series-guess-actions";
 import { EPISODE_LOCK_SOURCE } from "@/lib/premium-strip/source";
@@ -253,6 +254,7 @@ export function SeriesGuessStage({
       sealedAt: new Date().toISOString(),
       revealed: false,
     });
+    void recordSeriesGuessAction(guess.after, option.word).catch(() => undefined);
     sounds.thump();
     later(() => {
       setScene("sealed");

@@ -5,6 +5,7 @@ import {
   type PushAskResult,
 } from "@/lib/push/ask-events";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
+import { TONIGHT_KINDS, isTonightKind, type TonightKind } from "@/lib/tonight/pick";
 
 /** PostgREST returns at most 1000 rows a call, so a long list is read in pages up to this many rows. */
 const PAGE = 1000;
@@ -161,4 +162,74 @@ export async function getPushReadout(now = new Date()): Promise<PushReadout> {
     asksSince,
     returnLoop7: { shown: shown.count ?? 0, push: pushed.count ?? 0 },
   };
+}
+
+export interface TonightRow {
+  /** Notifications delivered (one learner, one evening). */
+  sent: number;
+  /** Of those, tapped. */
+  opened: number;
+  /** Of those, the learner studied that same day. */
+  studied: number;
+}
+
+/**
+ * «جملة الليلة» in the last PUSH_DAYS days, by kind: what went, what was tapped, and how many of those
+ * evenings the learner studied. Staff are counted too: while it is open to admins only, they are the
+ * whole audience.
+ */
+export async function getTonightReadout(
+  now = new Date(),
+): Promise<Record<TonightKind, TonightRow>> {
+  const supabase = createServiceRoleClient();
+  const since = new Date(now.getTime() - PUSH_DAYS * DAY_MS).toISOString();
+  const [sent, opens] = await Promise.all([
+    readAll<{ user_id: string; payload: unknown }>((from, to) =>
+      supabase
+        .from("notification_events")
+        .select("user_id, payload")
+        .eq("type", "TONIGHT_PUSH")
+        .eq("email_status", "sent")
+        .gte("created_at", since)
+        .range(from, to),
+    ),
+    readAll<{ event_properties: unknown }>((from, to) =>
+      supabase
+        .from("analytics_events")
+        .select("event_properties")
+        .eq("event_name", "TONIGHT_OPEN")
+        .gte("created_at", since)
+        .range(from, to),
+    ),
+  ]);
+  const rows = Object.fromEntries(
+    TONIGHT_KINDS.map((k) => [k, { sent: 0, opened: 0, studied: 0 }]),
+  ) as Record<TonightKind, TonightRow>;
+
+  const went = sent
+    .map((row) => ({ userId: row.user_id, ...(row.payload as { day?: unknown; kind?: unknown }) }))
+    .filter(
+      (p): p is { userId: string; day: string; kind: TonightKind } =>
+        typeof p.day === "string" && isTonightKind(p.kind),
+    );
+  for (const p of went) rows[p.kind].sent += 1;
+  for (const e of opens) {
+    const kind = (e.event_properties as { kind?: unknown } | null)?.kind;
+    if (isTonightKind(kind)) rows[kind].opened += 1;
+  }
+  const ids = [...new Set(went.map((p) => p.userId))];
+  if (ids.length > 0) {
+    const days = await readAll<{ user_id: string; day: string }>((from, to) =>
+      supabase
+        .from("activity_days")
+        .select("user_id, day")
+        .eq("kind", "active")
+        .in("user_id", ids.slice(0, 500))
+        .gte("day", since.slice(0, 10))
+        .range(from, to),
+    );
+    const studied = new Set(days.map((d) => `${d.user_id}:${d.day}`));
+    for (const p of went) if (studied.has(`${p.userId}:${p.day}`)) rows[p.kind].studied += 1;
+  }
+  return rows;
 }
