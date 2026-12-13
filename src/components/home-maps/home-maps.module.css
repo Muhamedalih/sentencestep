@@ -727,6 +727,127 @@
   color: var(--m-dim);
 }
 
+/* a grammar stop on a topic's path (permission wordStops): a turned square with «Aa» */
+.page {
+  --w-stop: #eef0fb;
+  --w-stop-edge: #7f8ce0;
+  --w-stop-ink: #3544a8;
+  --w-stop-done: #e1f3e6;
+  --w-stop-done-edge: #2f9e52;
+  --w-stop-done-ink: #1f7a3c;
+  --w-stop-skip: #f4f5fa;
+  --w-stop-skip-edge: #8f96c4;
+  --w-stop-off: #f0f1f4;
+  --w-stop-off-edge: #cfd2d9;
+  --w-stop-off-ink: #9a9ea8;
+  --w-stop-title: #2d3480;
+  --w-stop-chip: #eceefb;
+  --w-stop-chip-ink: #4a55a8;
+}
+:global(.dark) .page {
+  --w-stop: #1b2036;
+  --w-stop-edge: #4a569f;
+  --w-stop-ink: #c3cbff;
+  --w-stop-done: #16301f;
+  --w-stop-done-edge: #4cb868;
+  --w-stop-done-ink: #8fe0a6;
+  --w-stop-skip: #15171f;
+  --w-stop-skip-edge: #5a6196;
+  --w-stop-off: #1a1b1e;
+  --w-stop-off-edge: #34363c;
+  --w-stop-off-ink: #5f636b;
+  --w-stop-title: #dfe3ff;
+  --w-stop-chip: #1f2233;
+  --w-stop-chip-ink: #aab3e8;
+}
+.wordStop {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: block;
+}
+.stopShape {
+  position: absolute;
+  inset: 6px;
+  transform: rotate(45deg);
+  border-radius: 12px;
+  background: var(--w-stop);
+  border: 2px solid var(--w-stop-edge);
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+.wordStop:hover .stopShape {
+  transform: rotate(45deg) scale(1.06);
+}
+.wordStop:active .stopShape {
+  transform: rotate(45deg) scale(0.97);
+}
+.stopMark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-lora), Lora, Georgia, serif;
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  color: var(--w-stop-ink);
+}
+.wordStop[data-state="done"] .stopShape {
+  background: var(--w-stop-done);
+  border-color: var(--w-stop-done-edge);
+}
+.wordStop[data-state="done"] .stopMark {
+  color: var(--w-stop-done-ink);
+}
+.wordStop[data-state="skipped"] .stopShape {
+  background: var(--w-stop-skip);
+  border-style: dashed;
+  border-color: var(--w-stop-skip-edge);
+}
+.wordStop[data-state="off"] .stopShape {
+  background: var(--w-stop-off);
+  border-color: var(--w-stop-off-edge);
+}
+.wordStop[data-state="off"] .stopMark {
+  color: var(--w-stop-off-ink);
+}
+.stopLabel {
+  position: absolute;
+  transform: translateX(-50%);
+  width: 112px;
+  text-align: center;
+  line-height: 1.35;
+  pointer-events: none;
+}
+.stopLabel b {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--w-stop-title);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stopLabel i {
+  display: inline-block;
+  margin-top: 3px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 99px;
+  padding: 0 8px;
+  background: var(--w-stop-chip);
+  color: var(--w-stop-chip-ink);
+  white-space: nowrap;
+}
+.stopLabel[data-state="done"] b {
+  color: var(--w-stop-done-ink);
+}
+.stopLabel[data-state="off"] b {
+  color: var(--m-off);
+}
+
 /* an episode's sheet */
 .veil {
   position: fixed;

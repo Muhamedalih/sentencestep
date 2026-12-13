@@ -4,9 +4,11 @@ import { CardSkeleton } from "@/components/app/home-engagement";
 import { TasksBox } from "@/components/home-cards/tasks-box";
 import type { HomeEngagementStream } from "@/lib/features/home-engagement";
 import type { SeriesMapData } from "@/lib/home-maps/load";
+import type { MapWordStops } from "@/lib/word-stops/load";
 import type { WordGroupSummary } from "@/types/word-lists";
 
 import { SeriesMap } from "./series-map";
+import styles from "./home-maps.module.css";
 import { TwoMaps, type MapTab } from "./two-maps";
 import { WordsMap } from "./words-map";
 
@@ -32,6 +34,19 @@ async function SeriesSlot({
   );
 }
 
+/** The words map once the learner's rules are read (permission wordStops: the grammar stops). */
+async function WordsSlot({
+  groups,
+  isPremiumUser,
+  wordStops,
+}: {
+  groups: WordGroupSummary[];
+  isPremiumUser: boolean;
+  wordStops: Promise<MapWordStops>;
+}) {
+  return <WordsMap groups={groups} isPremiumUser={isPremiumUser} wordStops={await wordStops} />;
+}
+
 /** The server half of the phone's two maps: the series tab streams in by itself, the words are drawn in the browser. */
 export function HomeMaps({
   stream,
@@ -41,11 +56,14 @@ export function HomeMaps({
   initialTab,
   banners,
   footer,
+  wordStops,
 }: {
   stream: HomeEngagementStream;
   map: Promise<SeriesMapData>;
   groups: WordGroupSummary[];
   isPremiumUser: boolean;
+  /** The grammar stops of the words map (permission wordStops); null while it is closed. */
+  wordStops?: Promise<MapWordStops> | null;
   initialTab: MapTab;
   banners?: ReactNode;
   footer?: ReactNode;
@@ -60,7 +78,15 @@ export function HomeMaps({
           <SeriesSlot stream={stream} map={map} />
         </Suspense>
       }
-      words={<WordsMap groups={groups} isPremiumUser={isPremiumUser} />}
+      words={
+        wordStops ? (
+          <Suspense fallback={<div className={styles.band} aria-hidden="true" />}>
+            <WordsSlot groups={groups} isPremiumUser={isPremiumUser} wordStops={wordStops} />
+          </Suspense>
+        ) : (
+          <WordsMap groups={groups} isPremiumUser={isPremiumUser} />
+        )
+      }
     />
   );
 }

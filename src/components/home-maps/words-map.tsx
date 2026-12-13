@@ -7,12 +7,16 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { useSharedProgress } from "@/components/providers/progress-provider";
 import { TopicPicture } from "@/components/words/map/map-parts";
 import { useWordProgress } from "@/hooks/use-word-progress";
-import { MAP_LEVELS, type MapLevel } from "@/lib/home-maps/model";
+import { MAP_LEVELS, mapLevel, type MapLevel } from "@/lib/home-maps/model";
 import { homeMapsStrings } from "@/lib/home-maps/strings";
 import { cefrLevelCode } from "@/lib/levels";
 import { openPart, partProgress } from "@/lib/word-ladder/parts";
 import { spineColor } from "@/lib/words-banner/colors";
 import { summarizeBanner, type BannerTopic } from "@/lib/words-banner/summary";
+import type { MapWordStop } from "@/lib/word-stops";
+import type { MapWordStops } from "@/lib/word-stops/load";
+import { readLocalStops, stopKey, type LocalStops } from "@/lib/word-stops/local";
+import { wordStopStrings } from "@/lib/word-stops/strings";
 import type { WordGroupSummary } from "@/types/word-lists";
 
 import styles from "./home-maps.module.css";
@@ -23,10 +27,103 @@ const COLUMNS = 3;
 const CELL = WIDTH / COLUMNS;
 const SIZE = 86;
 const ROW = 128;
+/** The level picked in this tab while the map shows one level at a time (permission wordStops). */
+const SHOWN_LEVEL_KEY = "ss.wordsMap.level";
 const pct = (x: number) => `${((x / WIDTH) * 100).toFixed(2)}%`;
 
 export const partHref = (topicId: string, part: number) =>
   `/learn/word-lists/${topicId}?part=${part}`;
+
+export const stopHref = (topicId: string, n: number) => `/learn/word-lists/${topicId}/stop/${n}`;
+
+/** The size of a grammar stop's square (it stands turned, as a diamond), and the half-gap the path keeps from it. */
+const STOP = 58;
+
+type StopState = "ready" | "done" | "skipped" | "off";
+
+/** A place on a topic's path: one of its parts, or the grammar stop after every two parts (permission wordStops). */
+type MapItem =
+  { kind: "part"; index: number } | { kind: "stop"; n: number; stop: MapWordStop; after: number };
+
+/** The topic's parts in order, with a stop after every two of them where the topic has one. */
+function pathItems(partCount: number, stops: readonly MapWordStop[] | undefined): MapItem[] {
+  const items: MapItem[] = [];
+  for (let index = 0; index < partCount; index += 1) {
+    items.push({ kind: "part", index });
+    const after = index + 1;
+    const stop = after % 2 === 0 ? stops?.[after / 2 - 1] : undefined;
+    if (stop) items.push({ kind: "stop", n: after / 2, stop, after });
+  }
+  return items;
+}
+
+/** A grammar stop on the path: a turned square with «Aa», its rule under it and what it is now. */
+function StopNode({
+  topicId,
+  item,
+  state,
+  x,
+  y,
+}: {
+  topicId: string;
+  item: Extract<MapItem, { kind: "stop" }>;
+  state: StopState;
+  x: number;
+  y: number;
+}) {
+  const { locale } = useLocale();
+  const s = wordStopStrings(locale);
+  const chip =
+    state === "done"
+      ? s.done
+      : state === "skipped"
+        ? s.skipped
+        : state === "off"
+          ? s.afterPart(item.after)
+          : s.ready;
+  const face = (
+    <>
+      <span className={styles.stopShape} />
+      <span className={styles.stopMark}>Aa</span>
+    </>
+  );
+  const place = { left: pct(x), top: y, width: STOP, height: STOP };
+  return (
+    <span>
+      {state === "off" ? (
+        <span
+          className={styles.wordStop}
+          data-state={state}
+          style={place}
+          role="img"
+          aria-label={`${s.stop(item.stop.title)}: ${chip}`}
+        >
+          {face}
+        </span>
+      ) : (
+        <Link
+          href={stopHref(topicId, item.n)}
+          prefetch={false}
+          className={styles.wordStop}
+          data-state={state}
+          style={place}
+          aria-label={`${s.stop(item.stop.title)}: ${chip}`}
+        >
+          {face}
+        </Link>
+      )}
+      <span
+        className={styles.stopLabel}
+        data-state={state}
+        style={{ left: pct(x), top: y + STOP / 2 + 4 }}
+        aria-hidden="true"
+      >
+        <b dir="ltr">{item.stop.title}</b>
+        <i dir={locale === "ar" ? "rtl" : "ltr"}>{chip}</i>
+      </span>
+    </span>
+  );
+}
 
 function PartRing({ ratio }: { ratio: number }) {
   const radius = SIZE / 2 - 3;
@@ -64,12 +161,19 @@ function Topic({
   completed,
   locked,
   currentPart,
+  stops,
+  metRules,
+  local,
 }: {
   group: WordGroupSummary;
   completed: ReadonlySet<string>;
   locked: boolean;
   /** The part to take now, when this is the topic to go on with. */
   currentPart: number | null;
+  /** Its grammar stops (permission wordStops); none drawn when absent. */
+  stops?: readonly MapWordStop[];
+  metRules?: ReadonlySet<string>;
+  local?: LocalStops;
 }) {
   const { locale } = useLocale();
   const s = homeMapsStrings(locale);
@@ -77,7 +181,17 @@ function Topic({
   const parts = partProgress(group.wordIds, completed);
   const finished = parts.filter((part) => part.done).length;
   const all = parts.length > 0 && finished === parts.length;
-  const places = parts.map((_part, index) => {
+  const items = pathItems(parts.length, stops);
+  const stopState = (item: Extract<MapItem, { kind: "stop" }>): StopState => {
+    const key = stopKey(group.id, item.n);
+    if (metRules?.has(item.stop.ruleId) || local?.done.includes(key)) return "done";
+    if (locked || !parts[item.after - 1]?.done) return "off";
+    return local?.skipped.includes(key) ? "skipped" : "ready";
+  };
+  /** The path beyond an item is lit once the item is behind the learner. */
+  const passed = (item: MapItem) =>
+    item.kind === "part" ? parts[item.index]!.done : Boolean(parts[item.after - 1]?.done);
+  const places = items.map((_item, index) => {
     const row = Math.floor(index / COLUMNS);
     const step = index % COLUMNS;
     return {
@@ -86,7 +200,7 @@ function Topic({
       y: row * ROW + SIZE / 2 + 6,
     };
   });
-  const rows = parts.length > 0 ? places[places.length - 1]!.row + 1 : 0;
+  const rows = items.length > 0 ? places[places.length - 1]!.row + 1 : 0;
   const height = rows * ROW + 6;
   const support = group.supportTitle ?? (locale === "ar" ? group.titleAr : undefined);
 
@@ -133,7 +247,7 @@ function Topic({
                 d={d}
                 fill="none"
                 stroke={
-                  parts[index]!.done ? (all ? "var(--m-ok)" : "var(--m-blue)") : "var(--m-dots)"
+                  passed(items[index]!) ? (all ? "var(--m-ok)" : "var(--m-blue)") : "var(--m-dots)"
                 }
                 strokeWidth="3"
                 strokeLinecap="round"
@@ -143,8 +257,20 @@ function Topic({
             );
           })}
         </svg>
-        {parts.map((part, index) => {
-          const { x, y } = places[index]!;
+        {items.map((item, at) => {
+          const { x, y } = places[at]!;
+          if (item.kind === "stop")
+            return (
+              <StopNode
+                key={`stop-${item.n}`}
+                topicId={group.id}
+                item={item}
+                state={stopState(item)}
+                x={x}
+                y={y}
+              />
+            );
+          const part = parts[item.index]!;
           const now = currentPart === part.number;
           const quiet = locked || (part.met === 0 && !now);
           const line = part.done
@@ -220,9 +346,16 @@ function Book({ topic }: { topic: BannerTopic }) {
 export function WordsMap({
   groups,
   isPremiumUser,
+  wordStops,
 }: {
   groups: WordGroupSummary[];
   isPremiumUser: boolean;
+  /**
+   * The grammar stops and one level at a time (permission wordStops): the level boxes show one level's
+   * topics (the learner's own level first) instead of scrolling to it, and each topic has a stop after
+   * every two parts. Absent, the map is as it was.
+   */
+  wordStops?: MapWordStops | null;
 }) {
   const { locale } = useLocale();
   const s = homeMapsStrings(locale);
@@ -265,11 +398,30 @@ export function WordsMap({
   const goOn = groups.find((group) => group.id === goOnId) ?? null;
   const goOnPart = goOn ? openPart(goOn.wordIds, completed) : null;
 
+  const oneLevel = Boolean(wordStops);
+  const metRules = useMemo(() => new Set(wordStops?.met ?? []), [wordStops]);
+  // What this browser remembers of the stops (skipped, finished here), read after the first paint.
+  const [local, setLocal] = useState<LocalStops>({ done: [], skipped: [] });
+  useEffect(() => {
+    if (oneLevel) setLocal(readLocalStops());
+  }, [oneLevel]);
+  // One level at a time: the one picked in this tab, else the learner's own.
+  const [shown, setShown] = useState<MapLevel>(() => {
+    try {
+      const kept = Number(window.sessionStorage.getItem(SHOWN_LEVEL_KEY));
+      if (kept === 1 || kept === 2 || kept === 3) return kept;
+    } catch {
+      // No storage (or drawn on the server): the learner's own level.
+    }
+    return mapLevel(startingLevel);
+  });
+  const levelBar = useRef<HTMLDivElement>(null);
+
   // The chip of the level on screen is the lit one, whichever way the learner came to it.
   const [seen, setSeen] = useState<MapLevel>(1);
   const sections = useRef(new Map<MapLevel, HTMLElement>());
   useEffect(() => {
-    if (!isLoaded) return;
+    if (!isLoaded || oneLevel) return;
     let frame = 0;
     const read = () => {
       frame = 0;
@@ -287,7 +439,7 @@ export function WordsMap({
       window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(frame);
     };
-  }, [isLoaded]);
+  }, [isLoaded, oneLevel]);
 
   // The first level is drawn with the tab; the rest right after, out of the way of the tap, so the
   // tab opens at once instead of waiting for every topic of the three levels.
@@ -299,6 +451,18 @@ export function WordsMap({
   if (!isLoaded) return <div className={styles.band} aria-hidden="true" />;
 
   const goTo = (level: MapLevel) => {
+    if (oneLevel) {
+      setShown(level);
+      try {
+        window.sessionStorage.setItem(SHOWN_LEVEL_KEY, String(level));
+      } catch {
+        // The pick then lasts until the page is left.
+      }
+      // The new level starts under the boxes, not where the old one was scrolled to.
+      const bar = levelBar.current;
+      if (bar && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({ block: "start" });
+      return;
+    }
     setSeen(level);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     sections.current
@@ -342,12 +506,12 @@ export function WordsMap({
         </div>
       </section>
 
-      <div className={styles.levels}>
+      <div className={styles.levels} ref={levelBar}>
         {levels.map((one) => (
           <button
             key={one.level}
             type="button"
-            aria-pressed={seen === one.level}
+            aria-pressed={(oneLevel ? shown : seen) === one.level}
             onClick={() => goTo(one.level)}
           >
             {cefrLevelCode(one.level)}
@@ -358,7 +522,12 @@ export function WordsMap({
         ))}
       </div>
 
-      {(everyLevel ? levels : levels.slice(0, 1)).map((one, index) => (
+      {(oneLevel
+        ? levels.filter((one) => one.level === shown)
+        : everyLevel
+          ? levels
+          : levels.slice(0, 1)
+      ).map((one, index) => (
         <div
           key={one.level}
           className={styles.level}
@@ -384,6 +553,9 @@ export function WordsMap({
               completed={completed}
               locked={!group.isFree && !isPremiumUser}
               currentPart={group.id === goOnId ? goOnPart : null}
+              stops={wordStops?.byTopic[group.id]}
+              metRules={metRules}
+              local={local}
             />
           ))}
         </div>
