@@ -50,7 +50,6 @@ import { fetchAttemptCount } from "@/lib/supabase/queries/progress";
 import { fetchFinishedVideoCount } from "@/lib/supabase/queries/video-finishes";
 import { fetchWordCardHints } from "@/lib/supabase/queries/word-hints";
 import { HomeMaps } from "@/components/home-maps/home-maps";
-import { NotebookHome } from "@/components/notebook/notebook-home";
 import { loadSeriesMap } from "@/lib/home-maps/load";
 import { loadBankCard } from "@/lib/word-bank/card-load";
 import { getWordGroupSummaries } from "@/lib/word-lists";
@@ -450,20 +449,7 @@ export default async function LearnHomePage({
             groups={wordsFirstGroups}
             isPremiumUser={isPremiumUser}
             initialTab={params.map === "words" ? "words" : "series"}
-            banners={
-              <>
-                {banners}
-                {/* «دفتري» (permission notebook): above the tabs, streamed in its own slot. */}
-                {features.rollouts.notebook && (
-                  <NotebookHome
-                    userId={user.id}
-                    features={features}
-                    locale={locale ?? null}
-                    className="mb-4"
-                  />
-                )}
-              </>
-            }
+            banners={banners}
             footer={footer}
           />
         </div>
