@@ -112,7 +112,6 @@ export const ROLLOUT_IDS = [
   "wordsFinishFan",
   "phoneSwipeTabs",
   "passagesTextsFirst",
-  "notebook",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1309,18 +1308,6 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "The «Passages» button (the phone's bottom bar and the side menu) opens the Listening texts instead of the Series. The Series are one tap (or swipe) away in the tabs at the top, as before.",
     notes: [
       "Only where Passages is split into Series and Listening texts; the order of the two tabs is unchanged.",
-      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
-    ],
-  },
-  notebook: {
-    id: "notebook",
-    audience: "learner",
-    title: "«دفتري»: the days as lines in a notebook",
-    description:
-      "A card at the top of Home (phone and laptop) shows the last five days as lines in a notebook: a sentence from that day's lesson or series episode on each day of practice, «غطّته صفحة محفوظة» on a day a streak freeze covered, a quiet dotted line on a missed day, and today's line waiting. Its head shows the days of writing and this month's saved pages (the streak freezes, drawn as small sheets). The card opens «دفتري», the last 30 days. After 14 days or more away the card reads «دفترك ينتظرك» with the last line written and the next one.",
-    notes: [
-      "Signed-in learners only, and only while the streak calendar feature is on (it reads the same days and freezes; nothing about the streak or the freezes changes).",
-      "No new table: it reads the activity log, the lesson attempts and the series progress of the learner's own last days.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
