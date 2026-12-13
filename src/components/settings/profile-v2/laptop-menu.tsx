@@ -58,7 +58,9 @@ function Row({
       aria-current={active ? "page" : undefined}
       className={cn(
         rowClass,
-        active ? "bg-[#2a2a2d] text-white" : "text-[#d4d4d8] hover:bg-white/5",
+        active
+          ? "bg-[color:var(--lu-menu-on,#2a2a2d)] text-[color:var(--lu-ink,#fff)]"
+          : "text-[color:var(--lu-ink-soft,#d4d4d8)] hover:bg-[color:var(--lu-press,rgba(255,255,255,0.05))]",
       )}
     >
       <Glyph tile={tile}>{icon}</Glyph>
@@ -88,11 +90,11 @@ export function LaptopProfileMenu({ tab }: { tab: string }) {
     <nav
       dir="ltr"
       className="sticky top-0 flex h-dvh flex-col gap-2 border-r px-4 pt-6 pb-6"
-      style={{ background: "#151517", borderColor: PROFILE_LOOK.line }}
+      style={{ background: "var(--lu-menu,#151517)", borderColor: PROFILE_LOOK.line }}
     >
       <Link
         href="/learn"
-        className="mb-3 flex h-11 items-center gap-2.5 rounded-xl px-3 text-[15px] font-semibold text-[#d4d4d8] hover:bg-white/5"
+        className="mb-3 flex h-11 items-center gap-2.5 rounded-xl px-3 text-[15px] font-semibold text-[color:var(--lu-ink-soft,#d4d4d8)] hover:bg-[color:var(--lu-press,rgba(255,255,255,0.05))]"
       >
         <Home className="size-[18px]" aria-hidden="true" />
         <span dir="auto">{t.settings.backToHome}</span>
@@ -115,7 +117,10 @@ export function LaptopProfileMenu({ tab }: { tab: string }) {
         type="button"
         aria-haspopup="dialog"
         onClick={() => setRating(true)}
-        className={cn(rowClass, "text-[#d4d4d8] hover:bg-white/5")}
+        className={cn(
+          rowClass,
+          "text-[color:var(--lu-ink-soft,#d4d4d8)] hover:bg-[color:var(--lu-press,rgba(255,255,255,0.05))]",
+        )}
       >
         <Glyph tile="pink">
           <Smile />
@@ -154,7 +159,10 @@ export function LaptopProfileMenu({ tab }: { tab: string }) {
             type="button"
             onClick={open}
             aria-haspopup="dialog"
-            className={cn(rowClass, "text-[#d4d4d8] hover:bg-white/5")}
+            className={cn(
+              rowClass,
+              "text-[color:var(--lu-ink-soft,#d4d4d8)] hover:bg-[color:var(--lu-press,rgba(255,255,255,0.05))]",
+            )}
           >
             <Glyph tile="red">
               <TriangleAlert />
@@ -172,7 +180,10 @@ export function LaptopProfileMenu({ tab }: { tab: string }) {
             clearProgress();
             void signOut();
           }}
-          className={cn(rowClass, "text-[#f05252] hover:bg-white/5")}
+          className={cn(
+            rowClass,
+            "text-[color:var(--lu-danger-ink,#f05252)] hover:bg-[color:var(--lu-press,rgba(255,255,255,0.05))]",
+          )}
         >
           <Glyph tile="red">
             <LogOut />

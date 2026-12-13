@@ -320,15 +320,18 @@ export function profileV2Strings(locale: SupportLocale | null | undefined): Prof
 
 /** The phone screens' greys (the side menu's own, see PHONE_BAR) and the reference's blue and green. */
 export const PROFILE_LOOK = {
-  card: "#1f1f21",
-  field: "#2a2a2d",
-  line: "#333336",
-  mute: "#9a9a9e",
+  // Dark values unless the "lightUi" permission gives light ones (see LightUiStyle).
+  card: "var(--lu-card,#1f1f21)",
+  field: "var(--lu-field,#2a2a2d)",
+  line: "var(--lu-card-line,#333336)",
+  mute: "var(--lu-mute,#9a9a9e)",
   blue: "#4f8ef7",
   green: "#30c45e",
-  dotOff: "#3a3a3d",
+  dotOff: "var(--lu-dot-off,#3a3a3d)",
+  ink: "var(--lu-ink,#fff)",
+  sheet: "var(--lu-drawer,#1c1c1e)",
 } as const;
 
 /** The site cards (data-slot="card") inside these phone pages take the same grey as the «Add a feature» box. */
 export const PHONE_CARDS =
-  "[&_[data-slot=card]]:rounded-[24px] [&_[data-slot=card]]:border-transparent [&_[data-slot=card]]:bg-[#1f1f21] [&_[data-slot=card]]:shadow-none [&_[data-slot=card]_input:not([type=checkbox])]:border-transparent [&_[data-slot=card]_input:not([type=checkbox])]:bg-[#2a2a2d]";
+  "[&_[data-slot=card]]:rounded-[24px] [&_[data-slot=card]]:border-[color:var(--lu-card-edge,transparent)] [&_[data-slot=card]]:bg-[color:var(--lu-card,#1f1f21)] [&_[data-slot=card]]:text-[color:var(--lu-ink,var(--card-foreground))] [&_[data-slot=card]]:shadow-none [&_[data-slot=card]_input:not([type=checkbox])]:border-transparent [&_[data-slot=card]_input:not([type=checkbox])]:bg-[color:var(--lu-field,#2a2a2d)]";

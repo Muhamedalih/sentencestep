@@ -60,7 +60,7 @@ export function LevelRow({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="-mx-2 -my-1 flex cursor-pointer items-center gap-3 rounded-[10px] px-2 py-1 text-left transition-colors hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-[#4f8ef7] focus-visible:outline-none"
+        className="-mx-2 -my-1 flex cursor-pointer items-center gap-3 rounded-[10px] px-2 py-1 text-left transition-colors hover:bg-[color:var(--lu-press,rgba(255,255,255,0.05))] focus-visible:ring-2 focus-visible:ring-[#4f8ef7] focus-visible:outline-none"
       >
         {tier ? (
           <>
@@ -114,10 +114,13 @@ export function LevelRow({
           />
           <div
             dir="ltr"
-            className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] px-5 pt-3 pb-[30px] text-white"
-            style={{ background: "#1c1c1e" }}
+            className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] px-5 pt-3 pb-[30px]"
+            style={{ background: PROFILE_LOOK.sheet, color: PROFILE_LOOK.ink }}
           >
-            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-white/20" aria-hidden="true" />
+            <div
+              className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[color:var(--lu-grab,rgba(255,255,255,0.2))]"
+              aria-hidden="true"
+            />
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-[20px] font-bold" dir="auto">
                 {s.levelSheetHeading.replace("{lang}", learning)}
@@ -163,11 +166,11 @@ export function LevelRow({
                       style={
                         selected
                           ? { background: PROFILE_LOOK.blue, borderColor: PROFILE_LOOK.blue }
-                          : { borderColor: "#4a4a4e" }
+                          : { borderColor: "var(--lu-dim,#4a4a4e)" }
                       }
                     >
                       {selected && (
-                        <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
+                        <Check className="size-3.5 text-white" strokeWidth={3} aria-hidden="true" />
                       )}
                     </span>
                   </button>

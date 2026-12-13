@@ -40,16 +40,19 @@ import { LearnLanguageRow, LearnLanguageSheet } from "./learn-language-sheet";
 import { StreakFlame } from "./streak-flame";
 import { PHONE_BAR, phoneBarStrings } from "./strings";
 
-/** One tile colour per row, tinted like the reference: a dark fill and a bright glyph of the same hue. */
+/**
+ * One tile colour per row, tinted like the reference: a dark fill and a bright glyph of the same hue
+ * (in the light theme under "lightUi", a pale fill and a full glyph, see LightUiStyle).
+ */
 export const TILES = {
-  blue: { fill: "#2e394a", ink: "#5b8cff" },
-  green: { fill: "#1f3a33", ink: "#34d399" },
-  purple: { fill: "#3c2c49", ink: "#b57cf2" },
-  indigo: { fill: "#2f2f4f", ink: "#8b8cf6" },
-  grey: { fill: "#393b3a", ink: "#c9c9c9" },
-  red: { fill: "#472929", ink: "#f05252" },
-  pink: { fill: "#46283a", ink: "#f472b6" },
-  teal: { fill: "#1e3a3c", ink: "#2dd4bf" },
+  blue: { fill: "var(--lu-tile-blue,#2e394a)", ink: "var(--lu-tile-blue-ink,#5b8cff)" },
+  green: { fill: "var(--lu-tile-green,#1f3a33)", ink: "var(--lu-tile-green-ink,#34d399)" },
+  purple: { fill: "var(--lu-tile-purple,#3c2c49)", ink: "var(--lu-tile-purple-ink,#b57cf2)" },
+  indigo: { fill: "var(--lu-tile-indigo,#2f2f4f)", ink: "var(--lu-tile-indigo-ink,#8b8cf6)" },
+  grey: { fill: "var(--lu-tile-grey,#393b3a)", ink: "var(--lu-tile-grey-ink,#c9c9c9)" },
+  red: { fill: "var(--lu-tile-red,#472929)", ink: "var(--lu-tile-red-ink,#f05252)" },
+  pink: { fill: "var(--lu-tile-pink,#46283a)", ink: "var(--lu-tile-pink-ink,#f472b6)" },
+  teal: { fill: "var(--lu-tile-teal,#1e3a3c)", ink: "var(--lu-tile-teal-ink,#2dd4bf)" },
 } as const;
 
 export type Tile = keyof typeof TILES;
@@ -94,7 +97,7 @@ export function Glyph({ tile, children }: { tile: Tile; children: ReactNode }) {
 }
 
 export const rowClass =
-  "flex min-h-[3.75rem] w-full items-center gap-3.5 px-3.5 py-2.5 text-start text-[15.5px] font-semibold transition-colors active:bg-white/5";
+  "flex min-h-[3.75rem] w-full items-center gap-3.5 px-3.5 py-2.5 text-start text-[15.5px] font-semibold transition-colors active:bg-[color:var(--lu-press,rgba(255,255,255,0.05))]";
 
 export function RowLink({
   href,
@@ -115,7 +118,10 @@ export function RowLink({
     <Link href={href} onClick={onGo} className={rowClass}>
       <Glyph tile={tile}>{icon}</Glyph>
       <span
-        className={cn("min-w-0 flex-1 truncate text-left", danger && "text-[#f05252]")}
+        className={cn(
+          "min-w-0 flex-1 truncate text-left",
+          danger && "text-[color:var(--lu-danger-ink,#f05252)]",
+        )}
         dir="auto"
       >
         {label}
@@ -127,11 +133,15 @@ export function RowLink({
   );
 }
 
-export function Group({ children }: { children: ReactNode }) {
+/** A box of rows; `onPage` = it stands on a page, not in the side menu (white with a hairline under "lightUi"). */
+export function Group({ children, onPage }: { children: ReactNode; onPage?: boolean }) {
   return (
     <div
-      className="overflow-hidden rounded-2xl [&>*+*]:border-t [&>*+*]:border-[#3a3a3a]"
-      style={{ background: PHONE_BAR.row }}
+      className={cn(
+        "overflow-hidden rounded-2xl [&>*+*]:border-t [&>*+*]:border-[color:var(--lu-line,#3a3a3a)]",
+        onPage && "shadow-[inset_0_0_0_1px_var(--lu-card-edge,transparent)]",
+      )}
+      style={{ background: onPage ? "var(--lu-card,#232323)" : PHONE_BAR.row }}
     >
       {children}
     </div>
@@ -196,7 +206,9 @@ export function PhoneTopBar({
         <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full [&>*]:size-8 [&>*]:text-[13px]">
           <Avatar user={user} size={32} />
         </span>
-        <span className="truncate text-[14px] font-bold text-white">{s.profile}</span>
+        <span className="truncate text-[14px] font-bold" style={{ color: PHONE_BAR.ink }}>
+          {s.profile}
+        </span>
         <ChevronRight
           className="size-4 shrink-0 max-[400px]:hidden"
           style={{ color: PHONE_BAR.mute }}
@@ -218,7 +230,12 @@ export function PhoneTopBar({
           >
             <Bookmark className="size-4" style={{ color: PHONE_BAR.saved.ink }} />
           </span>
-          <span className="text-[14px] font-bold text-white max-[355px]:hidden">{s.saved}</span>
+          <span
+            className="text-[14px] font-bold max-[355px]:hidden"
+            style={{ color: PHONE_BAR.ink }}
+          >
+            {s.saved}
+          </span>
           {Boolean(savedDue) && (
             <span
               className="pointer-events-none absolute top-0.5 left-7 size-2 rounded-full bg-[#e4607a]"
@@ -240,8 +257,8 @@ export function PhoneTopBar({
           />
           <nav
             aria-label={s.profile}
-            className="absolute inset-y-0 left-0 flex w-[82%] max-w-[22rem] [animation:phone-menu-in_.24s_cubic-bezier(.2,.8,.2,1)] flex-col overflow-y-auto px-4 pt-7 pb-8 text-white shadow-2xl"
-            style={{ background: PHONE_BAR.drawer }}
+            className="absolute inset-y-0 left-0 flex w-[82%] max-w-[22rem] [animation:phone-menu-in_.24s_cubic-bezier(.2,.8,.2,1)] flex-col overflow-y-auto px-4 pt-7 pb-8 shadow-2xl"
+            style={{ background: PHONE_BAR.drawer, color: PHONE_BAR.ink }}
           >
             <style>{`@keyframes phone-menu-in{from{transform:translateX(-100%)}to{transform:none}}@keyframes phone-menu-fade{from{opacity:0}to{opacity:1}}`}</style>
             <div className="mb-6 flex items-center gap-3.5">
@@ -321,20 +338,41 @@ export function PhoneTopBar({
                   <span className="min-w-0 flex-1 truncate text-left" dir="auto">
                     {s.darkMode}
                   </span>
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "relative h-[26px] w-[46px] shrink-0 rounded-full transition-colors",
-                      isDark ? "bg-[#5b8cff]" : "bg-[#48484a]",
-                    )}
-                  >
+                  {rollouts.lightUi ? (
+                    // Permission lightUi: the calmer switch of the reference (see Switch look="soft").
                     <span
+                      aria-hidden="true"
+                      className="relative flex h-7 w-12 shrink-0 items-center"
+                    >
+                      <span
+                        className={cn(
+                          "absolute inset-x-[3px] h-5 rounded-full transition-colors duration-200",
+                          isDark ? "bg-[#4a86f5]" : "bg-[#dfe1e6]",
+                        )}
+                      />
+                      <span
+                        className={cn(
+                          "absolute left-0 size-[26px] rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.25),0_0_0_0.5px_rgba(0,0,0,0.05)] transition-transform duration-200",
+                          isDark && "translate-x-[22px]",
+                        )}
+                      />
+                    </span>
+                  ) : (
+                    <span
+                      aria-hidden="true"
                       className={cn(
-                        "absolute top-[3px] size-5 rounded-full bg-white transition-all",
-                        isDark ? "left-[23px]" : "left-[3px]",
+                        "relative h-[26px] w-[46px] shrink-0 rounded-full transition-colors",
+                        isDark ? "bg-[#5b8cff]" : "bg-[#48484a]",
                       )}
-                    />
-                  </span>
+                    >
+                      <span
+                        className={cn(
+                          "absolute top-[3px] size-5 rounded-full bg-white transition-all",
+                          isDark ? "left-[23px]" : "left-[3px]",
+                        )}
+                      />
+                    </span>
+                  )}
                 </button>
               </Group>
               {v2 ? (
@@ -430,7 +468,10 @@ export function PhoneTopBar({
                   <Glyph tile="red">
                     <LogOut />
                   </Glyph>
-                  <span className="min-w-0 flex-1 truncate text-left text-[#f05252]" dir="auto">
+                  <span
+                    className="min-w-0 flex-1 truncate text-left text-[color:var(--lu-danger-ink,#f05252)]"
+                    dir="auto"
+                  >
                     {t.common.signOut}
                   </span>
                 </button>

@@ -102,7 +102,7 @@ export function StreakFlame({ streak }: { streak: StreakState | null }) {
         </span>
         <b
           className="text-[16px] leading-none font-bold tabular-nums"
-          style={{ color: lit ? "#fff" : PHONE_BAR.mute }}
+          style={{ color: lit ? PHONE_BAR.ink : PHONE_BAR.mute }}
         >
           {days}
         </b>
@@ -110,8 +110,12 @@ export function StreakFlame({ streak }: { streak: StreakState | null }) {
 
       {open && (
         <div
-          className="absolute end-0 top-[calc(100%+8px)] z-[70] w-[17.5rem] rounded-2xl border p-4 text-white shadow-2xl shadow-black/50"
-          style={{ background: PHONE_BAR.drawer, borderColor: PHONE_BAR.hairline }}
+          className="absolute end-0 top-[calc(100%+8px)] z-[70] w-[17.5rem] rounded-2xl border p-4 shadow-2xl shadow-black/50"
+          style={{
+            background: PHONE_BAR.drawer,
+            borderColor: PHONE_BAR.hairline,
+            color: PHONE_BAR.ink,
+          }}
         >
           <div className="flex items-center gap-3">
             <span

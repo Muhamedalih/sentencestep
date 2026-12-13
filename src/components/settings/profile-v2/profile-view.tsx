@@ -19,6 +19,7 @@ import {
 
 import { InitialsAvatar } from "@/components/app/initials-avatar";
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
+import { TILES } from "@/components/app/phone-bar/phone-top-bar";
 import { phoneBarStrings } from "@/components/app/phone-bar/strings";
 import { canGoBackInSite } from "@/components/layout/back-button";
 import { useLocale } from "@/components/providers/locale-provider";
@@ -193,13 +194,16 @@ function AccountRow({
         {tiles.map((tile) => (
           <div
             key={tile.label}
-            className="min-w-0 rounded-[22px] border border-transparent px-6 py-6 transition-colors duration-150 hover:border-[#3a3a3d] hover:bg-[#232326]"
+            className="min-w-0 rounded-[22px] border border-[color:var(--lu-card-edge,transparent)] px-6 py-6 transition-colors duration-150 hover:border-[color:var(--lu-card-hover-edge,#3a3a3d)] hover:bg-[#232326]"
             style={{ background: PROFILE_LOOK.card }}
           >
             <dt className="text-left text-[14px]" style={{ color: PROFILE_LOOK.mute }} dir="auto">
               {tile.label}
             </dt>
-            <dd className="mt-1.5 truncate text-left text-[16.5px] font-bold text-white" dir="auto">
+            <dd
+              className="mt-1.5 truncate text-left text-[16.5px] font-bold text-[color:var(--lu-ink,#fff)]"
+              dir="auto"
+            >
               {tile.value}
             </dd>
           </div>
@@ -215,7 +219,7 @@ function QuickCards() {
   const s = profileV2Strings(locale);
   const [rating, setRating] = useState(false);
   const card =
-    "group flex min-w-0 cursor-pointer items-center gap-5 rounded-[22px] border border-transparent px-6 py-6 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[#3a3a3d] hover:bg-[#252528] focus-visible:ring-2 focus-visible:ring-[#4f8ef7] focus-visible:outline-none active:translate-y-0 active:scale-[0.99]";
+    "group flex min-w-0 cursor-pointer items-center gap-5 rounded-[22px] border border-[color:var(--lu-card-edge,transparent)] px-6 py-6 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[color:var(--lu-card-hover-edge,#3a3a3d)] hover:bg-[#252528] focus-visible:ring-2 focus-visible:ring-[#4f8ef7] focus-visible:outline-none active:translate-y-0 active:scale-[0.99]";
   const tile =
     "grid size-[52px] shrink-0 place-items-center rounded-[15px] transition-transform duration-150 group-hover:scale-110 [&_svg]:size-[24px]";
   return (
@@ -227,13 +231,13 @@ function QuickCards() {
       >
         <span
           className={tile}
-          style={{ background: "#2e394a", color: "#5b8cff" }}
+          style={{ background: TILES.blue.fill, color: TILES.blue.ink }}
           aria-hidden="true"
         >
           <Lightbulb />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[17px] font-bold text-white" dir="auto">
+          <span className="block text-[17px] font-bold text-[color:var(--lu-ink,#fff)]" dir="auto">
             {s.addFeature}
           </span>
           <span
@@ -259,13 +263,13 @@ function QuickCards() {
       >
         <span
           className={tile}
-          style={{ background: "#46283a", color: "#f472b6" }}
+          style={{ background: TILES.pink.fill, color: TILES.pink.ink }}
           aria-hidden="true"
         >
           <Smile />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[17px] font-bold text-white" dir="auto">
+          <span className="block text-[17px] font-bold text-[color:var(--lu-ink,#fff)]" dir="auto">
             {s.rating}
           </span>
           <span
@@ -351,27 +355,32 @@ export function ProfileView(props: ProfileViewProps) {
   }
 
   return (
-    <div dir="ltr" className="text-white">
+    <div dir="ltr" className="text-[color:var(--lu-ink,#fff)]">
       <div className={cn("flex h-12 items-center justify-between", props.wide && "md:hidden")}>
         <Link
           href="/learn"
           onClick={goBack}
           aria-label={phoneBarStrings(locale).back}
-          className="-ms-2 grid size-11 place-items-center rounded-full active:bg-white/10"
+          className="-ms-2 grid size-11 place-items-center rounded-full active:bg-[color:var(--lu-soft,rgba(255,255,255,0.1))]"
         >
           <ChevronLeft className="size-7" aria-hidden="true" />
         </Link>
         <Link
           href="/learn/settings?tab=settings"
           aria-label={s.settings}
-          className="-me-2 grid size-11 place-items-center rounded-full active:bg-white/10"
+          className="-me-2 grid size-11 place-items-center rounded-full active:bg-[color:var(--lu-soft,rgba(255,255,255,0.1))]"
         >
           <Settings className="size-[26px]" aria-hidden="true" />
         </Link>
       </div>
 
       <div className={cn(props.wide && "md:grid md:grid-cols-[minmax(0,1fr)_420px] md:gap-7")}>
-        <div className={cn(props.wide && "md:rounded-[28px] md:bg-[#1f1f21] md:p-10")}>
+        <div
+          className={cn(
+            props.wide &&
+              "md:rounded-[28px] md:bg-[color:var(--lu-card,#1f1f21)] md:p-10 md:shadow-[inset_0_0_0_1px_var(--lu-card-edge,transparent)]",
+          )}
+        >
           <div className={cn(props.wide && "md:flex md:items-center md:gap-7")}>
             <div
               className={cn(
@@ -405,7 +414,7 @@ export function ProfileView(props: ProfileViewProps) {
                 <button
                   type="button"
                   onClick={() => setEditing(true)}
-                  className="flex h-[42px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-5 text-[17px] font-bold text-white transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-8px_rgba(79,142,247,0.8)] hover:brightness-110 focus-visible:ring-2 focus-visible:ring-[#4f8ef7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1f1f21] focus-visible:outline-none active:translate-y-0 active:scale-95 [&_svg]:transition-transform hover:[&_svg]:-rotate-12"
+                  className="flex h-[42px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-5 text-[17px] font-bold text-white transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-8px_rgba(79,142,247,0.8)] hover:brightness-110 focus-visible:ring-2 focus-visible:ring-[#4f8ef7] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--lu-card,#1f1f21)] focus-visible:outline-none active:translate-y-0 active:scale-95 [&_svg]:transition-transform hover:[&_svg]:-rotate-12"
                   style={{ background: PROFILE_LOOK.blue }}
                 >
                   <Pencil className="size-4" aria-hidden="true" />
@@ -419,7 +428,7 @@ export function ProfileView(props: ProfileViewProps) {
                   type="button"
                   onClick={copyHandle}
                   aria-label={copied ? s.copied : s.copy}
-                  className="grid size-8 cursor-pointer place-items-center rounded-lg transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-[#4f8ef7] focus-visible:outline-none active:scale-90"
+                  className="grid size-8 cursor-pointer place-items-center rounded-lg transition-colors hover:bg-[color:var(--lu-soft,rgba(255,255,255,0.1))] hover:text-[color:var(--lu-ink,#fff)] focus-visible:ring-2 focus-visible:ring-[#4f8ef7] focus-visible:outline-none active:scale-90"
                 >
                   {copied ? (
                     <Check
@@ -439,7 +448,7 @@ export function ProfileView(props: ProfileViewProps) {
             className={cn(
               "mt-4 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-[14px]",
               props.wide &&
-                "md:mt-7 md:gap-y-3 md:border-t md:border-[#333336] md:pt-7 md:text-[15.5px]",
+                "md:mt-7 md:gap-y-3 md:border-t md:border-[color:var(--lu-card-line,#333336)] md:pt-7 md:text-[15.5px]",
             )}
           >
             <dt
@@ -481,7 +490,7 @@ export function ProfileView(props: ProfileViewProps) {
 
           <p
             className="mt-5 text-left text-[17px] leading-snug break-words"
-            style={{ color: props.bio ? "#e8e8ea" : PROFILE_LOOK.mute }}
+            style={{ color: props.bio ? "var(--lu-bio,#e8e8ea)" : PROFILE_LOOK.mute }}
             dir="auto"
           >
             {props.bio || s.noBio}
@@ -546,7 +555,7 @@ function EditSheet({
   }
 
   const field =
-    "w-full rounded-2xl border border-transparent px-4 text-[16px] text-white outline-none placeholder:text-[#77777b] focus:border-[#4f8ef7]";
+    "w-full rounded-2xl border border-transparent px-4 text-[16px] text-[color:var(--lu-ink,#fff)] outline-none placeholder:text-[color:var(--lu-placeholder,#77777b)] focus:border-[#4f8ef7]";
 
   return (
     <div
@@ -564,10 +573,13 @@ function EditSheet({
       />
       <div
         dir="ltr"
-        className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] px-5 pt-3 pb-8 text-white"
-        style={{ background: "#1c1c1e" }}
+        className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] px-5 pt-3 pb-8"
+        style={{ background: PROFILE_LOOK.sheet, color: PROFILE_LOOK.ink }}
       >
-        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-white/20" aria-hidden="true" />
+        <div
+          className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[color:var(--lu-grab,rgba(255,255,255,0.2))]"
+          aria-hidden="true"
+        />
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-[20px] font-bold">{s.editHeading}</h2>
           <button

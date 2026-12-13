@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import {
   deletePushSubscriptionAction,
@@ -36,6 +37,8 @@ export function PushNotificationsForm({
   vapidPublicKey: string | null;
 }) {
   const { t } = useLocale();
+  // Permission lightUi: the calmer switch of the reference.
+  const switchLook = useFeatures().rollouts.lightUi ? "soft" : undefined;
   const [enabled, setEnabled] = useState(initialEnabled);
   const [status, setStatus] = useState<Status>("idle");
   const [testStatus, setTestStatus] = useState<TestStatus>("idle");
@@ -125,6 +128,7 @@ export function PushNotificationsForm({
             </span>
           </span>
           <Switch
+            look={switchLook}
             checked={enabled}
             disabled={status === "busy"}
             onChange={(event) => handleChange(event.target.checked)}

@@ -283,6 +283,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     wordTapMeaning: false,
     listenFromHere: false,
     wordStops: false,
+    lightUi: false,
   });
 });
 

@@ -103,13 +103,15 @@ export function phoneBarStrings(locale: SupportLocale | null | undefined): Phone
 /** The page background, pills and side menu greys of the phone look (sampled from the owner's reference). */
 export const PHONE_BAR = {
   page: "#151515",
-  pill: "#232323",
-  pillInner: "#313131",
-  drawer: "#1c1c1e",
-  row: "#232323",
-  hairline: "#3a3a3a",
-  mute: "#9a9a9e",
+  // Each colour below is its dark value unless the "lightUi" permission gives a light one (LightUiStyle).
+  pill: "var(--lu-pill,#232323)",
+  pillInner: "var(--lu-pill-inner,#313131)",
+  drawer: "var(--lu-drawer,#1c1c1e)",
+  row: "var(--lu-row,#232323)",
+  hairline: "var(--lu-line,#3a3a3a)",
+  mute: "var(--lu-mute,#9a9a9e)",
+  ink: "var(--lu-ink,#fff)",
   flame: "#ff7a1a",
-  flameOff: "#6b6b6b",
-  saved: { fill: "#2c364c", ink: "#7f9ff0" },
+  flameOff: "var(--lu-flame-off,#6b6b6b)",
+  saved: { fill: "var(--lu-saved-fill,#2c364c)", ink: "var(--lu-saved-ink,#7f9ff0)" },
 } as const;

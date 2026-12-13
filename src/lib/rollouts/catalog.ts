@@ -117,6 +117,7 @@ export const ROLLOUT_IDS = [
   "wordTapMeaning",
   "listenFromHere",
   "wordStops",
+  "lightUi",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1363,6 +1364,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "On the phone's words map, after every two parts of a topic, a short optional stop teaches one rule of the rule course with the words just learned: the rule's idea, two example sentences and three quick questions, all with sound. It can be skipped and taken later; once done it counts in «قواعدي» like the rule of the day. The level boxes at the top show one level at a time (the learner's own level first) instead of all three in one scroll. Approved mock-up: reports/grammar-stops-mockup-2026-12-13.html.",
     notes: [
       "Needs “phoneTwoMaps” (it is that map) and “dailyRule” (a finished stop is recorded in the rule course).",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  lightUi: {
+    id: "lightUi",
+    audience: "learner",
+    title: "Light theme: the dark-only screens follow it",
+    description:
+      "In the light theme, the screens that stayed dark (the phone Video library, the side menu, the Profile, Settings, Preferences and Notifications pages, the streak and language sheets, the laptop profile menu) turn light, and the Profile, Saved and flame buttons, the Home tabs and the day's series box take soft light colours in the competitor's style. The on/off switches of Preferences and Notifications take a calmer look (a slim track and a raised white knob) in both themes.",
+    notes: [
+      "The dark theme is unchanged: every colour falls back to its dark value when the permission is closed or the theme is dark.",
+      "No read or request is added: one <style> of light colours is rendered for whoever the permission is open to.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
