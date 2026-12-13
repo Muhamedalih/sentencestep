@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { track } from "@/lib/analytics/track";
+import { getRequestOrigin } from "@/lib/request-origin";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { isTonightKind, safeInternalPath } from "@/lib/tonight/pick";
 
@@ -26,5 +27,6 @@ export async function GET(request: Request): Promise<NextResponse> {
       console.error("[tonight] open not counted", error);
     }
   }
-  return NextResponse.redirect(new URL(to, url.origin), 303);
+  // The public address, not the one the app server sees behind the proxy (0.0.0.0:3000).
+  return NextResponse.redirect(new URL(to, getRequestOrigin(request)), 303);
 }
