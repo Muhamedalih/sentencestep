@@ -14,12 +14,7 @@ import { useAudioClip } from "@/hooks/use-audio-clip";
 import { useEnterToContinue } from "@/hooks/use-enter-to-continue";
 import { recordDailyRuleAction } from "@/lib/daily-rule/actions";
 import type { RuleSpec } from "@/lib/daily-rule/ladder";
-import {
-  ladderForLevel,
-  languageOfRuleId,
-  LEVEL_NUMBER,
-  ruleById,
-} from "@/lib/daily-rule/levels";
+import { ladderForLevel, languageOfRuleId, LEVEL_NUMBER, ruleById } from "@/lib/daily-rule/levels";
 import { glueEndings } from "@/lib/daily-rule/marks";
 import type { RuleOutcome } from "@/lib/daily-rule/schedule";
 import { fill, ruleStrings, type RuleStrings } from "@/lib/daily-rule/strings";
@@ -71,6 +66,8 @@ export interface DailyRuleRunnerProps {
   practice?: boolean;
   /** The rule library, offered under the last card of a day's session (not of a practice, which goes back to it). */
   libraryHref?: string;
+  /** A practice opened from a grammar stop: the words of the way back to it (it replaces «قواعدي»). */
+  backLabel?: string;
 }
 
 type Step =
@@ -92,6 +89,7 @@ export function DailyRuleRunner({
   redo = false,
   practice = false,
   libraryHref,
+  backLabel,
 }: DailyRuleRunnerProps) {
   const copy = ruleStrings(locale);
   const steps = useMemo<Step[]>(() => {
@@ -183,7 +181,7 @@ export function DailyRuleRunner({
       {typed?.audioUrl && <ShiftReplayHint />}
       <div className="flex min-h-9 items-center justify-between gap-3">
         <p className="text-muted-foreground text-xs font-medium" dir="auto">
-          {practice ? copy.myRules : copy.title}
+          {practice ? (backLabel ?? copy.myRules) : copy.title}
         </p>
         <div className="flex items-center gap-3">
           {visit.learn?.source === "review" && !practice && step.kind !== "done" && (
@@ -301,7 +299,11 @@ export function DailyRuleRunner({
               practised={practised.current}
               continueHref={continueHref}
               continueLabel={
-                practice ? copy.backToRules : visit.learn && !daily ? copy.continueWords : copy.next
+                practice
+                  ? (backLabel ?? copy.backToRules)
+                  : visit.learn && !daily
+                    ? copy.continueWords
+                    : copy.next
               }
               ladderSize={ladderSize}
               levelLabel={levelLabel}
@@ -432,7 +434,8 @@ function Question({
     if (final || value.trim() === "") return;
     // The hints name English endings (-s, -ed, a / an): a German answer is only right or wrong.
     const diagnosed = diagnoseAny(value, answers);
-    const result = languageOfRuleId(item.ruleId) === "de" && diagnosed !== "correct" ? "other" : diagnosed;
+    const result =
+      languageOfRuleId(item.ruleId) === "de" && diagnosed !== "correct" ? "other" : diagnosed;
     if (result === "correct") {
       setPhase("right");
       return;

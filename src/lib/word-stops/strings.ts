@@ -29,6 +29,8 @@ export interface WordStopStrings {
   saved: string;
   goOn: (part: number) => string;
   backToMap: string;
+  /** The way back from the rule's own page (and its practice) to the stop it was opened from. */
+  backToStop: string;
   again: string;
   skip: string;
   close: string;
@@ -58,6 +60,7 @@ const AR: WordStopStrings = {
   saved: "حُفظت في «قواعدي» وستعود إليك في المراجعة بعد أيام.",
   goOn: (part) => `تابع الجزء ${part}`,
   backToMap: "عُد إلى الخريطة",
+  backToStop: "عُد إلى المحطة",
   again: "أعِدها",
   skip: "تخطَّ",
   close: "إغلاق",
@@ -86,6 +89,7 @@ const ES: WordStopStrings = {
   saved: "Guardada en «Mis reglas»; volverá en un repaso dentro de unos días.",
   goOn: (part) => `Sigue con la parte ${part}`,
   backToMap: "Volver al mapa",
+  backToStop: "Volver a la parada",
   again: "Repetir",
   skip: "Saltar",
   close: "Cerrar",
@@ -114,6 +118,7 @@ const TR: WordStopStrings = {
   saved: "«Kurallarım»a kaydedildi; birkaç gün sonra tekrar olarak gelecek.",
   goOn: (part) => `${part}. bölüme devam et`,
   backToMap: "Haritaya dön",
+  backToStop: "Durağa dön",
   again: "Tekrarla",
   skip: "Atla",
   close: "Kapat",
@@ -142,6 +147,7 @@ const EN: WordStopStrings = {
   saved: "Saved in “My rules”; it will come back for review in a few days.",
   goOn: (part) => `Go on with part ${part}`,
   backToMap: "Back to the map",
+  backToStop: "Back to the stop",
   again: "Again",
   skip: "Skip",
   close: "Close",

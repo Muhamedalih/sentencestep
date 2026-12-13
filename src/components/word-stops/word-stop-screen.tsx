@@ -259,7 +259,11 @@ export function WordStopScreen(props: StopScreenProps) {
           {s.mine}
         </p>
         {props.canReadMore && (
-          <Link href={`/learn/rules/${props.ruleId}`} className={styles.more} dir={dir}>
+          <Link
+            href={`/learn/rules/${props.ruleId}?stop=${props.topicId}:${props.n}`}
+            className={styles.more}
+            dir={dir}
+          >
             {s.more} {rtl ? "←" : "→"}
           </Link>
         )}
@@ -370,7 +374,11 @@ export function WordStopScreen(props: StopScreenProps) {
           <bdi dir="ltr">{props.title}</bdi> · {s.score(right)}
         </p>
         <p>{s.saved}</p>
-        <Link href={`/learn/rules/${props.ruleId}`} className={styles.more} dir={dir}>
+        <Link
+          href={`/learn/rules/${props.ruleId}?stop=${props.topicId}:${props.n}`}
+          className={styles.more}
+          dir={dir}
+        >
           {s.more} {rtl ? "←" : "→"}
         </Link>
       </div>

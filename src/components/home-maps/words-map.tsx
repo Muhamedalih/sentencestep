@@ -27,6 +27,9 @@ const COLUMNS = 3;
 const CELL = WIDTH / COLUMNS;
 const SIZE = 86;
 const ROW = 128;
+/** The roomier path of a topic with grammar stops (permission wordStops). */
+const ROOMY_SIZE = 74;
+const ROOMY_ROW = 162;
 /** The level picked in this tab while the map shows one level at a time (permission wordStops). */
 const SHOWN_LEVEL_KEY = "ss.wordsMap.level";
 const pct = (x: number) => `${((x / WIDTH) * 100).toFixed(2)}%`;
@@ -191,17 +194,21 @@ function Topic({
   /** The path beyond an item is lit once the item is behind the learner. */
   const passed = (item: MapItem) =>
     item.kind === "part" ? parts[item.index]!.done : Boolean(parts[item.after - 1]?.done);
+  // With the grammar stops the path is roomier, as on the series map: smaller pictures, taller rows.
+  const roomy = Boolean(stops);
+  const size = roomy ? ROOMY_SIZE : SIZE;
+  const rowHeight = roomy ? ROOMY_ROW : ROW;
   const places = items.map((_item, index) => {
     const row = Math.floor(index / COLUMNS);
     const step = index % COLUMNS;
     return {
       row,
       x: (row % 2 ? COLUMNS - 1 - step : step) * CELL + CELL / 2,
-      y: row * ROW + SIZE / 2 + 6,
+      y: row * rowHeight + size / 2 + 6,
     };
   });
   const rows = items.length > 0 ? places[places.length - 1]!.row + 1 : 0;
-  const height = rows * ROW + 6;
+  const height = rows * rowHeight + 6;
   const support = group.supportTitle ?? (locale === "ar" ? group.titleAr : undefined);
 
   return (
@@ -231,7 +238,7 @@ function Topic({
         <svg viewBox={`0 0 ${WIDTH} ${height}`} preserveAspectRatio="none" aria-hidden="true">
           {places.slice(1).map((next, index) => {
             const from = places[index]!;
-            const edge = SIZE / 2 + 7;
+            const edge = size / 2 + 7;
             let d: string;
             if (next.row === from.row) {
               const way = next.x > from.x ? 1 : -1;
@@ -239,7 +246,7 @@ function Topic({
             } else {
               const way = from.row % 2 ? -1 : 1;
               const out = from.x + way * (CELL / 2 + 8);
-              d = `M${from.x + way * 47} ${from.y + 12}C${out} ${from.y + 26} ${out} ${next.y - 26} ${from.x + way * 47} ${next.y - 12}`;
+              d = `M${from.x + way * (size / 2 + 4)} ${from.y + 12}C${out} ${from.y + 26} ${out} ${next.y - 26} ${from.x + way * (size / 2 + 4)} ${next.y - 12}`;
             }
             return (
               <path
@@ -285,7 +292,7 @@ function Topic({
                 prefetch={false}
                 className={styles.node}
                 data-off={quiet ? "" : undefined}
-                style={{ left: pct(x), top: y, width: SIZE, height: SIZE }}
+                style={{ left: pct(x), top: y, width: size, height: size }}
                 aria-label={`${group.title}, ${s.part(part.number)}: ${locked ? s.locked : line}`}
               >
                 <PartRing ratio={part.met / part.total} />
@@ -309,7 +316,7 @@ function Topic({
               <span
                 className={styles.partLabel}
                 dir={dir}
-                style={{ left: pct(x), top: y + 51 }}
+                style={{ left: pct(x), top: y + size / 2 + 8 }}
                 aria-hidden="true"
               >
                 {line}

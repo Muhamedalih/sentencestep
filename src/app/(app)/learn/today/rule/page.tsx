@@ -13,6 +13,8 @@ import { getLearnLanguage } from "@/lib/learn-language-server";
 import { fetchProgressCached } from "@/lib/progress/cached";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { getCurrentUser } from "@/lib/supabase/auth";
+import { wordStopFromParam } from "@/lib/word-stops";
+import { wordStopStrings } from "@/lib/word-stops/strings";
 
 // What is due changes with every answer, and it is per learner.
 export const dynamic = "force-dynamic";
@@ -47,6 +49,7 @@ export default async function TodayRulePage({
     redo?: string;
     practice?: string;
     back?: string;
+    stop?: string;
   }>;
 }) {
   const [features, user, locale, language] = await Promise.all([
@@ -57,11 +60,12 @@ export default async function TodayRulePage({
   ]);
   if (!features.rollouts.dailyRule || !features.rollouts.todaySession || !user) redirect("/learn");
 
-  const { from, recall, daily, redo, practice, back } = await searchParams;
+  const { from, recall, daily, redo, practice, back, stop } = await searchParams;
   const timeZone = (await cookies()).get(TIMEZONE_COOKIE)?.value;
   const todayISO = localISODateInTimeZone(timeZone) ?? todayLocalISODate();
 
   if (typeof practice === "string" && practice.length > 0) {
+    const fromStop = features.rollouts.wordStops ? wordStopFromParam(stop, practice) : null;
     const practiceVisit = await loadPracticeVisit({
       userId: user.id,
       todayISO,
@@ -78,7 +82,9 @@ export default async function TodayRulePage({
         visit={practiceVisit}
         todayISO={todayISO}
         locale={locale}
-        continueHref="/learn/rules"
+        // A practice opened from a grammar stop of the words map ends back at that stop.
+        continueHref={fromStop?.href ?? "/learn/rules"}
+        backLabel={fromStop ? wordStopStrings(locale).backToStop : undefined}
         ladderSize={practiceLadder.length}
         levelLabel={LEVEL_LABEL[practiceVisit.level] ?? ""}
         practice

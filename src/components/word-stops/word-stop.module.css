@@ -1,6 +1,8 @@
 /* A grammar stop's screen (permission wordStops): the values of reports/grammar-stops-mockup-2026-12-13.html. */
 
-.screen {
+/* .ruleLook: the rule's own page opened from a stop wears the stop's buttons. */
+.screen,
+.ruleLook {
   --s-bg: #ffffff;
   --s-text: #17181c;
   --s-dim: #6b7079;
@@ -24,7 +26,8 @@
   --s-big: #17181c;
   --s-big-ink: #ffffff;
   --s-ghost: #4a55a8;
-
+}
+.screen {
   position: fixed;
   inset: 0;
   z-index: 40;
@@ -39,7 +42,8 @@
   font-family: var(--font-sans), "Noto Sans Arabic", "Segoe UI", system-ui, sans-serif;
   line-height: 1.45;
 }
-:global(.dark) .screen {
+:global(.dark) .screen,
+:global(.dark) .ruleLook {
   --s-bg: #0f0f10;
   --s-text: #f3f4f6;
   --s-dim: #8b8f97;
@@ -393,4 +397,25 @@
   .example {
     transition: none;
   }
+}
+
+/* The rule page from a stop: the stop's cream button and a quiet card-like second button. */
+.ruleLook .big {
+  text-decoration: none;
+}
+.outline {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--s-card);
+  border: 1px solid var(--s-card-edge);
+  color: var(--s-text);
+  font-weight: 600;
+  font-size: 15px;
+}
+.outline:active,
+.ruleLook .big:active {
+  transform: scale(0.99);
 }
