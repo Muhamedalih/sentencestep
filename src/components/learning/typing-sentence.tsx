@@ -15,6 +15,8 @@ import { cn } from "@/lib/utils";
 import { useLessonFontSettings } from "@/components/providers/lesson-font-settings-provider";
 import { usePronunciationSettings } from "@/components/providers/pronunciation-settings-provider";
 import { useAudioClip } from "@/hooks/use-audio-clip";
+import { useListenFromHere } from "@/hooks/use-listen-from-here";
+import type { PronunciationButtonHandle } from "@/components/learning/pronunciation-button";
 import type { WordCardsApi } from "@/hooks/use-saved-cards";
 import { useTypingEngine } from "@/hooks/use-typing-engine";
 import { resolveSectionFontFamily } from "@/lib/admin/lesson-font-settings";
@@ -156,7 +158,14 @@ export function TypingSentence({
   const reducedMotion = useReducedMotion() ?? false;
   const { dir, t } = useLocale();
   // The phone lesson screen (permission mobilePhoneUx): tools row at the start, a 32px sentence, the numbers kept in view above the keyboard.
-  const phoneUx = useFeatures().rollouts.mobilePhoneUx && mode === "normal";
+  const featureRollouts = useFeatures().rollouts;
+  const phoneUx = featureRollouts.mobilePhoneUx && mode === "normal";
+  // Approved mock-up reports/word-meaning-and-resume-audio-mockup-2026-12-13.html:
+  // a tapped word shows its meaning (wordTapMeaning), and the sentence plays again
+  // from the word being typed (listenFromHere). Normal lessons and Stories only.
+  const typedMode = mode === "normal" || mode === "stories";
+  const wordTapMeaning = featureRollouts.wordTapMeaning && typedMode;
+  const listenFromHereOn = featureRollouts.listenFromHere && typedMode;
   // Admin -> Fonts' per-section override (see resolveSectionFontFamily) —
   // `mode` is exactly a LearningSection value ("normal"/"stories"/
   // "conversation"), so this reads directly off it. undefined (no admin
@@ -290,6 +299,38 @@ export function TypingSentence({
     if (url && request === wordRequestRef.current) wordClip.play(url);
   }
 
+  const settingsRef = useRef<PronunciationButtonHandle>(null);
+  const listen = useListenFromHere({
+    enabled: listenFromHereOn,
+    sentenceId: sentence.id,
+    text: sentence.en,
+    voiceId: sentenceVoiceId,
+    typedLength: engine.typed.length,
+    complete: engine.isComplete,
+    started: hasStarted,
+    handleRef: settingsRef,
+  });
+  const fromHere = listenFromHereOn
+    ? {
+        onPress: listen.playFromHere,
+        autoResume: listen.autoResume,
+        onToggleAutoResume: listen.toggleAutoResume,
+      }
+    : undefined;
+  const listenTag = listen.tag && (
+    <span
+      role="status"
+      dir={dir}
+      className="border-border/60 bg-card text-foreground pointer-events-none absolute top-full left-1/2 z-20 mt-2 flex -translate-x-1/2 items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-medium whitespace-nowrap shadow-sm"
+    >
+      <span aria-hidden="true" className="size-1.5 animate-pulse rounded-full bg-current" />
+      {(listen.tag.auto
+        ? t.lessonSettings.replayingFromAuto
+        : t.lessonSettings.replayingFrom
+      ).replace("{word}", listen.tag.word)}
+    </span>
+  );
+
   const currentWordIndex = getCurrentWordIndex(sentence.en, engine.typed.length);
   const currentWord = sentence.supportWordTranslations?.[currentWordIndex];
   // The current word's save star (Personal word cards) — only for a real
@@ -312,6 +353,27 @@ export function TypingSentence({
           },
         }
       : undefined;
+
+  function saveForWord(wordIndex: number) {
+    const word = sentence.supportWordTranslations?.[wordIndex];
+    if (!wordCards || !word || !isWordWorthSaving(word.en)) return undefined;
+    const key = normalizeMistakeWord(word.en);
+    const saved = wordCards.isSaved(key);
+    return {
+      saved,
+      label: saved ? t.myCards.removeWord : t.myCards.saveWord,
+      onToggle: () => {
+        wordCards.toggle({
+          word: key,
+          meaning: word.text,
+          wordIndex,
+          sentenceId: sentence.id,
+          sentenceEn: sentence.en,
+        });
+        engine.inputRef.current?.focus();
+      },
+    };
+  }
 
   // No enter/exit animation here (initial: false, no exit prop) —
   // animating this element on mount/unmount, combined with
@@ -360,6 +422,13 @@ export function TypingSentence({
         targetVocabularyIndices={targetVocabularyIndices}
         savableWordIndices={savableIndices}
         autoFocus={hasStarted}
+        {...(wordTapMeaning && enableWordClick && sentence.supportWordTranslations
+          ? {
+              wordTranslations: sentence.supportWordTranslations,
+              translationDir: dir,
+              meaningBubble: { sayLabel: t.lessonSettings.sayWord, getSave: saveForWord },
+            }
+          : {})}
       />
     );
   }
@@ -438,7 +507,8 @@ export function TypingSentence({
           onGoBack={onGoBack}
           onGoForward={onGoForward}
         />
-        <div className="mb-4 flex items-center justify-end gap-2">
+        <div className="relative mb-4 flex items-center justify-end gap-2">
+          {listenTag}
           {/* autoPlay is gated on hasStarted — mobile only (see its own doc
               comment): a guest who hasn't tapped the "tap to start" overlay
               yet shouldn't hear the first sentence narrate itself before
@@ -446,6 +516,8 @@ export function TypingSentence({
               first, and every desktop/tablet session, keeps the original
               always-autoPlay behavior. */}
           <LessonSettings
+            ref={settingsRef}
+            fromHere={fromHere}
             text={sentence.en}
             audioUrl={sentence.audioUrl}
             onPlay={onAudioPlay}
@@ -525,12 +597,15 @@ export function TypingSentence({
       )}
       <div
         className={cn(
-          "mb-4 flex items-center justify-end gap-2",
+          "relative mb-4 flex items-center justify-end gap-2",
           phoneUx && "max-md:mb-3 max-md:justify-start",
         )}
       >
+        {listenTag}
         {/* autoPlay gated on hasStarted — see the Stories branch's identical comment above. */}
         <LessonSettings
+          ref={settingsRef}
+          fromHere={fromHere}
           text={sentence.en}
           audioUrl={sentence.audioUrl}
           onPlay={onAudioPlay}

@@ -50,6 +50,16 @@ export interface PronunciationButtonHandle {
   stop: () => void;
   /** Plays the sentence again from the top, exactly as a click on the button or the Shift shortcut would — Dictation's "Try again" uses it so the learner hears the audio afresh. */
   replay: () => void;
+  /**
+   * The lesson's «من موضعي» (permission listenFromHere): plays the sentence from
+   * the word starting at `charIndex` to its end — from `seconds` into the clip
+   * when the word's real start is known (word timings), else from the same share
+   * of the clip as the word's share of the text. The browser voice, when it is
+   * all there is, says the rest of the text from that word.
+   */
+  playFrom: (from: { charIndex: number; seconds?: number }) => void;
+  /** Whether a clip is loading or anything is playing right now (the automatic replay waits for silence). */
+  isBusy: () => boolean;
 }
 
 /** What a `headless` PronunciationButton reports about itself — see `onStatusChange`. */
@@ -376,6 +386,32 @@ export const PronunciationButton = forwardRef<PronunciationButtonHandle, Pronunc
       onPlay?.();
     }
 
+    async function playFrom(from: { charIndex: number; seconds?: number }) {
+      if (from.charIndex <= 0) {
+        await playReplay();
+        return;
+      }
+      onBeforePlay?.();
+      const url = await resolvePlaybackUrl();
+      if (!mountedRef.current || currentKeyRef.current !== resetKey) return;
+      if (url) {
+        clip.play(
+          url,
+          speedMultiplier,
+          undefined,
+          from.seconds !== undefined
+            ? { seconds: from.seconds }
+            : { fraction: from.charIndex / Math.max(1, text.length) },
+        );
+      } else if (browserVoiceAllowed) {
+        speech.replaySentence(text.slice(from.charIndex), speedMultiplier);
+      }
+      onPlay?.();
+    }
+    const playFromRef = useRef(playFrom);
+    playFromRef.current = playFrom;
+    const busyRef = useRef(false);
+
     // Keeps the global Shift shortcut (see PronunciationSettingsProvider)
     // replaying whichever sentence/word this button instance represents, at
     // whatever speed is currently selected — always reads the latest
@@ -416,7 +452,12 @@ export const PronunciationButton = forwardRef<PronunciationButtonHandle, Pronunc
 
     useImperativeHandle(
       ref,
-      () => ({ stop: () => clip.stop(), replay: () => void playReplayRef.current() }),
+      () => ({
+        stop: () => clip.stop(),
+        replay: () => void playReplayRef.current(),
+        playFrom: (from) => void playFromRef.current(from),
+        isBusy: () => busyRef.current,
+      }),
       [clip],
     );
 
@@ -452,6 +493,7 @@ export const PronunciationButton = forwardRef<PronunciationButtonHandle, Pronunc
     const isSupported = hasAudioSource || (browserVoiceAllowed && speech.isSupported);
     const isLoading = clip.status === "loading" || isResolvingKokoro;
     const isPlaying = clip.status === "playing" || speech.isSpeaking;
+    busyRef.current = isLoading || isPlaying;
 
     // Latest callback via a ref so a caller passing an inline function never
     // re-runs the effect below on every render — only a real status change does.

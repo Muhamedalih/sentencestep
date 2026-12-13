@@ -502,6 +502,8 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       phoneSwipeTabs: false,
       passagesTextsFirst: false,
       tonightSentence: false,
+      wordTapMeaning: false,
+      listenFromHere: false,
     });
   }
 });

@@ -114,6 +114,8 @@ export const ROLLOUT_IDS = [
   "phoneSwipeTabs",
   "passagesTextsFirst",
   "tonightSentence",
+  "wordTapMeaning",
+  "listenFromHere",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1327,6 +1329,29 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Learners it is open for no longer get the old English «You haven't practiced in a few days» notification.",
       "Admin > Notifications counts each kind: sent, tapped, and learners who studied that day.",
       "Closed by default, so only admins get it until it is opened to others on the Permissions page.",
+    ],
+  },
+  wordTapMeaning: {
+    id: "wordTapMeaning",
+    audience: "learner",
+    title: "Lessons: tap a word for its meaning",
+    description:
+      "On the typing screen of Normal lessons and Stories, every word of the sentence gets a quiet dotted underline (the word being typed: a solid one). Tapping a word still says it, and now also opens a small bubble above it with that word's meaning in this sentence, a speaker button and the save star (when word cards are open). The bubble closes with the next letter typed, a tap elsewhere, or the next sentence; the keyboard keeps its focus. Approved mock-up: reports/word-meaning-and-resume-audio-mockup-2026-12-13.html.",
+    notes: [
+      "The meaning is the sentence's own word-by-word translation (the same one shown above the sentence for the word being typed); a word without one only says the word, as before.",
+      "On a phone the bubble is one line (meaning, speaker, star) so it covers less of the line above.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  listenFromHere: {
+    id: "listenFromHere",
+    audience: "learner",
+    title: "Lessons: the sentence is heard again from where you stopped",
+    description:
+      "On the typing screen of Normal lessons and Stories: when the learner stops typing for two seconds in the middle of a sentence and nothing is playing, the sentence's own audio plays again from the word they are on (not from the start), with a small «يُعاد من …» tag; at most 3 times a sentence. A new button «من موضعي» (Ctrl+Space) does the same at any time; the replay button and Shift still play the whole sentence. The automatic replay can be turned off in the lesson's settings. Approved mock-up: reports/word-meaning-and-resume-audio-mockup-2026-12-13.html.",
+    notes: [
+      "The start of the word comes from the sentence's word timings when it has them (sentence_word_timings, read only when needed); otherwise it is estimated from the word's place in the sentence.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
   passagesTextsFirst: {

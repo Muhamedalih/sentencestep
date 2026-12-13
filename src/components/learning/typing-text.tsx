@@ -3,6 +3,7 @@
 import { EditableField } from "@/components/learning/editable-field";
 import { SharedInput } from "@/components/learning/shared-input";
 import { AnimatePresence, motion } from "framer-motion";
+import { Star, Volume2 } from "lucide-react";
 import {
   useEffect,
   useLayoutEffect,
@@ -150,6 +151,24 @@ interface TypingTextProps {
   peekWord?: number | null;
   /** The hidden typing field is a non-form `contenteditable` box (see EditableField) instead of an <input>: Chrome on Android then shows no key / card / pin strip above the keyboard. Only Video lessons ask for it (the "videoPlayerV2" permission). */
   editableField?: boolean;
+  /**
+   * Permission wordTapMeaning (Normal lessons and Stories): with wordTranslations,
+   * every word gets a quiet dotted underline (the word being typed keeps the solid
+   * moving one) and a tap opens a bubble with the word's meaning, a speaker button
+   * and — when `getSave` gives one — the save star, instead of the small Books
+   * popover. The bubble closes on the next letter typed or a tap anywhere else.
+   */
+  meaningBubble?: {
+    sayLabel: string;
+    getSave?: (wordIndex: number) => WordSave | undefined;
+  };
+}
+
+/** A word's save star in the meaning bubble (the same shape as CurrentWordLabel's). */
+export interface WordSave {
+  saved: boolean;
+  label: string;
+  onToggle: () => void;
 }
 
 export interface UnderlineRect {
@@ -192,6 +211,7 @@ export function TypingText({
   writtenWords,
   peekWord = null,
   editableField = false,
+  meaningBubble,
 }: TypingTextProps) {
   const { t } = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -213,6 +233,22 @@ export function TypingText({
   // sentence (every caller keys its typing screen by sentence id already),
   // so no explicit reset-on-target-change effect is needed.
   const [revealedWordIndex, setRevealedWordIndex] = useState<number | null>(null);
+  const bubbleMode = Boolean(meaningBubble && wordTranslations);
+  // The bubble closes with the next letter typed (or one taken back).
+  useEffect(() => {
+    if (bubbleMode) setRevealedWordIndex(null);
+  }, [typed.length, bubbleMode]);
+  // …and with a press anywhere outside the open word.
+  useEffect(() => {
+    if (!bubbleMode || revealedWordIndex === null) return;
+    function handlePointerDown(event: PointerEvent) {
+      const word = containerRef.current?.querySelector('[data-open-word="true"]');
+      if (word?.contains(event.target as Node)) return;
+      setRevealedWordIndex(null);
+    }
+    document.addEventListener("pointerdown", handlePointerDown, true);
+    return () => document.removeEventListener("pointerdown", handlePointerDown, true);
+  }, [bubbleMode, revealedWordIndex]);
   const [highlightedWordIndices, setHighlightedWordIndices] = useState<ReadonlySet<number>>(
     () => new Set(),
   );
@@ -336,6 +372,7 @@ export function TypingText({
             <span
               key={`token-${tokenIndex}`}
               data-current-word={isCurrentWord ? "true" : undefined}
+              data-open-word={bubbleMode && isRevealed ? "true" : undefined}
               onClick={playWord}
               onDoubleClick={enableWordHighlight ? toggleHighlight : undefined}
               // The browser's own word-selection on double-click begins at
@@ -386,9 +423,21 @@ export function TypingText({
                 // (underline-offset keeps it clear of the glyphs) and never
                 // changes click/keyboard behavior, which stays driven by
                 // onWordClick/onKeyDown exactly as before.
-                isTargetVocabulary &&
+                // Letters are inline-blocks, which a text-decoration does not reach,
+                // so the word's line is drawn by its ::after box instead.
+                bubbleMode &&
+                  (isRevealed || !isCurrentWord) &&
+                  "after:pointer-events-none after:absolute after:inset-x-0.5 after:-bottom-1 after:border-b-2 after:content-['']",
+                bubbleMode &&
+                  !isRevealed &&
+                  !isCurrentWord &&
+                  "after:border-muted-foreground/45 after:border-dotted",
+                bubbleMode && isRevealed && "after:border-foreground after:border-solid",
+                !bubbleMode &&
+                  isTargetVocabulary &&
                   "decoration-primary/40 underline decoration-dotted underline-offset-[6px]",
-                isSavable &&
+                !bubbleMode &&
+                  isSavable &&
                   !isTargetVocabulary &&
                   "decoration-primary/70 underline decoration-dotted decoration-2 underline-offset-[7px]",
                 wordClassName?.(thisWordIndex),
@@ -424,8 +473,19 @@ export function TypingText({
                   />
                 );
               })}
-              {isRevealed && translation && (
+              {isRevealed && translation && !bubbleMode && (
                 <WordTranslationPopover text={translation.text} dir={translationDir} />
+              )}
+              {isRevealed && translation && bubbleMode && meaningBubble && (
+                <WordMeaningBubble
+                  word={token}
+                  meaning={translation.text}
+                  dir={translationDir}
+                  sayLabel={meaningBubble.sayLabel}
+                  onSay={() => onWordClick?.(token, thisWordIndex)}
+                  save={meaningBubble.getSave?.(thisWordIndex)}
+                  reducedMotion={reducedMotion}
+                />
               )}
             </span>
           );
@@ -434,7 +494,10 @@ export function TypingText({
       {showWordUnderline && (
         <motion.div
           aria-hidden="true"
-          className="bg-muted-foreground/50 pointer-events-none absolute top-0 left-0 h-[2px] rounded-full"
+          className={cn(
+            "pointer-events-none absolute top-0 left-0 h-[2px] rounded-full",
+            bubbleMode ? "bg-muted-foreground/75" : "bg-muted-foreground/50",
+          )}
           initial={false}
           animate={
             wordUnderlineRect
@@ -574,6 +637,115 @@ function HighlightMark({ reducedMotion }: { reducedMotion: boolean }) {
  * like every other translation label in this codebase (see CurrentWordLabel,
  * BookSentenceReader's supportText paragraph).
  */
+/**
+ * The word-meaning bubble (permission wordTapMeaning; approved mock-up
+ * reports/word-meaning-and-resume-audio-mockup-2026-12-13.html): above the word,
+ * the meaning large, then the English word, a speaker and the save star. On a
+ * phone (below sm) it is one line — meaning, speaker, star — so it covers less of
+ * the line above. Kept inside the screen: moved sideways when the word sits near
+ * an edge. Presses inside never take focus from the typing field, and never reach
+ * the word itself (which would close it again).
+ */
+function WordMeaningBubble({
+  word,
+  meaning,
+  dir,
+  sayLabel,
+  onSay,
+  save,
+  reducedMotion,
+}: {
+  word: string;
+  meaning: string;
+  dir: "rtl" | "ltr";
+  sayLabel: string;
+  onSay: () => void;
+  save?: WordSave;
+  reducedMotion: boolean;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [shift, setShift] = useState(0);
+  useLayoutEffect(() => {
+    const box = ref.current?.getBoundingClientRect();
+    if (!box) return;
+    const margin = 8;
+    const viewport = document.documentElement.clientWidth;
+    if (box.right > viewport - margin) setShift(viewport - margin - box.right);
+    else if (box.left < margin) setShift(margin - box.left);
+  }, []);
+  const clean = word.replace(/[^\p{L}\p{N}'’-]/gu, "");
+  const stop = (event: { stopPropagation: () => void; preventDefault: () => void }) => {
+    event.stopPropagation();
+    event.preventDefault();
+  };
+  return (
+    <span
+      ref={ref}
+      role="dialog"
+      aria-label={`${clean}: ${meaning}`}
+      onMouseDown={stop}
+      onClick={(event) => event.stopPropagation()}
+      onDoubleClick={(event) => event.stopPropagation()}
+      style={{ translate: `calc(-50% + ${shift}px) 0` }}
+      className="absolute bottom-full left-1/2 z-30 mb-3 font-sans tracking-normal whitespace-nowrap select-none max-sm:mb-2"
+    >
+      <motion.span
+        initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.15, ease: easeOut }}
+        className="border-border bg-card text-foreground relative flex cursor-default flex-col items-center rounded-xl border px-3 pt-2.5 pb-2 shadow-[0_10px_30px_rgba(0,0,0,0.45)] max-sm:flex-row max-sm:gap-1.5 max-sm:rounded-lg max-sm:py-1 max-sm:ps-3 max-sm:pe-1.5"
+      >
+        <span dir={dir} className="text-xl leading-snug font-bold max-sm:text-[17px]">
+          {meaning}
+        </span>
+        <span className="border-border mt-2 flex items-center gap-2.5 border-t pt-1.5 max-sm:mt-0 max-sm:gap-0.5 max-sm:border-s max-sm:border-t-0 max-sm:ps-1.5 max-sm:pt-0">
+          <span
+            dir="ltr"
+            className="text-muted-foreground text-[13px] font-semibold tracking-wide max-sm:hidden"
+          >
+            {clean}
+          </span>
+          <button
+            type="button"
+            onClick={onSay}
+            aria-label={sayLabel}
+            title={sayLabel}
+            className="text-muted-foreground hover:bg-muted hover:text-foreground flex size-7 items-center justify-center rounded-lg"
+          >
+            <Volume2 className="size-4" aria-hidden="true" />
+          </button>
+          {save && (
+            <button
+              type="button"
+              onClick={save.onToggle}
+              aria-pressed={save.saved}
+              aria-label={save.label}
+              title={save.label}
+              className={cn(
+                "hover:bg-muted hover:text-foreground flex size-7 items-center justify-center rounded-lg",
+                save.saved ? "text-foreground" : "text-muted-foreground",
+              )}
+            >
+              <Star className={cn("size-4", save.saved && "fill-current")} aria-hidden="true" />
+            </button>
+          )}
+        </span>
+        {/* The small arrow down to the word (two triangles: border, then fill). */}
+        <span
+          aria-hidden="true"
+          className="border-t-border absolute top-full left-1/2 -ml-2 size-0 border-x-8 border-t-8 border-x-transparent"
+          style={{ marginLeft: `${-8 - shift}px` }}
+        />
+        <span
+          aria-hidden="true"
+          className="border-t-card absolute top-full left-1/2 size-0 border-x-[7px] border-t-[7px] border-x-transparent"
+          style={{ marginLeft: `${-7 - shift}px` }}
+        />
+      </motion.span>
+    </span>
+  );
+}
+
 function WordTranslationPopover({ text, dir }: { text: string; dir: "rtl" | "ltr" }) {
   return (
     <motion.span
