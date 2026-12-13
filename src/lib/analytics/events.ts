@@ -170,6 +170,15 @@ export type AnalyticsEvent =
       };
     }
   | {
+      name: "PUSH_ASK";
+      category: "ENGAGEMENT";
+      /** A notification ask (src/components/push-ask): `place` is where (src/lib/push/ask-events.ts), `result` is shown (on screen while the browser's question was still open), granted, denied, error or later («Not now»). Admin > Notifications reads these. */
+      properties: {
+        place: "series" | "session" | "opener" | "welcome" | "settings";
+        result: "shown" | "granted" | "denied" | "error" | "later";
+      };
+    }
+  | {
       name: "SESSION_RECALL_FINISHED";
       category: "ENGAGEMENT";
       /** How the recall round ended: `clean` of `total` sentences typed from memory with no help, or `skipped` when the learner left it. The share of rounds finished, and how well first recalls go, are what the stop rules of the lesson-ending test are judged on. */

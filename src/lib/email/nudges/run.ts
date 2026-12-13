@@ -691,10 +691,16 @@ export async function runSessionReminders(options: {
       summary.skipped.alreadyHandled += 1;
       continue;
     }
-    const text = personalPush(
-      recipient.language,
-      recipient.personal ?? { title: null, word: null, minutes: DEFAULT_MINUTES },
-    );
+    // A series episode's bell: the episode's own words ("Your book is waiting…"), like its email.
+    const series = recipient.personal?.series
+      ? seriesReminderText(recipient.language, recipient.personal.series)
+      : null;
+    const text = series
+      ? { title: series.heading, body: series.body }
+      : personalPush(
+          recipient.language,
+          recipient.personal ?? { title: null, word: null, minutes: DEFAULT_MINUTES },
+        );
     const url = recipient.personal?.path ?? "/learn";
     let delivered = false;
     for (const device of devices) {

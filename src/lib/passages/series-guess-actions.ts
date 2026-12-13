@@ -11,12 +11,15 @@ import { createClient } from "@/lib/supabase/server";
 export type SeriesReminderResult = { ok: true } | { ok: false; reason: "unverified" | "error" };
 
 /**
- * Stores the signed-in learner's one reminder for the series episode that opens tomorrow. Every
- * condition is checked again here, since a Server Action can be reached by a direct POST. Never throws.
+ * Stores the signed-in learner's one reminder for the series episode that opens tomorrow, as a
+ * notification (the learner allowed them on this device; with no device left the hourly sender hands
+ * it to the email) or as an email. Every condition is checked again here, since a Server Action can be
+ * reached by a direct POST. Never throws.
  */
 export async function setSeriesReminderAction(
   passageId: string,
   remindAt: string,
+  channel: "email" | "push" = "email",
 ): Promise<SeriesReminderResult> {
   try {
     const features = await getEffectiveFeatures();
@@ -27,8 +30,10 @@ export async function setSeriesReminderAction(
     const { data } = await supabase.auth.getClaims();
     const userId = data?.claims.sub;
     if (!userId) return { ok: false, reason: "error" };
+    const byPush = channel === "push";
     // Reminders go only to addresses Google has verified, like every nudge (see canEmailAccount).
     if (
+      !byPush &&
       !canEmailAccount(
         { app_metadata: data.claims.app_metadata },
         process.env.NUDGE_EMAIL_ALLOW_PASSWORD_ACCOUNTS === "true",
@@ -43,7 +48,7 @@ export async function setSeriesReminderAction(
       {
         user_id: userId,
         remind_at: new Date(remindAt).toISOString(),
-        channel: "email",
+        channel: byPush ? "push" : "email",
         lesson_mode: null,
         lesson_id: seriesReminderId(passageId),
         lesson_title: guess.nextTitle,

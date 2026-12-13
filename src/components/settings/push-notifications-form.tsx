@@ -11,6 +11,7 @@ import {
   savePushSubscriptionAction,
   sendTestPushNotificationAction,
 } from "@/lib/push/actions";
+import { trackPushAskAction } from "@/lib/push/ask-actions";
 import { isPushSupported, subscribeToPush, unsubscribeFromPush } from "@/lib/push/client";
 
 type Status = "idle" | "busy" | "unsupported" | "blocked" | "error";
@@ -73,8 +74,11 @@ export function PushNotificationsForm({
         }
         setEnabled(true);
         setStatus("idle");
+        void trackPushAskAction("settings", "granted").catch(() => {});
       } catch (error) {
-        setStatus(error instanceof Error && error.message === "denied" ? "blocked" : "error");
+        const denied = error instanceof Error && error.message === "denied";
+        setStatus(denied ? "blocked" : "error");
+        if (denied) void trackPushAskAction("settings", "denied").catch(() => {});
       }
       return;
     }

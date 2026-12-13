@@ -1,0 +1,495 @@
+/*
+ * The notification asks (approved mock-ups reports/push-slide-bell-2026-12-13.html and
+ * reports/push-pull-cord-2026-12-13.html, palette «غروب»): a bell slid along a track, and a bell
+ * rung by pulling its cord.
+ */
+.sunset {
+  --g1: #7c5cff;
+  --g2: #e05fc4;
+  --g3: #ff8fa3;
+  --glow: rgb(160 96 255 / 0.5);
+}
+
+/* ---------- the slide ---------- */
+.slide {
+  position: relative;
+  height: 60px;
+  width: 100%;
+  max-width: 460px;
+  margin-top: 12px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.track {
+  position: absolute;
+  inset: 0;
+  border-radius: 30px;
+  background: var(--muted);
+  overflow: hidden;
+}
+.track::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 30px;
+  padding: 1.5px;
+  background: linear-gradient(90deg, var(--g1), var(--g2), var(--g3));
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 60px;
+  border-radius: 30px;
+  background: linear-gradient(90deg, var(--g1), var(--g2) 70%, var(--g3));
+}
+.fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.35) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: sheen 2.2s linear infinite;
+}
+@keyframes sheen {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+.label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 44px 0 66px;
+  font-size: 14px;
+  font-weight: 600;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.label span {
+  background: linear-gradient(
+    90deg,
+    var(--muted-foreground) 0%,
+    var(--foreground) 45%,
+    var(--g2) 50%,
+    var(--foreground) 55%,
+    var(--muted-foreground) 100%
+  );
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: shine 2.6s linear infinite;
+  text-align: center;
+  line-height: 1.25;
+}
+@keyframes shine {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+.chev {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 1px;
+  pointer-events: none;
+}
+.chev i {
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--g2);
+  border-top: 2px solid var(--g2);
+  transform: rotate(45deg);
+  opacity: 0.2;
+  animation: chev 1.4s infinite;
+}
+.chev i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.chev i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+@keyframes chev {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  40% {
+    opacity: 0.9;
+  }
+}
+.knob {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #f1eefc 60%, #dcd6f5);
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+  z-index: 3;
+  box-shadow: 0 6px 18px var(--glow);
+  border: 0;
+  padding: 0;
+}
+.knob:active {
+  cursor: grabbing;
+}
+.knob:focus-visible {
+  outline: 2px solid var(--g2);
+  outline-offset: 3px;
+}
+.knob svg {
+  width: 26px;
+  height: 26px;
+  transform-origin: 50% 10%;
+  overflow: visible;
+}
+.idle {
+  animation: nudge 3.6s ease-in-out infinite;
+}
+.idle svg {
+  animation: wig 3.6s ease-in-out infinite;
+}
+@keyframes nudge {
+  0%,
+  70%,
+  100% {
+    transform: translateX(0);
+  }
+  78% {
+    transform: translateX(18px);
+  }
+  86% {
+    transform: translateX(0);
+  }
+  91% {
+    transform: translateX(8px);
+  }
+}
+@keyframes wig {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0);
+  }
+  76% {
+    transform: rotate(16deg);
+  }
+  82% {
+    transform: rotate(-12deg);
+  }
+  88% {
+    transform: rotate(6deg);
+  }
+}
+.fx {
+  position: absolute;
+  inset: -40px;
+  pointer-events: none;
+  z-index: 4;
+}
+.spark {
+  position: absolute;
+  border-radius: 50%;
+}
+.ringWave {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid var(--g2);
+  pointer-events: none;
+  z-index: 2;
+}
+.done .label,
+.done .chev {
+  opacity: 0;
+}
+.doneText {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 64px 0 20px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  text-align: center;
+  line-height: 1.25;
+  opacity: 0;
+  transition: opacity 0.3s 0.1s;
+  pointer-events: none;
+  z-index: 2;
+}
+.done .doneText {
+  opacity: 1;
+}
+.busy .knob svg {
+  animation: wig 0.9s ease-in-out infinite;
+}
+
+/* ---------- the cord (the series' night stage, whatever the site's theme) ---------- */
+.cord {
+  position: relative;
+  width: 240px;
+  height: 200px;
+  margin: 2.4vh auto 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.cord svg {
+  display: block;
+  overflow: visible;
+}
+.halo {
+  position: absolute;
+  left: 50%;
+  top: 44px;
+  width: 170px;
+  height: 170px;
+  margin: -85px 0 0 -85px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--glow), transparent 62%);
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+.lit .halo {
+  opacity: 0.9;
+}
+.rope {
+  transform-box: view-box;
+  transform-origin: 120px 84px;
+}
+.ropeIdle {
+  animation: sway 4s ease-in-out infinite;
+}
+@keyframes sway {
+  0%,
+  62%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  68% {
+    transform: translateY(9px) rotate(0);
+  }
+  74% {
+    transform: translateY(0) rotate(4deg);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
+  86% {
+    transform: rotate(1.5deg);
+  }
+  92% {
+    transform: rotate(0);
+  }
+}
+.bellBody {
+  transform-box: view-box;
+  transform-origin: 120px 8px;
+}
+.bellIdle {
+  animation: bwig 4s ease-in-out infinite;
+}
+@keyframes bwig {
+  0%,
+  66%,
+  100% {
+    transform: rotate(0);
+  }
+  70% {
+    transform: rotate(7deg);
+  }
+  75% {
+    transform: rotate(-6deg);
+  }
+  80% {
+    transform: rotate(3deg);
+  }
+  85% {
+    transform: rotate(0);
+  }
+}
+.handle {
+  cursor: grab;
+  outline: none;
+}
+.handle:active {
+  cursor: grabbing;
+}
+.handle:focus-visible rect:first-child {
+  stroke: #fff;
+  stroke-width: 2;
+}
+.pullLabel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.pullLabel span:first-child {
+  background: linear-gradient(
+    90deg,
+    #9b98b4 0%,
+    #f1eee9 45%,
+    var(--g2) 50%,
+    #f1eee9 55%,
+    #9b98b4 100%
+  );
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: shine 2.6s linear infinite;
+}
+.down {
+  display: flex;
+  flex-direction: column;
+  margin-top: -4px;
+}
+.down i {
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--g2);
+  border-bottom: 2px solid var(--g2);
+  transform: rotate(45deg);
+  opacity: 0.2;
+  animation: chev 1.4s infinite;
+  margin-bottom: -2px;
+}
+.down i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.down i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+.pulled .pullLabel {
+  opacity: 0;
+}
+.wave {
+  position: absolute;
+  left: 50%;
+  top: 44px;
+  width: 70px;
+  height: 70px;
+  margin: -35px 0 0 -35px;
+  border-radius: 50%;
+  border: 2px solid var(--g2);
+  pointer-events: none;
+}
+.cordFx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pill {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  background: linear-gradient(90deg, var(--g1), var(--g2) 70%, var(--g3));
+  box-shadow: 0 6px 18px var(--glow);
+  animation: pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ---------- blocked ---------- */
+.steps {
+  list-style: none;
+  counter-reset: step;
+  margin-top: 8px;
+}
+.steps li {
+  counter-increment: step;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 3px 0;
+  font-size: 12.5px;
+}
+.steps li::before {
+  content: counter(step);
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--g1), var(--g2));
+  color: #fff;
+  font-size: 10.5px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill::after,
+  .label span,
+  .chev i,
+  .idle,
+  .idle svg,
+  .ropeIdle,
+  .bellIdle,
+  .pullLabel span:first-child,
+  .down i,
+  .pill {
+    animation: none;
+  }
+}
+
+/* Short phones: the cord a little smaller, so the night stage still fits without scrolling. */
+@media (max-height: 740px) {
+  .cord {
+    transform: scale(0.8);
+    transform-origin: top center;
+    margin-bottom: -40px;
+  }
+}
