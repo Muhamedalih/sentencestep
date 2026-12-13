@@ -333,7 +333,7 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Admins only for now, and nothing else on the site changes: the menu item, the library page and the practice page exist only while this is open for you.",
       "Needs no table: the videos are files in the code for now (src/data/videos), so there is nothing to apply in Supabase.",
-      "The player and the videos come from YouTube: the Content-Security-Policy lists three YouTube sources, only on this section's routes (/learn/video and /admin/video).",
+      "The player and the videos come from YouTube: the Content-Security-Policy lists three YouTube sources on every page (since 2026-12-13; before, only on /learn/video and /admin/video, which made the menu item a full page load).",
       "Before opening it to learners: test a phone and Facebook's and Instagram's built-in browsers, link YouTube's Terms of Service and Google's Privacy Policy from the Terms and Privacy pages, and decide where the text of every video comes from (public domain, a licence, or the creator's permission).",
     ],
   },

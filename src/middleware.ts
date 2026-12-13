@@ -119,10 +119,13 @@ const THEME_SCRIPT_HASH = "sha256-eMnT6u/htAYO86nQ+hAR//CUPdlq6rU0w11ln7nVAFc=";
  */
 const CLARITY_SCRIPT_HASH = "sha256-7JNj9S49KK1i24bKN7OMCz4StI+SOY2k8zKGm6ZfCsU=";
 
-/** True for the routes that play a video from YouTube (Video dictation and its admin tool): the only ones whose CSP lists YouTube. */
-function needsYouTube(pathname: string): boolean {
-  return /^\/(learn|admin)\/video(\/|$)/.test(pathname);
-}
+/**
+ * Every page lists the three YouTube sources Video dictation's player needs. A policy belongs to the
+ * document that was loaded first, not to the route shown in it, so while only the video routes listed
+ * YouTube, «فيديو» had to be a full page load (the whole site loaded again on every visit) to get them;
+ * with them on every page it opens like any other section.
+ */
+const WITH_YOUTUBE = true;
 
 /**
  * True for "/", "/privacy", "/terms" and every one of their locale-prefixed
@@ -178,7 +181,7 @@ function buildCsp(nonce: string, isStaticRoute: boolean, withYouTube = false): s
     : `script-src 'self' 'nonce-${nonce}' '${THEME_SCRIPT_HASH}' '${CLARITY_SCRIPT_HASH}'${devEval} https://challenges.cloudflare.com https://*.clarity.ms`;
   return [
     "default-src 'self'",
-    // withYouTube (Video dictation's routes only, see needsYouTube): YouTube's player script, its
+    // withYouTube (every page, see WITH_YOUTUBE): YouTube's player script, its
     // iframe (the privacy-enhanced domain) and the video thumbnails. Measured against a copy of
     // this policy: these three sources are all the player needs, and without them it never loads.
     scriptSrc + (withYouTube ? " https://www.youtube.com" : ""),
@@ -637,7 +640,7 @@ export async function middleware(request: NextRequest) {
   const csp = buildCsp(
     nonce,
     isStaticMarketingPath(request.nextUrl.pathname),
-    needsYouTube(request.nextUrl.pathname),
+    WITH_YOUTUBE,
   );
   // Both set as REQUEST headers (not just the response header every branch
   // below adds via withCsp) — Next's own App Router build pipeline detects

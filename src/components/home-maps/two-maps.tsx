@@ -2,7 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 
+import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useLocale } from "@/components/providers/locale-provider";
+import { preloadWordProgress } from "@/hooks/use-word-progress";
 import { homeMapsStrings } from "@/lib/home-maps/strings";
 
 import styles from "./home-maps.module.css";
@@ -31,6 +33,7 @@ export function TwoMaps({
 }) {
   const { locale } = useLocale();
   const s = homeMapsStrings(locale);
+  const userId = useAuthUserId();
   const [tab, setTab] = useState<MapTab>(initialTab);
   const [wordsOpened, setWordsOpened] = useState(initialTab === "words");
 
@@ -53,6 +56,8 @@ export function TwoMaps({
       aria-selected={tab === id}
       aria-controls={`home-map-${id}`}
       onClick={() => open(id)}
+      // The finger is already on the Words tab: start reading the learner's words now, not after the tap.
+      onPointerDown={id === "words" && !wordsOpened ? () => preloadWordProgress(userId) : undefined}
     >
       <MapIcon name={icon} />
       <span dir="auto">{s.tabs[id]}</span>
