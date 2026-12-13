@@ -1,14 +1,17 @@
 "use client";
 
 import { AudioLines, Headphones } from "lucide-react";
+import { useState } from "react";
 
 import { LevelBadge } from "@/components/passages/level-badge";
 import { PassageCard } from "@/components/passages/passage-card";
 import { PassagesBanner } from "@/components/passages/passages-banner";
 import { PassagesMobileTabs } from "@/components/passages/passages-mobile-tabs";
+import { PhoneLevelBar } from "@/components/passages/phone-level-bar";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { passageStatus } from "@/lib/passages/progress";
+import { tierOfPassageLevel, tiersPresent, type PassageTier } from "@/lib/passages/tiers";
 import type { PassageLevel, PassageProgress, PassageSummary } from "@/lib/passages/types";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +26,8 @@ const LEVEL_KEYS: Record<PassageLevel, "a1" | "a2" | "b1" | "b2"> = {
  * The Passages list: a heading (a "Listening training" tag, the title, one line on how it
  * works), and the posters grouped by level. Levels with nothing in them are not shown at
  * all (no empty "coming soon" boxes). The grid is five posters across on a wide
- * screen, so the ten passages of a level are two tidy rows.
+ * screen, so the ten passages of a level are two tidy rows. On a phone a level bar (Beginner A1–A2,
+ * Intermediate B1, Advanced B2) shows one tab at a time, opening on the learner's own level.
  */
 export function PassagesLibrary({
   split = false,
@@ -31,7 +35,10 @@ export function PassagesLibrary({
   progress,
   upNextId,
   lockedIds,
+  initialTier = "beginner",
 }: {
+  /** The phone tab open at first: the learner's chosen level. */
+  initialTier?: PassageTier;
   /** The section is split and this is its «Listening texts» half. */
   split?: boolean;
   passages: PassageSummary[];
@@ -46,6 +53,10 @@ export function PassagesLibrary({
   const progressById = new Map(progress.map((entry) => [entry.passageId, entry]));
 
   const levels = [...new Set(passages.map((passage) => passage.level))];
+  const tiers = tiersPresent(levels);
+  const [picked, setPicked] = useState<PassageTier>(initialTier);
+  // A level with nothing in it (German, say) falls back to the first one that has passages.
+  const activeTier = tiers.includes(picked) ? picked : (tiers[0] ?? picked);
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-8 sm:py-10">
@@ -85,6 +96,16 @@ export function PassagesLibrary({
         </header>
       )}
 
+      {passages.length > 0 && (
+        <PhoneLevelBar
+          tiers={tiers}
+          active={activeTier}
+          onSelect={setPicked}
+          layoutId="passages-level-pill"
+          className="mb-6"
+        />
+      )}
+
       {passages.length === 0 ? (
         <div className="border-border rounded-2xl border border-dashed px-6 py-14 text-center">
           <p className="font-medium">{t.passages.emptyHeading}</p>
@@ -98,7 +119,14 @@ export function PassagesLibrary({
               passageStatus(progressById.get(passage.id), passage.sectionCount) === "done",
           ).length;
           return (
-            <section key={level} className="mb-12 last:mb-0">
+            <section
+              key={level}
+              className={cn(
+                "mb-12 last:mb-0",
+                // On a phone only the open tab's levels show (a laptop keeps them all).
+                tiers.length > 1 && tierOfPassageLevel(level) !== activeTier && "max-md:hidden",
+              )}
+            >
               <div className="border-border mb-6 flex items-center justify-between gap-4 border-b pb-3">
                 <h2 className="flex items-center gap-3 text-lg font-semibold">
                   <LevelBadge level={level} />

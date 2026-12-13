@@ -13,11 +13,13 @@ import { getLocale } from "@/lib/i18n/get-locale";
 import { canOpenPassage, openablePassages } from "@/lib/passages/access";
 import { localizeSummary } from "@/lib/passages/localize";
 import { recommendedPassageId } from "@/lib/passages/progress";
+import { tierOfChosenLevel } from "@/lib/passages/tiers";
 import {
   fetchGermanPassageSummaries,
   fetchPassageProgress,
   fetchPassageSummaries,
 } from "@/lib/passages/queries";
+import { viewerChosenLevel } from "@/lib/progress/chosen-level";
 import { getCurrentUser } from "@/lib/supabase/auth";
 
 // A learner's own progress (Continue / Done) and the live Passages switch decide
@@ -33,10 +35,12 @@ export default async function PassagesPage() {
   if (!features.passages.enabled) notFound();
 
   const user = await getCurrentUser();
-  const [englishPassages, progress, isAdminUser] = await Promise.all([
+  const [englishPassages, progress, isAdminUser, chosenLevel] = await Promise.all([
     fetchPassageSummaries(),
     user ? fetchPassageProgress(user.id) : Promise.resolve([]),
     isAdmin(),
+    // The phone's level tab opens on the learner's own level, as Stories does.
+    viewerChosenLevel(),
   ]);
   // In German (permission germanTrack, an admin's choice) the list is the German passages instead,
   // which are all drafts for now.
@@ -69,6 +73,7 @@ export default async function PassagesPage() {
   return (
     <PassagesLibrary
       split={await viewerHasSeriesSection()}
+      initialTier={tierOfChosenLevel(chosenLevel)}
       passages={passages}
       progress={progress}
       upNextId={recommendedPassageId(
