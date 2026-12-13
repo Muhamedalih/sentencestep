@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { PassagesMobileTabs } from "@/components/passages/passages-mobile-tabs";
+import { PhoneLevelBar } from "@/components/passages/phone-level-bar";
 import { SeriesAdminPreview } from "@/components/passages/series-admin-preview";
 import { SeriesIntro } from "@/components/passages/series-intro";
 import type { SeriesPreview } from "@/components/passages/series-stage-props";
@@ -18,6 +19,7 @@ import {
   seriesSectionLabels,
   type SeriesShelfEntry,
 } from "@/lib/passages/series";
+import { tierOfPassageLevel, tiersPresent, type PassageTier } from "@/lib/passages/tiers";
 import type { PassageProgress, PassageSummary } from "@/lib/passages/types";
 import { cn } from "@/lib/utils";
 
@@ -58,6 +60,8 @@ function placed(
 /**
  * The «Series» half of the Passages section: a drawn cover per series (the learner's level first),
  * and under them the chosen one's episodes, each a window on its cover saying only «Episode N».
+ * On a phone a level bar (Beginner A1–A2, Intermediate B1, Advanced B2) shows one level's series at
+ * a time, opening on the learner's own (the first shelf's); a laptop keeps them all.
  */
 export function SeriesLibrary({
   series,
@@ -86,6 +90,16 @@ export function SeriesLibrary({
   const { rollouts } = useFeatures();
   const shelves = seriesForLearner(series, startingLevel, rollouts.cefrLevels);
   const [chosenId, setChosenId] = useState<string | null>(null);
+  const tiers = tiersPresent(shelves.map((entry) => entry.series.level));
+  const [activeTier, setActiveTier] = useState<PassageTier>(() =>
+    shelves[0] ? tierOfPassageLevel(shelves[0].series.level) : "beginner",
+  );
+  const pickTier = (tier: PassageTier) => {
+    setActiveTier(tier);
+    // The tab's first series (the nearest to the learner's level) opens with it.
+    const first = shelves.find((entry) => tierOfPassageLevel(entry.series.level) === tier);
+    if (first) setChosenId(first.series.id);
+  };
   const chosen = shelves.find((entry) => entry.series.id === chosenId) ?? shelves[0];
   const episodes = chosen ? placed(chosen, progressById) : [];
   // The explanation's button starts the learner's own level (the first shelf), whatever is chosen.
@@ -116,6 +130,13 @@ export function SeriesLibrary({
         </div>
       ) : (
         <>
+          <PhoneLevelBar
+            tiers={tiers}
+            active={activeTier}
+            onSelect={pickTier}
+            layoutId="series-level-pill"
+            className="mb-5"
+          />
           <div className={styles.covers} dir="ltr">
             {shelves.map((entry) => {
               const { id, level, title, total } = entry.series;
@@ -128,7 +149,12 @@ export function SeriesLibrary({
                   type="button"
                   aria-pressed={id === chosen.series.id}
                   onClick={() => setChosenId(id)}
-                  className={cn(styles.cover, id === chosen.series.id && styles.on)}
+                  className={cn(
+                    styles.cover,
+                    id === chosen.series.id && styles.on,
+                    // On a phone only the open tab's series show.
+                    tiers.length > 1 && tierOfPassageLevel(level) !== activeTier && "max-md:hidden",
+                  )}
                 >
                   <Art id={id} box="0 0 200 300" />
                   <span className={styles.shade} />
