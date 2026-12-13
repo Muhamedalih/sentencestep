@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { startTransition, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 
 import { useLocale } from "@/components/providers/locale-provider";
@@ -227,7 +227,8 @@ export function WordsMap({
   const { locale } = useLocale();
   const s = homeMapsStrings(locale);
   const { startingLevel } = useSharedProgress();
-  const { isLoaded, completedWordIds } = useWordProgress();
+  // Starts from the words this tab already read, so coming back to Home draws the map at once.
+  const { isLoaded, completedWordIds } = useWordProgress({ fromSession: true });
   const completed = useMemo(() => new Set(completedWordIds), [completedWordIds]);
   const summary = useMemo(
     () => summarizeBanner(groups, completedWordIds, isPremiumUser, { startingLevel }),
@@ -287,6 +288,13 @@ export function WordsMap({
       cancelAnimationFrame(frame);
     };
   }, [isLoaded]);
+
+  // The first level is drawn with the tab; the rest right after, out of the way of the tap, so the
+  // tab opens at once instead of waiting for every topic of the three levels.
+  const [everyLevel, setEveryLevel] = useState(false);
+  useEffect(() => {
+    if (isLoaded && !everyLevel) startTransition(() => setEveryLevel(true));
+  }, [isLoaded, everyLevel]);
 
   if (!isLoaded) return <div className={styles.band} aria-hidden="true" />;
 
@@ -350,7 +358,7 @@ export function WordsMap({
         ))}
       </div>
 
-      {levels.map((one, index) => (
+      {(everyLevel ? levels : levels.slice(0, 1)).map((one, index) => (
         <div
           key={one.level}
           className={styles.level}

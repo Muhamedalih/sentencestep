@@ -249,7 +249,6 @@ export function LearnSidebar({
                   href: "/learn/video",
                   label: videoStrings(locale).navLabel,
                   icon: Play,
-                  fullLoad: true,
                 },
               ]
             : []),
@@ -309,7 +308,6 @@ export function LearnSidebar({
                 href: "/learn/video",
                 label: videoStrings(locale).navLabel,
                 icon: Play,
-                fullLoad: true,
                 ...(videoIsNew ? { tag: newLabel } : {}),
               },
             ]
@@ -343,12 +341,7 @@ export function LearnSidebar({
           ? ["/learn/library", "/learn/library/novels"]
           : [];
   useDeferredPrefetch(subNavHrefs, 0);
-  // «فيديو» is entered with a full page load (see SidebarLink's fullLoad), so there is nothing to warm for it.
-  useDeferredPrefetch(
-    [...NAV_ITEMS, ...(PHONE_ITEMS ?? [])]
-      .filter((item) => item.key !== "video")
-      .map((item) => item.href),
-  );
+  useDeferredPrefetch([...NAV_ITEMS, ...(PHONE_ITEMS ?? [])].map((item) => item.href));
 
   return (
     <nav
@@ -406,7 +399,6 @@ export function LearnSidebar({
               key={item.key}
               href={item.href}
               isActive={isActive}
-              fullLoad={item.key === "video"}
               className={cn(
                 "flex flex-1 flex-col items-center gap-0.5 rounded-lg px-1 py-1.5 text-xs font-medium",
                 "md:flex-none md:flex-row md:gap-3 md:rounded-[11px] md:px-3.5 md:py-[11px] md:text-[15px] md:whitespace-nowrap pointer-coarse:md:min-h-11",
@@ -779,10 +771,9 @@ function NewWord({ label, dir }: { label: string; dir: "ltr" | "rtl" }) {
  * the instant it is pressed (see LinkPendingMarker) rather than sitting
  * unchanged until the next page arrives.
  *
- * `fullLoad` renders a plain link, so the browser loads the page anew. Video dictation needs it: its
- * routes alone are served with YouTube in the Content-Security-Policy (src/middleware.ts, needsYouTube),
- * and a policy belongs to the document that was loaded, not to the route shown in it. A soft
- * navigation from another page keeps that page's policy, which blocks the thumbnails and the player.
+ * `fullLoad` renders a plain link, so the browser loads the page anew. No menu item uses it since
+ * 2026-12-13: Video dictation needed it while only its own routes listed YouTube in the
+ * Content-Security-Policy; every page lists it now (src/middleware.ts, WITH_YOUTUBE).
  */
 function SidebarLink({
   href,
