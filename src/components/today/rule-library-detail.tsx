@@ -30,6 +30,8 @@ import { cn } from "@/lib/utils";
  * them): a rule not met yet says so in a small note and shows the examples it is taught with, and every page has
  * arrows to the rules around it.
  */
+import stopStyles from "@/components/word-stops/word-stop.module.css";
+
 export interface RulePreview {
   /** The learner has not met this rule yet: the page says it is a preview. */
   unmet: boolean;
@@ -48,6 +50,8 @@ export function RuleLibraryDetail({
   notice = [],
   noticeFrom = "examples",
   preview,
+  backLabel,
+  stopLook = false,
 }: {
   ruleId: string;
   /** What the rule teaches, read on the server (see RulePageOne). */
@@ -66,6 +70,10 @@ export function RuleLibraryDetail({
   noticeFrom?: "story" | "examples";
   /** Set for an admin: the note on a rule not met yet, and the arrows to the rules around it. */
   preview?: RulePreview | undefined;
+  /** The back link's words when it does not go to the library (opened from a grammar stop: «المحطة»). */
+  backLabel?: string;
+  /** Opened from a grammar stop of the words map (permission wordStops): the stop's buttons. */
+  stopLook?: boolean;
 }) {
   const copy = ruleStrings(locale);
   const rule = ruleById(ruleId);
@@ -84,14 +92,19 @@ export function RuleLibraryDetail({
     <Link
       href={practiceHref}
       prefetch={false}
-      className={cn(buttonVariants({ size: "lg" }), "w-full")}
+      className={stopLook ? stopStyles.big : cn(buttonVariants({ size: "lg" }), "w-full")}
     >
       <span dir="auto">{fill(copy.practiceRule, { n: practiceCount })}</span>
     </Link>
   );
 
   return (
-    <section className="app-shell bg-background flex min-h-svh flex-col px-5 pt-5 pb-6 sm:px-8">
+    <section
+      className={cn(
+        "app-shell bg-background flex min-h-svh flex-col px-5 pt-5 pb-6 sm:px-8",
+        stopLook && stopStyles.ruleLook,
+      )}
+    >
       <div className="flex min-h-9 items-center justify-between gap-3">
         <Link
           href={backHref}
@@ -99,7 +112,7 @@ export function RuleLibraryDetail({
           className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm font-medium"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
-          <span dir="auto">{copy.myRules}</span>
+          <span dir="auto">{backLabel ?? copy.myRules}</span>
         </Link>
         <span className="flex items-center gap-3">
           {preview?.unmet && (
@@ -135,7 +148,11 @@ export function RuleLibraryDetail({
                   <button
                     type="button"
                     onClick={() => setPage(2)}
-                    className={cn(buttonVariants({ size: "lg", variant: "outline" }), "w-full")}
+                    className={
+                      stopLook
+                        ? stopStyles.outline
+                        : cn(buttonVariants({ size: "lg", variant: "outline" }), "w-full")
+                    }
                   >
                     <span dir="auto">{copy.exceptionsButton}</span>
                   </button>

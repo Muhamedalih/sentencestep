@@ -10,6 +10,8 @@ import { LEARN_ITEMS, NOTICE_SENTENCES } from "@/lib/daily-rule/visit";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { getCurrentUser } from "@/lib/supabase/auth";
+import { wordStopFromParam } from "@/lib/word-stops";
+import { wordStopStrings } from "@/lib/word-stops/strings";
 import { fetchLearnerRuleStates } from "@/lib/supabase/queries/learner-rules";
 
 // Which rules the learner has met changes with every answer, and the page is per learner.
@@ -30,7 +32,7 @@ export default async function RuleLibraryPage({
   searchParams,
 }: {
   params: Promise<{ ruleId: string }>;
-  searchParams: Promise<{ practice?: string }>;
+  searchParams: Promise<{ practice?: string; stop?: string }>;
 }) {
   const [features, user, locale] = await Promise.all([
     getEffectiveFeatures(),
@@ -61,14 +63,18 @@ export default async function RuleLibraryPage({
       }
     : undefined;
 
-  const { practice } = await searchParams;
+  const { practice, stop: stopParam } = await searchParams;
+  // Opened from a grammar stop of the words map: back goes to the stop, and so does the end of the practice.
+  const fromStop = features.rollouts.wordStops ? wordStopFromParam(stopParam, ruleId) : null;
   return (
     <RuleLibraryDetail
       ruleId={ruleId}
       teach={teachFor(ruleId)}
       locale={locale}
-      backHref="/learn/rules"
-      practiceHref={`/learn/today/rule?practice=${encodeURIComponent(ruleId)}`}
+      backHref={fromStop?.href ?? "/learn/rules"}
+      backLabel={fromStop ? wordStopStrings(locale).backToStop : undefined}
+      stopLook={Boolean(fromStop)}
+      practiceHref={`/learn/today/rule?practice=${encodeURIComponent(ruleId)}${fromStop ? `&stop=${fromStop.param}` : ""}`}
       practiceCount={LEARN_ITEMS}
       noSentences={practice === "none"}
       notice={met ? [] : preparedItemsForCard(rule).slice(0, NOTICE_SENTENCES)}

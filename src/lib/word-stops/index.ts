@@ -75,3 +75,19 @@ export function stopSentences(stop: WordStop): { text: string; voiceId: string }
     ...stop.questions.map(answeredSentence),
   ].map((text, index) => ({ text, voiceId: preparedVoiceIdOf(preparedNarratorAt(index)) }));
 }
+
+/**
+ * The «stop=<topic>:<n>» of the rule page and its practice (opened from a grammar stop): that stop, only when
+ * it teaches this rule, with the way back to it. Anything else is ignored.
+ */
+export function wordStopFromParam(
+  param: string | undefined,
+  ruleId: string,
+): { href: string; param: string } | null {
+  const match = /^([a-z0-9-]{1,60}):([1-9])$/.exec(param ?? "");
+  if (!match) return null;
+  const [, topicId, n] = match;
+  const stop = wordStopAt(topicId!, Number(n));
+  if (!stop || stop.ruleId !== ruleId) return null;
+  return { href: `/learn/word-lists/${topicId}/stop/${n}`, param: `${topicId}:${n}` };
+}
