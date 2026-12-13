@@ -89,9 +89,15 @@ export const LessonSettings = forwardRef<
     touchReplay?: boolean;
     /** Only a sound button, visible on every screen (the opening lesson's «مشهدك»): no speed, no settings. */
     minimal?: boolean;
+    /**
+     * Permission listenFromHere: a «من موضعي» button beside the others (plays the
+     * sentence from the word being typed) and a settings row that turns the
+     * automatic replay after a pause on or off. Absent: nothing changes.
+     */
+    fromHere?: { onPress: () => void; autoResume: boolean; onToggleAutoResume: () => void };
   }
 >(function LessonSettings(
-  { inputRef, className, touchReplay = true, minimal = false, ...pronunciation },
+  { inputRef, className, touchReplay = true, minimal = false, fromHere, ...pronunciation },
   ref,
 ) {
   const { t, dir } = useLocale();
@@ -127,6 +133,8 @@ export const LessonSettings = forwardRef<
     () => ({
       stop: () => pronunciationRef.current?.stop(),
       replay: () => pronunciationRef.current?.replay(),
+      playFrom: (from) => pronunciationRef.current?.playFrom(from),
+      isBusy: () => pronunciationRef.current?.isBusy() ?? false,
     }),
     [],
   );
@@ -134,7 +142,8 @@ export const LessonSettings = forwardRef<
   const showSpeed = isActive && !minimal;
   const showReplay = status.supported;
   const showKeySounds = soundSettings.enabled && soundSettings.volume > 0;
-  const hasAnyRow = !minimal && (showSpeed || showReplay || showKeySounds);
+  const showAutoResume = Boolean(fromHere) && showReplay && !minimal;
+  const hasAnyRow = !minimal && (showSpeed || showReplay || showKeySounds || showAutoResume);
   const audioBusy = status.loading || status.playing;
 
   // Closes on a press anywhere outside, and on Escape. Escape is only
@@ -259,6 +268,31 @@ export const LessonSettings = forwardRef<
           )}
         </button>
       )}
+      {fromHere && showReplay && !minimal && (
+        <button
+          type="button"
+          onMouseDown={keepInputFocus}
+          onClick={() => {
+            fromHere.onPress();
+            inputRef?.current?.focus();
+          }}
+          disabled={status.loading}
+          aria-label={t.lessonSettings.fromHereTitle}
+          title={t.lessonSettings.fromHereTitle}
+          className={cn(
+            "border-border/60 bg-background/85 text-muted-foreground flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3 text-sm font-semibold shadow-sm backdrop-blur-md outline-none disabled:opacity-60",
+            "hover:border-border hover:text-foreground transition-[transform,color,border-color] duration-200 active:scale-[0.97]",
+            "focus-visible:ring-ring focus-visible:ring-2",
+            "pointer-coarse:size-14 pointer-coarse:rounded-full pointer-coarse:border-0 pointer-coarse:bg-[var(--lesson-secondary)] pointer-coarse:px-0 pointer-coarse:text-[var(--lesson-icon)]",
+            phoneUx && "max-md:pointer-coarse:size-11",
+          )}
+        >
+          <FromHereIcon className="size-4 pointer-coarse:size-6" />
+          <span className="pointer-coarse:hidden" dir={dir}>
+            {t.lessonSettings.fromHereLabel}
+          </span>
+        </button>
+      )}
       {showSpeed && (
         <button
           type="button"
@@ -292,7 +326,7 @@ export const LessonSettings = forwardRef<
           className={cn(
             "border-border/60 bg-background/85 text-muted-foreground relative flex size-9 shrink-0 items-center justify-center rounded-lg border shadow-sm backdrop-blur-md pointer-coarse:size-12",
             phoneUx && "max-md:size-11 max-md:pointer-coarse:size-11",
-            !showKeySounds && "pointer-coarse:hidden",
+            !showKeySounds && !showAutoResume && "pointer-coarse:hidden",
             "transition-[transform,box-shadow,border-color,color] duration-200 ease-out",
             "hover:border-border hover:text-foreground hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.97]",
             "focus-visible:ring-ring focus-visible:ring-offset-background outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
@@ -398,6 +432,38 @@ export const LessonSettings = forwardRef<
                   />
                 )}
 
+                {showAutoResume && fromHere && (
+                  <SettingRow
+                    icon={<FromHereIcon className="size-[18px]" />}
+                    title={t.lessonSettings.autoResumeTitle}
+                    description={t.lessonSettings.autoResumeDescription}
+                    action={
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={fromHere.autoResume}
+                        aria-label={t.lessonSettings.autoResumeTitle}
+                        onClick={() => {
+                          fromHere.onToggleAutoResume();
+                          inputRef?.current?.focus();
+                        }}
+                        className={cn(
+                          "focus-visible:ring-ring relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 outline-none before:absolute before:-inset-3 before:content-[''] focus-visible:ring-2",
+                          fromHere.autoResume ? "bg-[var(--lesson-primary)]" : "bg-foreground/25",
+                        )}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "absolute top-0.5 size-5 rounded-full bg-white shadow transition-all duration-200",
+                            fromHere.autoResume ? "left-[22px]" : "left-0.5",
+                          )}
+                        />
+                      </button>
+                    }
+                  />
+                )}
+
                 {showKeySounds && (
                   <SettingRow
                     icon={
@@ -463,6 +529,24 @@ export const LessonSettings = forwardRef<
     </div>
   );
 });
+
+/** «من موضعي»: a bar (where you are) and a play triangle after it — the approved mock-up's icon. */
+function FromHereIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M5 5v14" />
+      <path d="M10 6l9 6-9 6z" fill="currentColor" />
+    </svg>
+  );
+}
 
 /**
  * A short list of choices (voice speed, typing-sound tone) as one row of

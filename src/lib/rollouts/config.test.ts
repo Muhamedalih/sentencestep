@@ -279,6 +279,8 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     phoneSwipeTabs: false,
     passagesTextsFirst: false,
     tonightSentence: false,
+    wordTapMeaning: false,
+    listenFromHere: false,
   });
 });
 

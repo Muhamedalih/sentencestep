@@ -1405,6 +1405,19 @@ export interface Dictionary {
     replayDescriptionShift: string;
     /** The replay row's button. */
     replayAction: string;
+    /** listenFromHere: the button that plays the sentence again from the word being typed. */
+    fromHereLabel: string;
+    /** Its title/tooltip (mentions Ctrl+Space). */
+    fromHereTitle: string;
+    /** The small tag while it plays; {word} is the word it starts from. */
+    replayingFrom: string;
+    /** The same tag when it started by itself after a pause. */
+    replayingFromAuto: string;
+    /** Settings row: the automatic replay after two seconds without typing. */
+    autoResumeTitle: string;
+    autoResumeDescription: string;
+    /** wordTapMeaning: the speaker button inside a word's meaning bubble. */
+    sayWord: string;
     keySoundsTitle: string;
     keySoundsDescription: string;
     /** Accessible name of the tone picker under the typing-sounds switch (the three options are the names below). */

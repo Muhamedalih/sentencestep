@@ -118,6 +118,14 @@ export function useAudioClip(src?: string | null, options?: UseAudioClipOptions)
        * whole clip from 0, exactly as before this parameter existed.
        */
       range?: { start: number; end: number },
+      /**
+       * Plays from a point inside the clip to its end (the lesson's «من موضعي»,
+       * see PronunciationButton's playFrom): `seconds` when the word's real
+       * start is known, else `fraction` of the clip's length (an estimate from
+       * the word's place in the sentence), started a quarter second early so
+       * the word is never clipped. Ignored when `range` is given.
+       */
+      from?: { seconds?: number; fraction?: number },
     ) => {
       // Lets a caller play a just-resolved URL immediately in the same tick
       // it learned it, rather than waiting a render cycle for `src` (passed
@@ -250,6 +258,19 @@ export function useAudioClip(src?: string | null, options?: UseAudioClipOptions)
           for (const name of events) window.addEventListener(name, onGesture, true);
         }
 
+        const fraction = range ? undefined : from?.fraction;
+        if (resumeFromSeconds === 0 && fraction !== undefined && fraction > 0) {
+          on(
+            "loadedmetadata",
+            () => {
+              if (isCurrent() && Number.isFinite(audio.duration)) {
+                audio.currentTime = Math.max(0, fraction * audio.duration - 0.25);
+              }
+            },
+            { once: true },
+          );
+        }
+
         if (resumeFromSeconds > 0) {
           on(
             "loadedmetadata",
@@ -332,7 +353,7 @@ export function useAudioClip(src?: string | null, options?: UseAudioClipOptions)
         });
       }
 
-      attempt(resolvedSrc, maxRetries, range?.start ?? 0);
+      attempt(resolvedSrc, maxRetries, range?.start ?? Math.max(0, from?.seconds ?? 0));
     },
     [src, maxRetries, retryDelayMs, shared],
   );
