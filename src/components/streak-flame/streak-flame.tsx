@@ -132,6 +132,13 @@ export function StreakFlame({
         if (state && state !== "miss" && state !== "today") {
           tone((NOTES[reached] ?? 440) * (state === "frozen" ? 0.5 : 1));
           vibrate(8);
+        } else if (state === "miss") {
+          // An empty day still answers the spark: a soft, hollow echo (two quiet low notes) and a
+          // lighter tap, so a first day's climb is not silent.
+          const base = (NOTES[reached] ?? 440) / 2;
+          tone(base, 0.45, 0.022, "triangle");
+          window.setTimeout(() => tone(base * 1.5, 0.5, 0.012, "sine"), 90);
+          vibrate(4);
         }
       }
       lastStep.current = reached;
