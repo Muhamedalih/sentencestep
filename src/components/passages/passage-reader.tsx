@@ -17,7 +17,7 @@ import { SeriesRatingPrompt } from "@/components/passages/series-rating-prompt";
 import { PassageText } from "@/components/passages/passage-text";
 import { EpisodeStrip, type EpisodeStripInfo } from "@/components/passages/episode-strip";
 import { PassageTips } from "@/components/passages/passage-tips";
-import { PassageListenWave } from "@/components/passages/passage-listen-wave";
+import { PassageListenDisc, PassageListenWave } from "@/components/passages/passage-listen-wave";
 import { SeriesIntro } from "@/components/passages/series-intro";
 import { SeriesGuessStage, SeriesReveal } from "@/components/passages/series-stage";
 import type { PassageSeriesStages } from "@/components/passages/series-stage-props";
@@ -213,6 +213,20 @@ export function PassageReader({
     }
     if (Math.abs(by) > 4) window.scrollBy({ top: by, behavior: reducedMotion ? "auto" : "smooth" });
   }, [translationDock, followIndex, reducedMotion]);
+
+  /** «Check yourself» is on screen (permission translationDock): the floating listen button steps aside. */
+  const [checkInView, setCheckInView] = useState(false);
+  useEffect(() => {
+    setCheckInView(false);
+    if (!translationDock || phase !== "read") return;
+    const check = document.getElementById("passage-check");
+    if (!check) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setCheckInView(Boolean(entry?.isIntersecting)),
+    );
+    observer.observe(check);
+    return () => observer.disconnect();
+  }, [translationDock, phase, sectionIndex, complete, examOpen]);
 
   // Listen-only needs a whole part's audio; until the question is answered the text stays hidden.
   const listenOnlyActive = prefs.listenOnly && audio.hasAudio && !revealed;
@@ -595,9 +609,10 @@ export function PassageReader({
   const recalling = checking && Boolean(activeQuestion) && !answers[activeQuestion?.id ?? ""];
 
   // The listen button at the bottom: while the part is read, not over a question, the exam, the end
-  // or listen-only (which has its own player).
-  const waveShown =
-    translationDock && audio.hasAudio && !listenOnlyActive && !checking && !complete && !examOpen;
+  // or listen-only (which has its own player). Once «Check yourself» is on screen it steps aside and
+  // the small disc beside that button takes over.
+  const listenAtHand = translationDock && audio.hasAudio && !listenOnlyActive;
+  const waveShown = listenAtHand && !checking && !complete && !examOpen;
   const toggleReading = () => {
     if (readingActive) audio.pause();
     else if (readingThrough) audio.resume();
@@ -761,7 +776,8 @@ export function PassageReader({
                 )}
               </div>
 
-              {audio.hasAudio && !listenOnlyActive && (
+              {/* With the listen button at the bottom (permission translationDock) this one is not needed. */}
+              {audio.hasAudio && !listenOnlyActive && !translationDock && (
                 <PassageButton
                   variant={readingActive ? "quiet" : "primary"}
                   size="lg"
@@ -832,7 +848,15 @@ export function PassageReader({
             </div>
 
             {phase === "read" && (
-              <div id="passage-check" className="mt-12 flex justify-center">
+              <div id="passage-check" className="mt-12 flex items-center justify-center gap-3">
+                {listenAtHand && (
+                  <PassageListenDisc
+                    reading={readingActive}
+                    loading={audio.loading}
+                    onToggle={toggleReading}
+                    shown={checkInView}
+                  />
+                )}
                 <PassageButton
                   size="lg"
                   keyHint="↵"
@@ -883,6 +907,7 @@ export function PassageReader({
           reading={readingActive}
           loading={audio.loading}
           onToggle={toggleReading}
+          hidden={phase === "read" && checkInView}
         />
       )}
 
