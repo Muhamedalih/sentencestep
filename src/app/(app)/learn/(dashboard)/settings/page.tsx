@@ -12,6 +12,7 @@ import { PasswordForm } from "@/components/settings/password-form";
 import { PushNotificationsForm } from "@/components/settings/push-notifications-form";
 import { RateAppCard } from "@/components/settings/rate-app-card";
 import { SettingsTabs } from "@/components/settings/settings-tabs";
+import { StreakFlameTry } from "@/components/streak-flame/streak-flame-try";
 import { ReportProblemButton } from "@/components/app/report-problem-button";
 import { StartingLevelForm } from "@/components/settings/starting-level-form";
 import { BackButton } from "@/components/layout/back-button";
@@ -196,6 +197,8 @@ export default async function SettingsPage({
   // The phone side menu (permission phoneProfileBar) opens one section alone: ?tab=<id> shows that
   // section on its own page under a back arrow and its name, without the tab row.
   const rolloutAccess = await getRolloutAccess();
+  // Admins: a card to try the streak flame on demand (Settings page).
+  const flameTry = (await isAdmin()) ? <StreakFlameTry /> : null;
   // Permission profileLaptop: on a laptop the same pages sit beside a fixed menu column, and Settings
   // with no tab opens the Profile page.
   const laptop = rolloutAccess.profileV2 && rolloutAccess.profileLaptop;
@@ -256,7 +259,15 @@ export default async function SettingsPage({
           </>
         ),
       },
-      settings: { label: s2.settings, content: <SettingsHub /> },
+      settings: {
+        label: s2.settings,
+        content: (
+          <>
+            <SettingsHub />
+            {flameTry}
+          </>
+        ),
+      },
       preferences: {
         wide: "md:max-w-[1000px] md:[&_[data-slot=card]]:gap-7 md:[&_[data-slot=card]]:py-9 md:[&_[data-slot=card-header]]:px-9 md:[&_[data-slot=card-content]]:px-9 md:[&_[data-slot=card-footer]]:px-9 md:[&_[data-slot=card-title]]:text-[22px] md:[&_[data-slot=card-description]]:text-[16px] md:[&_.text-sm]:text-[16px] md:[&_.text-xs]:text-[14px] md:[&_button[type=submit]]:h-12 md:[&_button[type=submit]]:rounded-full md:[&_button[type=submit]]:px-8 md:[&_button[type=submit]]:text-[16px]",
         label: t.settings.tabPreferences,
@@ -351,6 +362,7 @@ export default async function SettingsPage({
       </div>
 
       <SettingsTabs defaultTab="profile" tabs={tabs} />
+      {flameTry && <div className="mt-8 max-w-xl">{flameTry}</div>}
     </div>
   );
 }

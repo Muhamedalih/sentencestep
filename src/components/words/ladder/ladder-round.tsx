@@ -40,6 +40,9 @@ import { languageOfContentId } from "@/lib/learn-language";
 import { splitAroundWord } from "@/lib/passages/text";
 import { cn } from "@/lib/utils";
 import { recordBankWordAction } from "@/lib/word-bank/actions";
+import { lightStreakForWordsAction } from "@/lib/streak-flame/actions";
+import { announceStreakLit } from "@/lib/streak-flame/signal";
+import { todayLocalISODate } from "@/lib/progress/streak";
 import { scrambleLetters } from "@/lib/word-ladder/options";
 import {
   shouldAskRoundsRating,
@@ -186,6 +189,7 @@ export function LadderRound({
   const reducedMotion = useReducedMotion() ?? false;
   // Permission wordsFinishFan: the finish page as the stack of cards.
   const finishFan = useFeatures().rollouts.wordsFinishFan;
+  const streakFlame = useFeatures().rollouts.streakFlame;
   const byId = useMemo(() => new Map(words.map((word) => [word.id, word])), [words]);
   const seed = useMemo(
     () => `${group.id}:${words.map((word) => word.id).join(",")}`,
@@ -258,6 +262,19 @@ export function LadderRound({
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the last screen is done
   }, [finished]);
+
+  // Permission streakFlame: a finished round lights the day's streak (once), and the flame shows.
+  const flameAsked = useRef(false);
+  useEffect(() => {
+    if (!finished || exam || !streakFlame || flameAsked.current) return;
+    flameAsked.current = true;
+    const todayISO = todayLocalISODate();
+    lightStreakForWordsAction(todayISO)
+      .then((lit) => {
+        if (lit) announceStreakLit({ ...lit, todayISO });
+      })
+      .catch(() => {});
+  }, [finished, exam, streakFlame]);
 
   /** The sound of an answer, the moment it is given: the soft achievement sound for a right one, the error tick for a wrong one. */
   const answered = useCallback(
