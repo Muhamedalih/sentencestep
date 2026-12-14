@@ -17,11 +17,16 @@ import { SeriesRatingPrompt } from "@/components/passages/series-rating-prompt";
 import { PassageText } from "@/components/passages/passage-text";
 import { EpisodeStrip, type EpisodeStripInfo } from "@/components/passages/episode-strip";
 import { PassageTips } from "@/components/passages/passage-tips";
+import {
+  PassageTranslationBarButton,
+  PassageTranslationDock,
+} from "@/components/passages/passage-translation-dock";
 import { SeriesIntro } from "@/components/passages/series-intro";
 import { SeriesGuessStage, SeriesReveal } from "@/components/passages/series-stage";
 import type { PassageSeriesStages } from "@/components/passages/series-stage-props";
 import { ShiftReplayHint } from "@/components/learning/shift-replay-hint";
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { usePronunciationSettings } from "@/components/providers/pronunciation-settings-provider";
 import { useEnterToContinue } from "@/hooks/use-enter-to-continue";
@@ -35,6 +40,7 @@ import {
 import { episodeOf, seriesSectionLabels } from "@/lib/passages/series";
 import { questTitle } from "@/lib/features/quest-labels";
 import { savePassageProgressAction } from "@/lib/passages/actions";
+import { keyWordMatcher, keyWordsIn } from "@/lib/passages/key-words";
 import { posterArtFor } from "@/lib/passages/art";
 import { readGuess, writeGuess, type StoredGuess } from "@/lib/passages/series-guess";
 import { guessStrings } from "@/lib/passages/series-guess-strings";
@@ -150,8 +156,53 @@ export function PassageReader({
   const section = passage.sections[sectionIndex] as PassageSection | undefined;
   const showTranslation = prefs.translation && translationAvailable;
 
+  // The translation bar (permission translationDock): the text stays one paragraph and the
+  // translation of the sentence being read sits in a bar at the bottom; «Full translation» shows the
+  // part chunk by chunk instead. The episode's words are marked in the text (the page loads them).
+  const translationDock = useFeatures().rollouts.translationDock;
+  const keyWords = useMemo(
+    () => (translationDock ? keyWordMatcher(passage.words) : null),
+    [translationDock, passage.words],
+  );
+  const [fullTranslation, setFullTranslation] = useState(false);
+  const [dockHeight, setDockHeight] = useState(0);
+  /** The sentence the bar shows when nothing is playing: the last one heard or tapped in this part. */
+  const [barIndex, setBarIndex] = useState<number | null>(null);
+  /** A marked word the learner tapped, shown in the bar instead of the sentence's first one. */
+  const [tappedWord, setTappedWord] = useState<{ index: number; word: string } | null>(null);
+
   const audio = usePassageAudio(section?.sentences ?? [], prefs.rate);
   const { stop: stopAudio } = audio;
+
+  useEffect(() => {
+    if (audio.activeIndex !== null) setBarIndex(audio.activeIndex);
+  }, [audio.activeIndex]);
+  // A new part starts with an empty bar.
+  useEffect(() => {
+    setBarIndex(null);
+    setTappedWord(null);
+  }, [sectionIndex]);
+
+  // While the part is read aloud with the translation bar, the page follows the voice: a sentence that
+  // would be hidden behind the bar (or under the header) is brought to a third of the way down.
+  const followVoice = translationDock && showTranslation && audio.readingThrough;
+  useEffect(() => {
+    if (!followVoice || audio.activeIndex === null) return;
+    const span = document.querySelector<HTMLElement>(
+      `#passage-text [data-sentence="${audio.activeIndex}"][lang="en"]`,
+    );
+    if (!span) return;
+    const box = span.getBoundingClientRect();
+    const visibleBottom = window.innerHeight - dockHeight - 16;
+    if (box.bottom > visibleBottom || box.top < 120) {
+      window.scrollBy({
+        top: box.top - window.innerHeight * 0.3,
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    }
+    // dockHeight is left out on purpose: only a new sentence moves the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [followVoice, audio.activeIndex, fullTranslation, reducedMotion]);
 
   // Listen-only needs a whole part's audio; until the question is answered the text stays hidden.
   const listenOnlyActive = prefs.listenOnly && audio.hasAudio && !revealed;
@@ -528,6 +579,22 @@ export function PassageReader({
   const showStrip = episodeStrip !== null && !complete && !examOpen;
   const recalling = checking && Boolean(activeQuestion) && !answers[activeQuestion?.id ?? ""];
 
+  // The bar is there while the part is read with the translation on; a question, the exam, the end,
+  // listen-only and «Full translation» put it away (the question card takes its place).
+  const dockLayout = translationDock && showTranslation && !listenOnlyActive;
+  const dockShown = dockLayout && !fullTranslation && !checking && !complete && !examOpen;
+  const barSentence = barIndex === null ? null : (section.sentences[barIndex] ?? null);
+  const barWordKey =
+    barSentence && keyWords
+      ? tappedWord?.index === barIndex
+        ? tappedWord.word
+        : (keyWordsIn(barSentence.en, keyWords)[0] ?? null)
+      : null;
+  const barWord =
+    barWordKey && keyWords?.meanings.get(barWordKey)
+      ? { word: barWordKey, meaning: keyWords.meanings.get(barWordKey)! }
+      : null;
+
   return (
     <div className="bg-background text-foreground relative isolate min-h-svh">
       <PassageBackdrop src={passage.backgroundUrl} />
@@ -596,7 +663,15 @@ export function PassageReader({
           // measured room takes over from this first guess as soon as the card is on screen).
           checking ? "pb-[26rem]" : complete && seasonEnd ? "pb-10 lg:pb-6" : "pb-16",
         )}
-        style={checking && dockSpace > 0 ? { paddingBottom: dockSpace + 56 } : undefined}
+        style={
+          checking && dockSpace > 0
+            ? { paddingBottom: dockSpace + 56 }
+            : dockShown && dockHeight > 0
+              ? { paddingBottom: dockHeight + 32 }
+              : fullTranslation && dockLayout && !checking
+                ? { paddingBottom: 96 }
+                : undefined
+        }
       >
         {complete && guessFirst ? null : complete ? (
           <motion.div
@@ -638,7 +713,13 @@ export function PassageReader({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25 }}
           >
-            <div className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+            <div
+              className={cn(
+                "mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4",
+                // With the translation bar the text is one centred column (the approved mock-up).
+                translationDock && "mx-auto max-w-[45rem]",
+              )}
+            >
               <div className="min-w-0">
                 <p
                   className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold tracking-[0.14em] uppercase"
@@ -707,35 +788,42 @@ export function PassageReader({
               </p>
             )}
 
-            {listenOnlyActive ? (
-              <PassageListenStage
-                sentences={section.sentences}
-                audio={audio}
-                onShowText={() => setRevealed(true)}
-              />
-            ) : (
-              <motion.div
-                key={revealed && prefs.listenOnly ? "revealed" : "text"}
-                initial={reducedMotion || !(revealed && prefs.listenOnly) ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.4 }}
-              >
-                <PassageText
+            <div className={cn(translationDock && "mx-auto max-w-[45rem]")}>
+              {listenOnlyActive ? (
+                <PassageListenStage
                   sentences={section.sentences}
-                  speakers={speakers}
-                  activeIndex={audio.activeIndex}
-                  readingAloud={audio.readingThrough && audio.activeIndex !== null}
-                  speaking={audio.playing && !audio.loading}
-                  getProgress={audio.getProgress}
-                  canPlay={audio.hasAudio}
-                  onPlay={audio.playLine}
-                  showTranslation={showTranslation}
-                  evidenceIndex={evidenceIndex}
-                  blurred={recalling}
-                  pauseMarks={pauseMarks}
+                  audio={audio}
+                  onShowText={() => setRevealed(true)}
                 />
-              </motion.div>
-            )}
+              ) : (
+                <motion.div
+                  key={revealed && prefs.listenOnly ? "revealed" : "text"}
+                  initial={
+                    reducedMotion || !(revealed && prefs.listenOnly) ? false : { opacity: 0 }
+                  }
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.4 }}
+                >
+                  <PassageText
+                    sentences={section.sentences}
+                    speakers={speakers}
+                    activeIndex={audio.activeIndex}
+                    readingAloud={audio.readingThrough && audio.activeIndex !== null}
+                    speaking={audio.playing && !audio.loading}
+                    getProgress={audio.getProgress}
+                    canPlay={audio.hasAudio}
+                    onPlay={audio.playLine}
+                    showTranslation={showTranslation}
+                    evidenceIndex={evidenceIndex}
+                    blurred={recalling}
+                    pauseMarks={pauseMarks}
+                    layout={dockLayout ? (fullTranslation ? "chunks" : "dock") : "columns"}
+                    keyWords={keyWords}
+                    onWordTap={(word, index) => setTappedWord({ word, index })}
+                  />
+                </motion.div>
+              )}
+            </div>
 
             {phase === "read" && (
               <div className="mt-12 flex justify-center">
@@ -784,8 +872,25 @@ export function PassageReader({
         </motion.div>
       )}
 
-      {/* "Shift — to replay the audio", on a laptop or a tablet (a phone has no Shift key). */}
-      {shiftReplayEnabled && <ShiftReplayHint showOnTablet />}
+      {dockLayout && !complete && !examOpen && (
+        <PassageTranslationDock
+          sentence={barSentence}
+          index={barIndex}
+          word={barWord}
+          playing={audio.playing && !audio.loading}
+          hidden={!dockShown}
+          shiftHint={shiftReplayEnabled}
+          onOpenAll={() => setFullTranslation(true)}
+          onHeight={setDockHeight}
+        />
+      )}
+      {dockLayout && fullTranslation && !checking && !complete && !examOpen && (
+        <PassageTranslationBarButton onClick={() => setFullTranslation(false)} />
+      )}
+
+      {/* "Shift — to replay the audio", on a laptop or a tablet (a phone has no Shift key). With the
+          translation bar up it sits inside the bar instead. */}
+      {shiftReplayEnabled && !dockShown && <ShiftReplayHint showOnTablet />}
 
       {showTips && !introOpen && <PassageTips onStart={dismissTips} />}
 

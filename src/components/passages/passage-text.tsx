@@ -1,8 +1,9 @@
 "use client";
 
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment, useEffect, useMemo, useRef } from "react";
 
-import { speakerClassFor } from "@/lib/passages/art";
+import { speakerBorderClassFor, speakerClassFor } from "@/lib/passages/art";
+import { chunkSentences, markKeyWords, type KeyWordMatcher } from "@/lib/passages/key-words";
 import type { PauseMark } from "@/lib/passages/narration-pauses";
 import { passageTextSizeFor } from "@/lib/passages/text";
 import type { PassageTextSize } from "@/lib/passages/text";
@@ -49,14 +50,35 @@ interface PassageTextProps {
   blurred: boolean;
   /** Where the narrator will pause, by sentence id — given only to an admin, who sees small dots there; absent for a learner. */
   pauseMarks?: Record<string, PauseMark>;
+  /**
+   * How the translation is laid out (permission translationDock). "columns" (the default): the Arabic in
+   * a second column beside the text, as before. "dock": the text alone, one clean paragraph — the
+   * translation is in the bar at the bottom (PassageTranslationDock). "chunks": «Full translation», the
+   * part split into chunks (a narrator paragraph of up to two sentences, or one character's lines), each
+   * with its Arabic right under it behind a thin rule in the character's colour.
+   */
+  layout?: "columns" | "dock" | "chunks";
+  /** The episode's own words (permission translationDock): marked in the English with a dotted line. */
+  keyWords?: KeyWordMatcher | null;
+  /** A marked word was tapped (its sentence plays as well): the bar shows that word. */
+  onWordTap?: (word: string, index: number) => void;
 }
 
 /**
  * A sentence's English, with — for an admin only — the small dots that show where the narrator pauses.
  * The dots are aria-hidden and cannot be selected, so they are never read out or copied.
  */
-function EnglishText({ text, mark }: { text: string; mark?: PauseMark }) {
-  if (!mark) return <>{text}</>;
+function EnglishText({
+  text,
+  mark,
+  keyWords,
+}: {
+  text: string;
+  mark?: PauseMark;
+  keyWords?: KeyWordMatcher | null;
+}) {
+  const words = (part: string) => (keyWords ? markKeyWords(part, keyWords, KeyWord) : part);
+  if (!mark) return <>{words(text)}</>;
   const parts = text.split(/(\s+)/);
   let seen = 0;
   let split = parts.length;
@@ -81,11 +103,23 @@ function EnglishText({ text, mark }: { text: string; mark?: PauseMark }) {
   );
   return (
     <>
-      {parts.slice(0, split).join("")}
+      {words(parts.slice(0, split).join(""))}
       {dots}
       {parts.slice(split).join("").trimStart() ? " " : null}
-      {parts.slice(split).join("").trimStart()}
+      {words(parts.slice(split).join("").trimStart())}
     </>
+  );
+}
+
+/** One of the episode's words in the English: a little heavier, with a dotted line under it; tapping it shows it in the translation bar. */
+function KeyWord({ text, word }: { text: string; word: string }) {
+  return (
+    <span
+      data-key-word={word}
+      className="font-semibold underline decoration-current/45 decoration-dotted decoration-[1.5px] underline-offset-[0.3em]"
+    >
+      {text}
+    </span>
   );
 }
 
@@ -126,8 +160,12 @@ export function PassageText({
   evidenceIndex,
   blurred,
   pauseMarks,
+  layout = "columns",
+  keyWords = null,
+  onWordTap,
 }: PassageTextProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const chunks = useMemo(() => chunkSentences(sentences), [sentences]);
   const size =
     TEXT_SIZES[
       passageTextSizeFor(sentences.reduce((sum, sentence) => sum + sentence.en.length, 0))
@@ -154,62 +192,141 @@ export function PassageText({
   }, [activeIndex, speaking, getProgress]);
 
   function renderSentences(language: "en" | "ar") {
-    return sentences.map((sentence, index) => {
-      const active = activeIndex === index;
-      const evidence = evidenceIndex === index;
-      const faded = (readingAloud && !active) || (evidenceIndex !== null && !evidence);
-      const showSpeaker =
-        Boolean(sentence.speaker) && sentence.speaker !== sentences[index - 1]?.speaker;
-      const speakerIndex = sentence.speaker ? speakers.indexOf(sentence.speaker) : -1;
+    return sentences.map((sentence, index) => renderOne(sentence, index, language));
+  }
 
-      return (
-        <Fragment key={sentence.id}>
-          <span
-            id={language === "en" ? `sentence-${index}` : undefined}
-            data-sentence={index}
-            data-state={evidence ? "evidence" : active ? "active" : "idle"}
-            data-faded={faded ? "true" : "false"}
-            lang={language}
-            role={canPlay ? "button" : undefined}
-            tabIndex={canPlay ? 0 : undefined}
-            aria-current={active ? "true" : undefined}
-            onClick={canPlay ? () => onPlay(index) : undefined}
-            onKeyDown={
-              canPlay
-                ? (event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      onPlay(index);
-                    }
+  function renderOne(
+    sentence: PassageSentence,
+    index: number,
+    language: "en" | "ar",
+    // The Arabic under a chunk: no name in front (the rule's colour says who speaks), and it never
+    // steps back on its own — the whole chunk's Arabic does (see the "chunks" layout below).
+    underChunk = false,
+  ) {
+    const active = activeIndex === index;
+    const evidence = evidenceIndex === index;
+    const faded =
+      !underChunk && ((readingAloud && !active) || (evidenceIndex !== null && !evidence));
+    const showSpeaker =
+      !underChunk &&
+      Boolean(sentence.speaker) &&
+      sentence.speaker !== sentences[index - 1]?.speaker;
+    const speakerIndex = sentence.speaker ? speakers.indexOf(sentence.speaker) : -1;
+
+    return (
+      <Fragment key={sentence.id}>
+        <span
+          id={language === "en" ? `sentence-${index}` : undefined}
+          data-sentence={index}
+          data-state={evidence ? "evidence" : active ? "active" : "idle"}
+          data-faded={faded ? "true" : "false"}
+          lang={language}
+          role={canPlay ? "button" : undefined}
+          tabIndex={canPlay ? 0 : undefined}
+          aria-current={active ? "true" : undefined}
+          onClick={
+            canPlay
+              ? (event) => {
+                  const word = (event.target as HTMLElement).closest<HTMLElement>("[data-key-word]")
+                    ?.dataset.keyWord;
+                  if (word && onWordTap) onWordTap(word, index);
+                  onPlay(index);
+                }
+              : undefined
+          }
+          onKeyDown={
+            canPlay
+              ? (event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onPlay(index);
                   }
-                : undefined
-            }
-            // The Arabic twin has no clip of its own, so its band is simply all there at once.
-            style={language === "ar" ? ({ "--passage-p": 1 } as React.CSSProperties) : undefined}
-            className="passage-sentence"
+                }
+              : undefined
+          }
+          // The Arabic twin has no clip of its own, so its band is simply all there at once.
+          style={language === "ar" ? ({ "--passage-p": 1 } as React.CSSProperties) : undefined}
+          className="passage-sentence"
+        >
+          {showSpeaker && (
+            <span
+              dir="ltr"
+              // A plain inline span, not an inline-block: with no space between the name and the
+              // sentence there is nowhere to break, so a name can never be stranded at a line's end.
+              className={cn(
+                "relative -top-[0.12em] me-[0.55em] font-sans text-[0.38em] font-bold tracking-[0.16em] uppercase",
+                speakerClassFor(speakerIndex),
+              )}
+            >
+              {sentence.speaker}
+            </span>
+          )}
+          {language === "en" ? (
+            <EnglishText text={sentence.en} mark={pauseMarks?.[sentence.id]} keyWords={keyWords} />
+          ) : (
+            sentence.ar
+          )}
+        </span>{" "}
+      </Fragment>
+    );
+  }
+
+  if (layout !== "columns") {
+    const activeChunk =
+      activeIndex === null ? -1 : chunks.findIndex((chunk) => chunk.includes(activeIndex));
+    return (
+      <div
+        ref={rootRef}
+        id="passage-text"
+        inert={blurred}
+        className={cn(
+          "transition-[filter,opacity] duration-500 ease-out motion-reduce:transition-none",
+          blurred && "opacity-60 blur-[5px] select-none",
+        )}
+      >
+        {layout === "dock" ? (
+          <p
+            className={cn("font-quote text-foreground leading-[1.78] tracking-[-0.005em]", size.en)}
+            dir="ltr"
+            lang="en"
           >
-            {showSpeaker && (
-              <span
-                dir="ltr"
-                // A plain inline span, not an inline-block: with no space between the name and the
-                // sentence there is nowhere to break, so a name can never be stranded at a line's end.
-                className={cn(
-                  "relative -top-[0.12em] me-[0.55em] font-sans text-[0.38em] font-bold tracking-[0.16em] uppercase",
-                  speakerClassFor(speakerIndex),
-                )}
-              >
-                {sentence.speaker}
-              </span>
-            )}
-            {language === "en" ? (
-              <EnglishText text={sentence.en} mark={pauseMarks?.[sentence.id]} />
-            ) : (
-              sentence.ar
-            )}
-          </span>{" "}
-        </Fragment>
-      );
-    });
+            {renderSentences("en")}
+          </p>
+        ) : (
+          chunks.map((chunk, chunkIndex) => {
+            const first = sentences[chunk[0]!]!;
+            const speakerIndex = first.speaker ? speakers.indexOf(first.speaker) : -1;
+            const current = chunkIndex === activeChunk;
+            return (
+              <div key={first.id} className="mb-[18px] md:mb-[22px]">
+                <p
+                  className={cn(
+                    "font-quote text-foreground leading-[1.72] tracking-[-0.005em]",
+                    size.en,
+                  )}
+                  dir="ltr"
+                  lang="en"
+                >
+                  {chunk.map((index) => renderOne(sentences[index]!, index, "en"))}
+                </p>
+                <p
+                  className={cn(
+                    "mt-[6px] border-r-2 pr-[11px] text-[15px] leading-[1.85] transition-[color,opacity,border-color] duration-300 md:mt-[7px] md:pr-[14px] md:text-[16.5px] md:leading-[1.9]",
+                    first.speaker ? speakerBorderClassFor(speakerIndex) : "border-border",
+                    current ? "text-foreground/85" : "text-muted-foreground",
+                    readingAloud && !current && "opacity-45",
+                  )}
+                  dir="rtl"
+                  lang="ar"
+                >
+                  {chunk.map((index) => renderOne(sentences[index]!, index, "ar", true))}
+                </p>
+              </div>
+            );
+          })
+        )}
+      </div>
+    );
   }
 
   return (

@@ -1876,6 +1876,10 @@ export interface Dictionary {
     pause: string;
     replayLine: string;
     translation: string;
+    /** The translation bar at the bottom (permission translationDock): its line before anything is played, the button that shows the whole part's translation, and the floating button that brings the bar back. */
+    translationDockHint: string;
+    translationAll: string;
+    translationBar: string;
     quickCheck: string;
     correct: string;
     notQuite: string;
