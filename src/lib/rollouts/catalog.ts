@@ -119,6 +119,7 @@ export const ROLLOUT_IDS = [
   "lightUi",
   "translationDock",
   "streakFlame",
+  "guestSeriesHome",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1389,6 +1390,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "No read or request is added: the streak comes back with the save the finish page already makes.",
       "Reduced motion lights the flame by itself without the drag.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  guestSeriesHome: {
+    id: "guestSeriesHome",
+    audience: "learner",
+    title: "Phone: visitors without an account get the series Home, and sign up on their first tap",
+    description:
+      "A visitor without an account on a phone sees the same Home as a signed-in learner (the two maps: today's scene in its Today box, the series path, the Words tab) instead of the old guest page with the book shelf and the story card. Nothing on it opens without an account: the first tap on a task, an episode, a stop or the Words tab opens a sheet from the bottom with the episode's drawing, a headline about what was tapped, Google and email sign-up, and «مجاني · بدون بطاقة». After signing up the learner lands on what they tapped. ✕ closes the sheet; the next tap opens it again. Approved mock-up: reports/guest-series-home-mockup-v2-2026-12-14.html.",
+    notes: [
+      "Phones only (below 768px); tablets and laptops keep the guest page they have now.",
+      "Needs “homeCards”, “homeWordsFirst” and “phoneTwoMaps” (it is that Home), and “todaySession” for the day's tasks.",
+      "Writes nothing for a visitor: today's tasks are built in memory, none of them done.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page (an admin is signed in, so to see it yourself use a private window once it is open).",
     ],
   },
   passagesTextsFirst: {

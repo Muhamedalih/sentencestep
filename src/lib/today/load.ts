@@ -5,7 +5,12 @@ import { hasPremiumAccess } from "@/lib/billing/access";
 import { getLessonSummaries } from "@/lib/content";
 import type { EffectiveFeatures } from "@/lib/features/config";
 import { TIMEZONE_COOKIE, localISODateInTimeZone } from "@/lib/features/learner-date";
-import type { DailyQuest, TodayPoster, TodayQuestInfo } from "@/lib/features/quests";
+import type {
+  DailyQuest,
+  DailyQuestsPayload,
+  TodayPoster,
+  TodayQuestInfo,
+} from "@/lib/features/quests";
 import { cefrForLevel } from "@/lib/home-plan/plan";
 import { LEARNER_VIEW_COOKIE } from "@/lib/hybrid/learner-view";
 import { todayPicks } from "@/lib/hybrid/picks";
@@ -32,7 +37,7 @@ import { WORDS_MINUTES, estimateStoryMinutes, medianWpm, planToday } from "./pla
 import type { StepKind, StepPlan } from "./plan";
 import { fetchRecentWpm, fetchSessionDatesSince } from "./queries";
 import { todayEpisode, type TodayEpisode } from "./episode";
-import { TODAY_QUEST_SLOT_BASE, questsByStep } from "./quests";
+import { TODAY_QUEST_SLOT_BASE, questsByStep, todayQuestRows } from "./quests";
 import { SCENE_WORDS_MINUTES, buildScene, sceneDayPassageId, sceneLinesMinutes } from "./scene";
 import { weekDates, weekStartFor } from "./week";
 
@@ -55,6 +60,9 @@ export interface TodayStepData extends StepPlan {
   scene?: { lines: number };
 }
 
+/** What the day's picks are seeded with for a visitor without an account: every visitor gets the same day. */
+const GUEST_PICK_SEED = "guest";
+
 async function quiet<T>(label: string, read: () => Promise<T>, fallback: T): Promise<T> {
   try {
     return await read();
@@ -70,7 +78,8 @@ async function quiet<T>(label: string, read: () => Promise<T>, fallback: T): Pro
  * taste of the day instead (see hybrid/picks.ts), when the hybrid offers are open to them.
  */
 async function readLessonPicks(args: {
-  userId: string;
+  /** Null for a visitor without an account (the guest Home): their own rows are not read. */
+  userId: string | null;
   todayISO: string;
   isPremium: boolean;
   hybridOffers: boolean;
@@ -87,7 +96,9 @@ async function readLessonPicks(args: {
       ? quiet("passages", () => fetchPassageSummaries(), [] as PassageSummary[])
       : ([] as PassageSummary[]),
     args.passagesEnabled
-      ? quiet("passage progress", () => fetchPassageProgress(userId), [] as PassageProgress[])
+      ? userId
+        ? quiet("passage progress", () => fetchPassageProgress(userId), [] as PassageProgress[])
+        : ([] as PassageProgress[])
       : ([] as PassageProgress[]),
     // The series episodes this viewer is shown (permission passageSeries).
     args.passagesEnabled ? viewerSeriesEpisodes() : ([] as PassageSummary[]),
@@ -108,7 +119,7 @@ async function readLessonPicks(args: {
   const episode = upcoming.find((entry) => !done.has(entry.id)) ?? null;
 
   const picks = todayPicks({
-    userId,
+    userId: userId ?? GUEST_PICK_SEED,
     todayISO: args.todayISO,
     isPremium: args.isPremium,
     taste: args.hybridOffers,
@@ -198,7 +209,8 @@ export interface TodayStepsData {
  * day's quests (already dealt) are merged in: a quest completed in the database counts as done.
  */
 export async function loadTodaySteps(args: {
-  userId: string;
+  /** Null for a visitor without an account (the guest Home): their own rows are not read. */
+  userId: string | null;
   locale: SupportLocale | null;
   timeZone: string | undefined;
   todayISO: string;
@@ -221,8 +233,12 @@ export async function loadTodaySteps(args: {
 
   const [storiesUnits, sessionDates, wpmValues] = await Promise.all([
     quiet("stories", () => getLessonSummaries("stories", locale ?? undefined), [] as LessonUnit[]),
-    quiet("session dates", () => fetchSessionDatesSince(userId, todayISO), [] as string[]),
-    quiet("typing speed", () => fetchRecentWpm(userId), [] as (number | null)[]),
+    userId
+      ? quiet("session dates", () => fetchSessionDatesSince(userId, todayISO), [] as string[])
+      : ([] as string[]),
+    userId
+      ? quiet("typing speed", () => fetchRecentWpm(userId), [] as (number | null)[])
+      : ([] as (number | null)[]),
   ]);
   const picks = await readLessonPicks({
     userId,
@@ -524,6 +540,75 @@ export async function enrichTodayQuests(args: {
   } catch (error) {
     console.error("[today] enrichTodayQuests failed", error);
     return { quests: [...todayRows], weekly: null };
+  }
+}
+
+/**
+ * Today's tasks for a visitor without an account (the guest Home, permission guestSeriesHome): the same
+ * three steps a new learner is dealt today, built in memory from the quest settings (nothing is written:
+ * a visitor has no rows) and tied to the day's passage like enrichTodayQuests does, so the phone's Home
+ * draws the same Today box. None of the steps is done. Null when the day has no tasks or anything fails.
+ */
+export async function loadGuestTodayQuests(args: {
+  todayISO: string;
+  features: EffectiveFeatures;
+}): Promise<DailyQuestsPayload | null> {
+  const { features } = args;
+  // Quests themselves are closed to a visitor (they have no rows); the day is built here instead.
+  if (!features.rollouts.todaySession) return null;
+  try {
+    const rows: DailyQuest[] = todayQuestRows(
+      features.quests.types,
+      features.rollouts.honestTicks,
+    ).map((row) => ({ ...row, progress: 0, completed: false }));
+    const [locale, cookieStore] = await Promise.all([getLocale(), cookies()]);
+    const data = await loadTodaySteps({
+      userId: null,
+      locale,
+      timeZone: cookieStore.get(TIMEZONE_COOKIE)?.value,
+      todayISO: args.todayISO,
+      progress: undefined,
+      isPremium: false,
+      hybridOffers: features.rollouts.hybridOffers,
+      cefrLevels: features.rollouts.cefrLevels,
+      passagesEnabled: features.passages.enabled,
+      quests: rows,
+      scene: features.rollouts.dailyScene,
+    });
+    const byStep = questsByStep(rows);
+    const quests: DailyQuest[] = data.steps.flatMap((step) => {
+      const quest = byStep[step.kind];
+      if (!quest) return [];
+      return [
+        {
+          ...quest,
+          today: {
+            kind: step.kind,
+            title: step.title,
+            supportTitle: step.supportTitle,
+            levelCode: step.levelCode,
+            minutes: step.minutes,
+            href: step.href,
+            redoHref: null,
+            accuracy: null,
+            paid: false,
+            poster: step.poster,
+            scene: step.scene,
+          },
+        },
+      ];
+    });
+    if (quests.length === 0) return null;
+    return {
+      quests,
+      allDone: false,
+      weekly: null,
+      tasteToday: data.tasteToday,
+      episode: data.episode ?? null,
+    };
+  } catch (error) {
+    console.error("[today] loadGuestTodayQuests failed", error);
+    return null;
   }
 }
 

@@ -2,6 +2,7 @@ import { GermanHomeCards } from "@/components/german/german-home-cards";
 import { getLearnLanguage } from "@/lib/learn-language-server";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import type { ReactNode } from "react";
 
 import { ClassicHomeSwitch } from "@/components/app/classic-home-switch";
 import { FinishPaymentBanner } from "@/components/app/finish-payment-banner";
@@ -49,7 +50,9 @@ import { fetchBookContentCounts } from "@/lib/supabase/queries/book-content";
 import { fetchAttemptCount } from "@/lib/supabase/queries/progress";
 import { fetchFinishedVideoCount } from "@/lib/supabase/queries/video-finishes";
 import { fetchWordCardHints } from "@/lib/supabase/queries/word-hints";
+import { GuestGate } from "@/components/home-maps/guest-gate";
 import { HomeMaps } from "@/components/home-maps/home-maps";
+import { guestGateEpisode } from "@/lib/home-maps/guest-episode";
 import { loadSeriesMap } from "@/lib/home-maps/load";
 import { loadMapWordStops } from "@/lib/word-stops/load";
 import { loadBankCard } from "@/lib/word-bank/card-load";
@@ -60,6 +63,7 @@ import { countWordsWaitingForReview } from "@/lib/word-mastery/queue";
 import { fetchProgressCached } from "@/lib/progress/cached";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { showsNewHome } from "@/lib/today/home-layout";
+import { loadGuestTodayQuests } from "@/lib/today/load";
 import { getVideoArrangement } from "@/lib/video-dictation/arrangement-store";
 import {
   arrangeVideoLessons,
@@ -464,6 +468,49 @@ export default async function LearnHomePage({
           />
         </div>
       ) : null;
+    // A visitor without an account on a phone (permission guestSeriesHome) gets the same two maps as a
+    // learner, built from today's tasks of a new learner (nothing is written for them). Nothing in them
+    // opens before signing up: the first tap opens the sign-up sheet (GuestGate). A first visit with no
+    // time zone yet takes the server's date.
+    let guestMaps: ReactNode = null;
+    if (
+      !user &&
+      features.rollouts.guestSeriesHome &&
+      features.rollouts.phoneTwoMaps &&
+      wordsFirstGroups
+    ) {
+      const guestDay = learnerToday ?? todayISO;
+      const guestQuests = loadGuestTodayQuests({ todayISO: guestDay, features });
+      guestMaps = (
+        <div className="md:hidden">
+          <GuestGate episode={guestQuests.then((day) => guestGateEpisode(day, locale ?? null))}>
+            <HomeMaps
+              stream={{
+                todayISO: guestDay,
+                dailySession: Promise.resolve(null),
+                quests: guestQuests,
+                streak: Promise.resolve(null),
+              }}
+              map={loadSeriesMap({
+                userId: null,
+                locale: locale ?? null,
+                startingLevel: null,
+                stories: storiesUnits,
+                finishedStoryIds: [],
+                videosOpen: features.rollouts.videoDictation,
+                stopsOpen: features.rollouts.mapStops,
+              })}
+              groups={wordsFirstGroups}
+              isPremiumUser={false}
+              wordStops={null}
+              initialTab="series"
+              banners={banners}
+            />
+          </GuestGate>
+        </div>
+      );
+    }
+    const phoneMaps = twoMaps ?? guestMaps;
     const page = (
       <HomeCardsPage
         engagement={engagement}
@@ -501,8 +548,8 @@ export default async function LearnHomePage({
     return (
       <ProgressProvider initialProgress={initialProgress}>
         <h1 className="sr-only">{t.nav.home}</h1>
-        {twoMaps}
-        {twoMaps ? <div className="max-md:hidden">{page}</div> : page}
+        {phoneMaps}
+        {phoneMaps ? <div className="max-md:hidden">{page}</div> : page}
       </ProgressProvider>
     );
   }

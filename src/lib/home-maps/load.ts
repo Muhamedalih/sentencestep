@@ -55,7 +55,8 @@ const EMPTY: SeriesMapData = {
 };
 
 export async function loadSeriesMap(args: {
-  userId: string;
+  /** Null for a visitor without an account (the guest Home): nothing of theirs is read, nothing is done. */
+  userId: string | null;
   locale: SupportLocale | null;
   startingLevel: number | null;
   stories: readonly LessonUnit[];
@@ -68,9 +69,9 @@ export async function loadSeriesMap(args: {
     const [cards, progress, texts, videoIds, arrangement, admin, learnerView, premium, config] =
       await Promise.all([
         fetchSeriesEpisodeCards(),
-        fetchPassageProgress(args.userId),
+        args.userId ? fetchPassageProgress(args.userId) : Promise.resolve([]),
         fetchPassageSummaries(),
-        fetchFinishedVideoIds(args.userId),
+        args.userId ? fetchFinishedVideoIds(args.userId) : Promise.resolve(null),
         // Videos are read only for a stop an Admin chose by hand (the automatic stops are texts).
         args.videosOpen && args.stopsOpen ? getVideoArrangement() : Promise.resolve(null),
         isAdmin(),
