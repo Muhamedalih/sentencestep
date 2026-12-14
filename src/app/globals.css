@@ -661,6 +661,36 @@ html[data-keyboard] .compact-one-col {
   }
 }
 
+/* The listen button's sound wave (permission translationDock): still at rest, moving while the voice speaks. */
+@keyframes passage-wave {
+  0%,
+  100% {
+    transform: scaleY(0.22);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.passage-wave-bar {
+  display: block;
+  width: 3px;
+  height: 100%;
+  border-radius: 9999px;
+  background-color: currentColor;
+  opacity: 0.8;
+  transform: scaleY(var(--rest, 0.5));
+  transition: transform 300ms ease-out;
+}
+.passage-wave-bar-on {
+  opacity: 1;
+  animation: passage-wave 1s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .passage-wave-bar-on {
+    animation: none;
+  }
+}
+
 /*
  * The headphones beside the Passages title: a slow, damped sway from the headband that settles
  * and rests (about half of each cycle is stillness), so the page says "these are lessons you
