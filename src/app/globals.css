@@ -470,6 +470,21 @@ html[data-keyboard] .kb-hide {
     display: flex;
   }
 }
+/*
+ * A two-column grid whose side column is .compact-hide: once that column
+ * steps aside, the grid drops to one column so what is left takes the full
+ * width. Without this an iPad held sideways (1024px+, the two-column layout)
+ * squeezed the lesson sentence into the 30% picture column while the keyboard
+ * was open, one word per line and pushed behind the keyboard.
+ */
+html[data-keyboard] .compact-one-col {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (pointer: coarse) and (max-height: 500px) {
+  .compact-one-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
 /*
  * A phone held sideways is wider than the 640px "tablet" cutoff but only
