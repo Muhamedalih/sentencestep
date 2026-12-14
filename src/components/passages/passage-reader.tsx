@@ -48,6 +48,7 @@ import type { PassageRewards } from "@/lib/passages/engagement";
 import type { PauseMark } from "@/lib/passages/narration-pauses";
 import type { SeasonEnd } from "@/lib/passages/season-two";
 import { todayLocalISODate } from "@/lib/progress/streak";
+import { announceStreakLit, type StreakLitDetail } from "@/lib/streak-flame/signal";
 import type { Passage, PassageQuestion, PassageSection } from "@/lib/passages/types";
 import { cn } from "@/lib/utils";
 
@@ -129,6 +130,12 @@ export function PassageReader({
   const [phase, setPhase] = useState<Phase>("read");
   const [questionIndex, setQuestionIndex] = useState(0);
   const [complete, setComplete] = useState(startComplete);
+  const [pendingFlame, setPendingFlame] = useState<StreakLitDetail | null>(null);
+  useEffect(() => {
+    if (!complete || !pendingFlame) return;
+    announceStreakLit(pendingFlame);
+    setPendingFlame(null);
+  }, [complete, pendingFlame]);
   /** The last part is done and the full exam is on screen (between the parts and the end screen). */
   const [examOpen, setExamOpen] = useState(false);
   const [answers, setAnswers] = useState<Record<string, PassageAnswer>>({});
@@ -290,7 +297,12 @@ export function PassageReader({
                 quests: [...current.quests, ...earned.quests],
                 badges: [...current.badges, ...earned.badges],
               }));
-              setNotice(lineForReward(earned).join("  ·  "));
+              const lines = lineForReward(earned);
+              if (lines.length > 0) setNotice(lines.join("  ·  "));
+              // The streak flame waits for the finish page, so it never interrupts the reading.
+              if (earned.streak) {
+                setPendingFlame({ ...earned.streak, todayISO: payload.todayISO });
+              }
             }
             return;
           }

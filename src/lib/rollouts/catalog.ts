@@ -118,6 +118,7 @@ export const ROLLOUT_IDS = [
   "wordStops",
   "lightUi",
   "translationDock",
+  "streakFlame",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1374,6 +1375,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Phones and laptops; on a phone the bar shows the Arabic only (the English is lit in the text), on a laptop the English too, and the Shift hint moves into the bar.",
       "No read or request is added: the words are the episode's own word list, already loaded with the text.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  streakFlame: {
+    id: "streakFlame",
+    audience: "learner",
+    title: "Streak flame: climb the stairs to light the day",
+    description:
+      "The first lesson, story or passage part a learner finishes each day opens a full screen with a seven-step staircase (the last seven days, today on top: done days lit, missed days dashed, freeze days ice blue). The learner drags a spark up the steps — each lit step plays a rising note and a tiny vibration — and the top step lights the flame in the sunset colours (violet, pink, coral), the streak number rolls on, and a light double vibration lands once the flame is full. «Continue» returns to the finish page. Approved mock-up: reports/streak-flame-stairs-2026-12-14.html.",
+    notes: [
+      "Once a day per browser; later lessons the same day show nothing new.",
+      "No read or request is added: the streak comes back with the save the finish page already makes.",
+      "Reduced motion lights the flame by itself without the drag.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

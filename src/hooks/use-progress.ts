@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import {
@@ -11,7 +11,8 @@ import {
 import { trackGuestLessonCompletionAction } from "@/lib/analytics/track-actions";
 import { hasMigratableGuestState } from "@/lib/progress/guest-migration";
 import { getLearnerLevel } from "@/lib/progress/learner-level";
-import { todayLocalISODate } from "@/lib/progress/streak";
+import { todayLocalISODate, updateStreak } from "@/lib/progress/streak";
+import { announceStreakLit, streakJustLit } from "@/lib/streak-flame/signal";
 import {
   clearProgress,
   readProgress,
@@ -65,6 +66,11 @@ export function useProgress(
 ) {
   const userId = useAuthUserId();
   const [state, setState] = useState<ProgressState>(initialProgress ?? emptyProgressState);
+  // The streak as it stood before a completion, for the streak flame (see announceStreakLit).
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
   const [isLoaded, setIsLoaded] = useState(initialProgress !== undefined);
   const initialProgressRef = useRef(initialProgress);
   const [saveStatus, setSaveStatus] = useState<CompletionSaveStatus>("idle");
@@ -196,8 +202,18 @@ export function useProgress(
         isSavingRef.current = true;
         lastCompletionRef.current = { mode, lessonId, accuracy, sentenceCount, wpm };
         setSaveStatus("saving");
-        void recordCompletionAction(mode, lessonId, accuracy, wpm, todayLocalISODate())
+        const todayISO = todayLocalISODate();
+        const lastActiveBefore = stateRef.current.streak.lastActiveDate;
+        void recordCompletionAction(mode, lessonId, accuracy, wpm, todayISO)
           .then((next) => {
+            if (streakJustLit(lastActiveBefore, next.streak.lastActiveDate, todayISO)) {
+              const freeze = next.rewards.find((reward) => reward.type === "streakFreezeUsed");
+              announceStreakLit({
+                days: next.streak.currentStreak,
+                frozen: freeze && freeze.type === "streakFreezeUsed" ? freeze.count : 0,
+                todayISO,
+              });
+            }
             setState(next);
             setSaveStatus("saved");
           })
@@ -210,7 +226,13 @@ export function useProgress(
           });
       } else {
         // Synchronous and local — nothing to retry, nothing that can fail.
+        const todayISO = todayLocalISODate();
+        const streakBefore = stateRef.current.streak;
+        const streakAfter = updateStreak(streakBefore, todayISO);
         setState((prev) => recordCompletion(prev, mode, lessonId, accuracy, sentenceCount));
+        if (streakJustLit(streakBefore.lastActiveDate, streakAfter.lastActiveDate, todayISO)) {
+          announceStreakLit({ days: streakAfter.currentStreak, frozen: 0, todayISO });
+        }
         setSaveStatus("saved");
         // Fire-and-forget, same as trackOnboardingCountryAction elsewhere —
         // never awaited or allowed to affect the (already-synchronous, local)
