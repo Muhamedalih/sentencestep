@@ -16,10 +16,7 @@ import { PassageRatingPrompt } from "@/components/passages/passage-rating-prompt
 import { PassageText } from "@/components/passages/passage-text";
 import { EpisodeStrip, type EpisodeStripInfo } from "@/components/passages/episode-strip";
 import { PassageTips } from "@/components/passages/passage-tips";
-import {
-  PassageTranslationBarButton,
-  PassageTranslationDock,
-} from "@/components/passages/passage-translation-dock";
+import { PassageListenWave } from "@/components/passages/passage-listen-wave";
 import { SeriesIntro } from "@/components/passages/series-intro";
 import { SeriesGuessStage, SeriesReveal } from "@/components/passages/series-stage";
 import type { PassageSeriesStages } from "@/components/passages/series-stage-props";
@@ -39,7 +36,7 @@ import {
 import { episodeOf, seriesSectionLabels } from "@/lib/passages/series";
 import { questTitle } from "@/lib/features/quest-labels";
 import { savePassageProgressAction } from "@/lib/passages/actions";
-import { keyWordMatcher, keyWordsIn } from "@/lib/passages/key-words";
+import { keyWordMatcher } from "@/lib/passages/key-words";
 import { posterArtFor } from "@/lib/passages/art";
 import { readGuess, writeGuess, type StoredGuess } from "@/lib/passages/series-guess";
 import { guessStrings } from "@/lib/passages/series-guess-strings";
@@ -100,6 +97,8 @@ type Phase = "read" | "check";
 
 /** One empty list for "no exam", so the default never looks like a new value to the hooks that depend on it. */
 const NO_EXAM: PassageQuestion[] = [];
+/** The screen's bottom the listen button takes (its 52px, the 24px under it) plus a little air above it. */
+const LISTEN_WAVE_SPACE = 92;
 
 export function PassageReader({
   passage,
@@ -162,63 +161,57 @@ export function PassageReader({
   const section = passage.sections[sectionIndex] as PassageSection | undefined;
   const showTranslation = prefs.translation && translationAvailable;
 
-  // The translation bar (permission translationDock): the text stays one paragraph and the
-  // translation of the sentence being read sits in a bar at the bottom; «Full translation» shows the
-  // part chunk by chunk instead. The episode's words are marked in the text (the page loads them).
+  // The translation under the sentences (permission translationDock): the text is one centred column;
+  // with the translation on, each chunk's Arabic sits under it. The episode's words are marked in the
+  // text (the page loads them), and the play button with its sound wave stays at the bottom middle.
   const translationDock = useFeatures().rollouts.translationDock;
   const keyWords = useMemo(
     () => (translationDock ? keyWordMatcher(passage.words) : null),
     [translationDock, passage.words],
   );
-  const [fullTranslation, setFullTranslation] = useState(false);
-  const [dockHeight, setDockHeight] = useState(0);
-  /** The sentence the bar shows when nothing is playing: the last one heard or tapped in this part. */
-  const [barIndex, setBarIndex] = useState<number | null>(null);
-  /** A marked word the learner tapped, shown in the bar instead of the sentence's first one. */
-  const [tappedWord, setTappedWord] = useState<{ index: number; word: string } | null>(null);
+  /** The sentence the page last followed: the one being read, or the last one heard in this part. */
+  const [followIndex, setFollowIndex] = useState<number | null>(null);
 
   const audio = usePassageAudio(section?.sentences ?? [], prefs.rate);
   const { stop: stopAudio } = audio;
 
   useEffect(() => {
-    if (audio.activeIndex !== null) setBarIndex(audio.activeIndex);
+    if (audio.activeIndex !== null) setFollowIndex(audio.activeIndex);
   }, [audio.activeIndex]);
-  // A new part starts with an empty bar.
+  // A new part starts from its top.
   useEffect(() => {
-    setBarIndex(null);
-    setTappedWord(null);
+    setFollowIndex(null);
   }, [sectionIndex]);
 
-  // With the translation bar up, nothing the learner needs is left behind it. When the voice moves on,
-  // a sentence is tapped or the bar grows: a sentence the bar covers (or one under the header) is
-  // brought to a third of the way down, and the «Check yourself» button under the text is lifted above
-  // the bar, as far as keeps that sentence (or the top of the text) on screen.
-  const barFollows = translationDock && showTranslation && !fullTranslation;
+  // The page follows the voice, the translation on or off: when the sentence being read reaches the
+  // listen button at the bottom (or sits under the header), it is brought to about a third of the way
+  // down; and the «Check yourself» button under the text is lifted above the listen button, as far as
+  // keeps that sentence on screen. Only a new sentence moves the page, so the learner's own scrolling
+  // is left alone until the voice moves on.
   useEffect(() => {
-    if (!barFollows || dockHeight === 0) return;
+    if (!translationDock) return;
     const spans = [
       ...document.querySelectorAll<HTMLElement>(
-        barIndex === null
+        followIndex === null
           ? "#passage-text"
-          : `#passage-text [data-sentence="${barIndex}"][lang="en"]`,
+          : `#passage-text [data-sentence="${followIndex}"][lang="en"]`,
       ),
     ];
     if (spans.length === 0) return;
     const top = Math.min(...spans.map((span) => span.getBoundingClientRect().top));
     const bottom = Math.max(...spans.map((span) => span.getBoundingClientRect().bottom));
-    const visibleBottom = window.innerHeight - dockHeight - 16;
+    const visibleBottom = window.innerHeight - LISTEN_WAVE_SPACE;
     let by = 0;
-    if (barIndex !== null && (bottom > visibleBottom || top < 120)) {
+    if (followIndex !== null && (bottom > visibleBottom || top < 120)) {
       by = top - window.innerHeight * 0.3;
     }
     const check = document.getElementById("passage-check");
-    if (check) {
+    if (check && followIndex !== null) {
       const overlap = check.getBoundingClientRect().bottom - by - visibleBottom;
       if (overlap > 0) by += Math.min(overlap, Math.max(0, top - by - 120));
     }
     if (Math.abs(by) > 4) window.scrollBy({ top: by, behavior: reducedMotion ? "auto" : "smooth" });
-    // Only a new sentence or a new bar height moves the page, never the learner's own scrolling.
-  }, [barFollows, barIndex, dockHeight, reducedMotion]);
+  }, [translationDock, followIndex, reducedMotion]);
 
   // Listen-only needs a whole part's audio; until the question is answered the text stays hidden.
   const listenOnlyActive = prefs.listenOnly && audio.hasAudio && !revealed;
@@ -600,31 +593,15 @@ export function PassageReader({
   const showStrip = episodeStrip !== null && !complete && !examOpen;
   const recalling = checking && Boolean(activeQuestion) && !answers[activeQuestion?.id ?? ""];
 
-  // The bar is there while the part is read with the translation on; a question, the exam, the end,
-  // listen-only and «Full translation» put it away (the question card takes its place).
-  const dockLayout = translationDock && showTranslation && !listenOnlyActive;
-  const dockShown = dockLayout && !fullTranslation && !checking && !complete && !examOpen;
-  // The bar's play button: the same as «Listen» at the top of the text, kept at hand in the bar.
+  // The listen button at the bottom: while the part is read, not over a question, the exam, the end
+  // or listen-only (which has its own player).
+  const waveShown =
+    translationDock && audio.hasAudio && !listenOnlyActive && !checking && !complete && !examOpen;
   const toggleReading = () => {
     if (readingActive) audio.pause();
     else if (readingThrough) audio.resume();
     else audio.playAll();
   };
-  const dockPlayer =
-    audio.hasAudio && !listenOnlyActive
-      ? { reading: readingActive, loading: audio.loading, onToggle: toggleReading }
-      : null;
-  const barSentence = barIndex === null ? null : (section.sentences[barIndex] ?? null);
-  const barWordKey =
-    barSentence && keyWords
-      ? tappedWord?.index === barIndex
-        ? tappedWord.word
-        : (keyWordsIn(barSentence.en, keyWords)[0] ?? null)
-      : null;
-  const barWord =
-    barWordKey && keyWords?.meanings.get(barWordKey)
-      ? { word: barWordKey, meaning: keyWords.meanings.get(barWordKey)! }
-      : null;
 
   return (
     <div className="bg-background text-foreground relative isolate min-h-svh">
@@ -697,11 +674,9 @@ export function PassageReader({
         style={
           checking && dockSpace > 0
             ? { paddingBottom: dockSpace + 56 }
-            : dockShown && dockHeight > 0
-              ? { paddingBottom: dockHeight + 32 }
-              : fullTranslation && dockLayout && !checking
-                ? { paddingBottom: 96 }
-                : undefined
+            : waveShown
+              ? { paddingBottom: LISTEN_WAVE_SPACE + 24 }
+              : undefined
         }
       >
         {complete && guessFirst ? null : complete ? (
@@ -848,9 +823,8 @@ export function PassageReader({
                     evidenceIndex={evidenceIndex}
                     blurred={recalling}
                     pauseMarks={pauseMarks}
-                    layout={dockLayout ? (fullTranslation ? "chunks" : "dock") : "columns"}
+                    layout={translationDock && showTranslation ? "chunks" : "columns"}
                     keyWords={keyWords}
-                    onWordTap={(word, index) => setTappedWord({ word, index })}
                   />
                 </motion.div>
               )}
@@ -903,27 +877,16 @@ export function PassageReader({
         </motion.div>
       )}
 
-      {dockLayout && !complete && !examOpen && (
-        <PassageTranslationDock
-          sentence={barSentence}
-          index={barIndex}
-          word={barWord}
-          hidden={!dockShown}
-          player={dockPlayer}
-          onOpenAll={() => setFullTranslation(true)}
-          onHeight={setDockHeight}
-        />
-      )}
-      {dockLayout && fullTranslation && !checking && !complete && !examOpen && (
-        <PassageTranslationBarButton
-          onClick={() => setFullTranslation(false)}
-          player={dockPlayer}
+      {waveShown && (
+        <PassageListenWave
+          reading={readingActive}
+          loading={audio.loading}
+          onToggle={toggleReading}
         />
       )}
 
-      {/* "Shift — to replay the audio", on a laptop or a tablet (a phone has no Shift key). With the
-          translation bar on it is left out: Shift still replays, and the bar has its own play button. */}
-      {shiftReplayEnabled && !dockLayout && <ShiftReplayHint showOnTablet />}
+      {/* "Shift — to replay the audio", on a laptop or a tablet (a phone has no Shift key). */}
+      {shiftReplayEnabled && <ShiftReplayHint showOnTablet />}
 
       {showTips && !introOpen && <PassageTips onStart={dismissTips} />}
 

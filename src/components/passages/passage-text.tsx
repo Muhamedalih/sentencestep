@@ -52,16 +52,13 @@ interface PassageTextProps {
   pauseMarks?: Record<string, PauseMark>;
   /**
    * How the translation is laid out (permission translationDock). "columns" (the default): the Arabic in
-   * a second column beside the text, as before. "dock": the text alone, one clean paragraph — the
-   * translation is in the bar at the bottom (PassageTranslationDock). "chunks": «Full translation», the
-   * part split into chunks (a narrator paragraph of up to two sentences, or one character's lines), each
+   * a second column beside the text, as before (or the text alone with the translation off). "chunks":
+   * the translation on, the part split into chunks (a narrator paragraph of up to two sentences, or one character's lines), each
    * with its Arabic right under it behind a thin rule in the character's colour.
    */
-  layout?: "columns" | "dock" | "chunks";
+  layout?: "columns" | "chunks";
   /** The episode's own words (permission translationDock): marked in the English with a dotted line. */
   keyWords?: KeyWordMatcher | null;
-  /** A marked word was tapped (its sentence plays as well): the bar shows that word. */
-  onWordTap?: (word: string, index: number) => void;
 }
 
 /**
@@ -162,7 +159,6 @@ export function PassageText({
   pauseMarks,
   layout = "columns",
   keyWords = null,
-  onWordTap,
 }: PassageTextProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const chunks = useMemo(() => chunkSentences(sentences), [sentences]);
@@ -224,16 +220,7 @@ export function PassageText({
           role={canPlay ? "button" : undefined}
           tabIndex={canPlay ? 0 : undefined}
           aria-current={active ? "true" : undefined}
-          onClick={
-            canPlay
-              ? (event) => {
-                  const word = (event.target as HTMLElement).closest<HTMLElement>("[data-key-word]")
-                    ?.dataset.keyWord;
-                  if (word && onWordTap) onWordTap(word, index);
-                  onPlay(index);
-                }
-              : undefined
-          }
+          onClick={canPlay ? () => onPlay(index) : undefined}
           onKeyDown={
             canPlay
               ? (event) => {
@@ -271,7 +258,7 @@ export function PassageText({
     );
   }
 
-  if (layout !== "columns") {
+  if (layout === "chunks") {
     const activeChunk =
       activeIndex === null ? -1 : chunks.findIndex((chunk) => chunk.includes(activeIndex));
     return (
@@ -284,47 +271,37 @@ export function PassageText({
           blurred && "opacity-60 blur-[5px] select-none",
         )}
       >
-        {layout === "dock" ? (
-          <p
-            className={cn("font-quote text-foreground leading-[1.78] tracking-[-0.005em]", size.en)}
-            dir="ltr"
-            lang="en"
-          >
-            {renderSentences("en")}
-          </p>
-        ) : (
-          chunks.map((chunk, chunkIndex) => {
-            const first = sentences[chunk[0]!]!;
-            const speakerIndex = first.speaker ? speakers.indexOf(first.speaker) : -1;
-            const current = chunkIndex === activeChunk;
-            return (
-              <div key={first.id} className="mb-[18px] md:mb-[22px]">
-                <p
-                  className={cn(
-                    "font-quote text-foreground leading-[1.72] tracking-[-0.005em]",
-                    size.en,
-                  )}
-                  dir="ltr"
-                  lang="en"
-                >
-                  {chunk.map((index) => renderOne(sentences[index]!, index, "en"))}
-                </p>
-                <p
-                  className={cn(
-                    "mt-[6px] border-r-2 pr-[11px] text-[15px] leading-[1.85] transition-[color,opacity,border-color] duration-300 md:mt-[7px] md:pr-[14px] md:text-[16.5px] md:leading-[1.9]",
-                    first.speaker ? speakerBorderClassFor(speakerIndex) : "border-border",
-                    current ? "text-foreground/85" : "text-muted-foreground",
-                    readingAloud && !current && "opacity-45",
-                  )}
-                  dir="rtl"
-                  lang="ar"
-                >
-                  {chunk.map((index) => renderOne(sentences[index]!, index, "ar", true))}
-                </p>
-              </div>
-            );
-          })
-        )}
+        {chunks.map((chunk, chunkIndex) => {
+          const first = sentences[chunk[0]!]!;
+          const speakerIndex = first.speaker ? speakers.indexOf(first.speaker) : -1;
+          const current = chunkIndex === activeChunk;
+          return (
+            <div key={first.id} className="mb-[18px] md:mb-[22px]">
+              <p
+                className={cn(
+                  "font-quote text-foreground leading-[1.72] tracking-[-0.005em]",
+                  size.en,
+                )}
+                dir="ltr"
+                lang="en"
+              >
+                {chunk.map((index) => renderOne(sentences[index]!, index, "en"))}
+              </p>
+              <p
+                className={cn(
+                  "mt-[6px] border-r-2 pr-[11px] text-[15px] leading-[1.85] transition-[color,opacity,border-color] duration-300 md:mt-[7px] md:pr-[14px] md:text-[16.5px] md:leading-[1.9]",
+                  first.speaker ? speakerBorderClassFor(speakerIndex) : "border-border",
+                  current ? "text-foreground/85" : "text-muted-foreground",
+                  readingAloud && !current && "opacity-45",
+                )}
+                dir="rtl"
+                lang="ar"
+              >
+                {chunk.map((index) => renderOne(sentences[index]!, index, "ar", true))}
+              </p>
+            </div>
+          );
+        })}
       </div>
     );
   }
