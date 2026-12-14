@@ -26,6 +26,8 @@ export interface PassageRewards {
   quests: { type: QuestType; xp: number }[];
   /** Badges this part earned. */
   badges: BadgeId[];
+  /** Set when this part was the day's first activity and lit the streak — only where the streak flame (permission streakFlame) is open. */
+  streak?: { days: number; frozen: number };
 }
 
 export const NO_PASSAGE_REWARDS: PassageRewards = { quests: [], badges: [] };
@@ -74,6 +76,9 @@ export async function recordPassagePartEngagement(input: {
             longestStreak: plan.streak.longestStreak,
             lastActiveDate: plan.streak.lastActiveDate as string,
           });
+          if (features.rollouts.streakFlame) {
+            rewards.streak = { days: plan.streak.currentStreak, frozen: plan.freezesUsed };
+          }
           if (features.streakCalendar.trackActivity) {
             await bestEffort("passages: streak bridge days", () =>
               recordStreakBridgeDays(plan.bridges),

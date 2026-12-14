@@ -74,7 +74,8 @@ export async function savePassageProgressAction(
     console.error("[passages] recordPassagePartEngagement failed", engagementError);
     return NO_PASSAGE_REWARDS;
   });
-  const earnedSomething = rewards.quests.length > 0 || rewards.badges.length > 0;
+  const earnedSomething =
+    rewards.quests.length > 0 || rewards.badges.length > 0 || rewards.streak !== undefined;
   return earnedSomething ? { ok: true, rewards } : { ok: true };
 }
 

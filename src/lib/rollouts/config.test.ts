@@ -285,6 +285,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     wordStops: false,
     lightUi: false,
     translationDock: false,
+    streakFlame: false,
   });
 });
 

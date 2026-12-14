@@ -6,6 +6,7 @@ import { EgyptViewChip } from "@/components/billing/egypt-view-chip";
 import { SubscribeReminderHost } from "@/components/billing/subscribe-reminder-host";
 import { UpgradeModalHost } from "@/components/billing/upgrade-modal-host";
 import { AuthUserProvider } from "@/components/providers/auth-user-provider";
+import { StreakFlameGate } from "@/components/streak-flame/streak-flame-gate";
 import { EvenBackgroundStyle } from "@/components/layout/even-background-style";
 import { LightUiStyle } from "@/components/layout/light-ui-style";
 import { FeatureProvider } from "@/components/providers/feature-provider";
@@ -126,6 +127,8 @@ export async function LearnerProviders({
                     {/* The subscribe reminder (permission subscribeReminder): the same pop-up at normal prices. */}
                     {subscribeReminder && <SubscribeReminderHost />}
                     {viewer?.view && <EgyptViewChip view={viewer.view} />}
+                    {/* The streak flame (permission streakFlame): today's first finish lights a step of the stairs. */}
+                    {!asGuest && <StreakFlameGate />}
                   </PronunciationSettingsProvider>
                 </LessonCompletionThemeProvider>
               </LessonFontSettingsProvider>
