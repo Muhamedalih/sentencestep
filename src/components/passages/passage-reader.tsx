@@ -190,26 +190,36 @@ export function PassageReader({
     setTappedWord(null);
   }, [sectionIndex]);
 
-  // While the part is read aloud with the translation bar, the page follows the voice: a sentence that
-  // would be hidden behind the bar (or under the header) is brought to a third of the way down.
-  const followVoice = translationDock && showTranslation && audio.readingThrough;
+  // With the translation bar up, nothing the learner needs is left behind it. When the voice moves on,
+  // a sentence is tapped or the bar grows: a sentence the bar covers (or one under the header) is
+  // brought to a third of the way down, and the «Check yourself» button under the text is lifted above
+  // the bar, as far as keeps that sentence (or the top of the text) on screen.
+  const barFollows = translationDock && showTranslation && !fullTranslation;
   useEffect(() => {
-    if (!followVoice || audio.activeIndex === null) return;
-    const span = document.querySelector<HTMLElement>(
-      `#passage-text [data-sentence="${audio.activeIndex}"][lang="en"]`,
-    );
-    if (!span) return;
-    const box = span.getBoundingClientRect();
+    if (!barFollows || dockHeight === 0) return;
+    const spans = [
+      ...document.querySelectorAll<HTMLElement>(
+        barIndex === null
+          ? "#passage-text"
+          : `#passage-text [data-sentence="${barIndex}"][lang="en"]`,
+      ),
+    ];
+    if (spans.length === 0) return;
+    const top = Math.min(...spans.map((span) => span.getBoundingClientRect().top));
+    const bottom = Math.max(...spans.map((span) => span.getBoundingClientRect().bottom));
     const visibleBottom = window.innerHeight - dockHeight - 16;
-    if (box.bottom > visibleBottom || box.top < 120) {
-      window.scrollBy({
-        top: box.top - window.innerHeight * 0.3,
-        behavior: reducedMotion ? "auto" : "smooth",
-      });
+    let by = 0;
+    if (barIndex !== null && (bottom > visibleBottom || top < 120)) {
+      by = top - window.innerHeight * 0.3;
     }
-    // dockHeight is left out on purpose: only a new sentence moves the page.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [followVoice, audio.activeIndex, fullTranslation, reducedMotion]);
+    const check = document.getElementById("passage-check");
+    if (check) {
+      const overlap = check.getBoundingClientRect().bottom - by - visibleBottom;
+      if (overlap > 0) by += Math.min(overlap, Math.max(0, top - by - 120));
+    }
+    if (Math.abs(by) > 4) window.scrollBy({ top: by, behavior: reducedMotion ? "auto" : "smooth" });
+    // Only a new sentence or a new bar height moves the page, never the learner's own scrolling.
+  }, [barFollows, barIndex, dockHeight, reducedMotion]);
 
   // Listen-only needs a whole part's audio; until the question is answered the text stays hidden.
   const listenOnlyActive = prefs.listenOnly && audio.hasAudio && !revealed;
@@ -595,6 +605,16 @@ export function PassageReader({
   // listen-only and «Full translation» put it away (the question card takes its place).
   const dockLayout = translationDock && showTranslation && !listenOnlyActive;
   const dockShown = dockLayout && !fullTranslation && !checking && !complete && !examOpen;
+  // The bar's play button: the same as «Listen» at the top of the text, kept at hand in the bar.
+  const toggleReading = () => {
+    if (readingActive) audio.pause();
+    else if (readingThrough) audio.resume();
+    else audio.playAll();
+  };
+  const dockPlayer =
+    audio.hasAudio && !listenOnlyActive
+      ? { reading: readingActive, loading: audio.loading, onToggle: toggleReading }
+      : null;
   const barSentence = barIndex === null ? null : (section.sentences[barIndex] ?? null);
   const barWordKey =
     barSentence && keyWords
@@ -838,7 +858,7 @@ export function PassageReader({
             </div>
 
             {phase === "read" && (
-              <div className="mt-12 flex justify-center">
+              <div id="passage-check" className="mt-12 flex justify-center">
                 <PassageButton
                   size="lg"
                   keyHint="↵"
@@ -889,20 +909,22 @@ export function PassageReader({
           sentence={barSentence}
           index={barIndex}
           word={barWord}
-          playing={audio.playing && !audio.loading}
           hidden={!dockShown}
-          shiftHint={shiftReplayEnabled}
+          player={dockPlayer}
           onOpenAll={() => setFullTranslation(true)}
           onHeight={setDockHeight}
         />
       )}
       {dockLayout && fullTranslation && !checking && !complete && !examOpen && (
-        <PassageTranslationBarButton onClick={() => setFullTranslation(false)} />
+        <PassageTranslationBarButton
+          onClick={() => setFullTranslation(false)}
+          player={dockPlayer}
+        />
       )}
 
       {/* "Shift — to replay the audio", on a laptop or a tablet (a phone has no Shift key). With the
-          translation bar up it sits inside the bar instead. */}
-      {shiftReplayEnabled && !dockShown && <ShiftReplayHint showOnTablet />}
+          translation bar on it is left out: Shift still replays, and the bar has its own play button. */}
+      {shiftReplayEnabled && !dockLayout && <ShiftReplayHint showOnTablet />}
 
       {showTips && !introOpen && <PassageTips onStart={dismissTips} />}
 
