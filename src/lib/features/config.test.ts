@@ -506,6 +506,7 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       listenFromHere: false,
       wordStops: false,
       lightUi: false,
+      translationDock: false,
     });
   }
 });

@@ -118,6 +118,7 @@ export const ROLLOUT_IDS = [
   "listenFromHere",
   "wordStops",
   "lightUi",
+  "translationDock",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1376,6 +1377,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "The dark theme is unchanged: every colour falls back to its dark value when the permission is closed or the theme is dark.",
       "No read or request is added: one <style> of light colours is rendered for whoever the permission is open to.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  translationDock: {
+    id: "translationDock",
+    audience: "learner",
+    title: "Passages and Series: the translation bar at the bottom",
+    description:
+      "With the translation on, the Arabic no longer sits in a column beside the text (laptop) or as a whole paragraph under it (phone). The text stays one clean paragraph, and the translation of the sentence being read, or the one tapped, shows in a bar at the bottom of the screen, with one of the episode's words and its meaning. The bar's «Full translation» button shows the whole part chunk by chunk (a paragraph or one character's lines, its Arabic right under it), and «Translation bar» brings the bar back. While a question is open the bar steps aside for the question card. Approved mock-up: reports/passage-translation-hybrid-2026-12-14.html.",
+    notes: [
+      "Phones and laptops; on a phone the bar shows the Arabic only (the English is lit in the text), on a laptop the English too, and the Shift hint moves into the bar.",
+      "No read or request is added: the words are the episode's own word list, already loaded with the text.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

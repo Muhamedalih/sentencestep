@@ -98,3 +98,15 @@ const SPEAKER_CLASSES = [
 export function speakerClassFor(index: number): string {
   return SPEAKER_CLASSES[Math.abs(index) % SPEAKER_CLASSES.length] ?? SPEAKER_CLASSES[0];
 }
+
+/** The same colours as a thin rule beside a character's translated lines («Full translation», permission translationDock). */
+const SPEAKER_BORDERS = [
+  "border-violet-500/70 dark:border-violet-400/70",
+  "border-sky-500/70 dark:border-sky-400/70",
+  "border-rose-500/70 dark:border-rose-400/70",
+  "border-emerald-500/70 dark:border-emerald-400/70",
+] as const;
+
+export function speakerBorderClassFor(index: number): string {
+  return SPEAKER_BORDERS[Math.abs(index) % SPEAKER_BORDERS.length] ?? SPEAKER_BORDERS[0];
+}
