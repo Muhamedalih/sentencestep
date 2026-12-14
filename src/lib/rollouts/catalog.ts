@@ -1385,13 +1385,13 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
   translationDock: {
     id: "translationDock",
     audience: "learner",
-    title: "Passages and Series: the translation bar at the bottom",
+    title: "Passages and Series: the translation under the text and a listen button at the bottom",
     description:
-      "With the translation on, the Arabic no longer sits in a column beside the text (laptop) or as a whole paragraph under it (phone). The text stays one clean paragraph, and the translation of the sentence being read, or the one tapped, shows in a bar at the bottom of the screen, with one of the episode's words and its meaning. The bar's «Full translation» button shows the whole part chunk by chunk (a paragraph or one character's lines, its Arabic right under it), and «Translation bar» brings the bar back. While a question is open the bar steps aside for the question card. Approved mock-up: reports/passage-translation-hybrid-2026-12-14.html.",
+      "With the translation on, the Arabic no longer sits in a column beside the text (laptop) or as a whole paragraph after it (phone): the part is split into short chunks (a narration paragraph or one character's lines), each with its Arabic right under it behind a thin line in the speaker's colour, and the chunk being read is lit while the others fade a little. A graphite listen button (a blue play / pause disc and a sound wave that moves while the voice speaks) stays at the bottom middle of the screen, translation on or off, and the big «Listen» button beside the part title is gone. The page follows the voice: a sentence reaching the button is brought to about a third of the way down. When «Check yourself» comes on screen the floating button steps aside and a small round listen button beside «Check yourself» takes over. Approved mock-ups: reports/passage-inline-translation-wave-2026-12-14.html, reports/passage-wave-colour-and-end-2026-12-14.html.",
     notes: [
-      "Phones and laptops; on a phone the bar shows the Arabic only (the English is lit in the text), on a laptop the English too, and the Shift hint moves into the bar.",
-      "No read or request is added: the words are the episode's own word list, already loaded with the text.",
-      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+      "Phones and laptops; the text is one centred column on both. The Shift replay hint stays on laptops and tablets.",
+      "No read or request is added: the episode's own words are marked in the text from the word list already loaded with it.",
+      "The listen button shows only where the part has audio, and steps aside for a question, the exam, the finish and listen-only.",
     ],
   },
   streakFlame: {
