@@ -3,6 +3,7 @@
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
 
 import { buzz, chime, sparks, tick, wave } from "@/components/push-ask/feedback";
+import { useFeatures } from "@/components/providers/feature-provider";
 import styles from "@/components/push-ask/push-ask.module.css";
 import { cn } from "@/lib/utils";
 
@@ -166,8 +167,10 @@ export function PullCord({
   };
 
   const idle = phase === "idle";
+  // Permission streakCard: the bell and its buttons in the streak card's pink.
+  const pinkBell = useFeatures().rollouts.streakCard;
   return (
-    <div className={styles.sunset}>
+    <div className={cn(styles.sunset, pinkBell && styles.pink)}>
       <div
         ref={root}
         className={cn(
@@ -180,9 +183,9 @@ export function PullCord({
         <svg width="240" height="200" viewBox="0 0 240 200" aria-hidden={!idle}>
           <defs>
             <linearGradient id="cord-bell" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#7c5cff" />
-              <stop offset=".6" stopColor="#e05fc4" />
-              <stop offset="1" stopColor="#ff8fa3" />
+              <stop offset="0" style={{ stopColor: "var(--g1)" }} />
+              <stop offset=".6" style={{ stopColor: "var(--g2)" }} />
+              <stop offset="1" style={{ stopColor: "var(--g3)" }} />
             </linearGradient>
             <linearGradient
               id="cord-rope"
@@ -192,8 +195,8 @@ export function PullCord({
               x2="0"
               y2="190"
             >
-              <stop offset="0" stopColor="#7c5cff" />
-              <stop offset="1" stopColor="#e05fc4" />
+              <stop offset="0" style={{ stopColor: "var(--g1)" }} />
+              <stop offset="1" style={{ stopColor: "var(--g2)" }} />
             </linearGradient>
             <radialGradient id="cord-shine" cx=".35" cy=".3" r=".7">
               <stop offset="0" stopColor="#fff" stopOpacity=".85" />

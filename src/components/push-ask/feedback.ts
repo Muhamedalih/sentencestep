@@ -54,7 +54,8 @@ export function buzz(pattern: number | number[]) {
   }
 }
 
-export const SUNSET = ["#7c5cff", "#e05fc4", "#ff8fa3", "#ffffff"];
+// The palette variables of the .sunset box the sparks are drawn in (pink under streakCard).
+export const SUNSET = ["var(--g1)", "var(--g2)", "var(--g3)", "#ffffff"];
 
 export function reducedMotion(): boolean {
   return (

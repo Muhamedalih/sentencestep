@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
 
 import { buzz, chime, sparks, tick, wave } from "@/components/push-ask/feedback";
+import { useFeatures } from "@/components/providers/feature-provider";
 import styles from "@/components/push-ask/push-ask.module.css";
 import { useTypingSoundSettings } from "@/components/providers/typing-sound-settings-provider";
 import { cn } from "@/lib/utils";
@@ -19,8 +20,8 @@ function Bell() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <defs>
         <linearGradient id="slide-bell-fill" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#7c5cff" />
-          <stop offset="1" stopColor="#e05fc4" />
+          <stop offset="0" style={{ stopColor: "var(--g1)" }} />
+          <stop offset="1" style={{ stopColor: "var(--g2)" }} />
         </linearGradient>
       </defs>
       <path
@@ -242,11 +243,14 @@ export function SlideBell({
     finish();
   };
 
+  // Permission streakCard: the bell and its buttons in the streak card's pink.
+  const pinkBell = useFeatures().rollouts.streakCard;
   return (
     <div
       ref={root}
       className={cn(
         styles.sunset,
+        pinkBell && styles.pink,
         styles.slide,
         phase === "done" && styles.done,
         phase === "busy" && styles.busy,
