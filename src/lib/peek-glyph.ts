@@ -1,6 +1,7 @@
 import type { Transition } from "framer-motion";
 
 import { easeOut } from "@/lib/motion";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 /**
  * The "premium" way a word is shown to the learner on request or after a miss:
@@ -47,7 +48,7 @@ export function peekOutDelay(index: number): number {
 export function peekInTransition(index: number): Transition {
   const delay = peekInDelay(index);
   return {
-    default: { type: "spring", stiffness: 420, damping: 21, mass: 0.7, delay },
+    default: calmSpring({ type: "spring", stiffness: 420, damping: 21, mass: 0.7, delay }),
     opacity: { duration: 0.2, delay },
     filter: { duration: 0.32, ease: easeOut, delay },
   };

@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Ban, CircleHelp, Flag, Lightbulb, Star } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 const STAR_PATH =
   "M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z";
@@ -330,7 +331,7 @@ export function DictationHelp({
       dir={dir}
       initial={reduced || !animateIn ? false : { opacity: 0, y: 16, scale: 0.94 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ type: "spring", stiffness: 380, damping: 26, mass: 0.8 }}
+      transition={calmSpring({ type: "spring", stiffness: 380, damping: 26, mass: 0.8 })}
       className={cn(
         "inline-flex w-full max-w-full flex-wrap items-center justify-center gap-1.5 rounded-2xl border p-1.5 sm:w-auto sm:flex-nowrap [html[data-keyboard]_&]:min-[360px]:flex-nowrap",
         quiet
@@ -499,7 +500,7 @@ function StarPip({
               delay: reduced ? 0 : 0.12 + index * 0.1,
               ease: "easeIn",
             }
-          : { type: "spring", stiffness: 360, damping: 13 }
+          : calmSpring({ type: "spring", stiffness: 360, damping: 13 })
       }
       className={cn("inline-flex", hidden && "opacity-0")}
     >

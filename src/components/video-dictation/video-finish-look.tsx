@@ -11,6 +11,7 @@ import { watchUrl } from "@/lib/video-dictation/content";
 import type { TrainingWord } from "@/lib/video-dictation/finish-summary";
 import { videoStrings } from "@/lib/video-dictation/strings";
 import type { VideoFinishSummary } from "@/components/video-dictation/video-finish-screen";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 const GREEN = "#3dba5f";
 /** YouTube's red, a little softer for a black page: the bar says this section is about video. */
@@ -244,7 +245,10 @@ export function VideoFinishLook({
                     onClick={() => speakWord(item.word)}
                     whileHover={reduced ? undefined : { y: -6, scale: 1.03 }}
                     whileTap={reduced ? undefined : { scale: 0.95, y: 0 }}
-                    transition={{ type: "spring", stiffness: 380, damping: 22 }}
+                    transition={calmSpring(
+                      { type: "spring", stiffness: 380, damping: 22 },
+                      "celebrate",
+                    )}
                     style={{ background: "#ece9e0", color: "#14192b" }}
                     className="flex h-28 w-full flex-col items-center justify-center gap-1.5 rounded-3xl"
                   >

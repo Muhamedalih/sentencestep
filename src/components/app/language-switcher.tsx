@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useLocale } from "@/components/providers/locale-provider";
 import { LOCALE_META, SUPPORT_LOCALES } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 /**
  * The only place a learner switches between support languages — mounted in
@@ -69,7 +70,9 @@ export function LanguageSwitcher({
               <motion.span
                 layoutId="language-switcher-active"
                 transition={
-                  reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 32 }
+                  reducedMotion
+                    ? { duration: 0 }
+                    : calmSpring({ type: "spring", stiffness: 500, damping: 32 })
                 }
                 className="bg-background ring-primary/15 absolute inset-0 rounded-full shadow-sm ring-1"
               />

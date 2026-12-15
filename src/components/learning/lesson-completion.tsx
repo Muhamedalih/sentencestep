@@ -47,6 +47,7 @@ import type { StoryWordOutcome, StoryWordOutcomes } from "@/lib/story-words";
 import { bankStrings } from "@/lib/word-bank/strings";
 import type { RewardEvent } from "@/lib/progress/types";
 import type { LearningMode, NextLessonRef, VocabularyItem } from "@/types/content";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 /** Fixed, non-themed contrast color for text/icons sitting directly on the solid accent fill (PrimaryActionButton) — a contrast requirement, not a stylistic choice, so it isn't an admin field. theme.colorAccent defaults to a mid-brightness purple; white text on it reads poorly (~2:1 contrast), so this stays a near-black regardless of theme. */
 const ON_ACCENT_TEXT = "#12141c";
@@ -55,7 +56,10 @@ const ON_ACCENT_TEXT = "#12141c";
 const MotionLink = motion.create(Link);
 
 /** Shared spring for every action button's hover/tap feel on this screen — one consistent, snappy physics curve rather than each button picking its own. */
-const BUTTON_SPRING = { type: "spring", stiffness: 420, damping: 25, mass: 0.7 } as const;
+const BUTTON_SPRING = calmSpring(
+  { type: "spring", stiffness: 420, damping: 25, mass: 0.7 } as const,
+  "celebrate",
+);
 
 /**
  * Fixed feedback colors for this completion's accuracy tier — a stand-out
@@ -513,7 +517,10 @@ export function LessonCompletion({
         <motion.span
           initial={reducedMotion ? undefined : { scale: 0.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 300, damping: 20, delay: 0.25 }}
+          transition={calmSpring(
+            { type: "spring", stiffness: 300, damping: 20, delay: 0.25 },
+            "celebrate",
+          )}
           className="inline-block"
         >
           +{xpEarned}
@@ -585,7 +592,9 @@ export function LessonCompletion({
               initial={reducedMotion ? undefined : { opacity: 0, scale: 0.6, rotate: 8 }}
               animate={{ opacity: 1, scale: 1, rotate: 0 }}
               transition={
-                reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 16 }
+                reducedMotion
+                  ? { duration: 0 }
+                  : calmSpring({ type: "spring", stiffness: 260, damping: 16 }, "celebrate")
               }
               style={{ color: styles.textSecondary }}
             >

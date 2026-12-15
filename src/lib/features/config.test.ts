@@ -481,6 +481,7 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       episodeLockSale: false,
       videoFactory: false,
       videoLaptopLitWord: false,
+      appleFeel: false,
       videoPcWordTimes: false,
       videoShadowLook: false,
       videoLaptopFit: false,

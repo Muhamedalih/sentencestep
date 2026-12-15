@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 /** steady: counting; risk: the learner's pointer is on Show the word, which would end it; broke: it has just ended. */
 export type StreakMode = "steady" | "risk" | "broke";
@@ -86,7 +87,7 @@ export function DictationStreak({
         key={shown}
         initial={{ y: 7, opacity: 0, scale: 1.35 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
-        transition={{ type: "spring", stiffness: 420, damping: 22 }}
+        transition={calmSpring({ type: "spring", stiffness: 420, damping: 22 }, "celebrate")}
         className="inline-block min-w-[0.7em] text-center text-base tabular-nums"
       >
         {shown}

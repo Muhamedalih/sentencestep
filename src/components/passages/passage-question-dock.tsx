@@ -9,6 +9,7 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { useEnterToContinue } from "@/hooks/use-enter-to-continue";
 import type { PassageQuestion } from "@/lib/passages/types";
 import { cn } from "@/lib/utils";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 export interface PassageAnswer {
   picked: number;
@@ -213,7 +214,12 @@ export function PassageQuestionDock({
                     <motion.span
                       initial={reduced ? false : { scale: 0, rotate: -40 }}
                       animate={{ scale: 1, rotate: 0 }}
-                      transition={{ type: "spring", stiffness: 500, damping: 18, delay: 0.12 }}
+                      transition={calmSpring({
+                        type: "spring",
+                        stiffness: 500,
+                        damping: 18,
+                        delay: 0.12,
+                      })}
                       className="text-success shrink-0"
                     >
                       <Check className="size-5" aria-hidden="true" />
@@ -251,7 +257,7 @@ export function PassageQuestionDock({
               <motion.div
                 initial={reduced ? false : { opacity: 0, x: 12 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.3, type: "spring", stiffness: 300, damping: 26 }}
+                transition={calmSpring({ delay: 0.3, type: "spring", stiffness: 300, damping: 26 })}
               >
                 <PassageButton
                   size="lg"

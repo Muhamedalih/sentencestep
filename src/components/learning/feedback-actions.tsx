@@ -6,6 +6,7 @@ import { ArrowRight, RotateCcw } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 interface ActionButtonProps {
   onClick: () => void;
@@ -32,7 +33,7 @@ export function ContinueButton({ onClick, children, className }: ActionButtonPro
       onClick={onClick}
       initial={reduced ? false : { opacity: 0, y: 16, scale: 0.9 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ type: "spring", stiffness: 380, damping: 22, delay: 0.05 }}
+      transition={calmSpring({ type: "spring", stiffness: 380, damping: 22, delay: 0.05 })}
       whileHover={reduced ? undefined : { scale: 1.06 }}
       whileTap={reduced ? undefined : { scale: 0.93 }}
       className={cn(
@@ -74,7 +75,7 @@ export function RetryButton({ onClick, children, className }: ActionButtonProps)
       onClick={onClick}
       initial={reduced ? false : { opacity: 0, y: 16, scale: 0.9 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ type: "spring", stiffness: 380, damping: 22, delay: 0.14 }}
+      transition={calmSpring({ type: "spring", stiffness: 380, damping: 22, delay: 0.14 })}
       whileHover={reduced ? undefined : "hover"}
       whileTap={reduced ? undefined : { scale: 0.93 }}
       className={cn(
@@ -111,7 +112,7 @@ export function SmallRetryButton({ onClick, children, className, title }: Action
       title={title}
       initial={reduced ? false : { opacity: 0, y: 12, scale: 0.9 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ type: "spring", stiffness: 380, damping: 22, delay: 0.12 }}
+      transition={calmSpring({ type: "spring", stiffness: 380, damping: 22, delay: 0.12 })}
       whileHover={reduced ? undefined : "hover"}
       whileTap={reduced ? undefined : { scale: 0.94 }}
       className={cn(
