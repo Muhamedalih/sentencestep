@@ -292,6 +292,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     guestSeriesHome: false,
     installApp: false,
     streakCard: false,
+    seriesWaitFit: false,
   });
 });
 

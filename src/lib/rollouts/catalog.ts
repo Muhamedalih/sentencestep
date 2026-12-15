@@ -126,6 +126,7 @@ export const ROLLOUT_IDS = [
   "guestSeriesHome",
   "installApp",
   "streakCard",
+  "seriesWaitFit",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1435,6 +1436,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Needs “streakFlame” open to show at all (it replaces only that screen's look).",
       "No read or request is added: it uses the same streak the staircase uses.",
       "Reduced motion shows the lit card at once, without the burning animation.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  seriesWaitFit: {
+    id: "seriesWaitFit",
+    audience: "learner",
+    title: "Series wait: the whole screen fits a phone, no scrolling",
+    description:
+      "The wait after a series episode (the closed red book, the countdown to midnight, the hidden line of the next episode, the bell's cord and the buttons) fits one phone screen before and after the cord is pulled: the book is small and sits beside the countdown on one line, and the gaps between the parts are tighter. The bell and its cord keep their size. Approved mock-up: option B of 2026-12-15.",
+    notes: [
+      "Only the wait's layout changes; the guess, the envelope and the locked-episode page are unchanged.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

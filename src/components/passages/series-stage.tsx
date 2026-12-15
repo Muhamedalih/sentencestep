@@ -436,11 +436,25 @@ function Wait({
   const captions = { same: strings.sameTime, evening: strings.evening, noon: strings.noon };
   const rtl = locale === "ar" ? "rtl" : "ltr";
   const picked = parseClock(typed);
+  // Permission seriesWaitFit: a small book beside the countdown, so the wait fits one phone screen.
+  const fit = useFeatures().rollouts.seriesWaitFit;
 
   return (
     <>
-      <Book />
-      {closed ? (
+      {fit && closed ? (
+        <div className={styles.fitHead}>
+          <Book />
+          <div className={styles.fitCount}>
+            <div className={styles.count} role="timer">
+              {countdown(midnight, now)}
+            </div>
+            <Support>{strings.opensIn}</Support>
+          </div>
+        </div>
+      ) : (
+        <Book />
+      )}
+      {fit && closed ? null : closed ? (
         <>
           <div className={styles.count} role="timer">
             {countdown(midnight, now)}
