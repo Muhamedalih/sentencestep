@@ -93,6 +93,7 @@ export const ROLLOUT_IDS = [
   "episodeLockSale",
   "videoFactory",
   "videoLaptopLitWord",
+  "appleFeel",
   "videoPcWordTimes",
   "videoShadowLook",
   "videoLaptopFit",
@@ -1542,6 +1543,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "The Video library also lists the lessons made from a YouTube link in Admin > Video factory (the owner's PC writes the English and times every word) once an Admin publishes them for Admins. In Listen and Read aloud every word of these lessons lights up as it is said. A factory lesson published for everyone is listed for everyone whatever this permission says.",
     notes: [
       "A factory lesson has no Arabic until its batch is translated: the meanings are empty until then.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  appleFeel: {
+    id: "appleFeel",
+    audience: "learner",
+    title: "Apple-style feel: calmer motion, one press, readable small text",
+    description:
+      "Seven changes from the Apple design and motion review (reports/apple-skills-proposal.html): the phone More sheet slides up out of the bottom bar with a grabber and closes by dragging it down or flicking it; the bouncy springs of the finish screens, the streak, quizzes and help settle without wobbling (a light bounce is kept only for the finish moments); every pressed button and card sinks by the same amount (0.97, cards 0.985); no text is drawn below 12 px; buttons and links never animate for longer than 300 ms; a phone set to Reduce transparency gets solid panels instead of blur, and one set to Increase contrast gets stronger borders and grey text; large English headings sit a little tighter.",
+    notes: [
+      "No read or request is added: one <style> and a few motion settings, for whoever the permission is open to.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

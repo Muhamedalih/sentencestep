@@ -49,6 +49,7 @@ import { queueAfterAnswer, startQueue, summarizeReview } from "@/lib/sentence-ba
 import type { ReviewResult } from "@/lib/sentence-bank/session";
 import { writeTodayTest } from "@/lib/today/run-state";
 import { cn } from "@/lib/utils";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 interface Graded {
   result: DictationResult;
@@ -254,7 +255,7 @@ function Verdict({ feedback }: { feedback: AnswerFeedback }) {
           )}
           initial={reduced ? false : { scale: 0.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 420, damping: 22 }}
+          transition={calmSpring({ type: "spring", stiffness: 420, damping: 22 })}
         >
           <Mark className="size-7" strokeWidth={1.8} />
         </motion.span>

@@ -12,6 +12,7 @@ import { posterArtFor, speakerClassFor } from "@/lib/passages/art";
 import { isTrueFalseQuestion } from "@/lib/passages/exam";
 import type { Passage, PassageQuestion, PassageSentence } from "@/lib/passages/types";
 import { cn } from "@/lib/utils";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 /**
  * The full exam, between a passage's last part and its end screen: the whole
@@ -394,7 +395,7 @@ export function PassageExam({
                         aria-label={right ? t.passages.correct : t.passages.notQuiteNoLine}
                         initial={reduced ? false : { scale: 0, rotate: -50 }}
                         animate={{ scale: 1, rotate: 0 }}
-                        transition={{ type: "spring", stiffness: 520, damping: 16 }}
+                        transition={calmSpring({ type: "spring", stiffness: 520, damping: 16 })}
                         className={cn(
                           "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full",
                           right ? "bg-success/15 text-success" : "bg-danger/15 text-danger",
@@ -561,7 +562,7 @@ export function PassageExam({
                   key={correctSoFar}
                   initial={reduced ? false : { scale: 1.45 }}
                   animate={{ scale: 1 }}
-                  transition={{ type: "spring", stiffness: 420, damping: 15 }}
+                  transition={calmSpring({ type: "spring", stiffness: 420, damping: 15 })}
                   className="absolute inset-0 flex items-center justify-center text-lg font-bold tabular-nums"
                 >
                   {correctSoFar}
@@ -655,7 +656,12 @@ export function PassageExam({
               <motion.div
                 initial={reduced ? false : { opacity: 0, x: 16, scale: 0.94 }}
                 animate={{ opacity: 1, x: 0, scale: 1 }}
-                transition={{ type: "spring", stiffness: 320, damping: 24, delay: 0.35 }}
+                transition={calmSpring({
+                  type: "spring",
+                  stiffness: 320,
+                  damping: 24,
+                  delay: 0.35,
+                })}
               >
                 <PassageButton
                   size="lg"

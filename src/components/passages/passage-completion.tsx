@@ -19,6 +19,7 @@ import type { SeasonEnd } from "@/lib/passages/season-two";
 import { sceneStrings } from "@/lib/today/scene-strings";
 import type { Passage, PassageQuestion, PassageWord } from "@/lib/passages/types";
 import { cn } from "@/lib/utils";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 /**
  * The end of a passage, laid out to fit one screen: a small "finished" card with
@@ -138,7 +139,11 @@ export function PassageCompletion({
     ? { hidden: { opacity: 0 }, visible: { opacity: 1 } }
     : {
         hidden: { opacity: 0, y: 14 },
-        visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 340, damping: 28 } },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: calmSpring({ type: "spring", stiffness: 340, damping: 28 }, "celebrate"),
+        },
       };
 
   // The last episode of a season (permission seasonEnd): the season finale page, one laptop screen.
@@ -300,7 +305,10 @@ export function PassageCompletion({
                 key={line}
                 initial={reduced ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ type: "spring", stiffness: 340, damping: 24, delay: 0.25 }}
+                transition={calmSpring(
+                  { type: "spring", stiffness: 340, damping: 24, delay: 0.25 },
+                  "celebrate",
+                )}
                 className="border-border flex items-center gap-3 rounded-2xl border px-5 py-4"
               >
                 <Trophy className="text-primary size-5 shrink-0" aria-hidden="true" />
@@ -385,7 +393,10 @@ export function PassageCompletion({
           <motion.span
             initial={reduced ? false : { scale: 0.4, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 420, damping: 16, delay: 0.1 }}
+            transition={calmSpring(
+              { type: "spring", stiffness: 420, damping: 16, delay: 0.1 },
+              "celebrate",
+            )}
             className="bg-success/15 text-success flex size-12 shrink-0 items-center justify-center rounded-full"
           >
             <Check className="size-6" aria-hidden="true" />
@@ -424,7 +435,10 @@ export function PassageCompletion({
                 key={line}
                 initial={reduced ? false : { opacity: 0, y: 8, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ type: "spring", stiffness: 340, damping: 24, delay: 0.25 }}
+                transition={calmSpring(
+                  { type: "spring", stiffness: 340, damping: 24, delay: 0.25 },
+                  "celebrate",
+                )}
                 className="bg-primary/10 text-primary flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium"
               >
                 <Trophy className="size-4 shrink-0" aria-hidden="true" />

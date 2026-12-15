@@ -25,6 +25,7 @@ import type { WordOutcome } from "@/lib/word-mastery/schedule";
 import { splitWordHint } from "@/lib/word-lists-hint";
 import { BLANK_TOKEN } from "@/types/word-lists";
 import type { VocabularyWord } from "@/types/word-lists";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 /** How long the Next button waits before taking keyboard focus — long enough that a stray Enter from the last word's typing can't press it by accident. */
 const FOCUS_DELAY_MS = 700;
@@ -211,7 +212,7 @@ export function VocabularyBlockSummary({
           <motion.div
             whileHover={reducedMotion ? undefined : { scale: 1.03, y: -2 }}
             whileTap={reducedMotion ? undefined : { scale: 0.97 }}
-            transition={{ type: "spring", stiffness: 420, damping: 22 }}
+            transition={calmSpring({ type: "spring", stiffness: 420, damping: 22 }, "celebrate")}
             className="w-full sm:w-auto"
           >
             <Button

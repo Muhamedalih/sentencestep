@@ -48,6 +48,7 @@ import { todayLocalISODate } from "@/lib/progress/streak";
 import { announceStreakLit, type StreakLitDetail } from "@/lib/streak-flame/signal";
 import type { Passage, PassageQuestion, PassageSection } from "@/lib/passages/types";
 import { cn } from "@/lib/utils";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 /**
  * The passage reader. A part has two moments: first the TEXT — set as a page, so
@@ -892,7 +893,7 @@ export function PassageReader({
           role="status"
           initial={reducedMotion ? false : { opacity: 0, y: -14, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ type: "spring", stiffness: 380, damping: 26 }}
+          transition={calmSpring({ type: "spring", stiffness: 380, damping: 26 })}
           className="pointer-events-none fixed inset-x-0 top-24 z-40 flex justify-center px-4"
         >
           <p className="border-border bg-card flex max-w-xl items-center gap-2.5 rounded-2xl border px-4 py-2.5 text-sm font-medium shadow-lg">

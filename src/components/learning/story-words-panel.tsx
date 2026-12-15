@@ -28,6 +28,7 @@ import {
 } from "@/lib/story-words";
 import { BLANK_TOKEN } from "@/types/word-lists";
 import type { Sentence, VocabularyItem } from "@/types/content";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 /** Same direction-aware slide as VocabularyLearn (src/components/learning/vocabulary-learn.tsx) — kept in sync deliberately so the two "one word at a time" screens feel identical. */
 const wordVariants = {
@@ -276,7 +277,7 @@ function WordsLearn({
           <motion.div
             whileHover={{ scale: 1.05, y: -2 }}
             whileTap={{ scale: 0.97 }}
-            transition={{ type: "spring", stiffness: 420, damping: 22 }}
+            transition={calmSpring({ type: "spring", stiffness: 420, damping: 22 })}
             className="mt-3"
           >
             <Button

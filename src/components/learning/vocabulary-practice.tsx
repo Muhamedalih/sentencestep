@@ -44,6 +44,7 @@ import type { ReportedOutcome } from "@/lib/word-mastery/types";
 import { createTypeAheadBuffer } from "@/lib/word-typing";
 import { wordsAskedInVisit } from "@/lib/words-round/round";
 import type { VocabularyWord, WordGroup } from "@/types/word-lists";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 // Only reached after the first five words (summary, drill) or before any practice (caught up): split out of the first load.
 const VocabularyBlockSummary = dynamic(() =>
@@ -592,7 +593,12 @@ function VocabularyPracticeSession({
                   <motion.div
                     initial={{ scale: 0.6, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
-                    transition={{ type: "spring", stiffness: 380, damping: 18, delay: 0.1 }}
+                    transition={calmSpring({
+                      type: "spring",
+                      stiffness: 380,
+                      damping: 18,
+                      delay: 0.1,
+                    })}
                     className="bg-success/12 text-success ring-success/10 flex size-16 items-center justify-center rounded-full ring-8"
                   >
                     <PartyPopper className="size-8" aria-hidden="true" />

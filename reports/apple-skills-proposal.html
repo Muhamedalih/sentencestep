@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تصميم وحركة أبل على موقعنا</title>
+<meta name="claude:search" content="A before-and-after design proposal in Arabic: two Apple-style design and motion skills applied to a language-learning web app. Each item shows the current behaviour next to the proposed one in small live phone demos, with a verdict on whether to adopt it. Like a design review or UI audit report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f4f7,#0e0e12);--ink:light-dark(#15151c,#ececf2);--mut:light-dark(#5b5b6b,#a2a2b2);
+--panel:light-dark(#fff,#18181f);--line:light-dark(#e2e2ea,#2a2a35);
+--brand:#5b4ee6;--brand2:light-dark(#4a3fd0,#9a91ff);--ok:light-dark(#137a4a,#4fd08f);--no:light-dark(#b3261e,#ff7a70);--mid:light-dark(#6a4fd0,#b6a8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:auto;padding:0 18px}
+header{background:#101018;color:#f0f0f6;padding:44px 0 36px}
+header h1{font-size:clamp(30px,5vw,48px);line-height:1.15;margin:0 0 12px;font-weight:700}
+header p{max-width:70ch;color:#c4c4d4;margin:0 0 8px}
+.score{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.score div{background:#1c1c28;border-radius:14px;padding:12px 18px}
+.score b{display:block;font-size:30px;line-height:1.1}
+.score span{font-size:14px;color:#b4b4c6}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px 0;border-bottom:1px solid var(--line)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:5}}
+section.item{padding:34px 0;border-bottom:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:6px}
+.head h2{font-size:24px;line-height:1.3;margin:0}
+.v{font-size:14px;font-weight:600;border-radius:999px;padding:3px 12px;border:1.5px solid}
+.v.ok{color:var(--ok)}.v.no{color:var(--no)}.v.mid{color:var(--mid)}
+.src{font-size:13.5px;color:var(--mut)}
+.why{max-width:78ch;margin:4px 0 18px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h3{margin:0 0 4px;font-size:16px}
+.card.b h3{color:var(--mut)}.card.a h3{color:var(--brand2)}
+.card p{margin:6px 0 0;font-size:15px;color:var(--mut)}
+code{font-family:Inter,monospace;font-size:13.5px;direction:ltr;unicode-bidi:isolate;background:light-dark(#eeeef4,#22222c);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+/* phone */
+.phone{direction:ltr;position:relative;width:min(100%,250px);height:300px;margin:10px auto 0;border-radius:28px;background:#0f0f14;border:6px solid #26262f;overflow:hidden;font-family:"IBM Plex Sans Arabic",sans-serif;color:#eee}
+.ph-content{position:absolute;inset:0;padding:14px 12px 70px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.ph-line{height:44px;border-radius:12px;background:linear-gradient(90deg,#3d35a8,#5b4ee6 60%,#2a6f9c);flex:none}
+.ph-line.g{background:#1f1f2a}.ph-line.t{background:#2b2b38;height:62px}
+.bar{position:absolute;left:0;right:0;bottom:0;height:58px;display:flex;justify-content:space-around;align-items:center;font-size:11px;color:#bbb}
+.bar span{display:flex;flex-direction:column;align-items:center;gap:2px}
+.bar i{width:18px;height:18px;border-radius:6px;background:#777}
+.bar .on{color:#a49cff}.bar .on i{background:#8b80ff}
+.bar.old{background:rgba(15,15,20,.95);border-top:1px solid #34343f}
+.bar.new{background:rgba(22,22,30,.62);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);box-shadow:0 -14px 18px -14px rgba(0,0,0,.6);border-top:.5px solid rgba(255,255,255,.12)}
+.bar.new span,.bar.new{font-size:12px}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .15s}
+.sheet{position:absolute;left:0;right:0;bottom:58px;background:#1b1b24;border-radius:20px 20px 0 0;padding:10px 12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;opacity:0;pointer-events:none;touch-action:none}
+.sheet div{height:44px;border-radius:12px;background:#2a2a36;font-size:12px;display:flex;align-items:center;justify-content:center;direction:rtl}
+.grab{grid-column:1/-1;height:5px!important;width:38px;margin:0 auto 4px;background:#55555f!important;border-radius:3px!important}
+.old-sheet{transition:opacity .15s}
+.btnrow{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
+.press{background:var(--brand);color:#fff;border:0;width:min(100%,240px);min-height:52px;font-weight:600}
+.p-old:active{transform:scale(.9);transition:transform .2s}
+.p-old2:active{transform:scale(.99);transition:transform .5s}
+.p-new{transition:transform .1s ease-out}.p-new:active{transform:scale(.97)}
+.track{position:relative;height:70px;margin-top:14px;border-radius:12px;background:light-dark(#f0f0f5,#121219);overflow:hidden}
+.dot{position:absolute;top:17px;left:14px;width:36px;height:36px;border-radius:50%;background:var(--brand)}
+.tiny{display:flex;flex-direction:column;gap:6px;margin-top:10px;direction:rtl}
+.t11{font-size:11px}.t10{font-size:10px}.t13{font-size:13px}.t14{font-size:14px}
+.bars{margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.bars div{display:flex;align-items:center;gap:8px}
+.bars b{display:block;height:14px;border-radius:7px;background:var(--brand2)}
+.bars .gray b{background:var(--mut)}
+.en{direction:ltr;font-family:Inter,sans-serif;font-weight:600;font-size:30px;line-height:1.1;margin-top:10px}
+.order{counter-reset:s;display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none}
+.order li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.order li b{color:var(--brand2)}
+footer{padding:30px 0 50px;color:var(--mut);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>المهارتان تقترحان ٧ تغييرات تستحق التنفيذ، و٤ لا أنصح بها</h1>
+<p>شغّلت مهارة <b>apple-design</b> (دليل أبل الرسمي للتصميم) ومهارة <b>apple-motion</b> (حركة أبل الفيزيائية) على كود الموقع نفسه: الشريط السفلي، و«المزيد»، وشاشات النهاية، والأزرار، والخطوط، والأنيميشن.</p>
+<p>في كل بند تجد نسخة «الحالي» بجانب «المقترح». اضغط وجرّب بنفسك، وفي رأس كل بند حكمي عليه.</p>
+<div class="score"><div><b>٧</b><span>أنصح بها</span></div><div><b>٣</b><span>جزئياً</span></div><div><b>٤</b><span>لا أنصح بها</span></div><div><b>٠</b><span>تغيير منشور (عرض فقط)</span></div></div>
+</div></header>
+
+<div class="wrap">
+<nav class="scroll" aria-label="البنود">
+<a href="#sheet">ورقة «المزيد»</a><a href="#spring">النوابض</a><a href="#press">ضغط الأزرار</a><a href="#bar">الشريط السفلي</a><a href="#type">الخط الصغير</a><a href="#time">المدد الطويلة</a><a href="#a11y">الشفافية والتباين</a><a href="#flick">السحب بالزخم</a><a href="#haptic">الاهتزاز</a><a href="#track">تباعد الحروف</a><a href="#nos">لا أنصح</a><a href="#plan">الترتيب</a>
+</nav>
+
+<section class="item" id="sheet">
+<div class="head"><h2>١. ورقة «المزيد» في الهاتف</h2><span class="v ok">أنصح بها بقوة</span></div>
+<div class="src">المصدر: apple-motion §3 و§5 و§7، وصفحة sheets.md في apple-design. الكود: <code>learn-sidebar.tsx:489-494</code></div>
+<p class="why">حالياً تظهر الورقة بتلاشٍ فقط (150ms): لا تنزلق من الشريط، وليس فيها مقبض، ولا تُغلق بالسحب للأسفل. المقترح أن تخرج من الشريط نفسه بنابض، وأن يكون لها مقبض، وأن تتبع الإصبع عند سحبها. إذا رُميت للأسفل بسرعة تُغلق وتحتفظ بسرعة الإصبع. هذا أكثر بند سيشعر به المستخدم أن الموقع صار «تطبيقاً».</p>
+<div class="cmp">
+<div class="card b"><h3>الحالي</h3><p>تلاشٍ فقط، وتُغلق بالضغط خارجها.</p>
+<div class="phone" id="phA"><div class="ph-content"><div class="ph-line"></div><div class="ph-line t"></div><div class="ph-line g"></div></div><div class="scrim"></div>
+<div class="sheet old-sheet"><div>المحفوظات</div><div>الإعدادات</div><div>الفيديو</div><div>الإنجازات</div></div>
+<div class="bar old"><span><i></i>الرئيسية</span><span><i></i>القصص</span><span><i></i>الكلمات</span><span class="on" data-more><i></i>المزيد</span></div></div>
+<div class="btnrow"><button data-open="phA">افتح «المزيد»</button></div></div>
+<div class="card a"><h3>المقترح</h3><p>تنزلق من الشريط بنابض (damping 1.0، response 0.35s)، ولها مقبض. اسحبها للأسفل أو ارمِها.</p>
+<div class="phone" id="phB"><div class="ph-content"><div class="ph-line"></div><div class="ph-line t"></div><div class="ph-line g"></div></div><div class="scrim"></div>
+<div class="sheet new-sheet"><div class="grab"></div><div>المحفوظات</div><div>الإعدادات</div><div>الفيديو</div><div>الإنجازات</div></div>
+<div class="bar new"><span><i></i>الرئيسية</span><span><i></i>القصص</span><span><i></i>الكلمات</span><span class="on"><i></i>المزيد</span></div></div>
+<div class="btnrow"><button data-open="phB">افتح «المزيد»</button></div></div>
+</div>
+</section>
+
+<section class="item" id="spring">
+<div class="head"><h2>٢. النوابض «المرتدّة» في شاشات النهاية والسلسلة</h2><span class="v ok">أنصح بها</span></div>
+<div class="src">المصدر: apple-motion §4. الكود: <code>stiffness 420, damping 22</code> في ٨ أماكن، منها <code>session-finish.tsx:293</code> و<code>dictation-streak.tsx:89</code>، وأسوأها <code>damping 15</code></div>
+<p class="why">إعداداتنا الحالية تعطي نسبة تخميد بين ٠٫٣٣ و٠٫٥٤، أي أن العنصر يهتز مرتين أو ثلاثاً قبل أن يستقر. قاعدة أبل أن الارتداد يكون فقط عندما يرمي المستخدم شيئاً بإصبعه. أما ما يظهر وحده فيستقر بلا ارتداد (١٫٠)، أو بارتداد خفيف جداً (٠٫٨٥) للحظة الاحتفال الواحدة. الكود يُنظَّف بثابت واحد في ملف مشترك بدل ١٨ رقماً متفرقاً.</p>
+<div class="cmp">
+<div class="card b"><h3>الحالي: damping 22 (نسبة ٠٫٥٤)</h3><div class="track"><div class="dot" id="d1"></div></div></div>
+<div class="card a"><h3>المقترح: نسبة ٠٫٨٥ للاحتفال، و١٫٠ لغيره</h3><div class="track"><div class="dot" id="d2"></div></div></div>
+</div>
+<div class="btnrow"><button id="runSpring">شغّل الاثنين معاً</button></div>
+</section>
+
+<section class="item" id="press">
+<div class="head"><h2>٣. استجابة الأزرار عند الضغط</h2><span class="v ok">أنصح بها</span></div>
+<div class="src">المصدر: apple-motion §1، و«craft» في apple-design. الكود: ٨ قيم مختلفة لـ <code>active:scale</code>، من 0.90 إلى 0.99</div>
+<p class="why">كل زر في الموقع ينضغط بقيمة مختلفة: بعضها يغوص كثيراً (٠٫٩٠)، وبعضها لا يُحس (٠٫٩٩)، وبعضها بطيء. المقترح قيمة واحدة لكل الموقع: <code>scale(0.97)</code> خلال 100ms، وتبدأ لحظة لمس الإصبع لا عند رفعه. البطاقات الكبيرة تأخذ 0.985.</p>
+<div class="cmp">
+<div class="card b"><h3>الحالي: نموذجان من الموقع</h3><div class="btnrow"><button class="press p-old">زر بـ 0.90</button><button class="press p-old2">زر بـ 0.99 (بطيء)</button></div></div>
+<div class="card a"><h3>المقترح: قيمة واحدة في كل مكان</h3><div class="btnrow"><button class="press p-new">زر بـ 0.97</button><button class="press p-new">زر آخر بنفس الإحساس</button></div></div>
+</div>
+</section>
+
+<section class="item" id="bar">
+<div class="head"><h2>٤. الشريط السفلي شفاف، والمحتوى يمرّ تحته</h2><span class="v mid">جزئياً: للأجهزة القوية فقط</span></div>
+<div class="src">المصدر: apple-motion §12، وmaterials.md وliquid-glass.md. الكود: <code>bg-background/95 border-t</code> في <code>learn-sidebar.tsx:264</code></div>
+<p class="why">شفافية الشريط الحالي ٩٥٪، فهو عملياً قطعة معتمة فوقها خط فاصل حاد. أبل تضع طبقة زجاجية خفيفة بلا خط، وتجعل المحتوى يظهر تحتها ضبابياً. حكمي «جزئياً» لأن التمويه (blur) مكلف على هواتف أندرويد الضعيفة، وجمهورنا كثير منه عليها. لذلك أقترح تفعيله على الأجهزة القوية فقط، مع نسخة معتمة لمن فعّل «تقليل الشفافية».</p>
+<div class="cmp">
+<div class="card b"><h3>الحالي</h3><div class="phone"><div class="ph-content"><div class="ph-line t"></div><div class="ph-line"></div><div class="ph-line t"></div><div class="ph-line"></div><div class="ph-line"></div></div><div class="bar old"><span class="on"><i></i>الرئيسية</span><span><i></i>القصص</span><span><i></i>الكلمات</span><span><i></i>المزيد</span></div></div></div>
+<div class="card a"><h3>المقترح</h3><div class="phone"><div class="ph-content"><div class="ph-line t"></div><div class="ph-line"></div><div class="ph-line t"></div><div class="ph-line"></div><div class="ph-line"></div></div><div class="bar new"><span class="on"><i></i>الرئيسية</span><span><i></i>القصص</span><span><i></i>الكلمات</span><span><i></i>المزيد</span></div></div></div>
+</div>
+</section>
+
+<section class="item" id="type">
+<div class="head"><h2>٥. الخط العربي الصغير جداً</h2><span class="v ok">أنصح بها</span></div>
+<div class="src">المصدر: typography.md وaccessibility.md في apple-design. الكود: ٣٧ موضعاً بحجم ٩ و١٠ و١١px</div>
+<p class="why">الحد الأدنى عند أبل ١١pt للإنجليزي. الحرف العربي بنفس الحجم يظهر أصغر لأن جسمه أقصر، فـ١١px عربي أصعب قراءةً من ١١px إنجليزي. المقترح: لا شيء عربي تحت ١٢px، والنصوص الثانوية (مثل وصف عناصر «المزيد») تصير ١٣px.</p>
+<div class="cmp">
+<div class="card b"><h3>الحالي</h3><div class="tiny"><span class="t10">١٠px: خصم ٥٠٪ لفترة محدودة</span><span class="t11">١١px: احفظ الجمل التي أعجبتك</span></div></div>
+<div class="card a"><h3>المقترح</h3><div class="tiny"><span class="t13">١٣px: خصم ٥٠٪ لفترة محدودة</span><span class="t14">١٤px: احفظ الجمل التي أعجبتك</span></div></div>
+</div>
+</section>
+
+<section class="item" id="time">
+<div class="head"><h2>٦. الحركات الطويلة (500 و700ms)</h2><span class="v ok">أنصح بها</span></div>
+<div class="src">المصدر: apple-motion §1، وmotion.md («brief»). الكود: أعداد المدد في الموقع كله</div>
+<p class="why">٢٨ حركة تأخذ نصف ثانية أو أكثر، وهي ملاحظة جداً في الاستخدام المتكرر. المقترح أن تكون حركات الواجهة ٣٠٠ms أو أقل، وتبقى المدد الطويلة للحظات الخاصة فقط (شاشة النهاية، فتح الحلقة).</p>
+<div class="bars">
+<div><span style="width:62px">200ms</span><b style="width:51%"></b>٥١</div>
+<div><span style="width:62px">300ms</span><b style="width:32%"></b>٣٢</div>
+<div class="gray"><span style="width:62px">500ms</span><b style="width:24%"></b>٢٤ ← تُراجع</div>
+<div class="gray"><span style="width:62px">700ms</span><b style="width:4%"></b>٤ ← تُراجع</div>
+<div><span style="width:62px">150ms</span><b style="width:13%"></b>١٣</div>
+</div>
+</section>
+
+<section class="item" id="a11y">
+<div class="head"><h2>٧. «تقليل الشفافية» و«زيادة التباين»</h2><span class="v ok">أنصح بها: كلفتها صغيرة</span></div>
+<div class="src">المصدر: apple-motion §14، وaccessibility.md. الكود: «تقليل الحركة» مدعوم في ٣٩ ملفاً، والاثنان الآخران في صفر</div>
+<p class="why">نحترم إعداد «تقليل الحركة» جيداً. لكن من فعّل «تقليل الشفافية» أو «زيادة التباين» في هاتفه يرى طبقات التمويه كما هي (٤٣ استخداماً لـ backdrop-blur). الحل بضعة أسطر في <code>globals.css</code>: خلفية معتمة بدل التمويه، وحدود أوضح.</p>
+</section>
+
+<section class="item" id="flick">
+<div class="head"><h2>٨. السحب بالزخم في بطاقات الكلمات والتبويبات</h2><span class="v mid">جزئياً: بعد فحص التنفيذ</span></div>
+<div class="src">المصدر: apple-motion §5 و§6 و§9</div>
+<p class="why">عند الرمي السريع تختار أبل الوجهة من المكان الذي <b>كانت ستصل إليه</b> البطاقة، لا من مكان رفع الإصبع. وعند الحافة الأخيرة تُبطئ البطاقة تدريجياً بدل التوقف الحاد (rubber-band). لم أجد في الكود تتبعاً مباشراً للإصبع (setPointerCapture) إلا في صفحات الأدمن، فلا أستطيع الحكم قبل أن أفتح تنفيذ «التبويبات بالسحب» ومروحة الكلمات وأجربهما على هاتف.</p>
+</section>
+
+<section class="item" id="haptic">
+<div class="head"><h2>٩. اهتزاز خفيف عند الإجابة الصحيحة</h2><span class="v mid">جزئياً: أندرويد فقط</span></div>
+<div class="src">المصدر: apple-motion §13</div>
+<p class="why">نبضة ١٠ms مع صوت الإجابة الصحيحة، في نفس اللحظة، وفقط في اللحظات المهمة (إجابة صحيحة، نهاية جولة). يعمل على أندرويد. سفاري في الآيفون لا يدعم الاهتزاز من المتصفح، فلا يتغير عنده شيء.</p>
+</section>
+
+<section class="item" id="track">
+<div class="head"><h2>١٠. تقارب حروف العناوين الإنجليزية الكبيرة</h2><span class="v ok">أنصح بها للإنجليزي فقط</span></div>
+<div class="src">المصدر: apple-motion §15. الكود: لا يوجد letter-spacing مخصص في أي مكان</div>
+<p class="why">الكلمة الإنجليزية الكبيرة (مثل كلمة شاشة التعلّم) تبدو أرتب إذا قاربنا حروفها قليلاً (‎-0.02em). <b>ممنوع</b> تطبيق هذا على العربي، لأنه يقطع اتصال الحروف.</p>
+<div class="cmp">
+<div class="card b"><h3>الحالي</h3><div class="en">granddaughter</div></div>
+<div class="card a"><h3>المقترح</h3><div class="en" style="letter-spacing:-.025em">granddaughter</div></div>
+</div>
+</section>
+
+<section class="item" id="nos">
+<div class="head"><h2>ما في المهارتين ولا أنصح به</h2><span class="v no">لا أنصح بها</span></div>
+<div class="cmp">
+<div class="card"><h3>زجاج Liquid Glass على البطاقات والمحتوى</h3><p>أبل نفسها تقول إن الزجاج للطبقة العائمة فقط وليس للمحتوى. كما أنه يثقل على الهواتف الضعيفة، ويخالف الشكل الهادئ الذي اخترناه.</p></div>
+<div class="card"><h3>خط النظام بدل Inter و Noto Arabic</h3><p>خط أبل غير متاح على أندرويد وويندوز، وخطنا العربي الحالي مضبوط ومجرّب. نخسر أكثر مما نكسب.</p></div>
+<div class="card"><h3>إلغاء مفتاح الوضع الفاتح/الداكن</h3><p>أبل لا تحب مفتاح مظهر داخل التطبيق، لكن «الواجهة الفاتحة» عندنا قرار مقصود ومفتوح للجميع. أبقيه.</p></div>
+<div class="card"><h3>نصوص الواجهة بالبرتغالية</h3><p>جزء من مهارة apple-design، ولا علاقة له بنا.</p></div>
+</div>
+</section>
+
+<section class="item" id="plan">
+<div class="head"><h2>ترتيب التنفيذ الذي أقترحه (للأدمن أولاً كالعادة)</h2></div>
+<ol class="order">
+<li><b>الدفعة الأولى (سريعة وآمنة):</b> الخط الصغير (٥)، وقيمة الضغط الموحدة (٣)، و«تقليل الشفافية والتباين» (٧)، وتقارب حروف الإنجليزي (١٠).</li>
+<li><b>الدفعة الثانية (حركة):</b> ثابت نوابض موحد (٢)، وتقصير المدد الطويلة (٦).</li>
+<li><b>الدفعة الثالثة (أكبر أثراً):</b> ورقة «المزيد» الجديدة (١)، ثم الشريط الشفاف للأجهزة القوية (٤).</li>
+<li><b>بعد فحص:</b> السحب بالزخم (٨)، والاهتزاز (٩).</li>
+</ol>
+</section>
+
+<footer>العروض في هذه الصفحة رسومات مبسطة لتوضيح الإحساس، وليست الموقع الحقيقي. الأرقام مأخوذة من كود الموقع كما هو اليوم.</footer>
+</div>
+
+<script>
+{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* old sheet: fade */
+const A=document.getElementById('phA');
+const tog=(ph,on)=>{const s=ph.querySelector('.sheet'),c=ph.querySelector('.scrim');s.style.opacity=on?1:0;s.style.pointerEvents=on?'auto':'none';c.style.opacity=on?1:0;c.style.pointerEvents=on?'auto':'none'};
+document.querySelector('[data-open=phA]').onclick=()=>tog(A,true);
+A.querySelector('.scrim').onclick=()=>tog(A,false);
+/* new sheet: critically damped spring, drag + velocity */
+const B=document.getElementById('phB'),S=B.querySelector('.sheet'),C=B.querySelector('.scrim');
+let y=0,v=0,target=0,raf=0,H=0;
+const closedY=()=>S.offsetHeight+60;
+function paint(){S.style.transform=`translateY(${y}px)`;const p=Math.max(0,1-y/closedY());C.style.opacity=p;S.style.opacity=1}
+function anim(to,vel=0,resp=.35,zeta=1){target=to;v=vel;cancelAnimationFrame(raf);if(reduce){y=to;paint();fin();return}
+const k=(2*Math.PI/resp)**2,c=4*Math.PI*zeta/resp;let last=performance.now();
+const step=t=>{let dt=Math.min(.032,(t-last)/1000);last=t;const a=-k*(y-target)-c*v;v+=a*dt;y+=v*dt;paint();
+if(Math.abs(y-target)<.4&&Math.abs(v)<5){y=target;paint();fin();return}raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+function fin(){const open=target===0;S.style.pointerEvents=open?'auto':'none';C.style.pointerEvents=open?'auto':'none';if(!open){S.style.opacity=0}}
+y=400;paint();S.style.opacity=0;C.style.opacity=0;
+document.querySelector('[data-open=phB]').onclick=()=>{y=closedY();S.style.opacity=1;anim(0)};
+C.onclick=()=>anim(closedY());
+let drag=null;
+S.addEventListener('pointerdown',e=>{S.setPointerCapture(e.pointerId);cancelAnimationFrame(raf);drag={y0:e.clientY-y,h:[[e.clientY,e.timeStamp]]}});
+S.addEventListener('pointermove',e=>{if(!drag)return;let ny=e.clientY-drag.y0;if(ny<0)ny=-(( -ny*60*.55)/(60+.55*-ny));y=ny;paint();drag.h.push([e.clientY,e.timeStamp]);if(drag.h.length>5)drag.h.shift()});
+S.addEventListener('pointerup',()=>{if(!drag)return;const h=drag.h,f=h[0],l=h[h.length-1];const vel=l[1]>f[1]?(l[0]-f[0])/((l[1]-f[1])/1000):0;drag=null;
+const proj=y+(vel/1000)*.99/(1-.99);anim(proj>S.offsetHeight/2?closedY():0,vel,.3,proj>S.offsetHeight/2?1:.8)});
+/* spring compare */
+function run(el,zeta,resp){const w=el.parentElement.clientWidth-64;let x=0,vv=0,last=performance.now();const k=(2*Math.PI/resp)**2,c=4*Math.PI*zeta/resp;
+const st=t=>{let dt=Math.min(.032,(t-last)/1000);last=t;vv+=(-k*(x-w)-c*vv)*dt;x+=vv*dt;el.style.transform=`translateX(${x}px)`;if(Math.abs(x-w)>.3||Math.abs(vv)>3)requestAnimationFrame(st);else el.style.transform=`translateX(${w}px)`};
+if(reduce){el.style.transform=`translateX(${w}px)`;return}requestAnimationFrame(st)}
+document.getElementById('runSpring').onclick=()=>{const d1=document.getElementById('d1'),d2=document.getElementById('d2');d1.style.transform=d2.style.transform='';
+/* stiffness 420, damping 22, mass 1 -> zeta .54, response 2π/√420 ≈ .31 */
+run(d1,.54,.31);run(d2,.85,.31)};
+}
+</script>
+</body>
+</html>

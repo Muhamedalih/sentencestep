@@ -18,6 +18,7 @@ import type { CompletionSaveStatus } from "@/hooks/use-progress";
 import type { RewardEvent } from "@/lib/progress/types";
 import type { StoryWordOutcomes } from "@/lib/story-words";
 import type { VocabularyItem } from "@/types/content";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 export const GREEN = "#3dba5f";
 const INK = "#14192b";
@@ -126,7 +127,10 @@ export function StoryFinish({
               return (
                 <motion.li
                   whileHover={reduced ? undefined : { y: -6, scale: 1.03 }}
-                  transition={{ type: "spring", stiffness: 380, damping: 22 }}
+                  transition={calmSpring(
+                    { type: "spring", stiffness: 380, damping: 22 },
+                    "celebrate",
+                  )}
                   key={item.id}
                   style={{
                     background: "linear-gradient(160deg, #e1ded6 0%, #f7f4ec 100%)",
@@ -253,7 +257,10 @@ export function StoryFinish({
 }
 
 const MotionLink = motion.create(Link);
-const SPRING = { type: "spring", stiffness: 420, damping: 24, mass: 0.7 } as const;
+const SPRING = calmSpring(
+  { type: "spring", stiffness: 420, damping: 24, mass: 0.7 } as const,
+  "celebrate",
+);
 
 export function FinishButton({
   action,

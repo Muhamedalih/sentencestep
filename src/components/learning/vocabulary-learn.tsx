@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { splitWordHint } from "@/lib/word-lists-hint";
 import { BLANK_TOKEN } from "@/types/word-lists";
 import type { VocabularyWord, WordGroup } from "@/types/word-lists";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 /**
  * Direction-aware slide/fade/scale for the word-to-word transition —
@@ -292,7 +293,7 @@ export function VocabularyLearn({
             <motion.div
               whileHover={{ scale: 1.05, y: -2 }}
               whileTap={{ scale: 0.97 }}
-              transition={{ type: "spring", stiffness: 420, damping: 22 }}
+              transition={calmSpring({ type: "spring", stiffness: 420, damping: 22 })}
               className="mt-3"
             >
               <Button

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -21,6 +22,7 @@ import {
 
 import { LinkPendingMarker } from "@/components/app/link-pending-marker";
 import { Logo } from "@/components/layout/logo";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useDeferredPrefetch } from "@/hooks/use-deferred-prefetch";
 import { useIntentPrefetch } from "@/hooks/use-intent-prefetch";
@@ -574,6 +576,12 @@ function PhoneMore({
 }) {
   const [open, setOpen] = useState(false);
   const { seen, markSeen } = usePhoneMoreSeen();
+  // Permission appleFeel: the sheet slides up out of the bar (a critically damped spring, Apple's
+  // drawer), has a grabber, and follows the finger down: a drag past 60 px or a flick closes it, and
+  // the close keeps the finger's speed. Without it, the sheet fades in and out as before.
+  const appleFeel = useFeatures().rollouts.appleFeel;
+  const reduceMotion = useReducedMotion();
+  const slide = appleFeel && !reduceMotion;
 
   useEffect(() => {
     if (!open) return;
@@ -614,85 +622,126 @@ function PhoneMore({
         </span>
         <span dir={dir}>{current?.label ?? label}</span>
       </button>
-      {open && (
-        <>
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-hidden="true"
-            onClick={() => setOpen(false)}
-            className="motion-safe:animate-in motion-safe:fade-in absolute inset-x-0 bottom-full h-svh cursor-default bg-black/30 duration-150 md:hidden"
-          />
-          <div
-            role="group"
-            aria-label={label}
-            className="border-border/60 bg-background motion-safe:animate-in motion-safe:fade-in absolute inset-x-0 bottom-full grid grid-cols-2 gap-2 rounded-t-2xl border border-b-0 p-3 duration-150 md:hidden"
-          >
-            {items.map((item) => {
-              const ItemIcon = item.icon;
-              const isCurrent = item.key === active;
-              return (
-                <SidebarLink
-                  key={item.key}
-                  href={item.href}
-                  isActive={isCurrent}
-                  fullLoad={item.fullLoad}
-                  onClick={isCurrent ? () => setOpen(false) : undefined}
-                  className={cn(
-                    "flex items-center gap-2.5 rounded-xl border p-2.5 text-sm font-medium",
-                    isCurrent
-                      ? "border-primary/30 bg-brand-muted text-primary"
-                      : "border-border/60 text-foreground active:bg-secondary",
-                    "has-[[data-pending]]:border-primary/30 has-[[data-pending]]:bg-brand-muted",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "text-primary flex size-9 shrink-0 items-center justify-center rounded-[10px]",
-                      isCurrent ? "bg-background/70" : "bg-brand-muted",
-                    )}
-                  >
-                    <ItemIcon className="size-5" aria-hidden="true" />
-                  </span>
-                  <span dir={dir} className="min-w-0">
-                    {item.label}
-                    {item.tag && (
-                      <span className="text-muted-foreground block text-[11px] font-normal">
-                        {item.tag}
-                      </span>
-                    )}
-                  </span>
-                </SidebarLink>
-              );
-            })}
-            {contact && (
-              <a
-                href={INSTAGRAM_DM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={contact.linkLabel}
-                onClick={() => setOpen(false)}
-                className="border-border/60 text-foreground active:bg-secondary focus-visible:ring-ring focus-visible:ring-offset-background col-span-2 flex items-center gap-2.5 rounded-xl border p-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+      <AnimatePresence>
+        {open && (
+          <>
+            <motion.button
+              key="scrim"
+              type="button"
+              tabIndex={-1}
+              aria-hidden="true"
+              onClick={() => setOpen(false)}
+              initial={appleFeel ? { opacity: 0 } : false}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { duration: appleFeel ? 0.2 : 0 } }}
+              className={cn(
+                "absolute inset-x-0 bottom-full h-svh cursor-default bg-black/30 md:hidden",
+                !appleFeel && "motion-safe:animate-in motion-safe:fade-in duration-150",
+              )}
+            />
+            <div
+              key="sheet"
+              className={
+                appleFeel ? "absolute inset-x-0 bottom-full overflow-hidden md:hidden" : "contents"
+              }
+            >
+              <motion.div
+                role="group"
+                aria-label={label}
+                drag={appleFeel ? "y" : false}
+                dragConstraints={{ top: 0, bottom: 0 }}
+                dragElastic={{ top: 0.04, bottom: 1 }}
+                onDragEnd={(_, info) => {
+                  if (info.offset.y > 60 || info.velocity.y > 400) setOpen(false);
+                }}
+                initial={slide ? { y: "100%" } : false}
+                animate={{ y: 0 }}
+                exit={
+                  slide
+                    ? { y: "100%" }
+                    : { opacity: 0, transition: { duration: appleFeel ? 0.15 : 0 } }
+                }
+                transition={{ type: "spring", bounce: 0, duration: 0.35 }}
+                className={cn(
+                  "border-border/60 bg-background grid grid-cols-2 gap-2 rounded-t-2xl border border-b-0 p-3 md:hidden",
+                  appleFeel
+                    ? "relative touch-none pt-2"
+                    : "motion-safe:animate-in motion-safe:fade-in absolute inset-x-0 bottom-full duration-150",
+                )}
               >
-                <span className="bg-brand-muted text-primary flex size-9 shrink-0 items-center justify-center rounded-[10px]">
-                  <InstagramMark className="size-5" />
-                </span>
-                <span className="min-w-0">
-                  <span dir={dir} className="block">
-                    {contact.title}
-                  </span>
+                {appleFeel && (
                   <span
-                    dir="ltr"
-                    className="text-muted-foreground block truncate text-[11px] font-normal"
+                    aria-hidden="true"
+                    className="bg-muted-foreground/40 col-span-2 mx-auto mb-1 h-1.5 w-10 rounded-full"
+                  />
+                )}
+                {items.map((item) => {
+                  const ItemIcon = item.icon;
+                  const isCurrent = item.key === active;
+                  return (
+                    <SidebarLink
+                      key={item.key}
+                      href={item.href}
+                      isActive={isCurrent}
+                      fullLoad={item.fullLoad}
+                      onClick={isCurrent ? () => setOpen(false) : undefined}
+                      className={cn(
+                        "flex items-center gap-2.5 rounded-xl border p-2.5 text-sm font-medium",
+                        isCurrent
+                          ? "border-primary/30 bg-brand-muted text-primary"
+                          : "border-border/60 text-foreground active:bg-secondary",
+                        "has-[[data-pending]]:border-primary/30 has-[[data-pending]]:bg-brand-muted",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "text-primary flex size-9 shrink-0 items-center justify-center rounded-[10px]",
+                          isCurrent ? "bg-background/70" : "bg-brand-muted",
+                        )}
+                      >
+                        <ItemIcon className="size-5" aria-hidden="true" />
+                      </span>
+                      <span dir={dir} className="min-w-0">
+                        {item.label}
+                        {item.tag && (
+                          <span className="text-muted-foreground block text-[11px] font-normal">
+                            {item.tag}
+                          </span>
+                        )}
+                      </span>
+                    </SidebarLink>
+                  );
+                })}
+                {contact && (
+                  <a
+                    href={INSTAGRAM_DM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={contact.linkLabel}
+                    onClick={() => setOpen(false)}
+                    className="border-border/60 text-foreground active:bg-secondary focus-visible:ring-ring focus-visible:ring-offset-background col-span-2 flex items-center gap-2.5 rounded-xl border p-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
                   >
-                    @{INSTAGRAM_HANDLE}
-                  </span>
-                </span>
-              </a>
-            )}
-          </div>
-        </>
-      )}
+                    <span className="bg-brand-muted text-primary flex size-9 shrink-0 items-center justify-center rounded-[10px]">
+                      <InstagramMark className="size-5" />
+                    </span>
+                    <span className="min-w-0">
+                      <span dir={dir} className="block">
+                        {contact.title}
+                      </span>
+                      <span
+                        dir="ltr"
+                        className="text-muted-foreground block truncate text-[11px] font-normal"
+                      >
+                        @{INSTAGRAM_HANDLE}
+                      </span>
+                    </span>
+                  </a>
+                )}
+              </motion.div>
+            </div>
+          </>
+        )}
+      </AnimatePresence>
     </>
   );
 }

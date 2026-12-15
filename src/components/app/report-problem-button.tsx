@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useLocale } from "@/components/providers/locale-provider";
 import { submitProblemReport } from "@/lib/reports/actions";
 import { cn } from "@/lib/utils";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 const MAX_MESSAGE_LENGTH = 1000;
 const SUCCESS_AUTOCLOSE_MS = 1800;
@@ -119,7 +120,7 @@ export function ReportProblemButton({
           animate={{ opacity: 1, y: 0 }}
           whileHover={{ scale: 1.04 }}
           whileTap={{ scale: 0.97 }}
-          transition={{ type: "spring", stiffness: 300, damping: 22 }}
+          transition={calmSpring({ type: "spring", stiffness: 300, damping: 22 })}
           className={cn(
             "border-border bg-card text-foreground hover:border-primary/40 fixed z-40 flex items-center rounded-full border font-medium shadow-lg backdrop-blur-sm",
             size === "compact"
@@ -174,7 +175,7 @@ export function ReportProblemButton({
               initial={{ opacity: 0, y: 16, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.96 }}
-              transition={{ type: "spring", stiffness: 320, damping: 26 }}
+              transition={calmSpring({ type: "spring", stiffness: 320, damping: 26 })}
               className="border-border bg-card relative w-full max-w-md rounded-2xl border p-6 shadow-2xl"
             >
               <button
@@ -199,7 +200,12 @@ export function ReportProblemButton({
                     <motion.div
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
-                      transition={{ type: "spring", stiffness: 400, damping: 15, delay: 0.05 }}
+                      transition={calmSpring({
+                        type: "spring",
+                        stiffness: 400,
+                        damping: 15,
+                        delay: 0.05,
+                      })}
                     >
                       <CheckCircle2 className="text-success size-12" />
                     </motion.div>

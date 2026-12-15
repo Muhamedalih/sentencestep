@@ -51,6 +51,7 @@ import { calculateWpm } from "@/lib/typing";
 import { isMistakeWorthTracking } from "@/lib/mistakes/normalize";
 import { cn } from "@/lib/utils";
 import type { LearningMode, Sentence } from "@/types/content";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 /** What one graded dictation sentence reports back to LessonSession — folded into the lesson's accuracy/WPM/mistakes exactly like a keystroke-typed sentence would be. */
 export interface DictationOutcome {
@@ -902,7 +903,7 @@ export function DictationSentence({
           <motion.span
             initial={reducedMotion ? false : { opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: "spring", stiffness: 360, damping: 14, delay: 0.25 }}
+            transition={calmSpring({ type: "spring", stiffness: 360, damping: 14, delay: 0.25 })}
             className="bg-success/15 text-success ring-success/30 inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-sm font-semibold ring-1"
             dir={dir}
           >

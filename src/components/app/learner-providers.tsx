@@ -9,6 +9,7 @@ import { AuthUserProvider } from "@/components/providers/auth-user-provider";
 import { StreakFlameGate } from "@/components/streak-flame/streak-flame-gate";
 import { EvenBackgroundStyle } from "@/components/layout/even-background-style";
 import { LightUiStyle } from "@/components/layout/light-ui-style";
+import { AppleFeelStyle } from "@/components/layout/apple-feel-style";
 import { FeatureProvider } from "@/components/providers/feature-provider";
 import { LessonCompletionThemeProvider } from "@/components/providers/lesson-completion-theme-provider";
 import { LessonFontSettingsProvider } from "@/components/providers/lesson-font-settings-provider";
@@ -112,6 +113,7 @@ export async function LearnerProviders({
       {lessonColorCss && <style>{lessonColorCss}</style>}
       {features.rollouts.evenBackground && <EvenBackgroundStyle />}
       {features.rollouts.lightUi && <LightUiStyle />}
+      {features.rollouts.appleFeel && <AppleFeelStyle />}
       <AuthUserProvider userId={user?.id ?? null}>
         <FeatureProvider features={features}>
           <VoiceSettingsProvider settings={voiceSettings}>
