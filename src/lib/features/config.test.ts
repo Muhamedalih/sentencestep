@@ -514,6 +514,7 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       guestSeriesHome: false,
       installApp: false,
       streakCard: false,
+      seriesWaitFit: false,
     });
   }
 });

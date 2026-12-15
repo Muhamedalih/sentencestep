@@ -879,3 +879,46 @@
   font-size: 12.5px;
   color: var(--dim);
 }
+
+/*
+ * Permission seriesWaitFit: the wait fits one phone screen before and after the cord is pulled.
+ * The book is small and sits beside the countdown; the gaps are tighter; the bell keeps its size.
+ */
+.fitHead {
+  direction: ltr;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.fitHead .book {
+  width: 74px;
+  margin: 0;
+}
+.fitHead .cover::before {
+  inset: 6px 5px 6px 11px;
+}
+.fitHead .cover em {
+  font-size: 40px;
+}
+.fitHead .pages {
+  inset: 3px -4px 3px 6px;
+}
+.fitCount .count {
+  font-size: clamp(38px, 11vw, 56px);
+  margin: 0 0 4px;
+}
+.stage:has(.fitHead) {
+  padding-top: 48px;
+  padding-bottom: 20px;
+}
+.stage:has(.fitHead) .teaser {
+  margin-top: 2.4vh;
+}
+.stage:has(.fitHead) .times {
+  margin-top: 12px;
+  min-height: 0;
+}
+.stage:has(.fitHead) .goOn {
+  margin-top: 14px;
+}
