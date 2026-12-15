@@ -76,6 +76,7 @@ export const ROLLOUT_IDS = [
   "seriesGuess",
   "blackFriday",
   "passageFinish",
+  "passageFinishFan",
   "episodeCorner",
   "seriesIntro",
   "seriesWords",
@@ -856,6 +857,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "A passage's finish page takes the look of the Stories finish page: a big heading, the score as one large number with the row of answers under it, the passage's words as pale cards in a row (the word, its sound and its meaning), the series line and the finished quest as two thin strips, and three equal buttons in the middle (the way on first, in white). The save, the series guess and the offers keep working as before.",
     notes: [
       "Only the page's look changes: the answers, the words lesson and every save are untouched.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  passageFinishFan: {
+    id: "passageFinishFan",
+    audience: "learner",
+    title: "Passages: the finish page as a stack of word cards",
+    description:
+      "A passage's finish page in the look of the Words round finish page, fitting one phone screen: the score as one big lime number with the row of answers under it, the passage's words as a stack of coloured cards swiped down for the next and up for the one before (the front card says its word when tapped), dots, the series line and its guess as one thin strip, the finished quest as one line with a tick, and the buttons (the way on in lime, then «اقرأه مرة أخرى» and «كل النصوص»). The bars at the top of the page turn lime too.",
+    notes: [
+      "Only the page's look changes: the answers, the words lesson, the series guess and every save are untouched.",
+      "Takes the place of «Passages: the new finish page» for the people it is open to; the season finale keeps its own page.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

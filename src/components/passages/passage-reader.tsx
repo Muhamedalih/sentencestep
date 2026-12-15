@@ -24,6 +24,7 @@ import type { PassageSeriesStages } from "@/components/passages/series-stage-pro
 import { ShiftReplayHint } from "@/components/learning/shift-replay-hint";
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
+import { FAN_ACCENT } from "@/components/passages/passage-finish-fan";
 import { useLocale } from "@/components/providers/locale-provider";
 import { usePronunciationSettings } from "@/components/providers/pronunciation-settings-provider";
 import { useEnterToContinue } from "@/hooks/use-enter-to-continue";
@@ -167,6 +168,8 @@ export function PassageReader({
   // with the translation on, each chunk's Arabic sits under it. The episode's words are marked in the
   // text (the page loads them), and the play button with its sound wave stays at the bottom middle.
   const translationDock = useFeatures().rollouts.translationDock;
+  // Permission passageFinishFan: on the finish page the bars at the top take the lime of the big number.
+  const fanFinish = useFeatures().rollouts.passageFinishFan;
   const keyWords = useMemo(
     () => (translationDock ? keyWordMatcher(passage.words) : null),
     [translationDock, passage.words],
@@ -661,6 +664,7 @@ export function PassageReader({
           currentAnswered={
             !complete && section.questions.every((question) => Boolean(answers[question.id]))
           }
+          accent={complete && fanFinish && !seasonEnd ? FAN_ACCENT : null}
         />
       </header>
 
@@ -961,10 +965,13 @@ function ProgressSegments({
   total,
   current,
   currentAnswered,
+  accent = null,
 }: {
   total: number;
   current: number;
   currentAnswered: boolean;
+  /** A colour that replaces the primary one on the filled bars (the fan finish page's lime). */
+  accent?: string | null;
 }) {
   return (
     <div className="mx-auto flex max-w-6xl gap-1.5 px-4 pb-2.5 sm:px-6" aria-hidden="true">
@@ -974,11 +981,14 @@ function ProgressSegments({
           className={cn(
             "h-1 flex-1 rounded-full transition-colors duration-500",
             index < current || (index === current && currentAnswered)
-              ? "bg-primary"
+              ? accent
+                ? null
+                : "bg-primary"
               : index === current
                 ? "bg-primary/35"
                 : "bg-border",
           )}
+          style={accent && index < current ? { background: accent } : undefined}
         />
       ))}
     </div>

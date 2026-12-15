@@ -9,6 +9,7 @@ import { ArrowRight, Check, Loader2, Trophy, Volume2 } from "lucide-react";
 import { HybridMomentCard } from "@/components/hybrid/hybrid-moment-card";
 import { CountUpNumber } from "@/components/motion/count-up-number";
 import { EventOrder } from "@/components/passages/event-order";
+import { PassageFinishFan } from "@/components/passages/passage-finish-fan";
 import { SeasonFinale } from "@/components/passages/season-finale";
 import { PassageButton, PassageLinkButton } from "@/components/passages/passage-button";
 import type { PassageAnswer } from "@/components/passages/passage-question-dock";
@@ -164,6 +165,53 @@ export function PassageCompletion({
         signedIn={signedIn}
         saveFailed={saveFailed}
         onReadAgain={onReadAgain}
+      />
+    );
+  }
+
+  // Permission passageFinishFan: the finish page in the look of the Words round finish page.
+  if (rollouts.passageFinishFan) {
+    const wayOn = todayNext
+      ? {
+          href: todayNext.href,
+          label: todayNext.scene ? sceneStrings(locale).fromPassage : t.today.continueStory,
+        }
+      : nextPassage
+        ? { href: `/learn/passages/${nextPassage.id}`, label: t.passages.nextPassage }
+        : null;
+    return (
+      <PassageFinishFan
+        heading={t.passages.completeHeading}
+        scoreLabel={t.passages.scoreLabel}
+        correct={correct}
+        total={total}
+        marks={allQuestions.map((question) => Boolean(answers[question.id]?.correct))}
+        words={passage.words}
+        meaningsAvailable={meaningsAvailable}
+        speaker={speaker}
+        listenLabel={t.passages.listenToWord}
+        series={
+          episode
+            ? {
+                line: `${seriesLabels(locale).episode(episode.number, episode.total)} · ${
+                  episode.number === episode.total
+                    ? seriesLabels(locale).end
+                    : seriesLabels(locale).next
+                }`,
+                next: episode.next,
+                guess: guess ?? null,
+              }
+            : null
+        }
+        rewardLines={rewardLines}
+        wayOn={wayOn}
+        readAgainLabel={t.passages.readAgain}
+        onReadAgain={onReadAgain}
+        backLabel={t.passages.backToAll}
+        wordsLink={wordsLink ? { ...wordsLink, label: t.passages.practiceWords } : null}
+        hybridMoment={hybridMoment}
+        signIn={signedIn ? null : { href: "/login", label: t.passages.signInToSave }}
+        saveFailed={saveFailed ? t.passages.savingFailed : null}
       />
     );
   }
