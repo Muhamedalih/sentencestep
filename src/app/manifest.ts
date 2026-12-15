@@ -13,6 +13,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "SentenceStep",
     description:
       "Hear a sentence, type it letter by letter, and build fluency through Normal and Stories lessons.",
+    // The app's identity for the browser: the same as start_url, so copies already installed stay the same app.
+    id: "/",
     start_url: "/",
     display: "standalone",
     background_color: "#020202",

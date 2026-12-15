@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { AlertCircle, Bell, BellOff, Loader2 } from "lucide-react";
 
 import { GoogleIcon } from "@/components/auth/google-icon";
+import { InstallInviteGate } from "@/components/install-app/install-invite-gate";
 import { FinishButton, GREEN, type StoryFinishAction } from "@/components/learning/story-finish";
 import { CountUpNumber } from "@/components/motion/count-up-number";
 import { useLocale } from "@/components/providers/locale-provider";
@@ -125,6 +126,9 @@ export function SessionFinish({
             </div>
           </div>
         </motion.div>
+
+        {/* Permission installApp: «Your spot on the screen», on phones only. */}
+        {!isGuest && <InstallInviteGate />}
 
         {isGuest ? (
           <div

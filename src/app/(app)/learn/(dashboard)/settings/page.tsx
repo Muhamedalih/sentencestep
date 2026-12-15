@@ -13,6 +13,7 @@ import { PushNotificationsForm } from "@/components/settings/push-notifications-
 import { RateAppCard } from "@/components/settings/rate-app-card";
 import { SettingsTabs } from "@/components/settings/settings-tabs";
 import { StreakFlameTry } from "@/components/streak-flame/streak-flame-try";
+import { InstallAppTry } from "@/components/install-app/install-app-try";
 import { ReportProblemButton } from "@/components/app/report-problem-button";
 import { StartingLevelForm } from "@/components/settings/starting-level-form";
 import { BackButton } from "@/components/layout/back-button";
@@ -197,8 +198,13 @@ export default async function SettingsPage({
   // The phone side menu (permission phoneProfileBar) opens one section alone: ?tab=<id> shows that
   // section on its own page under a back arrow and its name, without the tab row.
   const rolloutAccess = await getRolloutAccess();
-  // Admins: a card to try the streak flame on demand (Settings page).
-  const flameTry = (await isAdmin()) ? <StreakFlameTry /> : null;
+  // Admins: cards to try the streak flame and the install invite on demand (Settings page).
+  const flameTry = (await isAdmin()) ? (
+    <div className="flex flex-col gap-4">
+      <StreakFlameTry />
+      <InstallAppTry />
+    </div>
+  ) : null;
   // Permission profileLaptop: on a laptop the same pages sit beside a fixed menu column, and Settings
   // with no tab opens the Profile page.
   const laptop = rolloutAccess.profileV2 && rolloutAccess.profileLaptop;

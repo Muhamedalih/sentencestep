@@ -124,6 +124,7 @@ export const ROLLOUT_IDS = [
   "translationDock",
   "streakFlame",
   "guestSeriesHome",
+  "installApp",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1421,6 +1422,20 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Needs “homeCards”, “homeWordsFirst” and “phoneTwoMaps” (it is that Home), and “todaySession” for the day's tasks.",
       "Writes nothing for a visitor: today's tasks are built in memory, none of them done.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page (an admin is signed in, so to see it yourself use a private window once it is open).",
+    ],
+  },
+  installApp: {
+    id: "installApp",
+    audience: "learner",
+    title: "Phone: «Your spot on the screen», an invite to install the app after a lesson",
+    description:
+      "On a phone, the finish page of a daily lesson shows a card under the XP bar with a small home screen and an empty spot glowing in the sunset colours. The learner drags our icon into it (or taps it and it flies there): it snaps in with a small wave, sparks and a 12 ms vibration, a sample reminder slides down («Tomorrow's lesson is ready. Just 5 minutes»), then an «Install the app» button and «Not now». On Android Chrome the button opens Chrome's own install window; on other Android browsers it shows the ⋮ menu steps; on iPhone the page dims, a dashed line runs to Safari's Share button and a finger goes over the three steps (Share, Add to Home Screen, Add). Settings has a button for admins to try it. With the permission, the site's service worker is registered so a page that cannot load offline shows a small «You're offline» page. Approved mock-up: reports/pwa-install-home-slot-2026-12-15.html.",
+    notes: [
+      "Phones only (below 768px), signed-in learners, on the new lesson finish page (needs “sessionFinish”).",
+      "Never shown when the site is already open as the installed app, nor inside the Instagram or Facebook browser.",
+      "«Not now» hides it for 7 days, twice at most; dragging the icon without installing brings it back after 3 days.",
+      "Events (INSTALL_PROMPT in analytics_events): shown, dragged, clicked, dismissed, installed, with the platform.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
   passagesTextsFirst: {
