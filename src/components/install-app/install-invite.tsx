@@ -7,6 +7,7 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { trackInstallPromptAction } from "@/lib/install-app/actions";
 import { openInstallWindow } from "@/lib/install-app/install-window";
 import { rememberDragged, rememberInstalled, rememberLater } from "@/lib/install-app/invite-state";
+import { ApproachTone, playLandedChime } from "@/lib/install-app/approach-sound";
 import type { InstallPlatform } from "@/lib/install-app/platform";
 import { cn } from "@/lib/utils";
 
@@ -73,6 +74,8 @@ export function InstallInvite({
   const goRef = useRef<HTMLButtonElement>(null);
   const timers = useRef<number[]>([]);
   const placedRef = useRef(false);
+  const toneRef = useRef(new ApproachTone());
+  const farRef = useRef(1);
   const dragRef = useRef<{
     dx: number;
     dy: number;
@@ -100,7 +103,14 @@ export function InstallInvite({
   const later = useCallback((fn: () => void, ms: number) => {
     timers.current.push(window.setTimeout(fn, ms));
   }, []);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => {
+    const tone = toneRef.current;
+    const list = timers.current;
+    return () => {
+      list.forEach(clearTimeout);
+      tone.stop(0);
+    };
+  }, []);
 
   const count = useCallback(
     (result: string) => {
@@ -197,7 +207,10 @@ export function InstallInvite({
     setTrail("");
     if (!preview) rememberDragged();
     count("dragged");
+    toneRef.current.glide(400);
     later(() => {
+      toneRef.current.stop(180);
+      playLandedChime();
       setIcClass("placed");
       setFilled(true);
       burst(slot.x + slot.w / 2, slot.y + slot.h / 2);
@@ -238,6 +251,17 @@ export function InstallInvite({
       pts: [],
     };
     setIcClass("drag");
+    const spot = slotRef.current ? rel(slotRef.current) : null;
+    farRef.current = spot
+      ? Math.max(
+          1,
+          Math.hypot(
+            r.x + ICON / 2 - (spot.x + spot.w / 2),
+            r.y + ICON / 2 - (spot.y + spot.h / 2),
+          ),
+        )
+      : 1;
+    toneRef.current.start(0);
   }
 
   function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
@@ -256,6 +280,7 @@ export function InstallInvite({
       y + ICON / 2 - (slot.y + slot.h / 2),
     );
     setHot(d < HOT);
+    toneRef.current.set(1 - d / farRef.current);
     const h = rel(homeRef.current);
     drag.pts.push([x + ICON / 2 - h.x, y + ICON / 2 - h.y]);
     drag.pts = drag.pts.slice(-14);
@@ -277,6 +302,7 @@ export function InstallInvite({
       place();
       return;
     }
+    toneRef.current.stop();
     setIcClass("snap");
     setTrail("");
     park();
