@@ -142,21 +142,16 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // microphone=(self): the page itself (never a frame in it, so not YouTube's player) may use the
+          // microphone, for reading a sentence aloud in video lessons. It is on every page, not only under
+          // /learn/video: the policy belongs to the document, and learners reach a video from Home or the
+          // tabs without a new page load, so the first page's "microphone=()" stayed in force and the
+          // browser refused the microphone even after the learner had allowed it.
+          { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
           {
             key: "Strict-Transport-Security",
             value: "max-age=63072000; includeSubDomains; preload",
           },
-        ],
-      },
-      {
-        // Video lessons only: the page itself (never a frame in it, so not YouTube's player) may use
-        // the microphone, for reading a sentence aloud (the "videoShadowing" permission). Later entries
-        // override the same key of the catch-all above. The policy is the document's, so the library
-        // (/learn/video) carries it too: the videos are opened from there without a new page load.
-        source: "/learn/video/:path*",
-        headers: [
-          { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
         ],
       },
     ];
