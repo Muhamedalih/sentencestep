@@ -10,7 +10,6 @@ import {
   type StreakLitDetail,
 } from "@/lib/streak-flame/signal";
 
-import { StreakCard } from "./streak-card";
 import { StreakFlame } from "./streak-flame";
 
 /**
@@ -36,8 +35,13 @@ export function StreakFlameGate() {
   }, [open]);
 
   if (!open || !shown) return null;
-  // Permission streakCard: the same moment as a card with a burning pink flame and the week.
-  if (rollouts.streakCard)
-    return <StreakCard days={shown.days} frozen={shown.frozen} onDone={() => setShown(null)} />;
-  return <StreakFlame days={shown.days} frozen={shown.frozen} onDone={() => setShown(null)} />;
+  // Permission streakCard: the same staircase, in the card's pink (the card itself opens from the bar's flame).
+  return (
+    <StreakFlame
+      days={shown.days}
+      frozen={shown.frozen}
+      pink={rollouts.streakCard}
+      onDone={() => setShown(null)}
+    />
+  );
 }

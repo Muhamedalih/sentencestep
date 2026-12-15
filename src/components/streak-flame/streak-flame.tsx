@@ -21,9 +21,9 @@ const FLAME =
 const CORE =
   "M100 96 C112 120 134 134 134 162 C134 188 118 204 100 204 C82 204 66 188 66 162 C66 136 88 120 100 96 Z";
 const NOTES = [392, 440, 523.25, 587.33, 659.25, 783.99, 880];
-const V = "#7c5cff";
-const P = "#e05fc4";
-const C = "#ff8fa3";
+const SUNSET = { V: "#7c5cff", P: "#e05fc4", C: "#ff8fa3", L: "#ffc2cf", glow: "224,95,196", deep: "124,92,255" };
+// Permission streakCard: the same staircase in the pink of the streak card (#ff3d6e).
+const PINK = { V: "#ff2d63", P: "#ff3d6e", C: "#ff6f92", L: "#ffd0dc", glow: "255,61,110", deep: "255,45,99" };
 const STEP_W = 42;
 const STEP_GAP = 4.3;
 const DRAG_SPAN = 230;
@@ -76,11 +76,14 @@ export function StreakFlame({
   days,
   frozen,
   onDone,
+  pink = false,
 }: {
   days: number;
   frozen: number;
   onDone: () => void;
+  pink?: boolean;
 }) {
+  const { V, P, C, L, glow, deep } = pink ? PINK : SUNSET;
   const uid = useId().replace(/:/g, "");
   const { locale } = useLocale();
   const s = streakFlameStrings(locale);
@@ -168,7 +171,7 @@ export function StreakFlame({
         { duration: 900, easing: "cubic-bezier(.2,.8,.3,1)" },
       ).onfinish = () => d.remove();
     }
-  }, []);
+  }, [V, P, C]);
 
   const ignite = useCallback(() => {
     if (litRef.current) return;
@@ -323,7 +326,7 @@ export function StreakFlame({
               style={{
                 opacity: lit ? 1 : p * 0.55,
                 background:
-                  "radial-gradient(circle,rgba(224,95,196,.26),rgba(124,92,255,.09) 45%,transparent 70%)",
+                  `radial-gradient(circle,rgba(${glow},.26),rgba(${deep},.09) 45%,transparent 70%)`,
               }}
             />
             {lit && !reduced && (
@@ -356,7 +359,7 @@ export function StreakFlame({
                 </linearGradient>
                 <linearGradient id={`${uid}c`} x1="0" y1="1" x2="0" y2="0">
                   <stop offset="0" stopColor="#ffffff" />
-                  <stop offset="1" stopColor="#ffc2cf" />
+                  <stop offset="1" stopColor={L} />
                 </linearGradient>
                 <clipPath id={`${uid}cl`}>
                   <rect
@@ -373,7 +376,7 @@ export function StreakFlame({
               <g className="sf-flame" style={{ transformOrigin: "100px 222px" }}>
                 <path
                   d={FLAME}
-                  fill="rgba(124,92,255,.08)"
+                  fill={`rgba(${deep},.08)`}
                   stroke={lit ? "transparent" : ink}
                   strokeOpacity={0.16}
                   strokeWidth={2}
@@ -452,7 +455,7 @@ export function StreakFlame({
               </linearGradient>
               <radialGradient id={`${uid}sp`}>
                 <stop offset="0" stopColor="#ffffff" />
-                <stop offset=".45" stopColor="#ffc2cf" />
+                <stop offset=".45" stopColor={L} />
                 <stop offset="1" stopColor={P} stopOpacity="0" />
               </radialGradient>
             </defs>
