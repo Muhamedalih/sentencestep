@@ -95,6 +95,7 @@ export const ROLLOUT_IDS = [
   "videoLaptopLitWord",
   "appleFeel",
   "microMotion",
+  "sceneContext",
   "videoPcWordTimes",
   "videoShadowLook",
   "videoLaptopFit",
@@ -1610,6 +1611,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "No read or request is added: one <style>, a small script for the tabs, and motion settings. The events card is built from the episode already on the page.",
       "Everything stays still for a device set to Reduce motion.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  sceneContext: {
+    id: "sceneContext",
+    audience: "learner",
+    title: "Series typing: no box, and the words before the typed part stay visible",
+    description:
+      "On the typing step of a series episode (the screenplay look) the line no longer sits in a bordered box, and when only the end of a sentence is to be typed, its start stays shown above it in small grey type even while the phone keyboard is open (two lines at most), so the learner knows where the typing begins. The Arabic meaning under the line is shown on up to two lines with the keyboard open instead of one. Approved mock-up: option A (2026-12-15).",
+    notes: [
+      "Needs “sceneScript”. No read or request is added.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

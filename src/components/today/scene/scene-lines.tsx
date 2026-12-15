@@ -187,6 +187,8 @@ export function SceneLines({
   // Permission sceneKeyboard: with the phone keyboard open, the buttons go to the top strip, the line
   // follows the cursor in a two-line window and the stars stand right above the keyboard.
   const fitKeyboard = script && rollouts.sceneKeyboard;
+  /** Permission sceneContext: no box, and the start of a half-typed sentence stays in view. */
+  const showContext = script && rollouts.sceneContext;
   /** sceneKeyboard: the stars' place right above the keyboard (the foot of the visible screen). */
   const [helpSlot, setHelpSlot] = useState<HTMLDivElement | null>(null);
   const series = useMemo(
@@ -386,6 +388,7 @@ export function SceneLines({
         onComplete={finishLine}
         script={script}
         fitKeyboard={fitKeyboard}
+        showContext={showContext}
         helpSlot={helpSlot}
         meanings={wordMeanings[step.line.id]}
         onAccuracy={setAccuracy}
@@ -571,6 +574,7 @@ export function SceneLines({
             <SceneScriptBody
               onTap={() => inputRef.current?.focus()}
               tight={fitKeyboard}
+              bare={showContext}
               rows={rows}
               names={names}
               speaker={step.line.speaker ?? undefined}
@@ -674,6 +678,7 @@ function CurrentLine({
   onComplete,
   script = false,
   fitKeyboard = false,
+  showContext = false,
   helpSlot = null,
   onAccuracy,
   meanings,
@@ -703,6 +708,8 @@ function CurrentLine({
    * tall that follows the cursor, and the stars go to `helpSlot` (right above the keyboard).
    */
   fitKeyboard?: boolean;
+  /** Permission sceneContext: the sentence's untyped start stays shown (small) with the keyboard open. */
+  showContext?: boolean;
   helpSlot?: HTMLDivElement | null;
   /** The screenplay shows the live accuracy in its bar (whole percent, from the first key). */
   onAccuracy?: (accuracy: number | null) => void;
@@ -929,8 +936,13 @@ function CurrentLine({
       {step.before.trim() && (
         <p
           className={cn(
-            "text-muted-foreground mb-3 leading-[1.7] dark:text-[#6f7382] [html[data-keyboard]_&]:hidden",
-            script ? "text-[16px] md:text-[18px]" : "text-[clamp(16px,2vw,24px)]",
+            "text-muted-foreground mb-3 leading-[1.7] dark:text-[#6f7382]",
+            showContext
+              ? "text-[14px] md:text-[16px] [html[data-keyboard]_&]:mb-0 [html[data-keyboard]_&]:line-clamp-2 [html[data-keyboard]_&]:text-[13px] [html[data-keyboard]_&]:leading-[1.5]"
+              : cn(
+                  "[html[data-keyboard]_&]:hidden",
+                  script ? "text-[16px] md:text-[18px]" : "text-[clamp(16px,2vw,24px)]",
+                ),
           )}
         >
           {step.before.trim()}
@@ -1033,7 +1045,10 @@ function CurrentLine({
       <p
         className={cn(
           "font-sans font-normal text-[var(--lesson-subtitle)] select-none [html[data-keyboard]_&]:text-base",
-          fitKeyboard && "[html[data-keyboard]_&]:mt-1 [html[data-keyboard]_&]:line-clamp-1",
+          fitKeyboard &&
+            (showContext
+              ? "[html[data-keyboard]_&]:mt-1 [html[data-keyboard]_&]:line-clamp-2"
+              : "[html[data-keyboard]_&]:mt-1 [html[data-keyboard]_&]:line-clamp-1"),
           script ? "mt-2.5 text-[17px] md:text-[18px]" : "mt-4 text-xl sm:text-2xl",
         )}
         dir={dir}
@@ -1173,6 +1188,7 @@ function SceneScriptBody({
   bar,
   onTap,
   tight = false,
+  bare = false,
   children,
 }: {
   rows: StageRow[];
@@ -1182,6 +1198,8 @@ function SceneScriptBody({
   onTap: () => void;
   /** Permission sceneKeyboard: the card is tighter while the phone keyboard is open. */
   tight?: boolean;
+  /** Permission sceneContext: the line without its box. */
+  bare?: boolean;
   children: ReactNode;
 }) {
   const above = rows.filter((row) => row.distance < 0).slice(-2);
@@ -1203,7 +1221,7 @@ function SceneScriptBody({
           </div>
         ))}
       </div>
-      <ScriptCard speaker={speaker} tight={tight}>
+      <ScriptCard speaker={speaker} tight={tight} bare={bare}>
         {children}
       </ScriptCard>
       <div className="shrink-0 pt-3.5 [html[data-keyboard]_&]:hidden">
