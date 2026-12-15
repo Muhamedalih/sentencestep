@@ -11,6 +11,7 @@ import { formatMinuteCount } from "@/lib/i18n/format-minutes";
 import { formatReminderTime } from "@/lib/i18n/format-reminder-time";
 import { signInWithGoogle } from "@/lib/supabase/auth-actions";
 import type { SessionEndProps } from "@/components/learning/session-end";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 type FinishProps = Pick<
   SessionEndProps,
@@ -304,7 +305,7 @@ function ReminderChoice({
       whileHover={reduced ? undefined : { y: -5, scale: 1.03 }}
       whileTap={reduced ? undefined : { scale: 0.95, y: 0 }}
       animate={selected && !reduced ? { scale: [0.92, 1.07, 1] } : { scale: 1 }}
-      transition={{ type: "spring", stiffness: 420, damping: 22 }}
+      transition={calmSpring({ type: "spring", stiffness: 420, damping: 22 }, "celebrate")}
       style={{
         background: selected ? INK : "transparent",
         color: selected ? "#fff" : INK,

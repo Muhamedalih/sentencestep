@@ -7,6 +7,7 @@ import { Star } from "lucide-react";
 import { useLocale } from "@/components/providers/locale-provider";
 import { nextReviewIndex, textDirection, type ReviewItem } from "@/lib/feedback/reviews-display";
 import { cn } from "@/lib/utils";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 /** A card arrives from below, sharpening out of a soft blur on a spring, and leaves upward a touch quicker. */
 const cardVariants: Variants = {
@@ -38,7 +39,7 @@ const starVariants: Variants = {
     opacity: 1,
     scale: 1,
     rotate: 0,
-    transition: { type: "spring", stiffness: 520, damping: 15 },
+    transition: calmSpring({ type: "spring", stiffness: 520, damping: 15 }),
   },
 };
 

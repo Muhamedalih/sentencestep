@@ -33,6 +33,7 @@ import {
 import type { MistakeQueueItem } from "@/lib/mistakes/types";
 import { fadeInUp, staggerChildren } from "@/lib/motion";
 import type { NextLessonRef } from "@/types/content";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 /** Reveal fully shown, then held, before the transition to typing — see the preview animation requirement ("hold the complete word visible for at least ~1000ms"). */
 const REVEAL_HOLD_MS = 1000;
@@ -391,7 +392,7 @@ function FixYourMistakesComplete({
           transition={
             reducedMotion
               ? { duration: 0 }
-              : { type: "spring", stiffness: 140, damping: 9, delay: 0.1 }
+              : calmSpring({ type: "spring", stiffness: 140, damping: 9, delay: 0.1 })
           }
           style={{
             backgroundColor: "oklch(0.96 0.015 85)",

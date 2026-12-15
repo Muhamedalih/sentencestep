@@ -10,6 +10,7 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { easeOut, transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import type { StoryWordQuizQuestion } from "@/lib/content/story-word-quiz";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 type Phase = "choosing" | "feedback" | "reveal";
 
@@ -306,7 +307,7 @@ export function StoryWordQuiz({
                           aria-hidden="true"
                           initial={reducedMotion ? false : { scale: 0.4, opacity: 0 }}
                           animate={{ scale: 1, opacity: 1 }}
-                          transition={{ type: "spring", stiffness: 420, damping: 22 }}
+                          transition={calmSpring({ type: "spring", stiffness: 420, damping: 22 })}
                           className="shrink-0"
                         >
                           {showsRight ? <Check className="size-5" /> : <X className="size-5" />}

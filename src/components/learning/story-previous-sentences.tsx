@@ -10,6 +10,7 @@ import { useAudioClip } from "@/hooks/use-audio-clip";
 import { useSpeech } from "@/hooks/use-speech";
 import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { calmSpring } from "@/lib/motion/calm-spring";
 
 /** Entries older than this many positions from the newest fade to MIN_ENTRY_OPACITY, so the eye is drawn to the most recent one without older entries disappearing outright. */
 const RECENCY_FADE_STEPS = 4;
@@ -229,7 +230,7 @@ export function StoryPreviousSentences({
             animate={{
               opacity: 1,
               scale: 1,
-              transition: { delay: 0.2, type: "spring", stiffness: 420, damping: 22 },
+              transition: calmSpring({ delay: 0.2, type: "spring", stiffness: 420, damping: 22 }),
             }}
             exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.12 } }}
             whileHover={{ scale: 1.08 }}
