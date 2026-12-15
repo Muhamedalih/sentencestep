@@ -54,7 +54,9 @@ export function startInstallCapture(): void {
     deferred = null;
     rememberInstalled();
     notify();
-    void trackInstallPromptAction("installed", "android").catch(() => {});
+    const platform =
+      detectInstallPlatform(navigator.userAgent, navigator.maxTouchPoints, true) ?? "android";
+    void trackInstallPromptAction("installed", platform).catch(() => {});
   });
   // The service worker (public/sw.js): notifications, and the small offline page.
   if ("serviceWorker" in navigator) {

@@ -13,6 +13,8 @@ const CHOICES: { id: InstallPlatform; label: string }[] = [
   { id: "android-other", label: "أندرويد (متصفح آخر)" },
   { id: "ios-safari", label: "آيفون سفاري" },
   { id: "ios-chrome", label: "آيفون كروم" },
+  { id: "desktop-chrome", label: "لابتوب كروم / إيدج" },
+  { id: "mac-safari", label: "ماك سفاري" },
 ];
 
 /**

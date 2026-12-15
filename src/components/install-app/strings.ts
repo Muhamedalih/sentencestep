@@ -31,6 +31,20 @@ export interface InstallAppStrings {
   androidConfirm: string;
   androidConfirmChip: string;
   closeHint: string;
+  /** Chrome or Edge on a laptop: the install icon at the right of the address bar. */
+  desktopIcon: string;
+  desktopIconChip: string;
+  desktopConfirm: string;
+  desktopConfirmChip: string;
+  desktopOpen: string;
+  desktopOpenChip: string;
+  /** Safari on a Mac: File → Add to Dock → Add. */
+  macFile: string;
+  macFileChip: string;
+  macDock: string;
+  macDockChip: string;
+  macConfirm: string;
+  macConfirmChip: string;
 }
 
 const ar: InstallAppStrings = {
@@ -59,6 +73,18 @@ const ar: InstallAppStrings = {
   androidConfirm: "اضغط {chip}",
   androidConfirmChip: "تثبيت",
   closeHint: "اضغط في أي مكان للإغلاق",
+  desktopIcon: "اضغط {chip} يمين شريط العنوان",
+  desktopIconChip: "⊕ تثبيت",
+  desktopConfirm: "اضغط {chip} في النافذة",
+  desktopConfirmChip: "تثبيت",
+  desktopOpen: "افتحه من {chip}",
+  desktopOpenChip: "سطح المكتب أو شريط المهام",
+  macFile: "من شريط القوائم في الأعلى اختر {chip}",
+  macFileChip: "ملف",
+  macDock: "اختر {chip}",
+  macDockChip: "إضافة إلى Dock",
+  macConfirm: "اضغط {chip}",
+  macConfirmChip: "إضافة",
 };
 
 const en: InstallAppStrings = {
@@ -87,6 +113,18 @@ const en: InstallAppStrings = {
   androidConfirm: "Tap {chip}",
   androidConfirmChip: "Install",
   closeHint: "Tap anywhere to close",
+  desktopIcon: "Click {chip} at the right of the address bar",
+  desktopIconChip: "⊕ Install",
+  desktopConfirm: "Click {chip} in the window",
+  desktopConfirmChip: "Install",
+  desktopOpen: "Open it from {chip}",
+  desktopOpenChip: "your desktop or taskbar",
+  macFile: "In the menu bar at the top, choose {chip}",
+  macFileChip: "File",
+  macDock: "Choose {chip}",
+  macDockChip: "Add to Dock",
+  macConfirm: "Click {chip}",
+  macConfirmChip: "Add",
 };
 
 const es: InstallAppStrings = {
@@ -115,6 +153,18 @@ const es: InstallAppStrings = {
   androidConfirm: "Toca {chip}",
   androidConfirmChip: "Instalar",
   closeHint: "Toca en cualquier lugar para cerrar",
+  desktopIcon: "Haz clic en {chip} a la derecha de la barra de direcciones",
+  desktopIconChip: "⊕ Instalar",
+  desktopConfirm: "Haz clic en {chip} en la ventana",
+  desktopConfirmChip: "Instalar",
+  desktopOpen: "Ábrela desde {chip}",
+  desktopOpenChip: "el escritorio o la barra de tareas",
+  macFile: "En la barra de menús de arriba, elige {chip}",
+  macFileChip: "Archivo",
+  macDock: "Elige {chip}",
+  macDockChip: "Añadir al Dock",
+  macConfirm: "Haz clic en {chip}",
+  macConfirmChip: "Añadir",
 };
 
 const tr: InstallAppStrings = {
@@ -143,6 +193,18 @@ const tr: InstallAppStrings = {
   androidConfirm: "{chip} düğmesine dokun",
   androidConfirmChip: "Yükle",
   closeHint: "Kapatmak için herhangi bir yere dokun",
+  desktopIcon: "Adres çubuğunun sağındaki {chip} simgesine tıkla",
+  desktopIconChip: "⊕ Yükle",
+  desktopConfirm: "Penceredeki {chip} düğmesine tıkla",
+  desktopConfirmChip: "Yükle",
+  desktopOpen: "{chip} üzerinden aç",
+  desktopOpenChip: "Masaüstü veya görev çubuğu",
+  macFile: "Üstteki menü çubuğunda {chip} seç",
+  macFileChip: "Dosya",
+  macDock: "{chip} seç",
+  macDockChip: "Dock'a Ekle",
+  macConfirm: "{chip} düğmesine tıkla",
+  macConfirmChip: "Ekle",
 };
 
 const STRINGS: Record<SupportLocale, InstallAppStrings> = { ar, es, tr };
