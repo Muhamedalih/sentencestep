@@ -511,6 +511,7 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       translationDock: false,
       streakFlame: false,
       guestSeriesHome: false,
+      installApp: false,
     });
   }
 });

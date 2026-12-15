@@ -7,6 +7,7 @@ import { SubscribeReminderHost } from "@/components/billing/subscribe-reminder-h
 import { UpgradeModalHost } from "@/components/billing/upgrade-modal-host";
 import { AuthUserProvider } from "@/components/providers/auth-user-provider";
 import { StreakFlameGate } from "@/components/streak-flame/streak-flame-gate";
+import { InstallAppCapture } from "@/components/install-app/install-app-capture";
 import { EvenBackgroundStyle } from "@/components/layout/even-background-style";
 import { LightUiStyle } from "@/components/layout/light-ui-style";
 import { AppleFeelStyle } from "@/components/layout/apple-feel-style";
@@ -136,6 +137,8 @@ export async function LearnerProviders({
                     {viewer?.view && <EgyptViewChip view={viewer.view} />}
                     {/* The streak flame (permission streakFlame): today's first finish lights a step of the stairs. */}
                     {!asGuest && <StreakFlameGate />}
+                    {/* Permission installApp: keeps Chrome's install window for the invite and registers the service worker. */}
+                    {!asGuest && features.rollouts.installApp && <InstallAppCapture />}
                   </PronunciationSettingsProvider>
                 </LessonCompletionThemeProvider>
               </LessonFontSettingsProvider>

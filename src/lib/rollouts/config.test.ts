@@ -289,6 +289,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     translationDock: false,
     streakFlame: false,
     guestSeriesHome: false,
+    installApp: false,
   });
 });
 
