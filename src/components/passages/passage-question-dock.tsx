@@ -75,6 +75,21 @@ export function PassageQuestionDock({
   // …and, once it is answered, Enter moves on (the same hook the other check-and-continue screens use).
   useEnterToContinue(Boolean(answer), onNext);
 
+  // Some phones (Safari, when its toolbar hides as the page scrolls under this fixed card) keep the
+  // old tap areas for a moment, so a tap lands on the choice below the one the finger is on. Decide
+  // by where the finger really is against each choice's drawn box; keyboard clicks keep their own.
+  function choiceUnderFinger(event: React.MouseEvent<HTMLButtonElement>, fallback: number) {
+    if (event.detail === 0) return fallback;
+    const group = event.currentTarget.closest('[role="group"]');
+    if (!group) return fallback;
+    for (const node of group.querySelectorAll<HTMLElement>("[data-choice]")) {
+      const box = node.getBoundingClientRect();
+      if (event.clientY >= box.top && event.clientY <= box.bottom)
+        return Number(node.dataset.choice);
+    }
+    return fallback;
+  }
+
   const cardVariants: Variants = reduced
     ? { hidden: { opacity: 0 }, visible: { opacity: 1 } }
     : {
@@ -160,7 +175,8 @@ export function PassageQuestionDock({
                 <motion.button
                   type="button"
                   disabled={Boolean(answer)}
-                  onClick={() => onAnswer(index)}
+                  data-choice={index}
+                  onClick={(event) => onAnswer(choiceUnderFinger(event, index))}
                   whileTap={answer ? undefined : { scale: microMotion ? 0.97 : 0.985 }}
                   animate={showWrong && !reduced ? { x: [0, -9, 9, -6, 6, 0] } : { x: 0 }}
                   transition={{ duration: 0.45 }}
