@@ -53,10 +53,13 @@ interface Box {
 export function InstallInvite({
   platform,
   preview = false,
+  popup = false,
   onClosed,
 }: {
   platform: InstallPlatform;
   preview?: boolean;
+  /** Shown as the pop-up when the site is opened: «Not now» is there from the start, so it can be closed at once. */
+  popup?: boolean;
   onClosed?: () => void;
 }) {
   const { locale } = useLocale();
@@ -290,6 +293,8 @@ export function InstallInvite({
           if (!preview) rememberInstalled();
           setPhase("done");
           setCta(false);
+          // As a pop-up: it closes itself a moment after the install is accepted.
+          later(() => onClosed?.(), 1800);
         }
         return;
       }
@@ -350,7 +355,7 @@ export function InstallInvite({
           <i />
         </div>
       </div>
-      <div className={cn(s.cta, !cta && s.off)} aria-hidden={!cta}>
+      <div className={cn(s.cta, !cta && (popup ? s.goOff : s.off))} aria-hidden={!cta && !popup}>
         <button
           ref={goRef}
           type="button"
@@ -366,7 +371,7 @@ export function InstallInvite({
           className={s.later}
           dir="auto"
           onClick={onLater}
-          tabIndex={cta ? 0 : -1}
+          tabIndex={cta || popup ? 0 : -1}
         >
           {t.later}
         </button>

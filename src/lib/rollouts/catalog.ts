@@ -1441,14 +1441,15 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
   installApp: {
     id: "installApp",
     audience: "learner",
-    title: "Phone and laptop: «Your spot on the screen», an invite to install the app after a lesson",
+    title:
+      "Phone and laptop: «Your spot on the screen», an invite to install the app when the site is opened",
     description:
-      "On a phone, the finish page of a daily lesson shows a card under the XP bar with a small home screen and an empty spot glowing in the sunset colours. The learner drags our icon into it (or taps it and it flies there): it snaps in with a small wave, sparks and a 12 ms vibration, a sample reminder slides down («Tomorrow's lesson is ready. Just 5 minutes»), then an «Install the app» button and «Not now». On Android Chrome the button opens Chrome's own install window; on other Android browsers it shows the ⋮ menu steps; on iPhone the page dims, a dashed line runs to Safari's Share button and a finger goes over the three steps (Share, Add to Home Screen, Add). Settings has a button for admins to try it. With the permission, the site's service worker is registered so a page that cannot load offline shows a small «You're offline» page. Approved mock-up: reports/pwa-install-home-slot-2026-12-15.html.",
+      "As soon as a signed-in learner opens the site (Home or one of its tabs, once per visit), a pop-up opens before the subscription pop-ups (they wait until it is closed): a card with a small home screen and an empty spot glowing in the sunset colours. The learner drags our icon into it (or taps it and it flies there): it snaps in with a small wave, sparks and a 12 ms vibration, a sample reminder slides down («Tomorrow's lesson is ready. Just 5 minutes»), then an «Install the app» button and «Not now». On Android Chrome the button opens Chrome's own install window; on other Android browsers it shows the ⋮ menu steps; on iPhone the page dims, a dashed line runs to Safari's Share button and a finger goes over the three steps (Share, Add to Home Screen, Add). Settings has a button for admins to try it. With the permission, the site's service worker is registered so a page that cannot load offline shows a small «You're offline» page. Approved mock-up: reports/pwa-install-home-slot-2026-12-15.html.",
     notes: [
-      "Phones (below 768px) and laptops, signed-in learners, on the new lesson finish page (needs “sessionFinish”).",
+      "Phones (below 768px) and laptops, signed-in learners; never over a lesson or a reader, only on Home and its tabs.",
       "Laptops: Chrome and Edge show it only while they offer their own install window (they stop once the app is installed) and the button opens it; Safari 17+ on a Mac gets the steps File → Add to Dock. Firefox on a laptop cannot install a site, so it shows nothing there. The card keeps its phone width (360px) and the sample reminder comes in at the top right.",
       "Never shown when the site is already open as the installed app, nor inside the Instagram or Facebook browser.",
-      "«Not now» hides it for 7 days, twice at most; dragging the icon without installing brings it back after 3 days.",
+      "It keeps coming back until the app is installed: «Not now» hides it for the rest of that day, and the next visit on another day opens it again, with no limit.",
       "Events (INSTALL_PROMPT in analytics_events): shown, dragged, clicked, dismissed, installed, with the platform.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],

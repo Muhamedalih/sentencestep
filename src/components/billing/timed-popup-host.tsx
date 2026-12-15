@@ -7,6 +7,7 @@ import type { UpgradeModalRequest } from "@/components/billing/upgrade-modal";
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { readSkippedOpeners } from "@/hooks/use-skipped-openers";
 import { LESSON_FINISHED_EVENT } from "@/lib/billing/lesson-finished";
+import { afterInstallInvite } from "@/lib/install-app/entry-hold";
 import type { UpgradeModalData } from "@/lib/billing/upgrade-modal-actions";
 import { readProgress } from "@/lib/progress/store";
 
@@ -103,9 +104,19 @@ export function TimedPopupHost({
 
   useEffect(() => {
     const timers: number[] = [];
-    // On site open: not while a guest is still in the intro lesson (it comes after they finish it).
+    const stops: (() => void)[] = [];
+    // On site open: not while a guest is still in the intro lesson (it comes after they finish it),
+    // and after the install pop-up (permission installApp) when that one opens first.
     if (!read(shownKey) && (userId || !guestStillInIntro())) {
-      timers.push(window.setTimeout(open, 900));
+      timers.push(
+        window.setTimeout(() => {
+          let held = true;
+          stops.push(
+            afterInstallInvite(() => timers.push(window.setTimeout(open, held ? 0 : 600))),
+          );
+          held = false;
+        }, 900),
+      );
     }
     // After a finished lesson: a moment later, so the learner first sees their own result.
     const onFinished = () => timers.push(window.setTimeout(open, 1600));
@@ -113,6 +124,7 @@ export function TimedPopupHost({
     return () => {
       window.removeEventListener(LESSON_FINISHED_EVENT, onFinished);
       timers.forEach((timer) => window.clearTimeout(timer));
+      stops.forEach((stop) => stop());
     };
   }, [open, userId, shownKey]);
 
