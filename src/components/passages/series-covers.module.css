@@ -244,3 +244,96 @@
   background: rgba(11, 12, 16, 0.78);
   color: #fff;
 }
+
+/* Permission microMotion (04): an episode tile grown across its row, its picture beside its details. */
+.grown {
+  grid-column: 1 / -1;
+}
+.grownBody {
+  display: grid;
+  grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+}
+.grownInfo {
+  min-width: 0;
+  padding-inline-end: 8px;
+}
+.grownNo {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.grownTitle {
+  margin-top: 4px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.grownSub {
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--muted-foreground);
+}
+.grownStory {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.grownMeta {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.grownActions {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.grownStart {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font-weight: 700;
+  background: var(--foreground);
+  color: var(--background);
+}
+.grownClose {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.grownClose:hover {
+  color: var(--foreground);
+}
+.grown .ep:hover {
+  transform: none;
+}
+@media (max-width: 520px) {
+  .grownBody {
+    grid-template-columns: minmax(0, 120px) minmax(0, 1fr);
+    gap: 14px;
+  }
+  .grownTitle {
+    font-size: 18px;
+  }
+  .grownStory {
+    font-size: 14px;
+    -webkit-line-clamp: 4;
+  }
+}

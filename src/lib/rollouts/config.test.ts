@@ -259,6 +259,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     videoFactory: false,
     videoLaptopLitWord: false,
     appleFeel: false,
+    microMotion: false,
     videoPcWordTimes: false,
     videoShadowLook: false,
     videoLaptopFit: false,

@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Download, Search, Star, X } from "lucide-react";
 
 import { PAPER } from "@/components/home-cards/palette";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { ReviewHeads } from "@/components/saves/review-heads";
 import { SavedWordDialog } from "@/components/saves/saved-word-dialog";
@@ -61,6 +63,8 @@ export function SavedWordsPage({
   const s = savesStrings(locale);
   const dir = textDirOf(locale);
   const { words, pending, remove, undo } = useRemovableWords(initialWords);
+  const reduceMotion = useReducedMotion();
+  const barMotion = useFeatures().rollouts.microMotion && !reduceMotion;
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [shelfLimit, setShelfLimit] = useState(SHELVES_SHOWN);
@@ -225,23 +229,31 @@ export function SavedWordsPage({
         />
       )}
 
-      {pending && (
-        <div
-          role="status"
-          className="border-border bg-popover fixed inset-x-4 bottom-20 z-50 mx-auto flex max-w-sm items-center justify-between gap-3 rounded-xl border py-1 ps-4 pe-1 shadow-lg md:bottom-6"
-        >
-          <span className="text-sm" dir={dir}>
-            {t.myCards.cardRemoved}
-          </span>
-          <button
-            type="button"
-            onClick={undo}
-            className="text-primary h-11 rounded-lg px-4 text-sm font-semibold"
+      <AnimatePresence>
+        {pending && (
+          <motion.div
+            key="undo"
+            role="status"
+            // Permission microMotion (13 animated undo): the bar rises from the bottom and sinks away.
+            initial={barMotion ? { opacity: 0, y: 24 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            exit={barMotion ? { opacity: 0, y: 24 } : undefined}
+            transition={{ type: "spring", stiffness: 420, damping: 36 }}
+            className="border-border bg-popover fixed inset-x-4 bottom-20 z-50 mx-auto flex max-w-sm items-center justify-between gap-3 rounded-xl border py-1 ps-4 pe-1 shadow-lg md:bottom-6"
           >
-            <span dir="auto">{t.myCards.undoRemove}</span>
-          </button>
-        </div>
-      )}
+            <span className="text-sm" dir={dir}>
+              {t.myCards.cardRemoved}
+            </span>
+            <button
+              type="button"
+              onClick={undo}
+              className="text-primary h-11 rounded-lg px-4 text-sm font-semibold"
+            >
+              <span dir="auto">{t.myCards.undoRemove}</span>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </SavesFrame>
   );
 }

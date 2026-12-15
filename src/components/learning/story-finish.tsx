@@ -8,6 +8,7 @@ import { Check, Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BadgeMedal } from "@/components/app/badge-medal";
 import { HybridMomentCard } from "@/components/hybrid/hybrid-moment-card";
+import { CountUpNumber } from "@/components/motion/count-up-number";
 import { StoryRatingRow } from "@/components/learning/story-rating-row";
 import { UpgradeMomentDialog } from "@/components/upgrade-moments/upgrade-moment-dialog";
 import { useLocale } from "@/components/providers/locale-provider";
@@ -96,7 +97,7 @@ export function StoryFinish({
                 style={{ color: numberColor }}
                 className="text-[clamp(3.5rem,8vw,6rem)] leading-none font-extrabold tabular-nums"
               >
-                {accuracyPercent}%
+                <CountUpNumber value={accuracyPercent} suffix="%" />
               </span>
               <span className="text-muted-foreground pb-2 text-xl font-medium tracking-wide uppercase">
                 {t.lesson.accuracyLabel}
@@ -105,7 +106,7 @@ export function StoryFinish({
             {wpm > 0 && (
               <div className="flex items-end gap-3">
                 <span className="text-[clamp(3.5rem,8vw,6rem)] leading-none font-extrabold tabular-nums">
-                  {wpm}
+                  <CountUpNumber value={wpm} />
                 </span>
                 <span className="text-muted-foreground pb-2 text-xl font-medium tracking-wide uppercase">
                   {t.lesson.wpmLabel}

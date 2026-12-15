@@ -848,6 +848,8 @@ export function ChoiceScreen({
               disabled={chosen !== null}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => pick(index)}
+              // Permission microMotion (01 press): sinks while held (MicroMotionStyle).
+              data-press=""
               animate={state === "wrong" && !reducedMotion ? { x: SHAKE } : { x: 0 }}
               transition={{ duration: 0.42, ease: "easeOut" }}
               className={cn(
@@ -1020,6 +1022,7 @@ export function LettersScreen({
             disabled={placed.includes(index) || result !== null}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => place(index)}
+            data-press=""
             className={cn(
               "bg-muted border-border grid aspect-square w-full max-w-[58px] place-items-center justify-self-center rounded-[11px] border text-[length:var(--tile-font)] font-semibold transition-opacity max-sm:rounded-lg",
               placed.includes(index) && "invisible",

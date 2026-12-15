@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { PassagesMobileTabs } from "@/components/passages/passages-mobile-tabs";
+import { GrowingEpisode } from "@/components/passages/growing-episode";
 import { PhoneLevelBar } from "@/components/passages/phone-level-bar";
 import { SeriesAdminPreview } from "@/components/passages/series-admin-preview";
 import { SeriesIntro } from "@/components/passages/series-intro";
@@ -90,6 +91,8 @@ export function SeriesLibrary({
   const { rollouts } = useFeatures();
   const shelves = seriesForLearner(series, startingLevel, rollouts.cefrLevels);
   const [chosenId, setChosenId] = useState<string | null>(null);
+  // Permission microMotion: the episode whose tile has grown to show its title and Start button.
+  const [openEpisode, setOpenEpisode] = useState<string | null>(null);
   const tiers = tiersPresent(shelves.map((entry) => entry.series.level));
   const [activeTier, setActiveTier] = useState<PassageTier>(() =>
     shelves[0] ? tierOfPassageLevel(shelves[0].series.level) : "beginner",
@@ -210,6 +213,49 @@ export function SeriesLibrary({
           <ul className={styles.eps} dir="ltr">
             {episodes.map(({ passage, state }) => {
               const number = episodeOf(passage.id, locale)?.number ?? passage.order;
+              const tile = (
+                <>
+                  <Art
+                    id={chosen.series.id}
+                    box={EPISODE_CROPS[(number - 1) % EPISODE_CROPS.length]!}
+                  />
+                  <span className={styles.veil} />
+                  <span className={styles.label}>
+                    <small>Episode</small>
+                    <strong>{number}</strong>
+                  </span>
+                  {!opensAll && !passage.isFree ? (
+                    <span
+                      className={cn(styles.mark, styles.locked)}
+                      role="img"
+                      aria-label="Premium"
+                    >
+                      <Lock className="size-3.5" aria-hidden="true" />
+                    </span>
+                  ) : (
+                    state !== "later" && (
+                      <span className={styles.mark} aria-hidden="true">
+                        {state === "done" ? "✓" : "▶"}
+                      </span>
+                    )
+                  )}
+                </>
+              );
+              if (rollouts.microMotion)
+                return (
+                  <GrowingEpisode
+                    key={passage.id}
+                    passage={passage}
+                    number={number}
+                    stateClass={styles[state]!}
+                    open={openEpisode === passage.id}
+                    onToggle={() =>
+                      setOpenEpisode((current) => (current === passage.id ? null : passage.id))
+                    }
+                  >
+                    {tile}
+                  </GrowingEpisode>
+                );
               return (
                 <li key={passage.id}>
                   <Link
@@ -217,30 +263,7 @@ export function SeriesLibrary({
                     aria-label={`Episode ${number}: ${passage.title}`}
                     className={cn(styles.ep, styles[state])}
                   >
-                    <Art
-                      id={chosen.series.id}
-                      box={EPISODE_CROPS[(number - 1) % EPISODE_CROPS.length]!}
-                    />
-                    <span className={styles.veil} />
-                    <span className={styles.label}>
-                      <small>Episode</small>
-                      <strong>{number}</strong>
-                    </span>
-                    {!opensAll && !passage.isFree ? (
-                      <span
-                        className={cn(styles.mark, styles.locked)}
-                        role="img"
-                        aria-label="Premium"
-                      >
-                        <Lock className="size-3.5" aria-hidden="true" />
-                      </span>
-                    ) : (
-                      state !== "later" && (
-                        <span className={styles.mark} aria-hidden="true">
-                          {state === "done" ? "✓" : "▶"}
-                        </span>
-                      )
-                    )}
+                    {tile}
                   </Link>
                 </li>
               );

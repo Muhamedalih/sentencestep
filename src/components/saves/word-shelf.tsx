@@ -1,12 +1,16 @@
 "use client";
 
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Star } from "lucide-react";
 
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { SavedCover, SentenceWithWord } from "@/components/saves/saved-cover";
 import { savesStrings, textDirOf } from "@/lib/cards/saves-strings";
 import { splitAtWord, type Shelf, type ShelfLesson, type ShelfWord } from "@/lib/cards/shelves";
 import { cn } from "@/lib/utils";
+
+const FOLD = { duration: 0.22, ease: [0.3, 0.7, 0.4, 1] } as const;
 
 /** The small green mark of a word that waits for review today. */
 export function DueDot() {
@@ -39,6 +43,8 @@ export function WordShelf({
   const s = savesStrings(locale);
   const dir = textDirOf(locale);
   const words = shelf.words.slice(0, wordsShown);
+  const reduced = useReducedMotion();
+  const fold = useFeatures().rollouts.microMotion && !reduced;
   return (
     <section
       aria-label={lesson.title}
@@ -70,50 +76,61 @@ export function WordShelf({
         </span>
       </div>
       <ul className="divide-border/70 divide-y md:px-[18px] md:pb-2">
-        {words.map((word) => (
-          <li key={word.word} className="flex items-center">
-            <button
-              type="button"
-              onClick={() => onOpen(word)}
-              aria-haspopup="dialog"
-              className="group focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-3 rounded-md py-[13px] text-left outline-none focus-visible:ring-2"
+        <AnimatePresence initial={false}>
+          {words.map((word) => (
+            <motion.li
+              key={word.word}
+              // Permission microMotion (13 animated undo): a removed word fades and folds away, the
+              // words under it rise; Undo unfolds it again in its own place.
+              initial={fold ? { opacity: 0, height: 0 } : false}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={fold ? { opacity: 0, height: 0 } : undefined}
+              transition={FOLD}
+              className={cn("flex items-center", fold && "overflow-hidden")}
             >
-              <span className="min-w-0 flex-1">
-                <span className="font-quote group-hover:text-primary flex items-center gap-2 text-xl leading-[1.25] font-semibold transition-colors">
-                  <span
-                    className={cn("min-w-0 break-words", word.word.length > 11 && "text-[17px]")}
-                  >
-                    {word.word}
-                  </span>
-                  {word.isDue && (
-                    <>
-                      <DueDot />
-                      <span className="sr-only">{t.myCards.dueTag}</span>
-                    </>
-                  )}
-                </span>
-                <span className="text-muted-foreground mt-1 block truncate text-[13px]">
-                  <SentenceWithWord parts={splitAtWord(word.sentenceEn, word.wordIndex)} />
-                </span>
-              </span>
-              <span
-                className="text-foreground/85 line-clamp-2 max-w-[42%] text-base leading-snug font-medium"
-                dir={dir}
+              <button
+                type="button"
+                onClick={() => onOpen(word)}
+                aria-haspopup="dialog"
+                className="group focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-3 rounded-md py-[13px] text-left outline-none focus-visible:ring-2"
               >
-                {word.meaning}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onRemove(word)}
-              aria-label={`${t.myCards.removeCard}: ${word.word}`}
-              title={t.myCards.removeCard}
-              className="focus-visible:ring-ring -me-3 grid size-11 shrink-0 place-items-center rounded-full outline-none focus-visible:ring-2"
-            >
-              <Star className="fill-primary text-primary size-[19px]" aria-hidden="true" />
-            </button>
-          </li>
-        ))}
+                <span className="min-w-0 flex-1">
+                  <span className="font-quote group-hover:text-primary flex items-center gap-2 text-xl leading-[1.25] font-semibold transition-colors">
+                    <span
+                      className={cn("min-w-0 break-words", word.word.length > 11 && "text-[17px]")}
+                    >
+                      {word.word}
+                    </span>
+                    {word.isDue && (
+                      <>
+                        <DueDot />
+                        <span className="sr-only">{t.myCards.dueTag}</span>
+                      </>
+                    )}
+                  </span>
+                  <span className="text-muted-foreground mt-1 block truncate text-[13px]">
+                    <SentenceWithWord parts={splitAtWord(word.sentenceEn, word.wordIndex)} />
+                  </span>
+                </span>
+                <span
+                  className="text-foreground/85 line-clamp-2 max-w-[42%] text-base leading-snug font-medium"
+                  dir={dir}
+                >
+                  {word.meaning}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onRemove(word)}
+                aria-label={`${t.myCards.removeCard}: ${word.word}`}
+                title={t.myCards.removeCard}
+                className="focus-visible:ring-ring -me-3 grid size-11 shrink-0 place-items-center rounded-full outline-none focus-visible:ring-2"
+              >
+                <Star className="fill-primary text-primary size-[19px]" aria-hidden="true" />
+              </button>
+            </motion.li>
+          ))}
+        </AnimatePresence>
       </ul>
       {words.length < shelf.words.length && (
         <button

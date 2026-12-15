@@ -1,7 +1,9 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Loader2, Pause, Play } from "lucide-react";
 
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { cn } from "@/lib/utils";
 
@@ -16,8 +18,40 @@ type ListenProps = {
   onToggle: () => void;
 };
 
+/** One icon of a stack that turns into the next: it grows and turns in, the old one shrinks away. */
+function MorphLayer({ active, children }: { active: boolean; children: ReactNode }) {
+  return (
+    <span
+      className={cn(
+        "absolute inset-0 flex items-center justify-center transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+        active ? "scale-100 rotate-0 opacity-100" : "scale-50 -rotate-90 opacity-0",
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
 /** Play, pause, or a spinner while the next clip is on the way. */
 function ListenIcon({ reading, loading }: { reading: boolean; loading: boolean }) {
+  // Permission microMotion (07 icon morphing): the three stay stacked and turn into one another.
+  const morph = useFeatures().rollouts.microMotion;
+  if (morph) {
+    const spinner = loading && reading;
+    return (
+      <span className="relative block size-4" aria-hidden="true">
+        <MorphLayer active={spinner}>
+          <Loader2 className="size-4 animate-spin" />
+        </MorphLayer>
+        <MorphLayer active={reading && !spinner}>
+          <Pause className="size-4" fill="currentColor" />
+        </MorphLayer>
+        <MorphLayer active={!reading}>
+          <Play className="size-4 translate-x-px" fill="currentColor" />
+        </MorphLayer>
+      </span>
+    );
+  }
   if (loading && reading) return <Loader2 className="size-4 animate-spin" aria-hidden="true" />;
   if (reading) return <Pause className="size-4" fill="currentColor" aria-hidden="true" />;
   return <Play className="size-4 translate-x-px" fill="currentColor" aria-hidden="true" />;

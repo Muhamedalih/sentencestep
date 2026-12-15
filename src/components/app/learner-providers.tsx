@@ -10,6 +10,8 @@ import { StreakFlameGate } from "@/components/streak-flame/streak-flame-gate";
 import { EvenBackgroundStyle } from "@/components/layout/even-background-style";
 import { LightUiStyle } from "@/components/layout/light-ui-style";
 import { AppleFeelStyle } from "@/components/layout/apple-feel-style";
+import { MicroMotionStyle } from "@/components/layout/micro-motion-style";
+import { TabGlide } from "@/components/app/tab-glide";
 import { FeatureProvider } from "@/components/providers/feature-provider";
 import { LessonCompletionThemeProvider } from "@/components/providers/lesson-completion-theme-provider";
 import { LessonFontSettingsProvider } from "@/components/providers/lesson-font-settings-provider";
@@ -114,6 +116,7 @@ export async function LearnerProviders({
       {features.rollouts.evenBackground && <EvenBackgroundStyle />}
       {features.rollouts.lightUi && <LightUiStyle />}
       {features.rollouts.appleFeel && <AppleFeelStyle />}
+      {features.rollouts.microMotion && <MicroMotionStyle />}
       <AuthUserProvider userId={user?.id ?? null}>
         <FeatureProvider features={features}>
           <VoiceSettingsProvider settings={voiceSettings}>
@@ -122,6 +125,8 @@ export async function LearnerProviders({
                 <LessonCompletionThemeProvider theme={lessonCompletionTheme}>
                   <PronunciationSettingsProvider>
                     {children}
+                    {/* Permission microMotion: the phone tab switches slide their highlight. */}
+                    {features.rollouts.microMotion && <TabGlide />}
                     {/* The upgrade pop-up (permission upgradeModal): listens for presses on locked cards and plans links. */}
                     {upgradePopup && <UpgradeModalHost />}
                     {/* Black Friday (permission blackFriday): the sale pop-up, only while the sale runs. */}

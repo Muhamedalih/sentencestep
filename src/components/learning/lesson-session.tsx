@@ -5,7 +5,7 @@ import { useAnnounceLessonFinished } from "@/lib/billing/lesson-finished";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ChevronLeft,
   ChevronRight,
@@ -201,6 +201,10 @@ export function LessonSession({
   // resume effect right below applies the real checkpoint post-hydration
   // instead, same pattern, client-only timing on purpose.
   const [sentenceIndex, setSentenceIndex] = useState(0);
+  // Permission microMotion (09 slide direction): the last step went back, so the sentence comes in
+  // from the left instead of the right.
+  const [slideBack, setSlideBack] = useState(false);
+  const reduceMotion = useReducedMotion();
   // The furthest sentence this session has ever actually completed by
   // typing it — distinct from sentenceIndex, which can move BACKWARD (see
   // handleGoBackSentence) without this ever moving with it. This is what
@@ -824,6 +828,7 @@ export function LessonSession({
   function advanceFromSentence() {
     if (sentenceIndex + 1 < total) {
       const nextIndex = sentenceIndex + 1;
+      setSlideBack(false);
       setSentenceIndex(nextIndex);
       setMaxSentenceIndexReached((max) => Math.max(max, nextIndex));
     } else {
@@ -867,6 +872,7 @@ export function LessonSession({
   // exactly the same path as the first attempt did.
   function handleRetryLesson() {
     setPreviousSentences([]);
+    setSlideBack(false);
     setSentenceIndex(0);
     setMaxSentenceIndexReached(0);
     setFinalAccuracy(1);
@@ -896,6 +902,7 @@ export function LessonSession({
     setCarryOver(null);
     dictationProgressRef.current = null;
     setPreviousSentences((prev) => prev.slice(0, -1));
+    setSlideBack(true);
     setSentenceIndex((index) => index - 1);
   }
 
@@ -910,6 +917,7 @@ export function LessonSession({
   function handleGoForwardSentence() {
     setCarryOver(null);
     dictationProgressRef.current = null;
+    setSlideBack(false);
     setSentenceIndex((index) => index + 1);
   }
 
@@ -1783,11 +1791,28 @@ export function LessonSession({
                         // why an exit animation on this subtree (two useSpeech
                         // instances plus a layout-effect-driven underline) is
                         // deliberately avoided.
-                        if (unit.mode !== "stories") return typingSentence;
+                        // Permission microMotion (09 slide direction): a step back comes in from
+                        // the left, a step on from the right; Normal lessons get the same slide.
+                        const microMotion = features.rollouts.microMotion;
+                        const slideX = microMotion && slideBack ? -28 : 28;
+                        if (unit.mode !== "stories") {
+                          if (!microMotion) return typingSentence;
+                          return (
+                            <motion.div
+                              key={sentence.id}
+                              initial={reduceMotion ? false : { opacity: 0, x: slideX }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={transitions.snappy}
+                              className="lg:flex lg:h-full lg:flex-col"
+                            >
+                              {typingSentence}
+                            </motion.div>
+                          );
+                        }
                         return (
                           <motion.div
                             key={sentence.id}
-                            initial={{ opacity: 0, x: 28 }}
+                            initial={{ opacity: 0, x: slideX }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={transitions.snappy}
                             // lg:flex lg:h-full lg:flex-col: without this, this
