@@ -154,9 +154,12 @@ export function ScriptRow({ row, children }: { row: StageRow; children: ReactNod
 export function ScriptCard({
   speaker,
   tight = false,
+  bare = false,
   children,
 }: {
   speaker?: string;
+  /** Permission sceneContext: no border or fill around the line. */
+  bare?: boolean;
   /** Permission sceneKeyboard: less padding while the phone keyboard is open. */
   tight?: boolean;
   children: ReactNode;
@@ -164,7 +167,8 @@ export function ScriptCard({
   return (
     <div
       className={cn(
-        "border-foreground/8 bg-foreground/[.025] grid grid-cols-1 gap-1 rounded-2xl border px-4 pt-3 pb-4 md:grid-cols-[120px_minmax(0,1fr)] md:gap-5 md:py-5 md:pr-6 md:pl-0",
+        "grid grid-cols-1 gap-1 rounded-2xl pt-3 pb-4 md:grid-cols-[120px_minmax(0,1fr)] md:gap-5 md:py-5 md:pr-6 md:pl-0",
+        bare ? "px-1" : "border-foreground/8 bg-foreground/[.025] border px-4",
         tight &&
           "max-md:[html[data-keyboard]_&]:gap-0 max-md:[html[data-keyboard]_&]:pt-2 max-md:[html[data-keyboard]_&]:pb-2.5",
       )}
