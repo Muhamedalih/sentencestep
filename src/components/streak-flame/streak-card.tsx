@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useReducedMotion } from "framer-motion";
 
 import { useLocale } from "@/components/providers/locale-provider";
@@ -77,27 +77,37 @@ export function StreakCard({
   days,
   frozen,
   onDone,
+  inline,
 }: {
   days: number;
   frozen: number;
   onDone: () => void;
+  /**
+   * Inside the top bar's streak sheet instead of a full screen: the week comes from the learner's
+   * real days, the flame lights only when today is done (otherwise it waits, grey, with today's
+   * circle pulsing), and the footer replaces the line and «Continue».
+   */
+  inline?: { dots?: WeekDot[]; litToday: boolean; footer?: ReactNode };
 }) {
   const uid = useId().replace(/:/g, "");
   const { locale } = useLocale();
   const s = streakCardStrings(locale);
   const reduced = useReducedMotion() ?? false;
   const weekStart = locale === "ar" ? 6 : 1;
-  const dots = useMemo(
+  const computedDots = useMemo(
     () => weekDots(days, frozen, weekStart, new Date().getDay()),
     [days, frozen, weekStart],
   );
+  const dots = inline?.dots ?? computedDots;
+  const willLight = inline ? inline.litToday : true;
+  const isInline = Boolean(inline);
   const names = useMemo(() => weekNames(locale, weekStart), [locale, weekStart]);
   const goal = streakGoal(days);
-  const before = Math.max(0, days - 1);
+  const before = willLight ? Math.max(0, days - 1) : days;
 
   // How many of the week's circles have ticked so far (left to right), and whether the flame is lit.
   const [shownDots, setShownDots] = useState(reduced ? 7 : 0);
-  const [lit, setLit] = useState(reduced);
+  const [lit, setLit] = useState(reduced && willLight);
   const [entered, setEntered] = useState(reduced);
   const flameRef = useRef<HTMLButtonElement>(null);
   const timers = useRef<number[]>([]);
@@ -133,18 +143,18 @@ export function StreakCard({
   useEffect(() => {
     const t = timers.current;
     const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (!isInline) document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = prevOverflow;
+      if (!isInline) document.body.style.overflow = prevOverflow;
       t.forEach((id) => window.clearTimeout(id));
     };
-  }, []);
+  }, [isInline]);
 
   // The opening: the card rises in, the week's days tick one by one, today pops, the flame catches.
   useEffect(() => {
     if (reduced) return;
     later(() => setEntered(true), 30);
-    let at = 520;
+    let at = inline ? 260 : 520;
     dots.forEach((dot, k) => {
       if (dot === "future") return;
       const step = at;
@@ -158,6 +168,10 @@ export function StreakCard({
       at += dot === "today" ? 0 : dot === "miss" ? 70 : 150;
     });
     // Today: its circle pops and the flame catches fire.
+    if (!willLight) {
+      later(() => setShownDots(7), at);
+      return;
+    }
     later(() => {
       setShownDots(7);
       setLit(true);
@@ -196,11 +210,15 @@ export function StreakCard({
 
   return (
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center overflow-hidden px-4"
-      style={{ background: "rgba(0,0,0,.82)", backdropFilter: "blur(10px)" }}
+      className={
+        inline
+          ? "relative"
+          : "fixed inset-0 z-[200] flex items-center justify-center overflow-hidden px-4"
+      }
+      style={inline ? undefined : { background: "rgba(0,0,0,.82)", backdropFilter: "blur(10px)" }}
       dir="ltr"
-      role="dialog"
-      aria-modal="true"
+      role={inline ? undefined : "dialog"}
+      aria-modal={inline ? undefined : true}
       aria-label={`${s.days(days)} · ${s.label}`}
     >
       <style>{`
@@ -222,7 +240,11 @@ export function StreakCard({
         className="flex w-full max-w-[440px] flex-col items-center"
         style={{
           opacity: entered ? 1 : 0,
-          transform: entered ? "none" : "translateY(18px) scale(.96)",
+          transform: entered
+            ? "none"
+            : inline
+              ? "translateY(-6px) scale(.97)"
+              : "translateY(18px) scale(.96)",
           transition: "opacity .4s ease, transform .55s cubic-bezier(.3,1.25,.5,1)",
         }}
       >
@@ -381,33 +403,39 @@ export function StreakCard({
           </div>
         </div>
 
-        <div
-          dir="auto"
-          className="mt-6 min-h-[24px] px-4 text-center text-[15px] leading-relaxed text-[#c7c7cc]"
-          style={{
-            opacity: lit ? 1 : 0,
-            transform: lit ? "none" : "translateY(8px)",
-            transition: "opacity .5s ease .2s, transform .5s ease .2s",
-          }}
-        >
-          {subline}
-        </div>
-        <button
-          type="button"
-          onClick={onDone}
-          tabIndex={lit ? 0 : -1}
-          className="mt-6 h-14 w-full rounded-[18px] text-lg font-bold text-white active:scale-[.97]"
-          style={{
-            background: PINK,
-            boxShadow: "0 8px 28px rgba(255,61,110,.35)",
-            opacity: lit ? 1 : 0,
-            transform: lit ? "none" : "translateY(14px)",
-            pointerEvents: lit ? "auto" : "none",
-            transition: "opacity .5s ease .35s, transform .5s ease .35s",
-          }}
-        >
-          {s.cont}
-        </button>
+        {inline ? (
+          inline.footer
+        ) : (
+          <>
+            <div
+              dir="auto"
+              className="mt-6 min-h-[24px] px-4 text-center text-[15px] leading-relaxed text-[#c7c7cc]"
+              style={{
+                opacity: lit ? 1 : 0,
+                transform: lit ? "none" : "translateY(8px)",
+                transition: "opacity .5s ease .2s, transform .5s ease .2s",
+              }}
+            >
+              {subline}
+            </div>
+            <button
+              type="button"
+              onClick={onDone}
+              tabIndex={lit ? 0 : -1}
+              className="mt-6 h-14 w-full rounded-[18px] text-lg font-bold text-white active:scale-[.97]"
+              style={{
+                background: PINK,
+                boxShadow: "0 8px 28px rgba(255,61,110,.35)",
+                opacity: lit ? 1 : 0,
+                transform: lit ? "none" : "translateY(14px)",
+                pointerEvents: lit ? "auto" : "none",
+                transition: "opacity .5s ease .35s, transform .5s ease .35s",
+              }}
+            >
+              {s.cont}
+            </button>
+          </>
+        )}
       </div>
     </div>
   );
