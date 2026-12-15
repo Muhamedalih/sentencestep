@@ -12,8 +12,10 @@ import { InstallInvite } from "./install-invite";
 
 /**
  * Where the install invite may show (permission installApp): a signed-in learner on a phone (below
- * 768px, iPhone or Android), not already in the installed app, not in the Instagram or Facebook
- * browser, and not hidden by «Not now» or a recent drag (inviteDue). Decided once, after mounting.
+ * 768px, iPhone or Android) or a laptop (768px and wider: Chrome or Edge once they offer their own
+ * install window, which they stop doing once the app is installed, or Safari 17+ on a Mac), not
+ * already in the installed app, not in the Instagram or Facebook browser, and not hidden by «Not
+ * now» or a recent drag (inviteDue). Decided once, after mounting.
  */
 export function InstallInviteGate() {
   const open = useFeatures().rollouts.installApp;
@@ -26,11 +28,12 @@ export function InstallInviteGate() {
     if (!open || !userId) return;
     try {
       const ua = navigator.userAgent;
-      const phone = window.matchMedia("(max-width: 767px)").matches;
-      const known = detectInstallPlatform(ua, navigator.maxTouchPoints, false) !== null;
+      const phoneWidth = window.matchMedia("(max-width: 767px)").matches;
+      const kind = detectInstallPlatform(ua, navigator.maxTouchPoints, false);
+      const laptopKind = kind === "desktop-chrome" || kind === "mac-safari";
+      const fits = kind !== null && (laptopKind ? !phoneWidth : phoneWidth);
       setEligible(
-        phone &&
-          known &&
+        fits &&
           !isStandalone() &&
           !isInAppBrowserAgent(ua) &&
           inviteDue(readInviteMemory(), Date.now()),
@@ -43,5 +46,7 @@ export function InstallInviteGate() {
   if (!open || !userId || !eligible || closed) return null;
   const platform = detectInstallPlatform(navigator.userAgent, navigator.maxTouchPoints, hasWindow);
   if (!platform) return null;
+  // Chrome and Edge on a laptop say nothing once the app is installed: wait for their window.
+  if (platform === "desktop-chrome" && !hasWindow) return null;
   return <InstallInvite platform={platform} onClosed={() => setClosed(true)} />;
 }

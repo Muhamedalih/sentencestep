@@ -282,7 +282,7 @@ export function InstallInvite({
 
   async function onInstall() {
     count("clicked");
-    if (platform === "android") {
+    if (platform === "android" || platform === "desktop-chrome") {
       const answer = await openInstallWindow();
       if (answer) {
         count(answer === "accepted" ? "accepted" : "declined");
@@ -416,10 +416,19 @@ export function InstallInvite({
   );
 }
 
-type Target = "bottom" | "topRight" | null;
+type Target = "bottom" | "topRight" | "addressBar" | "menuBar" | null;
+
+/** Laptop browsers: the guide sits in a narrow box at the top, beside the spot it points at. */
+function onLaptop(platform: InstallPlatform): boolean {
+  return platform === "desktop-chrome" || platform === "mac-safari";
+}
 
 function targetOf(platform: InstallPlatform): Target {
   if (platform === "ios-safari") return "bottom";
+  // Chrome / Edge: the install icon at the right end of the address bar, above the page.
+  if (platform === "desktop-chrome") return "addressBar";
+  // Safari on a Mac: «File» in the menu bar at the top left of the screen.
+  if (platform === "mac-safari") return "menuBar";
   if (platform === "ios-chrome" || platform === "android-other" || platform === "android")
     return "topRight";
   return null;
@@ -429,6 +438,20 @@ function stepsOf(
   platform: InstallPlatform,
   t: InstallAppStrings,
 ): { text: string; chip: string }[] {
+  if (platform === "desktop-chrome") {
+    return [
+      { text: t.desktopIcon, chip: t.desktopIconChip },
+      { text: t.desktopConfirm, chip: t.desktopConfirmChip },
+      { text: t.desktopOpen, chip: t.desktopOpenChip },
+    ];
+  }
+  if (platform === "mac-safari") {
+    return [
+      { text: t.macFile, chip: t.macFileChip },
+      { text: t.macDock, chip: t.macDockChip },
+      { text: t.macConfirm, chip: t.macConfirmChip },
+    ];
+  }
   if (platform === "android" || platform === "android-other") {
     return [
       { text: t.androidMenu, chip: t.androidMenuChip },
@@ -476,10 +499,13 @@ function InstallGuide({
   const target = targetOf(platform);
   const steps = stepsOf(platform, t);
   const bottomGuide = target !== "bottom";
+  const laptop = onLaptop(platform);
 
   const targetPoint = useCallback((): { x: number; y: number } | null => {
     if (target === "bottom") return { x: window.innerWidth / 2, y: window.innerHeight - 4 };
     if (target === "topRight") return { x: window.innerWidth - 22, y: 6 };
+    if (target === "addressBar") return { x: window.innerWidth - 120, y: 6 };
+    if (target === "menuBar") return { x: 110, y: 6 };
     return null;
   }, [target]);
 
@@ -496,8 +522,9 @@ function InstallGuide({
         );
       } else {
         const y1 = g.top;
+        const side = end.x < x1 ? -1 : 1;
         setPath(
-          `M${x1},${y1} C${x1 + 40},${y1 - 120} ${end.x - 80},${end.y + 120} ${end.x},${end.y}`,
+          `M${x1},${y1} C${x1 + 40 * side},${y1 - 120} ${end.x - 80 * side},${end.y + 120} ${end.x},${end.y}`,
         );
       }
     }
@@ -559,7 +586,17 @@ function InstallGuide({
         className={s.guide}
         dir="auto"
         style={
-          bottomGuide ? { bottom: "calc(env(safe-area-inset-bottom, 0px) + 24px)" } : { bottom: 80 }
+          laptop
+            ? {
+                top: 70,
+                width: 380,
+                ...(target === "menuBar"
+                  ? { left: 24, right: "auto" }
+                  : { right: 24, left: "auto" }),
+              }
+            : bottomGuide
+              ? { bottom: "calc(env(safe-area-inset-bottom, 0px) + 24px)" }
+              : { bottom: 80 }
         }
       >
         {steps.map((row, i) => {

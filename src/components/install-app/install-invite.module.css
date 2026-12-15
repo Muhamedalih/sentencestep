@@ -480,6 +480,23 @@
   }
 }
 
+/* Laptops (768px and wider): the card keeps its phone width, and the sample reminder comes in at
+   the top right like a laptop notification. Phones are unchanged. */
+@media (min-width: 768px) {
+  .invite {
+    width: 100%;
+    max-width: 360px;
+  }
+  .banner {
+    left: auto;
+    right: 16px;
+    width: 360px;
+  }
+  .banner.on {
+    top: 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .invite *,
   .invite *::before,

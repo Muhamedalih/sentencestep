@@ -193,11 +193,18 @@ export type AnalyticsEvent =
   | {
       name: "INSTALL_PROMPT";
       category: "ENGAGEMENT";
-      /** The «Your spot on the screen» install invite (permission installApp, src/components/install-app): `result` is shown (the card was on screen), dragged (the icon reached its spot), clicked («Install the app»), dismissed («Not now»), accepted / declined (Chrome's own install window) or installed (the browser's appinstalled); `platform` is android, android-other (no install window: the ⋮ steps), ios-safari, ios-chrome or ios-other. */
+      /** The «Your spot on the screen» install invite (permission installApp, src/components/install-app): `result` is shown (the card was on screen), dragged (the icon reached its spot), clicked («Install the app»), dismissed («Not now»), accepted / declined (Chrome's own install window) or installed (the browser's appinstalled); `platform` is android, android-other (no install window: the ⋮ steps), ios-safari, ios-chrome, ios-other, desktop-chrome (Chrome or Edge on a laptop) or mac-safari (Safari 17+ on a Mac: File → Add to Dock). */
       properties: {
         result:
           "shown" | "dragged" | "clicked" | "dismissed" | "accepted" | "declined" | "installed";
-        platform: "android" | "android-other" | "ios-safari" | "ios-chrome" | "ios-other";
+        platform:
+          | "android"
+          | "android-other"
+          | "ios-safari"
+          | "ios-chrome"
+          | "ios-other"
+          | "desktop-chrome"
+          | "mac-safari";
       };
     }
   | {

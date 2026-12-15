@@ -9,6 +9,8 @@ export const INSTALL_PLATFORMS = [
   "ios-safari",
   "ios-chrome",
   "ios-other",
+  "desktop-chrome",
+  "mac-safari",
 ] as const;
 export type InstallPlatform = (typeof INSTALL_PLATFORMS)[number];
 
@@ -27,8 +29,9 @@ export type InstallResult = (typeof INSTALL_RESULTS)[number];
  * android: Chrome handed us its install window (beforeinstallprompt). android-other: an Android
  * browser that did not (Samsung Internet, Firefox…), so the invite explains its ⋮ menu instead.
  * On iPhone there is no install window at all: Safari's Share sheet, Chrome's Share button (top
- * right), or another browser, where we ask to open the page in Safari. null: not a phone we
- * know how to install on (a laptop, a tablet in desktop mode without touch…).
+ * right), or another browser, where we ask to open the page in Safari. On a laptop:
+ * desktop-chrome is Chrome or Edge (their own install window), mac-safari is Safari 17+ on a Mac
+ * (File → Add to Dock). null: a browser that cannot install a site (Firefox on a laptop…).
  */
 export function detectInstallPlatform(
   userAgent: string,
@@ -43,6 +46,12 @@ export function detectInstallPlatform(
     return "ios-safari";
   }
   if (/Android/.test(userAgent)) return hasInstallWindow ? "android" : "android-other";
+  if (/Edg\/|Chrome\//.test(userAgent) && !/OPR\/|Firefox\//.test(userAgent))
+    return "desktop-chrome";
+  const safari = /Macintosh/.test(userAgent) && /Version\/(\d+)[\d.]* Safari\//.exec(userAgent);
+  if (safari && !/Chrome|Chromium|Edg|Firefox/.test(userAgent) && Number(safari[1]) >= 17) {
+    return "mac-safari";
+  }
   return null;
 }
 
