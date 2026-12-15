@@ -9,6 +9,13 @@
   --g3: #ff8fa3;
   --glow: rgb(160 96 255 / 0.5);
 }
+/* Permission streakCard: the bells and their buttons in the streak card's pink. */
+.sunset.pink {
+  --g1: #ff2d63;
+  --g2: #ff3d6e;
+  --g3: #ff6f92;
+  --glow: rgb(255 61 110 / 0.5);
+}
 
 /* ---------- the slide ---------- */
 .slide {

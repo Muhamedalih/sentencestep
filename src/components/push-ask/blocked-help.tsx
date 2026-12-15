@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { useFeatures } from "@/components/providers/feature-provider";
 import styles from "@/components/push-ask/push-ask.module.css";
 import type { PushAskStrings } from "@/lib/push/ask-strings";
 import { cn } from "@/lib/utils";
@@ -21,8 +22,10 @@ export function BlockedHelp({
 }) {
   const [open, setOpen] = useState(startOpen);
   const muted = tone === "night" ? "text-[#9b98b4]" : "text-muted-foreground";
+  // Permission streakCard: the bell and its buttons in the streak card's pink.
+  const pinkBell = useFeatures().rollouts.streakCard;
   return (
-    <div className={cn(styles.sunset, "mt-3 text-start")}>
+    <div className={cn(styles.sunset, pinkBell && styles.pink, "mt-3 text-start")}>
       <p className={cn("text-[12.5px]", muted)}>
         <span dir="auto">{strings.blockedTitle}</span>
         {!open && (
