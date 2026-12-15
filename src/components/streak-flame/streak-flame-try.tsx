@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { useFeatures } from "@/components/providers/feature-provider";
 import { cn } from "@/lib/utils";
 
 import { StreakCard } from "./streak-card";
@@ -18,6 +19,8 @@ export function StreakFlameTry() {
   const [frozen, setFrozen] = useState(false);
   const [open, setOpen] = useState<false | "stairs" | "card">(false);
   const [run, setRun] = useState(0);
+  // Permission streakCard: the staircase is tried in the card's pink, as learners see it.
+  const pink = useFeatures().rollouts.streakCard;
 
   return (
     <div className="border-border/60 bg-card rounded-2xl border p-5" dir="rtl">
@@ -57,7 +60,11 @@ export function StreakFlameTry() {
           setOpen("stairs");
         }}
         className="mt-4 h-11 w-full rounded-xl text-[15px] font-bold text-white"
-        style={{ background: "linear-gradient(90deg,#7c5cff,#e05fc4,#ff8fa3)" }}
+        style={{
+          background: pink
+            ? "linear-gradient(90deg,#ff2d63,#ff3d6e,#ff6f92)"
+            : "linear-gradient(90deg,#7c5cff,#e05fc4,#ff8fa3)",
+        }}
       >
         جرّب الشعلة
       </button>
@@ -84,6 +91,7 @@ export function StreakFlameTry() {
           key={run}
           days={days}
           frozen={frozen && days >= 3 ? 1 : 0}
+          pink={pink}
           onDone={() => setOpen(false)}
         />
       )}
