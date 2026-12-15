@@ -242,6 +242,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     seriesGuess: false,
     blackFriday: false,
     passageFinish: false,
+    passageFinishFan: false,
     episodeCorner: false,
     seriesIntro: false,
     seriesWords: false,
