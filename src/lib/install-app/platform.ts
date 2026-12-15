@@ -70,18 +70,20 @@ export interface InviteMemory {
   installed?: boolean;
 }
 
-const DAY = 24 * 60 * 60 * 1000;
-export const LATER_DAYS = 7;
-export const LATER_MAX = 2;
-export const DRAGGED_DAYS = 3;
-
-/** True when the invite may show now: never after an install or a second «Not now». */
+/**
+ * True when the invite may show now. It keeps coming back until the app is installed: «Not now»
+ * only hides it for the rest of that day (the learner's own calendar day); the next day it opens
+ * again when the site is opened. No limit on how many times.
+ */
 export function inviteDue(memory: InviteMemory, now: number): boolean {
   if (memory.installed) return false;
-  if (memory.later.length >= LATER_MAX) return false;
   const lastLater = memory.later[memory.later.length - 1];
-  if (lastLater !== undefined && now - lastLater < LATER_DAYS * DAY) return false;
-  if (memory.draggedAt !== undefined && now - memory.draggedAt < DRAGGED_DAYS * DAY) return false;
+  if (
+    lastLater !== undefined &&
+    new Date(lastLater).toDateString() === new Date(now).toDateString()
+  ) {
+    return false;
+  }
   return true;
 }
 

@@ -58,22 +58,23 @@ test("isInAppBrowserAgent", () => {
   assert.equal(isInAppBrowserAgent(ANDROID_CHROME), false);
 });
 
-const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.UTC(2026, 11, 15);
 
 test("inviteDue: fresh browser shows it", () => {
   assert.equal(inviteDue({ later: [] }, NOW), true);
 });
 
-test("inviteDue: «Not now» waits 7 days, twice at most", () => {
-  assert.equal(inviteDue({ later: [NOW - 6 * DAY] }, NOW), false);
-  assert.equal(inviteDue({ later: [NOW - 7 * DAY] }, NOW), true);
-  assert.equal(inviteDue({ later: [NOW - 30 * DAY, NOW - 20 * DAY] }, NOW), false);
+test("inviteDue: «Not now» hides it for the rest of that day only, with no limit", () => {
+  const noon = new Date(2026, 11, 15, 12).getTime();
+  const morning = new Date(2026, 11, 15, 8).getTime();
+  const yesterdayNight = new Date(2026, 11, 14, 23).getTime();
+  assert.equal(inviteDue({ later: [morning] }, noon), false);
+  assert.equal(inviteDue({ later: [yesterdayNight] }, noon), true);
+  const many = [1, 2, 3, 4, 5].map((d) => new Date(2026, 11, 14 - d, 9).getTime());
+  assert.equal(inviteDue({ later: [...many, yesterdayNight] }, noon), true);
 });
 
-test("inviteDue: a drag without install waits 3 days; an install ends it", () => {
-  assert.equal(inviteDue({ later: [], draggedAt: NOW - 2 * DAY }, NOW), false);
-  assert.equal(inviteDue({ later: [], draggedAt: NOW - 3 * DAY }, NOW), true);
+test("inviteDue: an install ends it", () => {
   assert.equal(inviteDue({ later: [], installed: true }, NOW), false);
 });
 
