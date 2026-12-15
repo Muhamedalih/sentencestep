@@ -124,6 +124,7 @@ export const ROLLOUT_IDS = [
   "streakFlame",
   "guestSeriesHome",
   "installApp",
+  "streakCard",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1407,6 +1408,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Needs “homeCards”, “homeWordsFirst” and “phoneTwoMaps” (it is that Home), and “todaySession” for the day's tasks.",
       "Writes nothing for a visitor: today's tasks are built in memory, none of them done.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page (an admin is signed in, so to see it yourself use a private window once it is open).",
+    ],
+  },
+  streakCard: {
+    id: "streakCard",
+    audience: "learner",
+    title: "Streak flame as a card: a pink flame that keeps burning, the count, a bar and the week",
+    description:
+      "Where the streak flame (permission streakFlame) opens after the day's first finish, this shows a dark card instead of the staircase: on the left a tile with a pink flame and the streak under it («4 days · Learning streak»), on the right the streak against the next goal («4 / 7 days») with a glowing white bar, and the calendar week (Saturday first in Arabic) as round days, ticked in pink, ice blue for freeze days. On open the week's days tick in one by one with a rising note and a tiny vibration, today's circle pops last, the flame catches fire from the bottom up with sparks, the count rolls on and the bar grows; from then on the flame keeps burning (flicker, swaying white core, breathing glow, rising embers). A tap on the flame makes it flare. «Continue» returns to the finish page. Reference: the widget screenshot he sent on 2026-12-15.",
+    notes: [
+      "Needs “streakFlame” open to show at all (it replaces only that screen's look).",
+      "No read or request is added: it uses the same streak the staircase uses.",
+      "Reduced motion shows the lit card at once, without the burning animation.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
   installApp: {

@@ -10,6 +10,7 @@ import {
   type StreakLitDetail,
 } from "@/lib/streak-flame/signal";
 
+import { StreakCard } from "./streak-card";
 import { StreakFlame } from "./streak-flame";
 
 /**
@@ -18,7 +19,8 @@ import { StreakFlame } from "./streak-flame";
  * nothing and listens to nothing.
  */
 export function StreakFlameGate() {
-  const open = useFeatures().rollouts.streakFlame;
+  const rollouts = useFeatures().rollouts;
+  const open = rollouts.streakFlame;
   const [shown, setShown] = useState<StreakLitDetail | null>(null);
 
   useEffect(() => {
@@ -34,5 +36,8 @@ export function StreakFlameGate() {
   }, [open]);
 
   if (!open || !shown) return null;
+  // Permission streakCard: the same moment as a card with a burning pink flame and the week.
+  if (rollouts.streakCard)
+    return <StreakCard days={shown.days} frozen={shown.frozen} onDone={() => setShown(null)} />;
   return <StreakFlame days={shown.days} frozen={shown.frozen} onDone={() => setShown(null)} />;
 }

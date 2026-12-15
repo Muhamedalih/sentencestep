@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { StreakCard } from "./streak-card";
 import { StreakFlame } from "./streak-flame";
 
 const DAY_CHOICES = [1, 4, 7, 30, 100];
@@ -15,7 +16,7 @@ const DAY_CHOICES = [1, 4, 7, 30, 100];
 export function StreakFlameTry() {
   const [days, setDays] = useState(4);
   const [frozen, setFrozen] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<false | "stairs" | "card">(false);
   const [run, setRun] = useState(0);
 
   return (
@@ -53,14 +54,32 @@ export function StreakFlameTry() {
         type="button"
         onClick={() => {
           setRun((r) => r + 1);
-          setOpen(true);
+          setOpen("stairs");
         }}
         className="mt-4 h-11 w-full rounded-xl text-[15px] font-bold text-white"
         style={{ background: "linear-gradient(90deg,#7c5cff,#e05fc4,#ff8fa3)" }}
       >
         جرّب الشعلة
       </button>
-      {open && (
+      <button
+        type="button"
+        onClick={() => {
+          setRun((r) => r + 1);
+          setOpen("card");
+        }}
+        className="mt-2 h-11 w-full rounded-xl bg-[#ff3d6e] text-[15px] font-bold text-white"
+      >
+        جرّب بطاقة الشعلة الوردية
+      </button>
+      {open === "card" && (
+        <StreakCard
+          key={run}
+          days={days}
+          frozen={frozen && days >= 3 ? 1 : 0}
+          onDone={() => setOpen(false)}
+        />
+      )}
+      {open === "stairs" && (
         <StreakFlame
           key={run}
           days={days}

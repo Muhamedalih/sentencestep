@@ -290,6 +290,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     streakFlame: false,
     guestSeriesHome: false,
     installApp: false,
+    streakCard: false,
   });
 });
 
