@@ -179,7 +179,10 @@ export function VideoSession({
   modeFinish = false,
   shadowLook = false,
   laptopFit = false,
+  writeSlide = false,
 }: {
+  /** The "videoWriteSlide" permission: on a laptop, in Type, a bigger video and the bar hidden behind a thin line until the mouse comes near. */
+  writeSlide?: boolean;
   /** The "videoLaptopFit" permission: on a laptop, Listen and Read aloud get a larger video and every sentence box is no wider than it. */
   laptopFit?: boolean;
   /** The "videoShadowLook" permission: the competitor's colours (page, sentence box, lit word) and Shadow's steps (Listen first, Stop, the result card). */
@@ -1067,6 +1070,8 @@ export function VideoSession({
   // A laptop (or any screen without the phone layout) with "videoLaptopLook": the bar at the foot carries the
   // ways and the player's buttons, and the video keeps the same large size in every way.
   const laptopBar = laptopLook && shadowing && !phoneLayout && phase !== "done";
+  // "videoWriteSlide": in Type the bar hides behind a thin line, and the room it leaves goes to the video.
+  const slideBar = writeSlide && laptopBar && mode === "write";
   const counterLine = fill(strings.progress, {
     n: Math.min(phase === "done" ? partSize : index - part.start + 1, partSize),
     total: partSize,
@@ -1310,6 +1315,8 @@ export function VideoSession({
           listenLayout && "px-0 pb-0",
           // Laptop and wider: one screen without scrolling (see FitArea): the video is sized from the window's height and the sentence fills what is left.
           phase !== "done" && "lg:min-h-0 lg:max-w-[1000px] lg:items-center lg:pt-2 lg:pb-3",
+          // Room at the foot for the thin line of the hidden bar.
+          slideBar && "lg:max-w-[1100px] lg:pb-7",
         )}
       >
         {/* The player stays mounted on the finish screen too, only hidden, so the video is never reloaded. */}
@@ -1324,15 +1331,18 @@ export function VideoSession({
               className={cn(
                 "relative w-full overflow-hidden rounded-xl bg-black lg:w-auto",
                 // A said sentence needs more room under the video (the steps, the ring, the buttons).
-                laptopBar
-                  ? panel
-                    ? laptopFit
-                      ? "lg:h-[max(10rem,min(48svh,calc(100svh-420px)))]"
-                      : "lg:h-[max(10rem,min(48svh,calc(100svh-460px)))]"
-                    : "lg:h-[max(11rem,min(48svh,calc(100svh-400px)))]"
-                  : panel
-                    ? "lg:h-[max(10rem,min(40svh,calc(100svh-480px)))]"
-                    : "lg:h-[max(11rem,min(48svh,calc(100svh-340px)))]",
+                // The hidden bar leaves its room to the video: about 15% bigger than with the bar.
+                slideBar && !panel
+                  ? "lg:h-[max(11rem,min(55svh,calc(100svh-300px)))]"
+                  : laptopBar
+                    ? panel
+                      ? laptopFit
+                        ? "lg:h-[max(10rem,min(48svh,calc(100svh-420px)))]"
+                        : "lg:h-[max(10rem,min(48svh,calc(100svh-460px)))]"
+                      : "lg:h-[max(11rem,min(48svh,calc(100svh-400px)))]"
+                    : panel
+                      ? "lg:h-[max(10rem,min(40svh,calc(100svh-480px)))]"
+                      : "lg:h-[max(11rem,min(48svh,calc(100svh-340px)))]",
                 // An upright Short gets a square box (a 16:9 one on a phone while the keyboard is open).
                 portrait && !(phoneLayout && (viewport.keyboard || panel))
                   ? "aspect-square"
@@ -1837,30 +1847,32 @@ export function VideoSession({
         )}
       </main>
       {laptopBar && phase !== "armed" && (
-        <LaptopBar
-          mode={mode}
-          modes={modes}
-          strings={shadowCopy}
-          rate={rate}
-          subtitles={!hideWords}
-          playing={listenPlaying}
-          canPrevious={index > listRange.start}
-          canNext={index + 1 < listRange.end || !flowing}
-          onMode={chooseMode}
-          onSlow={cycleRate}
-          onSubtitles={toggleHideWords}
-          onPrevious={() => jumpTo(Math.max(listRange.start, index - 1))}
-          onPlayPause={listenPlayPause}
-          onNext={listenNext}
-          // Reading the paused sentence in Listen: the bar hears it once more (the panel has no button row then).
-          onRepeat={
-            laptopFit && flowing && flowTask === "say" && !listenPlaying
-              ? flowListenOnce
-              : undefined
-          }
-          repeating={flowListening}
-          calm={laptopFit}
-        />
+        <SlideAway on={slideBar} rightRoom={canEditStops && editingStops}>
+          <LaptopBar
+            mode={mode}
+            modes={modes}
+            strings={shadowCopy}
+            rate={rate}
+            subtitles={!hideWords}
+            playing={listenPlaying}
+            canPrevious={index > listRange.start}
+            canNext={index + 1 < listRange.end || !flowing}
+            onMode={chooseMode}
+            onSlow={cycleRate}
+            onSubtitles={toggleHideWords}
+            onPrevious={() => jumpTo(Math.max(listRange.start, index - 1))}
+            onPlayPause={listenPlayPause}
+            onNext={listenNext}
+            // Reading the paused sentence in Listen: the bar hears it once more (the panel has no button row then).
+            onRepeat={
+              laptopFit && flowing && flowTask === "say" && !listenPlaying
+                ? flowListenOnce
+                : undefined
+            }
+            repeating={flowListening}
+            calm={laptopFit}
+          />
+        </SlideAway>
       )}
       {listenLayout && mode === "write" && (
         <WriteBar
@@ -2025,6 +2037,40 @@ function FitArea({
       )}
     >
       <div ref={measureRef} className="lg:w-full">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * "videoWriteSlide" on a laptop: the bar waits below the screen with only a thin line showing. The mouse near
+ * the line (or the keyboard tabbing into the bar) slides it up; it slides away a moment after the mouse leaves,
+ * so a mouse that slips off does not lose it. Off, the bar sits where it always did.
+ */
+function SlideAway({
+  on,
+  rightRoom,
+  children,
+}: {
+  on: boolean;
+  /** The Admin's stops editor is open at the right edge: the line stays centred on what is left. */
+  rightRoom: boolean;
+  children: ReactNode;
+}) {
+  if (!on) return <>{children}</>;
+  return (
+    <div
+      className={cn(
+        "group fixed inset-x-0 bottom-0 z-30 flex h-24 items-end justify-center",
+        rightRoom && "lg:right-[410px]",
+      )}
+    >
+      <div
+        aria-hidden="true"
+        className="bg-foreground/30 absolute bottom-3 h-1 w-24 rounded-full transition-opacity duration-200 group-focus-within:opacity-0 group-hover:opacity-0"
+      />
+      <div className="translate-y-full opacity-0 transition-[translate,opacity] delay-300 duration-300 ease-out group-focus-within:translate-y-0 group-focus-within:opacity-100 group-focus-within:delay-0 group-hover:translate-y-0 group-hover:opacity-100 group-hover:delay-0 motion-reduce:translate-y-0 motion-reduce:transition-opacity">
         {children}
       </div>
     </div>

@@ -97,6 +97,7 @@ export const ROLLOUT_IDS = [
   "videoPcWordTimes",
   "videoShadowLook",
   "videoLaptopFit",
+  "videoWriteSlide",
   "cefrLevels",
   "openerScenes",
   "phoneProfileBar",
@@ -1498,6 +1499,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "The larger video needs the “videoLaptopLook” permission (the laptop's bar) for the same people.",
       "With the laptop's bar: Listen's sentence keeps one size playing and paused; Read it has no row of buttons (the bar's Play goes on, a speaker button in the bar hears it again, the orb under the result reads again); the bar itself is quiet grey, no blue.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  videoWriteSlide: {
+    id: "videoWriteSlide",
+    audience: "learner",
+    title: "Video on a laptop: Type with a bigger video and the bar hidden",
+    description:
+      "In a video lesson on a laptop, in Type, the video is about 15% bigger and the bar at the foot (the ways, play, Slow, Subtitles) hides behind a thin line: the mouse near the line slides the bar up, and it slides away again a moment after the mouse leaves. Tabbing into it with the keyboard shows it too. Listen, Read aloud and the phone are unchanged.",
+    notes: [
+      "Needs the “videoLaptopLook” permission (the laptop's bar) for the same people.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
