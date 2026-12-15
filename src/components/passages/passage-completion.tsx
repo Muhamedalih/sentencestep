@@ -7,6 +7,8 @@ import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { ArrowRight, Check, Loader2, Trophy, Volume2 } from "lucide-react";
 
 import { HybridMomentCard } from "@/components/hybrid/hybrid-moment-card";
+import { CountUpNumber } from "@/components/motion/count-up-number";
+import { EventOrder } from "@/components/passages/event-order";
 import { SeasonFinale } from "@/components/passages/season-finale";
 import { PassageButton, PassageLinkButton } from "@/components/passages/passage-button";
 import type { PassageAnswer } from "@/components/passages/passage-question-dock";
@@ -121,7 +123,9 @@ export function PassageCompletion({
   const { t, locale } = useLocale();
   const reduced = useReducedMotion();
   const speaker = useWordSpeaker();
-  const finishLook = useFeatures().rollouts.passageFinish;
+  const { rollouts } = useFeatures();
+  const finishLook = rollouts.passageFinish;
+  const microMotion = rollouts.microMotion;
   // A series episode (see series.ts) ends on the question the next one answers.
   const episode = episodeOf(passage.id, locale);
 
@@ -195,7 +199,7 @@ export function PassageCompletion({
               style={{ color: percent >= 80 ? FINISH_GREEN : undefined }}
               className="text-[clamp(3.2rem,7vw,5.5rem)] leading-none font-extrabold tabular-nums"
             >
-              {correct}/{total}
+              <CountUpNumber value={correct} />/{total}
             </span>
             <span className="text-muted-foreground pb-2 text-xl font-medium">
               {t.passages.scoreLabel}
@@ -270,6 +274,9 @@ export function PassageCompletion({
             </motion.ul>
           </section>
         )}
+
+        {/* Permission microMotion (11): the optional «Put the events in order» card of a series episode. */}
+        {microMotion && episode && <EventOrder passage={passage} />}
 
         {strips > 0 && (
           <div className={cn("grid gap-4", strips > 1 && "sm:grid-cols-2")}>

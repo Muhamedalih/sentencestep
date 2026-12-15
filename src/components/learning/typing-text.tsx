@@ -721,6 +721,8 @@ function WordMeaningBubble({
               aria-pressed={save.saved}
               aria-label={save.label}
               title={save.label}
+              // Permission microMotion: the star gives one small pulse as it fills (MicroMotionStyle).
+              data-pop=""
               className={cn(
                 "hover:bg-muted hover:text-foreground flex size-7 items-center justify-center rounded-lg",
                 save.saved ? "text-foreground" : "text-muted-foreground",

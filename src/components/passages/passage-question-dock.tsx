@@ -5,6 +5,7 @@ import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { ArrowRight, Check, EyeOff, X } from "lucide-react";
 
 import { PassageButton } from "@/components/passages/passage-button";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useEnterToContinue } from "@/hooks/use-enter-to-continue";
 import type { PassageQuestion } from "@/lib/passages/types";
@@ -47,6 +48,8 @@ export function PassageQuestionDock({
 }) {
   const { t, dir } = useLocale();
   const reduced = useReducedMotion();
+  // Permission microMotion (01 press): an answer sinks as far as every other pressed button.
+  const microMotion = useFeatures().rollouts.microMotion;
   const cardRef = useRef<HTMLElement | null>(null);
 
   // The card takes focus as it arrives, so a keyboard or screen-reader user lands on the question.
@@ -158,7 +161,7 @@ export function PassageQuestionDock({
                   type="button"
                   disabled={Boolean(answer)}
                   onClick={() => onAnswer(index)}
-                  whileTap={answer ? undefined : { scale: 0.985 }}
+                  whileTap={answer ? undefined : { scale: microMotion ? 0.97 : 0.985 }}
                   animate={showWrong && !reduced ? { x: [0, -9, 9, -6, 6, 0] } : { x: 0 }}
                   transition={{ duration: 0.45 }}
                   className={cn(

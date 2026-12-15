@@ -1,8 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Gauge, Headphones, Languages } from "lucide-react";
 
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { formatPlaybackRate } from "@/lib/passages/prefs";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,61 @@ import { cn } from "@/lib/utils";
  * every Passages button. Each one is a per-device preference; on a phone only the
  * icons stay, so the toolbar never crowds the back link.
  */
+
+/** How many visits to the reader show the phone toolbar's names before they fold to icons. */
+const PEEK_VISITS = 3;
+const PEEK_KEY = "reader-toolbar-peeks";
+/** How long the names stay open on arrival, and after a switch is pressed. */
+const PEEK_ARRIVAL_MS = 2200;
+const PEEK_PRESS_MS = 1500;
+
+/**
+ * Permission microMotion (08 expanding buttons): on a phone the toolbar is icons only, so for the
+ * first few visits its names open beside the icons and fold away after a moment, and a pressed
+ * switch opens its own name for a moment ("Translation" as it turns on). A laptop always shows them.
+ */
+function usePeek(on: boolean) {
+  const [peek, setPeek] = useState<string | null>(null);
+  const timer = useRef(0);
+  const show = (which: string, ms: number) => {
+    window.clearTimeout(timer.current);
+    setPeek(which);
+    timer.current = window.setTimeout(() => setPeek(null), ms);
+  };
+  useEffect(() => {
+    if (!on) return;
+    let seen = PEEK_VISITS;
+    try {
+      seen = Number(localStorage.getItem(PEEK_KEY) ?? 0);
+      if (seen < PEEK_VISITS) localStorage.setItem(PEEK_KEY, String(seen + 1));
+    } catch {
+      // storage off: no arrival peek
+    }
+    if (seen >= PEEK_VISITS) return;
+    const start = window.setTimeout(() => {
+      setPeek("all");
+      timer.current = window.setTimeout(() => setPeek(null), PEEK_ARRIVAL_MS);
+    }, 500);
+    return () => window.clearTimeout(start);
+  }, [on]);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return { peek, show };
+}
+
+/** A switch's name: always beside the icon on a laptop; on a phone only while it peeks (see usePeek). */
+function SwitchName({ text, peeking }: { text: string; peeking: boolean | null }) {
+  if (peeking === null) return <span className="hidden md:inline">{text}</span>;
+  return (
+    <span
+      className={cn(
+        "overflow-hidden whitespace-nowrap transition-[max-width,opacity,margin] duration-300 ease-out motion-reduce:transition-none md:max-w-none md:opacity-100",
+        peeking ? "max-w-32 opacity-100" : "max-w-0 opacity-0 max-md:-ms-1.5",
+      )}
+    >
+      {text}
+    </span>
+  );
+}
 
 function ToolbarSwitch({
   active = false,
@@ -79,6 +135,14 @@ export function PassageControls({
   onToggleTranslation: () => void;
 }) {
   const { t } = useLocale();
+  const microMotion = useFeatures().rollouts.microMotion;
+  const { peek, show } = usePeek(microMotion);
+  /** null without the permission (the plain laptop-only names). */
+  const peeking = (which: string) => (microMotion ? peek === "all" || peek === which : null);
+  const pressed = (which: string, action: () => void) => () => {
+    action();
+    if (microMotion) show(which, PEEK_PRESS_MS);
+  };
 
   if (examOnly && !translationAvailable) return null;
 
@@ -90,10 +154,10 @@ export function PassageControls({
           disabled={!audioAvailable || listenOnlyLocked}
           label={t.passages.listenOnly}
           title={audioAvailable ? undefined : t.passages.audioMissing}
-          onClick={onToggleListenOnly}
+          onClick={pressed("listen", onToggleListenOnly)}
         >
           <Headphones className="size-4" aria-hidden="true" />
-          <span className="hidden md:inline">{t.passages.listenOnly}</span>
+          <SwitchName text={t.passages.listenOnly} peeking={peeking("listen")} />
         </ToolbarSwitch>
       )}
 
@@ -114,10 +178,10 @@ export function PassageControls({
         <ToolbarSwitch
           active={translation}
           label={t.passages.translation}
-          onClick={onToggleTranslation}
+          onClick={pressed("translation", onToggleTranslation)}
         >
           <Languages className="size-4" aria-hidden="true" />
-          <span className="hidden md:inline">{t.passages.translation}</span>
+          <SwitchName text={t.passages.translation} peeking={peeking("translation")} />
         </ToolbarSwitch>
       )}
     </div>

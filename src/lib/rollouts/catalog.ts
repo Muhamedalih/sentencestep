@@ -95,6 +95,7 @@ export const ROLLOUT_IDS = [
   "videoFactory",
   "videoLaptopLitWord",
   "appleFeel",
+  "microMotion",
   "videoPcWordTimes",
   "videoShadowLook",
   "videoLaptopFit",
@@ -1581,6 +1582,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Seven changes from the Apple design and motion review (reports/apple-skills-proposal.html): the phone More sheet slides up out of the bottom bar with a grabber and closes by dragging it down or flicking it; the bouncy springs of the finish screens, the streak, quizzes and help settle without wobbling (a light bounce is kept only for the finish moments); every pressed button and card sinks by the same amount (0.97, cards 0.985); no text is drawn below 12 px; buttons and links never animate for longer than 300 ms; a phone set to Reduce transparency gets solid panels instead of blur, and one set to Increase contrast gets stronger borders and grey text; large English headings sit a little tighter.",
     notes: [
       "No read or request is added: one <style> and a few motion settings, for whoever the permission is open to.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  microMotion: {
+    id: "microMotion",
+    audience: "learner",
+    title: "Small motions: sliding tabs, counting numbers, growing cards, undo",
+    description:
+      "The recommended motions of the 13-microinteraction review (reports/microinteractions-13-proposal-2026-12-15.html): the white highlight of the phone tab switches (Home, Stories, Passages, Library) slides to the new tab and leans with a sideways swipe; finish screens count their numbers up; a series episode tile grows in place to show its title, story and a Start button; the passage play / pause icon turns into the other; the phone reader shows the names of its icon switches on the first visits and when one is pressed; sentences slide in from the side they come from (back from the left); a removed word folds out of My words and comes back in place with Undo; a series episode ends with an optional «Put the events in order» card whose sentences are dragged into place; answer and letter buttons sink when pressed.",
+    notes: [
+      "No read or request is added: one <style>, a small script for the tabs, and motion settings. The events card is built from the episode already on the page.",
+      "Everything stays still for a device set to Reduce motion.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

@@ -6,6 +6,7 @@ import { AlertCircle, Bell, BellOff, Loader2 } from "lucide-react";
 
 import { GoogleIcon } from "@/components/auth/google-icon";
 import { FinishButton, GREEN, type StoryFinishAction } from "@/components/learning/story-finish";
+import { CountUpNumber } from "@/components/motion/count-up-number";
 import { useLocale } from "@/components/providers/locale-provider";
 import { formatMinuteCount } from "@/lib/i18n/format-minutes";
 import { formatReminderTime } from "@/lib/i18n/format-reminder-time";
@@ -98,7 +99,7 @@ export function SessionFinish({
               style={{ color: stats.accuracyPercent >= 80 ? GREEN : undefined }}
               className="text-[clamp(4rem,10vw,7rem)] leading-none font-extrabold tabular-nums"
             >
-              {stats.accuracyPercent}%
+              <CountUpNumber value={stats.accuracyPercent} suffix="%" />
             </span>
             <span className="text-muted-foreground pb-3 text-xl font-medium tracking-wide uppercase">
               {t.lesson.accuracyLabel}
