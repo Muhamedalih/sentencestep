@@ -11,8 +11,6 @@ import {
   type MapSeries,
   type MapStop,
 } from "@/lib/home-maps/model";
-import { NO_STOP } from "@/lib/home-maps/pins";
-import { stopItems, type StopItem } from "@/lib/home-maps/stop-items";
 import { isLearnerViewOn } from "@/lib/hybrid/learner-view";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import {
@@ -21,7 +19,6 @@ import {
   fetchSeriesEpisodeCards,
 } from "@/lib/passages/queries";
 import { PASSAGE_SERIES } from "@/lib/passages/series";
-import { fetchFinishedVideoIds } from "@/lib/supabase/queries/video-finishes";
 import type { LessonUnit } from "@/types/content";
 
 /**
@@ -66,17 +63,15 @@ export async function loadSeriesMap(args: {
   stopsOpen: boolean;
 }): Promise<SeriesMapData> {
   try {
-    const [cards, progress, texts, videoIds, admin, learnerView, premium, config] =
-      await Promise.all([
-        fetchSeriesEpisodeCards(),
-        args.userId ? fetchPassageProgress(args.userId) : Promise.resolve([]),
-        fetchPassageSummaries(),
-        args.userId ? fetchFinishedVideoIds(args.userId) : Promise.resolve(null),
-        isAdmin(),
-        isLearnerViewOn(),
-        hasPremiumAccess(),
-        getFeatureConfig(),
-      ]);
+    const [cards, progress, texts, admin, learnerView, premium, config] = await Promise.all([
+      fetchSeriesEpisodeCards(),
+      args.userId ? fetchPassageProgress(args.userId) : Promise.resolve([]),
+      fetchPassageSummaries(),
+      isAdmin(),
+      isLearnerViewOn(),
+      hasPremiumAccess(),
+      getFeatureConfig(),
+    ]);
     const ownAdmin = admin && !learnerView;
     const opensAll = ownAdmin || premium;
     const own = mapLevel(args.startingLevel);
@@ -120,19 +115,6 @@ export async function loadSeriesMap(args: {
       opensAll
         ? items
         : [...items.filter((one) => one.isFree), ...items.filter((one) => !one.isFree)];
-    const storyDone = new Set(args.finishedStoryIds);
-    const videoDone = new Set(videoIds ?? []);
-    const isDone = (item: StopItem) => {
-      if (item.kind === "story") return storyDone.has(item.id);
-      return item.kind === "video" ? videoDone.has(item.id) : finished.has(item.id);
-    };
-    const toStop = (item: StopItem): MapStop => ({
-      kind: item.kind,
-      href: item.href,
-      title: item.title,
-      isFree: item.isFree,
-      done: isDone(item),
-    });
     const textStops = openFirst(texts).map((text) => ({
       cefr: text.level,
       level: levelOfCefr(text.level),
@@ -145,23 +127,28 @@ export async function loadSeriesMap(args: {
       },
     }));
     const stops = seriesTextStops(series, textStops);
+    // A text as a chosen stop, by its saved key, with the same title and ticks as the automatic ones.
+    const textOf = new Map(
+      textStops.map(({ stop }) => [`text:${stop.href.split("/").pop()}`, stop]),
+    );
 
     // A text an Admin chose by hand stands in its place; every stop is a text, so a story or a video
     // chosen before reads as the automatic text.
     const chosen = series.filter(({ id }) => config.mapStops[id]);
     if (chosen.length > 0) {
-      const items = stopItems({ stories: [], videos: [], texts });
-      const itemOf = new Map(items.map((item) => [item.key, item]));
       for (const { id } of chosen) {
-        stops[id] = pinStops(stops[id] ?? [], config.mapStops[id]!, (key) => {
-          const item = itemOf.get(key);
-          return item ? toStop(item) : null;
-        });
+        stops[id] = pinStops(
+          stops[id] ?? [],
+          config.mapStops[id]!,
+          (key) => textOf.get(key) ?? null,
+        );
       }
     }
+    // Only a text that is still there counts as chosen: an older story or video pick, or a text
+    // gone, holds the automatic text, which may then give way to a chosen one elsewhere.
     const pinnedAt = (id: string, index: number) => {
       const pin = config.mapStops[id]?.[index];
-      return typeof pin === "string" && pin !== NO_STOP;
+      return typeof pin === "string" && textOf.has(pin);
     };
     return {
       series,
