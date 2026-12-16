@@ -14,6 +14,7 @@ import {
   getLessons,
   getLevelNames,
 } from "@/lib/content";
+import { getEffectiveFeatures } from "@/lib/features/queries";
 import { isLearnerViewOn } from "@/lib/hybrid/learner-view";
 import { getDictionary, fallbackDictionary } from "@/lib/i18n/dictionary";
 import { getLocale } from "@/lib/i18n/get-locale";
@@ -83,16 +84,18 @@ export default async function ModeLessonsPage({ params }: { params: Promise<{ mo
   // Daily Lessons ("normal") cards show no sentence content, so skip loading
   // it — see getLessonSummaries. Conversation's cards print a line count, which
   // needs the real sentences.
-  const [units, hasPremium, isAdminUser, levelNames, recallCount, user] = await Promise.all([
-    mode === "normal"
-      ? getLessonSummaries(mode, locale ?? undefined)
-      : getLessons(mode, locale ?? undefined),
-    hasPremiumAccess(),
-    isAdmin(),
-    getLevelNames(mode, locale ?? undefined),
-    fetchVocabularyRecallCountAction(mode),
-    getCurrentUser(),
-  ]);
+  const [units, hasPremium, isAdminUser, levelNames, recallCount, user, features] =
+    await Promise.all([
+      mode === "normal"
+        ? getLessonSummaries(mode, locale ?? undefined)
+        : getLessons(mode, locale ?? undefined),
+      hasPremiumAccess(),
+      isAdmin(),
+      getLevelNames(mode, locale ?? undefined),
+      fetchVocabularyRecallCountAction(mode),
+      getCurrentUser(),
+      getEffectiveFeatures(),
+    ]);
 
   const isPremiumUser = hasPremium || isAdminUser;
 
@@ -131,8 +134,8 @@ export default async function ModeLessonsPage({ params }: { params: Promise<{ mo
       />
       {/* The dashboard layout's floating pill covers this page on desktop
           already (max-sm:hidden) — this is only the mobile fallback, same
-          pattern as Settings > Preferences. */}
-      {user?.email && (
+          pattern as Settings > Preferences. typingHelpV2 removes it (reporting stays in Settings). */}
+      {user?.email && !features.rollouts.typingHelpV2 && (
         <div className="mt-8 sm:hidden">
           <ReportProblemButton variant="inline" />
         </div>

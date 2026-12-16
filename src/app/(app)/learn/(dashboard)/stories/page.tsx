@@ -122,8 +122,8 @@ export default async function StoriesLibraryPage() {
       />
       {/* The dashboard layout's floating pill covers this page on desktop
           already (max-sm:hidden) — this is only the mobile fallback, same
-          pattern as Settings > Preferences. */}
-      {user?.email && (
+          pattern as Settings > Preferences. typingHelpV2 removes it (reporting stays in Settings). */}
+      {user?.email && !features.rollouts.typingHelpV2 && (
         <div className="mt-8 sm:hidden">
           <ReportProblemButton variant="inline" />
         </div>

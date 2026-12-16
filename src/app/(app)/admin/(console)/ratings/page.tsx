@@ -88,7 +88,9 @@ function Stars({ value }: { value: number }) {
           aria-hidden="true"
           className={cn(
             "size-4",
-            i <= value ? "text-primary fill-primary" : "text-muted-foreground/30",
+            i <= value
+              ? "fill-[var(--gold-star,var(--primary))] text-[var(--gold-star,var(--primary))]"
+              : "text-muted-foreground/30",
           )}
         />
       ))}

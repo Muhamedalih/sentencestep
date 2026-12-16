@@ -83,7 +83,11 @@ export function CurrentWordLabel({
             className="-my-1 self-center rounded-full p-1 text-[var(--lesson-subtitle)] transition-colors hover:text-[var(--lesson-title)] pointer-coarse:-my-3 pointer-coarse:p-3"
           >
             <Star
-              className={cn("size-5", save.saved && "fill-accent text-accent")}
+              className={cn(
+                "size-5",
+                save.saved &&
+                  "fill-[var(--gold-star,var(--accent))] text-[var(--gold-star,var(--accent))]",
+              )}
               aria-hidden="true"
             />
           </button>

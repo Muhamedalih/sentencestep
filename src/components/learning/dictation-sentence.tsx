@@ -18,6 +18,7 @@ import { ConversationBubble, StoryHeaderRow } from "@/components/learning/senten
 import { SentenceDiff } from "@/components/learning/sentence-diff";
 import { TapToStartOverlay } from "@/components/learning/typing-sentence";
 import { useLessonFontSettings } from "@/components/providers/lesson-font-settings-provider";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { usePronunciationSettings } from "@/components/providers/pronunciation-settings-provider";
 import { Button } from "@/components/ui/button";
@@ -224,6 +225,8 @@ export function DictationSentence({
 }: DictationSentenceProps) {
   const { dir, t } = useLocale();
   const reducedMotion = useReducedMotion() ?? false;
+  /** typingHelpV2: on a phone the help bar is one tidy row (stars, Show the word, Give up). */
+  const tidyHelp = useFeatures().rollouts.typingHelpV2;
   const sectionFontFamily = resolveSectionFontFamily(useLessonFontSettings(), mode);
   const textStyle = sectionFontFamily ? { fontFamily: sectionFontFamily } : undefined;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -803,6 +806,7 @@ export function DictationSentence({
         <DictationHelp
           dir={dir}
           prompt={t.dictation.stuckPrompt}
+          tidy={tidyHelp}
           stars={liveStars}
           maxStars={capacity}
           showStakes={!practice}
@@ -869,7 +873,9 @@ export function DictationSentence({
               aria-hidden="true"
               className={cn(
                 "size-6",
-                star <= stars ? "fill-accent text-accent" : "text-muted-foreground/40",
+                star <= stars
+                  ? "fill-[var(--gold-star,var(--accent))] text-[var(--gold-star,var(--accent))]"
+                  : "text-muted-foreground/40",
               )}
             />
           ))}

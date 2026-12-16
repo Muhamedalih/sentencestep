@@ -10,6 +10,7 @@ import { StreakFlameGate } from "@/components/streak-flame/streak-flame-gate";
 import { InstallAppCapture } from "@/components/install-app/install-app-capture";
 import { InstallEntryHost } from "@/components/install-app/install-entry-host";
 import { EvenBackgroundStyle } from "@/components/layout/even-background-style";
+import { GoldStarsStyle } from "@/components/layout/gold-stars-style";
 import { IrisStyle } from "@/components/layout/iris-style";
 import { LightUiStyle } from "@/components/layout/light-ui-style";
 import { AppleFeelStyle } from "@/components/layout/apple-feel-style";
@@ -122,6 +123,8 @@ export async function LearnerProviders({
       {features.rollouts.microMotion && <MicroMotionStyle />}
       {/* After LightUiStyle: the iris palette replaces lightUi's light tile colours. */}
       {features.rollouts.irisTheme && <IrisStyle />}
+      {/* After IrisStyle: the stars take back their gold. */}
+      {features.rollouts.goldStars && <GoldStarsStyle />}
       <AuthUserProvider userId={user?.id ?? null}>
         <FeatureProvider features={features}>
           <VoiceSettingsProvider settings={voiceSettings}>
