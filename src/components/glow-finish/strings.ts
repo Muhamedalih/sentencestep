@@ -31,12 +31,15 @@ export interface GlowStrings {
   stars: string;
   level: string;
   thisWeek: string;
+  /** The round button that practises the target words. */
+  practice: string;
   /** «{title}» is the topic. */
   topicDone: string;
   tomorrow: string;
 }
 
 const ar: GlowStrings = {
+  practice: "تدرّب",
   topicDone: "أكملت موضوع {title}",
   thisWeek: "أيام الأسبوع",
   tomorrow: "غداً",
@@ -70,6 +73,7 @@ const ar: GlowStrings = {
 };
 
 const en: GlowStrings = {
+  practice: "Practice",
   topicDone: "You finished {title}",
   thisWeek: "This week",
   tomorrow: "Tomorrow",
@@ -104,6 +108,7 @@ const en: GlowStrings = {
 
 const es: GlowStrings = {
   ...en,
+  practice: "Practicar",
   topicDone: "Terminaste {title}",
   thisWeek: "Esta semana",
   tomorrow: "Mañana",
@@ -137,6 +142,7 @@ const es: GlowStrings = {
 
 const tr: GlowStrings = {
   ...en,
+  practice: "Çalış",
   topicDone: "{title} tamamlandı",
   thisWeek: "Bu hafta",
   tomorrow: "Yarın",
