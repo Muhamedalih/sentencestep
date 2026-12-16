@@ -7,6 +7,7 @@ import {
   levelSeries,
   mapLevel,
   seriesTextStops,
+  spreadPlaces,
   pinStops,
   stopStates,
   type MapSeries,
@@ -115,7 +116,7 @@ const text = (cefr: "A1" | "A2" | "B1" | "B2", n: number) => ({
 const a1 = Array.from({ length: 8 }, (_, n) => text("A1", n + 1));
 const automatic = seriesTextStops([{ id: "one", cefr: "A1" }], a1)["one"]!;
 
-test("every stop is a text at the series' own level, the level's next series goes on from there", () => {
+test("every stop is a text at the series' own level, shared between its series, never twice", () => {
   const texts = [...a1, text("A2", 20), text("B2", 30)];
   const stops = seriesTextStops(
     [
@@ -126,26 +127,47 @@ test("every stop is a text at the series' own level, the level's next series goe
     ],
     texts,
   );
-  assert.deepEqual(
-    stops["one"]!.map((one) => one?.href),
-    ["/text/1", "/text/2", "/text/3", "/text/4", "/text/5", "/text/6"],
-  );
-  // The second A1 series goes on, then starts the A1 texts again.
-  assert.deepEqual(
-    stops["two"]!.map((one) => one?.href),
-    ["/text/7", "/text/8", "/text/1", "/text/2", "/text/3", "/text/4"],
-  );
-  // Too few B2 texts: the one there is, again and again (B2 has no other half).
-  assert.ok(stops["b2"]!.every((one) => one?.href === "/text/30"));
-  // No text at the level at all: empty places.
+  const hrefs = (id: string) => stops[id]!.map((one) => one?.href ?? null);
+  // Eight A1 texts for two series: four each, spread along the path, none repeated.
+  assert.deepEqual(hrefs("one"), ["/text/1", null, "/text/2", "/text/3", null, "/text/4"]);
+  assert.deepEqual(hrefs("two"), ["/text/5", null, "/text/6", "/text/7", null, "/text/8"]);
+  // One B2 text: one stop in the middle of the path, not the same text six times.
+  assert.deepEqual(hrefs("b2"), [null, null, null, "/text/30", null, null]);
+  // No text at the level (and none at its map level): empty places.
   assert.deepEqual(stops["b1"], [null, null, null, null, null, null]);
 });
 
-test("a level with too few texts is topped up from the other half of its map level", () => {
-  const stops = seriesTextStops([{ id: "a2", cefr: "A2" }], [text("A2", 20), ...a1]);
+test("texts spread along the path: one after every episode, every second one, or further apart", () => {
+  assert.deepEqual(spreadPlaces(6), [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual(spreadPlaces(3), [1, 3, 5]);
+  assert.deepEqual(spreadPlaces(2), [1, 4]);
+  assert.deepEqual(spreadPlaces(0), []);
+  assert.deepEqual(spreadPlaces(9), [0, 1, 2, 3, 4, 5]);
+});
+
+test("enough texts: six of its own for each series; a level with none shares its map level's", () => {
+  const many = Array.from({ length: 14 }, (_, n) => text("A1", n + 1));
+  const full = seriesTextStops(
+    [
+      { id: "one", cefr: "A1" },
+      { id: "two", cefr: "A1" },
+    ],
+    many,
+  );
   assert.deepEqual(
-    stops["a2"]!.map((one) => one?.href),
-    ["/text/20", "/text/1", "/text/2", "/text/3", "/text/4", "/text/5"],
+    full["two"]!.map((one) => one?.href),
+    ["/text/7", "/text/8", "/text/9", "/text/10", "/text/11", "/text/12"],
+  );
+  const a2 = seriesTextStops([{ id: "a2", cefr: "A2" }], a1.slice(0, 3));
+  assert.deepEqual(
+    a2["a2"]!.map((one) => one?.href ?? null),
+    [null, "/text/1", null, "/text/2", null, "/text/3"],
+  );
+  // An A2 text of its own: the A1 texts stay with A1.
+  const own = seriesTextStops([{ id: "a2", cefr: "A2" }], [text("A2", 20), ...a1]);
+  assert.deepEqual(
+    own["a2"]!.map((one) => one?.href ?? null),
+    [null, null, null, "/text/20", null, null],
   );
 });
 

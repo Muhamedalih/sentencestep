@@ -11,7 +11,6 @@ import {
   type MapStop,
 } from "@/lib/home-maps/model";
 import { stopItems, type StopItem } from "@/lib/home-maps/stop-items";
-import { orderedVideos } from "@/lib/home-maps/videos";
 import { isLearnerViewOn } from "@/lib/hybrid/learner-view";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import {
@@ -21,7 +20,6 @@ import {
 } from "@/lib/passages/queries";
 import { PASSAGE_SERIES } from "@/lib/passages/series";
 import { fetchFinishedVideoIds } from "@/lib/supabase/queries/video-finishes";
-import { getVideoArrangement } from "@/lib/video-dictation/arrangement-store";
 import type { LessonUnit } from "@/types/content";
 
 /**
@@ -66,14 +64,12 @@ export async function loadSeriesMap(args: {
   stopsOpen: boolean;
 }): Promise<SeriesMapData> {
   try {
-    const [cards, progress, texts, videoIds, arrangement, admin, learnerView, premium, config] =
+    const [cards, progress, texts, videoIds, admin, learnerView, premium, config] =
       await Promise.all([
         fetchSeriesEpisodeCards(),
         args.userId ? fetchPassageProgress(args.userId) : Promise.resolve([]),
         fetchPassageSummaries(),
         args.userId ? fetchFinishedVideoIds(args.userId) : Promise.resolve(null),
-        // Videos are read only for a stop an Admin chose by hand (the automatic stops are texts).
-        args.videosOpen && args.stopsOpen ? getVideoArrangement() : Promise.resolve(null),
         isAdmin(),
         isLearnerViewOn(),
         hasPremiumAccess(),
@@ -148,14 +144,11 @@ export async function loadSeriesMap(args: {
     }));
     const stops = seriesTextStops(series, textStops);
 
-    // A stop an Admin chose by hand stands in its place (a story or a video too).
+    // A text an Admin chose by hand stands in its place; every stop is a text, so a story or a video
+    // chosen before reads as the automatic text.
     const chosen = series.filter(({ id }) => config.mapStops[id]);
     if (chosen.length > 0) {
-      const items = stopItems({
-        stories: args.stories,
-        videos: args.videosOpen ? orderedVideos(arrangement) : [],
-        texts,
-      });
+      const items = stopItems({ stories: [], videos: [], texts });
       const itemOf = new Map(items.map((item) => [item.key, item]));
       for (const { id } of chosen) {
         stops[id] = pinStops(stops[id] ?? [], config.mapStops[id]!, (key) => {

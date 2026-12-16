@@ -4,29 +4,16 @@ import { revalidatePath, revalidateTag } from "next/cache";
 
 import { requireAdmin } from "@/lib/admin/access";
 import { logAdminAction } from "@/lib/admin/audit-log";
-import { getHomeLessons } from "@/lib/content";
 import { sanitizeFeatureConfig } from "@/lib/features/config";
-import { getEffectiveFeatures } from "@/lib/features/queries";
 import { NO_STOP, sanitizePlaces, type StopPin } from "@/lib/home-maps/pins";
 import { stopItems, type StopItem } from "@/lib/home-maps/stop-items";
-import { orderedVideos } from "@/lib/home-maps/videos";
 import { fetchPassageSummaries } from "@/lib/passages/queries";
 import { PASSAGE_SERIES } from "@/lib/passages/series";
 import { createClient } from "@/lib/supabase/server";
-import { getVideoArrangement } from "@/lib/video-dictation/arrangement-store";
 
+/** Every stop is a text from Passages, so a text is all that can be chosen. */
 async function allItems(): Promise<StopItem[]> {
-  const [features, { storiesUnits }, texts, arrangement] = await Promise.all([
-    getEffectiveFeatures(),
-    getHomeLessons(),
-    fetchPassageSummaries(),
-    getVideoArrangement(),
-  ]);
-  return stopItems({
-    stories: storiesUnits,
-    videos: features.rollouts.videoDictation ? orderedVideos(arrangement) : [],
-    texts,
-  });
+  return stopItems({ stories: [], videos: [], texts: await fetchPassageSummaries() });
 }
 
 /** The settings document as it is now, not the share-cached copy: it is saved back whole. */
