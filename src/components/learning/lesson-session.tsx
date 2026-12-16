@@ -69,6 +69,7 @@ import {
   type StoryWordOutcomes,
 } from "@/lib/story-words";
 import { todayLocalISODate } from "@/lib/progress/streak";
+import { holdStreakFlame } from "@/lib/streak-flame/signal";
 import { recordBankWordAction } from "@/lib/word-bank/actions";
 import { storyBankAnswers } from "@/lib/word-bank/feed";
 import { getLearnerLevel, learnerLevelSupportLabel } from "@/lib/progress/learner-level";
@@ -485,17 +486,31 @@ export function LessonSession({
   });
   // Stories: the story's own words come up right after the last sentence, before the finish page,
   // and are not skippable (see StoryWordsPanel). The lesson was already recorded by then.
-  const inWordsStep =
-    isComplete &&
-    storyWordOutcomes === null &&
-    storyWordsStepApplies({
-      mode: unit.mode,
-      vocabularyCount: unit.vocabulary?.length ?? 0,
-      previewMode,
-      isOpeningLesson,
-      todayStep,
-      usesSessionEnd,
-    });
+  const wordsStepApplies = storyWordsStepApplies({
+    mode: unit.mode,
+    vocabularyCount: unit.vocabulary?.length ?? 0,
+    previewMode,
+    isOpeningLesson,
+    todayStep,
+    usesSessionEnd,
+  });
+  const inWordsStep = isComplete && storyWordOutcomes === null && wordsStepApplies;
+  // Permission storyWordsTest: the save at the last sentence lights the streak, and the flame used to
+  // cover the words test straight away. It is held back from that save (taken before markComplete,
+  // so even a guest's at-once announcement waits) until the words step is over or the page is left.
+  const flameHoldRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (inWordsStep) return;
+    flameHoldRef.current?.();
+    flameHoldRef.current = null;
+  }, [inWordsStep]);
+  useEffect(
+    () => () => {
+      flameHoldRef.current?.();
+      flameHoldRef.current = null;
+    },
+    [],
+  );
   const recallPool = useMemo(
     () => (usesSessionEnd ? buildFromMemoryItems(unit.sentences, locale) : []),
     [usesSessionEnd, unit.sentences, locale],
@@ -852,6 +867,9 @@ export function LessonSession({
       setFinalAccuracy(accuracy);
       setFinalWpm(averageWpm);
       if (!previewMode) {
+        if (features.rollouts.storyWordsTest && wordsStepApplies && storyWordOutcomes === null) {
+          flameHoldRef.current ??= holdStreakFlame();
+        }
         markComplete(unit.mode, unit.id, accuracy, total, averageWpm);
         clearLessonResume(unit.mode, unit.id);
         // Optional-feature practice this lesson included (Dictation), so

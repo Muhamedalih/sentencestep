@@ -31,6 +31,32 @@ export function announceStreakLit(detail: StreakLitDetail): void {
   window.dispatchEvent(new CustomEvent<StreakLitDetail>(STREAK_LIT_EVENT, { detail }));
 }
 
+/** Fired when the last hold on the flame is let go (see holdStreakFlame). */
+export const STREAK_FLAME_RELEASE_EVENT = "ss:streak-flame-release";
+let holds = 0;
+
+/**
+ * Permission storyWordsTest: a step that must not be covered (a story's words test, which comes
+ * after the save that lights the streak) holds the flame back; StreakFlameGate keeps the day's
+ * flame waiting and shows it once every hold is let go. Returns the release, safe to call twice.
+ */
+export function holdStreakFlame(): () => void {
+  holds += 1;
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    holds = Math.max(0, holds - 1);
+    if (holds === 0 && typeof window !== "undefined") {
+      window.dispatchEvent(new Event(STREAK_FLAME_RELEASE_EVENT));
+    }
+  };
+}
+
+export function streakFlameHeld(): boolean {
+  return holds > 0;
+}
+
 export function flameSeenOn(todayISO: string): boolean {
   try {
     return window.localStorage.getItem(SEEN_KEY) === todayISO;

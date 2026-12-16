@@ -10,6 +10,7 @@ import { SharedInputHost, SharedInputProvider } from "@/components/learning/shar
 import { ShiftReplayHint } from "@/components/learning/shift-replay-hint";
 import { VocabularySentence } from "@/components/learning/vocabulary-sentence";
 import { useLessonFontSettings } from "@/components/providers/lesson-font-settings-provider";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { usePronunciationSettings } from "@/components/providers/pronunciation-settings-provider";
 import { useTypingSoundSettings } from "@/components/providers/typing-sound-settings-provider";
@@ -160,6 +161,8 @@ function WordsLearn({
   onStart,
 }: StoryWordsScreenProps & { onStart: () => void }) {
   const { t, dir, locale } = useLocale();
+  // Permission storyWordsTest: the start button in the look of the finish page's «القصة التالية».
+  const calmStart = useFeatures().rollouts.storyWordsTest;
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const total = vocabulary.length;
@@ -274,21 +277,31 @@ function WordsLearn({
             </div>
           )}
 
-          <motion.div
-            whileHover={{ scale: 1.05, y: -2 }}
-            whileTap={{ scale: 0.97 }}
-            transition={calmSpring({ type: "spring", stiffness: 420, damping: 22 })}
-            className="mt-3"
-          >
-            <Button
+          {calmStart ? (
+            <button
               type="button"
-              size="lg"
               onClick={onStart}
-              className="shadow-primary/25 hover:shadow-primary/35 shadow-lg transition-shadow"
+              className="focus-visible:ring-ring mt-3 inline-flex h-14 w-full max-w-xs items-center justify-center rounded-[18px] bg-[#7C8CFF] px-8 text-[17px] font-extrabold text-[#10131F] shadow-[0_4px_0_#4B57B8] transition-[transform,box-shadow] duration-100 outline-none focus-visible:ring-2 active:translate-y-[3px] active:shadow-[0_1px_0_#4B57B8]"
             >
               {t.wordLists.startTest}
-            </Button>
-          </motion.div>
+            </button>
+          ) : (
+            <motion.div
+              whileHover={{ scale: 1.05, y: -2 }}
+              whileTap={{ scale: 0.97 }}
+              transition={calmSpring({ type: "spring", stiffness: 420, damping: 22 })}
+              className="mt-3"
+            >
+              <Button
+                type="button"
+                size="lg"
+                onClick={onStart}
+                className="shadow-primary/25 hover:shadow-primary/35 shadow-lg transition-shadow"
+              >
+                {t.wordLists.startTest}
+              </Button>
+            </motion.div>
+          )}
         </motion.div>
       </AnimatePresence>
     </div>
@@ -310,6 +323,8 @@ function WordsTest({
   onFinished,
 }: StoryWordsScreenProps & { onFinished: (outcomes: StoryWordOutcomes) => void }) {
   const { t, dir, locale } = useLocale();
+  // Permission storyWordsTest: the typed letters large above the sentence (Word Lists' stage), not inside the blank.
+  const bigLetters = useFeatures().rollouts.storyWordsTest;
   const [run, setRun] = useState(() => startWordsRun(vocabulary.map((word) => word.id)));
   const byId = useMemo(() => new Map(vocabulary.map((word) => [word.id, word])), [vocabulary]);
   const item = run.queue[0] ? byId.get(run.queue[0]) : undefined;
@@ -404,7 +419,8 @@ function WordsTest({
                   inputRef={inputRef}
                   fontFamily={fontFamily}
                   enlarged
-                  inline
+                  inline={!bigLetters}
+                  holdStage={bigLetters}
                 />
               </div>
             </motion.div>
