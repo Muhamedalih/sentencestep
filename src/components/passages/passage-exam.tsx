@@ -65,6 +65,7 @@ export function PassageExam({
   translationAvailable,
   showTranslation,
   playCorrect,
+  playWrong,
   onContinue,
 }: {
   passage: Passage;
@@ -75,6 +76,8 @@ export function PassageExam({
   showTranslation: boolean;
   /** The "right answer" chime of the reader. */
   playCorrect: () => void;
+  /** The "wrong answer" sound and buzz of the reader (a no-op unless passageWrongFeedback is open). */
+  playWrong: () => void;
   onContinue: (answers: Record<string, PassageAnswer>) => void;
 }) {
   const { t } = useLocale();
@@ -122,6 +125,7 @@ export function PassageExam({
       () => {
         const question = questions[revealStep];
         if (question && picksRef.current[question.id] === question.answer) playCorrect();
+        else if (question) playWrong();
         document
           .getElementById(`exam-question-${revealStep}`)
           ?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -130,7 +134,7 @@ export function PassageExam({
       revealStep === 0 ? FIRST_REVEAL_MS : NEXT_REVEAL_MS,
     );
     return () => window.clearTimeout(timer);
-  }, [playCorrect, questions, revealStep, total]);
+  }, [playCorrect, playWrong, questions, revealStep, total]);
 
   function handleCheck() {
     if (!allAnswered || checking) return;

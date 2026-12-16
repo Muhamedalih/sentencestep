@@ -133,6 +133,7 @@ export const ROLLOUT_IDS = [
   "installApp",
   "streakCard",
   "seriesWaitFit",
+  "passageWrongFeedback",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1704,6 +1705,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "No read or request is added: one <style>, a small script for the tabs, and motion settings. The events card is built from the episode already on the page.",
       "Everything stays still for a device set to Reduce motion.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  passageWrongFeedback: {
+    id: "passageWrongFeedback",
+    audience: "learner",
+    title: "Passages and Series: a sound and a buzz for a wrong answer",
+    description:
+      "When a learner picks a wrong choice in a passage or a series episode (the question after each part, and the full exam), they hear the same error sound every other quiz of the site plays for a mistake (the error take of their typing sound pack, at Admin -> Typing sound's volume, silent when that is switched off or the learner muted the typing sound), and a phone that can vibrate gives a short double buzz. A right answer keeps its chime.",
+    notes: [
+      "No read or request is added: the sound pack the rest of the site already uses is loaded only for whoever the permission is open to. iPhones cannot vibrate from a web page, so they get the sound only.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

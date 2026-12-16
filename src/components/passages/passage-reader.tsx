@@ -29,6 +29,7 @@ import { usePronunciationSettings } from "@/components/providers/pronunciation-s
 import { useEnterToContinue } from "@/hooks/use-enter-to-continue";
 import { usePassageAudio } from "@/hooks/use-passage-audio";
 import { usePassageChime } from "@/hooks/use-passage-chime";
+import { usePassageWrong } from "@/hooks/use-passage-wrong";
 import {
   readTipsSeen,
   usePassagePreferences,
@@ -142,6 +143,8 @@ export function PassageReader({
   /** The questions already answered this visit (read at once, unlike `answers`, which a second key could beat) — so a right answer chimes once. */
   const answeredRef = useRef<Set<string>>(new Set());
   const { playCorrect } = usePassageChime();
+  // Permission passageWrongFeedback: a wrong pick gets the site's error sound and a short buzz.
+  const playWrong = usePassageWrong(useFeatures().rollouts.passageWrongFeedback);
   const [evidenceIndex, setEvidenceIndex] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [showTips, setShowTips] = useState(false);
@@ -443,6 +446,7 @@ export function PassageReader({
       const firstPick = !answeredRef.current.has(question.id);
       answeredRef.current.add(question.id);
       if (firstPick && picked === question.answer) playCorrect();
+      else if (firstPick) playWrong();
 
       setAnswers((current) => {
         // One try per question: the first pick is the answer, so the score means something.
@@ -462,7 +466,7 @@ export function PassageReader({
         }, 160);
       }
     },
-    [playCorrect, reducedMotion],
+    [playCorrect, playWrong, reducedMotion],
   );
 
   const handleDockNext = useCallback(() => {
@@ -676,6 +680,7 @@ export function PassageReader({
           translationAvailable={translationAvailable}
           showTranslation={showTranslation}
           playCorrect={playCorrect}
+          playWrong={playWrong}
           onContinue={finishExam}
         />
       )}
