@@ -2,9 +2,9 @@
    approved mock-up reports/pwa-install-home-slot-2026-12-15.html. */
 
 .invite {
-  --g1: #7c5cff;
-  --g2: #e05fc4;
-  --g3: #ff8fa3;
+  --g1: var(--th-g1, #7c5cff);
+  --g2: var(--th-g2, #e05fc4);
+  --g3: var(--th-g3, #ff8fa3);
   position: relative;
   background: #18181b;
   border: 1px solid #26262b;
@@ -134,7 +134,7 @@
   position: absolute;
   inset: -8px;
   border-radius: 18px;
-  background: radial-gradient(closest-side, rgb(224 95 196 / 0.35), transparent);
+  background: radial-gradient(closest-side, rgb(var(--th-g2-rgb, 224 95 196) / 0.35), transparent);
   animation: breath 2.4s ease-in-out infinite;
 }
 @keyframes spin {
@@ -149,7 +149,7 @@
   }
 }
 .slot.hot::after {
-  background: radial-gradient(closest-side, rgb(255 143 163 / 0.7), transparent);
+  background: radial-gradient(closest-side, rgb(var(--th-g3-rgb, 255 143 163) / 0.7), transparent);
   animation-duration: 0.8s;
 }
 .slot.filled::before,
@@ -194,7 +194,7 @@
   cursor: grabbing;
   animation: none;
   box-shadow:
-    0 18px 40px rgb(224 95 196 / 0.6),
+    0 18px 40px rgb(var(--th-g2-rgb, 224 95 196) / 0.6),
     inset 0 1px 0 rgb(255 255 255 / 0.35);
 }
 .snap {
@@ -267,9 +267,9 @@
   top: calc(env(safe-area-inset-top, 0px) + 10px);
 }
 .bannerIc {
-  --g1: #7c5cff;
-  --g2: #e05fc4;
-  --g3: #ff8fa3;
+  --g1: var(--th-g1, #7c5cff);
+  --g2: var(--th-g2, #e05fc4);
+  --g3: var(--th-g3, #ff8fa3);
   flex: none;
   width: 34px;
   height: 34px;
@@ -345,9 +345,9 @@
 
 /* the guide (iPhone, and Android browsers without Chrome's install window) */
 .overlay {
-  --g1: #7c5cff;
-  --g2: #e05fc4;
-  --g3: #ff8fa3;
+  --g1: var(--th-g1, #7c5cff);
+  --g2: var(--th-g2, #e05fc4);
+  --g3: var(--th-g3, #ff8fa3);
   position: fixed;
   inset: 0;
   z-index: 90;
@@ -389,7 +389,7 @@
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: rgb(255 143 163 / 0.18);
+  background: rgb(var(--th-g3-rgb, 255 143 163) / 0.18);
   box-shadow:
     0 0 0 2px var(--g3),
     0 0 24px var(--g2);

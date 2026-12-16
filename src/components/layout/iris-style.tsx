@@ -162,10 +162,51 @@ const DARK = {
   "lu-strip-pick-on": "#232845",
   "lu-strip-pick-on-edge": "#4b57b8",
   "lu-strip-pick-on-ink": "#cbd2ff",
+  // phase two: the day's series strip on Home, from wine with a red edge to a deep periwinkle night
+  "lu-strip-bg": "linear-gradient(180deg,#171a38,#0d0f22 80%)",
+  "lu-strip-edge": "rgba(124,140,255,0.33)",
+  "lu-strip-tag": "rgba(35,40,69,0.9)",
+  "lu-strip-tag-edge": "rgba(124,140,255,0.4)",
+  "lu-strip-tag-ink": "#cbd2ff",
+  "lu-strip-now": "rgba(35,40,69,0.85)",
+  "lu-strip-now-edge": "rgba(236,148,121,0.5)",
+  "lu-strip-now-ink": "#e3e7ff",
+};
+
+/**
+ * Phase two: colours written straight into single screens, read through `--th-*` hooks with their old
+ * colour as the fallback. These screens are drawn dark in both themes, so one set serves both: Home's
+ * words box (laptop and phone) from green to deep periwinkle with the periwinkle button, the
+ * achievements tiles all in one periwinkle, the banners' level chip, the install pop-up's gradient, and
+ * the gold of the subscribe reminder and the upgrade stars as the coral accent.
+ */
+const SCREENS = {
+  "th-stat-rgb": "124,140,255",
+  "th-stat-ink": "#abb6ff",
+  "th-band": "#2b3268",
+  "th-band-ink": "#eef0ff",
+  "th-band-sub": "#cbd2ff",
+  "th-band-tag": "#e3e7ff",
+  "th-band-glow": "171,182,255",
+  "th-band-go": "#7c8cff",
+  "th-band-go-ink": "#10131f",
+  "th-chip": "#232845",
+  "th-chip-ink": "#cbd2ff",
+  "th-now": "#ec9479",
+  "th-g1": "#4b57b8",
+  "th-g2": "#7c8cff",
+  "th-g3": "#abb6ff",
+  "th-g2-rgb": "124 140 255",
+  "th-g3-rgb": "171 182 255",
+  "th-gold": "#ec9479",
+  "th-gold-rgb": "236,148,121",
+  "th-chosen": "#7c8cff",
+  "th-chosen-ink": "#10131f",
+  "th-star": "#ec9479",
 };
 
 const css = [
-  `html:root{${palette}}`,
+  `html:root{${palette};${vars(SCREENS)}}`,
   `html:root:not(.dark){${vars(LIGHT)}}`,
   `html.dark{${vars(DARK)}}`,
 ].join("\n");

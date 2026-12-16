@@ -121,14 +121,14 @@ function ShiningStars({ value, label }: { value: number; label: string }) {
           >
             <defs>
               <linearGradient id={`${id}-${index}`}>
-                <stop offset={fill} stopColor="#f6b533" />
+                <stop offset={fill} style={{ stopColor: "var(--th-star,#f6b533)" }} />
                 <stop offset={fill} stopColor="#ffffff" stopOpacity="0.22" />
               </linearGradient>
             </defs>
             <path
               d={STAR_PATH}
               fill={`url(#${id}-${index})`}
-              stroke={fill > 0 ? "#f6b533" : "none"}
+              style={{ stroke: fill > 0 ? "var(--th-star,#f6b533)" : "none" }}
               strokeWidth="1.4"
               strokeLinejoin="round"
             />

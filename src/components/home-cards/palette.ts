@@ -100,7 +100,7 @@ export const GREY = {
   /** Small corners: a card, a small tile, a button, a tag, the tasks capsule, and a menu item. */
   radius: { card: 8, tile: 6, button: 8, chip: 6, capsule: 8, nav: 8 },
   /** The Stories tile of the achievements panel follows the Stories hue (violet, H258). */
-  storiesTile: { rgb: "131,97,209", ink: "#bba8e6" },
+  storiesTile: { rgb: "var(--th-stat-rgb,131,97,209)", ink: "var(--th-stat-ink,#bba8e6)" },
   /** The line between the panel's groups. */
   hairline: "rgba(255,255,255,0.07)",
   /** The tasks capsule's wash as the day's tasks are done (indigo; green once the day is done is the usual one). */
@@ -187,10 +187,10 @@ export const STATS = {
   /** The bar toward the next level: its track (the fill is the site's own primary colour). */
   track: "rgba(255,255,255,0.1)",
   tiles: {
-    stories: { rgb: "180,130,200", ink: "#dcb8ea" },
-    videos: { rgb: "255,82,72", ink: "#ff8d85" },
-    lines: { rgb: "120,150,230", ink: "#a9c0ff" },
-    words: { rgb: "124,131,240", ink: "#bfc2ff" },
+    stories: { rgb: "var(--th-stat-rgb,180,130,200)", ink: "var(--th-stat-ink,#dcb8ea)" },
+    videos: { rgb: "var(--th-stat-rgb,255,82,72)", ink: "var(--th-stat-ink,#ff8d85)" },
+    lines: { rgb: "var(--th-stat-rgb,120,150,230)", ink: "var(--th-stat-ink,#a9c0ff)" },
+    words: { rgb: "var(--th-stat-rgb,124,131,240)", ink: "var(--th-stat-ink,#bfc2ff)" },
   },
 } as const;
 

@@ -551,7 +551,7 @@
 .band > p {
   font-size: 13.5px;
   font-weight: 600;
-  color: #c2e5d1;
+  color: var(--th-band-sub, #c2e5d1);
   margin-top: 3px;
   width: fit-content;
   /* As wide as the shelf beside it leaves: a book and its gap are 29px. */
@@ -565,8 +565,8 @@
   height: 42px;
   padding: 0 22px;
   border-radius: 12px;
-  background: #f3efe3;
-  color: #17261e;
+  background: var(--th-band-go, #f3efe3);
+  color: var(--th-band-go-ink, #17261e);
   font-weight: 700;
   font-size: 15px;
 }
@@ -1169,8 +1169,8 @@
   border-radius: 20px;
   padding: 14px;
   min-height: 104px;
-  color: #f1efe6;
-  background: #1f4a39;
+  color: var(--th-band-ink, #f1efe6);
+  background: var(--th-band, #1f4a39);
 }
 .duo[data-tone="series"] {
   background: var(--lu-strip-bg, linear-gradient(180deg, #1b1420, #0d1223 80%));
@@ -1232,7 +1232,7 @@
   gap: 6px;
   font-size: 12px;
   font-weight: 700;
-  color: #c2e5d1;
+  color: var(--th-band-sub, #c2e5d1);
   white-space: nowrap;
   overflow: hidden;
 }
@@ -1250,7 +1250,7 @@
 }
 .duoTagGreen {
   font-weight: 800;
-  color: #e6f4ec;
+  color: var(--th-band-tag, #e6f4ec);
 }
 .duoChip {
   position: relative;
@@ -1261,8 +1261,8 @@
   height: 22px;
   padding: 0 7px;
   border-radius: 6px;
-  background: #262c52;
-  color: #c3cbff;
+  background: var(--th-chip, #262c52);
+  color: var(--th-chip-ink, #c3cbff);
   font-size: 12px;
   font-weight: 800;
   flex: none;
@@ -1301,7 +1301,7 @@
   gap: 3px 10px;
   font-size: 12.5px;
   line-height: 1.5;
-  color: #c2e5d1;
+  color: var(--th-band-sub, #c2e5d1);
   margin-top: 3px;
 }
 .duo[data-tone="series"] .duoSub {
@@ -1333,14 +1333,14 @@
   font-weight: 700;
 }
 .duoSub [data-state="now"] i {
-  border-color: #e2636b;
+  border-color: var(--th-now, #e2636b);
 }
 .duoGo {
   width: 52px;
   height: 52px;
   border-radius: 12px;
-  background: #f3efe3;
-  color: #17261e;
+  background: var(--th-band-go, #f3efe3);
+  color: var(--th-band-go-ink, #17261e);
   display: grid;
   place-items: center;
   flex: none;
