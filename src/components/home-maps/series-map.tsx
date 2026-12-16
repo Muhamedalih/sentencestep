@@ -174,7 +174,7 @@ function SeriesPath({
               <MapIcon name={state === "done" ? "check" : stop.kind} />
             </Link>
             <span
-              className={styles.stopLabel}
+              className={styles.pathStopLabel}
               dir={dir}
               style={{ top, ...side }}
               aria-hidden="true"
