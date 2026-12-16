@@ -7,6 +7,7 @@ import {
   fetchDraftWordGroupSummaries,
   fetchWordGroupById,
   fetchWordGroupSummaries,
+  fetchWordsOfGroup,
 } from "@/lib/supabase/queries/word-lists";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { SupportLocale } from "@/lib/i18n/locales";
@@ -87,3 +88,23 @@ export const getWordGroupById = cache(async function getWordGroupById(
     : localWordGroups.find((candidate) => candidate.id === groupId);
   return group ? withIpa(group) : undefined;
 });
+
+/**
+ * A part's words for the phone's words path sheet (permission wordsPathV2), in the order of `ids`:
+ * only the ones this viewer may read (a locked group gives none). Server-only.
+ */
+export async function getPartWords(
+  groupId: string,
+  ids: readonly string[],
+): Promise<Array<{ id: string; word: string }>> {
+  const rows = isSupabaseConfigured()
+    ? await fetchWordsOfGroup(groupId, ids)
+    : (localWordGroups.find((group) => group.id === groupId)?.words ?? [])
+        .filter((word) => ids.includes(word.id))
+        .map((word) => ({ id: word.id, groupId, targetWord: word.targetWord }));
+  const byId = new Map(rows.map((row) => [row.id, row.targetWord]));
+  return ids.flatMap((id) => {
+    const word = byId.get(id);
+    return word ? [{ id, word }] : [];
+  });
+}

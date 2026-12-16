@@ -194,6 +194,29 @@ export const fetchAllVocabularyWordsFlat = cache(async (): Promise<VocabularyWor
   }));
 });
 
+/**
+ * A few words of one group by id, with the session-aware client: the vocabulary_words row rule decides,
+ * so a premium group's words simply do not come back to a viewer who cannot open it. The phone's words
+ * path reads a part's four words with it when its sheet opens (permission wordsPathV2).
+ */
+export async function fetchWordsOfGroup(
+  groupId: string,
+  ids: readonly string[],
+): Promise<VocabularyWordFlatRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("vocabulary_words")
+    .select("id, group_id, target_word")
+    .eq("group_id", groupId)
+    .in("id", [...ids]);
+  if (error) throw error;
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    groupId: row.group_id,
+    targetWord: row.target_word,
+  }));
+}
+
 export async function fetchWordGroupById(
   groupId: string,
   locale?: SupportLocale,
