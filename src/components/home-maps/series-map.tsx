@@ -29,6 +29,7 @@ import { requiredQuests } from "@/lib/today/quests";
 import { EpisodeSheet, type SheetTask } from "./episode-sheet";
 import styles from "./home-maps.module.css";
 import { MapIcon } from "./icons";
+import { useLevelsRow } from "./levels-row";
 import { StopsEditor } from "./stops-editor";
 
 /** The drawing is made on a map 342 wide; on a wider or narrower phone the places stretch with it. */
@@ -261,6 +262,71 @@ function SeriesPath({
 }
 
 /**
+ * Permission homeChapters: the card that opens a series on the path, bigger than the old heading row, so
+ * the learner sees where one series ends and the next begins: its cover, its drawing faded behind, what it
+ * is to them (watching, new, finished), its level, a line, and its episodes as bars.
+ */
+function SeriesChapter({
+  series,
+  states,
+  line,
+}: {
+  series: MapSeries;
+  states: EpisodeNodeState[];
+  line: string;
+}) {
+  const { locale } = useLocale();
+  const s = homeMapsStrings(locale);
+  const dir = locale === "ar" ? "rtl" : "ltr";
+  const done = states.filter((state) => state === "done").length;
+  const kind =
+    done === states.length ? "done" : done > 0 || states.includes("today") ? "now" : "new";
+  const eyebrow = kind === "done" ? s.seriesDone : kind === "now" ? s.watching : s.newSeries;
+  return (
+    <section className={styles.chapter} data-kind={kind} dir={dir}>
+      <span className={styles.chapterArt} aria-hidden="true">
+        <Cover seriesId={series.id} view="0 40 200 160" />
+      </span>
+      {kind !== "now" && (
+        <em className={styles.chapterBadge}>
+          {kind === "done" ? (
+            <>
+              <MapIcon name="check" size={11} /> {s.finished}
+            </>
+          ) : (
+            s.newBadge
+          )}
+        </em>
+      )}
+      <span className={styles.chapterCov}>
+        <Cover seriesId={series.id} />
+      </span>
+      <span className={styles.chapterText}>
+        <small>
+          {eyebrow} · <bdi dir="ltr">{series.cefr}</bdi>
+        </small>
+        <b>{series.title}</b>
+        <span>{line}</span>
+        <span className={styles.chapterBars} aria-hidden="true">
+          {states.map((state, index) => (
+            <i
+              key={index}
+              data-state={
+                state === "done"
+                  ? "done"
+                  : state === "today" || state === "start"
+                    ? "now"
+                    : undefined
+              }
+            />
+          ))}
+        </span>
+      </span>
+    </section>
+  );
+}
+
+/**
  * The series half of the phone's Home (permission phoneTwoMaps): the day's box, with the level picker
  * inside it, then the level's series as a path. The learner's own level (from Settings) is always what
  * opens; another level picked in the box is only looked at, and nothing is saved. Tapping the box or an
@@ -281,7 +347,12 @@ export function SeriesMap({
   const corner = episodeCornerStrings(locale);
   const dir = locale === "ar" ? "rtl" : "ltr";
   const [level, setLevel] = useState<MapLevel>(data.own);
-  const [picking, setPicking] = useState(false);
+  const [pickingState, setPicking] = useState(false);
+  // Permission homeChapters (with the banner): the level row is open unless folded on this phone.
+  const chapters = Boolean(rollouts.homeChapters);
+  const row = useLevelsRow(chapters && Boolean(rollouts.homeBanners));
+  const picking = row.on ? row.open : pickingState;
+  const togglePick = () => (row.on ? row.toggle() : setPicking((was) => !was));
   const [unfolded, setUnfolded] = useState<string | null>(null);
   const [editing, setEditing] = useState<MapSeries | null>(null);
   const [sheet, setSheet] = useState<{ seriesId: string; number: number } | "day" | null>(null);
@@ -390,18 +461,26 @@ export function SeriesMap({
       : s.finishedOf(states.filter((state) => state === "done").length, series.total);
 
   const levelPick = picking && (
-    <div className={styles.pick} role="group" aria-label={s.pickLevel}>
-      {MAP_LEVELS.map((one) => (
-        <button key={one} type="button" aria-pressed={one === level} onClick={() => choose(one)}>
-          <b>{cefrLevelCode(one)}</b>
-          <small dir="auto">
-            {one === data.own
-              ? s.yourLevel
-              : s.seriesCount(data.series.filter((series) => series.level === one).length)}
-          </small>
+    <>
+      <div className={styles.pick} role="group" aria-label={s.pickLevel}>
+        {MAP_LEVELS.map((one) => (
+          <button key={one} type="button" aria-pressed={one === level} onClick={() => choose(one)}>
+            <b>{cefrLevelCode(one)}</b>
+            <small dir="auto">
+              {one === data.own
+                ? s.yourLevel
+                : s.seriesCount(data.series.filter((series) => series.level === one).length)}
+            </small>
+          </button>
+        ))}
+      </div>
+      {row.on && (
+        <button type="button" className={styles.foldLevels} onClick={row.toggle}>
+          {s.hideLevels}
+          <MapIcon name="down" size={12} />
         </button>
-      ))}
-    </div>
+      )}
+    </>
   );
 
   // Permission homeBanners: the day's box as one coloured banner (option C of the 2026-12-16 mock-up).
@@ -412,7 +491,13 @@ export function SeriesMap({
       : day.number
     : (shown?.number ?? null);
   const banner = (
-    <section className={styles.duo} data-tone="series" dir={dir}>
+    <section
+      className={styles.duo}
+      data-tone="series"
+      data-rich={chapters ? "" : undefined}
+      data-levels={row.on && picking ? "" : undefined}
+      dir={dir}
+    >
       {active && (
         <span className={styles.duoArt}>
           <Cover seriesId={active.id} view="22 130 156 117" />
@@ -426,7 +511,7 @@ export function SeriesMap({
               className={styles.duoChip}
               aria-expanded={picking}
               aria-label={`${s.pickLevel}: ${cefrLevelCode(level)}`}
-              onClick={() => setPicking((was) => !was)}
+              onClick={togglePick}
             >
               {cefrLevelCode(level)}
               <MapIcon name="down" size={12} />
@@ -543,7 +628,48 @@ export function SeriesMap({
         </button>
       )}
 
-      {active && (
+      {chapters && active && (
+        <>
+          <SeriesChapter series={active} states={states} line={heading(active)} />
+          {arrange(active)}
+          <SeriesPath
+            series={active}
+            states={states}
+            stops={data.stops[active.id] ?? []}
+            tasksDone={day ? tasksDone : 0}
+            opensAll={data.opensAll}
+            goOnNow={Boolean(day?.goOnNow && day.seriesId === active.id)}
+            onPick={pickEpisode(active)}
+          />
+        </>
+      )}
+      {chapters &&
+        rest.map((series) => {
+          const its = episodeStates(series, null, data.opensAll);
+          const done = finishedCount(series);
+          const line =
+            done > 0
+              ? s.finishedOf(done, series.total)
+              : series.episodes[0]?.isFree && !data.opensAll
+                ? `${s.episodes(series.total)} · ${s.firstFree}`
+                : s.episodes(series.total);
+          return (
+            <div key={series.id}>
+              <SeriesChapter series={series} states={its} line={line} />
+              {arrange(series)}
+              <SeriesPath
+                series={series}
+                states={its}
+                stops={data.stops[series.id] ?? []}
+                tasksDone={0}
+                opensAll={data.opensAll}
+                onPick={pickEpisode(series)}
+              />
+            </div>
+          );
+        })}
+
+      {!chapters && active && (
         <>
           <div className={styles.unit} dir={dir}>
             <span className={styles.cov}>
@@ -567,44 +693,45 @@ export function SeriesMap({
           />
         </>
       )}
-      {rest.map((series) => {
-        const open = unfolded === series.id;
-        const finished = finishedCount(series) === series.episodes.length;
-        return (
-          <div key={series.id}>
-            <button
-              type="button"
-              className={`${styles.unit} ${styles.folded}`}
-              dir={dir}
-              aria-expanded={open}
-              onClick={() => setUnfolded(open ? null : series.id)}
-            >
-              <span className={styles.cov}>
-                <Cover seriesId={series.id} />
-              </span>
-              <span>
-                <b>{series.title}</b>
-                <small>{finished ? s.seriesDone : s.episodes(series.total)}</small>
-              </span>
-              <span className={styles.cefr}>{series.cefr}</span>
-              <i>
-                <MapIcon name="down" size={16} />
-              </i>
-            </button>
-            {open && arrange(series)}
-            {open && (
-              <SeriesPath
-                series={series}
-                states={episodeStates(series, null, data.opensAll)}
-                stops={data.stops[series.id] ?? []}
-                tasksDone={0}
-                opensAll={data.opensAll}
-                onPick={pickEpisode(series)}
-              />
-            )}
-          </div>
-        );
-      })}
+      {!chapters &&
+        rest.map((series) => {
+          const open = unfolded === series.id;
+          const finished = finishedCount(series) === series.episodes.length;
+          return (
+            <div key={series.id}>
+              <button
+                type="button"
+                className={`${styles.unit} ${styles.folded}`}
+                dir={dir}
+                aria-expanded={open}
+                onClick={() => setUnfolded(open ? null : series.id)}
+              >
+                <span className={styles.cov}>
+                  <Cover seriesId={series.id} />
+                </span>
+                <span>
+                  <b>{series.title}</b>
+                  <small>{finished ? s.seriesDone : s.episodes(series.total)}</small>
+                </span>
+                <span className={styles.cefr}>{series.cefr}</span>
+                <i>
+                  <MapIcon name="down" size={16} />
+                </i>
+              </button>
+              {open && arrange(series)}
+              {open && (
+                <SeriesPath
+                  series={series}
+                  states={episodeStates(series, null, data.opensAll)}
+                  stops={data.stops[series.id] ?? []}
+                  tasksDone={0}
+                  opensAll={data.opensAll}
+                  onPick={pickEpisode(series)}
+                />
+              )}
+            </div>
+          );
+        })}
 
       {editing && <StopsEditor series={editing} onClose={() => setEditing(null)} />}
       {sheet && (

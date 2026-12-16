@@ -1348,3 +1348,160 @@
 .duo .pick {
   margin: 12px 0 0;
 }
+
+/* Permission homeChapters: the level row open in the banners, with a quiet button that folds it */
+.duo[data-levels] .pick {
+  margin-bottom: 4px;
+}
+.foldLevels {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 2px auto -6px;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lu-strip-sub, rgba(255, 255, 255, 0.62));
+}
+.duo[data-tone="words"] .foldLevels {
+  color: var(--th-band-sub, rgba(255, 255, 255, 0.62));
+}
+/* the series banner as full in colour as the green words box: a deep wine (dark theme; the light
+   theme keeps its own light strip) */
+.duo[data-tone="series"][data-rich] {
+  background: var(--lu-strip-bg, linear-gradient(160deg, #5a2433 0%, #46202f 52%, #321b35 100%));
+  border-color: var(--lu-strip-edge, rgba(240, 120, 128, 0.42));
+}
+.duo[data-tone="series"][data-rich] .duoEye,
+.duo[data-tone="series"][data-rich] .foldLevels {
+  color: var(--lu-strip-sub, #e3bcc3);
+}
+.duo[data-tone="series"][data-rich] .pick button {
+  background: var(--lu-strip-pick, rgba(28, 10, 18, 0.5));
+}
+
+/* the card that opens each series on the path */
+.chapter {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 30px 0 14px;
+  padding: 14px;
+  min-height: 128px;
+  border-radius: 20px;
+  background: var(--m-row);
+  border: 1px solid var(--m-line);
+}
+.chapterArt {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 70%;
+  opacity: 0.22;
+  -webkit-mask: linear-gradient(270deg, #000 25%, transparent 95%);
+  mask: linear-gradient(270deg, #000 25%, transparent 95%);
+}
+.chapter[dir="ltr"] .chapterArt {
+  inset: 0 auto 0 0;
+  -webkit-mask: linear-gradient(90deg, #000 25%, transparent 95%);
+  mask: linear-gradient(90deg, #000 25%, transparent 95%);
+}
+.chapterArt svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.chapterCov {
+  position: relative;
+  width: 74px;
+  height: 100px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 2px solid var(--m-line);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+  background: var(--lu-strip-cov, #222);
+}
+.chapterCov svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.chapterText {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.chapterText small {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--m-red);
+}
+.chapter[data-kind="new"] .chapterText small {
+  color: var(--m-blue);
+}
+.chapter[data-kind="done"] .chapterText small {
+  color: var(--m-ok);
+}
+.chapterText b {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chapterText > span {
+  font-size: 13px;
+  color: var(--m-dim);
+}
+.chapterBars {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+.chapterBars i {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--m-ring);
+}
+.chapterBars i[data-state="done"] {
+  background: var(--m-ok);
+}
+.chapterBars i[data-state="now"] {
+  background: var(--m-red);
+}
+.chapterBadge {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: var(--m-blue);
+  color: #fff;
+}
+.chapter[data-kind="done"] .chapterBadge {
+  background: var(--m-ok);
+  color: #0c1a10;
+}
+.chapter + .arrange {
+  margin: -4px auto 10px;
+}
+.foldLevels svg {
+  transform: rotate(180deg);
+}
