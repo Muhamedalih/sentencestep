@@ -89,34 +89,6 @@ const LIGHT = {
   ring: "#5563de",
   "th-logo": "#2b3268",
   "th-logo-bars": "#e3e7ff",
-  "th-m-on": "#e3e7ff",
-  "th-m-on-ink": "#4b57b8",
-  "th-m-blue": "#5563de",
-  "th-m-stop": "#f0f2ff",
-  "th-m-stop-edge": "#93a0ff",
-  "th-w-stop": "#f0f2ff",
-  "th-w-stop-edge": "#93a0ff",
-  "th-w-stop-ink": "#4b57b8",
-  "th-w-stop-skip-edge": "#abb6ff",
-  "th-w-stop-title": "#2b3268",
-  "th-w-stop-chip": "#e3e7ff",
-  "th-w-stop-chip-ink": "#4b57b8",
-  "th-pill": "#5563de",
-  "th-pill-ink": "#ffffff",
-  "lu-tile-blue": "#e9ecff",
-  "lu-tile-blue-ink": "#5563de",
-  "lu-tile-purple": "#e9ecff",
-  "lu-tile-purple-ink": "#5563de",
-  "lu-tile-indigo": "#e9ecff",
-  "lu-tile-indigo-ink": "#5563de",
-  "lu-tile-teal": "#e9ecff",
-  "lu-tile-teal-ink": "#5563de",
-  "lu-tile-green": "#e9ecff",
-  "lu-tile-green-ink": "#5563de",
-  "lu-tile-pink": "#e9ecff",
-  "lu-tile-pink-ink": "#5563de",
-  "lu-saved-fill": "#e9ecff",
-  "lu-saved-ink": "#5563de",
 };
 
 const DARK = {
@@ -128,43 +100,13 @@ const DARK = {
   ring: "#7c8cff",
   "th-logo": "#2b3268",
   "th-logo-bars": "#e3e7ff",
-  "th-m-on": "#232845",
-  "th-m-on-ink": "#abb6ff",
-  "th-m-blue": "#7c8cff",
-  "th-m-stop": "#1b1f42",
-  "th-m-stop-edge": "#4b57b8",
-  "th-w-stop": "#1b1f42",
-  "th-w-stop-edge": "#4b57b8",
-  "th-w-stop-ink": "#cbd2ff",
-  "th-w-stop-skip-edge": "#3a4390",
-  "th-w-stop-title": "#e3e7ff",
-  "th-w-stop-chip": "#232845",
-  "th-w-stop-chip-ink": "#abb6ff",
-  "th-pill": "#7c8cff",
-  "th-pill-ink": "#10131f",
-  "lu-tile-blue": "#232845",
-  "lu-tile-blue-ink": "#9aa6ff",
-  "lu-tile-purple": "#232845",
-  "lu-tile-purple-ink": "#9aa6ff",
-  "lu-tile-indigo": "#232845",
-  "lu-tile-indigo-ink": "#9aa6ff",
-  "lu-tile-teal": "#232845",
-  "lu-tile-teal-ink": "#9aa6ff",
-  "lu-tile-green": "#232845",
-  "lu-tile-green-ink": "#9aa6ff",
-  "lu-tile-pink": "#232845",
-  "lu-tile-pink-ink": "#9aa6ff",
-  "lu-saved-fill": "#232845",
-  "lu-saved-ink": "#9aa6ff",
   // the day's series strip on Home: its level chip and the open level
   "lu-strip-chip": "#232845",
   "lu-strip-chip-ink": "#cbd2ff",
   "lu-strip-pick-on": "#232845",
   "lu-strip-pick-on-edge": "#4b57b8",
   "lu-strip-pick-on-ink": "#cbd2ff",
-  // phase two: the day's series strip on Home, from wine with a red edge to a deep periwinkle night
-  "lu-strip-bg": "linear-gradient(180deg,#171a38,#0d0f22 80%)",
-  "lu-strip-edge": "rgba(124,140,255,0.33)",
+  // phase two: the series strip's tag and "now" pill (its box keeps its own colours)
   "lu-strip-tag": "rgba(35,40,69,0.9)",
   "lu-strip-tag-edge": "rgba(124,140,255,0.4)",
   "lu-strip-tag-ink": "#cbd2ff",
@@ -175,24 +117,13 @@ const DARK = {
 
 /**
  * Phase two: colours written straight into single screens, read through `--th-*` hooks with their old
- * colour as the fallback. These screens are drawn dark in both themes, so one set serves both: Home's
- * words box (laptop and phone) from green to deep periwinkle with the periwinkle button, the
- * achievements tiles all in one periwinkle, the banners' level chip, the install pop-up's gradient, and
- * the gold of the subscribe reminder and the upgrade stars as the coral accent.
+ * colour as the fallback: the install pop-up's gradient, the gold of the subscribe reminder and the
+ * upgrade stars as the coral accent, and the series strip's tag, "now" pill and episode list. Home's
+ * big boxes (the words box, the achievements card, the series strip's own box, the light tiles) and the
+ * phone maps keep their own colours, as the owner asked on 2026-12-16: only buttons, tags and pop-ups
+ * take the identity.
  */
 const SCREENS = {
-  "th-stat-rgb": "124,140,255",
-  "th-stat-ink": "#abb6ff",
-  "th-band": "#2b3268",
-  "th-band-ink": "#eef0ff",
-  "th-band-sub": "#cbd2ff",
-  "th-band-tag": "#e3e7ff",
-  "th-band-glow": "171,182,255",
-  "th-band-go": "#7c8cff",
-  "th-band-go-ink": "#10131f",
-  "th-chip": "#232845",
-  "th-chip-ink": "#cbd2ff",
-  "th-now": "#ec9479",
   "th-g1": "#4b57b8",
   "th-g2": "#7c8cff",
   "th-g3": "#abb6ff",
@@ -203,11 +134,6 @@ const SCREENS = {
   "th-chosen": "#7c8cff",
   "th-chosen-ink": "#10131f",
   "th-star": "#ec9479",
-  // the achievements card beside the words box: one periwinkle tile for every count, the level tag coral
-  "th-ach-fill": "#232845",
-  "th-ach-ink": "#abb6ff",
-  "th-ach-tag": "#ec9479",
-  "th-pr-video": "#abb6ff",
   // the series strip at the top of the laptop Home and the episode corner: wine and red become periwinkle
   "th-ep-red": "#4b57b8",
   "th-ep-red-bright": "#7c8cff",
@@ -215,8 +141,6 @@ const SCREENS = {
   "th-ep-red-edge": "#3a4390",
   "th-ep-red-ink": "#e3e7ff",
   "th-ep-red-note": "#abb6ff",
-  "th-ts-edge":
-    "linear-gradient(110deg,rgba(203,210,255,.38),rgba(120,150,210,.22) 35%,rgba(255,255,255,.06) 60%,rgba(124,140,255,.35))",
   "th-ts-chip": "rgba(35,40,69,.85)",
   "th-ts-pill-now": "rgba(35,40,69,.8)",
   "th-ts-now-card": "linear-gradient(180deg,rgba(35,40,69,.9),rgba(20,23,44,.9))",
