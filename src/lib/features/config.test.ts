@@ -465,6 +465,7 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       passageFinish: false,
       passageFinishFan: false,
       homeBanners: false,
+      homeChapters: false,
       wordsPathV2: false,
       tabsUnderline: false,
       irisTheme: false,

@@ -78,6 +78,7 @@ export const ROLLOUT_IDS = [
   "passageFinish",
   "passageFinishFan",
   "homeBanners",
+  "homeChapters",
   "wordsPathV2",
   "tabsUnderline",
   "irisTheme",
@@ -887,6 +888,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Only the look changes: the episodes, tasks, parts and levels are the same, and nothing new is read or written.",
       "Approved mock-up: option C of reports/home-boxes-mockup-2026-12-16.html.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  homeChapters: {
+    id: "homeChapters",
+    audience: "learner",
+    title: "Phone Home: levels open in the boxes, every series on the path",
+    description:
+      "On the phone's two-maps Home with the banners: the row of three levels shows open inside the series box and the words box, with «إخفاء المستويات» under it (the level button folds and unfolds it too; a folded row stays folded on that phone). The series box takes a deeper wine colour, as full as the green words box. The series tab no longer folds the level's other series: every one of them is drawn on the path with its episodes, each opening with a bigger card (its cover, the drawing faded behind, «تتابعه الآن», «مسلسل جديد» or «اكتمل المسلسل», the episodes done as seven bars), the one in progress first and the finished ones last.",
+    notes: [
+      "Only the look changes: the episodes, tasks, parts and levels are the same, and nothing new is read or written (the fold is kept in the phone's own storage).",
+      "The levels row and the deeper colour need «Phone Home: Duolingo-style tabs and banners» too; the series cards do not.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

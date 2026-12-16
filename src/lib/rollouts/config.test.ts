@@ -243,6 +243,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     passageFinish: false,
     passageFinishFan: false,
     homeBanners: false,
+    homeChapters: false,
     wordsPathV2: false,
     tabsUnderline: false,
     irisTheme: false,

@@ -22,6 +22,7 @@ import type { WordGroupSummary } from "@/types/word-lists";
 
 import styles from "./home-maps.module.css";
 import { MapIcon } from "./icons";
+import { useLevelsRow } from "./levels-row";
 import { partHref, pathItems, stopHref, type MapItem, type StopState } from "./path-items";
 import { JumpToMine, PathSheet, WindingTopic, type PathTarget } from "./words-path";
 
@@ -367,7 +368,10 @@ export function WordsMap({
   // Permission wordsPathV2: the winding road, and the sheet a tap on it opens.
   const road = rollouts.wordsPathV2;
   const [target, setTarget] = useState<PathTarget | null>(null);
-  const [picking, setPicking] = useState(false);
+  const [pickingState, setPicking] = useState(false);
+  // Permission homeChapters: the level row in the banner is open unless folded on this phone.
+  const row = useLevelsRow(Boolean(duo && rollouts.homeChapters));
+  const picking = row.on ? row.open : pickingState;
   const { startingLevel } = useSharedProgress();
   // Starts from the words this tab already read, so coming back to Home draws the map at once.
   const { isLoaded, completedWordIds } = useWordProgress({ fromSession: true });
@@ -494,6 +498,7 @@ export function WordsMap({
     <section
       className={styles.duo}
       data-tone="words"
+      data-levels={row.on && picking ? "" : undefined}
       dir={locale === "ar" ? "rtl" : "ltr"}
       ref={levelBar}
     >
@@ -517,7 +522,7 @@ export function WordsMap({
               className={styles.duoChip}
               aria-expanded={picking}
               aria-label={`${s.pickLevel}: ${cefrLevelCode(lit)}`}
-              onClick={() => setPicking((was) => !was)}
+              onClick={() => (row.on ? row.toggle() : setPicking((was) => !was))}
             >
               {cefrLevelCode(lit)}
               <MapIcon name="down" size={12} />
@@ -562,6 +567,12 @@ export function WordsMap({
             </button>
           ))}
         </div>
+      )}
+      {picking && row.on && (
+        <button type="button" className={styles.foldLevels} onClick={row.toggle}>
+          {s.hideLevels}
+          <MapIcon name="down" size={12} />
+        </button>
       )}
     </section>
   );

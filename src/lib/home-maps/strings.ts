@@ -53,6 +53,11 @@ export interface HomeMapsStrings {
   /** The words banner (permission homeBanners): the part the round button opens. */
   nextPart: (n: number, topic: string) => string;
   locked: string;
+  /** Permission homeChapters: the button under the open level row, and the cards that open each series. */
+  hideLevels: string;
+  watching: string;
+  newSeries: string;
+  newBadge: string;
 }
 
 /** Arabic counts: one and two have their own forms, 3 to 10 take the plural, 11 and over the singular. */
@@ -102,6 +107,10 @@ const AR: HomeMapsStrings = {
   part: (n) => `الجزء ${n}`,
   nextPart: (n, topic) => `التالي: الجزء ${n} من ${topic}`,
   locked: "ضمن Premium",
+  hideLevels: "إخفاء المستويات",
+  watching: "تتابعه الآن",
+  newSeries: "مسلسل جديد",
+  newBadge: "جديد",
 };
 
 const EN: HomeMapsStrings = {
@@ -147,6 +156,10 @@ const EN: HomeMapsStrings = {
   part: (n) => `Part ${n}`,
   nextPart: (n, topic) => `Next: part ${n} of ${topic}`,
   locked: "with Premium",
+  hideLevels: "Hide the levels",
+  watching: "You are watching",
+  newSeries: "New series",
+  newBadge: "New",
 };
 
 const ES: HomeMapsStrings = {
@@ -192,6 +205,10 @@ const ES: HomeMapsStrings = {
   part: (n) => `Parte ${n}`,
   nextPart: (n, topic) => `Siguiente: parte ${n} de ${topic}`,
   locked: "con Premium",
+  hideLevels: "Ocultar los niveles",
+  watching: "Lo estás viendo",
+  newSeries: "Serie nueva",
+  newBadge: "Nueva",
 };
 
 const TR: HomeMapsStrings = {
@@ -237,6 +254,10 @@ const TR: HomeMapsStrings = {
   part: (n) => `Kısım ${n}`,
   nextPart: (n, topic) => `Sıradaki: ${topic}, kısım ${n}`,
   locked: "Premium ile",
+  hideLevels: "Seviyeleri gizle",
+  watching: "İzlediğin dizi",
+  newSeries: "Yeni dizi",
+  newBadge: "Yeni",
 };
 
 export function homeMapsStrings(locale: SupportLocale | null | undefined): HomeMapsStrings {
