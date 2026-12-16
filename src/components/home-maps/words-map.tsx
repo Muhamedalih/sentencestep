@@ -497,6 +497,18 @@ export function WordsMap({
       dir={locale === "ar" ? "rtl" : "ltr"}
       ref={levelBar}
     >
+      {/* The learner's begun topics as a faded shelf behind the button, as on the old green box. */}
+      <span className={styles.duoShelf} aria-hidden="true">
+        {books.map((topic) => (
+          <i
+            key={topic.id}
+            style={{
+              background: spineColor(topic.title, topic.level),
+              height: Math.round(52 + 34 * topic.ratio),
+            }}
+          />
+        ))}
+      </span>
       <div className={styles.duoRow}>
         <div className={styles.duoText}>
           <div className={styles.duoEye}>
@@ -510,11 +522,8 @@ export function WordsMap({
               {cefrLevelCode(lit)}
               <MapIcon name="down" size={12} />
             </button>
-            <span>
-              {litLevel
-                ? `${s.tabs.words} · ${s.partOf(litLevel.met, litLevel.total)}`
-                : s.tabs.words}
-            </span>
+            <span className={styles.duoTagGreen}>{s.tabs.words}</span>
+            {litLevel ? <span>{s.partOf(litLevel.met, litLevel.total)}</span> : null}
           </div>
           <b className={styles.duoTitle}>
             {summary.learned} {s.learned(summary.learned)}

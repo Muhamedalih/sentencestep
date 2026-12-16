@@ -413,6 +413,11 @@ export function SeriesMap({
     : (shown?.number ?? null);
   const banner = (
     <section className={styles.duo} data-tone="series" dir={dir}>
+      {active && (
+        <span className={styles.duoArt}>
+          <Cover seriesId={active.id} view="22 130 156 117" />
+        </span>
+      )}
       <div className={styles.duoRow}>
         <div className={styles.duoText}>
           <div className={styles.duoEye}>
@@ -426,11 +431,10 @@ export function SeriesMap({
               {cefrLevelCode(level)}
               <MapIcon name="down" size={12} />
             </button>
-            <span>
-              {active && bannerEpisode
-                ? `${tag} · ${s.episodeOf(bannerEpisode, active.total)}`
-                : tag}
-            </span>
+            <span className={styles.tag}>{tag}</span>
+            {active && bannerEpisode ? (
+              <span>{s.episodeOf(bannerEpisode, active.total)}</span>
+            ) : null}
           </div>
           <button type="button" className={styles.duoMain} onClick={openBox}>
             <b className={styles.duoTitle}>{title}</b>

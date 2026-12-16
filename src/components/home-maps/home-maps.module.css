@@ -1133,9 +1133,10 @@
   }
 }
 
-/* Permission homeBanners (option C of reports/home-boxes-mockup-2026-12-16.html, after Duolingo's
-   unit banners): plain text tabs with a line under the open one, and the two big boxes as one banner
-   shape in two colours. The same colours in the light theme: white type on the banner either way. */
+/* Permission homeBanners: plain text tabs with a line under the open one, and the two big boxes as one
+   banner shape (option C of reports/home-boxes-mockup-2026-12-16.html) on the old boxes' own surfaces
+   ("middle A" of reports/home-banners-identity-2026-12-16.html): the series' dark box with its thin red
+   edge and faded keyhole drawing, the words' deep green with a faded book shelf, and the cream button. */
 .tabs[data-duo] {
   background: var(--m-bg);
   border-radius: 0;
@@ -1157,26 +1158,59 @@
 }
 .duo {
   position: relative;
-  border-radius: 16px;
+  overflow: hidden;
+  border-radius: 20px;
   padding: 14px;
   min-height: 104px;
-  color: #fff;
-  background: var(--duo-bg);
-  box-shadow: 0 4px 0 var(--duo-edge);
-  margin-bottom: 4px;
+  color: #f1efe6;
+  background: #1f4a39;
 }
 .duo[data-tone="series"] {
-  --duo-bg: #6a3039;
-  --duo-edge: #4a1f26;
-}
-.duo[data-tone="words"] {
-  --duo-bg: #245a42;
-  --duo-edge: #173d2c;
+  background: var(--lu-strip-bg, linear-gradient(180deg, #1b1420, #0d1223 80%));
+  border: 1px solid var(--lu-strip-edge, rgba(226, 99, 107, 0.33));
+  color: var(--lu-strip-ink, #f3f4f6);
 }
 .duo[data-empty] {
   opacity: 0.6;
 }
+/* the faded drawing on the button's side: the series' keyhole, the words' shelf */
+.duoArt {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 62%;
+  opacity: var(--lu-strip-art, 0.5);
+  -webkit-mask: linear-gradient(90deg, #000 15%, transparent 95%);
+  mask: linear-gradient(90deg, #000 15%, transparent 95%);
+}
+.duo[dir="ltr"] .duoArt {
+  inset: 0 0 0 auto;
+  -webkit-mask: linear-gradient(270deg, #000 15%, transparent 95%);
+  mask: linear-gradient(270deg, #000 15%, transparent 95%);
+}
+.duoArt svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.duoShelf {
+  position: absolute;
+  bottom: 0;
+  left: 10px;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  opacity: 0.45;
+}
+.duo[dir="ltr"] .duoShelf {
+  left: auto;
+  right: 10px;
+}
+.duoShelf i {
+  width: 17px;
+  border-radius: 2px 2px 0 0;
+}
 .duoRow {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -1190,14 +1224,26 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  font-weight: 800;
-  color: rgba(255, 255, 255, 0.72);
-}
-.duoEye > span {
-  min-width: 0;
+  font-weight: 700;
+  color: #c2e5d1;
   white-space: nowrap;
   overflow: hidden;
+}
+.duo[data-tone="series"] .duoEye {
+  color: var(--lu-strip-sub, #aab6c6);
+}
+.duoEye > span:last-child {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
+}
+.duoEye .tag {
+  flex: none;
+  padding: 1px 8px;
+}
+.duoTagGreen {
+  font-weight: 800;
+  color: #e6f4ec;
 }
 .duoChip {
   position: relative;
@@ -1208,11 +1254,15 @@
   height: 22px;
   padding: 0 7px;
   border-radius: 6px;
-  background: rgba(0, 0, 0, 0.22);
-  color: #fff;
+  background: #262c52;
+  color: #c3cbff;
   font-size: 12px;
   font-weight: 800;
   flex: none;
+}
+.duo[data-tone="series"] .duoChip {
+  background: var(--lu-strip-chip, #262c52);
+  color: var(--lu-strip-chip-ink, #c3cbff);
 }
 /* a finger needs more than the 22px the chip shows */
 .duoChip::after {
@@ -1233,7 +1283,7 @@
   font-size: 21px;
   font-weight: 800;
   line-height: 1.3;
-  margin-top: 3px;
+  margin-top: 4px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1244,8 +1294,11 @@
   gap: 3px 10px;
   font-size: 12.5px;
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.82);
+  color: #c2e5d1;
   margin-top: 3px;
+}
+.duo[data-tone="series"] .duoSub {
+  color: var(--lu-strip-pill-ink, #dbe4f2);
 }
 .duoSub > span {
   display: inline-flex;
@@ -1259,49 +1312,32 @@
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border: 1.5px solid var(--lu-strip-pill-dot, rgba(255, 255, 255, 0.3));
   font-style: normal;
   font-size: 9.5px;
   font-weight: 800;
 }
 .duoSub [data-state="done"] i {
-  background: rgba(255, 255, 255, 0.92);
-  border-color: transparent;
-  color: var(--duo-bg);
+  background: #4cb868;
+  border-color: #4cb868;
+  color: #0c1a10;
 }
 .duoSub [data-state="now"] {
-  color: #fff;
   font-weight: 700;
 }
 .duoSub [data-state="now"] i {
-  border-color: #fff;
+  border-color: #e2636b;
 }
 .duoGo {
   width: 52px;
   height: 52px;
   border-radius: 12px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: #f3efe3;
+  color: #17261e;
   display: grid;
   place-items: center;
-  color: #fff;
   flex: none;
 }
 .duo .pick {
   margin: 12px 0 0;
-}
-.duo .pick button {
-  background: rgba(0, 0, 0, 0.22);
-  border-color: rgba(255, 255, 255, 0.14);
-  color: #fff;
-}
-.duo .pick small {
-  color: rgba(255, 255, 255, 0.7);
-}
-.duo .pick [aria-pressed="true"] {
-  background: rgba(255, 255, 255, 0.92);
-  border-color: transparent;
-  color: var(--duo-bg);
-}
-.duo .pick [aria-pressed="true"] small {
-  color: var(--duo-bg);
 }
