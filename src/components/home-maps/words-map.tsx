@@ -22,6 +22,8 @@ import type { WordGroupSummary } from "@/types/word-lists";
 
 import styles from "./home-maps.module.css";
 import { MapIcon } from "./icons";
+import { partHref, pathItems, stopHref, type MapItem, type StopState } from "./path-items";
+import { JumpToMine, PathSheet, WindingTopic, type PathTarget } from "./words-path";
 
 const WIDTH = 342;
 const COLUMNS = 3;
@@ -35,31 +37,8 @@ const ROOMY_ROW = 162;
 const SHOWN_LEVEL_KEY = "ss.wordsMap.level";
 const pct = (x: number) => `${((x / WIDTH) * 100).toFixed(2)}%`;
 
-export const partHref = (topicId: string, part: number) =>
-  `/learn/word-lists/${topicId}?part=${part}`;
-
-export const stopHref = (topicId: string, n: number) => `/learn/word-lists/${topicId}/stop/${n}`;
-
 /** The size of a grammar stop's square (it stands turned, as a diamond), and the half-gap the path keeps from it. */
 const STOP = 58;
-
-type StopState = "ready" | "done" | "skipped" | "off";
-
-/** A place on a topic's path: one of its parts, or the grammar stop after every two parts (permission wordStops). */
-type MapItem =
-  { kind: "part"; index: number } | { kind: "stop"; n: number; stop: MapWordStop; after: number };
-
-/** The topic's parts in order, with a stop after every two of them where the topic has one. */
-function pathItems(partCount: number, stops: readonly MapWordStop[] | undefined): MapItem[] {
-  const items: MapItem[] = [];
-  for (let index = 0; index < partCount; index += 1) {
-    items.push({ kind: "part", index });
-    const after = index + 1;
-    const stop = after % 2 === 0 ? stops?.[after / 2 - 1] : undefined;
-    if (stop) items.push({ kind: "stop", n: after / 2, stop, after });
-  }
-  return items;
-}
 
 /** A grammar stop on the path: a turned square with «Aa», its rule under it and what it is now. */
 function StopNode({
@@ -168,6 +147,7 @@ function Topic({
   stops,
   metRules,
   local,
+  onPick,
 }: {
   group: WordGroupSummary;
   completed: ReadonlySet<string>;
@@ -178,6 +158,8 @@ function Topic({
   stops?: readonly MapWordStop[];
   metRules?: ReadonlySet<string>;
   local?: LocalStops;
+  /** Permission wordsPathV2: the topic as a winding road whose places open a sheet. */
+  onPick?: (target: PathTarget) => void;
 }) {
   const { locale } = useLocale();
   const s = homeMapsStrings(locale);
@@ -195,6 +177,18 @@ function Topic({
   /** The path beyond an item is lit once the item is behind the learner. */
   const passed = (item: MapItem) =>
     item.kind === "part" ? parts[item.index]!.done : Boolean(parts[item.after - 1]?.done);
+  if (onPick)
+    return (
+      <WindingTopic
+        group={group}
+        completed={completed}
+        locked={locked}
+        currentPart={currentPart}
+        items={items}
+        stopState={stopState}
+        onPick={onPick}
+      />
+    );
   // With the grammar stops the path is roomier, as on the series map: smaller pictures, taller rows.
   const roomy = Boolean(stops);
   const size = roomy ? ROOMY_SIZE : SIZE;
@@ -368,7 +362,11 @@ export function WordsMap({
   const { locale } = useLocale();
   const s = homeMapsStrings(locale);
   // Permission homeBanners: the green box and the level row as one coloured banner.
-  const duo = useFeatures().rollouts.homeBanners;
+  const { rollouts } = useFeatures();
+  const duo = rollouts.homeBanners;
+  // Permission wordsPathV2: the winding road, and the sheet a tap on it opens.
+  const road = rollouts.wordsPathV2;
+  const [target, setTarget] = useState<PathTarget | null>(null);
   const [picking, setPicking] = useState(false);
   const { startingLevel } = useSharedProgress();
   // Starts from the words this tab already read, so coming back to Home draws the map at once.
@@ -655,10 +653,19 @@ export function WordsMap({
               stops={wordStops?.byTopic[group.id]}
               metRules={metRules}
               local={local}
+              onPick={road ? setTarget : undefined}
             />
           ))}
         </div>
       ))}
+      {road && <JumpToMine key={oneLevel ? shown : 0} part={goOn && goOnPart ? goOnPart : null} />}
+      {road && target && (
+        <PathSheet
+          target={target}
+          mine={goOn && goOnPart ? { groupId: goOn.id, part: goOnPart } : null}
+          onClose={() => setTarget(null)}
+        />
+      )}
     </>
   );
 }

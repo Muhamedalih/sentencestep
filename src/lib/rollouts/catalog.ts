@@ -79,6 +79,7 @@ export const ROLLOUT_IDS = [
   "passageFinish",
   "passageFinishFan",
   "homeBanners",
+  "wordsPathV2",
   "episodeCorner",
   "seriesIntro",
   "seriesWords",
@@ -897,6 +898,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Only the look changes: the episodes, tasks, parts and levels are the same, and nothing new is read or written.",
       "Approved mock-up: option C of reports/home-boxes-mockup-2026-12-16.html.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  wordsPathV2: {
+    id: "wordsPathV2",
+    audience: "learner",
+    title: "Phone Home: the words path as a winding road",
+    description:
+      "On the phone's words map, each topic opens with a banner in its own colour (its picture, name, the part you are on and a bar), then its parts as one winding road, one part a row, with a thick line lit green up to where the learner is. Five looks that need no words: a finished part is green with a tick, the part to take now is bigger with the topic's picture, a blue ring that pulses and a white «ابدأ» bubble over it, a part not reached yet is grey with its number, a Premium part is dark violet with a lock (and its banner says Premium), and a grammar stop is a turned square. A tap opens a sheet from the bottom before the lesson: the part's four words (each says itself when tapped), the five steps of a round, about how long it takes, one true line on what comes after, and one button. A part not reached yet offers the learner's own part first, a Premium part leads to the plans, a finished one offers a review. When the part to take now is off screen, a small «↑ موضعك» button brings it back.",
+    notes: [
+      "The words in the sheet are read only when the sheet opens (one small read of four words, under the learner's own access, so a locked topic's words never come back), with their ready clips.",
+      "Approved mock-up: option A of reports/words-path-mockup-2026-12-16/index.html.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
