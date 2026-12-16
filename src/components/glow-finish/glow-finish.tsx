@@ -249,6 +249,36 @@ const CSS = `
  .gf-chip span{font-size:12.5px}
  .gf-btns{width:480px;margin-top:30px;margin-bottom:auto;padding-top:0}
 }
+/* A short laptop window (browser bars take 150-250px of a 768-900px screen): the same page,
+   tighter, so the buttons stay on the first screen. */
+@media (min-width:1024px) and (max-height:860px){
+ .gf-in{padding-top:12px;padding-bottom:20px}
+ .gf-hero{height:250px}
+ .gf-em{width:160px;height:192px}
+ .gf-glow{width:260px;height:260px;margin:-130px 0 0 -130px}
+ .gf-h h1{font-size:34px}
+ .gf-h p{margin-top:6px}
+ .gf-tiles{margin-top:20px}
+ .gf-tile{padding:12px 10px 14px}
+ .gf-ex{margin-top:12px;padding:13px 18px}
+ .gf-chips{margin-top:9px}
+ .gf-btns{margin-top:20px}
+}
+@media (min-width:1024px) and (max-height:740px){
+ .gf-in{padding-top:8px;padding-bottom:14px}
+ .gf-hero{height:196px}
+ .gf-em{width:126px;height:152px}
+ .gf-glow{width:210px;height:210px;margin:-105px 0 0 -105px}
+ .gf-h h1{font-size:30px}
+ .gf-h p{font-size:15px;margin-top:4px}
+ .gf-tiles{gap:12px;margin-top:16px}
+ .gf-tile{padding:10px 10px 12px;gap:6px}
+ .gf-tv b{font-size:26px}
+ .gf-ex{margin-top:10px;padding:11px 16px}
+ .gf-chips{margin-top:8px}
+ .gf-chip{padding:8px 14px}
+ .gf-btns{margin-top:16px}
+}
 @media (prefers-reduced-motion:reduce){.gf *{animation:none!important;transition:none!important}}
 `;
 
