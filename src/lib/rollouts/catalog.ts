@@ -136,6 +136,8 @@ export const ROLLOUT_IDS = [
   "seriesWaitFit",
   "passageWrongFeedback",
   "glowFinish",
+  "goldStars",
+  "typingHelpV2",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1730,6 +1732,29 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Every finish page (a lesson, a story, a words round and a whole topic, the first lesson, a passage, a series episode and the season's end, a video, a book chapter, a Today task and the end of the day, the rule of the day, the weekly test and the mistakes review) becomes one black screen with no top bar: the section's emblem appears grey and catches fire in the pink of the streak flame from the bottom up (sparks, three rising notes, a short buzz) and keeps breathing with embers (a tap makes it flare), the title, three tiles that pop in one by one with rising notes and count up (the best one gets a glowing ring), the target words that are heard on a tap, and one iris button that names the way on with a square button beside it. Phones and laptops. Approved mock-up: reports/achievement-pages-glow-mockup-2026-12-16.html.",
     notes: [
       "Only the look changes: every save, reward and the way on are the same as on each page's current finish screen, and nothing new is read or written.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  goldStars: {
+    id: "goldStars",
+    audience: "learner",
+    title: "Stars: back to their gold",
+    description:
+      "Every star the iris colours (irisTheme) had turned coral goes back to the gold it had before: the stars of the help bar while typing (Stories, Lessons, Series), the stars at the end of a sentence, the rating stars, the reviews, a saved word's star, the stars of the upgrade pop-up and the admin's ratings pages. Nothing else changes colour: buttons, tags and pop-ups keep the iris identity.",
+    notes: [
+      "Only the colour of the stars changes.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  typingHelpV2: {
+    id: "typingHelpV2",
+    audience: "learner",
+    title:
+      "Phone typing: a tidy help bar, no report card in Stories, the keyboard back after the word question",
+    description:
+      "On a phone, the help bar that appears when the learner is stuck on a letter (Stories, Lessons and the Series typing) loses the «هل تعثرت عند هذا الحرف؟» line and becomes one tidy row: the stars, then «أظهر الكلمة» as a clear filled button with its small −★ price inside it, then «استسلم» as a clear outlined button, side by side with nothing overlapping or spilling out. The «الإبلاغ عن مشكلة» card at the foot of the phone Stories and Lessons pages is removed (reporting stays in Settings). In a Story, after the «pick the meaning» word question (right or wrong), the phone keyboard opens again by itself on the next sentence (Android needed a fresh focus).",
+    notes: [
+      "Laptops keep the current help bar.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

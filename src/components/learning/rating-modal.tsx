@@ -256,7 +256,9 @@ function StarsRatingModal({
                       <Star
                         className={cn(
                           "size-7 transition-colors",
-                          i <= rating ? "text-primary fill-primary" : "text-white/25",
+                          i <= rating
+                            ? "fill-[var(--gold-star,var(--primary))] text-[var(--gold-star,var(--primary))]"
+                            : "text-white/25",
                         )}
                       />
                     </button>

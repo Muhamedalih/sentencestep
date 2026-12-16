@@ -139,7 +139,16 @@ export function SharedInputProvider({ children }: { children: ReactNode }) {
 /** The real input. Place it before the screens that publish into it, inside a `relative` box that covers the typing area. */
 export function SharedInputHost({
   plainBox = false,
+  refocus = false,
 }: {
+  /**
+   * Permission "typingHelpV2": after a hold (a Story's word question) the input is blurred and focused
+   * again when the next sentence publishes, instead of only focused. Android raises its keyboard only
+   * for a focus() that really moves focus onto the input, and the held input already has it, so the
+   * plain focus() did nothing and the keyboard stayed down. Done only on Android: iOS keeps the
+   * focus it was given in the tap (a blur from a timer would close its keyboard for good).
+   */
+  refocus?: boolean;
   /**
    * Type into a one-line <textarea> instead of an <input> (permission sceneKeyboard). Chrome on
    * Android draws its key / card / location strip over the keyboard for every <input>, whatever its
@@ -165,8 +174,11 @@ export function SharedInputHost({
   useLayoutEffect(() => {
     if (!store?.held || !slot || slot.token === HOLD_TOKEN) return;
     store.held = false;
-    if (document.activeElement === store.element) store.element?.focus({ preventScroll: true });
-  }, [store, slot]);
+    const element = store.element;
+    if (!element || document.activeElement !== element) return;
+    if (refocus && /Android/i.test(navigator.userAgent)) element.blur();
+    element.focus({ preventScroll: true });
+  }, [store, slot, refocus]);
   if (!store) return null;
   const { className: _slotClassName, ...props } = slot?.props ?? IDLE_PROPS;
   void _slotClassName;

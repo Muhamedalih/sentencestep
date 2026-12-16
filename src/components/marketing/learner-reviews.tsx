@@ -52,7 +52,10 @@ function StarRow({ value, animated }: { value: number; animated: boolean }) {
       className={cn(
         "size-5",
         i <= value
-          ? cn("text-accent fill-accent", STAR_GLOW)
+          ? cn(
+              "fill-[var(--gold-star,var(--accent))] text-[var(--gold-star,var(--accent))]",
+              STAR_GLOW,
+            )
           : "text-muted-foreground/30 fill-transparent",
       )}
     />

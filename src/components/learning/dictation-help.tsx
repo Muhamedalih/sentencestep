@@ -62,6 +62,12 @@ interface DictationHelpProps {
   noStarsLabel?: string;
   /** Why the hint is closed: what the learner can do instead (needs `lastStarCosts`). */
   noStarsTitle?: string;
+  /**
+   * Permission "typingHelpV2": on a phone the bar is one tidy row with no "Stuck on this letter?" line:
+   * the stars, Show the word as a filled button with its small price inside it, and Give up as an
+   * outlined button, side by side with nothing spilling out. Laptops keep the bar as it is.
+   */
+  tidy?: boolean;
 }
 
 /**
@@ -111,6 +117,7 @@ export function DictationHelp({
   hintStaysOpen = false,
   noStarsLabel,
   noStarsTitle,
+  tidy = false,
 }: DictationHelpProps) {
   const reduced = useReducedMotion() ?? false;
   const starsRef = useRef<HTMLSpanElement>(null);
@@ -279,7 +286,14 @@ export function DictationHelp({
   const costStar = (
     <>
       <span aria-hidden="true">−</span>
-      <Star className="size-3 fill-current" aria-hidden="true" />
+      <Star
+        className={cn(
+          "size-3 fill-current",
+          tidy &&
+            "max-sm:fill-[var(--gold-star,var(--accent))] max-sm:text-[var(--gold-star,var(--accent))]",
+        )}
+        aria-hidden="true"
+      />
     </>
   );
   const costs = stars > floor;
@@ -292,6 +306,9 @@ export function DictationHelp({
       className={cn(
         hintClosed && "invisible",
         "bg-accent/20 text-accent group-hover/help:bg-accent group-hover/help:text-accent-foreground group-focus-visible/help:bg-accent group-focus-visible/help:text-accent-foreground ms-0.5 inline-flex items-center gap-0.5 rounded-full px-2 py-px text-xs font-bold transition-colors",
+        // Phone, tidy: a small dark chip inside the filled button, the star in gold.
+        tidy &&
+          "max-sm:ms-0 max-sm:bg-black/25 max-sm:px-1 max-sm:text-current max-sm:group-hover/help:bg-black/25 max-sm:group-hover/help:text-current max-sm:group-focus-visible/help:bg-black/25 max-sm:group-focus-visible/help:text-current",
       )}
     >
       {stablePrice ? (
@@ -337,12 +354,28 @@ export function DictationHelp({
         quiet
           ? "border-border/50 bg-transparent"
           : "border-border/70 bg-card/90 shadow-lg shadow-black/10 backdrop-blur-sm",
+        // Phone, tidy: stars | Show the word | Give up, one row, each in its own cell.
+        tidy &&
+          "max-sm:grid max-sm:grid-flow-col max-sm:grid-cols-[auto_minmax(0,1fr)_auto] max-sm:gap-1.5 max-sm:p-1.5",
       )}
     >
       {(showPrompt || showStakes) && (
-        <div className="flex w-full items-center justify-center gap-3 px-2 py-1 sm:w-auto sm:justify-start sm:py-0 [html[data-keyboard]_&]:w-auto [html[data-keyboard]_&]:shrink-0 [html[data-keyboard]_&]:py-0 max-[359px]:[html[data-keyboard]_&]:hidden">
+        <div
+          className={cn(
+            "flex w-full items-center justify-center gap-3 px-2 py-1 sm:w-auto sm:justify-start sm:py-0 [html[data-keyboard]_&]:w-auto [html[data-keyboard]_&]:shrink-0 [html[data-keyboard]_&]:py-0",
+            tidy
+              ? "max-sm:w-auto max-sm:px-0.5 max-sm:py-0"
+              : "max-[359px]:[html[data-keyboard]_&]:hidden",
+            tidy && !showStakes && "max-sm:hidden",
+          )}
+        >
           {showPrompt && (
-            <span className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
+            <span
+              className={cn(
+                "text-muted-foreground flex items-center gap-2 text-sm font-medium",
+                tidy && "max-sm:hidden",
+              )}
+            >
               <CircleHelp
                 className="size-4 shrink-0 text-[var(--lesson-icon)]"
                 aria-hidden="true"
@@ -365,7 +398,12 @@ export function DictationHelp({
               >
                 {/* The stars and, once they are all spent, the note that replaces them
                     share one cell, so the bar is as wide for either and never shifts. */}
-                <span className="col-start-1 row-start-1 flex items-center gap-1">
+                <span
+                  className={cn(
+                    "col-start-1 row-start-1 flex items-center gap-1",
+                    tidy && "max-sm:gap-0.5 max-sm:[&_svg]:size-[15px]",
+                  )}
+                >
                   {Array.from({ length: maxStars }, (_unused, index) => (
                     <StarPip
                       key={index}
@@ -426,6 +464,7 @@ export function DictationHelp({
           disabled={flying || showingWord || hintClosed}
           keepFocus={keepFocus}
           tone="helpful"
+          tidy={tidy}
           onRisk={setRisk}
           icon={
             <span ref={bulbRef} className="relative inline-flex">
@@ -451,6 +490,7 @@ export function DictationHelp({
           disabled={giveUpDisabled}
           keepFocus={keepFocus}
           tone="quiet"
+          tidy={tidy}
           icon={<Flag className="size-4" aria-hidden="true" />}
         >
           {giveUpLabel}
@@ -509,8 +549,11 @@ function StarPip({
         strokeDasharray={ghost ? "2.4 2.4" : undefined}
         className={cn(
           "size-[17px] transition-[fill,color] duration-300",
-          on ? "fill-accent text-accent" : "text-muted-foreground/50 fill-transparent",
-          ghost && "fill-accent/20 animate-pulse",
+          on
+            ? "fill-[var(--gold-star,var(--accent))] text-[var(--gold-star,var(--accent))]"
+            : "text-muted-foreground/50 fill-transparent",
+          ghost &&
+            "animate-pulse fill-[color-mix(in_oklab,var(--gold-star,var(--accent))_20%,transparent)]",
         )}
       />
     </motion.span>
@@ -526,6 +569,7 @@ function HelpAction({
   icon,
   ripple = 0,
   onRisk,
+  tidy = false,
   children,
 }: {
   onClick: () => void;
@@ -538,6 +582,8 @@ function HelpAction({
   /** Changes each time the bulb is lit: a ring ripples out of the button. */
   ripple?: number;
   onRisk?: (risk: boolean) => void;
+  /** Phone, tidy bar: Show the word is filled, Give up outlined, both clearly buttons. */
+  tidy?: boolean;
   children: ReactNode;
 }) {
   const reduced = useReducedMotion() ?? false;
@@ -562,6 +608,12 @@ function HelpAction({
         tone === "helpful"
           ? "bg-[var(--lesson-secondary)] text-[var(--lesson-icon)] ring-1 ring-[var(--lesson-primary)]/25 hover:bg-[var(--lesson-primary)] hover:text-white hover:ring-[var(--lesson-primary)]"
           : "text-muted-foreground hover:bg-muted hover:text-foreground",
+        tidy &&
+          "max-sm:h-11 max-sm:gap-1 max-sm:px-2.5 max-sm:text-[13px] max-sm:[html[data-keyboard]_&]:gap-1 max-sm:[html[data-keyboard]_&]:px-2.5",
+        tidy &&
+          (tone === "helpful"
+            ? "max-sm:bg-[var(--lesson-primary)] max-sm:text-[var(--brand-foreground)] max-sm:ring-0 max-sm:hover:text-[var(--brand-foreground)]"
+            : "max-sm:text-foreground max-sm:ring-border max-sm:bg-transparent max-sm:ring-1"),
       )}
     >
       {icon}

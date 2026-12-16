@@ -717,6 +717,8 @@ function CurrentLine({
   meanings?: Record<string, string>;
 }) {
   const { dir, locale, t } = useLocale();
+  /** typingHelpV2: on a phone the help bar is one tidy row (stars, Show the word, Give up). */
+  const tidyHelp = useFeatures().rollouts.typingHelpV2;
   const font = resolveSectionFontFamily(useLessonFontSettings(), "stories");
   const targets = useMemo(() => targetWordIndexes(step.typed, step.words), [step]);
   const given = useMemo(() => {
@@ -900,6 +902,7 @@ function CurrentLine({
         dir={dir}
         prompt={t.dictation.stuckPrompt}
         showPrompt={showPrompt}
+        tidy={tidyHelp}
         stars={liveStars}
         maxStars={capacity}
         showStakes

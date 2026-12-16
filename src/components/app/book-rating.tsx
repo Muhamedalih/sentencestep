@@ -103,7 +103,9 @@ export function BookRating({
                 "transition-colors",
                 isSignedIn ? "cursor-pointer" : "cursor-default",
                 !faces &&
-                  (star <= activeRating ? "text-[var(--lesson-xp)]" : "text-muted-foreground/40"),
+                  (star <= activeRating
+                    ? "text-[var(--gold-star,var(--lesson-xp))]"
+                    : "text-muted-foreground/40"),
               )}
             >
               {faces ? (

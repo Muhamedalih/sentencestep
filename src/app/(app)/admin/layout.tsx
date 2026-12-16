@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { EvenBackgroundStyle } from "@/components/layout/even-background-style";
+import { GoldStarsStyle } from "@/components/layout/gold-stars-style";
 import { IrisStyle } from "@/components/layout/iris-style";
 import { Button } from "@/components/ui/button";
 import { isEditorOrAdmin } from "@/lib/admin/access";
@@ -54,11 +55,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   }
 
   // The "evenBackground" and "irisTheme" permissions reach the admin pages too (the previews already get it through LearnerProviders).
-  const { evenBackground, irisTheme } = await getRolloutAccess();
+  const { evenBackground, irisTheme, goldStars } = await getRolloutAccess();
   return (
     <>
       {evenBackground && <EvenBackgroundStyle />}
       {irisTheme && <IrisStyle />}
+      {goldStars && <GoldStarsStyle />}
       {children}
     </>
   );

@@ -31,7 +31,9 @@ function Stars({ value }: { value: number }) {
           aria-hidden="true"
           className={cn(
             "size-4",
-            i <= value ? "text-primary fill-primary" : "text-muted-foreground/30",
+            i <= value
+              ? "fill-[var(--gold-star,var(--primary))] text-[var(--gold-star,var(--primary))]"
+              : "text-muted-foreground/30",
           )}
         />
       ))}
@@ -58,8 +60,8 @@ export default async function AdminGermanPage() {
         <h1 className="text-3xl font-semibold tracking-tight">German</h1>
         <p className="text-muted-foreground mt-1 max-w-3xl">
           The people who chose German as the language to learn, and how they reacted. Every figure
-          leaves out admins and editors. A choice is counted once per person (their account, or
-          else their browser), the first time they switch to German.
+          leaves out admins and editors. A choice is counted once per person (their account, or else
+          their browser), the first time they switch to German.
           {counter.countingSince
             ? ` Counting since ${formatAdminDateTime(counter.countingSince)} (Baghdad time).`
             : " Nobody has chosen German since the counter started."}

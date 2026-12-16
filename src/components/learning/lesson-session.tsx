@@ -1685,7 +1685,7 @@ export function LessonSession({
                     )}
                   >
                     {/* The one typing input for every sentence (see shared-input.tsx). Before the sentences so it is attached first. */}
-                    <SharedInputHost />
+                    <SharedInputHost refocus={features.rollouts.typingHelpV2} />
                     {sentence &&
                       (() => {
                         const quizQuestion = quiz?.questions[quiz.index];
