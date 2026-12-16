@@ -514,14 +514,14 @@ export function LessonCompletion({
               ? { icon: "home", label: t.mistakes.learningHome, href: "/learn" }
               : null
         }
+        practice={
+          isStory && onViewWords
+            ? { label: storyCopy.practiceWordsAgain, onClick: onViewWords }
+            : null
+        }
         footer={
           <>
             <GlowSaveLine status={saveStatus} onRetry={onRetrySave} />
-            {isStory && onViewWords ? (
-              <button type="button" onClick={onViewWords}>
-                {storyCopy.practiceWordsAgain}
-              </button>
-            ) : null}
             {isStory && hybridStar && accuracy >= 0.9 ? (
               <HybridMomentCard
                 moment="star"

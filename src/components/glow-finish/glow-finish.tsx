@@ -67,6 +67,8 @@ export interface GlowFinishProps {
   /** The language the browser voice reads the words in when a word has no clip. */
   wordsLang?: string;
   primary: GlowAction;
+  /** A practice of the target words: a small glowing round button in the words box's header. */
+  practice?: GlowAction | null;
   side?: (GlowAction & { icon: "again" | "share" | "home" }) | null;
   /** Small lines under the buttons: a failed save with its retry, a sign-in link… */
   footer?: ReactNode;
@@ -216,6 +218,11 @@ const CSS = `
 .gf-exh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .gf-exh span{font-size:13px;color:#8e8e93;font-weight:600}
 .gf-exh em{font-style:normal;font-size:11.5px;color:#5c5c63}
+.gf-exh:has(.gf-pr){align-items:center}
+.gf-pr{display:inline-flex;align-items:center;gap:8px;color:#c7c7cc;font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;background:none;border:0;padding:0;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gf-pr i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#ff6f92,#ff2d63);box-shadow:0 0 14px -2px #ff3d6e;transition:transform .12s}
+.gf-pr:active i{transform:scale(.9)}
+.gf-pr svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .gf-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
 .gf-chip{background:#2c2c2e;border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;align-items:flex-start;border:0;color:#fff;font:inherit;cursor:pointer;opacity:0;transform:translateY(8px) scale(.85)}
 .gf-chip.gf-pop{opacity:1;transform:none;transition:opacity .25s,transform .45s cubic-bezier(.3,1.4,.5,1),box-shadow .25s,background .25s}
@@ -230,6 +237,15 @@ const CSS = `
 .gf-sq:active{transform:translateY(3px);box-shadow:0 1px 0 #1c1c1e}
 .gf-foot{width:100%;margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:#8e8e93;text-align:center}
 .gf-foot a,.gf-foot button{color:#c7c7cc;text-decoration:underline;text-underline-offset:3px;background:none;border:0;font:inherit;cursor:pointer}
+/* Phone: less room above the emblem and between it and the title, so a page fits one screen. */
+@media (max-width:1023px){
+ .gf-in{padding-top:max(env(safe-area-inset-top),8px)}
+ .gf-hero{height:222px}
+ .gf-em{height:172px}
+ .gf-tap{bottom:0}
+ .gf-btns{padding-top:16px}
+ .gf-foot{margin-top:8px;gap:6px}
+}
 @media (min-width:1024px){
  .gf-in{max-width:none;width:640px;padding-bottom:40px}
  .gf-hero{height:330px}
@@ -362,6 +378,7 @@ export function GlowFinish({
   words = [],
   wordsLang = "en-US",
   primary,
+  practice,
   side,
   footer,
   big = false,
@@ -651,7 +668,19 @@ export function GlowFinish({
           <div className={`gf-ex gf-rise ${wordsOn ? "gf-on" : ""}`}>
             <div className="gf-exh">
               <span>{s.targetWords}</span>
-              <em>{s.tapToHear}</em>
+              {practice ? (
+                <ActionLink action={practice} className="gf-pr" ariaLabel={practice.label}>
+                  {s.practice}
+                  <i>
+                    <svg viewBox="0 0 24 24" aria-hidden>
+                      <rect x="3" y="6" width="18" height="12" rx="3" />
+                      <path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8" />
+                    </svg>
+                  </i>
+                </ActionLink>
+              ) : (
+                <em>{s.tapToHear}</em>
+              )}
             </div>
             <div className="gf-chips" dir="ltr">
               {words.map((word, i) => (
@@ -689,7 +718,15 @@ export function GlowFinish({
             </ActionLink>
           ) : null}
         </div>
-        {footer ? <div className={`gf-foot gf-rise ${btnsOn ? "gf-on" : ""}`}>{footer}</div> : null}
+        {footer || (practice && words.length === 0) ? (
+          <div className={`gf-foot gf-rise ${btnsOn ? "gf-on" : ""}`}>
+            {/* No words box to hold it: the practice stays reachable as a line here. */}
+            {practice && words.length === 0 ? (
+              <ActionLink action={practice} className="gf-pl">{practice.label}</ActionLink>
+            ) : null}
+            {footer}
+          </div>
+        ) : null}
       </div>
     </div>,
     host,

@@ -233,6 +233,7 @@ export function PassageCompletion({
           onSay: word.audioUrl ? () => speaker.speak(word) : undefined,
         }))}
         primary={wayOn ?? { label: backLabel, href: backHref }}
+        practice={wordsLink ? { label: t.passages.practiceWords, href: wordsLink.href } : null}
         side={{ icon: "again", label: t.passages.readAgain, onClick: onReadAgain }}
         footer={
           <>
@@ -246,7 +247,6 @@ export function PassageCompletion({
                 {guess.label}
               </button>
             )}
-            {wordsLink && <Link href={wordsLink.href}>{t.passages.practiceWords}</Link>}
             {wayOn && <Link href={backHref}>{backLabel}</Link>}
             {hybridMoment && (
               <HybridMomentCard
