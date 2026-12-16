@@ -3,6 +3,12 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
+import {
+  phoneTablistClass,
+  TabLink as UnderlineTabLink,
+  useUnderlineTabs,
+} from "@/components/app/stories-mobile-tabs";
+import { TabInk } from "@/components/app/tab-ink";
 import { useLocale } from "@/components/providers/locale-provider";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +28,28 @@ export function LibraryMobileTabs({
   className?: string;
 }) {
   const { t, dir } = useLocale();
+  // Permission tabsUnderline: the same text tabs and sliding line as Passages / Stories.
+  const underline = useUnderlineTabs();
+
+  if (underline) {
+    return (
+      <div
+        role="tablist"
+        data-swipe-tabs=""
+        aria-label={t.bookLibrary.heading}
+        dir={dir}
+        className={cn(phoneTablistClass(true), className)}
+      >
+        <UnderlineTabLink href="/learn/library" active={active === "books"} underline>
+          {t.bookLibrary.booksTabLabel}
+        </UnderlineTabLink>
+        <UnderlineTabLink href="/learn/library/novels" active={active === "novels"} underline>
+          {t.bookLibrary.novelsTabLabel}
+        </UnderlineTabLink>
+        <TabInk className="text-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div

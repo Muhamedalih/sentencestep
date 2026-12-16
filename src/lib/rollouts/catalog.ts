@@ -80,6 +80,7 @@ export const ROLLOUT_IDS = [
   "passageFinishFan",
   "homeBanners",
   "wordsPathV2",
+  "tabsUnderline",
   "episodeCorner",
   "seriesIntro",
   "seriesWords",
@@ -898,6 +899,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Only the look changes: the episodes, tasks, parts and levels are the same, and nothing new is read or written.",
       "Approved mock-up: option C of reports/home-boxes-mockup-2026-12-16.html.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  tabsUnderline: {
+    id: "tabsUnderline",
+    audience: "learner",
+    title: "Phone: the top tabs as Home's underlined tabs, with a line that slides",
+    description:
+      "On a phone, the two-tab switch at the top of Passages («نصوص الاستماع» / «المسلسلات»), Stories («القصص» / «الدروس», and the older Stories pair) and the Library takes the look of Home's tabs: two plain text tabs with a line under the open one, instead of the grey box with a raised tab. On every one of them, Home included, the line slides to the tab that opens, and during a sideways swipe it follows the finger toward the next tab before it settles there.",
+    notes: [
+      "Only the look changes: the tabs open the same pages and keep the same order.",
+      "With reduced motion the line jumps instead of sliding.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
