@@ -923,7 +923,7 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "The whole site takes one colour identity, «آيرس» from the identity proposal (reports/brand-identity-proposal-2026-12-16.html), in the exact periwinkle of the words path's «ابدأ الجزء» button (#7C8CFF with dark text in the dark theme, the same hue a step deeper, #5563DE, in the light theme). Every blue, sky, indigo, violet and purple the screens used becomes that one periwinkle, so the main buttons, open tabs, progress, chips and the phone menu's icon tiles match; one coral accent replaces the amber and yellow. The logo keeps its shape with a deep periwinkle tile. Page greys, greens for right answers, reds for wrong ones and the pictures keep their colours.",
     notes: [
       "Only colours change: every page, button and layout stays where it is.",
-      "Phase one: the brand tokens, the colour families the components use by name, Home's maps and the phone menu. Colours written straight into single screens follow in later rounds.",
+      "Phase one: the brand tokens, the colour families the components use by name, Home's maps and the phone menu. Phase two: Home's words box (laptop and phone) from green to deep periwinkle with a periwinkle button, the series strip from wine to a periwinkle night, the achievements tiles in one periwinkle, the install pop-up's gradient, and the gold of the subscribe reminder and the upgrade stars as the coral accent. The pink streak and bells stay pink.",
       "Replaces the graphite palette (graphiteTheme), which the owner tried and turned down on 2026-12-16.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],

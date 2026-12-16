@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import type { WordGroupSummary } from "@/types/word-lists";
 
 /** The banner's three fixed colours (it is the same in both themes): the band, its cream, and the dark green on the cream. */
-const BAND = "bg-[#1f4a39] text-[#f1efe6]";
+const BAND = "bg-[color:var(--th-band,#1f4a39)] text-[color:var(--th-band-ink,#f1efe6)]";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -122,7 +122,7 @@ export function WordsBanner({
           </span>
         </p>
         <span
-          className="rounded-lg bg-white/10 px-3 py-[5px] text-[13.5px] font-semibold text-[#c2e5d1]"
+          className="rounded-lg bg-white/10 px-3 py-[5px] text-[13.5px] font-semibold text-[color:var(--th-band-sub,#c2e5d1)]"
           dir="auto"
         >
           {s.going(summary.going)}
@@ -133,11 +133,11 @@ export function WordsBanner({
         <Link
           href={cta.href}
           prefetch={false}
-          className="me-5 rounded-xl bg-[#f3efe3] px-[26px] py-[13px] text-center text-base font-bold whitespace-nowrap text-[#17261e] shadow-[0_2px_0_rgba(0,0,0,0.18)] outline-none focus-visible:ring-2 focus-visible:ring-[#f3efe3] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1f4a39] xl:ms-auto xl:me-1"
+          className="me-5 rounded-xl bg-[color:var(--th-band-go,#f3efe3)] px-[26px] py-[13px] text-center text-base font-bold whitespace-nowrap text-[color:var(--th-band-go-ink,#17261e)] shadow-[0_2px_0_rgba(0,0,0,0.18)] outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--th-band-go,#f3efe3)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--th-band,#1f4a39)] xl:ms-auto xl:me-1"
         >
           <span dir="auto">{cta.label}</span>
           {cta.badge > 0 && (
-            <b className="ms-2 rounded-full bg-[#1f4a39] px-[9px] py-px text-[13.5px] font-extrabold text-[#f1efe6]">
+            <b className="ms-2 rounded-full bg-[color:var(--th-band,#1f4a39)] px-[9px] py-px text-[13.5px] font-extrabold text-[color:var(--th-band-ink,#f1efe6)]">
               {cta.badge}
             </b>
           )}
@@ -150,7 +150,7 @@ export function WordsBanner({
           className="hc-glow pointer-events-none absolute inset-y-0 end-0 w-[55%]"
           style={{
             background:
-              "radial-gradient(60% 70% at 70% 100%,rgba(194,229,209,0.20) 0%,rgba(194,229,209,0) 70%)",
+              "radial-gradient(60% 70% at 70% 100%,rgba(var(--th-band-glow,194,229,209),0.20) 0%,rgba(var(--th-band-glow,194,229,209),0) 70%)",
           }}
         />
       )}
@@ -255,7 +255,7 @@ function Book({
           prefetch={false}
           title={label}
           aria-label={label}
-          className="absolute inset-0 flex items-center justify-center rounded-t-[3px] outline-none before:absolute before:inset-x-0 before:top-3.5 before:h-[5px] before:bg-white/40 after:absolute after:inset-x-0 after:bottom-3.5 after:h-[5px] after:bg-white/40 focus-visible:ring-2 focus-visible:ring-[#f3efe3]"
+          className="absolute inset-0 flex items-center justify-center rounded-t-[3px] outline-none before:absolute before:inset-x-0 before:top-3.5 before:h-[5px] before:bg-white/40 after:absolute after:inset-x-0 after:bottom-3.5 after:h-[5px] after:bg-white/40 focus-visible:ring-2 focus-visible:ring-[color:var(--th-band-go,#f3efe3)]"
         >
           <span
             dir="ltr"

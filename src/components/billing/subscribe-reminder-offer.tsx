@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 const PLAN_NAME_KEYS = { "1m": "plan1m", "3m": "plan3m", "6m": "plan6m" } as const;
 
 /** The gold of Home's Premium strip: the badge and the picked plan only, so black and white stay the ground. */
-const GOLD = "#f2c94c";
+const GOLD = "var(--th-gold,#f2c94c)";
 
 /**
  * Step one of the subscribe reminder (permission subscribeReminder): the Black Friday pop-up's frame
@@ -50,7 +50,7 @@ export function SubscribeReminderOffer({
     <div className="relative flex flex-col">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-28 h-52 bg-[radial-gradient(closest-side,rgba(242,201,76,0.07),transparent_75%)]"
+        className="pointer-events-none absolute inset-x-0 -top-28 h-52 bg-[radial-gradient(closest-side,rgba(var(--th-gold-rgb,242,201,76),0.07),transparent_75%)]"
       />
       <div className="relative grid justify-items-center gap-1 text-center">
         <span
@@ -98,7 +98,11 @@ export function SubscribeReminderOffer({
             plan.id === "6m"
               ? { text: s.recommended, className: "bg-[#ff4d3d] text-white" }
               : plan.id === "3m"
-                ? { text: s.mostChosen, className: "bg-[#6f7dff] text-white" }
+                ? {
+                    text: s.mostChosen,
+                    className:
+                      "bg-[color:var(--th-chosen,#6f7dff)] text-[color:var(--th-chosen-ink,#fff)]",
+                  }
                 : null;
           return (
             <button
@@ -110,7 +114,7 @@ export function SubscribeReminderOffer({
               className={cn(
                 "relative flex items-center gap-3 rounded-[14px] border bg-[#16161e] px-3 pt-3.5 pb-2.5 text-start transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white",
                 checked
-                  ? "border-[rgba(242,201,76,0.55)] shadow-[inset_0_0_0_1px_rgba(242,201,76,0.55)]"
+                  ? "border-[rgba(var(--th-gold-rgb,242,201,76),0.55)] shadow-[inset_0_0_0_1px_rgba(var(--th-gold-rgb,242,201,76),0.55)]"
                   : "border-[#2a2a36] hover:border-[#44445a]",
               )}
             >
