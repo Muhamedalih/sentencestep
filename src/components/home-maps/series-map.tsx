@@ -389,95 +389,149 @@ export function SeriesMap({
       ? s.firstFree
       : s.finishedOf(states.filter((state) => state === "done").length, series.total);
 
-  return (
-    <>
-      <section className={styles.strip} dir={dir} data-browsing={own ? undefined : ""}>
-        {active && (
-          <span className={styles.art}>
-            <Cover seriesId={active.id} view="22 130 156 117" />
-          </span>
-        )}
-        <div className={styles.head}>
-          <span className={styles.tag}>
-            {own ? (day ? corner.top.chip : corner.chip) : s.browsing}
-          </span>
-          <button
-            type="button"
-            className={styles.levelChip}
-            aria-expanded={picking}
-            aria-label={`${s.pickLevel}: ${cefrLevelCode(level)}`}
-            onClick={() => setPicking((was) => !was)}
-          >
-            <MapIcon name="down" size={14} />
-            {cefrLevelCode(level)}
+  const levelPick = picking && (
+    <div className={styles.pick} role="group" aria-label={s.pickLevel}>
+      {MAP_LEVELS.map((one) => (
+        <button key={one} type="button" aria-pressed={one === level} onClick={() => choose(one)}>
+          <b>{cefrLevelCode(one)}</b>
+          <small dir="auto">
+            {one === data.own
+              ? s.yourLevel
+              : s.seriesCount(data.series.filter((series) => series.level === one).length)}
+          </small>
+        </button>
+      ))}
+    </div>
+  );
+
+  // Permission homeBanners: the day's box as one coloured banner (option C of the 2026-12-16 mock-up).
+  const tag = own ? (day ? corner.top.chip : corner.chip) : s.browsing;
+  const bannerEpisode = day
+    ? day.finished && day.nextPassageId
+      ? day.number + 1
+      : day.number
+    : (shown?.number ?? null);
+  const banner = (
+    <section className={styles.duo} data-tone="series" dir={dir}>
+      <div className={styles.duoRow}>
+        <div className={styles.duoText}>
+          <div className={styles.duoEye}>
+            <button
+              type="button"
+              className={styles.duoChip}
+              aria-expanded={picking}
+              aria-label={`${s.pickLevel}: ${cefrLevelCode(level)}`}
+              onClick={() => setPicking((was) => !was)}
+            >
+              {cefrLevelCode(level)}
+              <MapIcon name="down" size={12} />
+            </button>
+            <span>
+              {active && bannerEpisode
+                ? `${tag} · ${s.episodeOf(bannerEpisode, active.total)}`
+                : tag}
+            </span>
+          </div>
+          <button type="button" className={styles.duoMain} onClick={openBox}>
+            <b className={styles.duoTitle}>{title}</b>
+            <span className={styles.duoSub} aria-hidden="true">
+              {pills.map((pill, index) => (
+                <span key={`${index}-${pill.name}`} data-state={pill.state}>
+                  <i>{pill.state === "done" ? <MapIcon name="check" size={10} /> : index + 1}</i>
+                  {pill.name}
+                </span>
+              ))}
+            </span>
           </button>
         </div>
-        {picking && (
-          <div className={styles.pick} role="group" aria-label={s.pickLevel}>
-            {MAP_LEVELS.map((one) => (
-              <button
-                key={one}
-                type="button"
-                aria-pressed={one === level}
-                onClick={() => choose(one)}
-              >
-                <b>{cefrLevelCode(one)}</b>
-                <small dir="auto">
-                  {one === data.own
-                    ? s.yourLevel
-                    : s.seriesCount(data.series.filter((series) => series.level === one).length)}
-                </small>
-              </button>
-            ))}
-          </div>
-        )}
-        <button type="button" className={styles.row} onClick={openBox}>
+        <button
+          type="button"
+          className={styles.duoGo}
+          aria-label={[title, line].filter(Boolean).join(", ")}
+          onClick={openBox}
+        >
+          <MapIcon name="book" size={24} />
+        </button>
+      </div>
+      {levelPick}
+    </section>
+  );
+
+  return (
+    <>
+      {rollouts.homeBanners ? (
+        banner
+      ) : (
+        <section className={styles.strip} dir={dir} data-browsing={own ? undefined : ""}>
           {active && (
-            <span className={styles.cov}>
-              <Cover seriesId={active.id} />
+            <span className={styles.art}>
+              <Cover seriesId={active.id} view="22 130 156 117" />
             </span>
           )}
-          <span className={styles.meta}>
-            <b>{title}</b>
-            <span>{line}</span>
-          </span>
-          <span className={styles.dayRing} dir="ltr">
-            <svg viewBox="0 0 42 42" aria-hidden="true">
-              <circle
-                cx="21"
-                cy="21"
-                r="18"
-                fill="none"
-                stroke="var(--lu-strip-ring-track,#34363d)"
-                strokeWidth="3"
-              />
-              {ringDone > 0 && (
+          <div className={styles.head}>
+            <span className={styles.tag}>
+              {own ? (day ? corner.top.chip : corner.chip) : s.browsing}
+            </span>
+            <button
+              type="button"
+              className={styles.levelChip}
+              aria-expanded={picking}
+              aria-label={`${s.pickLevel}: ${cefrLevelCode(level)}`}
+              onClick={() => setPicking((was) => !was)}
+            >
+              <MapIcon name="down" size={14} />
+              {cefrLevelCode(level)}
+            </button>
+          </div>
+          {levelPick}
+          <button type="button" className={styles.row} onClick={openBox}>
+            {active && (
+              <span className={styles.cov}>
+                <Cover seriesId={active.id} />
+              </span>
+            )}
+            <span className={styles.meta}>
+              <b>{title}</b>
+              <span>{line}</span>
+            </span>
+            <span className={styles.dayRing} dir="ltr">
+              <svg viewBox="0 0 42 42" aria-hidden="true">
                 <circle
                   cx="21"
                   cy="21"
                   r="18"
                   fill="none"
-                  stroke="#4cb868"
+                  stroke="var(--lu-strip-ring-track,#34363d)"
                   strokeWidth="3"
-                  strokeDasharray={`${((ringLength * ringDone) / Math.max(1, ringTotal)).toFixed(1)} ${ringLength.toFixed(1)}`}
-                  transform="rotate(-90 21 21)"
                 />
-              )}
-            </svg>
-            <span style={{ position: "relative" }}>
-              {ringDone}/{ringTotal}
+                {ringDone > 0 && (
+                  <circle
+                    cx="21"
+                    cy="21"
+                    r="18"
+                    fill="none"
+                    stroke="#4cb868"
+                    strokeWidth="3"
+                    strokeDasharray={`${((ringLength * ringDone) / Math.max(1, ringTotal)).toFixed(1)} ${ringLength.toFixed(1)}`}
+                    transform="rotate(-90 21 21)"
+                  />
+                )}
+              </svg>
+              <span style={{ position: "relative" }}>
+                {ringDone}/{ringTotal}
+              </span>
             </span>
-          </span>
-        </button>
-        <div className={styles.pills} aria-hidden="true">
-          {pills.map((pill, index) => (
-            <span key={`${index}-${pill.name}`} data-state={pill.state}>
-              <b>{pill.state === "done" ? "✓" : index + 1}</b>
-              <em>{pill.name}</em>
-            </span>
-          ))}
-        </div>
-      </section>
+          </button>
+          <div className={styles.pills} aria-hidden="true">
+            {pills.map((pill, index) => (
+              <span key={`${index}-${pill.name}`} data-state={pill.state}>
+                <b>{pill.state === "done" ? "✓" : index + 1}</b>
+                <em>{pill.name}</em>
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
 
       {!own && (
         <button type="button" className={styles.back} dir={dir} onClick={() => choose(data.own)}>

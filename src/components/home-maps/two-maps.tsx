@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { preloadWordProgress } from "@/hooks/use-word-progress";
 import { homeMapsStrings } from "@/lib/home-maps/strings";
@@ -34,6 +35,8 @@ export function TwoMaps({
   const { locale } = useLocale();
   const s = homeMapsStrings(locale);
   const userId = useAuthUserId();
+  // Permission homeBanners: plain text tabs with a line under the open one.
+  const duo = useFeatures().rollouts.homeBanners;
   const [tab, setTab] = useState<MapTab>(initialTab);
   const [wordsOpened, setWordsOpened] = useState(initialTab === "words");
 
@@ -67,7 +70,13 @@ export function TwoMaps({
   return (
     <div className={styles.page}>
       {banners}
-      <div className={styles.tabs} role="tablist" data-swipe-tabs="" aria-label={s.tabs.label}>
+      <div
+        className={styles.tabs}
+        data-duo={duo ? "" : undefined}
+        role="tablist"
+        data-swipe-tabs=""
+        aria-label={s.tabs.label}
+      >
         {button("series", "film")}
         {button("words", "words")}
       </div>

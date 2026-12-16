@@ -31,6 +31,12 @@ const PATHS = {
   ),
   down: <path d="M6 9l6 6 6-6" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  book: (
+    <>
+      <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" />
+      <path d="M4 19V5" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type MapIconName = keyof typeof PATHS;
