@@ -15,7 +15,8 @@ import { cefrLevelCode } from "@/lib/levels";
 import styles from "./home-maps.module.css";
 import { MapIcon } from "./icons";
 
-const KINDS: readonly StopKind[] = ["story", "video", "text"];
+/** Every stop is a text from Passages. */
+const KINDS: readonly StopKind[] = ["text"];
 
 /**
  * The Admin's editor of one series' stops, from the bottom of the phone: six places, and for each the
@@ -32,7 +33,7 @@ export function StopsEditor({ series, onClose }: { series: MapSeries; onClose: (
   const [places, setPlaces] = useState<StopPin[]>([]);
   const [problem, setProblem] = useState<"load" | "save" | null>(null);
   const [place, setPlace] = useState<number | null>(null);
-  const [kind, setKind] = useState<StopKind>("story");
+  const [kind, setKind] = useState<StopKind>("text");
   const [level, setLevel] = useState(series.level);
   const [search, setSearch] = useState("");
   const [saving, startSaving] = useTransition();
@@ -191,18 +192,20 @@ export function StopsEditor({ series, onClose }: { series: MapSeries; onClose: (
                 {e.none}
               </button>
             </div>
-            <div className={styles.choices}>
-              {KINDS.map((one) => (
-                <button
-                  key={one}
-                  type="button"
-                  aria-pressed={one === kind}
-                  onClick={() => setKind(one)}
-                >
-                  {s.stop[one]}
-                </button>
-              ))}
-            </div>
+            {KINDS.length > 1 && (
+              <div className={styles.choices}>
+                {KINDS.map((one) => (
+                  <button
+                    key={one}
+                    type="button"
+                    aria-pressed={one === kind}
+                    onClick={() => setKind(one)}
+                  >
+                    {s.stop[one]}
+                  </button>
+                ))}
+              </div>
+            )}
             <input
               type="search"
               className={styles.editorSearch}

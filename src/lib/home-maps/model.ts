@@ -1,7 +1,7 @@
 /**
  * The rules of the phone's series map (permission phoneTwoMaps): which series stand under a level,
  * which of them is the path being walked, what state each episode's circle is in and which short
- * story, video or text is the stop between two episodes. Pure and client-safe: the reads are in
+ * text is the stop between two episodes. Pure and client-safe: the reads are in
  * load.ts.
  */
 
@@ -121,34 +121,59 @@ export interface TextStop {
 }
 
 /**
- * The automatic stops of every series: six texts from Passages at the series' own level (A1 series
- * take A1 texts, B2 series B2 texts), the level's next series going on where the one before it ended,
- * so two series of a level do not share texts while there are enough. A level with too few texts is
- * topped up from the other half of its map level (A1 with A2), then starts again from its first text;
- * none at all leaves the places empty. `texts` is in the order to give them (open ones first).
+ * Where `count` stops stand among a series' places, spread evenly: as many as the places, one after
+ * every episode; half of them, one after every second episode; fewer, further apart.
+ */
+export function spreadPlaces(count: number, places: number = STOP_ORDER.length): number[] {
+  const n = Math.max(0, Math.min(places, Math.floor(count)));
+  return Array.from({ length: n }, (_, j) => Math.floor(((j + 0.5) * places) / n));
+}
+
+/**
+ * The automatic stops of every series: texts from Passages at the series' own level only (A1 series
+ * take A1 texts, B2 series B2 texts; a level with no text of its own at all shares its map level's,
+ * A1 with A2), and never one text twice. The level's texts are shared out between its series in turn,
+ * each a slice of its own; where a level has fewer texts than places, a series gets fewer stops,
+ * spread along its path (one every two episodes, or further apart), never repeats. `texts` is in the
+ * order to give them (open ones first).
  */
 export function seriesTextStops(
   all: readonly Pick<MapSeries, "id" | "cefr">[],
   texts: readonly TextStop[],
 ): Record<string, (MapStop | null)[]> {
-  const result: Record<string, (MapStop | null)[]> = {};
-  const turn = new Map<PassageLevel, number>();
+  const places = STOP_ORDER.length;
+  const poolOf = (cefr: PassageLevel) =>
+    texts.some((one) => one.cefr === cefr) ? cefr : `map-${levelOfCefr(cefr)}`;
+  const pools = new Map<string, { texts: TextStop[]; series: string[] }>();
   for (const series of all) {
-    const exact = texts.filter((one) => one.cefr === series.cefr);
-    const list =
-      exact.length >= STOP_ORDER.length
-        ? exact
-        : [
-            ...exact,
-            ...texts.filter(
-              (one) => one.cefr !== series.cefr && one.level === levelOfCefr(series.cefr),
-            ),
-          ];
-    const k = turn.get(series.cefr) ?? 0;
-    turn.set(series.cefr, k + 1);
-    result[series.id] = STOP_ORDER.map((_, index) =>
-      list.length === 0 ? null : list[(k * STOP_ORDER.length + index) % list.length]!.stop,
-    );
+    const key = poolOf(series.cefr);
+    let pool = pools.get(key);
+    if (!pool) {
+      pool = {
+        texts: key.startsWith("map-")
+          ? texts.filter((one) => one.level === levelOfCefr(series.cefr))
+          : texts.filter((one) => one.cefr === series.cefr),
+        series: [],
+      };
+      pools.set(key, pool);
+    }
+    pool.series.push(series.id);
+  }
+  const result: Record<string, (MapStop | null)[]> = {};
+  for (const pool of pools.values()) {
+    const m = pool.series.length;
+    const total = Math.min(pool.texts.length, m * places);
+    let from = 0;
+    pool.series.forEach((id, k) => {
+      const count = Math.floor(total / m) + (k < total % m ? 1 : 0);
+      const slice = pool.texts.slice(from, from + count);
+      from += count;
+      const row: (MapStop | null)[] = Array.from({ length: places }, () => null);
+      spreadPlaces(slice.length, places).forEach((at, j) => {
+        row[at] = slice[j]!.stop;
+      });
+      result[id] = row;
+    });
   }
   return result;
 }
