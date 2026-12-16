@@ -203,6 +203,25 @@ const SCREENS = {
   "th-chosen": "#7c8cff",
   "th-chosen-ink": "#10131f",
   "th-star": "#ec9479",
+  // the achievements card beside the words box: one periwinkle tile for every count, the level tag coral
+  "th-ach-fill": "#232845",
+  "th-ach-ink": "#abb6ff",
+  "th-ach-tag": "#ec9479",
+  "th-pr-video": "#abb6ff",
+  // the series strip at the top of the laptop Home and the episode corner: wine and red become periwinkle
+  "th-ep-red": "#4b57b8",
+  "th-ep-red-bright": "#7c8cff",
+  "th-ep-red-soft": "#232845",
+  "th-ep-red-edge": "#3a4390",
+  "th-ep-red-ink": "#e3e7ff",
+  "th-ep-red-note": "#abb6ff",
+  "th-ts-edge":
+    "linear-gradient(110deg,rgba(203,210,255,.38),rgba(120,150,210,.22) 35%,rgba(255,255,255,.06) 60%,rgba(124,140,255,.35))",
+  "th-ts-chip": "rgba(35,40,69,.85)",
+  "th-ts-pill-now": "rgba(35,40,69,.8)",
+  "th-ts-now-card": "linear-gradient(180deg,rgba(35,40,69,.9),rgba(20,23,44,.9))",
+  "th-ts-now-icon": "rgba(124,140,255,.18)",
+  "th-ts-now-ring": "rgba(124,140,255,.12)",
 };
 
 const css = [
