@@ -722,7 +722,9 @@ export function GlowFinish({
           <div className={`gf-foot gf-rise ${btnsOn ? "gf-on" : ""}`}>
             {/* No words box to hold it: the practice stays reachable as a line here. */}
             {practice && words.length === 0 ? (
-              <ActionLink action={practice} className="gf-pl">{practice.label}</ActionLink>
+              <ActionLink action={practice} className="gf-pl">
+                {practice.label}
+              </ActionLink>
             ) : null}
             {footer}
           </div>
