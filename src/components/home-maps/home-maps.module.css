@@ -1156,6 +1156,13 @@
   border-bottom-color: currentColor;
   box-shadow: none;
 }
+/* Permission tabsUnderline: the line under the open tab is one sliding piece (TabInk), not the tab's border. */
+.tabs[data-ink] button[aria-selected="true"] {
+  border-bottom-color: transparent;
+}
+.tabInk {
+  color: var(--m-text);
+}
 .duo {
   position: relative;
   overflow: hidden;

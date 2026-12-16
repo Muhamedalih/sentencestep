@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 
+import { TabInk } from "@/components/app/tab-ink";
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
@@ -36,7 +37,10 @@ export function TwoMaps({
   const s = homeMapsStrings(locale);
   const userId = useAuthUserId();
   // Permission homeBanners: plain text tabs with a line under the open one.
-  const duo = useFeatures().rollouts.homeBanners;
+  const rollouts = useFeatures().rollouts;
+  // Permission tabsUnderline: the same text tabs, with the line as one piece that slides (and follows a swipe).
+  const ink = rollouts.tabsUnderline;
+  const duo = rollouts.homeBanners || ink;
   const [tab, setTab] = useState<MapTab>(initialTab);
   const [wordsOpened, setWordsOpened] = useState(initialTab === "words");
 
@@ -73,12 +77,14 @@ export function TwoMaps({
       <div
         className={styles.tabs}
         data-duo={duo ? "" : undefined}
+        data-ink={ink ? "" : undefined}
         role="tablist"
         data-swipe-tabs=""
         aria-label={s.tabs.label}
       >
         {button("series", "film")}
         {button("words", "words")}
+        {ink && <TabInk className={styles.tabInk} />}
       </div>
       <div
         role="tabpanel"

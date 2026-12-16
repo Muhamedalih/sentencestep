@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 
 import { LinkPendingMarker } from "@/components/app/link-pending-marker";
+import { TabInk } from "@/components/app/tab-ink";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useDeferredPrefetch } from "@/hooks/use-deferred-prefetch";
 import { useIntentPrefetch } from "@/hooks/use-intent-prefetch";
@@ -32,6 +34,7 @@ export function StoriesMobileTabs({
   className?: string;
 }) {
   const { t, dir } = useLocale();
+  const underline = useUnderlineTabs();
   useDeferredPrefetch([active === "longer" ? "/learn/stories" : "/learn/normal"], 0);
 
   return (
@@ -40,31 +43,65 @@ export function StoriesMobileTabs({
       data-swipe-tabs=""
       aria-label={t.nav.stories}
       dir={dir}
-      className={cn(
-        "bg-muted/60 ring-border/50 grid w-full grid-cols-2 gap-0.5 rounded-2xl p-1 ring-1 md:hidden",
-        className,
-      )}
+      className={cn(phoneTablistClass(underline), className)}
     >
-      <TabLink href="/learn/normal" active={active === "longer"}>
+      <TabLink href="/learn/normal" active={active === "longer"} underline={underline}>
         {t.storiesHub.longerTab}
       </TabLink>
-      <TabLink href="/learn/stories" active={active === "simplified"}>
+      <TabLink href="/learn/stories" active={active === "simplified"} underline={underline}>
         {t.storiesHub.simplifiedTab}
       </TabLink>
+      {underline && <TabInk className="text-foreground" />}
     </div>
   );
+}
+
+/** Permission tabsUnderline: the phone's two-tab switches take the look of Home's tabs (text, and a line that slides). */
+export function useUnderlineTabs(): boolean {
+  return useFeatures().rollouts.tabsUnderline;
+}
+
+/** The tablist of a phone two-tab switch: the grey box with a raised tab, or (tabsUnderline) Home's text tabs over a thin rule. */
+export function phoneTablistClass(underline: boolean): string {
+  return underline
+    ? "border-border/70 relative grid w-full grid-cols-2 border-b md:hidden"
+    : "bg-muted/60 ring-border/50 grid w-full grid-cols-2 gap-0.5 rounded-2xl p-1 ring-1 md:hidden";
 }
 
 export function TabLink({
   href,
   active,
+  underline = false,
   children,
 }: {
   href: string;
   active: boolean;
+  /** Permission tabsUnderline: plain text; the line under the open tab is the tablist's TabInk. */
+  underline?: boolean;
   children: ReactNode;
 }) {
   const intent = useIntentPrefetch(href);
+
+  if (underline) {
+    return (
+      <Link
+        href={href}
+        prefetch={false}
+        role="tab"
+        aria-selected={active}
+        {...intent}
+        className={cn(
+          "focus-visible:ring-ring flex min-h-11 items-center justify-center px-2 py-1.5 text-center text-[15px] leading-snug font-bold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset",
+          // Pressed: the text lights at once while the next page loads (the line is already sliding over).
+          "has-[[data-pending]]:text-foreground",
+          active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+        )}
+      >
+        {children}
+        <LinkPendingMarker />
+      </Link>
+    );
+  }
 
   return (
     <Link

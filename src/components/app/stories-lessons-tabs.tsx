@@ -1,6 +1,7 @@
 "use client";
 
-import { TabLink } from "@/components/app/stories-mobile-tabs";
+import { phoneTablistClass, TabLink, useUnderlineTabs } from "@/components/app/stories-mobile-tabs";
+import { TabInk } from "@/components/app/tab-ink";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useDeferredPrefetch } from "@/hooks/use-deferred-prefetch";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,7 @@ export function StoriesLessonsTabs({
   className?: string;
 }) {
   const { t, dir } = useLocale();
+  const underline = useUnderlineTabs();
   useDeferredPrefetch([active === "stories" ? "/learn/path" : "/learn/stories"], 0);
 
   return (
@@ -26,17 +28,15 @@ export function StoriesLessonsTabs({
       data-swipe-tabs=""
       aria-label={t.nav.stories}
       dir={dir}
-      className={cn(
-        "bg-muted/60 ring-border/50 grid w-full grid-cols-2 gap-0.5 rounded-2xl p-1 ring-1 md:hidden",
-        className,
-      )}
+      className={cn(phoneTablistClass(underline), className)}
     >
-      <TabLink href="/learn/stories" active={active === "stories"}>
+      <TabLink href="/learn/stories" active={active === "stories"} underline={underline}>
         {t.nav.stories}
       </TabLink>
-      <TabLink href="/learn/path" active={active === "lessons"}>
+      <TabLink href="/learn/path" active={active === "lessons"} underline={underline}>
         {t.mobilePath.navLessons}
       </TabLink>
+      {underline && <TabInk className="text-foreground" />}
     </div>
   );
 }
