@@ -81,7 +81,7 @@ export const ROLLOUT_IDS = [
   "homeBanners",
   "wordsPathV2",
   "tabsUnderline",
-  "graphiteTheme",
+  "irisTheme",
   "episodeCorner",
   "seriesIntro",
   "seriesWords",
@@ -915,15 +915,16 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
-  graphiteTheme: {
-    id: "graphiteTheme",
+  irisTheme: {
+    id: "irisTheme",
     audience: "learner",
-    title: "Colours: one identity, the graphite palette",
+    title: "Colours: one identity, the iris (periwinkle) palette",
     description:
-      "The whole site takes one colour identity, the «فحمي» palette of the identity proposal (reports/brand-identity-proposal-2026-12-16.html): a soft black for the main buttons, the open tab and progress (light grey in the dark theme), one warm coral accent for the flame and the happy moments instead of the amber, a calm sage for right answers and a soft red for wrong ones, on neutral greys. The blues, violets, indigos and purples the screens used are drawn in the same greys, so buttons, boxes, pop-ups and the phone menu's icon tiles match. The logo keeps its shape and takes the graphite ink. Pictures (story, word and series covers) keep their own colours.",
+      "The whole site takes one colour identity, «آيرس» from the identity proposal (reports/brand-identity-proposal-2026-12-16.html), in the exact periwinkle of the words path's «ابدأ الجزء» button (#7C8CFF with dark text in the dark theme, the same hue a step deeper, #5563DE, in the light theme). Every blue, sky, indigo, violet and purple the screens used becomes that one periwinkle, so the main buttons, open tabs, progress, chips and the phone menu's icon tiles match; one coral accent replaces the amber and yellow. The logo keeps its shape with a deep periwinkle tile. Page greys, greens for right answers, reds for wrong ones and the pictures keep their colours.",
     notes: [
       "Only colours change: every page, button and layout stays where it is.",
-      "Phase one: the site's colour tokens, the colour families the components use by name, Home's maps and the phone menu. Colours written straight into single screens follow in later rounds.",
+      "Phase one: the brand tokens, the colour families the components use by name, Home's maps and the phone menu. Colours written straight into single screens follow in later rounds.",
+      "Replaces the graphite palette (graphiteTheme), which the owner tried and turned down on 2026-12-16.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

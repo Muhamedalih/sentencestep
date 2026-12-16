@@ -7,21 +7,21 @@
   --m-text: var(--foreground);
   --m-dim: var(--muted-foreground);
   --m-track: #e9ebf0;
-  --m-on: var(--gt-m-on, #dfe3fb);
-  --m-on-ink: var(--gt-m-on-ink, #3544a8);
+  --m-on: var(--th-m-on, #dfe3fb);
+  --m-on-ink: var(--th-m-on-ink, #3544a8);
   --m-ring: #d9dce3;
   --m-dots: #c3c7d0;
   --m-row: #eef0f4;
   --m-line: rgba(0, 0, 0, 0.1);
   --m-off: #757a85;
-  --m-ok: var(--gt-m-ok, #2f9e52);
-  --m-blue: var(--gt-m-blue, #5b6cf0);
-  --m-red: var(--gt-m-red, #d4525b);
-  --m-stop: var(--gt-m-stop, #eaedfb);
-  --m-stop-edge: var(--gt-m-stop-edge, #8f9be6);
+  --m-ok: var(--th-m-ok, #2f9e52);
+  --m-blue: var(--th-m-blue, #5b6cf0);
+  --m-red: var(--th-m-red, #d4525b);
+  --m-stop: var(--th-m-stop, #eaedfb);
+  --m-stop-edge: var(--th-m-stop-edge, #8f9be6);
   --m-stop-quiet: #f0f1f4;
   --m-stop-quiet-edge: #cfd2d9;
-  --m-stop-done: var(--gt-m-stop-done, #e1f3e6);
+  --m-stop-done: var(--th-m-stop-done, #e1f3e6);
   --m-badge: #d6dae2;
   --m-badge-ink: #2a2d34;
   max-width: 440px;
@@ -32,21 +32,21 @@
 :global(.dark) .page {
   --m-dim: #8b8f97;
   --m-track: #0d0d0e;
-  --m-on: var(--gt-m-on, #262c52);
-  --m-on-ink: var(--gt-m-on-ink, #aab6ff);
+  --m-on: var(--th-m-on, #262c52);
+  --m-on-ink: var(--th-m-on-ink, #aab6ff);
   --m-ring: #2b2d33;
   --m-dots: #34363d;
   --m-row: #1b1c1f;
   --m-line: rgba(255, 255, 255, 0.09);
   --m-off: #777b83;
-  --m-ok: var(--gt-m-ok, #4cb868);
-  --m-blue: var(--gt-m-blue, #7c8cff);
-  --m-red: var(--gt-m-red, #e2636b);
-  --m-stop: var(--gt-m-stop, #1b2036);
-  --m-stop-edge: var(--gt-m-stop-edge, #4a569f);
+  --m-ok: var(--th-m-ok, #4cb868);
+  --m-blue: var(--th-m-blue, #7c8cff);
+  --m-red: var(--th-m-red, #e2636b);
+  --m-stop: var(--th-m-stop, #1b2036);
+  --m-stop-edge: var(--th-m-stop-edge, #4a569f);
   --m-stop-quiet: #1c1d20;
   --m-stop-quiet-edge: #36383e;
-  --m-stop-done: var(--gt-m-stop-done, #16301f);
+  --m-stop-done: var(--th-m-stop-done, #16301f);
   --m-badge: #2d2f36;
   --m-badge-ink: #d7dae0;
 }
@@ -738,36 +738,36 @@
 
 /* a grammar stop on a topic's path (permission wordStops): a turned square with «Aa» */
 .page {
-  --w-stop: var(--gt-w-stop, #eef0fb);
-  --w-stop-edge: var(--gt-w-stop-edge, #7f8ce0);
-  --w-stop-ink: var(--gt-w-stop-ink, #3544a8);
-  --w-stop-done: var(--gt-w-stop-done, #e1f3e6);
-  --w-stop-done-edge: var(--gt-w-stop-done-edge, #2f9e52);
-  --w-stop-done-ink: var(--gt-w-stop-done-ink, #1f7a3c);
+  --w-stop: var(--th-w-stop, #eef0fb);
+  --w-stop-edge: var(--th-w-stop-edge, #7f8ce0);
+  --w-stop-ink: var(--th-w-stop-ink, #3544a8);
+  --w-stop-done: var(--th-w-stop-done, #e1f3e6);
+  --w-stop-done-edge: var(--th-w-stop-done-edge, #2f9e52);
+  --w-stop-done-ink: var(--th-w-stop-done-ink, #1f7a3c);
   --w-stop-skip: #f4f5fa;
-  --w-stop-skip-edge: var(--gt-w-stop-skip-edge, #8f96c4);
+  --w-stop-skip-edge: var(--th-w-stop-skip-edge, #8f96c4);
   --w-stop-off: #f0f1f4;
   --w-stop-off-edge: #cfd2d9;
   --w-stop-off-ink: #9a9ea8;
-  --w-stop-title: var(--gt-w-stop-title, #2d3480);
-  --w-stop-chip: var(--gt-w-stop-chip, #eceefb);
-  --w-stop-chip-ink: var(--gt-w-stop-chip-ink, #4a55a8);
+  --w-stop-title: var(--th-w-stop-title, #2d3480);
+  --w-stop-chip: var(--th-w-stop-chip, #eceefb);
+  --w-stop-chip-ink: var(--th-w-stop-chip-ink, #4a55a8);
 }
 :global(.dark) .page {
-  --w-stop: var(--gt-w-stop, #1b2036);
-  --w-stop-edge: var(--gt-w-stop-edge, #4a569f);
-  --w-stop-ink: var(--gt-w-stop-ink, #c3cbff);
-  --w-stop-done: var(--gt-w-stop-done, #16301f);
-  --w-stop-done-edge: var(--gt-w-stop-done-edge, #4cb868);
-  --w-stop-done-ink: var(--gt-w-stop-done-ink, #8fe0a6);
+  --w-stop: var(--th-w-stop, #1b2036);
+  --w-stop-edge: var(--th-w-stop-edge, #4a569f);
+  --w-stop-ink: var(--th-w-stop-ink, #c3cbff);
+  --w-stop-done: var(--th-w-stop-done, #16301f);
+  --w-stop-done-edge: var(--th-w-stop-done-edge, #4cb868);
+  --w-stop-done-ink: var(--th-w-stop-done-ink, #8fe0a6);
   --w-stop-skip: #15171f;
-  --w-stop-skip-edge: var(--gt-w-stop-skip-edge, #5a6196);
+  --w-stop-skip-edge: var(--th-w-stop-skip-edge, #5a6196);
   --w-stop-off: #1a1b1e;
   --w-stop-off-edge: #34363c;
   --w-stop-off-ink: #5f636b;
-  --w-stop-title: var(--gt-w-stop-title, #dfe3ff);
-  --w-stop-chip: var(--gt-w-stop-chip, #1f2233);
-  --w-stop-chip-ink: var(--gt-w-stop-chip-ink, #aab3e8);
+  --w-stop-title: var(--th-w-stop-title, #dfe3ff);
+  --w-stop-chip: var(--th-w-stop-chip, #1f2233);
+  --w-stop-chip-ink: var(--th-w-stop-chip-ink, #aab3e8);
 }
 .wordStop {
   position: absolute;
