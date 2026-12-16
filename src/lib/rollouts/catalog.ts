@@ -77,6 +77,7 @@ export const ROLLOUT_IDS = [
   "blackFriday",
   "passageFinish",
   "passageFinishFan",
+  "homeBanners",
   "episodeCorner",
   "seriesIntro",
   "seriesWords",
@@ -869,6 +870,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Only the page's look changes: the answers, the words lesson, the series guess and every save are untouched.",
       "Takes the place of «Passages: the new finish page» for the people it is open to; the season finale keeps its own page.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  homeBanners: {
+    id: "homeBanners",
+    audience: "learner",
+    title: "Phone Home: Duolingo-style tabs and banners",
+    description:
+      "On the phone's two-maps Home, the «المسلسلات» / «المفردات» tabs become two plain text tabs with a line under the open one, and the two big boxes become one banner shape in two colours (wine for the series, green for the words): a level button «B2 ▾» and a small line, a big title, a line of the day's tasks with ticks (series) or of the parts and the next part (words), and a square button that opens the episode or the next part. The words' level row under the box goes: the level button in the banner opens the same three levels with their counts.",
+    notes: [
+      "Only the look changes: the episodes, tasks, parts and levels are the same, and nothing new is read or written.",
+      "Approved mock-up: option C of reports/home-boxes-mockup-2026-12-16.html.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

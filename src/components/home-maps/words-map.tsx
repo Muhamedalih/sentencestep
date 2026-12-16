@@ -3,6 +3,7 @@
 import { startTransition, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useSharedProgress } from "@/components/providers/progress-provider";
 import { TopicPicture } from "@/components/words/map/map-parts";
@@ -366,6 +367,9 @@ export function WordsMap({
 }) {
   const { locale } = useLocale();
   const s = homeMapsStrings(locale);
+  // Permission homeBanners: the green box and the level row as one coloured banner.
+  const duo = useFeatures().rollouts.homeBanners;
+  const [picking, setPicking] = useState(false);
   const { startingLevel } = useSharedProgress();
   // Starts from the words this tab already read, so coming back to Home draws the map at once.
   const { isLoaded, completedWordIds } = useWordProgress({ fromSession: true });
@@ -422,7 +426,7 @@ export function WordsMap({
     }
     return mapLevel(startingLevel);
   });
-  const levelBar = useRef<HTMLDivElement>(null);
+  const levelBar = useRef<HTMLElement>(null);
 
   // The chip of the level on screen is the lit one, whichever way the learner came to it.
   const [seen, setSeen] = useState<MapLevel>(1);
@@ -455,7 +459,12 @@ export function WordsMap({
     if (isLoaded && !everyLevel) startTransition(() => setEveryLevel(true));
   }, [isLoaded, everyLevel]);
 
-  if (!isLoaded) return <div className={styles.band} aria-hidden="true" />;
+  if (!isLoaded)
+    return duo ? (
+      <div className={styles.duo} data-tone="words" data-empty="" aria-hidden="true" />
+    ) : (
+      <div className={styles.band} aria-hidden="true" />
+    );
 
   const goTo = (level: MapLevel) => {
     if (oneLevel) {
@@ -478,56 +487,139 @@ export function WordsMap({
   };
   const books = summary.shelf.slice(-6);
 
-  return (
-    <>
-      <section
-        className={styles.band}
-        style={{ "--books": Math.max(3, books.length) } as CSSProperties}
-      >
-        <b>{summary.learned}</b>
-        <p dir="auto">
-          {s.learned(summary.learned)}
-          {finishedParts > 0 && ` · ${s.parts(finishedParts)}`}
-        </p>
-        {goOn && goOnPart ? (
-          <Link href={partHref(goOn.id, goOnPart)} prefetch={false} className={styles.go}>
-            <span dir="auto">{summary.learned > 0 ? s.resume : s.start}</span>
+  const lit = oneLevel ? shown : seen;
+  const litLevel = levels.find((one) => one.level === lit) ?? null;
+  const goHref =
+    goOn && goOnPart ? partHref(goOn.id, goOnPart) : !isPremiumUser ? "/upgrade" : null;
+  const goName = goOn && goOnPart ? (summary.learned > 0 ? s.resume : s.start) : s.openTopics;
+  const banner = (
+    <section
+      className={styles.duo}
+      data-tone="words"
+      dir={locale === "ar" ? "rtl" : "ltr"}
+      ref={levelBar}
+    >
+      <div className={styles.duoRow}>
+        <div className={styles.duoText}>
+          <div className={styles.duoEye}>
+            <button
+              type="button"
+              className={styles.duoChip}
+              aria-expanded={picking}
+              aria-label={`${s.pickLevel}: ${cefrLevelCode(lit)}`}
+              onClick={() => setPicking((was) => !was)}
+            >
+              {cefrLevelCode(lit)}
+              <MapIcon name="down" size={12} />
+            </button>
+            <span>
+              {litLevel
+                ? `${s.tabs.words} · ${s.partOf(litLevel.met, litLevel.total)}`
+                : s.tabs.words}
+            </span>
+          </div>
+          <b className={styles.duoTitle}>
+            {summary.learned} {s.learned(summary.learned)}
+          </b>
+          <span className={styles.duoSub}>
+            {[
+              finishedParts > 0 ? s.parts(finishedParts) : "",
+              goOn && goOnPart ? s.nextPart(goOnPart, goOn.title) : "",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        </div>
+        {goHref && (
+          <Link href={goHref} prefetch={false} className={styles.duoGo} aria-label={goName}>
+            <MapIcon name="book" size={24} />
           </Link>
-        ) : !isPremiumUser ? (
-          <Link href="/upgrade" className={styles.go}>
-            <span dir="auto">{s.openTopics}</span>
-          </Link>
-        ) : null}
-        <div className={styles.shelf} aria-hidden="true">
-          {books.map((topic) => (
-            <Book key={topic.id} topic={topic} />
-          ))}
-          {Array.from({ length: Math.max(0, 3 - books.length) }, (_unused, index) => (
-            <div
-              key={`empty-${index}`}
-              className={styles.book}
-              data-empty=""
-              style={{ height: 84 + index * 12 }}
-            />
+        )}
+      </div>
+      {picking && (
+        <div className={styles.pick} role="group" aria-label={s.pickLevel}>
+          {levels.map((one) => (
+            <button
+              key={one.level}
+              type="button"
+              aria-pressed={lit === one.level}
+              onClick={() => {
+                setPicking(false);
+                goTo(one.level);
+              }}
+            >
+              <b>{cefrLevelCode(one.level)}</b>
+              <small>
+                {one.met} / {one.total}
+              </small>
+            </button>
           ))}
         </div>
-      </section>
+      )}
+    </section>
+  );
 
-      <div className={styles.levels} ref={levelBar}>
-        {levels.map((one) => (
-          <button
-            key={one.level}
-            type="button"
-            aria-pressed={(oneLevel ? shown : seen) === one.level}
-            onClick={() => goTo(one.level)}
+  return (
+    <>
+      {duo ? (
+        banner
+      ) : (
+        <>
+          <section
+            className={styles.band}
+            style={{ "--books": Math.max(3, books.length) } as CSSProperties}
           >
-            {cefrLevelCode(one.level)}
-            <small>
-              {one.met} / {one.total}
-            </small>
-          </button>
-        ))}
-      </div>
+            <b>{summary.learned}</b>
+            <p dir="auto">
+              {s.learned(summary.learned)}
+              {finishedParts > 0 && ` · ${s.parts(finishedParts)}`}
+            </p>
+            {goOn && goOnPart ? (
+              <Link href={partHref(goOn.id, goOnPart)} prefetch={false} className={styles.go}>
+                <span dir="auto">{summary.learned > 0 ? s.resume : s.start}</span>
+              </Link>
+            ) : !isPremiumUser ? (
+              <Link href="/upgrade" className={styles.go}>
+                <span dir="auto">{s.openTopics}</span>
+              </Link>
+            ) : null}
+            <div className={styles.shelf} aria-hidden="true">
+              {books.map((topic) => (
+                <Book key={topic.id} topic={topic} />
+              ))}
+              {Array.from({ length: Math.max(0, 3 - books.length) }, (_unused, index) => (
+                <div
+                  key={`empty-${index}`}
+                  className={styles.book}
+                  data-empty=""
+                  style={{ height: 84 + index * 12 }}
+                />
+              ))}
+            </div>
+          </section>
+
+          <div
+            className={styles.levels}
+            ref={(element) => {
+              levelBar.current = element;
+            }}
+          >
+            {levels.map((one) => (
+              <button
+                key={one.level}
+                type="button"
+                aria-pressed={(oneLevel ? shown : seen) === one.level}
+                onClick={() => goTo(one.level)}
+              >
+                {cefrLevelCode(one.level)}
+                <small>
+                  {one.met} / {one.total}
+                </small>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
 
       {(oneLevel
         ? levels.filter((one) => one.level === shown)

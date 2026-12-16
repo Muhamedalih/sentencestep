@@ -50,6 +50,8 @@ export interface HomeMapsStrings {
   partOf: (met: number, total: number) => string;
   words: (n: number) => string;
   part: (n: number) => string;
+  /** The words banner (permission homeBanners): the part the round button opens. */
+  nextPart: (n: number, topic: string) => string;
   locked: string;
 }
 
@@ -98,6 +100,7 @@ const AR: HomeMapsStrings = {
   partOf: (met, total) => `${met} من ${total}`,
   words: (n) => arCount(n, "كلمة", "كلمتان", "كلمات", "كلمة"),
   part: (n) => `الجزء ${n}`,
+  nextPart: (n, topic) => `التالي: الجزء ${n} من ${topic}`,
   locked: "ضمن Premium",
 };
 
@@ -142,6 +145,7 @@ const EN: HomeMapsStrings = {
   partOf: (met, total) => `${met} of ${total}`,
   words: (n) => (n === 1 ? "1 word" : `${n} words`),
   part: (n) => `Part ${n}`,
+  nextPart: (n, topic) => `Next: part ${n} of ${topic}`,
   locked: "with Premium",
 };
 
@@ -186,6 +190,7 @@ const ES: HomeMapsStrings = {
   partOf: (met, total) => `${met} de ${total}`,
   words: (n) => (n === 1 ? "1 palabra" : `${n} palabras`),
   part: (n) => `Parte ${n}`,
+  nextPart: (n, topic) => `Siguiente: parte ${n} de ${topic}`,
   locked: "con Premium",
 };
 
@@ -230,6 +235,7 @@ const TR: HomeMapsStrings = {
   partOf: (met, total) => `${met}/${total}`,
   words: (n) => `${n} kelime`,
   part: (n) => `Kısım ${n}`,
+  nextPart: (n, topic) => `Sıradaki: ${topic}, kısım ${n}`,
   locked: "Premium ile",
 };
 
