@@ -14,6 +14,7 @@ import { ShiftReplayHint } from "@/components/learning/shift-replay-hint";
 import { Button } from "@/components/ui/button";
 import { PageLoading } from "@/components/ui/page-loading";
 import { Progress } from "@/components/ui/progress";
+import { pickTargetWords } from "@/components/glow-finish/words";
 import { useLocale } from "@/components/providers/locale-provider";
 import { usePronunciationSettings } from "@/components/providers/pronunciation-settings-provider";
 import { useTypingSoundSettings } from "@/components/providers/typing-sound-settings-provider";
@@ -1014,6 +1015,7 @@ export function BookReadingSession({
               sectionTitle={section.supportTitle ?? section.title}
               xpEarned={isSignedIn ? sessionXpEarned : 0}
               onContinue={handleContinueToNextSection}
+              words={pickTargetWords(section.sentences.map((s) => s.en)).map((text) => ({ text }))}
             />
           </div>
         ) : (
@@ -1032,6 +1034,7 @@ export function BookReadingSession({
               dailyProgress={dailyProgress}
               learnerLevel={learnerLevel}
               firstSectionId={firstSectionId}
+              words={pickTargetWords(section.sentences.map((s) => s.en)).map((text) => ({ text }))}
             />
           </div>
         )}

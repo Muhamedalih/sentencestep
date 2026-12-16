@@ -6,7 +6,7 @@ import { WordReviewSession } from "@/components/learning/word-review-session";
 import type { ReviewWord } from "@/components/learning/word-review-session";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { recordTodayWordsAction } from "@/lib/today/actions";
-import { readTodayReview, writeTodayRun } from "@/lib/today/run-state";
+import { readTodayReview, readTodayWords, writeTodayRun } from "@/lib/today/run-state";
 
 /**
  * A words round of the day is done: the result is added to what earlier rounds of the same day found
@@ -16,6 +16,7 @@ import { readTodayReview, writeTodayRun } from "@/lib/today/run-state";
 export function finishTodayWords(
   result: { total: number; clean: number },
   router: { push: (href: string) => void },
+  words: { text: string; meaning?: string }[] = [],
 ): void {
   const today = todayLocalISODate();
   const before = readTodayReview(today);
@@ -25,6 +26,7 @@ export function finishTodayWords(
       clean: (before?.clean ?? 0) + result.clean,
       total: (before?.total ?? 0) + result.total,
     },
+    words: [...readTodayWords(today, 20), ...words].slice(-20),
   });
   // The round is done: tick the day's words task (best-effort, never holds the learner up).
   void recordTodayWordsAction(today).catch(() => {});
@@ -51,7 +53,16 @@ export function TodayWordsRunner({
       variant="session"
       backHref="/learn"
       noBrowserVoice
-      onFinished={(result) => finishTodayWords(result, router)}
+      onFinished={(result) =>
+        finishTodayWords(
+          result,
+          router,
+          words.map((word) => ({
+            text: word.targetWord,
+            meaning: word.supportHint ?? word.hintAr,
+          })),
+        )
+      }
     />
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { pickTargetWords } from "@/components/glow-finish/words";
 import { useAnnounceLessonFinished } from "@/lib/billing/lesson-finished";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -376,6 +377,15 @@ export function LessonSession({
         : Math.round(previousLevel.progress * 100),
     toPercent: Math.round(learnerLevel.progress * 100),
   };
+  // The finish page's target words (permission glowFinish): the lesson's own word list, else the
+  // longest words of its sentences.
+  const glowWords =
+    unit.vocabulary && unit.vocabulary.length > 0
+      ? unit.vocabulary.slice(0, 4).map((word) => ({
+          text: word.en,
+          meaning: locale === "ar" ? word.ar : (word.supportText ?? word.ar),
+        }))
+      : pickTargetWords(unit.sentences.map((sentence) => sentence.en)).map((text) => ({ text }));
   const router = useRouter();
 
   // The opening lesson's measurement (counts only, never what was typed): the phone's "tap to start"
@@ -1129,6 +1139,7 @@ export function LessonSession({
               accuracy={finalAccuracy}
               saveStatus={saveStatus}
               onRetrySave={retryMarkComplete}
+              words={glowWords}
             />
           </div>
         ) : isComplete && usesSessionEnd ? (
@@ -1148,6 +1159,12 @@ export function LessonSession({
               showFirstLetters={features.fromMemory.showFirstLetters}
               onMistakes={handleSentenceMistakes}
               finish={sessionFinishStats}
+              glow={{
+                accuracyPercent: sessionFinishStats.accuracyPercent,
+                wpm: finalWpm,
+                streak: streak.currentStreak,
+                words: glowWords,
+              }}
               endExtras={
                 <RatingPrompt show={eligibleForRatingPrompt} lessonId={unit.id} mode={unit.mode} />
               }
@@ -1170,6 +1187,7 @@ export function LessonSession({
           <OpeningLessonEnd
             key="onboarding-complete"
             german={GERMAN_OPENING_IDS.has(unit.id)}
+            targetWords={glowWords}
             // The lesson's words, counted the way Home's words stat counts them (countWords).
             words={unit.sentences.reduce(
               (sum, sentence) => sum + sentence.en.trim().split(/\s+/).filter(Boolean).length,
@@ -1294,6 +1312,7 @@ export function LessonSession({
                 onRetrySave={previewMode ? undefined : retryMarkComplete}
                 onRetryLesson={handleRetryLesson}
                 hybridStar={previewMode ? null : hybridStar}
+                glowWords={glowWords}
               />
             </div>
             {/* A story's finish page asks for a rating itself, in a quiet row (see LessonCompletion), instead of this pop-up. */}

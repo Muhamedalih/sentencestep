@@ -12,6 +12,8 @@ export interface TodayRun {
   date: string;
   /** Words asked and typed right the first time, over the rounds so far today, or null when there was none. */
   review: { clean: number; total: number } | null;
+  /** The day's words so far (the finish page's target words), newest round last. */
+  words?: { text: string; meaning?: string }[];
 }
 
 export function writeTodayRun(run: TodayRun): void {
@@ -44,6 +46,21 @@ export function readTodayReview(todayISO: string): TodayRun["review"] {
     // Unreadable: treated as no result.
   }
   return null;
+}
+
+/** The stored words of the day for `todayISO` (at most `count`, the latest), or [] for none. */
+export function readTodayWords(todayISO: string, count = 4): { text: string; meaning?: string }[] {
+  try {
+    const raw = window.sessionStorage.getItem(KEY);
+    if (!raw) return [];
+    const run = JSON.parse(raw) as Partial<TodayRun> | null;
+    if (run?.date !== todayISO || !Array.isArray(run.words)) return [];
+    return run.words
+      .filter((word) => word && typeof word.text === "string" && word.text.length > 0)
+      .slice(-count);
+  } catch {
+    return [];
+  }
 }
 
 const TEST_KEY = "looma:today-test";

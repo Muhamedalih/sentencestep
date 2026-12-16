@@ -100,8 +100,12 @@ export function SceneWords({
     if (!finished || finishedRef.current) return;
     finishedRef.current = true;
     tracking.finish();
-    finishTodayWords({ total: cards.length, clean: cards.length - missedRef.current.size }, router);
-  }, [finished, cards.length, router, tracking]);
+    finishTodayWords(
+      { total: cards.length, clean: cards.length - missedRef.current.size },
+      router,
+      cards.map((entry) => ({ text: entry.word.word, meaning: entry.word.term })),
+    );
+  }, [finished, cards, router, tracking]);
 
   const answered = useCallback(
     (correct: boolean) => {

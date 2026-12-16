@@ -26,6 +26,9 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 
+import { GlowFinish } from "@/components/glow-finish/glow-finish";
+import { glowStrings } from "@/components/glow-finish/strings";
+import { pickTargetWords } from "@/components/glow-finish/words";
 import { CurrentWordLabel } from "@/components/learning/current-word-label";
 import { TypingText } from "@/components/learning/typing-text";
 import { useLocale } from "@/components/providers/locale-provider";
@@ -168,6 +171,7 @@ export function VideoSession({
   nextLessonTitle = null,
   newFinish = false,
   finishLook = false,
+  glowFinish = false,
   canEditStops = false,
   silenceWave = false,
   wordClips = {},
@@ -202,6 +206,8 @@ export function VideoSession({
   newFinish?: boolean;
   /** The "videoFinishLook" permission: the finish screen in the look of the Words and Stories finish pages (VideoFinishLook). */
   finishLook?: boolean;
+  /** Permission glowFinish: the finish page as «لحظة التوهّج». */
+  glowFinish?: boolean;
   /** An Admin can move where each sentence starts and where the video stops (see VideoStopsEditor). */
   canEditStops?: boolean;
   /** The "videoSilence" permission: a quiet wave stands in for the sentence while the speakers are silent. */
@@ -1549,6 +1555,7 @@ export function VideoSession({
             nextLessonTitle={nextLessonTitle}
             newFinish={newFinish}
             finishLook={finishLook}
+            glowFinish={glowFinish}
             wordClips={wordClips}
             wordsTyped={wordsInVideo(sentences)}
             count={sentences.length}
@@ -2326,6 +2333,7 @@ function Finish({
   nextLessonTitle,
   newFinish,
   finishLook,
+  glowFinish,
   wordClips,
   wordsTyped,
   count,
@@ -2336,6 +2344,7 @@ function Finish({
   nextLessonTitle: string | null;
   newFinish: boolean;
   finishLook: boolean;
+  glowFinish: boolean;
   wordClips: Record<string, string>;
   wordsTyped: number;
   count: number;
@@ -2353,6 +2362,65 @@ function Finish({
       accuracy: summary.accuracy / 100,
     }).catch(() => undefined);
   }, [lesson.id, summary.accuracy]);
+  // Permission glowFinish: «لحظة التوهّج», the one finish page of every section. The target words
+  // are the words mistyped here (with their meaning), else the longest words of the video.
+  if (glowFinish) {
+    const gs = glowStrings(locale);
+    const targets =
+      summary.reviewWords.length > 0
+        ? summary.reviewWords
+            .slice(0, 4)
+            .map((word) => ({ text: word.word, meaning: word.meaning || undefined }))
+        : pickTargetWords(lesson.sentences.map((sentence) => sentence.en)).map((text) => ({
+            text,
+          }));
+    const clean = summary.sentenceMistakes.filter((mistake) => !mistake).length;
+    return (
+      <>
+        <VideoFinishRecorder videoId={lesson.id} />
+        <VideoRatingPrompt videoId={lesson.id} />
+        <GlowFinish
+          emblem="camera"
+          title={strings.finishTitle}
+          sub={`${lesson.title} · ${lesson.channel}`}
+          tiles={[
+            { label: gs.sentences, tone: "ice", icon: "task", value: clean, suffix: `/${count}` },
+            {
+              label: gs.accuracy,
+              tone: "mint",
+              icon: "acc",
+              value: summary.accuracy,
+              suffix: "%",
+              best: summary.accuracy >= 90,
+            },
+            { label: gs.words, tone: "pink", icon: "words", value: wordsTyped },
+          ]}
+          words={targets.map((word) => {
+            const clip = wordClips[word.text.toLowerCase()];
+            return clip
+              ? {
+                  ...word,
+                  onSay: () => {
+                    void new Audio(clip).play().catch(() => undefined);
+                  },
+                }
+              : word;
+          })}
+          primary={
+            nextLessonId
+              ? { label: strings.nextVideo, href: `/learn/video/${nextLessonId}` }
+              : { label: strings.backToLibrary, href: "/learn/video" }
+          }
+          side={
+            nextLessonId
+              ? { icon: "home", label: strings.backToLibrary, href: "/learn/video" }
+              : null
+          }
+          footer={<span>{fill(strings.videoFrom, { channel: lesson.channel })}</span>}
+        />
+      </>
+    );
+  }
   // The "videoFinishLook" permission: the finish screen in the look of the Words and Stories pages.
   if (finishLook)
     return (

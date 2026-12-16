@@ -6,6 +6,8 @@ import Link from "next/link";
 import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { ArrowRight, Check, Loader2, Trophy, Volume2 } from "lucide-react";
 
+import { GlowFinish } from "@/components/glow-finish/glow-finish";
+import { glowStrings } from "@/components/glow-finish/strings";
 import { HybridMomentCard } from "@/components/hybrid/hybrid-moment-card";
 import { CountUpNumber } from "@/components/motion/count-up-number";
 import { EventOrder } from "@/components/passages/event-order";
@@ -17,7 +19,8 @@ import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { scorePercent } from "@/lib/passages/progress";
 import { splitAroundWord } from "@/lib/passages/text";
-import { episodeOf, seriesLabels } from "@/lib/passages/series";
+import { episodeOf, seriesLabels, seriesSectionLabels } from "@/lib/passages/series";
+import { seasonEndStrings } from "@/lib/passages/season-end-strings";
 import type { SeasonEnd } from "@/lib/passages/season-two";
 import { sceneStrings } from "@/lib/today/scene-strings";
 import type { Passage, PassageQuestion, PassageWord } from "@/lib/passages/types";
@@ -150,6 +153,113 @@ export function PassageCompletion({
           transition: calmSpring({ type: "spring", stiffness: 340, damping: 28 }, "celebrate"),
         },
       };
+
+  // Permission glowFinish: «لحظة التوهّج», the one finish page of every section. A text, an
+  // episode (its sub line is the question the next one answers) and a season's end (big).
+  if (rollouts.glowFinish) {
+    const gs = glowStrings(locale);
+    const labels = seriesLabels(locale);
+    const season = seasonEnd ? seasonEndStrings(locale) : null;
+    const wayOn = todayNext
+      ? {
+          href: todayNext.href,
+          label: todayNext.scene ? sceneStrings(locale).fromPassage : t.today.continueStory,
+        }
+      : seasonEnd?.neighbour
+        ? {
+            href: `/learn/passages/${seasonEnd.neighbour.passageId}`,
+            label: season!.neighbourShort(seasonEnd.neighbour.title),
+          }
+        : nextPassage
+          ? { href: `/learn/passages/${nextPassage.id}`, label: t.passages.nextPassage }
+          : null;
+    const backHref = episode ? "/learn/passages/series" : "/learn/passages";
+    const backLabel = episode ? seriesSectionLabels(locale).series : t.passages.backToAll;
+    return (
+      <GlowFinish
+        emblem={seasonEnd ? "star" : episode ? "episode" : "page"}
+        big={Boolean(seasonEnd)}
+        title={season ? season.heading : t.passages.completeHeading}
+        sub={
+          seasonEnd
+            ? season!.whole(seasonEnd.seriesTitle)
+            : episode
+              ? `${labels.episode(episode.number, episode.total)} · ${episode.next}`
+              : passage.title
+        }
+        tiles={[
+          {
+            label: gs.answers,
+            tone: "mint",
+            icon: "task",
+            value: correct,
+            suffix: `/${total}`,
+            best: total > 0 && correct === total,
+          },
+          ...(seasonEnd
+            ? [
+                {
+                  label: season!.episodes,
+                  tone: "pink" as const,
+                  icon: "count" as const,
+                  value: seasonEnd.episodes,
+                },
+                {
+                  label: season!.words,
+                  tone: "ice" as const,
+                  icon: "words" as const,
+                  value: seasonEnd.words,
+                },
+              ]
+            : [
+                {
+                  label: gs.newWords,
+                  tone: "ice" as const,
+                  icon: "words" as const,
+                  value: passage.words.length,
+                },
+                {
+                  label: gs.accuracy,
+                  tone: "pink" as const,
+                  icon: "acc" as const,
+                  value: percent,
+                  suffix: "%",
+                },
+              ]),
+        ]}
+        words={passage.words.slice(0, 4).map((word) => ({
+          text: word.word,
+          meaning: meaningsAvailable ? word.hintAr : undefined,
+          onSay: word.audioUrl ? () => speaker.speak(word) : undefined,
+        }))}
+        primary={wayOn ?? { label: backLabel, href: backHref }}
+        side={{ icon: "again", label: t.passages.readAgain, onClick: onReadAgain }}
+        footer={
+          <>
+            {saveFailed && <span>{t.passages.savingFailed}</span>}
+            {!signedIn && <Link href="/login">{t.passages.signInToSave}</Link>}
+            {rewardLines.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+            {guess && (
+              <button type="button" onClick={guess.onOpen}>
+                {guess.label}
+              </button>
+            )}
+            {wordsLink && <Link href={wordsLink.href}>{t.passages.practiceWords}</Link>}
+            {wayOn && <Link href={backHref}>{backLabel}</Link>}
+            {hybridMoment && (
+              <HybridMomentCard
+                moment="B"
+                passages={hybridMoment.passages}
+                stories={hybridMoment.stories}
+              />
+            )}
+          </>
+        }
+      />
+    );
+  }
 
   // The last episode of a season (permission seasonEnd): the season finale page, one laptop screen.
   if (seasonEnd) {

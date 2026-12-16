@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { FromMemorySession } from "@/components/learning/from-memory-session";
+import { GlowFinish, GlowSaveLine, type GlowWord } from "@/components/glow-finish/glow-finish";
+import { glowStrings } from "@/components/glow-finish/strings";
 import { SessionEnd } from "@/components/learning/session-end";
 import { SessionFinish, type SessionFinishStats } from "@/components/learning/session-finish";
 import { useReturnPlan } from "@/components/learning/use-return-plan";
@@ -56,6 +58,7 @@ export function SessionEndFlow({
   onMistakes,
   endExtras,
   finish,
+  glow,
 }: {
   unit: { id: string; mode: LearningMode };
   /** Every sentence of the lesson that can be asked back (buildFromMemoryItems). */
@@ -76,9 +79,11 @@ export function SessionEndFlow({
   endExtras?: ReactNode;
   /** The lesson accuracy and XP bar for the new finish page (permission sessionFinish). */
   finish?: SessionFinishStats;
+  /** What the glow finish page shows (permission glowFinish). */
+  glow?: { accuracyPercent: number; wpm: number; streak: number; words: GlowWord[] };
 }) {
   const userId = useAuthUserId();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const features = useFeatures();
   const recallItems = useMemo(() => pickRecallItems(items), [items]);
   const [phase, setPhase] = useState<"recall" | "end">(recallItems.length > 0 ? "recall" : "end");
@@ -178,6 +183,65 @@ export function SessionEndFlow({
     : data && nextLessonLocked && nextLesson
       ? { href: `/learn/${nextLesson.mode}/${nextLesson.id}`, locked: true }
       : null;
+
+  // Permission glowFinish: «لحظة التوهّج», the one finish page of every section.
+  if (features.rollouts.glowFinish && glow) {
+    const gs = glowStrings(locale);
+    return (
+      <GlowFinish
+        emblem={first ? "stairs" : "bubble"}
+        title={first ? t.sessionEnd.headingFirst : t.sessionEnd.headingRegular}
+        sub={next?.title ?? null}
+        tiles={[
+          glow.wpm > 0
+            ? { label: gs.wpm, tone: "ice", icon: "time", value: glow.wpm }
+            : recall
+              ? {
+                  label: gs.correct,
+                  tone: "ice",
+                  icon: "task",
+                  value: recall.clean,
+                  suffix: `/${recall.total}`,
+                }
+              : { label: gs.words, tone: "ice", icon: "words", value: glow.words.length },
+          {
+            label: gs.accuracy,
+            tone: "mint",
+            icon: "acc",
+            value: glow.accuracyPercent,
+            suffix: "%",
+            best: glow.accuracyPercent >= 90,
+          },
+          {
+            label: gs.streak,
+            tone: "pink",
+            icon: "fire",
+            value: glow.streak,
+            best: glow.accuracyPercent < 90 && glow.streak > 1,
+          },
+        ]}
+        words={glow.words}
+        primary={
+          extra
+            ? {
+                label: extra.locked
+                  ? t.sessionEnd.extraLessonLocked
+                  : (next?.title ?? t.sessionEnd.extraLessonLocked),
+                href: extra.href,
+                onClick: () => handleAction(extra.locked ? "locked_lesson" : "extra_lesson"),
+              }
+            : { label: t.sessionEnd.finish, href: "/learn", onClick: () => handleAction("finish") }
+        }
+        side={extra ? { icon: "home", label: t.sessionEnd.finish, href: "/learn" } : null}
+        footer={
+          <>
+            <GlowSaveLine status={saveStatus} onRetry={onRetrySave} />
+            {endExtras}
+          </>
+        }
+      />
+    );
+  }
 
   // Permission sessionFinish: the end in the look of the Words and Stories finish pages.
   if (features.rollouts.sessionFinish && finish) {

@@ -4,6 +4,9 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, CheckCircle2, Home, Loader2, Lock } from "lucide-react";
 
+import { useFeatures } from "@/components/providers/feature-provider";
+import { GlowFinish, type GlowWord } from "@/components/glow-finish/glow-finish";
+import { glowStrings } from "@/components/glow-finish/strings";
 import { CurrentWordCard } from "@/components/learning/current-word-card";
 import {
   PrimaryActionButton,
@@ -72,6 +75,8 @@ export function FixYourMistakesSession({
   const { t } = useLocale();
   const [queue, setQueue] = useState<MistakeQueueItem[] | null>(null);
   const [correctedCount, setCorrectedCount] = useState(0);
+  // The words corrected in this visit, newest last: the glow finish page's target words.
+  const [correctedWords, setCorrectedWords] = useState<string[]>([]);
   const [loadError, setLoadError] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const sectionFontFamily = resolveSectionFontFamily(useLessonFontSettings(), "fixMistakes");
@@ -162,6 +167,8 @@ export function FixYourMistakesSession({
     if (!current) return;
     playSentenceComplete(resolveSectionSentenceCompleteSound(typingSoundSettings, "fixMistakes"));
     setCorrectedCount((count) => count + 1);
+    const fixedWord = current.word;
+    setCorrectedWords((words) => (words.includes(fixedWord) ? words : [...words, fixedWord]));
     // Removed from the queue locally the moment it's corrected/reviewed —
     // the corresponding write (below) is fire-and-forget from the UI's
     // perspective, same pattern as useMistakes.recordSentenceMistakes: a
@@ -230,6 +237,7 @@ export function FixYourMistakesSession({
             nextLesson={nextLesson}
             nextLessonLocked={nextLessonLocked}
             loadError={loadError && correctedCount === 0}
+            words={correctedWords.slice(-4).map((text) => ({ text }))}
           />
         )}
       </div>
@@ -360,17 +368,53 @@ function FixYourMistakesComplete({
   nextLesson,
   nextLessonLocked,
   loadError,
+  words,
 }: {
   correctedCount: number;
   nextLesson?: NextLessonRef;
   nextLessonLocked: boolean;
   loadError: boolean;
+  /** The words corrected in this visit (the glow finish page, permission glowFinish). */
+  words: GlowWord[];
 }) {
   const reducedMotion = useReducedMotion();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const theme = useLessonCompletionTheme();
   const styles = deriveLessonCompletionStyles(theme);
   const hasCount = correctedCount > 0 && !loadError;
+  const glowOn = useFeatures().rollouts.glowFinish;
+
+  if (glowOn) {
+    const gs = glowStrings(locale);
+    return (
+      <GlowFinish
+        emblem="loop"
+        title={loadError ? t.mistakes.nothingToFix : t.mistakes.allCaughtUp}
+        sub={
+          loadError
+            ? t.mistakes.loadError
+            : correctedCount > 0
+              ? t.mistakes.correctedCount.replace("{n}", String(correctedCount))
+              : t.mistakes.noOutstanding
+        }
+        tiles={
+          hasCount
+            ? [{ label: gs.fixed, tone: "pink", icon: "task", value: correctedCount, best: true }]
+            : []
+        }
+        words={words}
+        primary={
+          nextLesson
+            ? {
+                label: nextLessonLocked ? t.lesson.nextLessonPremium : t.lesson.nextLesson,
+                href: `/learn/${nextLesson.mode}/${nextLesson.id}`,
+              }
+            : { label: t.mistakes.learningHome, href: "/learn" }
+        }
+        side={nextLesson ? { icon: "home", label: t.mistakes.learningHome, href: "/learn" } : null}
+      />
+    );
+  }
 
   return (
     <motion.div

@@ -18,6 +18,10 @@ import {
   X,
 } from "lucide-react";
 
+import { useFeatures } from "@/components/providers/feature-provider";
+import { GlowFinish } from "@/components/glow-finish/glow-finish";
+import { glowStrings } from "@/components/glow-finish/strings";
+import { pickTargetWords } from "@/components/glow-finish/words";
 import { PronunciationButton } from "@/components/learning/pronunciation-button";
 import type {
   PronunciationButtonHandle,
@@ -314,7 +318,8 @@ export function SentenceReviewRunner({
   /** The weekly test only: how many sentences the learner typed in the week it is about. */
   written?: number;
 }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const glowOn = useFeatures().rollouts.glowFinish;
   const copy = t.sentenceBank;
   const isCheck = mode === "check";
   const { playCorrect } = usePassageChime();
@@ -473,6 +478,70 @@ export function SentenceReviewRunner({
       assisted: copy.statusAssisted,
       missed: copy.statusMissed,
     };
+    // Permission glowFinish: «لحظة التوهّج». The weekly test is the shield, the day's sentences
+    // the loop; the target words come from the sentences missed, else from all of them.
+    if (glowOn) {
+      const gs = glowStrings(locale);
+      const missed = results
+        .filter((result) => result.outcome !== "clean")
+        .map((result) => byId.get(result.sentenceId)?.en)
+        .filter((en): en is string => Boolean(en));
+      const allClean = summary.total > 0 && summary.clean === summary.total;
+      return (
+        <GlowFinish
+          emblem={isCheck ? "shield" : "loop"}
+          title={isCheck ? copy.checkSummaryHeading : copy.summaryHeading}
+          sub={
+            isCheck
+              ? copy.checkSummaryBody
+                  .replace("{remembered}", String(summary.clean))
+                  .replace("{asked}", String(summary.total))
+              : allClean
+                ? copy.summaryTodayAll
+                : copy.summaryBody
+                    .replace("{clean}", String(summary.clean))
+                    .replace("{total}", String(summary.total))
+          }
+          tiles={[
+            {
+              label: gs.correct,
+              tone: "mint",
+              icon: "task",
+              value: summary.clean,
+              suffix: `/${summary.total}`,
+              best: allClean,
+            },
+            ...(isCheck && written > 0
+              ? [
+                  {
+                    label: gs.sentences,
+                    tone: "ice" as const,
+                    icon: "count" as const,
+                    value: written,
+                  },
+                ]
+              : []),
+            ...(summary.total - summary.clean > 0
+              ? [
+                  {
+                    label: gs.fixed,
+                    tone: "pink" as const,
+                    icon: "words" as const,
+                    value: summary.total - summary.clean,
+                  },
+                ]
+              : []),
+          ]}
+          words={pickTargetWords(missed.length > 0 ? missed : items.map((one) => one.en)).map(
+            (text) => ({ text }),
+          )}
+          primary={{
+            label: afterHref === "/learn" ? copy.backToToday : copy.finishSession,
+            href: afterHref,
+          }}
+        />
+      );
+    }
     return (
       <Shell>
         <div className="flex flex-col items-center gap-4 px-5 py-8 text-center sm:px-9 sm:py-10">

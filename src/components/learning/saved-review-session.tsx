@@ -5,6 +5,10 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bookmark, RotateCcw } from "lucide-react";
 
+import { useFeatures } from "@/components/providers/feature-provider";
+import { GlowFinish, type GlowWord } from "@/components/glow-finish/glow-finish";
+import { glowStrings } from "@/components/glow-finish/strings";
+import { pickTargetWords } from "@/components/glow-finish/words";
 import { TypingSentence } from "@/components/learning/typing-sentence";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
@@ -54,7 +58,11 @@ export function SavedReviewSession({ sentences }: { sentences: Sentence[] }) {
       <h1 className="sr-only">{t.bookLibrary.reviewSaves}</h1>
       <AnimatePresence mode="wait">
         {isComplete ? (
-          <ReviewComplete key="complete" count={total} />
+          <ReviewComplete
+            key="complete"
+            count={total}
+            words={pickTargetWords(sentences.map((one) => one.en)).map((text) => ({ text }))}
+          />
         ) : (
           <div key="content" className="flex flex-col lg:h-full">
             <div className="shrink-0 px-6 pt-4 lg:px-16 lg:pt-5">
@@ -87,8 +95,25 @@ export function SavedReviewSession({ sentences }: { sentences: Sentence[] }) {
   );
 }
 
-function ReviewComplete({ count }: { count: number }) {
-  const { t } = useLocale();
+function ReviewComplete({ count, words }: { count: number; words: GlowWord[] }) {
+  const { t, locale } = useLocale();
+  const glowOn = useFeatures().rollouts.glowFinish;
+
+  // Permission glowFinish: «لحظة التوهّج», the one finish page of every section.
+  if (glowOn) {
+    const gs = glowStrings(locale);
+    return (
+      <GlowFinish
+        emblem="loop"
+        title={t.bookLibrary.reviewCompleteHeading}
+        sub={t.bookLibrary.reviewCompleteBody.replace("{n}", String(count))}
+        tiles={[{ label: gs.saved, tone: "pink", icon: "count", value: count, best: true }]}
+        words={words}
+        primary={{ label: t.nav.mySaves, href: "/learn/saved" }}
+        side={{ icon: "again", label: t.wordLists.practiceAgain, href: "/learn/saved/review" }}
+      />
+    );
+  }
 
   return (
     <motion.div

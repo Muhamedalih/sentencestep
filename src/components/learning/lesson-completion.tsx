@@ -36,6 +36,8 @@ import { resolveVocabularySupportText } from "@/lib/content-helpers";
 import type { CompletionSaveStatus } from "@/hooks/use-progress";
 import { BadgeMedal } from "@/components/app/badge-medal";
 import { StoryFinish } from "@/components/learning/story-finish";
+import { GlowFinish, GlowSaveLine, type GlowWord } from "@/components/glow-finish/glow-finish";
+import { glowStrings } from "@/components/glow-finish/strings";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { HybridMomentCard } from "@/components/hybrid/hybrid-moment-card";
 import { StoryRatingRow } from "@/components/learning/story-rating-row";
@@ -259,6 +261,7 @@ export function LessonCompletion({
   onRetrySave,
   onRetryLesson,
   hybridStar,
+  glowWords,
 }: {
   mode: LearningMode;
   /** This lesson's id — Stories only: the quiet row of stars at the foot of the page rates it. Without it (the admin theme preview) there is no row. */
@@ -310,6 +313,8 @@ export function LessonCompletion({
   onRetryLesson?: () => void;
   /** A story of today's taste (see lib/hybrid): set only for that story, and the card is offered at 90% or more. */
   hybridStar?: { passages: number; stories: number } | null;
+  /** The target words of the glow finish page (permission glowFinish). */
+  glowWords?: GlowWord[];
 }) {
   const reducedMotion = useReducedMotion();
   const { t, locale, dir } = useLocale();
@@ -319,7 +324,8 @@ export function LessonCompletion({
   const storyCopy = t.lesson.storyEnd;
   const bankCopy = bankStrings(locale);
   const theme = useLessonCompletionTheme();
-  const storyFinishOn = useFeatures().rollouts.storyFinish;
+  const completionRollouts = useFeatures().rollouts;
+  const storyFinishOn = completionRollouts.storyFinish;
   const styles = deriveLessonCompletionStyles(theme);
   // The header and the stats panel read `view`; everything else (word cards, buttons) reads
   // `theme`. They are the same object unless this lesson has no target words.
@@ -449,6 +455,94 @@ export function LessonCompletion({
   const [nextCaptionBefore = "", nextCaptionAfter = ""] = storyCopy.nextCaption
     .split("{title}")
     .map((part) => part.trim());
+
+  // Permission glowFinish: «لحظة التوهّج», the one finish page of every section.
+  if (completionRollouts.glowFinish && lessonId) {
+    const glowActions = isStory ? actions.filter((a) => a.id !== "fix") : actions;
+    const [
+      glowPrimary = {
+        id: "home" as const,
+        icon: Home,
+        label: t.mistakes.learningHome,
+        href: "/learn",
+      } as CompletionAction,
+      ...glowRest
+    ] = glowActions;
+    const glowRetry = glowRest.find((a) => a.id === "retry");
+    const glow = glowStrings(locale);
+    return (
+      <GlowFinish
+        emblem={isStory ? "bookOpen" : "bubble"}
+        title={isStory ? storyCopy.completeHeading : t.lesson.completeHeading}
+        sub={
+          isStory && nextLesson?.title && primaryAction?.id === "next"
+            ? `${nextCaptionBefore} ${nextLesson.title} ${nextCaptionAfter}`.trim()
+            : learnerLevel.level.name
+        }
+        tiles={[
+          wpm > 0
+            ? { label: glow.wpm, tone: "ice", icon: "time", value: wpm }
+            : { label: glow.xp, tone: "ice", icon: "star", value: xpEarned, suffix: "+" },
+          {
+            label: glow.accuracy,
+            tone: "mint",
+            icon: "acc",
+            value: accuracyPercent,
+            suffix: "%",
+            best: accuracyPercent >= 90,
+          },
+          {
+            label: glow.streak,
+            tone: "pink",
+            icon: "fire",
+            value: streak,
+            best: accuracyPercent < 90 && streak > 1,
+          },
+        ]}
+        words={
+          glowWords ??
+          (vocabulary ?? []).slice(0, 4).map((word) => ({
+            text: word.en,
+            meaning: locale === "ar" ? word.ar : (word.supportText ?? word.ar),
+          }))
+        }
+        primary={{ label: glowPrimary.label, href: glowPrimary.href, onClick: glowPrimary.onClick }}
+        side={
+          glowRetry && glowPrimary.id !== "retry"
+            ? { icon: "again", label: glowRetry.label, onClick: glowRetry.onClick }
+            : glowPrimary.id !== "home"
+              ? { icon: "home", label: t.mistakes.learningHome, href: "/learn" }
+              : null
+        }
+        footer={
+          <>
+            <GlowSaveLine status={saveStatus} onRetry={onRetrySave} />
+            {isStory && onViewWords ? (
+              <button type="button" onClick={onViewWords}>
+                {storyCopy.practiceWordsAgain}
+              </button>
+            ) : null}
+            {isStory && hybridStar && accuracy >= 0.9 ? (
+              <HybridMomentCard
+                moment="star"
+                passages={hybridStar.passages}
+                stories={hybridStar.stories}
+              />
+            ) : null}
+            {isStory ? <UpgradeMomentDialog candidates={["story"]} storyId={lessonId} /> : null}
+            {isStory ? (
+              <StoryRatingRow
+                lessonId={lessonId}
+                mode="stories"
+                color="rgba(255,255,255,0.55)"
+                accentColor="#ff3d6e"
+              />
+            ) : null}
+          </>
+        }
+      />
+    );
+  }
 
   // Permission storyFinish: a story's finish page in the look of the Words round page.
   if (storyFinishOn && isStory && lessonId) {

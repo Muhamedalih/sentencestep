@@ -27,6 +27,7 @@ import { useTypingSoundSettings } from "@/components/providers/typing-sound-sett
 import { LadderExamResult } from "@/components/words/ladder/ladder-exam-result";
 import { LadderFinish } from "@/components/words/ladder/ladder-finish";
 import { LadderFinishFan } from "@/components/words/ladder/ladder-finish-fan";
+import { LadderFinishGlow } from "@/components/words/ladder/ladder-finish-glow";
 import { LadderRatingModal } from "@/components/words/ladder/ladder-rating-modal";
 import { WordPosBadge } from "@/components/words/word-pos-badge";
 import { Button } from "@/components/ui/button";
@@ -184,6 +185,7 @@ export function LadderRound({
   const reducedMotion = useReducedMotion() ?? false;
   // Permission wordsFinishFan: the finish page as the stack of cards.
   const finishFan = useFeatures().rollouts.wordsFinishFan;
+  const finishGlow = useFeatures().rollouts.glowFinish;
   const streakFlame = useFeatures().rollouts.streakFlame;
   const byId = useMemo(() => new Map(words.map((word) => [word.id, word])), [words]);
   const seed = useMemo(
@@ -498,6 +500,22 @@ export function LadderRound({
                     onRetake={onExam}
                     onNext={onNext}
                     backHref={backHref}
+                  />
+                ) : finishGlow ? (
+                  <LadderFinishGlow
+                    words={words}
+                    runs={runs}
+                    number={number}
+                    done={done}
+                    total={total}
+                    title={group.title}
+                    bankFeed={bankFeed}
+                    voiceId={voiceId}
+                    next={next}
+                    onNext={onNext}
+                    onExam={onExam}
+                    backHref={backHref}
+                    mixed={mixed}
                   />
                 ) : finishFan ? (
                   <LadderFinishFan
