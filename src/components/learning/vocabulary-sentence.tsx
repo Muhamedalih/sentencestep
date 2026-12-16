@@ -169,6 +169,7 @@ export function VocabularySentence({
   smart,
   enlarged = false,
   inline = false,
+  holdStage = false,
 }: {
   sentence: string;
   targetWord: string;
@@ -183,6 +184,8 @@ export function VocabularySentence({
   enlarged?: boolean;
   /** The redesigned screen: the learner types INTO the blank of the sentence (letters, the wrong attempt's diff and the right spelling all appear inside it) instead of on a big stage above it. Everything else — grading, hints, timing — is unchanged. */
   inline?: boolean;
+  /** Permission storyWordsTest (a story's words test): the big stage above the sentence keeps its line from the start, so the screen is laid out around it and nothing jumps when the first letter is typed. */
+  holdStage?: boolean;
 }) {
   const { t, dir } = useLocale();
   const reducedMotion = useReducedMotion() ?? false;
@@ -342,7 +345,11 @@ export function VocabularySentence({
 
   // The upgraded stage is always on screen (an empty line until the first letter
   // is typed) so nothing above or below it jumps.
-  const showStage = inline ? false : smart ? true : engine.typed.length > 0 || isRevealPhase;
+  const showStage = inline
+    ? false
+    : smart || holdStage
+      ? true
+      : engine.typed.length > 0 || isRevealPhase;
 
   // While a hint mends the answer the word loses letters and is centred again:
   // remember how wide it was while the wrong ones still stood, and once they are
@@ -419,7 +426,7 @@ export function VocabularySentence({
           {char}
         </motion.span>
       ))
-    ) : smart && engine.typed.length === 0 ? (
+    ) : (smart || holdStage) && engine.typed.length === 0 ? (
       // Nothing is drawn until the first letter is typed (no slots, no dashes),
       // but the stage keeps its line height so the sentence below never jumps
       // when that letter arrives.

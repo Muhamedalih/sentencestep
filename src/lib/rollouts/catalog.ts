@@ -138,6 +138,7 @@ export const ROLLOUT_IDS = [
   "glowFinish",
   "goldStars",
   "typingHelpV2",
+  "storyWordsTest",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1755,6 +1756,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "On a phone, the help bar that appears when the learner is stuck on a letter (Stories, Lessons and the Series typing) loses the «هل تعثرت عند هذا الحرف؟» line and becomes one tidy row: the stars, then «أظهر الكلمة» as a clear filled button with its small −★ price inside it, then «استسلم» as a clear outlined button, side by side with nothing overlapping or spilling out. The «الإبلاغ عن مشكلة» card at the foot of the phone Stories and Lessons pages is removed (reporting stays in Settings). In a Story, after the «pick the meaning» word question (right or wrong), the phone keyboard opens again by itself on the next sentence (Android needed a fresh focus).",
     notes: [
       "Laptops keep the current help bar.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  storyWordsTest: {
+    id: "storyWordsTest",
+    audience: "learner",
+    title: "Story words test: the flame waits, big typed letters, a calm start button",
+    description:
+      "At the end of a story, the streak flame (the first finish of the day) no longer covers the target words: it waits until the words test is done and shows over the finish page. In the test, the letters the learner types appear large above the sentence (as Word Lists used to), with their line kept from the start so nothing jumps, and the screen shares its height around it. The «ابدأ الاختبار» button loses its glowing halo and gets the look of the finish page's «القصة التالية» button (iris, a darker edge underneath, pressed in on tap).",
+    notes: [
+      "Only when and how things show changes: the story is still saved at its last sentence, the streak still lights then, and the words test grades as before.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
