@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { EvenBackgroundStyle } from "@/components/layout/even-background-style";
-import { GraphiteStyle } from "@/components/layout/graphite-style";
+import { IrisStyle } from "@/components/layout/iris-style";
 import { Button } from "@/components/ui/button";
 import { isEditorOrAdmin } from "@/lib/admin/access";
 import { getRolloutAccess } from "@/lib/rollouts/queries";
@@ -53,12 +53,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     );
   }
 
-  // The "evenBackground" and "graphiteTheme" permissions reach the admin pages too (the previews already get it through LearnerProviders).
-  const { evenBackground, graphiteTheme } = await getRolloutAccess();
+  // The "evenBackground" and "irisTheme" permissions reach the admin pages too (the previews already get it through LearnerProviders).
+  const { evenBackground, irisTheme } = await getRolloutAccess();
   return (
     <>
       {evenBackground && <EvenBackgroundStyle />}
-      {graphiteTheme && <GraphiteStyle />}
+      {irisTheme && <IrisStyle />}
       {children}
     </>
   );

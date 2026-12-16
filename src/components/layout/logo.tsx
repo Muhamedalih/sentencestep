@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true" className={className}>
-      <rect width="64" height="64" rx="16" style={{ fill: "var(--gt-logo, #2F2A7A)" }} />
-      <g transform="translate(8 8)" style={{ fill: "var(--gt-logo-bars, #F4F3FB)" }}>
+      <rect width="64" height="64" rx="16" style={{ fill: "var(--th-logo, #2F2A7A)" }} />
+      <g transform="translate(8 8)" style={{ fill: "var(--th-logo-bars, #F4F3FB)" }}>
         <rect x="5" y="33" width="17" height="7.5" rx="3.75" />
         <rect x="15.5" y="20.25" width="17" height="7.5" rx="3.75" />
         <rect x="26" y="7.5" width="17" height="7.5" rx="3.75" />
