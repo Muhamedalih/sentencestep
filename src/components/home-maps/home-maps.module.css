@@ -516,13 +516,18 @@
   border-color: var(--m-blue);
   box-shadow: 0 0 0 6px rgba(124, 140, 255, 0.18);
 }
-.stopLabel {
+/* a stop's name on the series path: beside the stop, a little above it, where the dotted line
+   is not (the line leaves the stop downwards towards the same side). Its own class: the words
+   map's .stopLabel below is centred under its stop, and one shared name merged the two. */
+.pathStopLabel {
   position: absolute;
+  max-width: calc(50% - 44px);
   font-size: 11.5px;
+  line-height: 1.3;
   color: var(--m-dim);
-  white-space: nowrap;
   font-weight: 600;
-  transform: translateY(-50%);
+  transform: translateY(calc(-100% - 2px));
+  pointer-events: none;
 }
 
 /* the words' green box */
