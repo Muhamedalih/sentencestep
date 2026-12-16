@@ -80,6 +80,7 @@ export const ROLLOUT_IDS = [
   "homeBanners",
   "wordsPathV2",
   "tabsUnderline",
+  "graphiteTheme",
   "episodeCorner",
   "seriesIntro",
   "seriesWords",
@@ -896,6 +897,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Only the look changes: the tabs open the same pages and keep the same order.",
       "With reduced motion the line jumps instead of sliding.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  graphiteTheme: {
+    id: "graphiteTheme",
+    audience: "learner",
+    title: "Colours: one identity, the graphite palette",
+    description:
+      "The whole site takes one colour identity, the «فحمي» palette of the identity proposal (reports/brand-identity-proposal-2026-12-16.html): a soft black for the main buttons, the open tab and progress (light grey in the dark theme), one warm coral accent for the flame and the happy moments instead of the amber, a calm sage for right answers and a soft red for wrong ones, on neutral greys. The blues, violets, indigos and purples the screens used are drawn in the same greys, so buttons, boxes, pop-ups and the phone menu's icon tiles match. The logo keeps its shape and takes the graphite ink. Pictures (story, word and series covers) keep their own colours.",
+    notes: [
+      "Only colours change: every page, button and layout stays where it is.",
+      "Phase one: the site's colour tokens, the colour families the components use by name, Home's maps and the phone menu. Colours written straight into single screens follow in later rounds.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

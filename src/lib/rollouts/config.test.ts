@@ -245,6 +245,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     homeBanners: false,
     wordsPathV2: false,
     tabsUnderline: false,
+    graphiteTheme: false,
     episodeCorner: false,
     seriesIntro: false,
     seriesWords: false,

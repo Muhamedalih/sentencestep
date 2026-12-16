@@ -10,6 +10,7 @@ import { StreakFlameGate } from "@/components/streak-flame/streak-flame-gate";
 import { InstallAppCapture } from "@/components/install-app/install-app-capture";
 import { InstallEntryHost } from "@/components/install-app/install-entry-host";
 import { EvenBackgroundStyle } from "@/components/layout/even-background-style";
+import { GraphiteStyle } from "@/components/layout/graphite-style";
 import { LightUiStyle } from "@/components/layout/light-ui-style";
 import { AppleFeelStyle } from "@/components/layout/apple-feel-style";
 import { MicroMotionStyle } from "@/components/layout/micro-motion-style";
@@ -119,6 +120,8 @@ export async function LearnerProviders({
       {features.rollouts.lightUi && <LightUiStyle />}
       {features.rollouts.appleFeel && <AppleFeelStyle />}
       {features.rollouts.microMotion && <MicroMotionStyle />}
+      {/* After LightUiStyle: the graphite palette replaces lightUi's light tile colours. */}
+      {features.rollouts.graphiteTheme && <GraphiteStyle />}
       <AuthUserProvider userId={user?.id ?? null}>
         <FeatureProvider features={features}>
           <VoiceSettingsProvider settings={voiceSettings}>
