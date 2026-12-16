@@ -8,6 +8,9 @@ import { Check, Flame, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { GlowFinish, type GlowWord } from "@/components/glow-finish/glow-finish";
+import { glowStrings } from "@/components/glow-finish/strings";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { popIn } from "@/lib/motion";
 import { learnerLevelSupportLabel, type LearnerLevelProgress } from "@/lib/progress/learner-level";
@@ -40,6 +43,7 @@ export function BookCompletion({
   dailyProgress,
   learnerLevel,
   firstSectionId,
+  words,
 }: {
   book: Book;
   sectionCount: number;
@@ -52,11 +56,45 @@ export function BookCompletion({
   learnerLevel: LearnerLevelProgress;
   /** The book's first section, so "back to book" reopens its actual content (the first lesson) instead of bouncing straight back to this same completion screen — see BookReadingPage. Undefined only for a book with no sections. */
   firstSectionId?: string;
+  /** The last section's target words, for the glow finish page (permission glowFinish). */
+  words?: GlowWord[];
 }) {
   // The Black Friday pop-up (permission blackFriday) opens a moment after a finished lesson.
   useAnnounceLessonFinished();
+  const glowOn = useFeatures().rollouts.glowFinish;
   const reducedMotion = useReducedMotion();
-  const { t, dir } = useLocale();
+  const { t, dir, locale } = useLocale();
+  if (glowOn) {
+    const gs = glowStrings(locale);
+    return (
+      <GlowFinish
+        emblem="book"
+        big
+        title={t.bookLibrary.bookCompleteHeading}
+        sub={book.title}
+        tiles={[
+          { label: t.bookLibrary.sections, tone: "ice", icon: "count", value: sectionCount },
+          {
+            label: t.bookLibrary.sentences,
+            tone: "mint",
+            icon: "task",
+            value: sentenceCount,
+            best: true,
+          },
+          { label: gs.streak, tone: "pink", icon: "fire", value: streak },
+        ]}
+        words={words}
+        primary={{ label: t.bookLibrary.backToLibrary, href: "/learn/library" }}
+        side={{
+          icon: "again",
+          label: t.bookLibrary.backToBookOverview,
+          href: firstSectionId
+            ? `/learn/library/${book.id}/read?section=${firstSectionId}`
+            : `/learn/library/${book.id}`,
+        }}
+      />
+    );
+  }
   const dailyGoalPercent = Math.min(
     100,
     Math.round((dailyProgress.sentencesCompleted / (dailyProgress.goal || 1)) * 100),

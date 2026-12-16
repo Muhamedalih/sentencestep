@@ -4,6 +4,9 @@ import { motion } from "framer-motion";
 import { BookOpenCheck, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { GlowFinish, type GlowWord } from "@/components/glow-finish/glow-finish";
+import { glowStrings } from "@/components/glow-finish/strings";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { popIn } from "@/lib/motion";
 
@@ -27,12 +30,30 @@ export function BookSectionComplete({
   sectionTitle,
   xpEarned,
   onContinue,
+  words,
 }: {
   sectionTitle: string;
   xpEarned: number;
   onContinue: () => void;
+  /** The section's target words, for the glow finish page (permission glowFinish). */
+  words?: GlowWord[];
 }) {
-  const { t, dir } = useLocale();
+  const { t, dir, locale } = useLocale();
+  const glowOn = useFeatures().rollouts.glowFinish;
+  if (glowOn) {
+    const gs = glowStrings(locale);
+    return (
+      <GlowFinish
+        emblem="book"
+        title={t.bookLibrary.sectionCompleteHeading}
+        sub={sectionTitle}
+        tiles={xpEarned > 0 ? [{ label: gs.xp, tone: "pink", icon: "star", value: xpEarned }] : []}
+        words={words}
+        primary={{ label: t.bookLibrary.continueToNextSection, onClick: onContinue }}
+        side={{ icon: "home", label: t.bookLibrary.backToLibrary, href: "/learn/library" }}
+      />
+    );
+  }
 
   return (
     <motion.div

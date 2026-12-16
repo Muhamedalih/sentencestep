@@ -133,6 +133,7 @@ export const ROLLOUT_IDS = [
   "streakCard",
   "seriesWaitFit",
   "passageWrongFeedback",
+  "glowFinish",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1690,6 +1691,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "No read or request is added: one <style>, a small script for the tabs, and motion settings. The events card is built from the episode already on the page.",
       "Everything stays still for a device set to Reduce motion.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  glowFinish: {
+    id: "glowFinish",
+    audience: "learner",
+    title: "Finish pages: «لحظة التوهّج» in every section",
+    description:
+      "Every finish page (a lesson, a story, a words round and a whole topic, the first lesson, a passage, a series episode and the season's end, a video, a book chapter, a Today task and the end of the day, the rule of the day, the weekly test and the mistakes review) becomes one black screen with no top bar: the section's emblem appears grey and catches fire in the pink of the streak flame from the bottom up (sparks, three rising notes, a short buzz) and keeps breathing with embers (a tap makes it flare), the title, three tiles that pop in one by one with rising notes and count up (the best one gets a glowing ring), the target words that are heard on a tap, and one iris button that names the way on with a square button beside it. Phones and laptops. Approved mock-up: reports/achievement-pages-glow-mockup-2026-12-16.html.",
+    notes: [
+      "Only the look changes: every save, reward and the way on are the same as on each page's current finish screen, and nothing new is read or written.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

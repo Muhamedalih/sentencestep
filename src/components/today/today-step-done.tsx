@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { AlertCircle, Check, Loader2 } from "lucide-react";
 
+import { GlowFinish, GlowSaveLine, type GlowWord } from "@/components/glow-finish/glow-finish";
+import { glowStrings } from "@/components/glow-finish/strings";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { buttonVariants } from "@/components/ui/button";
 import type { CompletionSaveStatus } from "@/hooks/use-progress";
@@ -23,16 +26,59 @@ export function TodayStepDone({
   accuracy,
   saveStatus,
   onRetrySave,
+  words,
 }: {
   step: "listen" | "story";
   /** The story's typing accuracy (0-1): at 90% or more it earns a star. */
   accuracy?: number;
   saveStatus: CompletionSaveStatus;
   onRetrySave?: () => void;
+  /** The finished story's target words (the glow finish page, permission glowFinish). */
+  words?: GlowWord[];
 }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const glowOn = useFeatures().rollouts.glowFinish;
   const copy = t.today;
   const starred = accuracy !== undefined && accuracy >= STAR_ACCURACY;
+  if (glowOn) {
+    const gs = glowStrings(locale);
+    const percent = accuracy === undefined ? null : Math.round(accuracy * 100);
+    return (
+      <GlowFinish
+        emblem="target"
+        title={step === "story" ? copy.stepDoneStory : copy.stepDoneListen}
+        sub={
+          percent === null
+            ? null
+            : (starred ? copy.stepDoneStar : copy.stepDoneAccuracy).replace("{n}", String(percent))
+        }
+        tiles={[
+          ...(percent === null
+            ? []
+            : [
+                {
+                  label: gs.accuracy,
+                  tone: "mint" as const,
+                  icon: "acc" as const,
+                  value: percent,
+                  suffix: "%",
+                  best: starred,
+                },
+              ]),
+          ...(starred
+            ? [{ label: gs.stars, tone: "pink" as const, icon: "star" as const, value: 1 }]
+            : []),
+        ]}
+        words={words}
+        primary={{
+          label: step === "story" ? copy.continueWords : copy.continueStory,
+          href: `/learn/today/go?step=${step === "story" ? "words" : "story"}`,
+        }}
+        side={{ icon: "home", label: copy.stopHere, href: "/learn" }}
+        footer={<GlowSaveLine status={saveStatus} onRetry={onRetrySave} />}
+      />
+    );
+  }
   return (
     <section className="flex flex-1 flex-col items-center justify-center px-4 py-8">
       <div className="border-border/60 bg-card flex w-full max-w-xl flex-col items-center gap-4 rounded-3xl border px-6 py-8 text-center shadow-sm sm:px-9 sm:py-10">

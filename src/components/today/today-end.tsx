@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { GlowFinish } from "@/components/glow-finish/glow-finish";
+import { glowStrings } from "@/components/glow-finish/strings";
 import { SessionEnd } from "@/components/learning/session-end";
 import { useReturnPlan } from "@/components/learning/use-return-plan";
 import type { ReturnPlanData } from "@/components/learning/use-return-plan";
@@ -19,7 +21,7 @@ import { setSessionReminderAction } from "@/lib/session-end/reminder-actions";
 import { trackSessionEndAction } from "@/lib/session-end/track-actions";
 import { completeTodaySessionAction, fetchTodayTomorrowAction } from "@/lib/today/actions";
 import { WORDS_MINUTES } from "@/lib/today/plan";
-import { readTodayReview } from "@/lib/today/run-state";
+import { readTodayReview, readTodayWords } from "@/lib/today/run-state";
 import type { TodayRun } from "@/lib/today/run-state";
 
 /**
@@ -42,12 +44,13 @@ export function TodayEnd({
   /** Where "Test yourself on today's lessons" goes when the learner has one waiting (it is optional: the day is finished without it), else null. */
   testHref: string | null;
 }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const userId = useAuthUserId();
   const features = useFeatures();
   const startedRef = useRef(false);
   const [review, setReview] = useState<TodayRun["review"]>(null);
   const [reviewWords, setReviewWords] = useState<number | null>(null);
+  const [dayWords, setDayWords] = useState<{ text: string; meaning?: string }[]>([]);
   const [returnData, setReturnData] = useState<ReturnPlanData | null>(null);
   const returnPlan = useReturnPlan("session", returnData);
   const [reminderHour, setReminderHour] = useState<number | null>(null);
@@ -62,6 +65,7 @@ export function TodayEnd({
     const todayISO = todayLocalISODate();
     const result = readTodayReview(todayISO);
     setReview(result);
+    setDayWords(readTodayWords(todayISO));
     void completeTodaySessionAction({
       todayISO,
       reviewTotal: result?.total ?? 0,
@@ -101,6 +105,69 @@ export function TodayEnd({
 
   function handleAction(action: SessionEndAction) {
     void trackSessionEndAction(action).catch(() => {});
+  }
+
+  // Permission glowFinish: «لحظة التوهّج», the one finish page of every section.
+  if (features.rollouts.glowFinish) {
+    const gs = glowStrings(locale);
+    const testLabel = `${t.today.taskSentences} · ${t.today.minutes.replace("{n}", String(SENTENCE_REVIEW_MINUTES))}`;
+    const extraLabel = t.today.extraWords.replace(
+      "{time}",
+      t.today.minutes.replace("{n}", String(WORDS_MINUTES)),
+    );
+    return (
+      <GlowFinish
+        emblem="flame"
+        big
+        title={t.sessionEnd.headingRegular}
+        sub={nextTitle ? `${gs.tomorrow}: ${nextTitle}` : null}
+        tiles={[
+          ...(review
+            ? [
+                {
+                  label: gs.correct,
+                  tone: "mint" as const,
+                  icon: "task" as const,
+                  value: review.clean,
+                  suffix: `/${review.total}`,
+                },
+              ]
+            : []),
+          { label: gs.thisWeek, tone: "pink", icon: "fire", value: weekDays, best: true },
+          ...(reviewWords !== null && reviewWords > 0
+            ? [
+                {
+                  label: gs.tomorrow,
+                  tone: "ice" as const,
+                  icon: "words" as const,
+                  value: reviewWords,
+                },
+              ]
+            : []),
+        ]}
+        words={dayWords}
+        primary={
+          testHref
+            ? { label: testLabel, href: testHref }
+            : moreWords
+              ? {
+                  label: extraLabel,
+                  href: "/learn/today/words?more=1",
+                  onClick: () => handleAction("extra_lesson"),
+                }
+              : {
+                  label: t.sessionEnd.finish,
+                  href: "/learn",
+                  onClick: () => handleAction("finish"),
+                }
+        }
+        side={
+          testHref || moreWords
+            ? { icon: "home", label: t.sessionEnd.finish, href: "/learn" }
+            : null
+        }
+      />
+    );
   }
 
   return (

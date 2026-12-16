@@ -70,6 +70,7 @@ export default async function VideoPracticePage({ params }: { params: Promise<{ 
       nextLessonTitle={nextTitle}
       newFinish={features.rollouts.videoFinish}
       finishLook={features.rollouts.videoFinishLook}
+      glowFinish={features.rollouts.glowFinish}
       canEditStops={admin}
       silenceWave={features.rollouts.videoSilence}
       playerV2={features.rollouts.videoPlayerV2}

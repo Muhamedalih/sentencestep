@@ -4,6 +4,10 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Check, Volume2 } from "lucide-react";
 
+import { useFeatures } from "@/components/providers/feature-provider";
+import { useLocale } from "@/components/providers/locale-provider";
+import { GlowFinish, type GlowWord } from "@/components/glow-finish/glow-finish";
+import { glowStrings } from "@/components/glow-finish/strings";
 import { LessonSettings } from "@/components/learning/lesson-settings";
 import type { PronunciationButtonHandle } from "@/components/learning/pronunciation-button";
 import { ShiftReplayHint } from "@/components/learning/shift-replay-hint";
@@ -310,6 +314,9 @@ export function DailyRuleRunner({
               practice={practice}
               right={rightInPractice.current}
               total={visit.learn?.items.length ?? 0}
+              words={[...new Set((visit.learn?.items ?? []).map((item) => item.answer))]
+                .slice(0, 4)
+                .map((text) => ({ text }))}
               libraryHref={practice ? undefined : libraryHref}
             />
           )}
@@ -627,6 +634,7 @@ function DoneCard({
   right,
   total,
   libraryHref,
+  words,
 }: {
   copy: RuleStrings;
   held: number;
@@ -639,10 +647,51 @@ function DoneCard({
   right: number;
   total: number;
   libraryHref: string | undefined;
+  /** The answers typed in this visit: the glow finish page's target words (permission glowFinish). */
+  words: GlowWord[];
 }) {
+  const glowOn = useFeatures().rollouts.glowFinish;
+  const { locale } = useLocale();
   const titles = [...new Set(practised)]
     .map((id) => ruleById(id)?.title)
     .filter((title): title is string => title !== undefined);
+  if (glowOn) {
+    const gs = glowStrings(locale);
+    return (
+      <GlowFinish
+        emblem="bulb"
+        title={practice ? copy.practiceDone : copy.doneTitle}
+        sub={titles.length > 0 ? titles.join(" · ") : practice ? copy.practiceNote : copy.doneSub}
+        tiles={
+          practice
+            ? [
+                {
+                  label: gs.correct,
+                  tone: "mint",
+                  icon: "task",
+                  value: right,
+                  suffix: `/${total}`,
+                  best: total > 0 && right === total,
+                },
+              ]
+            : [
+                { label: gs.exercises, tone: "ice", icon: "task", value: total },
+                {
+                  label: gs.level,
+                  tone: "pink",
+                  icon: "count",
+                  value: held,
+                  suffix: `/${ladderSize}`,
+                  best: true,
+                },
+              ]
+        }
+        words={words}
+        primary={{ label: continueLabel, href: continueHref }}
+        side={libraryHref ? { icon: "home", label: copy.openMyRules, href: libraryHref } : null}
+      />
+    );
+  }
   return (
     <div className="flex flex-col items-center gap-5 text-center">
       <span className="border-success/40 bg-success/[0.14] text-success grid size-11 place-items-center rounded-full border">

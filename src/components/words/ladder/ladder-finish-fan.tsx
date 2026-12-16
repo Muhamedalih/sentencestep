@@ -40,7 +40,7 @@ const SLOP = 6;
 const EASE = "transform .38s cubic-bezier(.2,.8,.2,1), opacity .3s";
 
 /** Says one word: its own clip when known, else the word's voice resolved (and cached) on the spot. */
-function useSpeakWord(voiceId: string | null) {
+export function useSpeakWord(voiceId: string | null) {
   const { resolveAudio, getPlayableUrl } = usePronunciationSettings();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [talking, setTalking] = useState(false);
