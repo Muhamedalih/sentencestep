@@ -6,10 +6,12 @@ import {
   mapLevel,
   pinStops,
   seriesTextStops,
+  withoutRepeats,
   type MapLevel,
   type MapSeries,
   type MapStop,
 } from "@/lib/home-maps/model";
+import { NO_STOP } from "@/lib/home-maps/pins";
 import { stopItems, type StopItem } from "@/lib/home-maps/stop-items";
 import { isLearnerViewOn } from "@/lib/hybrid/learner-view";
 import type { SupportLocale } from "@/lib/i18n/locales";
@@ -157,7 +159,17 @@ export async function loadSeriesMap(args: {
         });
       }
     }
-    return { series, stops, own, opensAll, canArrange: ownAdmin };
+    const pinnedAt = (id: string, index: number) => {
+      const pin = config.mapStops[id]?.[index];
+      return typeof pin === "string" && pin !== NO_STOP;
+    };
+    return {
+      series,
+      stops: withoutRepeats(stops, pinnedAt),
+      own,
+      opensAll,
+      canArrange: ownAdmin,
+    };
   } catch (error) {
     console.error("[home-maps] loadSeriesMap failed", error);
     return EMPTY;

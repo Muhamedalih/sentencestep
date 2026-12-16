@@ -195,6 +195,33 @@ export function pinStops(
 }
 
 /**
+ * One text stands once on the whole map: a text an Admin chose by hand (`chosen`) keeps its place,
+ * and an automatic place showing the same text (in that series or another) is left empty.
+ */
+export function withoutRepeats(
+  stops: Record<string, (MapStop | null)[]>,
+  chosen: (seriesId: string, index: number) => boolean,
+): Record<string, (MapStop | null)[]> {
+  const taken = new Set<string>();
+  for (const [id, row] of Object.entries(stops)) {
+    row.forEach((stop, index) => {
+      if (stop && chosen(id, index)) taken.add(stop.href);
+    });
+  }
+  return Object.fromEntries(
+    Object.entries(stops).map(([id, row]) => [
+      id,
+      row.map((stop, index) => {
+        if (!stop || chosen(id, index)) return stop;
+        if (taken.has(stop.href)) return null;
+        taken.add(stop.href);
+        return stop;
+      }),
+    ]),
+  );
+}
+
+/**
  * How the stop after episode `after` (from 1) is drawn: done; the one to take now (the day's episode is
  * behind the learner and nothing more of the series opens today); open (an earlier one left behind);
  * or quiet, still ahead on the path. Every stop opens when tapped, whatever it looks like.

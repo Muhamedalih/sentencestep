@@ -8,6 +8,7 @@ import {
   mapLevel,
   seriesTextStops,
   spreadPlaces,
+  withoutRepeats,
   pinStops,
   stopStates,
   type MapSeries,
@@ -199,6 +200,21 @@ test("a stop chosen by hand stands, an emptied place is empty, a vanished one fa
   assert.equal(result[0], chosen);
   assert.equal(result[1], null);
   assert.deepEqual(result.slice(2), automatic.slice(2));
+});
+
+test("a text chosen by hand stands once: the automatic place with the same text is emptied", () => {
+  const result = withoutRepeats(
+    { one: [stop("text", 1), stop("text", 2)], two: [stop("text", 2), stop("text", 3)] },
+    (id, index) => id === "two" && index === 0,
+  );
+  assert.deepEqual(
+    result["one"]!.map((one) => one?.href ?? null),
+    ["/text/1", null],
+  );
+  assert.deepEqual(
+    result["two"]!.map((one) => one?.href ?? null),
+    ["/text/2", "/text/3"],
+  );
 });
 
 test("saved stops: bad values read as automatic, one thing stands once, an all-automatic series is not kept", () => {
