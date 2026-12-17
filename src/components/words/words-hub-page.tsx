@@ -35,9 +35,11 @@ import { loadWordsMap } from "@/lib/words-map/load";
  */
 export async function WordsHubPage({
   tab: tabParam,
+  view,
   episode,
 }: {
   tab: unknown;
+  view?: unknown;
   /** The series tab's open episode (`?episode=`). */
   episode?: unknown;
 }) {
@@ -66,9 +68,16 @@ export async function WordsHubPage({
       userId: user.id,
       locale,
       isAdminUser,
+      hasPremium: premium,
       bankOpen,
     });
-    body = <WordsMapView data={data} isPremiumUser={premium} />;
+    body = (
+      <WordsMapView
+        data={data}
+        isPremiumUser={premium}
+        initialView={view === "list" ? "list" : "map"}
+      />
+    );
   } else if (tab === "series" && user) {
     body = <SeriesWordsTab userId={user.id} locale={locale} episode={episode} />;
   } else if (tab === "core" && user) {

@@ -52,6 +52,7 @@ export default async function WordsSessionPage() {
     userId: user.id,
     isAdminUser,
     locale,
+    hasPremium,
     bankOpen: bankFeed,
   });
   const topicById = new Map(topics.map((topic) => [topic.id, topic]));
@@ -67,7 +68,9 @@ export default async function WordsSessionPage() {
     if (!group || group.words.length === 0) continue;
     const voiceId = (await resolveWordGroupPlaybackVoiceId(group, defaultVoiceId)) ?? null;
     ladderByTopic.set(group.id, {
-      words: new Map(buildLadderWords(group.words, checks).map((word) => [word.id, word])),
+      words: new Map(
+        buildLadderWords(group.words, { ...checks, voiceId }).map((word) => [word.id, word]),
+      ),
       voiceId,
     });
   }
