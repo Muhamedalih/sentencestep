@@ -10,6 +10,8 @@ export interface SceneCalmStrings {
   /** The three parts of the progress bar. */
   phases: readonly [string, string, string];
   meet: (n: number, total: number) => string;
+  /** A meaning chosen wrong comes back at the end of the first part. */
+  meetAgain: string;
   pick: (n: number, total: number) => string;
   pickAgain: string;
   match: string;
@@ -18,24 +20,13 @@ export interface SceneCalmStrings {
   next: string;
   toPick: string;
   tapOn: string;
-  mic: {
-    idle: string;
-    listening: string;
-    checking: string;
-    right: string;
-    close: string;
-    nothing: string;
-    failed: string;
-    heard: string;
-    say: string;
-    stop: string;
-  };
 }
 
 const EN: SceneCalmStrings = {
   title: "Closing the scene",
-  phases: ["Meet & say", "Pick", "Match"],
-  meet: (n, total) => `Meet it and say it · ${n} of ${total}`,
+  phases: ["Hear & choose", "Fill in", "Match"],
+  meet: (n, total) => `Hear it, choose its meaning · ${n} of ${total}`,
+  meetAgain: "Choose its meaning · once more",
   pick: (n, total) => `Pick the word · ${n} of ${total}`,
   pickAgain: "Pick the word · once more",
   match: "Match each word with its meaning",
@@ -44,24 +35,13 @@ const EN: SceneCalmStrings = {
   next: "Next",
   toPick: "On to picking",
   tapOn: "Tap anywhere to go on",
-  mic: {
-    idle: "Say it aloud",
-    listening: "Listening…",
-    checking: "One moment…",
-    right: "Excellent!",
-    close: "Close! Listen and try again",
-    nothing: "I heard nothing, try again",
-    failed: "Your voice didn't reach us, try again",
-    heard: "Heard:",
-    say: "Say the word aloud",
-    stop: "Stop recording",
-  },
 };
 
 const AR: SceneCalmStrings = {
   title: "ختام المشهد",
-  phases: ["تعرّف وقُلها", "اختر", "طابِق"],
-  meet: (n, total) => `تعرّف وقُلها · ${n} من ${total}`,
+  phases: ["اسمع واختر", "أكمل الفراغ", "طابِق"],
+  meet: (n, total) => `اسمعها واختر معناها · ${n} من ${total}`,
+  meetAgain: "اختر معناها · مرة أخرى",
   pick: (n, total) => `اختر الكلمة · ${n} من ${total}`,
   pickAgain: "اختر الكلمة · مرة أخرى",
   match: "طابِق الكلمة بمعناها",
@@ -70,24 +50,13 @@ const AR: SceneCalmStrings = {
   next: "التالي",
   toPick: "إلى الاختيار",
   tapOn: "اضغط في أي مكان للمتابعة",
-  mic: {
-    idle: "قلها بصوتك",
-    listening: "أسمعك…",
-    checking: "لحظة…",
-    right: "ممتاز!",
-    close: "قريبة! استمع إليها وجرّب",
-    nothing: "لم أسمع شيئاً، جرّب مرة أخرى",
-    failed: "لم يصل صوتك، جرّب مرة أخرى",
-    heard: "سمعت:",
-    say: "قل الكلمة بصوتك",
-    stop: "إنهاء التسجيل",
-  },
 };
 
 const ES: SceneCalmStrings = {
   title: "Cierre de la escena",
-  phases: ["Conoce y di", "Elige", "Une"],
-  meet: (n, total) => `Conócela y dila · ${n} de ${total}`,
+  phases: ["Escucha y elige", "Completa", "Une"],
+  meet: (n, total) => `Escúchala y elige su significado · ${n} de ${total}`,
+  meetAgain: "Elige su significado · otra vez",
   pick: (n, total) => `Elige la palabra · ${n} de ${total}`,
   pickAgain: "Elige la palabra · otra vez",
   match: "Une cada palabra con su significado",
@@ -96,24 +65,13 @@ const ES: SceneCalmStrings = {
   next: "Siguiente",
   toPick: "A elegir",
   tapOn: "Toca en cualquier lugar para seguir",
-  mic: {
-    idle: "Dila en voz alta",
-    listening: "Te escucho…",
-    checking: "Un momento…",
-    right: "¡Excelente!",
-    close: "¡Casi! Escúchala y prueba otra vez",
-    nothing: "No oí nada, prueba otra vez",
-    failed: "Tu voz no llegó, prueba otra vez",
-    heard: "Oí:",
-    say: "Di la palabra en voz alta",
-    stop: "Terminar la grabación",
-  },
 };
 
 const TR: SceneCalmStrings = {
   title: "Sahnenin kapanışı",
-  phases: ["Tanı ve söyle", "Seç", "Eşleştir"],
-  meet: (n, total) => `Tanı ve söyle · ${n} / ${total}`,
+  phases: ["Dinle ve seç", "Boşluğu doldur", "Eşleştir"],
+  meet: (n, total) => `Dinle, anlamını seç · ${n} / ${total}`,
+  meetAgain: "Anlamını seç · bir kez daha",
   pick: (n, total) => `Kelimeyi seç · ${n} / ${total}`,
   pickAgain: "Kelimeyi seç · bir kez daha",
   match: "Her kelimeyi anlamıyla eşleştir",
@@ -122,18 +80,6 @@ const TR: SceneCalmStrings = {
   next: "İleri",
   toPick: "Seçmeye geç",
   tapOn: "Devam etmek için herhangi bir yere dokun",
-  mic: {
-    idle: "Sesli söyle",
-    listening: "Dinliyorum…",
-    checking: "Bir saniye…",
-    right: "Harika!",
-    close: "Yaklaştın! Dinle ve tekrar dene",
-    nothing: "Bir şey duymadım, tekrar dene",
-    failed: "Sesin ulaşmadı, tekrar dene",
-    heard: "Duyduğum:",
-    say: "Kelimeyi sesli söyle",
-    stop: "Kaydı bitir",
-  },
 };
 
 const BY_LOCALE: Record<SupportLocale, SceneCalmStrings> = { ar: AR, es: ES, tr: TR };

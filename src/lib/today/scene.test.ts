@@ -18,7 +18,7 @@ import {
   typedSpan,
 } from "@/lib/today/scene";
 import { backspaceOverRanges, fillRanges } from "@/lib/given-ranges";
-import { calmChoices, calmPicks, judgeSpokenWord, withCalmRetry } from "@/lib/today/scene-calm";
+import { calmChoices, calmPicks, withCalmRetry } from "@/lib/today/scene-calm";
 import type { Scene } from "@/lib/today/scene";
 import { BLANK_TOKEN } from "@/types/word-lists";
 
@@ -365,28 +365,6 @@ test("the series' cut-off common words have a fresh recording of their own", () 
 });
 
 // ── The calm words step (permission sceneWordsCalm) ──────────────────────────────────────────────
-
-test("a word said aloud counts when heard as itself, joined from its parts or one letter off", () => {
-  assert.equal(judgeSpokenWord("Inspector.", "inspector"), "right");
-  assert.equal(judgeSpokenWord("an inspector", "inspector"), "right");
-  assert.equal(judgeSpokenWord("Snow plow", "snowplow"), "right");
-  assert.equal(judgeSpokenWord("in spector", "inspector"), "right");
-  assert.equal(judgeSpokenWord("stranted", "stranded"), "right");
-  assert.equal(judgeSpokenWord("Blizzard's", "blizzard"), "right");
-  assert.equal(judgeSpokenWord("reception", "Reception"), "right");
-  assert.equal(judgeSpokenWord("Laundrette.", "launderette"), "right");
-  assert.equal(judgeSpokenWord("unauthorized", "unauthorised"), "right");
-  assert.equal(judgeSpokenWord("dish washer", "dishwasher"), "right");
-});
-
-test("anything else heard is close, never wrong, and nothing heard is nothing", () => {
-  assert.equal(judgeSpokenWord("inspection", "inspector"), "close");
-  assert.equal(judgeSpokenWord("hello there", "blizzard"), "close");
-  // A short word must be said exactly: one letter off is another word.
-  assert.equal(judgeSpokenWord("cat", "car"), "close");
-  assert.equal(judgeSpokenWord("", "blizzard"), "nothing");
-  assert.equal(judgeSpokenWord(" ... ", "blizzard"), "nothing");
-});
 
 test("the pick screens hold every word once, and a miss comes back two screens later, once", () => {
   const ids = ["a", "b", "c", "d", "e"];

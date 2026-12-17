@@ -1823,14 +1823,12 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
   sceneWordsCalm: {
     id: "sceneWordsCalm",
     audience: "learner",
-    title: "Daily scene: a calm words step with no typing, and saying each word aloud",
+    title: "Daily scene: a calm words step, all taps and no typing",
     description:
-      "The third step of the day's scene (its words) has no typing any more. First each word is met: it is said, its meaning and its line from the episode are shown, and a round microphone button that moves with the learner's voice lets them say it aloud (optional: «ممتاز» when it is heard right, «قريبة» otherwise, never red). Then each word is picked into its line from four of the scene's words, and the narrator's own clip of that line plays. Then the words are matched with their meanings on the matching screen. A short closing card shows the words, how many were right the first time and how many were said aloud, then Today's usual finish screen opens.",
+      "The third step of the day's scene (its words) has no typing any more. First each word is heard: it is said and shown, and its meaning is chosen from four of the scene's meanings; the answer turns green and the word's line from the episode appears (a first meeting, not a test: a wrong meaning is not counted, the word comes back once at the end of this part). Then each word is picked into its line from four of the scene's words, and the narrator's own clip of that line plays. Then the words are matched with their meanings on the matching screen, and Today's usual finish page opens.",
     notes: [
       "Needs the daily scene. The usual words step (meaning, letters, typed from memory) stays for everyone it is closed to.",
-      "Saying a word aloud uses the same check as reading aloud in Video dictation (OpenAI speech to text, about a second, nothing stored), for signed-in learners only. The button does not show where the browser cannot record or the microphone was refused; the step works the same without it. Each word said is about two seconds of audio.",
-      "The Privacy and Terms pages do not mention the microphone yet: add that before this is opened to everyone.",
-      "Each word is recorded when it is matched, as the usual step records it when typed. Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+      "A word counts as right the first time unless it was picked wrong in the second part or paired wrong first.",
     ],
   },
   passageWrongFeedback: {
