@@ -19,8 +19,8 @@ import { LearnerProviders } from "@/components/app/learner-providers";
 export default function AdminPreviewLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <KeyboardViewport />
       <LearnerProviders asGuest>
+        <KeyboardViewport />
         <div className="lesson-shell bg-background text-foreground min-h-svh w-full">
           {children}
         </div>
