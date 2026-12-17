@@ -71,10 +71,15 @@ function distance(a: string, b: string): number {
   return row[b.length]!;
 }
 
+/** Letters a recogniser may get wrong in a word this long: none in a short word, one from five, two from ten. */
+function allowedSlip(word: string): number {
+  return word.length >= 10 ? 2 : word.length >= 5 ? 1 : 0;
+}
+
 /**
  * Whether what the recogniser heard is the word: the same word anywhere in it, or joined from its
- * parts ("snow plow" for "snowplow"), or one letter off for a word of five letters or more (a model
- * hears "stranded" as "stranted"). Anything else heard is "close": the learner is never told it was
+ * parts ("snow plow" for "snowplow"), or a letter off (two in a long word: "laundrette" for
+ * "launderette", "unauthorized" for "unauthorised"). Anything else heard is "close": the learner is never told it was
  * wrong. Nothing heard is "nothing".
  */
 export function judgeSpokenWord(heard: string, word: string): SpokenVerdict {
@@ -88,7 +93,7 @@ export function judgeSpokenWord(heard: string, word: string): SpokenVerdict {
   const near = (token: string) =>
     token === target ||
     token.replace(/'s$/, "") === target ||
-    (target.length >= 5 && distance(token, target) <= 1);
+    distance(token, target) <= allowedSlip(target);
   if (tokens.some(near)) return "right";
   // Two or three heard pieces joined ("in spector").
   for (let i = 0; i < tokens.length; i += 1) {

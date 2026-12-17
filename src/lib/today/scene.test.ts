@@ -374,6 +374,9 @@ test("a word said aloud counts when heard as itself, joined from its parts or on
   assert.equal(judgeSpokenWord("stranted", "stranded"), "right");
   assert.equal(judgeSpokenWord("Blizzard's", "blizzard"), "right");
   assert.equal(judgeSpokenWord("reception", "Reception"), "right");
+  assert.equal(judgeSpokenWord("Laundrette.", "launderette"), "right");
+  assert.equal(judgeSpokenWord("unauthorized", "unauthorised"), "right");
+  assert.equal(judgeSpokenWord("dish washer", "dishwasher"), "right");
 });
 
 test("anything else heard is close, never wrong, and nothing heard is nothing", () => {

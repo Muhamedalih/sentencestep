@@ -10,6 +10,7 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { usePronunciationSettings } from "@/components/providers/pronunciation-settings-provider";
 import { useTypingSoundSettings } from "@/components/providers/typing-sound-settings-provider";
 import { SayItMic, type SayItOutcome } from "@/components/today/scene/say-it-mic";
+import { releaseWordMic } from "@/components/today/scene/use-word-mic";
 import { finishTodayWords } from "@/components/today/today-words-runner";
 import { MatchScreen } from "@/components/words/ladder/match-screen";
 import { useKeySoundMuted } from "@/hooks/use-key-sound-muted";
@@ -18,7 +19,7 @@ import { completeSessionWord } from "@/lib/features/session-completion";
 import { splitAroundWord } from "@/lib/passages/text";
 import type { SceneWordCard } from "@/lib/today/scene";
 import { calmChoices, calmPicks, withCalmRetry, type CalmPick } from "@/lib/today/scene-calm";
-import { sceneCalmStrings, type SceneCalmStrings } from "@/lib/today/scene-calm-strings";
+import { sceneCalmStrings } from "@/lib/today/scene-calm-strings";
 import { sceneStrings } from "@/lib/today/scene-strings";
 import type { SessionReviewWord } from "@/lib/today/session-words";
 import { playPairBell, playPairMiss } from "@/lib/words-match/bells";
@@ -65,7 +66,6 @@ export function SceneWordsCalm({
   const [meetIndex, setMeetIndex] = useState(0);
   const [picks, setPicks] = useState<CalmPick[]>(() => calmPicks(ids, seed));
   const [pickPosition, setPickPosition] = useState(0);
-  const [spoken, setSpoken] = useState<string[]>([]);
   const missedRef = useRef(new Set<string>());
   const recordedRef = useRef(new Set<string>());
   const finishedRef = useRef(false);
@@ -99,7 +99,12 @@ export function SceneWordsCalm({
   );
   useEffect(() => silence, [silence]);
 
-  // ── 1 · Meet it and say it.
+  // ── 1 · Meet it and say it. The microphone stays open over the cards and closes after them.
+  const hint = useMemo(() => cards.map((entry) => entry.word.word), [cards]);
+  useEffect(() => {
+    if (stage !== "meet") releaseWordMic();
+  }, [stage]);
+  useEffect(() => releaseWordMic, []);
   const meetCard = cards[meetIndex];
   const [tries, setTries] = useState(0);
   const [heardRight, setHeardRight] = useState(false);
@@ -115,7 +120,6 @@ export function SceneWordsCalm({
       setTries((value) => value + 1);
       if (outcome === "right") {
         setHeardRight(true);
-        setSpoken((list) => (list.includes(meetCard.word.id) ? list : [...list, meetCard.word.id]));
         playPairBell(3, volume);
       } else if (outcome === "close") {
         window.setTimeout(() => play(meetCard.word.audioUrl), 350);
@@ -231,22 +235,18 @@ export function SceneWordsCalm({
     if (!canMatch) setStage("close");
   }, [stage, cards, canMatch, matchWords, onPair]);
 
-  // ── Closing.
-  const clean = cards.length - missedRef.current.size;
+  // ── The end: straight on to Today's finish page («لحظة التوهّج», the look of every finish page),
+  // which shows how many were right the first time and the words.
   useEffect(() => {
-    if (stage !== "close") return;
-    playPairBell(4, volume);
-  }, [stage, volume]);
-  const finish = () => {
-    if (finishedRef.current) return;
+    if (stage !== "close" || finishedRef.current) return;
     finishedRef.current = true;
     tracking.finish();
     finishTodayWords(
-      { total: cards.length, clean },
+      { total: cards.length, clean: cards.length - missedRef.current.size },
       router,
       cards.map((entry) => ({ text: entry.word.word, meaning: entry.word.term })),
     );
-  };
+  }, [stage, cards, router, tracking]);
 
   // ── Progress: one bar per part.
   const firsts = picks.filter((item) => !item.retry);
@@ -348,6 +348,7 @@ export function SceneWordsCalm({
                     <SayItMic
                       key={meetCard.word.id}
                       word={meetCard.word.word}
+                      hint={hint}
                       strings={s.mic}
                       onBeforeRecord={silence}
                       onOutcome={onOutcome}
@@ -440,18 +441,6 @@ export function SceneWordsCalm({
                     onDone={() => setStage("close")}
                   />
                 </>
-              )}
-
-              {stage === "close" && (
-                <ClosingCard
-                  s={s}
-                  words={cards.map((entry) => entry.word.word)}
-                  saidAloud={spoken}
-                  ids={ids}
-                  clean={clean}
-                  showSpoken={!micOff || spoken.length > 0}
-                  onFinish={finish}
-                />
               )}
             </motion.div>
           </AnimatePresence>
@@ -558,69 +547,6 @@ function BlankQuote({
         </span>
         {after}
       </p>
-    </div>
-  );
-}
-
-function ClosingCard({
-  s,
-  words,
-  ids,
-  saidAloud,
-  clean,
-  showSpoken,
-  onFinish,
-}: {
-  s: SceneCalmStrings;
-  words: string[];
-  ids: string[];
-  saidAloud: string[];
-  clean: number;
-  showSpoken: boolean;
-  onFinish: () => void;
-}) {
-  return (
-    <>
-      <p className="text-foreground text-[22px] leading-snug font-bold" dir="auto">
-        {s.closeHeadline}
-      </p>
-      <div className="flex max-w-[340px] flex-wrap justify-center gap-2" dir="ltr">
-        {words.map((word, index) => (
-          <motion.span
-            key={ids[index]}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.09, duration: 0.25 }}
-            className="border-border bg-card inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[14.5px] font-semibold"
-            lang="en"
-          >
-            {word}
-            {saidAloud.includes(ids[index]!) && (
-              <span className="bg-success size-1.5 rounded-full" aria-hidden="true" />
-            )}
-          </motion.span>
-        ))}
-      </div>
-      <div className="flex gap-2.5">
-        <Stat value={`${clean}/${words.length}`} label={s.firstTime} />
-        {showSpoken && <Stat value={`${saidAloud.length}/${words.length}`} label={s.saidAloud} />}
-      </div>
-      <NextButton filled onClick={onFinish}>
-        {s.finish}
-      </NextButton>
-    </>
-  );
-}
-
-function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="border-border bg-card min-w-[104px] rounded-2xl border px-4 py-2.5">
-      <b className="block text-[22px] leading-tight" dir="ltr">
-        {value}
-      </b>
-      <span className="text-muted-foreground text-[11.5px]" dir="auto">
-        {label}
-      </span>
     </div>
   );
 }

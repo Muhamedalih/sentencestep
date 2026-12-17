@@ -30,10 +30,6 @@ export interface SceneCalmStrings {
     say: string;
     stop: string;
   };
-  closeHeadline: string;
-  firstTime: string;
-  saidAloud: string;
-  finish: string;
 }
 
 const EN: SceneCalmStrings = {
@@ -60,10 +56,6 @@ const EN: SceneCalmStrings = {
     say: "Say the word aloud",
     stop: "Stop recording",
   },
-  closeHeadline: "The scene's words are yours",
-  firstTime: "right the first time",
-  saidAloud: "said aloud",
-  finish: "Finish",
 };
 
 const AR: SceneCalmStrings = {
@@ -90,10 +82,6 @@ const AR: SceneCalmStrings = {
     say: "قل الكلمة بصوتك",
     stop: "إنهاء التسجيل",
   },
-  closeHeadline: "كلمات المشهد صارت لك",
-  firstTime: "من أول مرة",
-  saidAloud: "قلتها بصوتك",
-  finish: "إنهاء",
 };
 
 const ES: SceneCalmStrings = {
@@ -120,10 +108,6 @@ const ES: SceneCalmStrings = {
     say: "Di la palabra en voz alta",
     stop: "Terminar la grabación",
   },
-  closeHeadline: "Las palabras de la escena ya son tuyas",
-  firstTime: "a la primera",
-  saidAloud: "dichas en voz alta",
-  finish: "Terminar",
 };
 
 const TR: SceneCalmStrings = {
@@ -150,10 +134,6 @@ const TR: SceneCalmStrings = {
     say: "Kelimeyi sesli söyle",
     stop: "Kaydı bitir",
   },
-  closeHeadline: "Sahnenin kelimeleri artık senin",
-  firstTime: "ilk seferde",
-  saidAloud: "sesli söylendi",
-  finish: "Bitir",
 };
 
 const BY_LOCALE: Record<SupportLocale, SceneCalmStrings> = { ar: AR, es: ES, tr: TR };
