@@ -12,6 +12,7 @@ import {
   shortOrderNumber,
 } from "@/lib/billing/pay-page/order-view";
 import { encodeQr, qrPath } from "@/lib/billing/pay-page/qr";
+import { simplePayStrings } from "@/lib/billing/pay-page/simple-strings";
 import {
   binancePageStrings,
   egyptPageStrings,
@@ -32,6 +33,7 @@ import { OrderSummary, OrderSummaryCompact, PayPageFrame, TrustCard } from "./or
 import type { OrderSummaryProps } from "./order-summary";
 import { PayBackLink, PayHelpButton, PayHelpLine } from "./pay-bits";
 import { PaySuccessCard } from "./pay-success-card";
+import { SimpleBinanceCard, SimpleEgyptCard } from "./simple-pay-card";
 
 /** While waiting for the transfer: the same refresh rhythm as the current pages. */
 const WAIT_REFRESH = { intervalMs: 5_000, maxRefreshes: 720 };
@@ -67,6 +69,7 @@ export async function PayPageV2({
   lateHours,
   expired,
   paid,
+  simple = false,
   t,
 }: {
   method: Method;
@@ -83,6 +86,8 @@ export async function PayPageV2({
     firstPayment: boolean;
     afterPaymentPath: string | null;
   } | null;
+  /** Permission payPagesSimple: one card with the steps only while waiting (the paid page is the same). */
+  simple?: boolean;
   t: Dictionary;
 }) {
   const s = paySummaryStrings(locale);
@@ -176,6 +181,60 @@ export async function PayPageV2({
 
   const qrSymbol = encodeQr(orderPageQrUrl(getSiteUrl(), method.kind, order.reference_id));
   const qr = qrSymbol ? { path: qrPath(qrSymbol), size: qrSymbol.size } : null;
+
+  if (simple) {
+    const x = simplePayStrings(locale);
+    const simpleCard =
+      method.kind === "binance" ? (
+        <SimpleBinanceCard
+          reference={order.reference_id}
+          binanceId={method.binanceId}
+          amount={order.charge_amount}
+          days={order.premium_days}
+          orderCode={method.orderCode}
+          expired={expired}
+          auto={auto}
+          lateHours={lateHours}
+          dir={dir}
+          s={s}
+          b={b}
+          x={x}
+        />
+      ) : (
+        <SimpleEgyptCard
+          reference={order.reference_id}
+          walletNumber={method.walletNumber}
+          amount={order.charge_amount}
+          days={order.premium_days}
+          payerPhone={method.payerPhone}
+          claimedPaid={method.claimedPaid}
+          expired={expired}
+          auto={auto}
+          lateHours={lateHours}
+          canDial={isAndroidUserAgent(requestHeaders.get("user-agent"))}
+          locale={locale}
+          dir={dir}
+          qr={qr}
+          s={s}
+          e={e}
+          x={x}
+        />
+      );
+    return (
+      <>
+        <PayPageFrame
+          single
+          header={header}
+          summary={null}
+          compact={null}
+          card={simpleCard}
+          trustCard={null}
+          helpLine={null}
+        />
+        <PaymentStatusRefresh {...(expired ? LATE_REFRESH : WAIT_REFRESH)} />
+      </>
+    );
+  }
 
   const card =
     method.kind === "binance" ? (

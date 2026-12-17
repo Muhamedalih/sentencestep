@@ -92,3 +92,14 @@ test("every language has every line, and the placeholders are filled", () => {
   assert.equal(fill(paySummaryStrings("ar").productFull, { days: 195 }), "Premium لمدة 195 يوماً");
   assert.equal(fill("{a} {b}", { a: 1 }), "1 {b}");
 });
+
+test("the simpler page's words: none empty, and the placeholders each one needs", async () => {
+  const { ALL_SIMPLE_PAY_STRINGS } = await import("./simple-strings");
+  for (const x of ALL_SIMPLE_PAY_STRINGS) {
+    for (const [key, value] of Object.entries(x)) assert.ok(value.trim().length > 0, key);
+    assert.ok(x.title.includes("{amount}") && x.title.includes("{unit}"));
+    assert.ok(x.binanceSub.includes("{path}") && x.binanceSub.includes("{days}"));
+    assert.ok(x.egyptAlt.includes("{code}") && x.dialHint.includes("{wallet}"));
+    assert.ok(x.binanceAmount.includes("{amount}") && x.fromPhone.includes("{phone}"));
+  }
+});

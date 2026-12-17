@@ -44,6 +44,7 @@ export function CopyButton({
   copyText: copyWord,
   copiedText,
   onCopied,
+  className,
 }: {
   value: string;
   /** What is copied, for screen readers ("Copy: Binance ID"). */
@@ -51,6 +52,8 @@ export function CopyButton({
   copyText: string;
   copiedText: string;
   onCopied?: () => void;
+  /** Extra classes (the simpler page's small inline copy). */
+  className?: string;
 }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -75,7 +78,7 @@ export function CopyButton({
       type="button"
       onClick={copy}
       aria-label={`${copyWord}: ${label}`}
-      className={cn(styles.copy, copied && styles.copyOk)}
+      className={cn(styles.copy, copied && styles.copyOk, className)}
     >
       {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
       <span aria-live="polite">{copied ? copiedText : copyWord}</span>

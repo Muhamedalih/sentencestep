@@ -37,7 +37,7 @@ function useRefreshOnSuccess(state: EgyptActionState | null, onDone?: () => void
   }, [state, router]);
 }
 
-function PhoneStep({
+export function PhoneStep({
   reference,
   initial,
   e,
@@ -89,7 +89,7 @@ function PhoneStep({
   );
 }
 
-function ClaimForm({
+export function ClaimForm({
   reference,
   button,
   hint,
@@ -114,7 +114,13 @@ function ClaimForm({
   );
 }
 
-function OperationForm({ reference, locale }: { reference: string; locale: SupportLocale | null }) {
+export function OperationForm({
+  reference,
+  locale,
+}: {
+  reference: string;
+  locale: SupportLocale | null;
+}) {
   const t = egyptStrings(locale);
   const [state, action, pending] = useActionState(submitOperationNumber, null);
   useRefreshOnSuccess(state);

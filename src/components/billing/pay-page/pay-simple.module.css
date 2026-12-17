@@ -1,0 +1,184 @@
+/*
+ * The simpler order pages (permission payPagesSimple, reports/payment-pages-simple-2026-12-17.html):
+ * one card of 520 px in the middle with the steps only. The colours are the full page's
+ * (--p-* on .page in pay-page.module.css).
+ */
+.main {
+  max-width: 520px;
+  margin: 24px auto 0;
+}
+.headNarrow {
+  max-width: 520px;
+}
+.card {
+  padding: 24px;
+}
+.head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.tile {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  flex: none;
+  overflow: hidden;
+}
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--p-sub);
+  line-height: 1.6;
+}
+.steps {
+  margin-top: 22px;
+  gap: 18px;
+}
+.label {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 26px;
+}
+.tiny {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--p-faint);
+  line-height: 1.7;
+}
+.mono {
+  color: var(--p-sub);
+  font-family: ui-monospace, Consolas, monospace;
+  unicode-bidi: isolate;
+}
+.copyLink {
+  height: auto;
+  padding: 0;
+  background: none;
+  display: inline-flex;
+  vertical-align: baseline;
+  font-size: 12.5px;
+}
+.copyLink svg {
+  display: none;
+}
+.dial {
+  margin-top: 10px;
+  height: 54px;
+}
+.qr {
+  margin-top: 10px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--p-raise);
+  border: 1px solid var(--p-line);
+  font-size: 13px;
+  color: var(--p-sub);
+  line-height: 1.6;
+}
+.qrCode {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  background: #fff;
+  padding: 4px;
+  border-radius: 8px;
+}
+.qrTitle {
+  display: block;
+  color: var(--p-text);
+  font-weight: 600;
+}
+.wait {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--p-line);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--p-ok);
+  box-shadow: 0 0 0 4px var(--p-oksoft);
+  flex: none;
+  animation: dotPing 1.8s ease-out infinite;
+}
+@keyframes dotPing {
+  0% {
+    box-shadow: 0 0 0 0 var(--p-oksoft);
+  }
+  70% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+.waitTail {
+  color: var(--p-sub);
+  font-size: 13px;
+}
+.late {
+  margin-top: 18px;
+}
+.helpPanel {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--p-line);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+}
+.foot {
+  max-width: 520px;
+  margin: 14px auto 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--p-faint);
+}
+.footLink {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--p-sub);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.footLink:hover {
+  color: var(--p-text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+}
+@media (max-width: 767px) {
+  .main {
+    margin-top: 10px;
+  }
+  .card {
+    padding: 20px 18px;
+    border-radius: 18px;
+  }
+  .foot {
+    padding: 0 4px;
+  }
+}

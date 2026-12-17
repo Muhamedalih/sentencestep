@@ -124,7 +124,8 @@ export default async function EgyptWalletPage({
 
   const afterPaymentPath = safeLessonPath((await cookies()).get(AFTER_PAYMENT_COOKIE)?.value);
   // Permission payPagesV2: the new order page (summary beside the steps), admins first.
-  const payPagesV2 = (await getEffectiveFeatures()).rollouts.payPagesV2;
+  // Permission payPagesSimple (on top of it): one card with the steps only while waiting.
+  const { payPagesV2, payPagesSimple } = (await getEffectiveFeatures()).rollouts;
   // The back control is only offered while the transfer is awaited: the other screens have their own way on.
   const shell = (content: ReactNode, withBack = false) => (
     <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 py-16 sm:py-24">
@@ -265,6 +266,7 @@ export default async function EgyptWalletPage({
         lateHours={latePaymentHours}
         expired={expired}
         paid={null}
+        simple={payPagesSimple}
         t={t}
       />
     );
