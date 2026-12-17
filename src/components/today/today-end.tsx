@@ -24,6 +24,14 @@ import { WORDS_MINUTES } from "@/lib/today/plan";
 import { readTodayReview, readTodayWords } from "@/lib/today/run-state";
 import type { TodayRun } from "@/lib/today/run-state";
 
+/** The finish page's way on, and its words test (the small button in the words box). */
+const NEXT: Record<string, { episode: string; stop: string; test: string }> = {
+  en: { episode: "Next episode", stop: "On to the next stop", test: "Test" },
+  ar: { episode: "الحلقة القادمة", stop: "انتقل إلى المحطة القادمة", test: "اختبر" },
+  es: { episode: "Siguiente episodio", stop: "A la siguiente parada", test: "Prueba" },
+  tr: { episode: "Sonraki bölüm", stop: "Sonraki durağa geç", test: "Sına" },
+};
+
 /**
  * The finish screen of Today's session (the /learn/today/end route): the lesson ending's calm
  * SessionEnd with this session's numbers — how many of the words were typed right the first time
@@ -33,12 +41,18 @@ import type { TodayRun } from "@/lib/today/run-state";
 export function TodayEnd({
   weekDays,
   nextTitle,
+  next,
+  practiceHref,
   moreWords,
   testHref,
 }: {
   weekDays: number;
   /** The title tomorrow starts with (the next passage, else the next story), or null. */
   nextTitle: string | null;
+  /** What the learner's path opens next: the series' next episode, or the next stop's text. */
+  next?: { href: string; episode: boolean } | null;
+  /** A practice of the day's words (the small «اختبر» button in the words box), or null. */
+  practiceHref?: string | null;
   /** The words step still has something to do (new words, or review words due). */
   moreWords: boolean;
   /** Where "Test yourself on today's lessons" goes when the learner has one waiting (it is optional: the day is finished without it), else null. */
@@ -65,7 +79,7 @@ export function TodayEnd({
     const todayISO = todayLocalISODate();
     const result = readTodayReview(todayISO);
     setReview(result);
-    setDayWords(readTodayWords(todayISO));
+    setDayWords(readTodayWords(todayISO, 6));
     void completeTodaySessionAction({
       todayISO,
       reviewTotal: result?.total ?? 0,
@@ -110,6 +124,7 @@ export function TodayEnd({
   // Permission glowFinish: «لحظة التوهّج», the one finish page of every section.
   if (features.rollouts.glowFinish) {
     const gs = glowStrings(locale);
+    const nextText = NEXT[locale ?? "en"] ?? NEXT.en!;
     const testLabel = `${t.today.taskSentences} · ${t.today.minutes.replace("{n}", String(SENTENCE_REVIEW_MINUTES))}`;
     const extraLabel = t.today.extraWords.replace(
       "{time}",
@@ -146,23 +161,31 @@ export function TodayEnd({
             : []),
         ]}
         words={dayWords}
+        practice={practiceHref ? { label: nextText.test, href: practiceHref } : null}
+        practiceText={nextText.test}
         primary={
-          testHref
-            ? { label: testLabel, href: testHref }
-            : moreWords
-              ? {
-                  label: extraLabel,
-                  href: "/learn/today/words?more=1",
-                  onClick: () => handleAction("extra_lesson"),
-                }
-              : {
-                  label: t.sessionEnd.finish,
-                  href: "/learn",
-                  onClick: () => handleAction("finish"),
-                }
+          next
+            ? {
+                label: next.episode ? nextText.episode : nextText.stop,
+                href: next.href,
+                onClick: () => handleAction("finish"),
+              }
+            : testHref
+              ? { label: testLabel, href: testHref }
+              : moreWords
+                ? {
+                    label: extraLabel,
+                    href: "/learn/today/words?more=1",
+                    onClick: () => handleAction("extra_lesson"),
+                  }
+                : {
+                    label: t.sessionEnd.finish,
+                    href: "/learn",
+                    onClick: () => handleAction("finish"),
+                  }
         }
         side={
-          testHref || moreWords
+          next || testHref || moreWords
             ? { icon: "home", label: t.sessionEnd.finish, href: "/learn" }
             : null
         }

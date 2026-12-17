@@ -96,6 +96,14 @@ export default async function TodayEndPage({
     <TodayEnd
       weekDays={week.days}
       nextTitle={next.nextTitle}
+      // The way on: the series' next episode, or the next stop's text on the path.
+      next={
+        next.passageId
+          ? { href: `/learn/passages/${next.passageId}`, episode: next.nextIsEpisode }
+          : null
+      }
+      // The day's words can be tested again: a scene day replays the scene's words step.
+      practiceHref={next.sceneToday ? "/learn/today/words" : null}
       // A scene day's words are the scene's alone: there is no further round of them.
       moreWords={moreWords && !next.sceneToday}
       testHref={testWaiting ? `${SENTENCE_REVIEW_HREF}?flow=1` : null}
