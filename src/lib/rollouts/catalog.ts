@@ -139,6 +139,7 @@ export const ROLLOUT_IDS = [
   "typingHelpV2",
   "storyWordsTest",
   "keyboardTapFix",
+  "wordsMatch",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1764,6 +1765,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "In Stories, Lessons and the other typing screens on a phone, tapping «متابعة», «أظهر الكلمة», «استسلم» or any button above the open keyboard used to only close the keyboard: the screen moved down under the finger at the press, so the tap was lost and had to be repeated. Now the screen waits until the keyboard has really gone before it moves, so the first tap presses the button.",
     notes: [
       "Laptops are untouched (they have no on-screen keyboard).",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  wordsMatch: {
+    id: "wordsMatch",
+    audience: "learner",
+    title: "Words rounds: a matching screen, and a flame for right answers in a row",
+    description:
+      "Word Lists rounds (and the Map's session round) get a matching screen after the learning part, before the hearing test: the round's words in one column, their meanings shuffled in the other (3 or 4 pairs). Tap a word (it is spoken) and its meaning, in either order: a right pair turns green and plays a soft bell that climbs a little with each pair (the last pair adds one note, so it sounds complete); a wrong pair shakes red with a soft low note. Every answer of the round (meaning, letters, listening, typing, each matched pair) also feeds a small pink flame beside the «1 / 20» counter: after the first right answer a spark flies from the answer to the counter and the flame appears with a small number, it grows at 2 and 3, burns fully from 4 on with the number still counting, and goes out (back to 0) at the first wrong answer. It carries on from one round to the next. Approved mock-up: option C, the flame flies from the answer (2026-12-17).",
+    notes: [
+      "The usual right and wrong sounds of the other steps do not change; the flame makes no sound. A wrong pair counts as a miss for that word, like a wrong choice. No read or request is added.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

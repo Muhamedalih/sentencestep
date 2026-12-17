@@ -54,6 +54,8 @@ export interface LadderStrings {
   stepLetters: string;
   stepListen: string;
   stepType: string;
+  /** The matching screen (permission wordsMatch): the words of the round against their meanings. */
+  stepMatch: string;
   /** "{n}" of "{total}". */
   position: (n: number, total: number) => string;
   /** The button on the meeting screen. */
@@ -129,6 +131,7 @@ const AR: LadderStrings = {
   stepLetters: "رتّب الحروف",
   stepListen: "أي كلمة سمعت؟",
   stepType: "اكتب ما سمعت",
+  stepMatch: "طابِق كل كلمة بمعناها",
   position: (n, t) => `${n} من ${t}`,
   next: "كمّل",
   lettersHint: "اكتب بالكيبورد أو اضغط الحروف",
@@ -197,6 +200,7 @@ const EN: LadderStrings = {
   stepLetters: "Put the letters in order",
   stepListen: "Which word did you hear?",
   stepType: "Type what you hear",
+  stepMatch: "Match each word to its meaning",
   position: (n, t) => `${n} of ${t}`,
   next: "Continue",
   lettersHint: "Type on the keyboard or tap the letters",
@@ -258,6 +262,7 @@ const ES: LadderStrings = {
   stepLetters: "Ordena las letras",
   stepListen: "¿Qué palabra oíste?",
   stepType: "Escribe lo que oyes",
+  stepMatch: "Une cada palabra con su significado",
   position: (n, t) => `${n} de ${t}`,
   next: "Continuar",
   lettersHint: "Escribe con el teclado o toca las letras",
@@ -319,6 +324,7 @@ const TR: LadderStrings = {
   stepLetters: "Harfleri sıraya koy",
   stepListen: "Hangi kelimeyi duydun?",
   stepType: "Duyduğunu yaz",
+  stepMatch: "Her kelimeyi anlamıyla eşleştir",
   position: (n, t) => `${n} / ${t}`,
   next: "Devam",
   lettersHint: "Klavyeyle yaz ya da harflere dokun",
