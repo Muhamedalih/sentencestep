@@ -13,6 +13,8 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 
+import { LineInput } from "@/components/learning/line-input";
+
 /**
  * One typing <input> for a whole session.
  *
@@ -150,10 +152,8 @@ export function SharedInputHost({
    */
   refocus?: boolean;
   /**
-   * Type into a one-line <textarea> instead of an <input> (permission sceneKeyboard). Chrome on
-   * Android draws its key / card / location strip over the keyboard for every <input>, whatever its
-   * autocomplete says, and not for a <textarea>. It takes the same value and events as the input,
-   * so the typing engine is unchanged; Enter is kept out (a textarea would write a line break).
+   * Always type into LineInput's one-line <textarea> (permission sceneKeyboard), even where the
+   * "noKeyStrip" permission that gives it to every typing field is closed.
    */
   plainBox?: boolean;
 } = {}) {
@@ -182,27 +182,15 @@ export function SharedInputHost({
   if (!store) return null;
   const { className: _slotClassName, ...props } = slot?.props ?? IDLE_PROPS;
   void _slotClassName;
-  const className = "pointer-events-none absolute inset-0 h-full w-full cursor-text opacity-0";
-  if (plainBox) {
-    const { onKeyDown, type: _type, ...boxProps } = props;
-    void _type;
-    return (
-      <textarea
-        // The engine reads only value, focus and blur, which a textarea has as an input does.
-        ref={setElement as unknown as (element: HTMLTextAreaElement | null) => void}
-        {...(boxProps as ComponentPropsWithoutRef<"textarea">)}
-        {...NO_AUTOFILL_ATTRS}
-        rows={1}
-        wrap="off"
-        onKeyDown={(event) => {
-          if (event.key === "Enter") event.preventDefault();
-          onKeyDown?.(event as unknown as Parameters<NonNullable<InputProps["onKeyDown"]>>[0]);
-        }}
-        className={`${className} resize-none overflow-hidden`}
-      />
-    );
-  }
-  return <input ref={setElement} {...props} {...NO_AUTOFILL_ATTRS} className={className} />;
+  return (
+    <LineInput
+      inputRef={setElement}
+      box={plainBox}
+      {...props}
+      {...NO_AUTOFILL_ATTRS}
+      className="pointer-events-none absolute inset-0 h-full w-full cursor-text opacity-0"
+    />
+  );
 }
 
 /**
@@ -233,5 +221,5 @@ export function SharedInput({
   }, [store, inputRef]);
 
   if (store) return null;
-  return <input ref={inputRef} {...props} {...NO_AUTOFILL_ATTRS} />;
+  return <LineInput inputRef={inputRef} {...props} {...NO_AUTOFILL_ATTRS} />;
 }

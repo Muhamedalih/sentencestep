@@ -654,7 +654,7 @@ export function BookReadingSession({
       if (event.ctrlKey || event.altKey || event.metaKey) return;
       const target = event.target;
       if (
-        target instanceof HTMLTextAreaElement ||
+        (target instanceof HTMLTextAreaElement && !target.hasAttribute("data-line-input")) ||
         (target instanceof HTMLElement && target.isContentEditable)
       ) {
         return;

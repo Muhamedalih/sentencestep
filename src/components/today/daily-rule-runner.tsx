@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Check, Volume2 } from "lucide-react";
 
+import { LineInput } from "@/components/learning/line-input";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { GlowFinish, type GlowWord } from "@/components/glow-finish/glow-finish";
@@ -543,8 +544,8 @@ function Question({
 
       <div className="flex w-full max-w-md flex-col items-center gap-5">
         {!final && (
-          <input
-            ref={inputRef}
+          <LineInput
+            inputRef={inputRef}
             dir="ltr"
             value={value}
             onChange={(event) => setValue(event.target.value)}
