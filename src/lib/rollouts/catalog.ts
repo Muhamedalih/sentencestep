@@ -141,6 +141,7 @@ export const ROLLOUT_IDS = [
   "keyboardTapFix",
   "wordsMatch",
   "noKeyStrip",
+  "examInBox",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1789,6 +1790,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Sign-in, payment, phone-number and search boxes are untouched, so the browser can still fill passwords and cards where that helps.",
       "Laptops and iPhones see no difference.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  examInBox: {
+    id: "examInBox",
+    audience: "learner",
+    title: "Words round finish: «اختبر» inside the target words box",
+    description:
+      "On the finish page of a Word Lists round («لحظة التوهّج»), «اختبر» moves from the underlined line under the buttons into the top of the target words box, in the same place and look as «تدرّب» on the Lessons, Stories and Passages finish pages (label beside the pink round button). It opens the same test as before.",
+    notes: [
+      "Only the words round finish had its test as a line outside the box; the other finish pages already keep their link in the box.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
