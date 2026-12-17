@@ -144,6 +144,7 @@ export const ROLLOUT_IDS = [
   "examInBox",
   "sceneWordsCalm",
   "payPagesV2",
+  "payPagesSimple",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1827,6 +1828,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Only the look and the words change: the amounts, the matching of transfers, the activation, the “I sent the money” alert and the problem reports are the same as before.",
       "The dial button appears on Android phones only (an iPhone does not dial links with * or #).",
       "The QR code carries the order page's own address; a learner not signed in on the phone comes back to the order after signing in.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  payPagesSimple: {
+    id: "payPagesSimple",
+    audience: "learner",
+    title: "Binance Pay and Vodafone Cash: the steps only",
+    description:
+      "A simpler look for the same two order pages while they wait for the transfer: one card in the middle instead of two columns. The title says what to pay (“Pay 379 EGP”, “Pay 7 USDT”) with the Premium days under it, then the steps alone. Vodafone Cash: ✓ the number the learner sends from, then on a laptop the wallet to copy with the dial code as a small line and the QR code to open the page on the phone, on an Android phone the one dial button with the wallet as a small line. Binance: Binance ID to copy, the amount, the note to copy (marked required), with Pay → Send → Send to Binance User under the title. One waiting line closes the card. The receipt column, the four trust lines and the rating, the fee line, the open-until line and the large “I sent the money” button are gone; one line stays under the card (“We never ask for your PIN”) beside “Sent it and nothing changed?”, which opens “I sent the money”, the operation number and the problem report.",
+    notes: [
+      "Works on top of “clearer, calmer order pages” (payPagesV2): only the waiting state changes; the paid page, the review and closed states, the amounts, the matching and the activation are the same.",
+      "The receipt details (end date, account, order number) stay on the paid page and in the receipt email.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

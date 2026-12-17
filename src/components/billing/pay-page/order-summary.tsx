@@ -8,6 +8,7 @@ import { fill } from "@/lib/billing/pay-page/strings";
 import { cn } from "@/lib/utils";
 
 import styles from "./pay-page.module.css";
+import simple from "./pay-simple.module.css";
 
 export type TrustIcon = "zap" | "mail" | "lock" | "life";
 
@@ -207,6 +208,7 @@ export function PayPageFrame({
   card,
   trustCard,
   helpLine,
+  single = false,
 }: {
   header: { back: ReactNode; help: ReactNode };
   summary: ReactNode;
@@ -214,10 +216,12 @@ export function PayPageFrame({
   card: ReactNode;
   trustCard: ReactNode;
   helpLine: ReactNode;
+  /** The simpler page (payPagesSimple): one 520 px column, the header as narrow. */
+  single?: boolean;
 }) {
   return (
     <div className={styles.page}>
-      <header className={styles.head}>
+      <header className={cn(styles.head, single && simple.headNarrow)}>
         {header.back}
         <Link href="/learn" className={styles.logo} aria-label="SentenceStep">
           <LogoMark className={styles.logoMark} />
@@ -225,7 +229,7 @@ export function PayPageFrame({
         </Link>
         {header.help}
       </header>
-      <main className={styles.grid}>
+      <main className={single ? simple.main : styles.grid}>
         {summary}
         {compact}
         {card}
