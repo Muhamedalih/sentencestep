@@ -69,6 +69,8 @@ export interface GlowFinishProps {
   primary: GlowAction;
   /** A practice of the target words: a small glowing round button in the words box's header. */
   practice?: GlowAction | null;
+  /** The word shown beside the pink button of `practice` (default «تدرّب»), e.g. «اختبر». */
+  practiceText?: string;
   side?: (GlowAction & { icon: "again" | "share" | "home" }) | null;
   /** Small lines under the buttons: a failed save with its retry, a sign-in link… */
   footer?: ReactNode;
@@ -379,6 +381,7 @@ export function GlowFinish({
   wordsLang = "en-US",
   primary,
   practice,
+  practiceText,
   side,
   footer,
   big = false,
@@ -670,7 +673,7 @@ export function GlowFinish({
               <span>{s.targetWords}</span>
               {practice ? (
                 <ActionLink action={practice} className="gf-pr" ariaLabel={practice.label}>
-                  {s.practice}
+                  {practiceText ?? s.practice}
                   <i>
                     <svg viewBox="0 0 24 24" aria-hidden>
                       <rect x="3" y="6" width="18" height="12" rx="3" />

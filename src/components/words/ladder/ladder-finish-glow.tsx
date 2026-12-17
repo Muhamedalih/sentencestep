@@ -30,6 +30,7 @@ export function LadderFinishGlow({
   onExam,
   backHref = "/learn/word-lists",
   mixed = false,
+  examInBox = false,
 }: {
   words: LadderWord[];
   runs: Record<string, FinishRun>;
@@ -44,6 +45,8 @@ export function LadderFinishGlow({
   onExam: () => void;
   backHref?: string;
   mixed?: boolean;
+  /** Permission examInBox: «اختبر» at the top of the target words box, in the look of «تدرّب». */
+  examInBox?: boolean;
 }) {
   useAnnounceLessonFinished();
   const { locale } = useLocale();
@@ -104,10 +107,14 @@ export function LadderFinishGlow({
       }))}
       primary={next ? { label: s.newRound, onClick: onNext } : { label: s.done, href: backHref }}
       side={next ? { icon: "home", label: s.done, href: backHref } : null}
+      practice={examInBox ? { label: s.exam, onClick: onExam } : null}
+      practiceText={s.exam}
       footer={
-        <button type="button" onClick={onExam}>
-          {s.exam}
-        </button>
+        examInBox ? null : (
+          <button type="button" onClick={onExam}>
+            {s.exam}
+          </button>
+        )
       }
     />
   );

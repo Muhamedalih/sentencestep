@@ -203,6 +203,8 @@ export function LadderRound({
   // Permission wordsMatch: the matching screen after the learning part, and the flame of right
   // answers in a row beside the counter.
   const wordsMatch = useFeatures().rollouts.wordsMatch;
+  // Permission examInBox: the finish page's «اختبر» inside the target words box.
+  const examInBox = useFeatures().rollouts.examInBox;
   const byId = useMemo(() => new Map(words.map((word) => [word.id, word])), [words]);
   const seed = useMemo(
     () => `${group.id}:${words.map((word) => word.id).join(",")}`,
@@ -596,6 +598,7 @@ export function LadderRound({
                     onExam={onExam}
                     backHref={backHref}
                     mixed={mixed}
+                    examInBox={examInBox}
                   />
                 ) : finishFan ? (
                   <LadderFinishFan
