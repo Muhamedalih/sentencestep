@@ -321,6 +321,8 @@ export function sceneLinesMinutes(scene: Scene, wpm: number): number {
 export interface SceneWordCard {
   word: LadderWord;
   blanked: string;
+  /** The narrator's clip of the word's line (the calm words step plays it once the word is picked). */
+  lineAudioUrl: string | null;
 }
 
 /** The line of the scene a word is typed in. */
@@ -335,7 +337,8 @@ function lineOf(scene: Scene, wordId: string): SceneLine {
 export function sceneWordCards(passageId: string, scene: Scene): SceneWordCard[] {
   const pool = scene.words.map((word) => ({ id: word.id, term: termOf(word.hintAr) }));
   return scene.words.map((word) => {
-    const line = lineOf(scene, word.id).en;
+    const sceneLine = lineOf(scene, word.id);
+    const line = sceneLine.en;
     const parts = splitAroundWord(line, word.word);
     const term = termOf(word.hintAr);
     const typed = normalizeMistakeWord(word.word);
@@ -351,6 +354,7 @@ export function sceneWordCards(passageId: string, scene: Scene): SceneWordCard[]
         audioUrl: word.audioUrl,
       },
       blanked: parts ? `${parts[0]}${BLANK_TOKEN}${parts[2]}` : BLANK_TOKEN,
+      lineAudioUrl: sceneLine.audioUrl,
     };
   });
 }

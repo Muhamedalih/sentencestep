@@ -18,6 +18,7 @@ import {
   typedSpan,
 } from "@/lib/today/scene";
 import { backspaceOverRanges, fillRanges } from "@/lib/given-ranges";
+import { calmChoices, calmPicks, judgeSpokenWord, withCalmRetry } from "@/lib/today/scene-calm";
 import type { Scene } from "@/lib/today/scene";
 import { BLANK_TOKEN } from "@/types/word-lists";
 
@@ -361,4 +362,50 @@ test("the series' cut-off common words have a fresh recording of their own", () 
   for (const [word, file] of Object.entries(seriesRecordings)) {
     assert.match(file, /^[0-9a-f-]{36}\.mp3$/, word);
   }
+});
+
+// ── The calm words step (permission sceneWordsCalm) ──────────────────────────────────────────────
+
+test("a word said aloud counts when heard as itself, joined from its parts or one letter off", () => {
+  assert.equal(judgeSpokenWord("Inspector.", "inspector"), "right");
+  assert.equal(judgeSpokenWord("an inspector", "inspector"), "right");
+  assert.equal(judgeSpokenWord("Snow plow", "snowplow"), "right");
+  assert.equal(judgeSpokenWord("in spector", "inspector"), "right");
+  assert.equal(judgeSpokenWord("stranted", "stranded"), "right");
+  assert.equal(judgeSpokenWord("Blizzard's", "blizzard"), "right");
+  assert.equal(judgeSpokenWord("reception", "Reception"), "right");
+});
+
+test("anything else heard is close, never wrong, and nothing heard is nothing", () => {
+  assert.equal(judgeSpokenWord("inspection", "inspector"), "close");
+  assert.equal(judgeSpokenWord("hello there", "blizzard"), "close");
+  // A short word must be said exactly: one letter off is another word.
+  assert.equal(judgeSpokenWord("cat", "car"), "close");
+  assert.equal(judgeSpokenWord("", "blizzard"), "nothing");
+  assert.equal(judgeSpokenWord(" ... ", "blizzard"), "nothing");
+});
+
+test("the pick screens hold every word once, and a miss comes back two screens later, once", () => {
+  const ids = ["a", "b", "c", "d", "e"];
+  const queue = calmPicks(ids, "seed");
+  assert.deepEqual([...queue.map((pick) => pick.wordId)].sort(), ids);
+  assert.deepEqual(calmPicks(ids, "seed"), queue);
+  const after = withCalmRetry(queue, 0);
+  assert.equal(after.length, 6);
+  assert.deepEqual(after[3], { wordId: queue[0]!.wordId, retry: true });
+  // Missing the retry adds nothing.
+  assert.equal(withCalmRetry(after, 3).length, 6);
+  // Near the end the retry goes last.
+  const end = withCalmRetry(queue, 4);
+  assert.deepEqual(end[5], { wordId: queue[4]!.wordId, retry: true });
+});
+
+test("the choices are the word and three others of the scene, fewer in a smaller scene", () => {
+  const ids = ["a", "b", "c", "d", "e"];
+  const choices = calmChoices("c", ids, "s");
+  assert.equal(choices.length, 4);
+  assert.ok(choices.includes("c"));
+  assert.equal(new Set(choices).size, 4);
+  assert.deepEqual(calmChoices("c", ids, "s"), choices);
+  assert.deepEqual([...calmChoices("a", ["a", "b"], "s")].sort(), ["a", "b"]);
 });

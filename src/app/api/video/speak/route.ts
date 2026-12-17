@@ -15,7 +15,7 @@ import { createClient } from "@/lib/supabase/server";
  * told even when the learner said something else, which is the one thing a reading check must not do.
  * Nothing is stored.
  *
- * Signed-in learners with the permission only, a recording of at most 3 MB (about 30 seconds), and at
+ * Signed-in learners with the permission only (or, for one word of the day's scene, sceneWordsCalm), a recording of at most 3 MB (about 30 seconds), and at
  * most 30 checks a minute per learner (kept in this server's memory: a soft brake, not an account limit).
  */
 export const dynamic = "force-dynamic";
@@ -75,8 +75,11 @@ export async function POST(request: Request): Promise<NextResponse> {
   } = await supabase.auth.getUser();
   if (!user) return fail("signin", 401);
   const features = await getEffectiveFeatures();
-  if (!features.rollouts.videoShadowing || !features.rollouts.videoMic)
-    return fail("forbidden", 403);
+  // Reading aloud in Video dictation, or saying a word of the day's scene (permission sceneWordsCalm).
+  const allowed =
+    (features.rollouts.videoShadowing && features.rollouts.videoMic) ||
+    features.rollouts.sceneWordsCalm;
+  if (!allowed) return fail("forbidden", 403);
 
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return fail("unavailable", 503);
