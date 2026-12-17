@@ -3,7 +3,8 @@
 import { useEffect, useRef } from "react";
 
 /** Elements whose own Enter behaviour (activating them) must not be hijacked into "continue". */
-const NATIVE_ENTER_TARGETS = "button, a, summary, select, textarea, [role='button']";
+const NATIVE_ENTER_TARGETS =
+  "button, a, summary, select, textarea:not([data-line-input]), [role='button']";
 
 /**
  * Makes Enter act as the "Continue" button on a feedback screen, wherever the

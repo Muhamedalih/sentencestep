@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 
+import { LineInput } from "@/components/learning/line-input";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { GlowFinish } from "@/components/glow-finish/glow-finish";
 import { glowStrings } from "@/components/glow-finish/strings";
@@ -701,8 +702,8 @@ export function SentenceReviewRunner({
                   return (
                     <span key={tokenIndex} className="inline-flex items-baseline">
                       {token.before}
-                      <input
-                        ref={(element) => {
+                      <LineInput
+                        inputRef={(element) => {
                           blankRefs.current[blank] = element;
                           if (blank === 0) firstBlankRef.current = element;
                         }}
@@ -740,8 +741,8 @@ export function SentenceReviewRunner({
               </p>
             ) : (
               <div className="flex flex-col gap-3">
-                <input
-                  ref={inputRef}
+                <LineInput
+                  inputRef={inputRef}
                   type="text"
                   value={typed}
                   onChange={(event) => setTyped(event.target.value)}

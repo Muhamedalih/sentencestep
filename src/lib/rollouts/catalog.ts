@@ -140,6 +140,7 @@ export const ROLLOUT_IDS = [
   "storyWordsTest",
   "keyboardTapFix",
   "wordsMatch",
+  "noKeyStrip",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1776,6 +1777,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Word Lists rounds (and the Map's session round) get a matching screen after the learning part, before the hearing test: the round's words in one column, their meanings shuffled in the other (3 or 4 pairs). Tap a word (it is spoken) and its meaning, in either order: a right pair turns green and plays a soft bell that climbs a little with each pair (the last pair adds one note, so it sounds complete); a wrong pair shakes red with a soft low note. Every answer of the round (meaning, letters, listening, typing, each matched pair) also feeds a small pink flame beside the «1 / 20» counter: after the first right answer a spark flies from the answer to the counter and the flame appears with a small number, it grows at 2 and 3, burns fully from 4 on with the number still counting, and goes out (back to 0) at the first wrong answer. It carries on from one round to the next. Approved mock-up: option C, the flame flies from the answer (2026-12-17).",
     notes: [
       "The usual right and wrong sounds of the other steps do not change; the flame makes no sound. A wrong pair counts as a miss for that word, like a wrong choice. No read or request is added.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  noKeyStrip: {
+    id: "noKeyStrip",
+    audience: "learner",
+    title: "Phone typing: no password / card / address strip above the keyboard",
+    description:
+      "On Android, Chrome puts a strip with a key, a card and a location pin above the keyboard on every typing box a page opens, whatever the page asks, and covers part of the screen with it. Every answer box (Lessons, Dictation, Word Lists, Stories, Fix your mistakes, From memory, the rule of the day, the German letters and Word Drop) becomes a one-line text box of the kind Chrome never puts that strip on. It looks, types and answers to Enter exactly as before.",
+    notes: [
+      "Sign-in, payment, phone-number and search boxes are untouched, so the browser can still fill passwords and cards where that helps.",
+      "Laptops and iPhones see no difference.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

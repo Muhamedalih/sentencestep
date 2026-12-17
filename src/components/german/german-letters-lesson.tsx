@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Check, Keyboard, SkipForward, Volume2 } from "lucide-react";
 
+import { LineInput } from "@/components/learning/line-input";
 import { Logo } from "@/components/layout/logo";
 import { useLocale } from "@/components/providers/locale-provider";
 import {
@@ -168,8 +169,8 @@ export function GermanLettersLesson({ next }: { next: string }) {
           <p className="mt-7 mb-2 text-sm" dir={arabic ? "rtl" : "ltr"}>
             {s.typeIt}
           </p>
-          <input
-            ref={inputRef}
+          <LineInput
+            inputRef={inputRef}
             value={value}
             onChange={(event) => handleChange(event.target.value)}
             onKeyDown={(event) => {

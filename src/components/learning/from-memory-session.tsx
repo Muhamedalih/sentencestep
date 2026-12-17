@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowLeft, CheckCircle2, Eye, Lightbulb } from "lucide-react";
 
+import { LineInput } from "@/components/learning/line-input";
 import { ContinueButton, RetryButton } from "@/components/learning/feedback-actions";
 import { PronunciationButton } from "@/components/learning/pronunciation-button";
 import { NO_AUTOFILL_ATTRS } from "@/components/learning/shared-input";
@@ -207,8 +208,8 @@ export function FromMemorySession({
       </div>
 
       {!result && (
-        <input
-          ref={inputRef}
+        <LineInput
+          inputRef={inputRef}
           type="text"
           value={value}
           onChange={(event) => setValue(event.target.value)}

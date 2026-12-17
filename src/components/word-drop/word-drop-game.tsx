@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import Link from "next/link";
 import { Check, Snowflake, Volume2, VolumeX, X } from "lucide-react";
 
+import { LineInput } from "@/components/learning/line-input";
 import { useLocale } from "@/components/providers/locale-provider";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { recordBankWordAction } from "@/lib/word-bank/actions";
@@ -1388,8 +1389,8 @@ export function WordDropGame({
                   </button>
                 )}
               </div>
-              <input
-                ref={inputRef}
+              <LineInput
+                inputRef={inputRef}
                 value={typed}
                 onChange={(event) => onType(event.target.value)}
                 type="text"

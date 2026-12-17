@@ -274,6 +274,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     storyWordsTest: false,
     keyboardTapFix: false,
     wordsMatch: false,
+    noKeyStrip: false,
     videoPcWordTimes: false,
     videoShadowLook: false,
     videoLaptopFit: false,
