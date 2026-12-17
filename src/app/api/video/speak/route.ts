@@ -86,9 +86,19 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (tooMany(user.id)) return fail("busy", 429);
 
   let audio: File | null = null;
+  let hint = "";
   try {
     const form = await request.formData();
     const value = form.get("audio");
+    // Saying one word of the day's scene (sceneWordsCalm): the scene's few words, so a rare word is
+    // written as itself. Video dictation sends none (a hint would make it hear the sentence it was told).
+    const words = form.get("hint");
+    if (features.rollouts.sceneWordsCalm && typeof words === "string") {
+      hint = words
+        .replace(/[^A-Za-z' ,-]/g, "")
+        .slice(0, 300)
+        .trim();
+    }
     audio = value instanceof File ? value : null;
   } catch {
     return fail("bad-request", 400);
@@ -105,6 +115,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   body.append("model", MODEL);
   body.append("language", "en");
   body.append("response_format", "json");
+  if (hint) body.append("prompt", `One English word, one of: ${hint}.`);
 
   try {
     const response = await fetch("https://api.openai.com/v1/audio/transcriptions", {
