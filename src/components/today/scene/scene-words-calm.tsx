@@ -9,8 +9,6 @@ import { Volume2, X } from "lucide-react";
 import { useLocale } from "@/components/providers/locale-provider";
 import { usePronunciationSettings } from "@/components/providers/pronunciation-settings-provider";
 import { useTypingSoundSettings } from "@/components/providers/typing-sound-settings-provider";
-import { SayItMic, type SayItOutcome } from "@/components/today/scene/say-it-mic";
-import { releaseWordMic } from "@/components/today/scene/use-word-mic";
 import { finishTodayWords } from "@/components/today/today-words-runner";
 import { MatchScreen } from "@/components/words/ladder/match-screen";
 import { useKeySoundMuted } from "@/hooks/use-key-sound-muted";
@@ -28,23 +26,20 @@ import { BLANK_TOKEN } from "@/types/word-lists";
 
 type Stage = "meet" | "pick" | "match" | "close";
 
-/** Tries after which «التالي» fills even if the word was never heard right. */
-const TRIES_TO_FILL = 2;
 /** After a pick, the line plays; with no clip (or one that never ends) the screen moves on anyway. */
 const NO_LINE_MS = 1200;
 const LINE_LIMIT_MS = 9000;
 const AFTER_LINE_MS = 350;
 
-/** The microphone could not be used in this tab: not offered again until the page is reloaded. */
-let micUnavailable = false;
-
 /**
- * The third step of the day's scene with permission sceneWordsCalm: a calm close, no typing. Each word
- * is met (said, its meaning, its line) and may be said aloud on a microphone button that moves with the
- * voice; then each is picked into its line from four of the scene's words and the narrator's clip of the
- * line plays; then all are matched with their meanings (the words rounds' matching screen). A short
- * closing card, then Today's usual finish. A word is recorded when it is matched, missed if it was
- * picked wrong or paired wrong first.
+ * The third step of the day's scene with permission sceneWordsCalm: a calm close, all taps, no typing.
+ * 1 · Each word is said and shown, and its meaning is chosen from four (the scene's other meanings);
+ *     the answer turns green and the word's line from the scene appears. A first meeting, not a test:
+ *     a wrong meaning is not counted, the word just comes back once at the end of this part.
+ * 2 · Each word is picked into its line from four of the scene's words and the narrator's line plays.
+ * 3 · All are matched with their meanings (the words rounds' matching screen).
+ * Then straight on to Today's usual finish page. A word is recorded when it is matched, missed if it
+ * was picked wrong in part 2 or paired wrong first.
  */
 export function SceneWordsCalm({
   cards,
@@ -99,44 +94,60 @@ export function SceneWordsCalm({
   );
   useEffect(() => silence, [silence]);
 
-  // ── 1 · Meet it and say it. The microphone stays open over the cards and closes after them.
-  const hint = useMemo(() => cards.map((entry) => entry.word.word), [cards]);
-  useEffect(() => {
-    if (stage !== "meet") releaseWordMic();
-  }, [stage]);
-  useEffect(() => releaseWordMic, []);
-  const meetCard = cards[meetIndex];
-  const [tries, setTries] = useState(0);
-  const [heardRight, setHeardRight] = useState(false);
-  const [micOff, setMicOff] = useState(micUnavailable);
+  // ── 1 · Hear it and choose its meaning. A wrong meaning brings the word back once, at the end.
+  const [meetQueue, setMeetQueue] = useState<CalmPick[]>(() =>
+    ids.map((wordId) => ({ wordId, retry: false })),
+  );
+  const meetItem = meetQueue[meetIndex];
+  const meetCard = meetItem ? byId.get(meetItem.wordId) : undefined;
+  const [meaningChosen, setMeaningChosen] = useState<string | null>(null);
+  // Meanings to choose from: one word per distinct meaning, so two right answers never show.
+  const meaningPool = useMemo(() => {
+    const seen = new Set<string>();
+    return cards
+      .filter((entry) => {
+        const key = entry.word.term.trim();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .map((entry) => entry.word.id);
+  }, [cards]);
+  const meaningChoices = useMemo(() => {
+    if (!meetCard) return [];
+    const term = meetCard.word.term.trim();
+    const pool = meaningPool.filter((id) => byId.get(id)!.word.term.trim() !== term);
+    return calmChoices(meetCard.word.id, [meetCard.word.id, ...pool], `${seed}:meet:${meetIndex}`);
+  }, [meetCard, meaningPool, byId, seed, meetIndex]);
 
   useEffect(() => {
     if (stage === "meet" && meetCard) play(meetCard.word.audioUrl);
   }, [stage, meetCard, play]);
 
-  const onOutcome = useCallback(
-    (outcome: SayItOutcome) => {
-      if (!meetCard) return;
-      setTries((value) => value + 1);
-      if (outcome === "right") {
-        setHeardRight(true);
-        playPairBell(3, volume);
-      } else if (outcome === "close") {
-        window.setTimeout(() => play(meetCard.word.audioUrl), 350);
-      }
-    },
-    [meetCard, play, volume],
-  );
-  const onUnavailable = useCallback(() => {
-    micUnavailable = true;
-    setMicOff(true);
-  }, []);
+  const chooseMeaning = (wordId: string) => {
+    if (!meetCard || !meetItem || meaningChosen) return;
+    setMeaningChosen(wordId);
+    const right = byId.get(wordId)?.word.term.trim() === meetCard.word.term.trim();
+    if (right) {
+      playPairBell(2, volume);
+      try {
+        navigator.vibrate?.(10);
+      } catch {}
+    } else {
+      playPairMiss(volume);
+      try {
+        navigator.vibrate?.(35);
+      } catch {}
+      if (!meetItem.retry)
+        setMeetQueue((queue) => [...queue, { wordId: meetItem.wordId, retry: true }]);
+    }
+    window.setTimeout(() => play(meetCard.word.audioUrl), right ? 380 : 700);
+  };
 
   const nextMeet = () => {
     silence();
-    setTries(0);
-    setHeardRight(false);
-    if (meetIndex + 1 < cards.length) setMeetIndex(meetIndex + 1);
+    setMeaningChosen(null);
+    if (meetIndex + 1 < meetQueue.length) setMeetIndex(meetIndex + 1);
     else setStage("pick");
   };
 
@@ -252,7 +263,7 @@ export function SceneWordsCalm({
   const firsts = picks.filter((item) => !item.retry);
   const pickedFirsts = picks.slice(0, pickPosition).filter((item) => !item.retry).length;
   const progress = [
-    stage === "meet" ? meetIndex / cards.length : 1,
+    stage === "meet" ? Math.min(meetIndex, cards.length) / cards.length : 1,
     stage === "meet" ? 0 : stage === "pick" ? pickedFirsts / Math.max(1, firsts.length) : 1,
     stage === "close" ? 1 : 0,
   ];
@@ -316,9 +327,11 @@ export function SceneWordsCalm({
               onClick={stage === "pick" && chosen ? goOnFromPick : undefined}
               className="flex flex-1 flex-col items-center justify-center gap-5 px-6 py-5 text-center lg:px-16"
             >
-              {stage === "meet" && meetCard && (
+              {stage === "meet" && meetCard && meetItem && (
                 <>
-                  <Caption>{s.meet(meetIndex + 1, cards.length)}</Caption>
+                  <Caption>
+                    {meetItem.retry ? s.meetAgain : s.meet(meetIndex + 1, cards.length)}
+                  </Caption>
                   <div className="flex items-center gap-3" dir="ltr">
                     <p
                       className="text-foreground text-[clamp(2.1rem,1.7rem+1.6vw,2.6rem)] leading-tight font-bold"
@@ -336,31 +349,67 @@ export function SceneWordsCalm({
                       <Volume2 className="size-[18px]" aria-hidden="true" />
                     </button>
                   </div>
-                  <p className="text-foreground text-[22px] leading-snug font-bold" dir={dir}>
-                    {meetCard.word.term}
-                  </p>
-                  <LineQuote
-                    label={s.fromScene}
-                    line={meetCard.word.sentence}
-                    word={meetCard.word.word}
-                  />
-                  {!micOff && (
-                    <SayItMic
-                      key={meetCard.word.id}
-                      word={meetCard.word.word}
-                      hint={hint}
-                      strings={s.mic}
-                      onBeforeRecord={silence}
-                      onOutcome={onOutcome}
-                      onUnavailable={onUnavailable}
-                    />
-                  )}
-                  <NextButton
-                    filled={micOff || heardRight || tries >= TRIES_TO_FILL}
-                    onClick={nextMeet}
-                  >
-                    {meetIndex + 1 < cards.length ? s.next : s.toPick}
-                  </NextButton>
+                  <div className="grid w-full max-w-[360px] grid-cols-2 gap-3" dir={dir}>
+                    {meaningChoices.map((id) => {
+                      const option = byId.get(id)!;
+                      const isAnswer = option.word.term.trim() === meetCard.word.term.trim();
+                      const state = !meaningChosen
+                        ? "idle"
+                        : isAnswer
+                          ? "right"
+                          : id === meaningChosen
+                            ? "wrong"
+                            : "rest";
+                      return (
+                        <motion.button
+                          key={id}
+                          type="button"
+                          disabled={meaningChosen !== null}
+                          onClick={() => chooseMeaning(id)}
+                          onMouseDown={(event) => event.preventDefault()}
+                          data-press=""
+                          animate={
+                            reducedMotion
+                              ? undefined
+                              : state === "wrong"
+                                ? { x: [0, -8, 8, -5, 5, -2, 2, 0] }
+                                : state === "right"
+                                  ? { scale: [1, 1.05, 1] }
+                                  : { x: 0, scale: 1 }
+                          }
+                          transition={{ duration: 0.4, ease: "easeOut" }}
+                          className={cn(
+                            "flex min-h-[56px] items-center justify-center rounded-xl border border-b-[3px] px-3 py-2 text-[16px] leading-snug font-semibold transition-[color,background-color,border-color,opacity] duration-200",
+                            state === "idle" && "border-border bg-card hover:border-primary/60",
+                            state === "right" && "border-success bg-success/10 text-success",
+                            state === "wrong" && "border-danger bg-danger/10 text-danger",
+                            state === "rest" && "border-border bg-card opacity-45",
+                          )}
+                        >
+                          {option.word.term}
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                  <div className="flex min-h-[86px] w-full flex-col items-center gap-3">
+                    {meaningChosen && (
+                      <motion.div
+                        initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="flex w-full flex-col items-center gap-4"
+                      >
+                        <LineQuote
+                          label={s.fromScene}
+                          line={meetCard.word.sentence}
+                          word={meetCard.word.word}
+                        />
+                        <NextButton filled onClick={nextMeet}>
+                          {meetIndex + 1 < meetQueue.length ? s.next : s.toPick}
+                        </NextButton>
+                      </motion.div>
+                    )}
+                  </div>
                 </>
               )}
 

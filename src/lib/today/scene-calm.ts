@@ -1,8 +1,7 @@
 /**
- * The calm words step of the day's scene (permission sceneWordsCalm): no typing. Each word is met and
- * said aloud (optional), then picked into its line from four of the scene's words, then matched with
- * its meaning. These are the pure parts: the order of the pick screens, their choices, and the lenient
- * check of a word said aloud.
+ * The calm words step of the day's scene (permission sceneWordsCalm): no typing. Each word is heard
+ * and its meaning chosen from four, then picked into its line from four of the scene's words, then
+ * matched with its meaning. These are the pure parts: the order of the pick screens and their choices.
  */
 
 import { seededShuffle } from "@/lib/word-ladder/random";
@@ -44,62 +43,4 @@ export function calmChoices(
     `${seed}:${wordId}:others`,
   ).slice(0, Math.max(0, size - 1));
   return seededShuffle([wordId, ...others], `${seed}:${wordId}:choices`);
-}
-
-export type SpokenVerdict = "right" | "close" | "nothing";
-
-function letters(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[\u2018\u2019]/g, "'")
-    .replace(/[^a-z' -]+/g, " ")
-    .trim();
-}
-
-function distance(a: string, b: string): number {
-  const row = Array.from({ length: b.length + 1 }, (_, index) => index);
-  for (let i = 1; i <= a.length; i += 1) {
-    let diagonal = row[0]!;
-    row[0] = i;
-    for (let j = 1; j <= b.length; j += 1) {
-      const above = row[j]!;
-      row[j] = Math.min(row[j]! + 1, row[j - 1]! + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
-      diagonal = above;
-    }
-  }
-  return row[b.length]!;
-}
-
-/** Letters a recogniser may get wrong in a word this long: none in a short word, one from five, two from ten. */
-function allowedSlip(word: string): number {
-  return word.length >= 10 ? 2 : word.length >= 5 ? 1 : 0;
-}
-
-/**
- * Whether what the recogniser heard is the word: the same word anywhere in it, or joined from its
- * parts ("snow plow" for "snowplow"), or a letter off (two in a long word: "laundrette" for
- * "launderette", "unauthorized" for "unauthorised"). Anything else heard is "close": the learner is never told it was
- * wrong. Nothing heard is "nothing".
- */
-export function judgeSpokenWord(heard: string, word: string): SpokenVerdict {
-  const target = letters(word).replace(/[\s-]+/g, "");
-  const said = letters(heard);
-  if (!said) return "nothing";
-  if (!target) return "right";
-  const tokens = said.split(/[\s-]+/).filter(Boolean);
-  const joined = tokens.join("");
-  if (joined === target) return "right";
-  const near = (token: string) =>
-    token === target ||
-    token.replace(/'s$/, "") === target ||
-    distance(token, target) <= allowedSlip(target);
-  if (tokens.some(near)) return "right";
-  // Two or three heard pieces joined ("in spector").
-  for (let i = 0; i < tokens.length; i += 1) {
-    for (let n = 2; n <= 3 && i + n <= tokens.length; n += 1) {
-      if (near(tokens.slice(i, i + n).join(""))) return "right";
-    }
-  }
-  return "close";
 }

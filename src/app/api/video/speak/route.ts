@@ -15,7 +15,7 @@ import { createClient } from "@/lib/supabase/server";
  * told even when the learner said something else, which is the one thing a reading check must not do.
  * Nothing is stored.
  *
- * Signed-in learners with the permission only (or, for one word of the day's scene, sceneWordsCalm), a recording of at most 3 MB (about 30 seconds), and at
+ * Signed-in learners with the permission only, a recording of at most 3 MB (about 30 seconds), and at
  * most 30 checks a minute per learner (kept in this server's memory: a soft brake, not an account limit).
  */
 export const dynamic = "force-dynamic";
@@ -75,30 +75,17 @@ export async function POST(request: Request): Promise<NextResponse> {
   } = await supabase.auth.getUser();
   if (!user) return fail("signin", 401);
   const features = await getEffectiveFeatures();
-  // Reading aloud in Video dictation, or saying a word of the day's scene (permission sceneWordsCalm).
-  const allowed =
-    (features.rollouts.videoShadowing && features.rollouts.videoMic) ||
-    features.rollouts.sceneWordsCalm;
-  if (!allowed) return fail("forbidden", 403);
+  if (!features.rollouts.videoShadowing || !features.rollouts.videoMic)
+    return fail("forbidden", 403);
 
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return fail("unavailable", 503);
   if (tooMany(user.id)) return fail("busy", 429);
 
   let audio: File | null = null;
-  let hint = "";
   try {
     const form = await request.formData();
     const value = form.get("audio");
-    // Saying one word of the day's scene (sceneWordsCalm): the scene's few words, so a rare word is
-    // written as itself. Video dictation sends none (a hint would make it hear the sentence it was told).
-    const words = form.get("hint");
-    if (features.rollouts.sceneWordsCalm && typeof words === "string") {
-      hint = words
-        .replace(/[^A-Za-z' ,-]/g, "")
-        .slice(0, 300)
-        .trim();
-    }
     audio = value instanceof File ? value : null;
   } catch {
     return fail("bad-request", 400);
@@ -115,7 +102,6 @@ export async function POST(request: Request): Promise<NextResponse> {
   body.append("model", MODEL);
   body.append("language", "en");
   body.append("response_format", "json");
-  if (hint) body.append("prompt", `One English word, one of: ${hint}.`);
 
   try {
     const response = await fetch("https://api.openai.com/v1/audio/transcriptions", {
