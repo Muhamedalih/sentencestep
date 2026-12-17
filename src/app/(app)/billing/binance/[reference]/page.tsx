@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 
 import { BinancePayInstructions } from "@/components/billing/binance-pay-instructions";
 import { BinanceReportPrompt } from "@/components/billing/binance-report-prompt";
+import { PayPageV2 } from "@/components/billing/pay-page/pay-page-v2";
 import { PaymentStatusRefresh } from "@/components/billing/payment-status-refresh";
 import { ReportPaymentProblem } from "@/components/billing/report-payment-problem";
 import { PaymentConfirmedActions } from "@/components/billing/thirty-day-plan";
@@ -18,6 +19,7 @@ import { AFTER_PAYMENT_COOKIE, safeLessonPath } from "@/lib/billing/after-paymen
 import { BINANCE_PAY_PROVIDER } from "@/lib/billing/binance/constants";
 import type { BinancePaySettings } from "@/lib/billing/binance/settings";
 import { createBinancePayStore } from "@/lib/billing/binance/store";
+import { signInPathForOrder } from "@/lib/billing/pay-page/order-view";
 import { verifyAndFulfill } from "@/lib/billing/payments/fulfillment";
 import type { FulfillmentOutcome } from "@/lib/billing/payments/fulfillment";
 import { getBinancePayRuntime } from "@/lib/billing/payments/runtime";
@@ -25,6 +27,7 @@ import type { PaymentRuntime } from "@/lib/billing/payments/runtime";
 import type { PaymentOrder } from "@/lib/billing/payments/types";
 import { getDictionary, fallbackDictionary } from "@/lib/i18n/dictionary";
 import { formatLongDate } from "@/lib/i18n/format-date";
+import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { isFirstPayment } from "@/lib/progress/thirty-day-plan";
 import { getCurrentUser } from "@/lib/supabase/auth";
@@ -52,11 +55,19 @@ const LATE_REFRESH = { intervalMs: 15_000, maxRefreshes: 120 };
  */
 export default async function BinancePayPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ reference: string }>;
+  searchParams: Promise<{ qr?: string | string[] }>;
 }) {
-  const [user, locale, { reference }] = await Promise.all([getCurrentUser(), getLocale(), params]);
-  if (!user) redirect("/login?next=/upgrade");
+  const [user, locale, { reference }, query] = await Promise.all([
+    getCurrentUser(),
+    getLocale(),
+    params,
+    searchParams,
+  ]);
+  // Opened from the QR code of the new page (permission payPagesV2): back to this order after signing in.
+  if (!user) redirect(signInPathForOrder("binance", reference, query.qr === "1"));
   if (reference.length > MAX_REFERENCE_LENGTH) redirect("/upgrade");
 
   const t = locale ? getDictionary(locale) : fallbackDictionary;
@@ -97,6 +108,8 @@ export default async function BinancePayPage({
   }
 
   const afterPaymentPath = safeLessonPath((await cookies()).get(AFTER_PAYMENT_COOKIE)?.value);
+  // Permission payPagesV2: the new order page (summary beside the steps), admins first.
+  const payPagesV2 = (await getEffectiveFeatures()).rollouts.payPagesV2;
   // The back control is only offered while the transfer is awaited: the other screens have their own way on.
   const shell = (content: ReactNode, withBack = false) => (
     <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 py-16 sm:py-24">
@@ -144,6 +157,25 @@ export default async function BinancePayPage({
         error,
       );
     }
+    if (payPagesV2)
+      return (
+        <PayPageV2
+          method={{
+            kind: "binance",
+            binanceId: settings.binanceId,
+            displayName: settings.displayName,
+            orderCode,
+          }}
+          order={order}
+          locale={locale}
+          email={user.email}
+          auto={settings.autoActivate}
+          lateHours={settings.latePaymentHours}
+          expired={false}
+          paid={{ premiumUntil, firstPayment, afterPaymentPath }}
+          t={t}
+        />
+      );
     return shell(
       <>
         <CardHeader className="items-center text-center">
@@ -219,6 +251,26 @@ export default async function BinancePayPage({
   const expired =
     outcome.outcome === "closed" ||
     (order.link_expires_at !== null && Date.parse(order.link_expires_at) < Date.now());
+
+  if (payPagesV2)
+    return (
+      <PayPageV2
+        method={{
+          kind: "binance",
+          binanceId: settings.binanceId,
+          displayName: settings.displayName,
+          orderCode,
+        }}
+        order={order}
+        locale={locale}
+        email={user.email}
+        auto={settings.autoActivate}
+        lateHours={settings.latePaymentHours}
+        expired={expired}
+        paid={null}
+        t={t}
+      />
+    );
 
   return shell(
     <>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useTransition } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CircleCheck, LifeBuoy, Loader2, X } from "lucide-react";
@@ -50,11 +51,16 @@ export function ReportPaymentProblem({
   variant = "link",
   context = "default",
   className,
+  children,
+  ariaLabel,
 }: {
   defaultCategory?: PaymentReportCategory | null;
-  variant?: "link" | "button";
+  /** "bare": a plain button holding `children`, styled only by `className` (the new order pages, permission payPagesV2). */
+  variant?: "link" | "button" | "bare";
   context?: PaymentReportContext;
   className?: string;
+  children?: ReactNode;
+  ariaLabel?: string;
 }) {
   const { t } = useLocale();
   const pathname = usePathname();
@@ -137,7 +143,18 @@ export function ReportPaymentProblem({
 
   return (
     <>
-      {variant === "link" ? (
+      {variant === "bare" ? (
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => setIsOpen(true)}
+          aria-haspopup="dialog"
+          aria-label={ariaLabel}
+          className={className}
+        >
+          {children}
+        </button>
+      ) : variant === "link" ? (
         <button
           ref={triggerRef}
           type="button"

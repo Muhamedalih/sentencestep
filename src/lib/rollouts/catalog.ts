@@ -143,6 +143,7 @@ export const ROLLOUT_IDS = [
   "noKeyStrip",
   "examInBox",
   "sceneWordsCalm",
+  "payPagesV2",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1814,6 +1815,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Needs the daily scene. The usual words step (meaning, letters, typed from memory) stays for everyone it is closed to.",
       "A word counts as right the first time unless it was picked wrong in the second part or paired wrong first.",
+    ],
+  },
+  payPagesV2: {
+    id: "payPagesV2",
+    audience: "learner",
+    title: "Binance Pay and Vodafone Cash: clearer, calmer order pages",
+    description:
+      "The two pages a learner lands on after choosing Binance Pay or Vodafone Cash. On a laptop: an order summary like a receipt on the left (paying SentenceStep, Premium for N days, the end date, the account it opens on, the order number, the total, “one payment, no automatic renewal”, four short lines on what happens and the real rating) and the steps on the right. Binance: the three fields of Binance's own Send screen in the same order (Binance ID, Amount, Note), each with its value, the note marked “don't forget it”; a copied value turns its step number into a tick. Vodafone Cash: step two stays visible (the amount) until the learner's number is saved; on an Android phone one button opens the dialler with the Vodafone Cash transfer code already filled in (*9*7*wallet*amount#), on other screens the code is shown to copy, and the 1 EGP Vodafone fee is named. The violet price panel, the ticking countdown and the technical lines are gone: the order shows the time it stays open, and says a late transfer still counts. On a laptop a QR code opens the same page on the phone.",
+    notes: [
+      "Only the look and the words change: the amounts, the matching of transfers, the activation, the “I sent the money” alert and the problem reports are the same as before.",
+      "The dial button appears on Android phones only (an iPhone does not dial links with * or #).",
+      "The QR code carries the order page's own address; a learner not signed in on the phone comes back to the order after signing in.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
   passageWrongFeedback: {

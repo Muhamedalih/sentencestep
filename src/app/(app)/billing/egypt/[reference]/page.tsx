@@ -6,6 +6,7 @@ import { CircleAlert, CircleCheck } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { EgyptWalletInstructions } from "@/components/billing/egypt-wallet-instructions";
+import { PayPageV2 } from "@/components/billing/pay-page/pay-page-v2";
 import { PaymentStatusRefresh } from "@/components/billing/payment-status-refresh";
 import { ReportPaymentProblem } from "@/components/billing/report-payment-problem";
 import { PaymentConfirmedActions } from "@/components/billing/thirty-day-plan";
@@ -15,9 +16,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AFTER_PAYMENT_COOKIE, safeLessonPath } from "@/lib/billing/after-payment";
 import { alertIfClaimIsOld } from "@/lib/billing/egypt-wallet/claim-check";
-import { EGYPT_WALLET_PROVIDER } from "@/lib/billing/egypt-wallet/constants";
+import {
+  DEFAULT_LATE_PAYMENT_HOURS,
+  EGYPT_WALLET_PROVIDER,
+} from "@/lib/billing/egypt-wallet/constants";
 import { createEgyptWalletStore } from "@/lib/billing/egypt-wallet/store";
 import { egyptStrings } from "@/lib/billing/egypt-wallet/strings";
+import { signInPathForOrder } from "@/lib/billing/pay-page/order-view";
 import { verifyAndFulfill } from "@/lib/billing/payments/fulfillment";
 import type { FulfillmentOutcome } from "@/lib/billing/payments/fulfillment";
 import { getEgyptWalletRuntime } from "@/lib/billing/payments/runtime";
@@ -25,6 +30,7 @@ import type { PaymentRuntime } from "@/lib/billing/payments/runtime";
 import type { PaymentOrder } from "@/lib/billing/payments/types";
 import { getDictionary, fallbackDictionary } from "@/lib/i18n/dictionary";
 import { formatLongDate } from "@/lib/i18n/format-date";
+import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { isFirstPayment } from "@/lib/progress/thirty-day-plan";
 import { getCurrentUser } from "@/lib/supabase/auth";
@@ -52,11 +58,19 @@ const LATE_REFRESH = { intervalMs: 15_000, maxRefreshes: 120 };
  */
 export default async function EgyptWalletPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ reference: string }>;
+  searchParams: Promise<{ qr?: string | string[] }>;
 }) {
-  const [user, locale, { reference }] = await Promise.all([getCurrentUser(), getLocale(), params]);
-  if (!user) redirect("/login?next=/upgrade");
+  const [user, locale, { reference }, query] = await Promise.all([
+    getCurrentUser(),
+    getLocale(),
+    params,
+    searchParams,
+  ]);
+  // Opened from the QR code of the new page (permission payPagesV2): back to this order after signing in.
+  if (!user) redirect(signInPathForOrder("egypt", reference, query.qr === "1"));
   if (reference.length > MAX_REFERENCE_LENGTH) redirect("/upgrade");
 
   const t = locale ? getDictionary(locale) : fallbackDictionary;
@@ -86,6 +100,8 @@ export default async function EgyptWalletPage({
   let walletNumber = "";
   let payerPhone: string | null = null;
   let claimedPaid = false;
+  let autoActivate = true;
+  let latePaymentHours = DEFAULT_LATE_PAYMENT_HOURS;
   if (order) {
     try {
       const store = createEgyptWalletStore();
@@ -94,6 +110,8 @@ export default async function EgyptWalletPage({
         store.getIntent(order.id),
       ]);
       walletNumber = settings.walletNumber;
+      autoActivate = settings.autoActivate;
+      latePaymentHours = settings.latePaymentHours;
       payerPhone = intent?.payerPhone ?? null;
       claimedPaid = intent?.claimedPaidAt != null;
       // "I sent the money" more than a few minutes ago and still nothing: the admins are told (once).
@@ -105,6 +123,8 @@ export default async function EgyptWalletPage({
   }
 
   const afterPaymentPath = safeLessonPath((await cookies()).get(AFTER_PAYMENT_COOKIE)?.value);
+  // Permission payPagesV2: the new order page (summary beside the steps), admins first.
+  const payPagesV2 = (await getEffectiveFeatures()).rollouts.payPagesV2;
   // The back control is only offered while the transfer is awaited: the other screens have their own way on.
   const shell = (content: ReactNode, withBack = false) => (
     <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 py-16 sm:py-24">
@@ -148,6 +168,20 @@ export default async function EgyptWalletPage({
         error,
       );
     }
+    if (payPagesV2)
+      return (
+        <PayPageV2
+          method={{ kind: "egypt", walletNumber, payerPhone, claimedPaid }}
+          order={order}
+          locale={locale}
+          email={user.email}
+          auto={autoActivate}
+          lateHours={latePaymentHours}
+          expired={false}
+          paid={{ premiumUntil, firstPayment, afterPaymentPath }}
+          t={t}
+        />
+      );
     return shell(
       <>
         <CardHeader className="items-center text-center">
@@ -219,6 +253,21 @@ export default async function EgyptWalletPage({
   const expired =
     outcome.outcome === "closed" ||
     (order.link_expires_at !== null && Date.parse(order.link_expires_at) < Date.now());
+
+  if (payPagesV2)
+    return (
+      <PayPageV2
+        method={{ kind: "egypt", walletNumber, payerPhone, claimedPaid }}
+        order={order}
+        locale={locale}
+        email={user.email}
+        auto={autoActivate}
+        lateHours={latePaymentHours}
+        expired={expired}
+        paid={null}
+        t={t}
+      />
+    );
 
   return shell(
     <>
