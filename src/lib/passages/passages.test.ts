@@ -1044,10 +1044,10 @@ test("Home's card: finish what you started, else the first one not started, else
 
 test("the passages cover A1, A2, B1 and B2, numbered 1, 2, 3… inside each level", () => {
   for (const [level, count] of [
-    ["A1", 36],
-    ["A2", 36],
-    ["B1", 33],
-    ["B2", 32],
+    ["A1", 43],
+    ["A2", 43],
+    ["B1", 40],
+    ["B2", 39],
   ] as const) {
     const orders = PASSAGE_SEEDS.filter((seed) => seed.level === level)
       .map((seed) => seed.order)
@@ -1931,73 +1931,93 @@ test("the series of the learner's level comes first, then the nearest", () => {
     ["red-book", true],
     ["the-other-me", true],
     ["six-penguins", true],
+    ["same-class", true],
     ["painted-house", false],
     ["a-car-called-betty", false],
     ["one-goal-season", false],
+    ["the-house-on-palm-street", false],
     ["seven-days-of-snow", false],
     ["dads-truck", false],
     ["line-three", false],
+    ["no-signal", false],
     ["the-seventh-lock", false],
     ["the-ghostwriter", false],
     ["employee-of-the-year", false],
+    ["second-opinion", false],
   ]);
   assert.deepEqual(shown(2), [
     ["painted-house", true],
     ["a-car-called-betty", true],
     ["one-goal-season", true],
+    ["the-house-on-palm-street", true],
     ["seven-days-of-snow", false],
     ["dads-truck", false],
     ["line-three", false],
+    ["no-signal", false],
     ["red-book", false],
     ["the-other-me", false],
     ["six-penguins", false],
+    ["same-class", false],
     ["the-seventh-lock", false],
     ["the-ghostwriter", false],
     ["employee-of-the-year", false],
+    ["second-opinion", false],
   ]);
   assert.deepEqual(shown(3), [
     ["seven-days-of-snow", true],
     ["dads-truck", true],
     ["line-three", true],
+    ["no-signal", true],
     ["the-seventh-lock", false],
     ["the-ghostwriter", false],
     ["employee-of-the-year", false],
+    ["second-opinion", false],
     ["painted-house", false],
     ["a-car-called-betty", false],
     ["one-goal-season", false],
+    ["the-house-on-palm-street", false],
     ["red-book", false],
     ["the-other-me", false],
     ["six-penguins", false],
+    ["same-class", false],
   ]);
   // Level 4, the hardest a learner can choose, is the B2 series' own.
   assert.deepEqual(shown(4), [
     ["the-seventh-lock", true],
     ["the-ghostwriter", true],
     ["employee-of-the-year", true],
+    ["second-opinion", true],
     ["seven-days-of-snow", false],
     ["dads-truck", false],
     ["line-three", false],
+    ["no-signal", false],
     ["painted-house", false],
     ["a-car-called-betty", false],
     ["one-goal-season", false],
+    ["the-house-on-palm-street", false],
     ["red-book", false],
     ["the-other-me", false],
     ["six-penguins", false],
+    ["same-class", false],
   ]);
   // A learner who chose no level starts from A1, and no series is called theirs.
   assert.deepEqual(shown(null), [
     ["red-book", false],
     ["the-other-me", false],
     ["six-penguins", false],
+    ["same-class", false],
     ["painted-house", false],
     ["a-car-called-betty", false],
     ["one-goal-season", false],
+    ["the-house-on-palm-street", false],
     ["seven-days-of-snow", false],
     ["dads-truck", false],
     ["line-three", false],
+    ["no-signal", false],
     ["the-seventh-lock", false],
     ["the-ghostwriter", false],
     ["employee-of-the-year", false],
+    ["second-opinion", false],
   ]);
   assert.deepEqual(seriesForLearner([], 1), []);
 });
@@ -2006,25 +2026,29 @@ test("cefrLevels: Beginner reads A1 then A2 (both its own), Intermediate B1, Adv
   const episodes = SERIES_PASSAGE_IDS.map((id) => ({ id }));
   const shown = (level: number | null) =>
     seriesForLearner(episodes, level, true).map((entry) => [entry.series.id, entry.yours]);
-  assert.deepEqual(shown(1).slice(0, 7), [
+  assert.deepEqual(shown(1).slice(0, 9), [
     ["red-book", true],
     ["the-other-me", true],
     ["six-penguins", true],
+    ["same-class", true],
     ["painted-house", true],
     ["a-car-called-betty", true],
     ["one-goal-season", true],
+    ["the-house-on-palm-street", true],
     ["seven-days-of-snow", false],
   ]);
-  assert.deepEqual(shown(2).slice(0, 4), [
+  assert.deepEqual(shown(2).slice(0, 5), [
     ["seven-days-of-snow", true],
     ["dads-truck", true],
     ["line-three", true],
+    ["no-signal", true],
     ["the-seventh-lock", false],
   ]);
-  assert.deepEqual(shown(3).slice(0, 4), [
+  assert.deepEqual(shown(3).slice(0, 5), [
     ["the-seventh-lock", true],
     ["the-ghostwriter", true],
     ["employee-of-the-year", true],
+    ["second-opinion", true],
     ["seven-days-of-snow", false],
   ]);
   assert.deepEqual(shown(null).slice(0, 1), [["red-book", false]]);

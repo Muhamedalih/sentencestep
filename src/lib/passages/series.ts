@@ -241,6 +241,78 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
     ],
   },
   {
+    id: "same-class",
+    level: "A1",
+    title: { en: "Same Class", ar: "الصف نفسه", es: "La misma clase", tr: "Aynı Sınıf" },
+    total: 7,
+    women: ["Mom", "Kayla", "Ms. Hill"],
+    episodes: [
+      {
+        passageId: "here-mom",
+        next: {
+          en: "Why is Mom in Ben's class?",
+          ar: "لماذا الأم في صفّ بن؟",
+          es: "¿Por qué está la madre en la clase de Ben?",
+          tr: "Annesi neden Ben'in sınıfında?",
+        },
+      },
+      {
+        passageId: "hands-up",
+        next: {
+          en: "Can Ben and his mom work together?",
+          ar: "هل يستطيع بن وأمه أن يعملا معاً؟",
+          es: "¿Pueden Ben y su madre trabajar juntos?",
+          tr: "Ben ve annesi birlikte çalışabilir mi?",
+        },
+      },
+      {
+        passageId: "a-person-i-admire",
+        next: {
+          en: "What will Ben do with the letter?",
+          ar: "ماذا سيفعل بن بالرسالة؟",
+          es: "¿Qué hará Ben con la carta?",
+          tr: "Ben mektupla ne yapacak?",
+        },
+      },
+      {
+        passageId: "dont-tell-dad",
+        next: {
+          en: "Will Ben go to the party?",
+          ar: "هل سيذهب بن إلى الحفلة؟",
+          es: "¿Irá Ben a la fiesta?",
+          tr: "Ben partiye gidecek mi?",
+        },
+      },
+      {
+        passageId: "flashcards-on-the-fridge",
+        next: {
+          en: "What is Mom's score?",
+          ar: "ما درجة الأم؟",
+          es: "¿Qué nota saca la madre?",
+          tr: "Annesi kaç aldı?",
+        },
+      },
+      {
+        passageId: "after-class",
+        next: {
+          en: "Where is Mom?",
+          ar: "أين الأم؟",
+          es: "¿Dónde está la madre?",
+          tr: "Annesi nerede?",
+        },
+      },
+      {
+        passageId: "my-hero",
+        next: {
+          en: "Ben and his mom are classmates again. Thank you for reading.",
+          ar: "بن وأمه زميلان في الصف من جديد. شكراً لأنك قرأت.",
+          es: "Ben y su madre vuelven a ser compañeros de clase. Gracias por leer.",
+          tr: "Ben ve annesi yine sınıf arkadaşı. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
     id: "painted-house",
     level: "A2",
     title: { en: "The Painted House", ar: "البيت المرسوم", es: "La casa pintada", tr: "Boyalı Ev" },
@@ -462,6 +534,83 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
     ],
   },
   {
+    id: "the-house-on-palm-street",
+    level: "A2",
+    title: {
+      en: "The House on Palm Street",
+      ar: "البيت في شارع النخيل",
+      es: "La casa de la calle Palm",
+      tr: "Palm Sokağındaki Ev",
+    },
+    total: 7,
+    women: ["Jen", "Zoe", "Officer Ruiz", "Carla"],
+    episodes: [
+      {
+        passageId: "the-key-does-not-turn",
+        next: {
+          en: "Whose house is it?",
+          ar: "بيت من هذا؟",
+          es: "¿De quién es la casa?",
+          tr: "Bu ev kimin?",
+        },
+      },
+      {
+        passageId: "one-house-two-families",
+        next: {
+          en: "Who is the man in the photo?",
+          ar: "من الرجل في الصورة؟",
+          es: "¿Quién es el hombre de la foto?",
+          tr: "Fotoğraftaki adam kim?",
+        },
+      },
+      {
+        passageId: "kevin",
+        next: {
+          en: "What will happen on Saturday?",
+          ar: "ماذا سيحدث يوم السبت؟",
+          es: "¿Qué pasará el sábado?",
+          tr: "Cumartesi ne olacak?",
+        },
+      },
+      {
+        passageId: "four-days",
+        next: {
+          en: "Who is the woman, and where is Kevin?",
+          ar: "من المرأة، وأين كيفن؟",
+          es: "¿Quién es la mujer y dónde está Kevin?",
+          tr: "Kadın kim ve Kevin nerede?",
+        },
+      },
+      {
+        passageId: "the-third-family",
+        next: {
+          en: "Will Kevin come to the café?",
+          ar: "هل سيأتي كيفن إلى المقهى؟",
+          es: "¿Irá Kevin al café?",
+          tr: "Kevin kafeye gelecek mi?",
+        },
+      },
+      {
+        passageId: "the-blue-pelican",
+        next: {
+          en: "Where did Kevin go?",
+          ar: "إلى أين ذهب كيفن؟",
+          es: "¿Adónde fue Kevin?",
+          tr: "Kevin nereye gitti?",
+        },
+      },
+      {
+        passageId: "fourteen-palm-street",
+        next: {
+          en: "The key turns now, but please knock. Thank you for reading.",
+          ar: "المفتاح يدور الآن، لكن اطرق الباب من فضلك. شكراً لأنك قرأت.",
+          es: "Ahora la llave gira, pero llame, por favor. Gracias por leer.",
+          tr: "Anahtar artık dönüyor ama lütfen kapıyı çalın. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
     id: "seven-days-of-snow",
     level: "B1",
     title: {
@@ -678,6 +827,78 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
           ar: "أخيراً استمع أحدهم. شكراً لأنك قرأت.",
           es: "Por fin alguien escuchó. Gracias por leer.",
           tr: "Sonunda biri dinledi. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
+    id: "no-signal",
+    level: "B1",
+    title: { en: "No Signal", ar: "بلا إشارة", es: "Sin señal", tr: "Sinyal Yok" },
+    total: 7,
+    women: ["Grandma", "Ava", "Mom"],
+    episodes: [
+      {
+        passageId: "the-basket",
+        next: {
+          en: "Who is awake in Ava's room?",
+          ar: "من المستيقظ في غرفة آفا؟",
+          es: "¿Quién está despierto en el cuarto de Ava?",
+          tr: "Ava'nın odasında kim uyanık?",
+        },
+      },
+      {
+        passageId: "the-blue-light",
+        next: {
+          en: "What does Grandma bring for Dad?",
+          ar: "ماذا تُحضر الجدة للأب؟",
+          es: "¿Qué le trae la abuela a papá?",
+          tr: "Büyükanne babası için ne getiriyor?",
+        },
+      },
+      {
+        passageId: "the-paper-map",
+        next: {
+          en: "What is in the garden?",
+          ar: "ماذا يوجد في الحديقة؟",
+          es: "¿Qué hay en el jardín?",
+          tr: "Bahçede ne var?",
+        },
+      },
+      {
+        passageId: "the-telescope",
+        next: {
+          en: "Where is Tyler?",
+          ar: "أين تايلر؟",
+          es: "¿Dónde está Tyler?",
+          tr: "Tyler nerede?",
+        },
+      },
+      {
+        passageId: "nobody-can-call",
+        next: {
+          en: "What is happening to Grandma's eyes?",
+          ar: "ماذا يحدث لعيني الجدة؟",
+          es: "¿Qué les pasa a los ojos de la abuela?",
+          tr: "Büyükannenin gözlerine ne oluyor?",
+        },
+      },
+      {
+        passageId: "the-tops-of-your-heads",
+        next: {
+          en: "What is Ava's idea?",
+          ar: "ما فكرة آفا؟",
+          es: "¿Cuál es la idea de Ava?",
+          tr: "Ava'nın fikri ne?",
+        },
+      },
+      {
+        passageId: "day-fourteen",
+        next: {
+          en: "The basket stays on the table every Sunday. Thank you for reading.",
+          ar: "تبقى السلّة على الطاولة كل يوم أحد. شكراً لأنك قرأت.",
+          es: "La cesta se queda en la mesa cada domingo. Gracias por leer.",
+          tr: "Sepet her pazar masada kalıyor. Okuduğun için teşekkürler.",
         },
       },
     ],
@@ -909,6 +1130,78 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
           ar: "تقاعد مارتن دويل. شكراً لأنك قرأت.",
           es: "Martin Doyle se ha jubilado. Gracias por leer.",
           tr: "Martin Doyle emekli oldu. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
+    id: "second-opinion",
+    level: "B2",
+    title: { en: "Second Opinion", ar: "رأي ثانٍ", es: "Segunda opinión", tr: "İkinci Görüş" },
+    total: 7,
+    women: ["Rachel", "Hannah", "Mrs. Chen"],
+    episodes: [
+      {
+        passageId: "the-new-colleague",
+        next: {
+          en: "Who will Sage be right about next?",
+          ar: "في حالة من سيكون سيج محقاً في المرة القادمة؟",
+          es: "¿En qué acertará Sage la próxima vez?",
+          tr: "Sage bir dahaki sefere kimin hakkında haklı çıkacak?",
+        },
+      },
+      {
+        passageId: "low-risk",
+        next: {
+          en: "Will Lily be all right?",
+          ar: "هل ستكون ليلي بخير؟",
+          es: "¿Se pondrá bien Lily?",
+          tr: "Lily iyi olacak mı?",
+        },
+      },
+      {
+        passageId: "a-simple-statement",
+        next: {
+          en: "What has Hannah been keeping in her drawer?",
+          ar: "ماذا كانت هانا تحتفظ في درجها؟",
+          es: "¿Qué guardaba Hannah en su cajón?",
+          tr: "Hannah çekmecesinde ne saklıyordu?",
+        },
+      },
+      {
+        passageId: "what-the-nurses-saw",
+        next: {
+          en: "What did Sage learn from?",
+          ar: "من أي شيء تعلّم سيج؟",
+          es: "¿De qué aprendió Sage?",
+          tr: "Sage neyden öğrendi?",
+        },
+      },
+      {
+        passageId: "the-fine-print",
+        next: {
+          en: "What will Marcus bring to the hearing?",
+          ar: "ماذا سيُحضر ماركوس إلى الجلسة؟",
+          es: "¿Qué llevará Marcus a la audiencia?",
+          tr: "Marcus oturuma ne getirecek?",
+        },
+      },
+      {
+        passageId: "page-twelve",
+        next: {
+          en: "What will the board decide about Sage?",
+          ar: "ماذا سيقرّر المجلس بشأن سيج؟",
+          es: "¿Qué decidirá el consejo sobre Sage?",
+          tr: "Kurul Sage hakkında ne karar verecek?",
+        },
+      },
+      {
+        passageId: "recommend-coffee",
+        next: {
+          en: "Two opinions, side by side. Thank you for reading.",
+          ar: "رأيان، جنباً إلى جنب. شكراً لأنك قرأت.",
+          es: "Dos opiniones, una al lado de la otra. Gracias por leer.",
+          tr: "İki görüş, yan yana. Okuduğun için teşekkürler.",
         },
       },
     ],

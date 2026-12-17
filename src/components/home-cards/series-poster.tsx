@@ -192,6 +192,119 @@ const SCENES: Record<PosterId, (c: Colours) => ReactNode> = {
       />
     </>
   ),
+  "same-class": (c) => (
+    <>
+      <rect x="104" y="14" width="96" height="50" rx="3" fill={c.far} />
+      <rect x="100" y="63" width="104" height="4" rx="1" fill={c.pale} opacity=".35" />
+      <text
+        x="152"
+        y="47"
+        textAnchor="middle"
+        fontFamily="Arial,Helvetica,sans-serif"
+        fontSize="20"
+        fontWeight="700"
+        fill={c.pale}
+      >
+        101
+      </text>
+      <path className={styles.lamp} d="M140 0L96 84h112L164 0z" fill={c.glow} opacity=".06" />
+      <path
+        d="M60 70h40M64 74v10M96 74v10M204 70h40M208 74v10M240 74v10"
+        stroke={c.pale}
+        strokeWidth="3"
+        opacity=".5"
+      />
+      <rect x="70" y="58" width="16" height="12" rx="2" fill={c.solid} />
+      <rect x="216" y="58" width="16" height="12" rx="2" fill="#3f74b5" />
+    </>
+  ),
+  "the-house-on-palm-street": (c) => (
+    <>
+      <circle cx="270" cy="22" r="9" fill={c.pale} opacity=".8" />
+      <path d="M134 84V52l36-24 36 24v32z" fill={c.pale} />
+      <path d="M128 54l42-30 42 30-4 4-38-27-38 27z" fill="#c97b6e" />
+      <rect x="162" y="62" width="16" height="22" rx="1" fill={c.solid} />
+      <rect
+        className={styles.lamp}
+        x="164"
+        y="64"
+        width="12"
+        height="8"
+        fill={c.glow}
+        opacity=".35"
+      />
+      <path
+        d="M232 84q4-26-2-50M230 34q-14-6-24 6M230 34q14-8 24 4M230 34q-4-12-14-14M230 34q6-12 16-12"
+        stroke="#5d8a6a"
+        strokeWidth="3"
+        fill="none"
+      />
+      <path
+        d="M100 84q3-20-2-38M98 46q-10-4-18 4M98 46q10-6 18 2"
+        stroke="#5d8a6a"
+        strokeWidth="2.5"
+        fill="none"
+      />
+    </>
+  ),
+  "no-signal": (c) => (
+    <>
+      <circle cx="60" cy="18" r="1.4" fill={c.pale} />
+      <circle cx="96" cy="10" r="1" fill={c.pale} />
+      <circle cx="250" cy="14" r="1.4" fill={c.pale} />
+      <circle cx="292" cy="26" r="1" fill={c.pale} />
+      <path className={styles.lamp} d="M284 12l-26 18" stroke={c.pale} strokeWidth="1.5" />
+      <path d="M134 56h76l-8 28h-60z" fill={c.solid} />
+      <path d="M140 56q32-40 64 0" stroke={c.solid} strokeWidth="3.5" fill="none" />
+      <rect
+        x="150"
+        y="40"
+        width="12"
+        height="22"
+        rx="2"
+        fill={c.far}
+        transform="rotate(-12 156 51)"
+      />
+      <rect x="166" y="36" width="12" height="22" rx="2" fill={c.far} />
+      <rect
+        x="182"
+        y="40"
+        width="12"
+        height="22"
+        rx="2"
+        fill={c.far}
+        transform="rotate(12 188 51)"
+      />
+      <rect
+        className={styles.lamp}
+        x="168"
+        y="39"
+        width="8"
+        height="15"
+        rx="1"
+        fill={c.glow}
+        opacity=".35"
+      />
+    </>
+  ),
+  "second-opinion": (c) => (
+    <>
+      <path
+        className={styles.lamp}
+        d="M0 40h70l8-16 10 32 8-16h244"
+        stroke={c.glow}
+        strokeWidth="2"
+        fill="none"
+        opacity=".7"
+      />
+      <rect x="138" y="30" width="64" height="42" rx="4" fill={c.far} />
+      <rect x="142" y="34" width="56" height="34" rx="2" fill={c.pale} opacity=".85" />
+      <rect x="148" y="40" width="30" height="18" rx="2" fill={c.solid} opacity=".8" />
+      <path d="M166 72v6M156 80h20" stroke={c.far} strokeWidth="3" />
+      <path d="M220 66h14l-2 14h-10z M106 66h14l-2 14h-10z" fill={c.pale} />
+    </>
+  ),
+
   "dads-truck": (c) => (
     <>
       <path d="M0 84V42h44v42z M232 84V32h46v52z M286 84V50h30v34z" fill={c.far} />
