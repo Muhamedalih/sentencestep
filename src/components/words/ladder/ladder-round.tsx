@@ -29,6 +29,12 @@ import { LadderFinish } from "@/components/words/ladder/ladder-finish";
 import { LadderFinishFan } from "@/components/words/ladder/ladder-finish-fan";
 import { LadderFinishGlow } from "@/components/words/ladder/ladder-finish-glow";
 import { LadderRatingModal } from "@/components/words/ladder/ladder-rating-modal";
+import {
+  AnswerStreakFlame,
+  type AnswerOrigin,
+  type AnswerStreakHandle,
+} from "@/components/words/ladder/answer-streak-flame";
+import { MatchScreen } from "@/components/words/ladder/match-screen";
 import { WordPosBadge } from "@/components/words/word-pos-badge";
 import { Button } from "@/components/ui/button";
 import { useEnterToContinue } from "@/hooks/use-enter-to-continue";
@@ -56,12 +62,14 @@ import {
   buildExamQueue,
   buildQueue,
   ladderOutcome,
+  matchableWords,
   phaseOf,
   retryOf,
   scheduleRetry,
+  withMatchCard,
   type LadderCard,
+  type LadderCardStep,
   type LadderPhase,
-  type LadderStep,
 } from "@/lib/word-ladder/sequence";
 import { ladderStrings, type LadderStrings } from "@/lib/word-ladder/strings";
 import type { LadderWord } from "@/lib/word-ladder/types";
@@ -187,6 +195,9 @@ export function LadderRound({
   const finishFan = useFeatures().rollouts.wordsFinishFan;
   const finishGlow = useFeatures().rollouts.glowFinish;
   const streakFlame = useFeatures().rollouts.streakFlame;
+  // Permission wordsMatch: the matching screen after the learning part, and the flame of right
+  // answers in a row beside the counter.
+  const wordsMatch = useFeatures().rollouts.wordsMatch;
   const byId = useMemo(() => new Map(words.map((word) => [word.id, word])), [words]);
   const seed = useMemo(
     () => `${group.id}:${words.map((word) => word.id).join(",")}`,
@@ -194,7 +205,11 @@ export function LadderRound({
   );
 
   const [queue, setQueue] = useState<LadderCard[]>(() =>
-    exam ? buildExamQueue(words, seed) : buildQueue(words, seed),
+    exam
+      ? buildExamQueue(words, seed)
+      : wordsMatch
+        ? withMatchCard(buildQueue(words, seed), words)
+        : buildQueue(words, seed),
   );
   const [pos, setPos] = useState(0);
   // The furthest screen reached: the corner arrows go back and forward only up to it. A screen
@@ -212,7 +227,10 @@ export function LadderRound({
   // German rounds keep their own rating gate and are filed as German ratings.
   const language = languageOfContentId(words[0]?.id ?? "");
   const card = queue[pos];
-  const word = card ? byId.get(card.wordId) : undefined;
+  // The matching screen is about every word: the header's speaker keeps the first one (it does not
+  // play by itself there, see `audio`).
+  const word = card ? (card.step === "match" ? words[0] : byId.get(card.wordId)) : undefined;
+  const matchWords = useMemo(() => matchableWords(words), [words]);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const settingsRef = useRef<PronunciationButtonHandle>(null);
@@ -272,16 +290,39 @@ export function LadderRound({
       .catch(() => {});
   }, [finished, exam, streakFlame]);
 
+  // Permission wordsMatch: the flame beside the counter, and where the last answer was tapped (its
+  // spark flies from there; a typed answer's flies from the typing line).
+  const flameRef = useRef<AnswerStreakHandle>(null);
+  const lastPointer = useRef<{ x: number; y: number; at: number } | null>(null);
+  const streakHit = useCallback(
+    (correct: boolean, from?: AnswerOrigin | null) => {
+      if (!wordsMatch) return;
+      // A look back at a screen already played counts nothing again.
+      if (live.current.pos < live.current.reach) return;
+      let origin = from ?? null;
+      const pointer = lastPointer.current;
+      if (!origin && pointer && Date.now() - pointer.at < 1500) origin = pointer;
+      if (!origin) {
+        const rect = inputRef.current?.getBoundingClientRect();
+        if (rect && rect.width > 0)
+          origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      }
+      flameRef.current?.hit(correct, origin);
+    },
+    [wordsMatch],
+  );
+
   /** The sound of an answer, the moment it is given: the soft achievement sound for a right one, the error tick for a wrong one. */
   const answered = useCallback(
     (correct: boolean) => {
+      streakHit(correct);
       if (correct) {
         playSentenceComplete(resolveSectionSentenceCompleteSound(typingSoundSettings, "wordLists"));
       } else {
         play("error");
       }
     },
-    [play, playSentenceComplete, typingSoundSettings],
+    [play, playSentenceComplete, typingSoundSettings, streakHit],
   );
 
   const advance = useCallback(() => {
@@ -345,6 +386,27 @@ export function LadderRound({
     [advance],
   );
 
+  /** A pair tried on the matching screen: the flame hears it, and a wrong pair counts as a miss for its word. */
+  const paired = useCallback(
+    (correct: boolean, wordId: string, from: AnswerOrigin | null) => {
+      streakHit(correct, from);
+      const { pos: at, reach: furthest } = live.current;
+      if (correct || at < furthest) return;
+      setRuns((previous) =>
+        previous[wordId]
+          ? {
+              ...previous,
+              [wordId]: {
+                ...previous[wordId]!,
+                earlierMisses: previous[wordId]!.earlierMisses + 1,
+              },
+            }
+          : previous,
+      );
+    },
+    [streakHit],
+  );
+
   /** The typed step: the first answer is what the records hear, a right one finishes the word, a wrong one comes back a few screens later. */
   const typed = useCallback(
     (correct: boolean, written: string) => {
@@ -383,10 +445,10 @@ export function LadderRound({
     [advance, answered, exam, onWordComplete, report],
   );
 
-  const step: LadderStep | null = card?.step ?? null;
+  const step: LadderCardStep | null = card?.step ?? null;
   // Every screen says its word the moment it opens (meaning and letters too, not only meet,
   // listen and type), so the learner hears each word at every step.
-  const audio = step !== null;
+  const audio = step !== null && step !== "match";
   const replay = useCallback(() => settingsRef.current?.replay(), []);
 
   // Position of this screen inside its kind ("1 of 4"). The screens a miss adds carry no position:
@@ -400,17 +462,23 @@ export function LadderRound({
         letters: s.stepLetters,
         listen: s.stepListen,
         type: s.stepType,
+        match: s.stepMatch,
       }[step]
     : "";
   const caption = !card
     ? ""
-    : card.retry
+    : card.retry || card.step === "match"
       ? stepLabel
       : `${stepLabel} · ${s.position(stepIndex, stepScreens.length)}`;
 
   return (
     <SharedInputProvider>
-      <div className="h-app relative flex w-full flex-col">
+      <div
+        className="h-app relative flex w-full flex-col"
+        onPointerDownCapture={(event) => {
+          lastPointer.current = { x: event.clientX, y: event.clientY, at: Date.now() };
+        }}
+      >
         <SharedInputHost />
         {!finished && audio && typedWrong === null && <ShiftReplayHint />}
         <div className="shrink-0 px-6 pt-4 lg:px-16 lg:pt-5 [html[data-keyboard]_&]:pt-2">
@@ -451,6 +519,7 @@ export function LadderRound({
                     disabled={pos >= reach}
                     onClick={stepForward}
                   />
+                  {wordsMatch && <AnswerStreakFlame ref={flameRef} />}
                 </div>
               )}
               {!finished && (
@@ -579,6 +648,16 @@ export function LadderRound({
                       answer={word.term}
                       onAnswered={answered}
                       onSettled={settle}
+                    />
+                  )}
+                  {card.step === "match" && (
+                    <MatchScreen
+                      key={`x${pos}`}
+                      words={matchWords}
+                      seed={seed}
+                      voiceId={voiceId}
+                      onPair={paired}
+                      onDone={advance}
                     />
                   )}
                   {card.step === "letters" && (

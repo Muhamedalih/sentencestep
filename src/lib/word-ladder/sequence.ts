@@ -11,13 +11,20 @@ export const LADDER_STEPS = ["meet", "meaning", "letters", "listen", "type"] as 
 export type LadderStep = (typeof LADDER_STEPS)[number];
 
 /**
+ * A screen of a round is one of the five steps, or (permission wordsMatch) the matching screen:
+ * every word of the round against its meaning, shuffled, once per round (see withMatchCard).
+ */
+export type LadderCardStep = LadderStep | "match";
+
+/**
  * One screen of a round: a step asked about one word. A word answered wrong earns the same screen
  * again a few screens later: `retry` marks that go and `tries` counts the goes it follows (0 for the
  * screen of the round itself).
  */
 export interface LadderCard {
+  /** The word asked; on the matching screen, MATCH_CARD_ID (it is about every word of the round). */
   wordId: string;
-  step: LadderStep;
+  step: LadderCardStep;
   retry: boolean;
   tries: number;
 }
@@ -52,8 +59,47 @@ export function stepsFor(word: SteppedWord): LadderStep[] {
 export const LADDER_PHASES = ["learn", "listen", "type"] as const;
 export type LadderPhase = (typeof LADDER_PHASES)[number];
 
-export function phaseOf(step: LadderStep): LadderPhase {
+export function phaseOf(step: LadderCardStep): LadderPhase {
   return step === "listen" || step === "type" ? step : "learn";
+}
+
+/** The wordId of the matching screen. */
+export const MATCH_CARD_ID = "__match__";
+
+/** The fewest words a matching screen is worth asking with: two pairs are a guess, not a question. */
+export const MATCH_MIN_WORDS = 3;
+
+/** What the matching screen needs of a word: its meaning. */
+export interface MatchableWord {
+  id: string;
+  term: string;
+}
+
+/** The words of a round that can be matched: each with a meaning of its own (two words with the same meaning could not be told apart). */
+export function matchableWords<T extends MatchableWord>(words: readonly T[]): T[] {
+  const terms = words.map((word) => word.term.trim());
+  return words.filter(
+    (_, index) =>
+      terms[index] !== "" && terms.indexOf(terms[index]!) === terms.lastIndexOf(terms[index]!),
+  );
+}
+
+/**
+ * Puts the matching screen into a round's queue: right after the learning part (every word met,
+ * its meaning asked and its letters put in order), before the hearing test, so the round's words
+ * are recalled together once before the tests. Left out when fewer than MATCH_MIN_WORDS words can be
+ * matched, and never put in twice.
+ */
+export function withMatchCard(
+  queue: readonly LadderCard[],
+  words: readonly MatchableWord[],
+): LadderCard[] {
+  if (queue.some((card) => card.step === "match")) return [...queue];
+  if (matchableWords(words).length < MATCH_MIN_WORDS) return [...queue];
+  const firstTest = queue.findIndex((card) => phaseOf(card.step) !== "learn");
+  const at = firstTest === -1 ? queue.length : firstTest;
+  const match: LadderCard = { wordId: MATCH_CARD_ID, step: "match", retry: false, tries: 0 };
+  return [...queue.slice(0, at), match, ...queue.slice(at)];
 }
 
 /** A piece of the learning part: word `w` is introduced (met, then asked its meaning), or its letters are put in order. */
@@ -166,10 +212,11 @@ export const MAX_RETRIES = 2;
 
 /**
  * What a miss earns: the same screen again, a few screens later (see scheduleRetry), and again once
- * more if that goes wrong too. The meeting is not a question, so it earns nothing.
+ * more if that goes wrong too. The meeting is not a question, so it earns nothing; nor does the matching screen
+ * (its words come back in the tests anyway).
  */
 export function retryOf(card: LadderCard): LadderCard | null {
-  if (card.step === "meet" || card.tries >= MAX_RETRIES) return null;
+  if (card.step === "meet" || card.step === "match" || card.tries >= MAX_RETRIES) return null;
   return { ...card, retry: true, tries: card.tries + 1 };
 }
 
