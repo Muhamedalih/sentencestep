@@ -24,8 +24,8 @@ export default function LearnLayout({ children }: { children: ReactNode }) {
       <TimezoneCookie />
       {/* Per-section (Stories / Daily Lessons / Word Lists / Passages) active time, reported to Clarity — see SectionTimeTracker. */}
       <SectionTimeTracker />
-      <KeyboardViewport />
       <LearnerProviders>
+        <KeyboardViewport />
         {children}
         {/* The one-time "your progress is saved" page after a guest signs up (the returnLoop permission); renders nothing otherwise. */}
         <ReturnWelcome />

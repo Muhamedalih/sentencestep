@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 
+import { useFeatures } from "@/components/providers/feature-provider";
+
 /**
  * Tells the page when a touch device's on-screen keyboard is covering it.
  *
@@ -12,8 +14,16 @@ import { useEffect } from "react";
  * height has dropped well below what it was, this sets `html[data-keyboard]`
  * (CSS hides `.compact-hide` chrome) and `--app-h` (what `.h-app` sizes to).
  * Fine pointers never get either, so desktops are untouched.
+ *
+ * Permission "keyboardTapFix": a tap on a button while the keyboard is open (Continue, Show the word
+ * in a Story) moves focus off the input at the press, before the release. Dropping `data-keyboard`
+ * right then brought back the hidden chrome and moved every button down under the finger, so the
+ * release landed elsewhere, the click was lost and the first tap only closed the keyboard. With the
+ * permission the layout waits for the keyboard to really go (the viewport grows, or 250 ms later).
+ * It sits inside LearnerProviders to read the permission.
  */
 export function KeyboardViewport() {
+  const deferBlur = useFeatures().rollouts.keyboardTapFix;
   useEffect(() => {
     const viewport = window.visualViewport;
     if (!viewport) return;
@@ -42,8 +52,8 @@ export function KeyboardViewport() {
     }
 
     // Focus changes settle after the keyboard animation starts, so check again shortly after.
-    function onFocusChange() {
-      update();
+    function onFocusChange(event?: Event) {
+      if (!(deferBlur && event?.type === "focusout")) update();
       window.setTimeout(update, 250);
     }
 
@@ -60,7 +70,7 @@ export function KeyboardViewport() {
       root.removeAttribute("data-keyboard");
       root.style.removeProperty("--app-h");
     };
-  }, []);
+  }, [deferBlur]);
 
   return null;
 }

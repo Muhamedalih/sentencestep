@@ -139,6 +139,7 @@ export const ROLLOUT_IDS = [
   "goldStars",
   "typingHelpV2",
   "storyWordsTest",
+  "keyboardTapFix",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1767,6 +1768,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "At the end of a story, the streak flame (the first finish of the day) no longer covers the target words: it waits until the words test is done and shows over the finish page. In the test, the letters the learner types appear large above the sentence (as Word Lists used to), with their line kept from the start so nothing jumps, and the screen shares its height around it. The «ابدأ الاختبار» button loses its glowing halo and gets the look of the finish page's «القصة التالية» button (iris, a darker edge underneath, pressed in on tap).",
     notes: [
       "Only when and how things show changes: the story is still saved at its last sentence, the streak still lights then, and the words test grades as before.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  keyboardTapFix: {
+    id: "keyboardTapFix",
+    audience: "learner",
+    title: "Phone typing: a button tapped while the keyboard is open works on the first tap",
+    description:
+      "In Stories, Lessons and the other typing screens on a phone, tapping «متابعة», «أظهر الكلمة», «استسلم» or any button above the open keyboard used to only close the keyboard: the screen moved down under the finger at the press, so the tap was lost and had to be repeated. Now the screen waits until the keyboard has really gone before it moves, so the first tap presses the button.",
+    notes: [
+      "Laptops are untouched (they have no on-screen keyboard).",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
