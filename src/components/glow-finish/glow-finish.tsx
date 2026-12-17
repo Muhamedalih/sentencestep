@@ -473,19 +473,25 @@ export function GlowFinish({
     }
     const wordsAt = 1220 + tiles.length * 240 + 430;
     later(() => setWordsOn(true), wordsAt);
-    words.forEach((_, i) =>
-      later(
-        () => {
-          setChipsOn(i + 1);
-          tone((NOTES[Math.min(i + 1, 4)] ?? 880) * 2, 0.09, 0.02, "triangle");
-        },
-        wordsAt + 150 + i * 110,
-      ),
-    );
     later(() => setBtnsOn(true), wordsAt + 300);
     return () => t.forEach((id) => window.clearTimeout(id));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, on open
   }, []);
+
+  // The word chips pop in one by one once the words box is up. Driven by the words themselves, not
+  // by the opening: a page that reads its words a moment after it opens (Today's finish reads them
+  // from the tab's storage) would otherwise keep its chips invisible in an empty-looking box.
+  useEffect(() => {
+    if (reduced || !wordsOn || chipsOn >= words.length) return;
+    const id = window.setTimeout(
+      () => {
+        setChipsOn((n) => n + 1);
+        tone((NOTES[Math.min(chipsOn + 1, 4)] ?? 880) * 2, 0.09, 0.02, "triangle");
+      },
+      chipsOn === 0 ? 150 : 110,
+    );
+    return () => window.clearTimeout(id);
+  }, [reduced, wordsOn, chipsOn, words.length]);
 
   const flare = () => {
     if (!lit || reduced) return;

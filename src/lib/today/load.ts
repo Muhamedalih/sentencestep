@@ -636,8 +636,11 @@ export async function loadTodayNext(args: {
   nextTitle: string | null;
   /** Today's second step is the scene's lines, not a story. */
   sceneToday: boolean;
+  /** The passage open next is the series' next episode (else an ordinary text stop). */
+  nextIsEpisode: boolean;
 }> {
   const empty = {
+    nextIsEpisode: false,
     passageId: null,
     storyId: null,
     wordsAvailable: false,
@@ -689,6 +692,7 @@ export async function loadTodayNext(args: {
       wordsAvailable: hasLessonsToday || sceneToday,
       nextTitle: picks.passage?.title ?? picks.story?.title ?? null,
       sceneToday,
+      nextIsEpisode: Boolean(picks.passage && picks.series.includes(picks.passage.id)),
     };
   } catch (error) {
     console.error("[today] loadTodayNext failed", error);
