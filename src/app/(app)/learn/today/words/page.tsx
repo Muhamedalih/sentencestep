@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { SceneWords } from "@/components/today/scene/scene-words";
+import { SceneWordsCalm } from "@/components/today/scene/scene-words-calm";
 import { TodayWordsRunner } from "@/components/today/today-words-runner";
 import { getDefaultPronunciationVoiceId } from "@/lib/admin/voices-queries";
 import { fetchTodayWordsAction } from "@/lib/features/daily-session-actions";
@@ -40,13 +41,14 @@ export default async function TodayWordsPage({
   if (scene) {
     if (more === "1") redirect("/learn/today/end");
     const reviews = sceneReviewWords(scene.passage, scene.scene);
-    return (
-      <SceneWords
-        key={scene.passage.id}
-        cards={sceneWordCards(scene.passage.id, scene.scene)}
-        // The words bank remembers them only for a learner it is open to.
-        reviews={features.rollouts.wordBank ? reviews : reviews.map(withoutBank)}
-      />
+    const cards = sceneWordCards(scene.passage.id, scene.scene);
+    // The words bank remembers them only for a learner it is open to.
+    const kept = features.rollouts.wordBank ? reviews : reviews.map(withoutBank);
+    // Permission sceneWordsCalm: no typing (meet and say it, pick it, match it).
+    return features.rollouts.sceneWordsCalm ? (
+      <SceneWordsCalm key={scene.passage.id} cards={cards} reviews={kept} />
+    ) : (
+      <SceneWords key={scene.passage.id} cards={cards} reviews={kept} />
     );
   }
 
