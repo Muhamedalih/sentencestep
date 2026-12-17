@@ -399,8 +399,14 @@ export function SimpleBinanceCard({
   const { report } = useBinanceVisit(reference);
   const [copiedId, setCopiedId] = useState(false);
   const [copiedNote, setCopiedNote] = useState(false);
-  const path =
-    dir === "rtl" ? "Pay ← Send ← Send to Binance User" : "Pay → Send → Send to Binance User";
+  // In Arabic the Latin runs are isolated (LRI … PDI) so "7 USDT" and the app path keep their
+  // left-to-right order instead of being reordered around the Arabic words.
+  const rtl = dir === "rtl";
+  const path = rtl
+    ? "⁦Pay → Send → Send to Binance User⁩"
+    : "Pay → Send → Send to Binance User";
+  const amountText = rtl ? `⁦${amount}` : String(amount);
+  const unitText = rtl ? "USDT⁩" : "USDT";
 
   return (
     <>
@@ -411,7 +417,7 @@ export function SimpleBinanceCard({
               <BinanceMark />
             </span>
           }
-          title={fill(x.title, { amount, unit: "USDT" })}
+          title={fill(x.title, { amount: amountText, unit: unitText })}
           sub={fill(x.binanceSub, { days, path })}
         />
         <ol className={cn(styles.steps, simple.steps)}>
