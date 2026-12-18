@@ -8,7 +8,7 @@
  * 2. the accent (the coral the iris palette gave it) and Tailwind's orange, amber and yellow become
  *    the spark's pink; the periwinkle brand stays for the other buttons, tabs and links;
  * 3. inside a lesson, the bar under the letter being typed and the progress bar turn pink, and the
- *    bar blinks with the spark's rhythm (closes for 140 ms every 4.2 s; never with reduced motion).
+ *    bar stays still (its blink read as a jump while typing, owner 2026-12-18).
  *
  * In the light theme pink text is a step deeper (#D81B55, 5:1 on white). Rendered after IrisStyle
  * and GoldStarsStyle, so it wins over both, and only for whoever the permission is open to.
@@ -100,9 +100,6 @@ const css = [
   `html.dark{${vars(DARK)}}`,
   ".lesson-shell{--lesson-underline:#ff3d6e}",
   '.lesson-shell [data-slot="progress"]>div>div{background:#ff3d6e}',
-  "@keyframes spark-caret{0%,93%,96.4%,100%{scale:1 1}94.7%{scale:1 .2}}",
-  "[data-typing-underline]{animation:spark-caret 4.2s infinite}",
-  "@media (prefers-reduced-motion:reduce){[data-typing-underline]{animation:none}}",
 ].join("\n");
 
 export function SparkStyle() {
