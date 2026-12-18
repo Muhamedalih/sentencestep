@@ -58,7 +58,7 @@ const ar: SimplePayStrings = {
   qrTitle: "أسهل: افتحها على هاتفك",
   qrBody: "امسح الرمز، وستجد زراً يحوّل بضغطة.",
   dialLabel: "حوّل بضغطة",
-  dialHint: "ثم اكتب رقمك السري في شاشة الاتصال. أو حوّل يدوياً إلى {wallet}",
+  dialHint: "ثم اكتب رقمك السري في شاشة الاتصال. أو حوّل يدوياً من أي محفظة في مصر إلى {wallet}",
   waitEgypt: "ننتظر رسالة فودافون",
   waitBinance: "ننتظر تحويلك",
   waitAuto: "يتفعّل حسابك وحده خلال دقائق",
@@ -72,6 +72,7 @@ const ar: SimplePayStrings = {
   binanceNote: "الملاحظة (ضرورية)",
   egyptFacts: [
     "حوّل **{amount} جنيه بالضبط** ومن رقمك أعلاه، حتى نعرف أنها دفعتك.",
+    "تقدر تحوّل من **أي محفظة في مصر**: فودافون كاش، اتصالات كاش، أورنج كاش، وي باي.",
     "لا نأخذ نحن أي رسوم على التحويل.",
   ],
   egyptFactPhone: "{amount} جنيه بالضبط · لا نأخذ أي رسوم",
@@ -92,7 +93,8 @@ const en: SimplePayStrings = {
   qrTitle: "Easier: open it on your phone",
   qrBody: "Scan the code and you'll find a one-tap transfer button.",
   dialLabel: "Send in one tap",
-  dialHint: "Then type your PIN on the call screen. Or send by hand to {wallet}",
+  dialHint:
+    "Then type your PIN on the call screen. Or send by hand from any wallet in Egypt to {wallet}",
   waitEgypt: "Waiting for Vodafone's message",
   waitBinance: "Waiting for your transfer",
   waitAuto: "your account activates by itself within minutes",
@@ -106,6 +108,7 @@ const en: SimplePayStrings = {
   binanceNote: "Note (required)",
   egyptFacts: [
     "Send **exactly {amount} EGP** from your number above, so we know it is your payment.",
+    "You can send from **any wallet in Egypt**: Vodafone Cash, Etisalat Cash, Orange Cash, WE Pay.",
     "We take no fee on the transfer.",
   ],
   egyptFactPhone: "Exactly {amount} EGP · we take no fee",
