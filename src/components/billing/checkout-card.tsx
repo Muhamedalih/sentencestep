@@ -38,6 +38,7 @@ import {
 } from "@/lib/billing/pay-methods";
 import type { PlanView } from "@/lib/billing/plan-views";
 import type { PlanId } from "@/lib/billing/plans";
+import { giftChipText } from "@/lib/billing/wallet-gift";
 import { formatDayCount } from "@/lib/i18n/format-days";
 import { isSupportLocale } from "@/lib/i18n/locales";
 import type { StripDecision } from "@/lib/in-app-strip/strip";
@@ -88,6 +89,8 @@ interface CheckoutCardProps {
   preferEgyptWallet?: boolean;
   /** Set (see decidePayStrip) for a learner inside Facebook's or Instagram's browser: the "finish your payment in your browser" strip then shows above the Pay button while paying by card. */
   payStrip?: StripDecision | null;
+  /** Permission walletGift: free days per plan for Vodafone Cash and Binance Pay, shown as a green chip on those two tiles. The server decides the days again when the order is created. */
+  walletGift?: Readonly<Record<PlanId, number>> | null;
 }
 
 /**
@@ -112,6 +115,7 @@ export function CheckoutCard({
   egyptWalletOpen = false,
   preferEgyptWallet = false,
   payStrip = null,
+  walletGift = null,
 }: CheckoutCardProps) {
   const { t, locale } = useLocale();
   const formId = useId();
@@ -127,6 +131,16 @@ export function CheckoutCard({
   const [payAreaVisible, setPayAreaVisible] = useState(true);
   const selected = plans.find((plan) => plan.id === selectedId) ?? plans[0]!;
   const daysLabel = String(selected.days);
+  const giftDays = walletGift?.[selected.id] ?? 0;
+  const giftChip =
+    giftDays > 0 ? (
+      <span
+        className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-500"
+        dir="auto"
+      >
+        {giftChipText(locale, giftDays)}
+      </span>
+    ) : null;
 
   // The phone's pay bar shows only while the real button is off screen, so the
   // two are never visible together.
@@ -442,6 +456,7 @@ export function CheckoutCard({
                           {t.binancePay.tileCaption}
                         </span>
                       </span>
+                      {giftChip}
                       <BinanceMark className="size-6 shrink-0 text-[#F0B90B]" />
                     </div>
                   </label>
@@ -487,6 +502,7 @@ export function CheckoutCard({
                           {egyptText.tileCaption}
                         </span>
                       </span>
+                      {giftChip}
                     </div>
                   </label>
                 )}

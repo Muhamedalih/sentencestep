@@ -28,6 +28,8 @@ import { tierForCountry } from "@/lib/billing/pricing";
 import { resolveViewerCountry } from "@/lib/billing/viewer-country";
 import { isBinancePayConfigured, isEgyptWalletConfigured } from "@/lib/billing/provider-registry";
 import { getEffectiveFeatures, isFeaturePublished } from "@/lib/features/queries";
+import type { PlanId } from "@/lib/billing/plans";
+import { WALLET_GIFT_DAYS } from "@/lib/billing/wallet-gift";
 import { formatCount } from "@/lib/i18n/format-count";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { decidePayStrip } from "@/lib/in-app-strip/strip";
@@ -47,6 +49,8 @@ export interface UpgradeModalData {
   passagesOpen: boolean;
   binancePayOpen: boolean;
   egyptWalletOpen: boolean;
+  /** Permission walletGift: free days per plan for Vodafone Cash and Binance Pay (decided again on the server at checkout). */
+  walletGift: Readonly<Record<PlanId, number>> | null;
   /** True for a visitor whose country is Egypt: Vodafone Cash starts chosen (still free to change). */
   preferEgyptWallet: boolean;
   /** Vodafone Cash on offer (a visitor in Egypt, or an admin): the pop-up says so in a clear box (prices stay in dollars). */
@@ -193,6 +197,7 @@ export async function loadUpgradeModal(
     passagesOpen,
     binancePayOpen,
     egyptWalletOpen,
+    walletGift: features.rollouts.walletGift ? WALLET_GIFT_DAYS : null,
     // Egypt starts like everyone (card, dollars); Vodafone Cash is in the list and named in one line.
     preferEgyptWallet: false,
     // Egypt and the admins (who check it) see it; everyone else never does.

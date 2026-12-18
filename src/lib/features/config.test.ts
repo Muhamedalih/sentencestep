@@ -502,6 +502,8 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       sceneWordsCalm: false,
       payPagesV2: false,
       payPagesSimple: false,
+
+      walletGift: false,
       videoPcWordTimes: false,
       videoShadowLook: false,
       videoLaptopFit: false,

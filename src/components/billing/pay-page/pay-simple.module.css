@@ -1,17 +1,17 @@
 /*
  * The simpler order pages (permission payPagesSimple, reports/payment-pages-simple-2026-12-17.html):
- * one card of 520 px in the middle with the steps only. The colours are the full page's
+ * one card in the middle (600 px on a laptop since 12-18, reports/payment-pages-gift-2026-12-18.html) with the steps only. The colours are the full page's
  * (--p-* on .page in pay-page.module.css).
  */
 .main {
-  max-width: 520px;
+  max-width: 600px;
   margin: 24px auto 0;
 }
 .headNarrow {
-  max-width: 520px;
+  max-width: 600px;
 }
 .card {
-  padding: 24px;
+  padding: 28px;
 }
 .head {
   display: flex;
@@ -19,21 +19,21 @@
   align-items: center;
 }
 .tile {
-  width: 44px;
-  height: 44px;
+  width: 50px;
+  height: 50px;
   border-radius: 12px;
   flex: none;
   overflow: hidden;
 }
 .title {
   margin: 0;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
   line-height: 1.3;
 }
 .sub {
-  margin: 4px 0 0;
-  font-size: 13px;
+  margin: 5px 0 0;
+  font-size: 13.5px;
   color: var(--p-sub);
   line-height: 1.6;
 }
@@ -42,19 +42,20 @@
   gap: 18px;
 }
 .label {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 26px;
 }
 .tiny {
   margin-top: 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--p-faint);
   line-height: 1.7;
 }
 .mono {
   color: var(--p-sub);
   font-family: ui-monospace, Consolas, monospace;
+  direction: ltr;
   unicode-bidi: isolate;
 }
 .copyLink {
@@ -70,15 +71,15 @@
 }
 .dial {
   margin-top: 10px;
-  height: 54px;
+  height: 58px;
 }
 .qr {
-  margin-top: 10px;
+  margin-top: 14px;
   display: flex;
-  gap: 14px;
+  gap: 18px;
   align-items: center;
-  padding: 12px;
-  border-radius: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
   background: var(--p-raise);
   border: 1px solid var(--p-line);
   font-size: 13px;
@@ -86,16 +87,18 @@
   line-height: 1.6;
 }
 .qrCode {
-  width: 64px;
-  height: 64px;
+  width: 104px;
+  height: 104px;
   flex: none;
   background: #fff;
-  padding: 4px;
-  border-radius: 8px;
+  padding: 7px;
+  border-radius: 12px;
 }
 .qrTitle {
   display: block;
+  margin-bottom: 3px;
   color: var(--p-text);
+  font-size: 15px;
   font-weight: 600;
 }
 .wait {
@@ -129,7 +132,7 @@
 }
 .waitTail {
   color: var(--p-sub);
-  font-size: 13px;
+  font-size: 13.5px;
 }
 .late {
   margin-top: 18px;
@@ -144,7 +147,7 @@
   align-items: flex-start;
 }
 .foot {
-  max-width: 520px;
+  max-width: 600px;
   margin: 14px auto 0;
   display: flex;
   justify-content: space-between;
@@ -165,6 +168,64 @@
 .footLink:hover {
   color: var(--p-text);
 }
+/* The value boxes (wallet, Binance ID, note): a little taller, a larger number. */
+.card .field {
+  height: 62px;
+  border-radius: 15px;
+  padding-inline: 16px 10px;
+}
+.card .field bdi {
+  font-size: 24px;
+}
+.card .field button {
+  height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+/* A few short lines the learner needs before sending. */
+.facts {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 5px;
+}
+.facts li {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--p-sub);
+  line-height: 1.6;
+}
+.facts li::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: var(--p-faint);
+  flex: none;
+}
+.facts b {
+  color: var(--p-text);
+  font-weight: 600;
+}
+/* With the gift chip, the rest of the line (no renewal, the app path) sits on its own line. */
+.subRest {
+  display: block;
+}
+/* The wallet gift (permission walletGift), beside the days. */
+.gift {
+  display: inline-block;
+  margin-inline: 6px;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--p-oksoft);
+  color: var(--p-ok);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
 @media (prefers-reduced-motion: reduce) {
   .dot {
     animation: none;
@@ -177,6 +238,19 @@
   .card {
     padding: 20px 18px;
     border-radius: 18px;
+  }
+  .card .field {
+    height: 58px;
+  }
+  .subRest {
+    font-size: 12px;
+  }
+  .card .field bdi {
+    font-size: 22px;
+  }
+  .qrCode {
+    width: 88px;
+    height: 88px;
   }
   .foot {
     padding: 0 4px;

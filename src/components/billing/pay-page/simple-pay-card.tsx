@@ -21,6 +21,7 @@ import type {
   PaySummaryStrings,
 } from "@/lib/billing/pay-page/strings";
 import { fill } from "@/lib/billing/pay-page/strings";
+import { giftChipText } from "@/lib/billing/wallet-gift";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
 
@@ -41,16 +42,36 @@ function withNode(template: string, key: string, node: ReactNode): ReactNode {
   );
 }
 
+/** A line with **bold** parts. */
+function rich(text: string): ReactNode {
+  return text.split("**").map((part, i) => (i % 2 === 1 ? <b key={i}>{part}</b> : part));
+}
+
+/** A sub-line with the gift chip after its first part (the days): "195 يوماً من Premium [+15 يوماً هدية] · …". */
+function withGift(sub: string, gift: string | undefined): ReactNode {
+  if (!gift) return sub;
+  const [first, ...rest] = sub.split(" · ");
+  return (
+    <>
+      {first}
+      <span className={simple.gift}>{gift}</span>
+      {rest.length > 0 && <span className={simple.subRest}>{rest.join(" · ")}</span>}
+    </>
+  );
+}
+
 function Head({
   tile,
   title,
   sub,
   subPhone,
+  gift,
 }: {
   tile: ReactNode;
   title: string;
   sub: string;
   subPhone?: string;
+  gift?: string;
 }) {
   return (
     <div className={simple.head}>
@@ -60,11 +81,11 @@ function Head({
         <p className={simple.sub}>
           {subPhone ? (
             <>
-              <span className={styles.laptopOnly}>{sub}</span>
-              <span className={styles.phoneOnly}>{subPhone}</span>
+              <span className={styles.laptopOnly}>{withGift(sub, gift)}</span>
+              <span className={styles.phoneOnly}>{withGift(subPhone, gift)}</span>
             </>
           ) : (
-            sub
+            withGift(sub, gift)
           )}
         </p>
       </div>
@@ -127,7 +148,7 @@ function Value({
   onCopied?: () => void;
 }) {
   return (
-    <div className={styles.fval}>
+    <div className={cn(styles.fval, simple.field)}>
       <span className={styles.fvalValue}>
         <bdi dir="ltr">{shown ?? value}</bdi>
       </span>
@@ -154,6 +175,7 @@ export function SimpleEgyptCard({
   walletNumber,
   amount,
   days,
+  giftDays = 0,
   payerPhone,
   claimedPaid,
   expired,
@@ -170,7 +192,9 @@ export function SimpleEgyptCard({
   reference: string;
   walletNumber: string;
   amount: number;
+  /** The plan days; the wallet gift and any launch offer are in giftDays. */
   days: number;
+  giftDays?: number;
   payerPhone: string | null;
   claimedPaid: boolean;
   expired: boolean;
@@ -200,6 +224,7 @@ export function SimpleEgyptCard({
           title={fill(x.title, { amount, unit: e.unit })}
           sub={fill(x.egyptSub, { days })}
           subPhone={fill(x.egyptSubPhone, { days })}
+          gift={giftDays > 0 ? giftChipText(locale, giftDays) : undefined}
         />
 
         <ol className={cn(styles.steps, simple.steps)}>
@@ -249,6 +274,7 @@ export function SimpleEgyptCard({
                   >
                     <b>{e.dial}</b>
                   </a>
+                  <div className={simple.tiny}>{fill(x.egyptFactPhone, { amount })}</div>
                   <div className={simple.tiny}>
                     {withNode(
                       x.dialHint,
@@ -279,15 +305,24 @@ export function SimpleEgyptCard({
                         label={e.walletLabel}
                         s={s}
                       />
-                      <div className={simple.tiny}>
-                        {withNode(
-                          x.egyptAlt,
-                          "code",
-                          <bdi dir="ltr" className={simple.mono}>
-                            {code}
-                          </bdi>,
-                        )}
-                      </div>
+                      <ul className={simple.facts}>
+                        {x.egyptFacts.map((line) => (
+                          <li key={line}>
+                            <span>{rich(fill(line, { amount }))}</span>
+                          </li>
+                        ))}
+                        <li>
+                          <span>
+                            {withNode(
+                              x.egyptAlt,
+                              "code",
+                              <bdi dir="ltr" className={simple.mono}>
+                                {code}
+                              </bdi>,
+                            )}
+                          </span>
+                        </li>
+                      </ul>
                       {qr && <Qr qr={qr} title={x.qrTitle} body={x.qrBody} />}
                     </>
                   ) : (
@@ -374,6 +409,8 @@ export function SimpleBinanceCard({
   binanceId,
   amount,
   days,
+  giftDays = 0,
+  locale,
   orderCode,
   expired,
   auto,
@@ -387,6 +424,8 @@ export function SimpleBinanceCard({
   binanceId: string;
   amount: number;
   days: number;
+  giftDays?: number;
+  locale: SupportLocale | null;
   orderCode: string;
   expired: boolean;
   auto: boolean;
@@ -402,9 +441,7 @@ export function SimpleBinanceCard({
   // In Arabic the Latin runs are isolated (LRI … PDI) so "7 USDT" and the app path keep their
   // left-to-right order instead of being reordered around the Arabic words.
   const rtl = dir === "rtl";
-  const path = rtl
-    ? "⁦Pay → Send → Send to Binance User⁩"
-    : "Pay → Send → Send to Binance User";
+  const path = rtl ? "⁦Pay → Send → Send to Binance User⁩" : "Pay → Send → Send to Binance User";
   const amountText = rtl ? `⁦${amount}` : String(amount);
   const unitText = rtl ? "USDT⁩" : "USDT";
 
@@ -419,6 +456,7 @@ export function SimpleBinanceCard({
           }
           title={fill(x.title, { amount: amountText, unit: unitText })}
           sub={fill(x.binanceSub, { days, path })}
+          gift={giftDays > 0 ? giftChipText(locale, giftDays) : undefined}
         />
         <ol className={cn(styles.steps, simple.steps)}>
           <li className={cn(styles.step, copiedId && styles.stepDone)}>
@@ -434,12 +472,16 @@ export function SimpleBinanceCard({
                   report("copy_id");
                 }}
               />
+              <div className={simple.tiny}>{rich(x.binanceIdHint)}</div>
             </div>
           </li>
           <li className={styles.step}>
             <StepNumber n={2} done={false} />
-            <div className={simple.label}>
-              {withNode(x.binanceAmount, "amount", <bdi dir="ltr">{amount}</bdi>)}
+            <div>
+              <div className={simple.label}>
+                {withNode(x.binanceAmount, "amount", <bdi dir="ltr">{`${amount} USDT`}</bdi>)}
+              </div>
+              <div className={simple.tiny}>{fill(x.binanceAmountHint, { amount })}</div>
             </div>
           </li>
           <li className={cn(styles.step, styles.stepKey, copiedNote && styles.stepDone)}>
@@ -455,6 +497,10 @@ export function SimpleBinanceCard({
                   report("copy_code");
                 }}
               />
+              <div className={simple.tiny}>
+                <span className={styles.laptopOnly}>{x.binanceNoteHint}</span>
+                <span className={styles.phoneOnly}>{x.binanceNoteHintPhone}</span>
+              </div>
             </div>
           </li>
         </ol>

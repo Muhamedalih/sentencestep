@@ -36,6 +36,15 @@ export interface SimplePayStrings {
   /** With {amount}. */
   binanceAmount: string;
   binanceNote: string;
+  /** Short lines under the wallet (laptop). {amount} in the first. Bold parts are between ** marks. */
+  egyptFacts: string[];
+  /** One line under the dial button (phone). With {amount}. */
+  egyptFactPhone: string;
+  binanceIdHint: string;
+  /** With {amount}. */
+  binanceAmountHint: string;
+  binanceNoteHint: string;
+  binanceNoteHintPhone: string;
 }
 
 const ar: SimplePayStrings = {
@@ -52,15 +61,24 @@ const ar: SimplePayStrings = {
   dialHint: "ثم اكتب رقمك السري في شاشة الاتصال. أو حوّل يدوياً إلى {wallet}",
   waitEgypt: "ننتظر رسالة فودافون",
   waitBinance: "ننتظر تحويلك",
-  waitAuto: "يتفعّل حسابك وحده",
+  waitAuto: "يتفعّل حسابك وحده خلال دقائق",
   waitManual: "نراجعه ونفعّل حسابك",
   noPin: "لا نطلب رقمك السري أبداً",
   noPinPhone: "لا نطلب رقمك السري",
   noSecrets: "لا نطلب كلمة سر ولا بيانات بطاقة",
   notActive: "حوّلت ولم يتفعّل؟",
   reportLink: "ما زال لم يتفعّل؟ أخبرنا",
-  binanceAmount: "المبلغ: {amount} USDT",
+  binanceAmount: "المبلغ: {amount}",
   binanceNote: "الملاحظة (ضرورية)",
+  egyptFacts: [
+    "حوّل **{amount} جنيه بالضبط** ومن رقمك أعلاه، حتى نعرف أنها دفعتك.",
+    "لا نأخذ نحن أي رسوم على التحويل.",
+  ],
+  egyptFactPhone: "{amount} جنيه بالضبط · لا نأخذ أي رسوم",
+  binanceIdHint: "تحويل داخل باينانس: **بدون رسوم** ويصل فوراً.",
+  binanceAmountHint: "اختر USDT، وأرسل {amount} بالضبط.",
+  binanceNoteHint: "الصقها في خانة Note. بها نعرف أن التحويل منك، وبدونها يتأخر التفعيل.",
+  binanceNoteHintPhone: "بدونها يتأخر التفعيل.",
 };
 
 const en: SimplePayStrings = {
@@ -77,15 +95,25 @@ const en: SimplePayStrings = {
   dialHint: "Then type your PIN on the call screen. Or send by hand to {wallet}",
   waitEgypt: "Waiting for Vodafone's message",
   waitBinance: "Waiting for your transfer",
-  waitAuto: "your account activates by itself",
+  waitAuto: "your account activates by itself within minutes",
   waitManual: "we check it and activate your account",
   noPin: "We never ask for your PIN",
   noPinPhone: "We never ask for your PIN",
   noSecrets: "We never ask for a password or card details",
   notActive: "Sent it and nothing changed?",
   reportLink: "Still not active? Tell us",
-  binanceAmount: "Amount: {amount} USDT",
+  binanceAmount: "Amount: {amount}",
   binanceNote: "Note (required)",
+  egyptFacts: [
+    "Send **exactly {amount} EGP** from your number above, so we know it is your payment.",
+    "We take no fee on the transfer.",
+  ],
+  egyptFactPhone: "Exactly {amount} EGP · we take no fee",
+  binanceIdHint: "A transfer inside Binance: **no fee** and it arrives at once.",
+  binanceAmountHint: "Choose USDT and send exactly {amount}.",
+  binanceNoteHint:
+    "Paste it in the Note field. It tells us the transfer is yours; without it activation is delayed.",
+  binanceNoteHintPhone: "Without it activation is delayed.",
 };
 
 const es: SimplePayStrings = {
@@ -93,13 +121,18 @@ const es: SimplePayStrings = {
   title: "Paga {amount} {unit}",
   binanceSub: "{days} días de Premium · en {path}",
   waitBinance: "Esperando tu transferencia",
-  waitAuto: "tu cuenta se activa sola",
+  waitAuto: "tu cuenta se activa sola en unos minutos",
   waitManual: "lo revisamos y activamos tu cuenta",
   noSecrets: "Nunca pedimos contraseñas ni datos de tarjeta",
   notActive: "¿Ya pagaste y no se activó?",
   reportLink: "¿Sigue sin activarse? Avísanos",
-  binanceAmount: "Importe: {amount} USDT",
+  binanceAmount: "Importe: {amount}",
   binanceNote: "Nota (obligatoria)",
+  binanceIdHint: "Una transferencia dentro de Binance: **sin comisión** y llega al instante.",
+  binanceAmountHint: "Elige USDT y envía exactamente {amount}.",
+  binanceNoteHint:
+    "Pégala en el campo Note. Así sabemos que la transferencia es tuya; sin ella la activación se retrasa.",
+  binanceNoteHintPhone: "Sin ella la activación se retrasa.",
 };
 
 const tr: SimplePayStrings = {
@@ -107,13 +140,18 @@ const tr: SimplePayStrings = {
   title: "{amount} {unit} öde",
   binanceSub: "{days} gün Premium · {path}",
   waitBinance: "Transferini bekliyoruz",
-  waitAuto: "hesabın kendiliğinden açılır",
+  waitAuto: "hesabın birkaç dakika içinde kendiliğinden açılır",
   waitManual: "kontrol edip hesabını açıyoruz",
   noSecrets: "Asla şifre ya da kart bilgisi istemeyiz",
   notActive: "Gönderdin ama açılmadı mı?",
   reportLink: "Hâlâ açılmadı mı? Bize yaz",
-  binanceAmount: "Tutar: {amount} USDT",
+  binanceAmount: "Tutar: {amount}",
   binanceNote: "Not (zorunlu)",
+  binanceIdHint: "Binance içi transfer: **komisyonsuz** ve anında ulaşır.",
+  binanceAmountHint: "USDT seç ve tam {amount} gönder.",
+  binanceNoteHint:
+    "Note alanına yapıştır. Transferin senden geldiğini böyle anlarız; olmazsa açılış gecikir.",
+  binanceNoteHintPhone: "Olmazsa açılış gecikir.",
 };
 
 export function simplePayStrings(locale: SupportLocale | null | undefined): SimplePayStrings {
