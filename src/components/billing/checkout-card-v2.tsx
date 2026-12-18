@@ -43,6 +43,7 @@ import {
 } from "@/lib/billing/pay-methods";
 import type { PlanView } from "@/lib/billing/plan-views";
 import type { PlanId } from "@/lib/billing/plans";
+import { giftChipText } from "@/lib/billing/wallet-gift";
 import { formatDayCount } from "@/lib/i18n/format-days";
 import { isSupportLocale } from "@/lib/i18n/locales";
 import type { StripDecision } from "@/lib/in-app-strip/strip";
@@ -80,6 +81,8 @@ interface CheckoutCardV2Props {
   preferEgyptWallet?: boolean;
   /** Set (see decidePayStrip) for a learner inside Facebook's or Instagram's browser: the "finish your payment in your browser" strip then shows above the Pay button while paying by card. */
   payStrip?: StripDecision | null;
+  /** Permission walletGift: free days per plan for Vodafone Cash and Binance Pay, shown as a green chip on those two tiles. The server decides the days again when the order is created. */
+  walletGift?: Readonly<Record<PlanId, number>> | null;
 }
 
 const STAR_PATH = "M12 3.2l2.5 5.6 6.1.6-4.6 4.1 1.3 6-5.3-3.1-5.3 3.1 1.3-6-4.6-4.1 6.1-.6z";
@@ -131,6 +134,7 @@ export function CheckoutCardV2({
   egyptWalletOpen = false,
   preferEgyptWallet = false,
   payStrip = null,
+  walletGift = null,
 }: CheckoutCardV2Props) {
   const { t, locale } = useLocale();
   const v2 = checkoutV2Strings(locale);
@@ -147,6 +151,7 @@ export function CheckoutCardV2({
   const [payAreaVisible, setPayAreaVisible] = useState(true);
   const selected = plans.find((plan) => plan.id === selectedId) ?? plans[0]!;
   const daysLabel = String(selected.days);
+  const giftDays = walletGift?.[selected.id] ?? 0;
 
   // The phone's pay bar shows only while the real button is off screen, so the two are never visible together.
   useEffect(() => {
@@ -483,6 +488,14 @@ export function CheckoutCardV2({
                           <span dir="auto">
                             {tile.id === "card" ? tile.name : <bdi dir="ltr">{tile.name}</bdi>}
                           </span>
+                          {tile.id !== "card" && giftDays > 0 && (
+                            <span
+                              className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-500"
+                              dir="auto"
+                            >
+                              {giftChipText(locale, giftDays)}
+                            </span>
+                          )}
                         </div>
                       </label>
                     );

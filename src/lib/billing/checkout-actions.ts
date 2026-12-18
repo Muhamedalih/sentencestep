@@ -21,6 +21,7 @@ import {
 import { SUBSCRIBE_REMINDER_SOURCE } from "@/lib/billing/subscribe-reminder";
 import { bonusDaysForCheckout } from "@/lib/billing/launch-offer";
 import { getLaunchOffer } from "@/lib/billing/launch-offer-queries";
+import { walletGiftDays } from "@/lib/billing/wallet-gift";
 import { isPlanId } from "@/lib/billing/plans";
 import { tierForCountry } from "@/lib/billing/pricing";
 import { MAX_ORDERS_PER_PERSON_PER_DAY } from "@/lib/billing/binance/constants";
@@ -78,7 +79,10 @@ export async function startCheckout(
 
   const country = resolvePricingCountry(await headers());
   // Decided here, on the server, for this moment — never from the form.
-  const bonusDays = bonusDaysForCheckout(await getLaunchOffer(), new Date(), plan);
+  // Plus the wallet gift (permission walletGift): free days for Vodafone Cash and Binance Pay only.
+  const bonusDays =
+    bonusDaysForCheckout(await getLaunchOffer(), new Date(), plan) +
+    walletGiftDays((await getEffectiveFeatures()).rollouts.walletGift, method, plan);
   // The Black Friday half price (permission blackFriday, while the sale runs): decided here, never from the form.
   const saleOn =
     blackFridayPercent(

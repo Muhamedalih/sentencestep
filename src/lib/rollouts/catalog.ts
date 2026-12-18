@@ -145,6 +145,7 @@ export const ROLLOUT_IDS = [
   "sceneWordsCalm",
   "payPagesV2",
   "payPagesSimple",
+  "walletGift",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1840,6 +1841,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Works on top of “clearer, calmer order pages” (payPagesV2): only the waiting state changes; the paid page, the review and closed states, the amounts, the matching and the activation are the same.",
       "The receipt details (end date, account, order number) stay on the paid page and in the receipt email.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  walletGift: {
+    id: "walletGift",
+    audience: "learner",
+    title: "Vodafone Cash and Binance Pay: free days as a gift",
+    description:
+      "Paying with Vodafone Cash or Binance Pay adds free days to the plan: 7 on the one-month plan, 15 on the three- and six-month plans. The days are decided on the server when the order is created and stored in the order (like the launch offer), so activation gives exactly what the page showed. A green “+15 days gift” chip sits on the two ways to pay in the checkout and beside the days on the order page.",
+    notes: [
+      "Card payments get no gift days.",
+      "An order opened before the permission reached the learner keeps its own days.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

@@ -51,6 +51,7 @@ import { subscribeReminderStrings } from "@/lib/billing/subscribe-reminder-strin
 import { upgradeModalStrings } from "@/lib/billing/upgrade-modal-strings";
 import type { UpgradeModalStrings } from "@/lib/billing/upgrade-modal-strings";
 import { isSupportLocale } from "@/lib/i18n/locales";
+import { giftChipText } from "@/lib/billing/wallet-gift";
 import type { GateProgress } from "@/lib/progress/honest-numbers";
 import { cn } from "@/lib/utils";
 
@@ -757,6 +758,14 @@ function Content({
                 )}
               </span>
             </span>
+            {item.id !== "card" && (data.walletGift?.[selected.id] ?? 0) > 0 && (
+              <span
+                dir="auto"
+                className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-400"
+              >
+                {giftChipText(locale, data.walletGift?.[selected.id] ?? 0)}
+              </span>
+            )}
             {item.extra}
             <Radio checked={checked} />
           </label>

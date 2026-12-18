@@ -34,6 +34,7 @@ import type { OrderSummaryProps } from "./order-summary";
 import { PayBackLink, PayHelpButton, PayHelpLine } from "./pay-bits";
 import { PaySuccessCard } from "./pay-success-card";
 import { SimpleBinanceCard, SimpleEgyptCard } from "./simple-pay-card";
+import { orderDaysSplit } from "@/lib/billing/wallet-gift";
 
 /** While waiting for the transfer: the same refresh rhythm as the current pages. */
 const WAIT_REFRESH = { intervalMs: 5_000, maxRefreshes: 720 };
@@ -184,13 +185,19 @@ export async function PayPageV2({
 
   if (simple) {
     const x = simplePayStrings(locale);
+    // The plan days with the extra days (wallet gift, launch offer) as a green chip beside them.
+    const split = orderDaysSplit(order);
+    const planDays = split && split.extraDays > 0 ? split.planDays : order.premium_days;
+    const giftDays = split?.extraDays ?? 0;
     const simpleCard =
       method.kind === "binance" ? (
         <SimpleBinanceCard
+          giftDays={giftDays}
+          locale={locale}
           reference={order.reference_id}
           binanceId={method.binanceId}
           amount={order.charge_amount}
-          days={order.premium_days}
+          days={planDays}
           orderCode={method.orderCode}
           expired={expired}
           auto={auto}
@@ -202,10 +209,11 @@ export async function PayPageV2({
         />
       ) : (
         <SimpleEgyptCard
+          giftDays={giftDays}
           reference={order.reference_id}
           walletNumber={method.walletNumber}
           amount={order.charge_amount}
-          days={order.premium_days}
+          days={planDays}
           payerPhone={method.payerPhone}
           claimedPaid={method.claimedPaid}
           expired={expired}

@@ -36,6 +36,7 @@ import {
   showUsdOnWaylPage,
 } from "@/lib/billing/provider-registry";
 import { getEffectiveFeatures, isFeaturePublished } from "@/lib/features/queries";
+import { WALLET_GIFT_DAYS } from "@/lib/billing/wallet-gift";
 import { parseStripSource } from "@/lib/premium-strip/source";
 import { getDictionary, fallbackDictionary } from "@/lib/i18n/dictionary";
 import { formatCount } from "@/lib/i18n/format-count";
@@ -125,6 +126,8 @@ export default async function UpgradePage({
     (country === EGYPT_COUNTRY || (await isAdmin()));
   // Permission checkoutV2: the one-screen checkout (admins first). Only the look of the buying card changes.
   const checkoutV2 = features.rollouts.checkoutV2;
+  // Permission walletGift: the free days Vodafone Cash and Binance Pay add (decided again on the server at checkout).
+  const walletGift = features.rollouts.walletGift ? WALLET_GIFT_DAYS : null;
   const storedOffer = await getLaunchOffer();
   const offer = isOfferActive(storedOffer, new Date()) ? storedOffer : null;
   // The pound prices of the Vodafone Cash tile follow the day's rate (one stored row, read only while that tile is on offer).
@@ -298,6 +301,7 @@ export default async function UpgradePage({
                 binancePayOpen={binancePayOpen}
                 egyptWalletOpen={egyptWalletOpen}
                 payStrip={payStrip}
+                walletGift={walletGift}
               />
             )}
           </>
@@ -316,6 +320,7 @@ export default async function UpgradePage({
             egyptWalletOpen={egyptWalletOpen}
             preferEgyptWallet={country === EGYPT_COUNTRY}
             payStrip={payStrip}
+            walletGift={walletGift}
           />
         ) : (
           <>
@@ -334,6 +339,7 @@ export default async function UpgradePage({
               egyptWalletOpen={egyptWalletOpen}
               preferEgyptWallet={country === EGYPT_COUNTRY}
               payStrip={payStrip}
+              walletGift={walletGift}
             />
           </>
         )}

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { giftChipText, orderDaysSplit, walletGiftDays } from "@/lib/billing/wallet-gift";
 import { test } from "node:test";
 
 import {
@@ -96,10 +97,42 @@ test("every language has every line, and the placeholders are filled", () => {
 test("the simpler page's words: none empty, and the placeholders each one needs", async () => {
   const { ALL_SIMPLE_PAY_STRINGS } = await import("./simple-strings");
   for (const x of ALL_SIMPLE_PAY_STRINGS) {
-    for (const [key, value] of Object.entries(x)) assert.ok(value.trim().length > 0, key);
+    for (const [key, value] of Object.entries(x)) {
+      for (const line of [value].flat()) assert.ok(String(line).trim().length > 0, key);
+    }
     assert.ok(x.title.includes("{amount}") && x.title.includes("{unit}"));
     assert.ok(x.binanceSub.includes("{path}") && x.binanceSub.includes("{days}"));
     assert.ok(x.egyptAlt.includes("{code}") && x.dialHint.includes("{wallet}"));
     assert.ok(x.binanceAmount.includes("{amount}") && x.fromPhone.includes("{phone}"));
   }
+});
+
+test("wallet gift: 7 days on one month, 15 on three and six, only for the two wallets and only when open", () => {
+  assert.equal(walletGiftDays(true, "egypt", "1m"), 7);
+  assert.equal(walletGiftDays(true, "binance", "3m"), 15);
+  assert.equal(walletGiftDays(true, "binance", "6m"), 15);
+  assert.equal(walletGiftDays(true, "card", "6m"), 0);
+  assert.equal(walletGiftDays(false, "egypt", "6m"), 0);
+});
+
+test("wallet gift: an order's plan days and extra days come from its price snapshot", () => {
+  assert.deepEqual(orderDaysSplit({ pricing_tier: "A", price_usd_cents: 700, premium_days: 195 }), {
+    planDays: 180,
+    extraDays: 15,
+  });
+  assert.deepEqual(orderDaysSplit({ pricing_tier: "B", price_usd_cents: 300, premium_days: 30 }), {
+    planDays: 30,
+    extraDays: 0,
+  });
+  // A sale price matches no plan: the page then shows the order's days as one number.
+  assert.equal(
+    orderDaysSplit({ pricing_tier: "B", price_usd_cents: 500, premium_days: 180 }),
+    null,
+  );
+});
+
+test("wallet gift: the chip reads naturally in Arabic for 7 and 15 days", () => {
+  assert.equal(giftChipText("ar", 7), "\u2066+7\u2069 أيام هدية");
+  assert.equal(giftChipText("ar", 15), "\u2066+15\u2069 يوماً هدية");
+  assert.equal(giftChipText("en", 15), "+15 days free");
 });
