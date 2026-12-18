@@ -796,6 +796,10 @@ function WordTranslationPopover({ text, dir }: { text: string; dir: "rtl" | "ltr
  * indicators share this one measuring implementation so they can never
  * drift into different positioning logic.
  */
+const GEOMETRY_PROPERTIES = new Set(["transform", "scale", "translate", "rotate"]);
+/** A transition that never reports its end stops being followed after this long. */
+const FOLLOW_LIMIT_MS = 1200;
+
 export function useUnderlinePosition(
   containerRef: RefObject<HTMLDivElement | null>,
   selector: string,
@@ -816,22 +820,61 @@ export function useUnderlinePosition(
       }
       const containerBox = containerEl.getBoundingClientRect();
       const targetBox = targetEl.getBoundingClientRect();
-      setRect({
+      const next = {
         x: targetBox.left - containerBox.left,
         y: targetBox.bottom - containerBox.top + yOffset,
         width: targetBox.width,
-      });
+      };
+      setRect((previous) =>
+        previous &&
+        Math.abs(previous.x - next.x) < 0.01 &&
+        Math.abs(previous.y - next.y) < 0.01 &&
+        Math.abs(previous.width - next.width) < 0.01
+          ? previous
+          : next,
+      );
+    }
+
+    // A word grows by 4.5% under the pointer (and stays grown on a phone after a tap), so the
+    // letter under the line moves after it was measured. While any transform transition runs
+    // inside the text, the line is measured on every frame (and once more when it ends);
+    // otherwise it stayed where the letter had been and jumped on the next key.
+    let frame = 0;
+    let running = 0;
+    let followingSince = 0;
+    function loop() {
+      if (running > 0 && performance.now() - followingSince > FOLLOW_LIMIT_MS) running = 0;
+      measure();
+      frame = running > 0 ? requestAnimationFrame(loop) : 0;
+    }
+    function transformStarted(event: TransitionEvent) {
+      if (!GEOMETRY_PROPERTIES.has(event.propertyName)) return;
+      if (running === 0) followingSince = performance.now();
+      running += 1;
+      if (!frame) frame = requestAnimationFrame(loop);
+    }
+    function transformEnded(event: TransitionEvent) {
+      if (!GEOMETRY_PROPERTIES.has(event.propertyName)) return;
+      running = Math.max(0, running - 1);
+      measure();
     }
 
     measure();
 
     const resizeObserver = container ? new ResizeObserver(measure) : null;
     if (container) resizeObserver?.observe(container);
+    container?.addEventListener("transitionrun", transformStarted);
+    container?.addEventListener("transitionend", transformEnded);
+    container?.addEventListener("transitioncancel", transformEnded);
     window.addEventListener("resize", measure);
     document.fonts?.ready?.then(measure).catch(() => {});
 
     return () => {
+      cancelAnimationFrame(frame);
       resizeObserver?.disconnect();
+      container?.removeEventListener("transitionrun", transformStarted);
+      container?.removeEventListener("transitionend", transformEnded);
+      container?.removeEventListener("transitioncancel", transformEnded);
       window.removeEventListener("resize", measure);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
