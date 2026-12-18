@@ -192,6 +192,7 @@ export async function PayPageV2({
     const simpleCard =
       method.kind === "binance" ? (
         <SimpleBinanceCard
+          displayName={method.displayName}
           giftDays={giftDays}
           locale={locale}
           reference={order.reference_id}

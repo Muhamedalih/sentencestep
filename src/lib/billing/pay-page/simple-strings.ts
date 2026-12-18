@@ -40,6 +40,8 @@ export interface SimplePayStrings {
   egyptFacts: string[];
   /** One line under the dial button (phone). With {amount}. */
   egyptFactPhone: string;
+  /** Under the Binance ID. With {name}. */
+  binanceNameHint: string;
   binanceIdHint: string;
   /** With {amount}. */
   binanceAmountHint: string;
@@ -76,6 +78,7 @@ const ar: SimplePayStrings = {
     "لا نأخذ نحن أي رسوم على التحويل.",
   ],
   egyptFactPhone: "{amount} جنيه بالضبط · لا نأخذ أي رسوم",
+  binanceNameHint: "سيظهر لك اسم المستلم: {name}",
   binanceIdHint: "تحويل داخل باينانس: **بدون رسوم** ويصل فوراً.",
   binanceAmountHint: "اختر USDT، وأرسل {amount} بالضبط.",
   binanceNoteHint: "الصقها في خانة Note. بها نعرف أن التحويل منك، وبدونها يتأخر التفعيل.",
@@ -112,6 +115,7 @@ const en: SimplePayStrings = {
     "We take no fee on the transfer.",
   ],
   egyptFactPhone: "Exactly {amount} EGP · we take no fee",
+  binanceNameHint: "Binance will show the name: {name}",
   binanceIdHint: "A transfer inside Binance: **no fee** and it arrives at once.",
   binanceAmountHint: "Choose USDT and send exactly {amount}.",
   binanceNoteHint:
@@ -131,6 +135,7 @@ const es: SimplePayStrings = {
   reportLink: "¿Sigue sin activarse? Avísanos",
   binanceAmount: "Importe: {amount}",
   binanceNote: "Nota (obligatoria)",
+  binanceNameHint: "Binance mostrará el nombre: {name}",
   binanceIdHint: "Una transferencia dentro de Binance: **sin comisión** y llega al instante.",
   binanceAmountHint: "Elige USDT y envía exactamente {amount}.",
   binanceNoteHint:
@@ -150,6 +155,7 @@ const tr: SimplePayStrings = {
   reportLink: "Hâlâ açılmadı mı? Bize yaz",
   binanceAmount: "Tutar: {amount}",
   binanceNote: "Not (zorunlu)",
+  binanceNameHint: "Binance şu adı gösterecek: {name}",
   binanceIdHint: "Binance içi transfer: **komisyonsuz** ve anında ulaşır.",
   binanceAmountHint: "USDT seç ve tam {amount} gönder.",
   binanceNoteHint:
