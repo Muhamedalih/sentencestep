@@ -165,7 +165,10 @@ export function TypingSentence({
   // from the word being typed (listenFromHere). Normal lessons and Stories only.
   const typedMode = mode === "normal" || mode === "stories";
   const wordTapMeaning = featureRollouts.wordTapMeaning && typedMode;
-  const listenFromHereOn = featureRollouts.listenFromHere && typedMode;
+  // listenFromHere is switched off for everyone, Admins included (owner, 2026-12-18:
+  // learners heard the sentence replay by itself). The permission row stays so it
+  // can be brought back on purpose later.
+  const listenFromHereOn = false as boolean;
   // Admin -> Fonts' per-section override (see resolveSectionFontFamily) —
   // `mode` is exactly a LearningSection value ("normal"/"stories"/
   // "conversation"), so this reads directly off it. undefined (no admin
