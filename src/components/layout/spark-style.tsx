@@ -62,7 +62,7 @@ const ALL = {
   "spark-on": "inline",
   "spark-off": "none",
   "spark-wordmark": '"Spark Wordmark", var(--font-sans)',
-  // loading screens and the missing page (see spark/spark-swap.tsx)
+  // the missing-lesson page (see spark/spark-swap.tsx)
   "spark-swap-on": "contents",
   "spark-swap-off": "none",
   // the main button of the finish pages

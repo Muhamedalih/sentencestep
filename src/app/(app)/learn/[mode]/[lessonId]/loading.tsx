@@ -1,5 +1,3 @@
-import { SparkSwap } from "@/components/spark/spark-swap";
-import { SparkLoader } from "@/components/ui/page-loading";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
@@ -16,28 +14,16 @@ export default function Loading() {
       className="lesson-shell bg-background text-foreground flex h-svh w-full flex-col"
       aria-hidden="true"
     >
-      {/* With the spark identity, «شرارة» hops in the middle instead of the grey outline. */}
-      <SparkSwap
-        off={
-          <>
-            <div className="mx-auto w-full max-w-2xl px-6 pt-6">
-              <Skeleton className="h-1.5 w-full rounded-full" />
-            </div>
-            <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-8 px-6">
-              <Skeleton className="aspect-[16/9] w-full max-w-sm rounded-2xl" />
-              <div className="flex w-full flex-col items-center gap-3">
-                <Skeleton className="h-7 w-3/4 max-w-md" />
-                <Skeleton className="h-7 w-1/2 max-w-sm" />
-              </div>
-            </div>
-          </>
-        }
-        on={
-          <div className="flex flex-1 items-center justify-center">
-            <SparkLoader />
-          </div>
-        }
-      />
+      <div className="mx-auto w-full max-w-2xl px-6 pt-6">
+        <Skeleton className="h-1.5 w-full rounded-full" />
+      </div>
+      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-8 px-6">
+        <Skeleton className="aspect-[16/9] w-full max-w-sm rounded-2xl" />
+        <div className="flex w-full flex-col items-center gap-3">
+          <Skeleton className="h-7 w-3/4 max-w-md" />
+          <Skeleton className="h-7 w-1/2 max-w-sm" />
+        </div>
+      </div>
     </div>
   );
 }
