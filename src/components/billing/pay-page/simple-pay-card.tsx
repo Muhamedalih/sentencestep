@@ -407,6 +407,7 @@ export function SimpleEgyptCard({
 export function SimpleBinanceCard({
   reference,
   binanceId,
+  displayName,
   amount,
   days,
   giftDays = 0,
@@ -422,6 +423,8 @@ export function SimpleBinanceCard({
 }: {
   reference: string;
   binanceId: string;
+  /** The name Binance shows for this ID (Admin > Binance Pay), so the learner knows it is us. */
+  displayName: string;
   amount: number;
   days: number;
   giftDays?: number;
@@ -472,6 +475,11 @@ export function SimpleBinanceCard({
                   report("copy_id");
                 }}
               />
+              {displayName.trim() !== "" && (
+                <div className={simple.tiny}>
+                  {withNode(x.binanceNameHint, "name", <bdi dir="ltr">{displayName}</bdi>)}
+                </div>
+              )}
               <div className={simple.tiny}>{rich(x.binanceIdHint)}</div>
             </div>
           </li>
