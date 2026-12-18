@@ -6,7 +6,11 @@ import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useReducedMotion } from "framer-motion";
 
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
+import { SPARK_BODY } from "@/components/spark/geometry";
+import { Spark } from "@/components/spark/spark";
+import { SparkPaths } from "@/components/spark/spark-shape";
 
 import { EMBLEMS, type Emblem, type EmblemKind } from "./emblems";
 import { glowStrings } from "./strings";
@@ -195,6 +199,9 @@ const CSS = `
 .gf-ember{position:absolute;border-radius:50%;pointer-events:none;opacity:0}
 .gf-lit .gf-ember{animation:gf-ember 2.6s ease-out infinite}
 @keyframes gf-ember{0%{transform:translate(0,0) scale(1);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),-80px) scale(.2);opacity:0}}
+.gf-sp{position:absolute;right:-17%;top:-7%;width:34%;pointer-events:none;transform-origin:50% 100%;animation:gf-sp-in .64s cubic-bezier(.3,1.25,.5,1) .35s both}
+.gf-em .gf-sp svg{position:static;inset:auto;width:100%;height:auto}
+@keyframes gf-sp-in{0%{opacity:0;transform:translate(-130%,95%) scale(.55)}55%{opacity:1;transform:translate(-35%,-38%) scale(.94,1.07)}80%{transform:translate(0,0) scale(1.14,.86)}100%{transform:none}}
 .gf-tap{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:11.5px;color:#4a4a50;opacity:0;transition:opacity .5s}
 .gf-lit~.gf-tap{opacity:1}
 .gf-rise{opacity:0;transform:translateY(12px)}
@@ -232,8 +239,8 @@ const CSS = `
 .gf-chip span{font-size:11px;color:#8e8e93}
 .gf-chip.gf-say{background:#3a1d27;box-shadow:0 0 0 1.5px #ff3d6e,0 0 16px -2px #ff3d6e}
 .gf-btns{width:100%;margin-top:auto;padding-top:22px;display:flex;gap:10px;flex:none}
-.gf-pri{flex:1;height:56px;border-radius:18px;background:${BTN};color:${BTN_INK};font-size:17px;font-weight:800;box-shadow:0 4px 0 ${BTN_EDGE};transition:transform .12s,box-shadow .12s;display:flex;align-items:center;justify-content:center;border:0;cursor:pointer;text-decoration:none;padding:0 14px;text-align:center}
-.gf-pri:active{transform:translateY(3px);box-shadow:0 1px 0 ${BTN_EDGE}}
+.gf-pri{flex:1;height:56px;border-radius:18px;background:var(--spark-cta,${BTN});color:var(--spark-cta-ink,${BTN_INK});font-size:17px;font-weight:800;box-shadow:0 4px 0 var(--spark-cta-edge,${BTN_EDGE});transition:transform .12s,box-shadow .12s;display:flex;align-items:center;justify-content:center;border:0;cursor:pointer;text-decoration:none;padding:0 14px;text-align:center}
+.gf-pri:active{transform:translateY(3px);box-shadow:0 1px 0 var(--spark-cta-edge,${BTN_EDGE})}
 .gf-sq{width:58px;height:56px;flex:none;border-radius:18px;border:1.5px solid #2c2c2e;display:grid;place-items:center;color:#c7c7cc;box-shadow:0 4px 0 #1c1c1e;transition:transform .12s,box-shadow .12s;background:none;cursor:pointer}
 .gf-sq svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .gf-sq:active{transform:translateY(3px);box-shadow:0 1px 0 #1c1c1e}
@@ -387,10 +394,12 @@ export function GlowFinish({
   big = false,
 }: GlowFinishProps) {
   const uid = useId().replace(/:/g, "");
+  const spark = useFeatures().rollouts.sparkIdentity;
   const { locale, dir } = useLocale();
   const s = glowStrings(locale);
   const reduced = useReducedMotion() ?? false;
   const shape: Emblem = EMBLEMS[emblem];
+  const sparkEmblem = spark && Boolean(shape.flame);
   const emRef = useRef<HTMLButtonElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const timers = useRef<number[]>([]);
@@ -575,14 +584,28 @@ export function GlowFinish({
                   />
                 </clipPath>
               </defs>
-              <g className="gf-shape">
-                <path d={shape.d} fill="#2c2c2e" />
-                <g>{shape.inner("#3a3a3c")}</g>
-                <g clipPath={`url(#${uid}c)`}>
-                  <path d={shape.d} fill={`url(#${uid}g)`} />
-                  <g className="gf-core">{shape.inner("#ffffff")}</g>
+              {sparkEmblem ? (
+                // The spark identity: the flame emblem is «شرارة» herself, lit from the bottom up.
+                <g className="gf-shape">
+                  <g transform="translate(-22 -13.6) scale(1.2)">
+                    <path d={SPARK_BODY.front} fill="#2c2c2e" />
+                  </g>
+                  <g clipPath={`url(#${uid}c)`}>
+                    <g transform="translate(-22 -13.6) scale(1.2)">
+                      <SparkPaths fill={`url(#${uid}g)`} face="happy" />
+                    </g>
+                  </g>
                 </g>
-              </g>
+              ) : (
+                <g className="gf-shape">
+                  <path d={shape.d} fill="#2c2c2e" />
+                  <g>{shape.inner("#3a3a3c")}</g>
+                  <g clipPath={`url(#${uid}c)`}>
+                    <path d={shape.d} fill={`url(#${uid}g)`} />
+                    <g className="gf-core">{shape.inner("#ffffff")}</g>
+                  </g>
+                </g>
+              )}
             </svg>
             {embers.map((dx, i) => (
               <span
@@ -602,6 +625,12 @@ export function GlowFinish({
                 }
               />
             ))}
+            {/* The spark identity: once the emblem is lit, «شرارة» hops onto it and cheers. */}
+            {spark && !shape.flame && lit && (
+              <span className="gf-sp" aria-hidden="true">
+                <Spark size={68} face="happy" />
+              </span>
+            )}
           </button>
           <div className="gf-tap">{s.tapEmblem}</div>
         </div>

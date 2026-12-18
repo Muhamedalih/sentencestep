@@ -1,0 +1,148 @@
+/* «شرارة»'s motion (reports/spark-identity-2026-12-18.html): each one short and with a reason. */
+
+.flicker {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flicker 2.6s ease-in-out infinite;
+}
+@keyframes flicker {
+  0%,
+  100% {
+    transform: skewX(0) scaleY(1);
+  }
+  30% {
+    transform: skewX(-3deg) scaleY(1.025);
+  }
+  65% {
+    transform: skewX(2.5deg) scaleY(0.99);
+  }
+}
+
+/* The loading hop: up a step and a squash on landing. */
+.hop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: hop 1.2s infinite;
+}
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.12, 0.88);
+  }
+  12% {
+    transform: translateY(0) scale(1);
+    animation-timing-function: cubic-bezier(0.25, 0.6, 0.45, 1);
+  }
+  45% {
+    transform: translateY(-18%) scale(0.95, 1.06);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.4);
+  }
+  80% {
+    transform: translateY(0) scale(1.12, 0.88);
+  }
+}
+
+/* A cheer: one jump and a squash, then a rest (a lesson done, a record). */
+.cheer {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: cheer 1.3s infinite;
+}
+@keyframes cheer {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateY(-14%) scale(0.94, 1.08);
+  }
+  40% {
+    transform: scale(1.12, 0.9);
+  }
+}
+
+/* Waving hello (first visit, sign-in): the flame tip sways. */
+.wave {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: wave 1.4s ease-in-out infinite;
+}
+@keyframes wave {
+  0%,
+  100% {
+    transform: skewX(0);
+  }
+  25% {
+    transform: skewX(-9deg);
+  }
+  75% {
+    transform: skewX(8deg);
+  }
+}
+
+/* «أوبس»: a short shake, then still (page not found, offline). Never on a wrong answer. */
+.shake {
+  transform-box: fill-box;
+  animation: shake 1.8s infinite;
+}
+@keyframes shake {
+  0%,
+  22%,
+  100% {
+    transform: none;
+  }
+  4% {
+    transform: translateX(-5%);
+  }
+  9% {
+    transform: translateX(5%);
+  }
+  14% {
+    transform: translateX(-3%);
+  }
+  18% {
+    transform: translateX(2%);
+  }
+}
+
+/* Asleep: the colour fades a little and back (the streak is at risk). */
+.doze {
+  animation: doze 3s ease-in-out infinite;
+}
+@keyframes doze {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* Grows into a new stage with a small overshoot, once. */
+.grow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: grow 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes grow {
+  from {
+    transform: scale(0.75);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flicker,
+  .hop,
+  .cheer,
+  .wave,
+  .shake,
+  .doze,
+  .grow {
+    animation: none;
+  }
+}

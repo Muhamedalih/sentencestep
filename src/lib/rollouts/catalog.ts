@@ -146,6 +146,7 @@ export const ROLLOUT_IDS = [
   "payPagesV2",
   "payPagesSimple",
   "walletGift",
+  "sparkIdentity",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1875,6 +1876,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "On the typing step of a series episode (the screenplay look) the line no longer sits in a bordered box, and when only the end of a sentence is to be typed, its start stays shown above it in small grey type even while the phone keyboard is open (two lines at most), so the learner knows where the typing begins. The Arabic meaning under the line is shown on up to two lines with the keyboard open instead of one. Approved mock-up: option A (2026-12-15).",
     notes: [
       "Needs “sceneScript”. No read or request is added.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  sparkIdentity: {
+    id: "sparkIdentity",
+    audience: "learner",
+    title: "Identity: «شرارة», the pink spark character",
+    description:
+      "The site takes the identity of «شرارة» from the approved proposal (reports/spark-identity-2026-12-18.html), a pink flame-drop with eyes in the colour of the streak flame (#FF3D6E). The logo keeps its navy tile and three steps, with the spark standing on the top step (her eyes blink every few seconds) and a pink full stop after «SentenceStep.». The accent colour (the coral) and every orange, amber and yellow become the spark's pink; in a lesson the moving bar under the letter being typed and the lesson's progress bar are pink, and the bar blinks with the spark's rhythm. The phone bar's streak flame becomes the spark (awake once today's lesson is done, sleepy and faded until then), the spark climbs the streak stairs with her eyes on, the big flame there is the spark herself, and on the finish pages the main button is pink and the spark hops onto the emblem and cheers once it lights. Pages that are loading show the spark hopping, and a missing page or an error shows her «أوبس».",
+    notes: [
+      "Only the look changes: every page, button, save and way on stays the same.",
+      "Lesson text, stories, questions and the right/wrong colours (green and red) keep their look: the character never appears while the learner reads or types, only the bar under the letter turns pink.",
+      "Home's big boxes keep their own colours (the owner's rule of 2026-12-16). The app icons, the tab icon and the emails cannot be limited to admins: they change for everyone together, later, on the owner's word.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

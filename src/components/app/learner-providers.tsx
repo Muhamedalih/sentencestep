@@ -13,6 +13,7 @@ import { EvenBackgroundStyle } from "@/components/layout/even-background-style";
 import { GoldStarsStyle } from "@/components/layout/gold-stars-style";
 import { IrisStyle } from "@/components/layout/iris-style";
 import { LightUiStyle } from "@/components/layout/light-ui-style";
+import { SparkStyle } from "@/components/layout/spark-style";
 import { AppleFeelStyle } from "@/components/layout/apple-feel-style";
 import { MicroMotionStyle } from "@/components/layout/micro-motion-style";
 import { TabGlide } from "@/components/app/tab-glide";
@@ -125,6 +126,8 @@ export async function LearnerProviders({
       {features.rollouts.irisTheme && <IrisStyle />}
       {/* After IrisStyle: the stars take back their gold. */}
       {features.rollouts.goldStars && <GoldStarsStyle />}
+      {/* After GoldStarsStyle: the spark identity's pink accent and logo. */}
+      {features.rollouts.sparkIdentity && <SparkStyle />}
       <AuthUserProvider userId={user?.id ?? null}>
         <FeatureProvider features={features}>
           <VoiceSettingsProvider settings={voiceSettings}>

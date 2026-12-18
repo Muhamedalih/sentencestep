@@ -281,6 +281,8 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     payPagesSimple: false,
 
     walletGift: false,
+
+    sparkIdentity: false,
     videoPcWordTimes: false,
     videoShadowLook: false,
     videoLaptopFit: false,

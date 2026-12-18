@@ -516,6 +516,8 @@ export function TypingText({
       )}
       <motion.div
         aria-hidden="true"
+        // the spark identity (sparkIdentity) makes this bar blink with the spark's rhythm
+        data-typing-underline
         className={cn(
           "pointer-events-none absolute top-0 left-0 rounded-full bg-[var(--lesson-underline)]",
           blanksOnly ? "h-[3px]" : "h-[5px]",

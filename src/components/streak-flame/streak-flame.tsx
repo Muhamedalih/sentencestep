@@ -5,6 +5,9 @@ import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerE
 import { useReducedMotion } from "framer-motion";
 
 import { useLocale } from "@/components/providers/locale-provider";
+import { useFeatures } from "@/components/providers/feature-provider";
+import { SPARK_BODY, SPARK_DEEP, SPARK_SOFT } from "@/components/spark/geometry";
+import { SparkPaths } from "@/components/spark/spark-shape";
 import { stairSteps, type StepState } from "@/lib/streak-flame/signal";
 
 import { streakFlameStrings, streakFlameSubline } from "./strings";
@@ -21,9 +24,23 @@ const FLAME =
 const CORE =
   "M100 96 C112 120 134 134 134 162 C134 188 118 204 100 204 C82 204 66 188 66 162 C66 136 88 120 100 96 Z";
 const NOTES = [392, 440, 523.25, 587.33, 659.25, 783.99, 880];
-const SUNSET = { V: "#7c5cff", P: "#e05fc4", C: "#ff8fa3", L: "#ffc2cf", glow: "224,95,196", deep: "124,92,255" };
+const SUNSET = {
+  V: "#7c5cff",
+  P: "#e05fc4",
+  C: "#ff8fa3",
+  L: "#ffc2cf",
+  glow: "224,95,196",
+  deep: "124,92,255",
+};
 // Permission streakCard: the same staircase in the pink of the streak card (#ff3d6e).
-const PINK = { V: "#ff2d63", P: "#ff3d6e", C: "#ff6f92", L: "#ffd0dc", glow: "255,61,110", deep: "255,45,99" };
+const PINK = {
+  V: "#ff2d63",
+  P: "#ff3d6e",
+  C: "#ff6f92",
+  L: "#ffd0dc",
+  glow: "255,61,110",
+  deep: "255,45,99",
+};
 const STEP_W = 42;
 const STEP_GAP = 4.3;
 const DRAG_SPAN = 230;
@@ -83,7 +100,9 @@ export function StreakFlame({
   onDone: () => void;
   pink?: boolean;
 }) {
-  const { V, P, C, L, glow, deep } = pink ? PINK : SUNSET;
+  // The spark identity (sparkIdentity): the dragged spark and the big flame are «شرارة» herself, in pink.
+  const spark = useFeatures().rollouts.sparkIdentity;
+  const { V, P, C, L, glow, deep } = pink || spark ? PINK : SUNSET;
   const uid = useId().replace(/:/g, "");
   const { locale } = useLocale();
   const s = streakFlameStrings(locale);
@@ -325,8 +344,7 @@ export function StreakFlame({
               className="pointer-events-none absolute top-[58%] left-1/2 -mt-[130px] -ml-[130px] h-[260px] w-[260px] rounded-full transition-opacity duration-500"
               style={{
                 opacity: lit ? 1 : p * 0.55,
-                background:
-                  `radial-gradient(circle,rgba(${glow},.26),rgba(${deep},.09) 45%,transparent 70%)`,
+                background: `radial-gradient(circle,rgba(${glow},.26),rgba(${deep},.09) 45%,transparent 70%)`,
               }}
             />
             {lit && !reduced && (
@@ -373,20 +391,40 @@ export function StreakFlame({
                   />
                 </clipPath>
               </defs>
-              <g className="sf-flame" style={{ transformOrigin: "100px 222px" }}>
-                <path
-                  d={FLAME}
-                  fill={`rgba(${deep},.08)`}
-                  stroke={lit ? "transparent" : ink}
-                  strokeOpacity={0.16}
-                  strokeWidth={2}
-                  strokeDasharray="5 5"
-                />
-                <g clipPath={`url(#${uid}cl)`}>
-                  <path d={FLAME} fill={`url(#${uid}f)`} />
-                  <path d={CORE} fill={`url(#${uid}c)`} opacity={0.95} />
+              {spark ? (
+                <g className="sf-flame" style={{ transformOrigin: "100px 222px" }}>
+                  <g transform="translate(-32 -15.6) scale(2.2)">
+                    <path
+                      d={SPARK_BODY.front}
+                      fill={`rgba(${deep},.08)`}
+                      stroke={lit ? "transparent" : ink}
+                      strokeOpacity={0.16}
+                      strokeWidth={0.9}
+                      strokeDasharray="2.3 2.3"
+                    />
+                  </g>
+                  <g clipPath={`url(#${uid}cl)`}>
+                    <g transform="translate(-32 -15.6) scale(2.2)">
+                      <SparkPaths fill={`url(#${uid}f)`} face={lit ? "happy" : "none"} />
+                    </g>
+                  </g>
                 </g>
-              </g>
+              ) : (
+                <g className="sf-flame" style={{ transformOrigin: "100px 222px" }}>
+                  <path
+                    d={FLAME}
+                    fill={`rgba(${deep},.08)`}
+                    stroke={lit ? "transparent" : ink}
+                    strokeOpacity={0.16}
+                    strokeWidth={2}
+                    strokeDasharray="5 5"
+                  />
+                  <g clipPath={`url(#${uid}cl)`}>
+                    <path d={FLAME} fill={`url(#${uid}f)`} />
+                    <path d={CORE} fill={`url(#${uid}c)`} opacity={0.95} />
+                  </g>
+                </g>
+              )}
             </svg>
           </div>
 
@@ -542,6 +580,12 @@ export function StreakFlame({
               />
             )}
             <g style={{ opacity: lit ? 0 : 1, transition: "opacity .35s" }}>
+              {spark && (
+                <linearGradient id={`${uid}k`} x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0" stopColor={SPARK_DEEP} />
+                  <stop offset="1" stopColor={SPARK_SOFT} />
+                </linearGradient>
+              )}
               <circle
                 cx={sx}
                 cy={sy}
@@ -549,13 +593,28 @@ export function StreakFlame({
                 fill={`url(#${uid}sp)`}
                 style={{ transition: p < 0.02 ? "cy .25s" : undefined }}
               />
-              <circle
-                cx={sx}
-                cy={sy}
-                r={5}
-                fill="#ffffff"
-                style={{ transition: p < 0.02 ? "cy .25s" : undefined }}
-              />
+              {spark ? (
+                <g
+                  style={{
+                    transform: `translate(${sx - 19.2}px, ${sy - 22.6}px) scale(.32)`,
+                    transition: p < 0.02 ? "transform .25s" : undefined,
+                  }}
+                >
+                  <SparkPaths
+                    fill={`url(#${uid}k)`}
+                    face={p > 0.02 ? "happy" : "idle"}
+                    blink={false}
+                  />
+                </g>
+              ) : (
+                <circle
+                  cx={sx}
+                  cy={sy}
+                  r={5}
+                  fill="#ffffff"
+                  style={{ transition: p < 0.02 ? "cy .25s" : undefined }}
+                />
+              )}
             </g>
           </svg>
         </div>
