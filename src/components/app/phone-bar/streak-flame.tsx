@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Flame, Snowflake } from "lucide-react";
 
 import { useFeatures } from "@/components/providers/feature-provider";
+import { Spark } from "@/components/spark/spark";
 import { useLocale } from "@/components/providers/locale-provider";
 import { StreakCard } from "@/components/streak-flame/streak-card";
 import type { WeekDot } from "@/components/streak-flame/streak-card-strings";
@@ -27,7 +28,7 @@ export function StreakFlame({ streak }: { streak: StreakState | null }) {
   const { t, locale } = useLocale();
   const s = phoneBarStrings(locale);
   // Permission streakCard: the sheet is the pink streak card and the bar's flame is pink and burning.
-  const card = useFeatures().rollouts.streakCard;
+  const { streakCard: card, sparkIdentity: spark } = useFeatures().rollouts;
   const [open, setOpen] = useState(false);
   const [today, setToday] = useState<string | null>(null);
   const [week, setWeek] = useState<StreakCalendarData | null | undefined>(undefined);
@@ -121,15 +122,20 @@ export function StreakFlame({ streak }: { streak: StreakState | null }) {
           style={{ background: PHONE_BAR.pillInner }}
           aria-hidden="true"
         >
-          <Flame
-            className={cn("size-[18px]", card && lit && "pb-burn")}
-            strokeWidth={2}
-            style={{
-              color: lit ? flameOn : PHONE_BAR.flameOff,
-              fill: lit ? flameOn : PHONE_BAR.flameOff,
-              fillOpacity: lit ? 0.9 : 0.35,
-            }}
-          />
+          {spark ? (
+            // The spark identity: «شرارة» herself, awake once today's lesson is done, sleepy until then.
+            <Spark size={22} face={lit ? "idle" : "sleepy"} dim={!lit} still={!lit} />
+          ) : (
+            <Flame
+              className={cn("size-[18px]", card && lit && "pb-burn")}
+              strokeWidth={2}
+              style={{
+                color: lit ? flameOn : PHONE_BAR.flameOff,
+                fill: lit ? flameOn : PHONE_BAR.flameOff,
+                fillOpacity: lit ? 0.9 : 0.35,
+              }}
+            />
+          )}
         </span>
         <b
           className="text-[16px] leading-none font-bold tabular-nums"

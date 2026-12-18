@@ -504,6 +504,8 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       payPagesSimple: false,
 
       walletGift: false,
+
+      sparkIdentity: false,
       videoPcWordTimes: false,
       videoShadowLook: false,
       videoLaptopFit: false,
