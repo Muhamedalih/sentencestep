@@ -500,6 +500,8 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       noKeyStrip: false,
       examInBox: false,
       wordPictures: false,
+
+      seriesWaitTodayFirst: false,
       sceneWordsCalm: false,
       payPagesV2: false,
       payPagesSimple: false,

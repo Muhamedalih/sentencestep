@@ -170,6 +170,8 @@ export function PassageReader({
   // with the translation on, each chunk's Arabic sits under it. The episode's words are marked in the
   // text (the page loads them), and the play button with its sound wave stays at the bottom middle.
   const translationDock = useFeatures().rollouts.translationDock;
+  // Permission seriesWaitTodayFirst: on the wait, «Continue» today's lesson is the big button.
+  const waitTodayFirst = useFeatures().rollouts.seriesWaitTodayFirst;
   // Permission passageFinishFan: on the finish page the bars at the top take the lime of the big number.
   const fanFinish = useFeatures().rollouts.passageFinishFan;
   const keyWords = useMemo(
@@ -935,6 +937,7 @@ export function PassageReader({
           {...asks}
           closeLabel={guessStrings(locale).continue}
           onClose={closeGuess}
+          todayFirst={waitTodayFirst}
           onOpenNext={() => window.location.assign(`/learn/passages/${asks.guess.next}`)}
         />
       )}
