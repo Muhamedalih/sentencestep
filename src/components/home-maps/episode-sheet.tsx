@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
 import Link from "next/link";
 
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
@@ -41,6 +41,7 @@ export function EpisodeSheet({
   dayTasks,
   day,
   subscriberNext = false,
+  onPlans,
   onClose,
 }: {
   series: MapSeries | null;
@@ -54,6 +55,11 @@ export function EpisodeSheet({
    * now»), since `day` reaches only the sheet of the day's own episode.
    */
   subscriberNext?: boolean;
+  /**
+   * A press on a Premium button: the map closes this sheet and opens the upgrade pop-up over Home,
+   * with this episode (`passage`, null for none) as the page paying leads back to.
+   */
+  onPlans: (passage: string | null, href: string) => void;
   onClose: () => void;
 }) {
   const { locale } = useLocale();
@@ -97,9 +103,14 @@ export function EpisodeSheet({
     }));
   const now = dayTasks?.find((task) => task.state === "now") ?? null;
   const passage = episode ? `/learn/passages/${episode.passageId}` : null;
-  // Straight to the plans page (never the pop-up, which opened under this sheet): after paying, its
-  // confirmation leads back to this episode (`next`, checked again by safeLessonPath).
+  // The plans page is only the fallback (a press with Ctrl, or the pop-up closed): a plain press closes
+  // this sheet and opens the upgrade pop-up (onPlans), whose payment leads back to this episode.
   const plansHref = passage ? `/upgrade?next=${encodeURIComponent(passage)}` : "/upgrade";
+  const openPlans = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    onPlans(passage, plansHref);
+  };
   const finished = Boolean(day?.finished);
   // A subscriber's next episode opens now instead of tomorrow (TodayEpisode.goOnNow).
   const goOnNow = state === "tomorrow" && subscriberNext;
@@ -200,9 +211,9 @@ export function EpisodeSheet({
               : s.startWith(now.name)}
           </Link>
         ) : state === "premium" ? (
-          <Link href={plansHref} className={styles.big} data-no-upgrade-modal="">
+          <a href={plansHref} className={styles.big} data-no-upgrade-modal="" onClick={openPlans}>
             {s.unlock}
-          </Link>
+          </a>
         ) : goOnNow && passage ? (
           <>
             <Link href={`${passage}?open=now`} prefetch={false} className={styles.big}>
@@ -213,9 +224,9 @@ export function EpisodeSheet({
         ) : state === "tomorrow" && passage ? (
           // A free learner whose next episode is free tomorrow: it can open now with Premium.
           <>
-            <Link href={plansHref} className={styles.big} data-no-upgrade-modal="">
+            <a href={plansHref} className={styles.big} data-no-upgrade-modal="" onClick={openPlans}>
               {s.openNowPremium(number)}
-            </Link>
+            </a>
             <p className={styles.bigNote}>{s.orTomorrowFree}</p>
           </>
         ) : state === "tomorrow" ? (

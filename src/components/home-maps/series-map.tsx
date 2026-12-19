@@ -1,11 +1,14 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useCallback, useState, type CSSProperties } from "react";
 import Link from "next/link";
 
+import { UpgradeModal, startUpgradeModalLoad } from "@/components/billing/upgrade-modal";
+import type { UpgradeModalRequest } from "@/components/billing/upgrade-modal";
 import { taskName } from "@/components/home-cards/episode-corner";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
+import { EPISODE_LOCK_SOURCE } from "@/lib/premium-strip/source";
 import { taskCopy } from "@/components/today/task-copy";
 import type { DailyQuestsPayload } from "@/lib/features/quests";
 import type { SeriesMapData } from "@/lib/home-maps/load";
@@ -356,6 +359,27 @@ export function SeriesMap({
   const [unfolded, setUnfolded] = useState<string | null>(null);
   const [editing, setEditing] = useState<MapSeries | null>(null);
   const [sheet, setSheet] = useState<{ seriesId: string; number: number } | "day" | null>(null);
+  // The subscribe pop-up («Keep learning without stopping», the plans and «Subscribe now») a Premium
+  // button of the sheet opens, over Home once the sheet has closed.
+  const [plans, setPlans] = useState<{
+    request: UpgradeModalRequest;
+    data: ReturnType<typeof startUpgradeModalLoad>;
+  } | null>(null);
+  const openPlans = (passage: string | null, href: string) => {
+    setSheet(null);
+    // Paying leads back to this episode (`next`). Where that pop-up is closed (Egypt, a sale running,
+    // a subscriber) the server answers nothing and the press goes to the plans page instead (`href`).
+    const request: UpgradeModalRequest = {
+      search: `?src=${EPISODE_LOCK_SOURCE}`,
+      next: passage,
+      title: null,
+      fallbackHref: href,
+      variant: "subscribeReminder",
+    };
+    setPlans({ request, data: startUpgradeModalLoad(request) });
+  };
+  // Kept the same between renders, so the pop-up does not start its wait for the figures again.
+  const closePlans = useCallback(() => setPlans(null), []);
 
   const required = requiredQuests(quests?.quests ?? []);
   const tasksDone = required.filter((quest) => quest.completed).length;
@@ -750,7 +774,15 @@ export function SeriesMap({
           dayTasks={sheet === "day" ? tasks : null}
           day={sheet === "day" ? day : null}
           subscriberNext={Boolean(day?.goOnNow && sheetSeries && day.seriesId === sheetSeries.id)}
+          onPlans={openPlans}
           onClose={() => setSheet(null)}
+        />
+      )}
+      {plans && (
+        <UpgradeModal
+          request={plans.request}
+          dataPromise={plans.data}
+          onClose={closePlans}
         />
       )}
     </>
