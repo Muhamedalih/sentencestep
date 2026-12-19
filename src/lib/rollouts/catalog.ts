@@ -147,6 +147,7 @@ export const ROLLOUT_IDS = [
   "payPagesSimple",
   "walletGift",
   "sparkIdentity",
+  "wordPictures",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1889,6 +1890,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Only the look changes: every page, button, save and way on stays the same.",
       "Lesson text, stories, questions and the right/wrong colours (green and red) keep their look: the character never appears while the learner reads or types, only the bar under the letter turns pink.",
       "Home's big boxes keep their own colours (the owner's rule of 2026-12-16). The app icons, the tab icon and the emails cannot be limited to admins: they change for everyone together, later, on the owner's word.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  wordPictures: {
+    id: "wordPictures",
+    audience: "learner",
+    title: "Words: a small drawing for each word",
+    description:
+      "On the screen where a Word Lists word is met (the word, its sound, its meaning and its sentence), a small flat drawing shows the word above it: the person or thing the word names in deep blue, everything around it in pale grey, on a transparent background. Trial: the twelve Family words aunt, uncle, cousin, niece, nephew, grandmother, grandfather, parents, twin, husband, in-laws and relative; every other word shows the screen as before.",
+    notes: [
+      "The drawings were made free with FLUX.1 schnell (Apache 2.0) from our own descriptions, so no one else holds rights to them. They are files of the site (public/word-pictures), so no read or request to the database is added.",
+      "The drawing shrinks on short screens so the page still fits without scrolling.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

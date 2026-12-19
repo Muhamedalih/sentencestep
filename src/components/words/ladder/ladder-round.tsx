@@ -74,6 +74,7 @@ import {
 import { ladderStrings, type LadderStrings } from "@/lib/word-ladder/strings";
 import type { LadderWord } from "@/lib/word-ladder/types";
 import { formatIpa } from "@/lib/word-lists-ipa";
+import { wordPictureUrl } from "@/lib/word-pictures";
 import type { WordOutcome } from "@/lib/word-mastery/schedule";
 import { BLANK_TOKEN } from "@/types/word-lists";
 
@@ -205,6 +206,8 @@ export function LadderRound({
   const wordsMatch = useFeatures().rollouts.wordsMatch;
   // Permission examInBox: the finish page's «اختبر» inside the target words box.
   const examInBox = useFeatures().rollouts.examInBox;
+  // Permission wordPictures: a small drawing above a word on the screen where it is met.
+  const wordPictures = useFeatures().rollouts.wordPictures;
   const byId = useMemo(() => new Map(words.map((word) => [word.id, word])), [words]);
   const seed = useMemo(
     () => `${group.id}:${words.map((word) => word.id).join(",")}`,
@@ -251,6 +254,16 @@ export function LadderRound({
   });
   // The exam is not a round of the words section: it is not counted with them.
   const tracking = useWordsRoundTracking(exam ? null : "ladder", words.length);
+
+  // Permission wordPictures: the round's drawings load in the background, so each one is there the
+  // moment its word is met.
+  useEffect(() => {
+    if (!wordPictures) return;
+    for (const item of words) {
+      const url = wordPictureUrl(item.word);
+      if (url) new Image().src = url;
+    }
+  }, [wordPictures, words]);
 
   // The round's words are resolved in the background, so their speakers find the sound cached.
   const { prefetchPronunciation } = usePronunciationSettings();
@@ -652,7 +665,13 @@ export function LadderRound({
                     {caption}
                   </p>
                   {card.step === "meet" && (
-                    <MeetScreen s={s} word={word} onSpeak={replay} onNext={advance} />
+                    <MeetScreen
+                      s={s}
+                      word={word}
+                      picture={wordPictures ? wordPictureUrl(word.word) : null}
+                      onSpeak={replay}
+                      onNext={advance}
+                    />
                   )}
                   {card.step === "meaning" && (
                     <ChoiceScreen
@@ -776,11 +795,14 @@ function LadderProgress({
 function MeetScreen({
   s,
   word,
+  picture,
   onSpeak,
   onNext,
 }: {
   s: LadderStrings;
   word: LadderWord;
+  /** The word's drawing (permission wordPictures), or null for none. */
+  picture: string | null;
   onSpeak: () => void;
   onNext: () => void;
 }) {
@@ -790,6 +812,18 @@ function MeetScreen({
   const parts = splitAroundWord(word.sentence, word.word);
   return (
     <>
+      {picture && (
+        // eslint-disable-next-line @next/next/no-img-element -- a small static webp of the site (public/word-pictures), already sized and compressed, so it needs no optimizer.
+        <img
+          src={picture}
+          alt=""
+          aria-hidden="true"
+          width={512}
+          height={512}
+          draggable={false}
+          className="pointer-events-none -mb-2 aspect-square h-[clamp(84px,calc(100svh-590px),208px)] w-auto object-contain select-none"
+        />
+      )}
       <p
         className="text-foreground leading-none font-bold tracking-tight whitespace-nowrap"
         style={{ fontSize: fitWordSize(word.word, "clamp(3.5rem, 2.6rem + 4vw, 5.5rem)") }}
