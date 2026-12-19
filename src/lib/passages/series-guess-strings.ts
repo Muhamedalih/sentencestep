@@ -48,6 +48,11 @@ export interface GuessStrings {
   /** A subscriber need not wait (see SeriesAsk.goOnNow): {n} is the next episode's number. */
   goOnNow: string;
   goOnLater: string;
+  /**
+   * The upgrade pop-up's heading when a free learner presses «Continue to episode N now» (permission
+   * seriesFreeGoOn): {n} is the next episode's number.
+   */
+  goOnPremium: string;
 }
 
 const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
@@ -88,6 +93,7 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     saleHeading: "Open episode {n}: {title}",
     goOnNow: "Continue to episode {n} now",
     goOnLater: "Or wait for tomorrow · your guess opens at its start",
+    goOnPremium: "Episode {n} is for subscribers · open it now with Premium",
   },
   ar: {
     boxGuess: "خمّن ماذا سيحدث",
@@ -126,6 +132,7 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     saleHeading: "افتح الحلقة {n}: {title}",
     goOnNow: "كمّل الحلقة {n} الآن",
     goOnLater: "أو انتظرها غداً · تخمينك ينكشف في أولها",
+    goOnPremium: "الحلقة {n} للمشتركين · افتحها الآن مع Premium",
   },
   es: {
     boxGuess: "Adivina qué pasa",
@@ -165,6 +172,7 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     saleHeading: "Abre el episodio {n}: {title}",
     goOnNow: "Sigue con el episodio {n} ahora",
     goOnLater: "O espéralo mañana · tu respuesta se abre al empezar",
+    goOnPremium: "El episodio {n} es para suscriptores · ábrelo ahora con Premium",
   },
   tr: {
     boxGuess: "Ne olacağını tahmin et",
@@ -204,6 +212,7 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     saleHeading: "{n}. bölümü aç: {title}",
     goOnNow: "{n}. bölüme şimdi devam et",
     goOnLater: "Ya da yarını bekle · tahminin bölümün başında açılır",
+    goOnPremium: "{n}. bölüm abonelere özel · şimdi Premium ile aç",
   },
 };
 

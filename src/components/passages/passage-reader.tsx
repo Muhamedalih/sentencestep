@@ -173,6 +173,8 @@ export function PassageReader({
   const translationDock = useFeatures().rollouts.translationDock;
   // Permission seriesWaitTodayFirst: on the wait, «Continue» today's lesson is the big button.
   const waitTodayFirst = useFeatures().rollouts.seriesWaitTodayFirst;
+  // Permission seriesFreeGoOn: a free learner's «Continue to episode N now» opens the upgrade pop-up.
+  const freeGoOn = useFeatures().rollouts.seriesFreeGoOn;
   // Permission passageFinishFan: on the finish page the bars at the top take the lime of the big number.
   const fanFinish = useFeatures().rollouts.passageFinishFan;
   const keyWords = useMemo(
@@ -949,6 +951,7 @@ export function PassageReader({
           closeLabel={guessStrings(locale).continue}
           onClose={closeGuess}
           todayFirst={waitTodayFirst}
+          freeGoOn={freeGoOn}
           onOpenNext={() => window.location.assign(`/learn/passages/${asks.guess.next}`)}
         />
       )}

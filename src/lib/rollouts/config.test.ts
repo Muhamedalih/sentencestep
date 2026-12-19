@@ -279,6 +279,8 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     wordPictures: false,
 
     seriesWaitTodayFirst: false,
+
+    seriesFreeGoOn: false,
     sceneWordsCalm: false,
     payPagesV2: false,
     payPagesSimple: false,
