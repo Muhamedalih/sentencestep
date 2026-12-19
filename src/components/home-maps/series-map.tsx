@@ -749,6 +749,7 @@ export function SeriesMap({
           }
           dayTasks={sheet === "day" ? tasks : null}
           day={sheet === "day" ? day : null}
+          subscriberNext={Boolean(day?.goOnNow && sheetSeries && day.seriesId === sheetSeries.id)}
           onClose={() => setSheet(null)}
         />
       )}

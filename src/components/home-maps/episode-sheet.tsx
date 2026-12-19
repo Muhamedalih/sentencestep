@@ -40,6 +40,7 @@ export function EpisodeSheet({
   state,
   dayTasks,
   day,
+  subscriberNext = false,
   onClose,
 }: {
   series: MapSeries | null;
@@ -47,6 +48,12 @@ export function EpisodeSheet({
   state: EpisodeNodeState;
   dayTasks: SheetTask[] | null;
   day: TodayEpisode | null;
+  /**
+   * A subscriber on the series of the day's episode (TodayEpisode.goOnNow): its next episode opens
+   * now. Given by the map for any episode tapped, the same rule its circle follows («open for you
+   * now»), since `day` reaches only the sheet of the day's own episode.
+   */
+  subscriberNext?: boolean;
   onClose: () => void;
 }) {
   const { locale } = useLocale();
@@ -92,7 +99,7 @@ export function EpisodeSheet({
   const passage = episode ? `/learn/passages/${episode.passageId}` : null;
   const finished = Boolean(day?.finished);
   // A subscriber's next episode opens now instead of tomorrow (TodayEpisode.goOnNow).
-  const goOnNow = state === "tomorrow" && Boolean(day?.goOnNow && day.seriesId === series?.id);
+  const goOnNow = state === "tomorrow" && subscriberNext;
   const seasonTwo = Boolean(rollouts.seasonEnd && day?.finished && !day.nextPassageId);
   const canRemind = Boolean(
     rollouts.seriesGuess && day?.nextPassageId && guessAnsweredBy(day.nextPassageId),
@@ -199,9 +206,25 @@ export function EpisodeSheet({
             {s.unlock}
           </Link>
         ) : goOnNow && passage ? (
-          <Link href={`${passage}?open=now`} prefetch={false} className={styles.big}>
-            {guessStrings(locale).goOnNow.replace("{n}", String(number))}
-          </Link>
+          <>
+            <Link href={`${passage}?open=now`} prefetch={false} className={styles.big}>
+              {guessStrings(locale).goOnNow.replace("{n}", String(number))}
+            </Link>
+            <p className={styles.bigNote}>{s.orTomorrow}</p>
+          </>
+        ) : state === "tomorrow" && passage ? (
+          // A free learner whose next episode is free tomorrow: it can open now with Premium.
+          <>
+            <Link
+              href="/upgrade"
+              className={styles.big}
+              data-upgrade-next={passage}
+              data-upgrade-title={episode?.title}
+            >
+              {s.openNowPremium(number)}
+            </Link>
+            <p className={styles.bigNote}>{s.orTomorrowFree}</p>
+          </>
         ) : state === "tomorrow" ? (
           <span className={styles.big} data-waiting="">
             {s.opensTomorrow}
