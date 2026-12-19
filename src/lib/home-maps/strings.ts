@@ -41,6 +41,11 @@ export interface HomeMapsStrings {
   unlock: string;
   opensAfter: (n: number) => string;
   opensTomorrow: string;
+  /** A free learner's next episode, free tomorrow: the button opens it now through the plans. */
+  openNowPremium: (n: number) => string;
+  /** The quiet line under «Continue to episode N now» (a subscriber) or the Premium button (a free learner). */
+  orTomorrow: string;
+  orTomorrowFree: string;
   close: string;
   learned: (n: number) => string;
   parts: (n: number) => string;
@@ -96,6 +101,9 @@ const AR: HomeMapsStrings = {
   unlock: "افتح الموسم كله مع Premium",
   opensAfter: (n) => `تُفتح بعد الحلقة ${n}`,
   opensTomorrow: "تُفتح لك غداً",
+  openNowPremium: (n) => `افتح الحلقة ${n} الآن مع Premium`,
+  orTomorrow: "أو انتظرها، تُفتح لك غداً",
+  orTomorrowFree: "أو انتظرها، تُفتح لك مجاناً غداً",
   close: "إغلاق",
   learned: (n) => (n >= 3 && n <= 10 ? "كلمات تعلّمتها" : "كلمة تعلّمتها"),
   parts: (n) => arCount(n, "جزء واحد", "جزآن", "أجزاء", "جزءاً"),
@@ -145,6 +153,9 @@ const EN: HomeMapsStrings = {
   unlock: "Open the whole season with Premium",
   opensAfter: (n) => `Opens after episode ${n}`,
   opensTomorrow: "It opens for you tomorrow",
+  openNowPremium: (n) => `Open episode ${n} now with Premium`,
+  orTomorrow: "Or wait: it opens for you tomorrow",
+  orTomorrowFree: "Or wait: it opens free for you tomorrow",
   close: "Close",
   learned: (n) => (n === 1 ? "word learned" : "words learned"),
   parts: (n) => (n === 1 ? "1 part" : `${n} parts`),
@@ -194,6 +205,9 @@ const ES: HomeMapsStrings = {
   unlock: "Abre toda la temporada con Premium",
   opensAfter: (n) => `Se abre después del episodio ${n}`,
   opensTomorrow: "Se abre mañana",
+  openNowPremium: (n) => `Abre el episodio ${n} ahora con Premium`,
+  orTomorrow: "O espera: se abre mañana",
+  orTomorrowFree: "O espera: se abre gratis mañana",
   close: "Cerrar",
   learned: (n) => (n === 1 ? "palabra aprendida" : "palabras aprendidas"),
   parts: (n) => (n === 1 ? "1 parte" : `${n} partes`),
@@ -243,6 +257,9 @@ const TR: HomeMapsStrings = {
   unlock: "Tüm sezonu Premium ile aç",
   opensAfter: (n) => `Bölüm ${n} bitince açılır`,
   opensTomorrow: "Yarın açılır",
+  openNowPremium: (n) => `${n}. bölümü Premium ile şimdi aç`,
+  orTomorrow: "Ya da bekle: yarın açılır",
+  orTomorrowFree: "Ya da bekle: yarın ücretsiz açılır",
   close: "Kapat",
   learned: () => "kelime öğrendin",
   parts: (n) => `${n} kısım`,

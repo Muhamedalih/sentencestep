@@ -984,6 +984,13 @@
   background: var(--lu-pill, #2a2c31);
   color: var(--lu-mute, #aeb3bd);
 }
+/* The quiet «or wait, it opens tomorrow» under a button that opens the next episode now. */
+.bigNote {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--lu-mute, #aeb3bd);
+}
 .after {
   margin-top: 18px;
   font-size: 14.5px;

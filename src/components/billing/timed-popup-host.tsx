@@ -57,8 +57,8 @@ function guestStillInIntro(): boolean {
  */
 export function TimedPopupHost({
   request,
-  shownKey,
-  noneKey,
+  shownKey: shownBase,
+  noneKey: noneBase,
 }: {
   request: UpgradeModalRequest;
   /** Set once the pop-up has opened in this tab, so it opens once per visit (plus after every finished lesson). */
@@ -67,6 +67,11 @@ export function TimedPopupHost({
   noneKey: string;
 }) {
   const userId = useAuthUserId();
+  // Remembered per account: a «not for you» said to a subscriber (or an admin) must not silence the
+  // pop-up for a free account signed in later in the same tab or installed app, whose visit can last days.
+  const account = userId ?? "guest";
+  const shownKey = `${shownBase}:${account}`;
+  const noneKey = `${noneBase}:${account}`;
   const [opened, setOpened] = useState<Promise<UpgradeModalData | null> | null>(null);
   const openRef = useRef(false);
   openRef.current = opened !== null;
