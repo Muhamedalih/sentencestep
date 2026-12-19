@@ -204,6 +204,7 @@ export function SeriesGuessStage({
   sale,
   adminOpenNow,
   goOnNow,
+  todayFirst,
 }: {
   userId: string;
   guess: SeriesGuess;
@@ -225,6 +226,11 @@ export function SeriesGuessStage({
   adminOpenNow?: boolean;
   /** A subscriber: «Continue to episode N now» under the wait (see SeriesAsk.goOnNow). */
   goOnNow?: boolean;
+  /**
+   * Permission seriesWaitTodayFirst, at the end of an episode: «Continue» (the rest of today's lesson)
+   * is the big button and «Continue to episode N now» the small link under it.
+   */
+  todayFirst?: boolean;
 }) {
   const { locale } = useLocale();
   const strings = guessStrings(locale);
@@ -339,6 +345,7 @@ export function SeriesGuessStage({
           ring={sounds.bell}
           adminOpenNow={adminOpenNow}
           goOnNumber={goOnNow ? place.number + 1 : null}
+          todayFirst={todayFirst}
         />
       )}
     </Overlay>
@@ -355,6 +362,7 @@ function Wait({
   ring,
   adminOpenNow,
   goOnNumber,
+  todayFirst,
 }: {
   guess: SeriesGuess;
   tomorrow: boolean;
@@ -366,6 +374,7 @@ function Wait({
   adminOpenNow?: boolean;
   /** The next episode's number, when this learner may open it now; null to wait. */
   goOnNumber: number | null;
+  todayFirst?: boolean;
 }) {
   const { locale } = useLocale();
   const strings = guessStrings(locale);
@@ -545,14 +554,30 @@ function Wait({
           )}
         </div>
       )}
-      {closed && goOnNumber !== null ? (
-        <GoOnNow next={guess.next} number={goOnNumber} />
+      {closed && goOnNumber !== null && todayFirst ? (
+        // Today's lesson first: «Continue» is the big button, the next episode the small link.
+        <>
+          <BigButton label={closeLabel} onClick={onClose} />
+          <button
+            type="button"
+            className={styles.link}
+            onClick={() => window.location.assign(`/learn/passages/${guess.next}?open=now`)}
+          >
+            <span dir="auto">{strings.goOnNow.replace("{n}", String(goOnNumber))}</span>
+          </button>
+        </>
       ) : (
-        closed && adminOpenNow && <AdminOpenNow next={guess.next} />
+        <>
+          {closed && goOnNumber !== null ? (
+            <GoOnNow next={guess.next} number={goOnNumber} />
+          ) : (
+            closed && adminOpenNow && <AdminOpenNow next={guess.next} />
+          )}
+          <button type="button" className={styles.link} onClick={onClose}>
+            <span dir="auto">{closeLabel}</span>
+          </button>
+        </>
       )}
-      <button type="button" className={styles.link} onClick={onClose}>
-        <span dir="auto">{closeLabel}</span>
-      </button>
     </>
   );
 }
@@ -580,20 +605,36 @@ function AdminOpenNow({ next }: { next: string }) {
 function GoOnNow({ next, number }: { next: string; number: number }) {
   const { locale } = useLocale();
   const strings = guessStrings(locale);
+  return (
+    <BigButton
+      label={strings.goOnNow.replace("{n}", String(number))}
+      hint={strings.goOnLater}
+      onClick={() => window.location.assign(`/learn/passages/${next}?open=now`)}
+    />
+  );
+}
+
+/** The round button with an arrow under the wait, and an optional small line under it. */
+function BigButton({
+  label,
+  hint,
+  onClick,
+}: {
+  label: string;
+  hint?: string;
+  onClick: () => void;
+}) {
+  const { locale } = useLocale();
   const rtl = locale === "ar";
   return (
     <div className={styles.goOn}>
-      <button
-        type="button"
-        dir={rtl ? "rtl" : "ltr"}
-        onClick={() => window.location.assign(`/learn/passages/${next}?open=now`)}
-      >
-        {strings.goOnNow.replace("{n}", String(number))}
+      <button type="button" dir={rtl ? "rtl" : "ltr"} onClick={onClick}>
+        {label}
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d={rtl ? "M13 8H3M7 4L3 8l4 4" : "M3 8h10M9 4l4 4-4 4"} />
         </svg>
       </button>
-      <small dir="auto">{strings.goOnLater}</small>
+      {hint && <small dir="auto">{hint}</small>}
     </div>
   );
 }

@@ -148,6 +148,7 @@ export const ROLLOUT_IDS = [
   "walletGift",
   "sparkIdentity",
   "wordPictures",
+  "seriesWaitTodayFirst",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1902,6 +1903,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "The drawings were made free with FLUX.1 schnell (Apache 2.0) from our own descriptions, so no one else holds rights to them. They are files of the site (public/word-pictures), so no read or request to the database is added.",
       "The drawing shrinks on short screens so the page still fits without scrolling.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  seriesWaitTodayFirst: {
+    id: "seriesWaitTodayFirst",
+    audience: "learner",
+    title:
+      "Series wait: «Continue» today's lesson is the big button, the next episode the small link",
+    description:
+      "On the wait after a series episode, for a subscriber who may go on to the next episode at once: the two ways on swap places. The big round button is now «Continue» (the rest of today's lesson: the writing, then the words), and «Continue to episode N now» becomes the small underlined link under it. The line «Or wait for tomorrow · your guess opens at its start» is left out.",
+    notes: [
+      "Only the wait at the end of an episode changes; free learners, the closed episode's own page and the guess are unchanged.",
+      "No read or request is added: both buttons go where they went before.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
