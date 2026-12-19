@@ -150,6 +150,7 @@ export const ROLLOUT_IDS = [
   "sparkIdentity",
   "wordPictures",
   "seriesWaitTodayFirst",
+  "seriesFreeGoOn",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1932,6 +1933,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Only the wait at the end of an episode changes; free learners, the closed episode's own page and the guess are unchanged.",
       "No read or request is added: both buttons go where they went before.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  seriesFreeGoOn: {
+    id: "seriesFreeGoOn",
+    audience: "learner",
+    title:
+      "Series wait: free learners also get «Continue to episode N now», which opens the upgrade pop-up",
+    description:
+      "On the wait after a series episode, a free learner whose next episode opens free tomorrow also sees the small link «Continue to episode N now» under the big «Continue» (as subscribers do). Pressing it opens the upgrade pop-up at once, headed «Episode N is for subscribers · open it now with Premium»; after paying, the plans lead back to that episode. Closing the pop-up leaves the wait as it was.",
+    notes: [
+      "Needs “seriesWaitTodayFirst” open too (the link sits in that layout). Subscribers and the closed episode's own page are unchanged.",
+      "Presses are counted on UPGRADE_VIEWED with the source word episode_go_on. No read or request is added to the wait.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page. Admins are counted as subscribers here, so to see it yourself add a free test account under «Specific people».",
     ],
   },
 };

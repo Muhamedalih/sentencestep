@@ -20,7 +20,7 @@ import {
   recordSeriesGuessAction,
   setSeriesReminderAction,
 } from "@/lib/passages/series-guess-actions";
-import { EPISODE_LOCK_SOURCE } from "@/lib/premium-strip/source";
+import { EPISODE_LOCK_SOURCE, GO_ON_SOURCE } from "@/lib/premium-strip/source";
 import { guessStrings } from "@/lib/passages/series-guess-strings";
 import { trackPushAskAction } from "@/lib/push/ask-actions";
 import { pushAskStrings } from "@/lib/push/ask-strings";
@@ -205,6 +205,7 @@ export function SeriesGuessStage({
   adminOpenNow,
   goOnNow,
   todayFirst,
+  freeGoOn,
 }: {
   userId: string;
   guess: SeriesGuess;
@@ -231,6 +232,11 @@ export function SeriesGuessStage({
    * is the big button and «Continue to episode N now» the small link under it.
    */
   todayFirst?: boolean;
+  /**
+   * Permission seriesFreeGoOn: a free learner (no goOnNow, no sale) also gets the small «Continue to
+   * episode N now» link, which opens the upgrade pop-up.
+   */
+  freeGoOn?: boolean;
 }) {
   const { locale } = useLocale();
   const strings = guessStrings(locale);
@@ -346,6 +352,8 @@ export function SeriesGuessStage({
           adminOpenNow={adminOpenNow}
           goOnNumber={goOnNow ? place.number + 1 : null}
           todayFirst={todayFirst}
+          premiumNumber={freeGoOn && !goOnNow && !adminOpenNow ? place.number + 1 : null}
+          paying={paying}
         />
       )}
     </Overlay>
@@ -363,6 +371,8 @@ function Wait({
   adminOpenNow,
   goOnNumber,
   todayFirst,
+  premiumNumber,
+  paying,
 }: {
   guess: SeriesGuess;
   tomorrow: boolean;
@@ -375,6 +385,10 @@ function Wait({
   /** The next episode's number, when this learner may open it now; null to wait. */
   goOnNumber: number | null;
   todayFirst?: boolean;
+  /** A free learner (permission seriesFreeGoOn): the next episode's number, whose link opens the upgrade pop-up. */
+  premiumNumber: number | null;
+  /** Set while the upgrade pop-up is open, so Escape closes the pop-up only. */
+  paying: { current: boolean };
 }) {
   const { locale } = useLocale();
   const strings = guessStrings(locale);
@@ -446,7 +460,38 @@ function Wait({
   const rtl = locale === "ar" ? "rtl" : "ltr";
   const picked = parseClock(typed);
   // Permission seriesWaitFit: a small book beside the countdown, so the wait fits one phone screen.
-  const fit = useFeatures().rollouts.seriesWaitFit;
+  const features = useFeatures();
+  const fit = features.rollouts.seriesWaitFit;
+  // The next episode's number on the small link: a subscriber opens it, a free learner meets the plans.
+  const linkNumber = goOnNumber ?? premiumNumber;
+  const [upgrade, setUpgrade] = useState<{
+    request: UpgradeModalRequest;
+    data: ReturnType<typeof startUpgradeModalLoad>;
+  } | null>(null);
+  const openPlans = (number: number) => {
+    const href = `/upgrade?src=${GO_ON_SOURCE}&next=${encodeURIComponent(`/learn/passages/${guess.next}`)}`;
+    if (!features.rollouts.upgradeModal) {
+      window.location.assign(href);
+      return;
+    }
+    const request: UpgradeModalRequest = {
+      search: href.slice("/upgrade".length),
+      next: `/learn/passages/${guess.next}`,
+      title: null,
+      fallbackHref: href,
+      heading: strings.goOnPremium.replace("{n}", String(number)),
+      startAt: "pay",
+    };
+    paying.current = true;
+    setUpgrade({ request, data: startUpgradeModalLoad(request) });
+  };
+  const closePlans = () => {
+    setUpgrade(null);
+    // After this key press has also reached the stage's own Escape (on the window), which it must not close.
+    window.setTimeout(() => {
+      paying.current = false;
+    }, 0);
+  };
 
   return (
     <>
@@ -554,17 +599,28 @@ function Wait({
           )}
         </div>
       )}
-      {closed && goOnNumber !== null && todayFirst ? (
+      {closed && linkNumber !== null && todayFirst ? (
         // Today's lesson first: «Continue» is the big button, the next episode the small link.
         <>
           <BigButton label={closeLabel} onClick={onClose} />
           <button
             type="button"
             className={styles.link}
-            onClick={() => window.location.assign(`/learn/passages/${guess.next}?open=now`)}
+            onClick={() =>
+              goOnNumber !== null
+                ? window.location.assign(`/learn/passages/${guess.next}?open=now`)
+                : openPlans(linkNumber)
+            }
           >
-            <span dir="auto">{strings.goOnNow.replace("{n}", String(goOnNumber))}</span>
+            <span dir="auto">{strings.goOnNow.replace("{n}", String(linkNumber))}</span>
           </button>
+          {upgrade && (
+            <UpgradeModal
+              request={upgrade.request}
+              dataPromise={upgrade.data}
+              onClose={closePlans}
+            />
+          )}
         </>
       ) : (
         <>

@@ -85,9 +85,12 @@ export type AnalyticsEvent =
         | GateSource
         | Record<string, never>
         /** Opened with the button of Home's Premium strip (see premium-strip/source); Admin > Premium strip counts these. */
-        | { src?: "home_strip" | "episode_lock" }
+        | { src?: "home_strip" | "episode_lock" | "episode_go_on" }
         /** Opened as the pop-up of the "upgradeModal" permission instead of the page: `surface` says so, next to the lock words when the press came from a lock card. */
-        | ({ surface: "modal"; src?: "home_strip" | "episode_lock" } & Partial<GateSource>)
+        | ({
+            surface: "modal";
+            src?: "home_strip" | "episode_lock" | "episode_go_on";
+          } & Partial<GateSource>)
         /** The Black Friday pop-up (permission blackFriday) was shown; Admin > Black Friday counts these. */
         | { surface: "black_friday"; src?: string }
         /** The subscribe reminder (permission subscribeReminder) was shown; Admin > Subscribe reminder counts these. */
