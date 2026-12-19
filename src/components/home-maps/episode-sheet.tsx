@@ -97,6 +97,9 @@ export function EpisodeSheet({
     }));
   const now = dayTasks?.find((task) => task.state === "now") ?? null;
   const passage = episode ? `/learn/passages/${episode.passageId}` : null;
+  // Straight to the plans page (never the pop-up, which opened under this sheet): after paying, its
+  // confirmation leads back to this episode (`next`, checked again by safeLessonPath).
+  const plansHref = passage ? `/upgrade?next=${encodeURIComponent(passage)}` : "/upgrade";
   const finished = Boolean(day?.finished);
   // A subscriber's next episode opens now instead of tomorrow (TodayEpisode.goOnNow).
   const goOnNow = state === "tomorrow" && subscriberNext;
@@ -197,12 +200,7 @@ export function EpisodeSheet({
               : s.startWith(now.name)}
           </Link>
         ) : state === "premium" ? (
-          <Link
-            href="/upgrade"
-            className={styles.big}
-            data-upgrade-next={passage ?? undefined}
-            data-upgrade-title={episode?.title}
-          >
+          <Link href={plansHref} className={styles.big} data-no-upgrade-modal="">
             {s.unlock}
           </Link>
         ) : goOnNow && passage ? (
@@ -215,12 +213,7 @@ export function EpisodeSheet({
         ) : state === "tomorrow" && passage ? (
           // A free learner whose next episode is free tomorrow: it can open now with Premium.
           <>
-            <Link
-              href="/upgrade"
-              className={styles.big}
-              data-upgrade-next={passage}
-              data-upgrade-title={episode?.title}
-            >
+            <Link href={plansHref} className={styles.big} data-no-upgrade-modal="">
               {s.openNowPremium(number)}
             </Link>
             <p className={styles.bigNote}>{s.orTomorrowFree}</p>
