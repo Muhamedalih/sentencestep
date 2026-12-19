@@ -821,7 +821,10 @@ function MeetScreen({
           width={512}
           height={512}
           draggable={false}
-          className="pointer-events-none -mb-2 aspect-square h-[clamp(84px,calc(100svh-590px),208px)] w-auto object-contain select-none"
+          // Measured live on a 674 px tall laptop window: the screen without the drawing takes about 545 px
+          // (a phone about 610 px by estimate: its bar takes two rows and the sentence wraps), so the drawing takes
+          // what is left between 96 and 220 px, and steps aside on a window too short for even 96 px.
+          className="pointer-events-none -mb-2 aspect-square h-[clamp(96px,calc(100svh-550px),220px)] w-auto object-contain select-none max-md:h-[clamp(96px,calc(100svh-610px),200px)] md:[@media(max-height:645px)]:hidden max-md:[@media(max-height:705px)]:hidden"
         />
       )}
       <p
