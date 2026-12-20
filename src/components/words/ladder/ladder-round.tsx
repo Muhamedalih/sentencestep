@@ -382,7 +382,14 @@ export function LadderRound({
   const answered = useCallback(
     (correct: boolean) => {
       streakHit(correct);
-      onAnswerRef.current?.(correct, live.current.card?.wordId ?? null, live.current.card?.step ?? null);
+      // A look back at a screen already played is not a new answer.
+      if (live.current.pos >= live.current.reach) {
+        onAnswerRef.current?.(
+          correct,
+          live.current.card?.wordId ?? null,
+          live.current.card?.step ?? null,
+        );
+      }
       if (correct) {
         playSentenceComplete(resolveSectionSentenceCompleteSound(typingSoundSettings, "wordLists"));
       } else {
