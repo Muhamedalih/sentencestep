@@ -97,6 +97,8 @@ export function meaningsFor(word: { id: string; ar: string }, stage: number, see
 /** A counted stage's quick check: 10 of its words; it stays counted with 8 right. */
 export const STAGE_CHECK_SIZE = 10;
 export const STAGE_CHECK_PASS = 8;
+/** The current stage can be skipped with 9 of 10 right (the plan's «more than 90%»). */
+export const STAGE_JUMP_PASS = 9;
 
 export function stageCheckQuestions(stage: number): PlacementQuestion[] {
   return seededShuffle(CORE[stage - 1]!.words, `check:${stage}`)

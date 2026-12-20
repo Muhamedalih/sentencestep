@@ -12,6 +12,7 @@ import { CORE_STAGE_COUNT, coverageAfterStage } from "@/lib/core-1000/model";
 import {
   PLACEMENT_TOTAL,
   STAGE_CHECK_PASS,
+  STAGE_JUMP_PASS,
   nextQuestion,
   stageCheckQuestions,
   placementOutcome,
@@ -45,12 +46,15 @@ export function CorePlacement({
   onDone,
   onClose,
   stageCheck,
+  jump = false,
   onChecked,
 }: {
   onDone: (passed: number) => void;
   onClose: () => void;
   /** A counted stage's quick check (10 of its words) instead of the level check. */
   stageCheck?: number;
+  /** The check is a jump: the learner's current stage, counted for them if they pass. */
+  jump?: boolean;
   /** The quick check's answer: whether the stage stays counted. */
   onChecked?: (kept: boolean) => void;
 }) {
@@ -204,14 +208,29 @@ export function CorePlacement({
 
   if (checkList && stageCheck) {
     const right = answers.filter((one) => one.ok).length;
-    const kept = right >= STAGE_CHECK_PASS;
+    const pass = jump ? STAGE_JUMP_PASS : STAGE_CHECK_PASS;
+    const kept = right >= pass;
     return (
       <div className={`${styles.root} ${styles.layer}`} role="dialog" aria-modal="true">
         <LockBodyScroll />
         <div className={styles.plc} dir={ar ? "rtl" : "ltr"}>
-          <div className={styles.lvlK}>{s.checkTitle(stageCheck)}</div>
-          <h2>{kept ? s.checkKept : s.checkBack(stageCheck)}</h2>
-          <p className={styles.note}>{s.checkScore(right, answers.length, STAGE_CHECK_PASS)}</p>
+          <div className={styles.lvlK}>
+            {jump ? s.jumpTitle(stageCheck) : s.checkTitle(stageCheck)}
+          </div>
+          <h2>
+            {jump
+              ? kept
+                ? s.jumpKept(stageCheck)
+                : s.jumpStay(stageCheck)
+              : kept
+                ? s.checkKept
+                : s.checkBack(stageCheck)}
+          </h2>
+          <p className={styles.note}>
+            {jump
+              ? s.jumpScore(right, answers.length, pass)
+              : s.checkScore(right, answers.length, pass)}
+          </p>
           <div className={styles.sp} />
           <button
             type="button"
