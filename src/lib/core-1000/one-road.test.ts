@@ -69,3 +69,21 @@ test("one grammar stop after each part, taken in turn from the stations", () => 
   );
   assert.deepEqual(roadStops([], () => 0), []);
 });
+
+test("two easy rounds in a row offer the jump once", async () => {
+  const store = new Map<string, string>();
+  (globalThis as { localStorage?: unknown }).localStorage = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+  };
+  const { recordRound, jumpOffer, markJumpOffered } = await import("./easy-rounds");
+  recordRound(4, 19, 20);
+  assert.equal(jumpOffer(), null);
+  recordRound(4, 10, 20);
+  recordRound(4, 20, 20);
+  assert.equal(jumpOffer(), null);
+  recordRound(4, 20, 20);
+  assert.equal(jumpOffer(), 4);
+  markJumpOffered(4);
+  assert.equal(jumpOffer(), null);
+});
