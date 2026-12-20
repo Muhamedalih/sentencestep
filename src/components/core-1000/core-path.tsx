@@ -1,0 +1,407 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
+import { useLocale } from "@/components/providers/locale-provider";
+import { MapIcon } from "@/components/home-maps/icons";
+import {
+  CORE,
+  CORE_STAGE_COUNT,
+  CORE_WORDS,
+  coreStage,
+  coverageAfterStage,
+  coverageOf,
+  currentStage,
+  knownInStage,
+  stageHref,
+  stageSets,
+  type CoreSetView,
+  type CoreStage,
+} from "@/lib/core-1000/model";
+import { coreStrings, pctText } from "@/lib/core-1000/strings";
+
+import { CoreCard } from "./core-card";
+import { CoreFinish } from "./core-finish";
+import { CorePlacement } from "./core-placement";
+import { CoreSheet } from "./core-sheet";
+import styles from "./core.module.css";
+import { useCoreProgress } from "./use-core-progress";
+
+/** The road's frame and its sway, as on screen B of the approved plan (359 wide). */
+const WIDTH = 359;
+const SWAY = [180, 258, 288, 258, 180, 102, 72, 102];
+const STEP = 92;
+const PART_ROOM = 66;
+const NOW_ROOM = 46;
+const FIRST = 98;
+const pct = (x: number) => `${((x / WIDTH) * 100).toFixed(2)}%`;
+
+function Check() {
+  return <MapIcon name="check" size={26} />;
+}
+
+function Road({
+  stage,
+  views,
+  onPick,
+}: {
+  stage: CoreStage;
+  views: CoreSetView[];
+  onPick: (view: CoreSetView) => void;
+}) {
+  const { locale } = useLocale();
+  const s = coreStrings(locale);
+  const ar = locale === "ar";
+  const nowRef = useRef<HTMLButtonElement>(null);
+
+  let y = FIRST;
+  const places = views.map((view, index) => {
+    if (index > 0) y += STEP + (view.set.n === 1 ? PART_ROOM : 0);
+    if (view.state === "now") y += NOW_ROOM;
+    return { x: SWAY[index % SWAY.length]!, y };
+  });
+  const height = (places.at(-1)?.y ?? 0) + 110;
+  const nowAt = views.findIndex((view) => view.state === "now");
+  const litTo =
+    nowAt === -1 ? (views.every((v) => v.state !== "locked") ? views.length - 1 : 0) : nowAt;
+  const points = places.map((p) => `${p.x} ${p.y}`);
+  const track = `M${points.join(" L")}`;
+  const lit = litTo > 0 ? `M${points.slice(0, litTo + 1).join(" L")}` : null;
+
+  useEffect(() => {
+    const node = nowRef.current;
+    if (!node) return;
+    const box = node.getBoundingClientRect();
+    if (box.top > window.innerHeight * 0.8) {
+      node.scrollIntoView({ block: "center", behavior: "auto" });
+    }
+  }, [stage.n]);
+
+  return (
+    <div className={styles.path} style={{ height }}>
+      <svg
+        className={styles.track}
+        viewBox={`0 0 ${WIDTH} ${height}`}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          d={track}
+          stroke="var(--c-track)"
+          strokeWidth="12"
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+        {lit && (
+          <path
+            d={lit}
+            stroke="#2f7d4a"
+            strokeWidth="12"
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        )}
+      </svg>
+      {stage.parts.map((part) => {
+        const first = views.findIndex((view) => view.set.part === part.n);
+        const at = places[first]!;
+        const nowRoom = views[first]!.state === "now" ? NOW_ROOM : 0;
+        return (
+          <div
+            key={part.n}
+            className={styles.ph}
+            style={{ top: at.y - 64 - nowRoom }}
+            dir={ar ? "rtl" : "ltr"}
+          >
+            <b>{ar ? part.titleAr : part.title}</b>
+            <span>{s.partLine(part.n)}</span>
+          </div>
+        );
+      })}
+      {views.map((view, index) => {
+        const { x, y } = places[index]!;
+        const { set, state } = view;
+        const label = `${s.sheetTitle(set.stage, set.part, set.n)}: ${set.words
+          .map((word) => word.word)
+          .join(", ")}`;
+        return (
+          <span key={`${set.part}-${set.n}`}>
+            <button
+              ref={state === "now" ? nowRef : undefined}
+              type="button"
+              className={styles.n}
+              data-state={state}
+              style={{ left: pct(x), top: y }}
+              title={set.words.map((word) => word.word).join(", ")}
+              aria-label={label}
+              onClick={() => onPick(view)}
+            >
+              {state === "done" || state === "auto" ? (
+                <Check />
+              ) : state === "now" ? (
+                <span className={styles.nw}>{set.index}</span>
+              ) : state === "locked" ? (
+                <MapIcon name="lock" size={22} />
+              ) : (
+                set.index
+              )}
+              {view.fromTopics > 0 && state !== "auto" && state !== "locked" && (
+                <em>{view.fromTopics}✓</em>
+              )}
+            </button>
+            {state === "now" && (
+              <span
+                className={styles.bubble}
+                style={{ left: pct(x), top: y - 50 }}
+                dir={ar ? "rtl" : "ltr"}
+              >
+                {view.fresh.length < set.words.length - view.fromTopics
+                  ? s.bubbleGoOn
+                  : s.bubbleStart}
+                <small>{s.setWords(view.fresh.length)}</small>
+              </span>
+            )}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Screen B of «الأساس» (permission core1000): one stage as a winding road of its 20 sets (or every stage
+ * as a list), the sheet a set opens (C), a stage's finish (D) and the placement check (E), offered once.
+ */
+export function CorePath({
+  initialStage,
+  canPremium,
+}: {
+  initialStage: number | null;
+  canPremium: boolean;
+}) {
+  const { locale } = useLocale();
+  const s = coreStrings(locale);
+  const ar = locale === "ar";
+  const dir = ar ? "rtl" : "ltr";
+  const router = useRouter();
+  const { isLoaded, completed, known, local, setLocal } = useCoreProgress();
+  const [view, setView] = useState<"stage" | "all">("stage");
+  const [picked, setPicked] = useState<CoreSetView | null>(null);
+  const [asking, setAsking] = useState(false);
+  const [placing, setPlacing] = useState(false);
+  const [finish, setFinish] = useState<{ stage: number; before: number; after: number } | null>(
+    null,
+  );
+
+  const mine = currentStage(known);
+  const shownN = initialStage ?? mine?.n ?? CORE_STAGE_COUNT;
+  const stage = coreStage(shownN) ?? CORE[0]!;
+  const locked = !stage.free && !canPremium;
+  const views = useMemo(
+    () => stageSets(stage, completed, known, locked),
+    [stage, completed, known, locked],
+  );
+
+  // Once the progress is known: a stage finished here and not celebrated yet opens its finish; a
+  // learner who has not started is offered the placement check, once.
+  const checked = useRef(false);
+  useEffect(() => {
+    if (!isLoaded || checked.current) return;
+    checked.current = true;
+    const fresh = CORE.filter(
+      (one) =>
+        knownInStage(one, known) === one.words.length &&
+        one.n > local.passed &&
+        !local.celebrated.includes(one.n) &&
+        one.words.some((word) => completed.has(word.id)),
+    );
+    const last = fresh.at(-1);
+    if (last) {
+      const without = new Set(known);
+      for (const word of last.words) without.delete(word.id);
+      setFinish({ stage: last.n, before: coverageOf(without), after: coverageOf(known) });
+      setLocal({ celebrated: [...local.celebrated, ...fresh.map((one) => one.n)] });
+      return;
+    }
+    const started = CORE_WORDS.some((word) => completed.has(word.id));
+    if (!local.offered && !started && local.passed === 0) setAsking(true);
+  }, [isLoaded, known, completed, local, setLocal]);
+
+  const coverage = coverageOf(known);
+  const from = coverageAfterStage(stage.n - 1);
+  const to = coverageAfterStage(stage.n);
+
+  return (
+    <div className={`${styles.root} ${styles.page}`}>
+      <div className={styles.head} dir={dir}>
+        <Link href="/learn/word-lists" prefetch={false}>
+          {ar ? "›" : "‹"} {s.short}
+        </Link>
+      </div>
+      <nav className={styles.tabs} dir={dir} aria-label={s.title}>
+        <button
+          type="button"
+          data-on={view === "stage" ? "" : undefined}
+          onClick={() => setView("stage")}
+        >
+          {s.stageTab(stage.n)}
+        </button>
+        <button
+          type="button"
+          data-on={view === "all" ? "" : undefined}
+          onClick={() => setView("all")}
+        >
+          {s.allStages}
+        </button>
+      </nav>
+
+      {view === "all" ? (
+        <div className={styles.stages}>
+          <CoreCard />
+          {CORE.map((one) => {
+            const count = knownInStage(one, known);
+            const state = count === one.words.length ? "done" : one.n === mine?.n ? "now" : "next";
+            return (
+              <Link
+                key={one.n}
+                href={stageHref(one.n)}
+                prefetch={false}
+                className={styles.stageRow}
+                data-state={state}
+                dir={dir}
+                onClick={() => setView("stage")}
+              >
+                <span className={styles.num}>{state === "done" ? <Check /> : one.n}</span>
+                <span className={styles.tx}>
+                  <b>{s.stageTitle(one.n, ar ? one.titleAr : one.title)}</b>
+                  <small>
+                    {s.wordsOf(count, one.words.length)}
+                    {!one.free && !canPremium ? ` · ${s.premium}` : ""}
+                  </small>
+                </span>
+                <span className={styles.pc}>{pctText(coverageAfterStage(one.n))}</span>
+              </Link>
+            );
+          })}
+          <button type="button" className={styles.again} onClick={() => setPlacing(true)}>
+            {s.placeAgain}
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className={styles.sbanner} dir={dir}>
+            <div className={styles.t}>
+              <b>{s.stageTitle(stage.n, ar ? stage.titleAr : stage.title)}</b>
+              <small>
+                {s.stageMeta}
+                {locked ? ` · ${s.premium}` : ""}
+              </small>
+            </div>
+            <span className={styles.pc}>
+              {pctText(from)} → {pctText(to)}
+            </span>
+          </div>
+          <Road stage={stage} views={views} onPick={setPicked} />
+          <div className={styles.legend} dir={dir}>
+            <span>
+              <i style={{ background: "var(--c-ok)" }} />
+              {s.legendDone}
+            </span>
+            <span>
+              <i style={{ background: "var(--c-auto)", outline: "2px dashed var(--c-ok)" }} />
+              {s.legendAuto}
+            </span>
+            <span>
+              <i style={{ background: "var(--c-blue)" }} />
+              {s.legendNow}
+            </span>
+            <span>
+              <i style={{ background: "var(--c-next)" }} />
+              {s.legendNext}
+            </span>
+          </div>
+          <p className={styles.legend} dir={dir}>
+            {s.understand(pctText(coverage))}
+          </p>
+        </>
+      )}
+
+      {picked && (
+        <CoreSheet
+          view={picked}
+          part={stage.parts[picked.set.part - 1]!}
+          completed={completed}
+          onClose={() => setPicked(null)}
+        />
+      )}
+
+      {asking && !placing && (
+        <div className={styles.root}>
+          <div className={styles.veil} onClick={() => setAsking(false)} aria-hidden="true" />
+          <div className={styles.sheet} role="dialog" aria-modal="true" dir={dir}>
+            <div className={styles.grab} />
+            <div className={styles.ask}>
+              <h3>{s.placeAsk}</h3>
+              <p>{s.placeAskNote}</p>
+            </div>
+            <button
+              type="button"
+              className={styles.btn}
+              data-tone="p"
+              onClick={() => {
+                setLocal({ offered: true });
+                setAsking(false);
+                setPlacing(true);
+              }}
+            >
+              {s.placeYes}
+            </button>
+            <button
+              type="button"
+              className={styles.btn}
+              data-tone="q"
+              onClick={() => {
+                setLocal({ offered: true });
+                setAsking(false);
+              }}
+            >
+              {s.placeNo}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {placing && (
+        <CorePlacement
+          onClose={() => setPlacing(false)}
+          onDone={(passed) => {
+            const celebrated = CORE.filter((one) => one.n <= passed).map((one) => one.n);
+            setLocal({
+              passed,
+              offered: true,
+              celebrated: [...new Set([...local.celebrated, ...celebrated])],
+            });
+            setPlacing(false);
+            setView("stage");
+            router.replace(stageHref(Math.min(CORE_STAGE_COUNT, passed + 1)), { scroll: false });
+          }}
+        />
+      )}
+
+      {finish && (
+        <CoreFinish
+          stage={finish.stage}
+          before={finish.before}
+          after={finish.after}
+          onClose={() => setFinish(null)}
+        />
+      )}
+    </div>
+  );
+}

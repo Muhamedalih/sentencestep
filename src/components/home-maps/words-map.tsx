@@ -3,6 +3,7 @@
 import { startTransition, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 
+import { CoreCardSlot } from "@/components/core-1000/core-card-slot";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useSharedProgress } from "@/components/providers/progress-provider";
@@ -579,6 +580,8 @@ export function WordsMap({
 
   return (
     <>
+      {/* «الأساس: أهم 1000 كلمة» (permission core1000) stands first; the topics follow it as enrichment. */}
+      {rollouts.core1000 && <CoreCardSlot fromSession className="mb-4" />}
       {duo ? (
         banner
       ) : (

@@ -61,6 +61,8 @@ export async function fetchWordGroupSummaries(locale?: SupportLocale): Promise<W
     .select("*, vocabulary_words(id)")
     .eq("status", "published")
     .not("id", "like", "de-%")
+    // «الأساس»'s parts (core-..., permission core1000) have their own path, never a place among the topics.
+    .not("id", "like", "core-%")
     .order("order_index")
     // The ids in the topic's own order: the phone's words map cuts them into parts of five.
     .order("order_index", { referencedTable: "vocabulary_words" });
@@ -90,7 +92,7 @@ export async function fetchDraftWordGroupSummaries(
   const { data, error } = await (
     language === "de"
       ? base.like("id", "de-%")
-      : base.not("id", "like", "de-%").not("id", "like", "passage-%")
+      : base.not("id", "like", "de-%").not("id", "like", "passage-%").not("id", "like", "core-%")
   ).order("order_index");
   if (error) throw error;
   const drafts = await summarizeGroups((data ?? []) as unknown as GroupWithWordIds[], locale);

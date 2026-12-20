@@ -271,6 +271,13 @@ export function LadderRound({
     for (const item of words) {
       // A German word carries its own voice (the woman's or the man's), see german-voice-pair.ts.
       const voice = item.voiceId ?? (item.topic ? item.topic.voiceId : voiceId);
+      // «الأساس»: the question steps' voice too, so both are ready when the round reaches them.
+      if (item.stepVoiceId)
+        prefetchPronunciation({
+          contentType: "word",
+          contentId: item.id,
+          voiceId: item.stepVoiceId,
+        });
       if ((item.audioUrl && !item.voiceId) || !voice) continue;
       prefetchPronunciation({ contentType: "word", contentId: item.id, voiceId: voice });
     }
@@ -473,7 +480,10 @@ export function LadderRound({
   // A German topic has two voices (see german-voice-pair.ts), each word spoken by one of them in every step:
   // the word carries its own voice, set when the round was built. Every other topic is unchanged.
   const topicVoice = word?.topic ? word.topic.voiceId : voiceId;
-  const speaker = word?.voiceId ?? topicVoice;
+  // «الأساس» (stepVoiceId): the man asks the question steps (meaning, hearing test), the woman says the
+  // word on the others, so each word is heard in both voices.
+  const questionStep = step === "meaning" || step === "listen";
+  const speaker = (questionStep && word?.stepVoiceId) || (word?.voiceId ?? topicVoice);
   const speakerIsOwn = speaker !== topicVoice;
   const replay = useCallback(() => settingsRef.current?.replay(), []);
 

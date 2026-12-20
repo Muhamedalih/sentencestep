@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { VocabularyPractice } from "@/components/learning/vocabulary-practice";
+import { CoreSetRound } from "@/components/core-1000/core-set-round";
 import { LadderGroup } from "@/components/words/ladder/ladder-group";
 import { WordGroupLockScreen } from "@/components/learning/word-group-lock-screen";
 import { WordGroupUnavailable } from "@/components/learning/word-group-unavailable";
@@ -10,6 +11,7 @@ import { getDefaultPronunciationVoiceId } from "@/lib/admin/voices-queries";
 import { hasPremiumAccess } from "@/lib/billing/access";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
+import { parseCoreGroupId } from "@/lib/core-1000/model";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { buildLadderWords } from "@/lib/word-ladder/build";
 import { loadSpellingChecks } from "@/lib/word-ladder/load";
@@ -68,10 +70,22 @@ export default async function WordGroupPracticePage({
   searchParams,
 }: {
   params: Promise<{ groupId: string }>;
-  searchParams: Promise<{ scope?: string; round?: string; part?: string }>;
+  searchParams: Promise<{
+    scope?: string;
+    round?: string;
+    part?: string;
+    set?: string;
+    review?: string;
+  }>;
 }) {
   const { groupId } = await params;
-  const { scope: rawScope, round: rawRound, part: rawPart } = await searchParams;
+  const {
+    scope: rawScope,
+    round: rawRound,
+    part: rawPart,
+    set: rawSet,
+    review: rawReview,
+  } = await searchParams;
   // The redesign is admin-controlled (see getWordsRedesignEnabled); `weak` is part of it.
   const redesign = await getWordsRedesignEnabled();
   const requestedScope = practiceScope(rawScope);
@@ -119,6 +133,28 @@ export default async function WordGroupPracticePage({
       getDefaultPronunciationVoiceId(),
     ]);
     const voiceId = await resolveWordGroupPlaybackVoiceId(group, defaultVoiceId);
+    // A part of «الأساس» (permission core1000) is played one set of five at a time, from its road.
+    const core = parseCoreGroupId(group.id);
+    if (core && features.rollouts.core1000) {
+      return (
+        <CoreSetRound
+          group={{
+            id: group.id,
+            title: group.title,
+            supportTitle: group.supportTitle ?? (locale ? group.titleAr : undefined),
+            level: group.level,
+          }}
+          words={buildLadderWords(group.words, { ...checks, voiceId })}
+          stage={core.stage}
+          part={core.part}
+          set={/^[1-5]$/.test(rawSet ?? "") ? Number(rawSet) : 1}
+          review={rawReview === "1"}
+          voiceId={voiceId ?? null}
+          bankFeed={Boolean(user) && features.rollouts.wordBank}
+          todayISO={todayISO}
+        />
+      );
+    }
     return (
       <LadderGroup
         group={{

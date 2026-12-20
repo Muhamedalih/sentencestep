@@ -3,6 +3,7 @@ import { getLearnLanguage, isGermanZeroOpen } from "@/lib/learn-language-server"
 import { BookOpen } from "lucide-react";
 
 import { CoreWordsShelf } from "@/components/words/core-words-shelf";
+import { CoreCardSlot } from "@/components/core-1000/core-card-slot";
 import { WordsMapView } from "@/components/words/map/words-map-view";
 import { WordsHubHeader } from "@/components/words/words-hub-header";
 import { WordsBanner } from "@/components/words/words-banner";
@@ -106,6 +107,8 @@ export async function WordsHubPage({
     const lettersCard = german && (await isGermanZeroOpen());
     body = (
       <>
+        {/* «الأساس: أهم 1000 كلمة» (permission core1000) stands first; the topics follow it as enrichment. */}
+        {features.rollouts.core1000 && !german && <CoreCardSlot className="mt-5" />}
         {features.rollouts.wordsBanner
           ? // The banner (permission wordsBanner) takes the review strip's place; its button goes where the strip's did.
             groups.length > 0 && (
