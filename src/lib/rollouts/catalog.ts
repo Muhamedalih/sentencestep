@@ -155,6 +155,7 @@ export const ROLLOUT_IDS = [
   "flameFirst",
   "welcomeV2",
   "wordsOneRoad",
+  "wordsReview",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1986,6 +1987,20 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Needs core1000 open to the same people (the road is its stages); with core1000 closed the map stays as it was. English only: in German the map is unchanged.",
       "Nothing new is stored on the server except the level check result, kept in the account's own data (user_metadata.core_level) beside the display name; a guest's stays in the browser.",
       "Approved mock-ups: reports/words-link-mockup-2026-12-20/map.html and index.html.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  wordsReview: {
+    id: "wordsReview",
+    audience: "learner",
+    title: "Words: «مراجعة اليوم», the day's review at the top of the words road (FSRS)",
+    description:
+      "A card at the top of the words road asks for up to 10 words the learner is about to forget, from «الأساس» and the topics together. Which words, and when each comes back, is worked out for every learner and word by FSRS, an open model of forgetting: a word remembered comes back after a longer and longer gap (3 days, two weeks, two months…), a forgotten one the next day. A tap opens a sheet with the first words and why they are asked; the round is the usual one, shorter: each word's meaning, then typing it. The finish page says when each word comes back and offers 10 more when more are due. After the day's review the card turns calm.",
+    notes: [
+      "Needs wordsOneRoad, core1000 and the Words bank (“wordBank”) open to the same people: the words are the bank's.",
+      "Adds fsrs_ columns to learner_words (migration 20250369000000); the bank's fixed schedule keeps running beside it, so closing this permission goes back to it. Words a learner skipped by the level check are never asked.",
+      "The number of words waiting is never shown, only the day's 10.",
+      "Approved mock-up: reports/words-review-fsrs-mockup-2026-12-21/index.html.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

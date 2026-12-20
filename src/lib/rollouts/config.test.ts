@@ -286,6 +286,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     flameFirst: false,
     welcomeV2: false,
     wordsOneRoad: false,
+    wordsReview: false,
     sceneWordsCalm: false,
     payPagesV2: false,
     payPagesSimple: false,
@@ -428,6 +429,7 @@ test("the sentence bank lives inside Today's box: it is never open without Today
       homePolish: true,
       videoNews: true,
       dailyScene: true,
+      wordsReview: true,
     },
     {
       ...before,
@@ -442,6 +444,7 @@ test("the sentence bank lives inside Today's box: it is never open without Today
       homePolish: true,
       videoNews: true,
       dailyScene: true,
+      wordsReview: true,
     },
   );
   assert.equal(before.sentenceBank, true);
@@ -541,6 +544,15 @@ test("the words bank is fed by Today's words step: it is never open without Toda
     withRolloutDependencies(evaluateRollouts(defaultRolloutConfig(), guest)).wordBank,
     false,
   );
+});
+
+test("the day's review needs the words road and the words bank: Admins only by default", () => {
+  const open = evaluateRollouts(defaultRolloutConfig(), admin);
+  assert.equal(withRolloutDependencies(open).wordsReview, true);
+  for (const closed of ["wordsOneRoad", "core1000", "wordBank", "todaySession"] as const) {
+    assert.equal(withRolloutDependencies({ ...open, [closed]: false }).wordsReview, false, closed);
+  }
+  assert.equal(evaluateRollouts(defaultRolloutConfig(), learner).wordsReview, false);
 });
 
 test("hybrid offers: Admins only by default, and never open without Today's session", () => {

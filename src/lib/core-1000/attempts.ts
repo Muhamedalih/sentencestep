@@ -1,8 +1,11 @@
 "use server";
 
+import { after } from "next/server";
+
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
+import { followReviewRows } from "@/lib/word-bank/review-load";
 
 /** One answer about a word (see supabase/migrations/20250368000000_word_attempts.sql). */
 export interface WordAttempt {
@@ -13,7 +16,16 @@ export interface WordAttempt {
   source: "round" | "exam" | "placement" | "stage-check" | "jump" | "station" | "review";
 }
 
-const KINDS = new Set(["meaning", "listen", "type", "letters", "match", "placement", "check", "other"]);
+const KINDS = new Set([
+  "meaning",
+  "listen",
+  "type",
+  "letters",
+  "match",
+  "placement",
+  "check",
+  "other",
+]);
 const SOURCES = new Set(["round", "exam", "placement", "stage-check", "jump", "station", "review"]);
 
 /**
@@ -49,6 +61,8 @@ export async function logWordAttemptsAction(attempts: WordAttempt[]): Promise<nu
       source: one.source,
     }));
   if (rows.length === 0) return 0;
+  // Permission wordsReview: the round's words get their next FSRS day, once, after the answer is sent.
+  if (features.rollouts.wordsReview) after(() => followReviewRows(user.id));
   try {
     const supabase = await createClient();
     const { error } = await supabase.from("word_attempts").insert(rows);

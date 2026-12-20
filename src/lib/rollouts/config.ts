@@ -221,6 +221,12 @@ export function withRolloutDependencies(
     taskSteps: access.taskSteps && homeCards,
     guestCards: access.guestCards && homeCards,
     homeWordsFirst: access.homeWordsFirst && homeCards,
+    wordsReview:
+      access.wordsReview &&
+      access.wordsOneRoad &&
+      access.core1000 &&
+      access.wordBank &&
+      access.todaySession,
   };
 }
 

@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { MapIcon } from "@/components/home-maps/icons";
 import mapStyles from "@/components/home-maps/home-maps.module.css";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import {
   CORE,
@@ -40,6 +41,7 @@ import type { WordGroupSummary } from "@/types/word-lists";
 import { CoreFinish } from "./core-finish";
 import { CorePlacement } from "./core-placement";
 import { CoreSheet } from "./core-sheet";
+import { ReviewCardSlot } from "./review-card";
 import styles from "./core.module.css";
 import { useCoreProgress } from "./use-core-progress";
 
@@ -458,6 +460,7 @@ export function WordsRoad({
   const r = roadStrings(locale);
   const ar = locale === "ar";
   const dir = ar ? "rtl" : "ltr";
+  const { rollouts } = useFeatures();
   const progress = useCoreProgress({ fromSession: true });
   const { isLoaded, known, local, setLocal } = progress;
   // Both ways: a core word known ticks its topic twins, and a topic word ticks the core word.
@@ -620,6 +623,15 @@ export function WordsRoad({
           <small>{r.boxLine(stages[0]!.n, stages.at(-1)!.n, boxWords)}</small>
         </div>
       </div>
+
+      {rollouts.wordsReview && (
+        <ReviewCardSlot
+          topicTitle={(id) => {
+            const group = byId.get(id);
+            return group ? (ar ? group.titleAr || group.title : group.title) : null;
+          }}
+        />
+      )}
 
       {stages.map((stage) => {
         const views = viewsOf(stage);
