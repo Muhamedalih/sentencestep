@@ -60,7 +60,7 @@ const AR = {
   // Placement
   placeAsk: "هل تعرف شيئاً من الإنجليزية؟",
   placeAskNote:
-    "15 كلمة في دقيقة تقريباً. يبدأ من المرحلة 3، ويصعد إذا أصبت وينزل إذا أخطأت، فتبدأ من مستواك ولا تعيد ما تعرفه.",
+    "24 كلمة في دقيقتين تقريباً. يبدأ من المرحلة 1، ويصعد إذا أصبت وينزل إذا أخطأت. لا تُحسب لك مرحلة إلا إذا سُئلت عنها مرتين على الأقل وأصبت فيهما، وما فوقها تتجاوزه باختبار القفز.",
   placeYes: "اختبرني",
   placeNo: "أبدأ من البداية",
   placeTitle: "من أين نبدأ؟",
@@ -163,7 +163,7 @@ const EN: CoreStrings = {
   backToPath: "Back to the path",
   placeAsk: "Do you know some English already?",
   placeAskNote:
-    "15 words, about a minute. It starts at stage 3, goes up when you are right and down when you miss, so you start where you are.",
+    "24 words, about two minutes. It starts at stage 1, goes up when you are right and down when you miss. A stage counts only if you were asked at least twice from it and got them all right; above that, the jump test takes you on.",
   placeYes: "Check me",
   placeNo: "Start from the beginning",
   placeTitle: "Where do we start?",

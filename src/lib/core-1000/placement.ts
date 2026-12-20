@@ -14,13 +14,11 @@ import { seededShuffle } from "@/lib/word-ladder/random";
  *   correction of yes/no vocabulary tests with pseudowords).
  */
 
-export const PLACEMENT_REAL = 12;
+export const PLACEMENT_REAL = 20;
 /** After which real answers a made-up word comes (so 15 questions in all). */
-export const PSEUDO_AFTER = [3, 7, 10] as const;
+export const PSEUDO_AFTER = [3, 8, 13, 18] as const;
 export const PLACEMENT_TOTAL = PLACEMENT_REAL + PSEUDO_AFTER.length;
-export const PLACEMENT_START = 3;
-/** Answers before this many real ones only find the level; the estimate uses the rest. */
-const WARM_UP = 4;
+export const PLACEMENT_START = 1;
 
 /** Not English words, made to look like English ones (checked against the dictionary list by hand). */
 export const PSEUDOWORDS = [
@@ -153,20 +151,21 @@ export function placementOutcome(answers: readonly PlacementAnswer[]): Placement
     one.asked += 1;
     if (answer.ok) one.right += 1;
   }
-  const settled = real.slice(WARM_UP);
+  // A stage counts only on its own evidence, as vocabulary level tests do with each word band (the
+  // Updated Vocabulary Levels Test: each 1000-word level scored on its own, mastery near 29 of 30): it
+  // was asked at least twice and every answer was right, and all the answers at or below it are at
+  // least 90% right. The test starts at stage 1 so the beginner stages are asked too; whatever is
+  // above the counted stage is the learner's to take with the jump test.
   let passed = 0;
-  if (settled.length > 0) {
-    const top = byStage[CORE_STAGE_COUNT - 1]!;
-    if (top.right >= 2 && top.right >= top.asked - 1) passed = CORE_STAGE_COUNT;
-    else {
-      const mean = settled.reduce((n, answer) => n + answer.question.stage, 0) / settled.length;
-      passed = Math.floor(mean);
-      // A stage mostly missed is not counted, and so on down (a beginner held at stage 1 gets 0).
-      while (passed > 0) {
-        const one = byStage[passed - 1]!;
-        if (one.asked > 0 && one.right * 2 <= one.asked) passed -= 1;
-        else break;
-      }
+  for (let k = CORE_STAGE_COUNT; k >= 1; k -= 1) {
+    const at = byStage[k - 1]!;
+    if (at.asked < 2 || at.right < at.asked) continue;
+    const below = byStage.slice(0, k);
+    const asked = below.reduce((n, one) => n + one.asked, 0);
+    const right = below.reduce((n, one) => n + one.right, 0);
+    if (right >= asked * 0.9) {
+      passed = k;
+      break;
     }
   }
   passed = Math.max(0, Math.min(CORE_STAGE_COUNT, passed - guesses));
