@@ -29,7 +29,7 @@ const AR = {
   why: (known: number, topics: string, fresh: number) =>
     `تعرف ${known === 1 ? "كلمة" : known === 2 ? "كلمتين" : `${known} كلمات`} منها من ${topics}، فنمرّ عليها سريعاً ونركّز على ${fresh === 1 ? "الكلمة الجديدة" : `الـ${fresh} الجديدة`}.`,
   topicsWord: "المواضيع",
-  allKnown: "تعرف كلمات هذه المجموعة كلها من المواضيع، فحُسبت لك.",
+  allKnown: "تجاوزتها لأنها سهلة عليك، لكنك لم تدرسها بالتفصيل بعد. ادرسها متى شئت.",
   doneNote: "أتممت هذه المجموعة. يمكنك مراجعتها متى شئت.",
   stepMeaning: "المعنى",
   stepSentence: "جملة",
@@ -134,7 +134,7 @@ const EN: CoreStrings = {
   why: (known: number, _topics: string, fresh: number) =>
     `You know ${known} of these from the topics, so we go over them quickly and focus on the ${fresh} new ${fresh === 1 ? "one" : "ones"}.`,
   topicsWord: "the topics",
-  allKnown: "You know every word of this set from the topics, so it counts for you.",
+  allKnown: "You skipped it because it is easy for you, but you have not studied it in detail yet. Study it any time.",
   doneNote: "You finished this set. Review it whenever you like.",
   stepMeaning: "Meaning",
   stepSentence: "Sentence",
