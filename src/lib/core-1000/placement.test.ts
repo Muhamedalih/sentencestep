@@ -63,3 +63,17 @@ test("each made-up word given a meaning takes a stage off", () => {
   assert.equal(outcome.guesses, 3);
   assert.equal(outcome.passed, 3);
 });
+
+test("wrong meanings are the same kind of word; a stage check has 10 words", async () => {
+  const { meaningKind, stageCheckQuestions } = await import("./placement");
+  assert.equal(meaningKind("يستبدل"), "verb");
+  assert.equal(meaningKind("فعلاً"), "adverb");
+  assert.equal(meaningKind("مؤلّف"), "name");
+  const questions = stageCheckQuestions(9);
+  assert.equal(questions.length, 10);
+  for (const one of questions) {
+    assert.ok(one.choices.includes(one.word.ar));
+    const kinds = new Set(one.choices.map(meaningKind));
+    assert.ok(kinds.size <= 2, one.choices.join(","));
+  }
+});

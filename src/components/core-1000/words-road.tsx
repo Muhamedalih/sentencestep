@@ -479,6 +479,8 @@ export function WordsRoad({
   const [station, setStation] = useState<{ id: string; stage: number | null } | null>(null);
   const [asking, setAsking] = useState(false);
   const [placing, setPlacing] = useState(false);
+  // A counted stage's quick check (option C): it stays counted, or comes back onto the road.
+  const [checking, setChecking] = useState<number | null>(null);
   const [finish, setFinish] = useState<{ stage: number; before: number; after: number } | null>(
     null,
   );
@@ -612,9 +614,15 @@ export function WordsRoad({
                   {locked ? ` · ${r.premium}` : ""}
                 </small>
               </div>
-              <span className={styles.pc}>
-                {knownInStage(stage, known)}/{stage.words.length}
-              </span>
+              {stage.n <= local.passed ? (
+                <button type="button" className={styles.pc} onClick={() => setChecking(stage.n)}>
+                  {r.quickCheck}
+                </button>
+              ) : (
+                <span className={styles.pc}>
+                  {knownInStage(stage, known)}/{stage.words.length}
+                </span>
+              )}
             </div>
             <StageRoad
               views={views}
@@ -731,6 +739,19 @@ export function WordsRoad({
             });
             setPlacing(false);
             setBox(boxOfStage(Math.min(10, passed + 1)));
+          }}
+        />
+      )}
+
+      {checking !== null && (
+        <CorePlacement
+          stageCheck={checking}
+          onDone={() => undefined}
+          onClose={() => setChecking(null)}
+          onChecked={(kept) => {
+            // A stage not known after all: it and the stages after it come back onto the road.
+            if (!kept) setLocal({ passed: checking - 1 });
+            setChecking(null);
           }}
         />
       )}
