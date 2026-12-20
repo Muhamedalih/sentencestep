@@ -54,6 +54,7 @@ import { MOBILE_MEDIA_QUERY, useIsMobileViewport } from "@/hooks/use-is-mobile-v
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useSavedCards } from "@/hooks/use-saved-cards";
 import { useMistakes } from "@/hooks/use-mistakes";
+import { useFlameFirst } from "@/hooks/use-flame-first";
 import { useProgress } from "@/hooks/use-progress";
 import { useTypingSound } from "@/hooks/use-typing-sound";
 import { advanceDictationGift, type DictationGiftState } from "@/lib/features/dictation";
@@ -447,9 +448,6 @@ export function LessonSession({
   // recommends the first real lesson instead of this one again.
   const openerSkippedRef = useRef(false);
   const showsSkipButton = openerSkip && isOpeningLesson && !isComplete;
-  // The Black Friday pop-up (permission blackFriday) opens a moment after a finished lesson, story or word list.
-  // Not after «مشهدك»: its finish leads to today's free episode, and a pop-up would cover it.
-  useAnnounceLessonFinished(isComplete && !previewMode && !openerScene);
   function handleSkipOpener() {
     if (openerSkippedRef.current) return;
     openerSkippedRef.current = true;
@@ -495,6 +493,19 @@ export function LessonSession({
     usesSessionEnd,
   });
   const inWordsStep = isComplete && storyWordOutcomes === null && wordsStepApplies;
+  // Permission flameFirst: what follows the lesson (its finish screen, or the recall round before it)
+  // waits for the day's streak flame, so the flame comes first and is never seen landing on top of it.
+  // A story's words step is not held: the flame already waits for it (see flameHoldRef below).
+  const finishReady = useFlameFirst(
+    isComplete && !inWordsStep,
+    saveStatus !== "saving",
+    features.rollouts.flameFirst && features.rollouts.streakFlame && !previewMode,
+  );
+  const finishHeld = isComplete && !inWordsStep && !finishReady;
+  // The Black Friday pop-up (permission blackFriday) opens a moment after a finished lesson, story or word list.
+  // Not after «مشهدك»: its finish leads to today's free episode, and a pop-up would cover it. Not under
+  // the day's flame either (permission flameFirst): it waits for what follows the flame.
+  useAnnounceLessonFinished(isComplete && !finishHeld && !previewMode && !openerScene);
   // Permission storyWordsTest: the save at the last sentence lights the streak, and the flame used to
   // cover the words test straight away. It is held back from that save (taken before markComplete,
   // so even a guest's at-once announcement waits) until the words step is over or the page is left.
@@ -1150,7 +1161,9 @@ export function LessonSession({
           under it. A flex column so those screens can fill what is left under the brand
           bar (flex-1) on a phone too, where nothing here has a fixed height. */}
       <div className="flex flex-1 flex-col lg:min-h-0">
-        {isComplete && todayStep && !previewMode ? (
+        {finishHeld ? (
+          <div key="flame-first" className="flex-1" aria-busy="true" />
+        ) : isComplete && todayStep && !previewMode ? (
           <div key="today-step" className="flex min-h-0 flex-1 flex-col">
             <TodayStepDone
               step="story"

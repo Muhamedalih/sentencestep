@@ -48,7 +48,12 @@ import { splitAroundWord } from "@/lib/passages/text";
 import { cn } from "@/lib/utils";
 import { recordBankWordAction } from "@/lib/word-bank/actions";
 import { lightStreakForWordsAction } from "@/lib/streak-flame/actions";
-import { afterStreakFlame, announceStreakLit, flameSeenOn } from "@/lib/streak-flame/signal";
+import {
+  afterStreakFlame,
+  announceStreakLit,
+  flameSeenOn,
+  streakFlameOnScreen,
+} from "@/lib/streak-flame/signal";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { scrambleLetters } from "@/lib/word-ladder/options";
 import {
@@ -308,7 +313,12 @@ export function LadderRound({
   // the finish page waits for the server's answer and, when the flame opens, for its «Continue»; so
   // the page is never seen for a moment before the flame covers it. The answer is waited for 4 s at most.
   const waitForFlame = useMemo(
-    () => finished && !exam && streakFlame && flameFirst && !flameSeenOn(todayLocalISODate()),
+    () =>
+      finished &&
+      !exam &&
+      streakFlame &&
+      flameFirst &&
+      (streakFlameOnScreen() || !flameSeenOn(todayLocalISODate())),
     [finished, exam, streakFlame, flameFirst],
   );
   const [flameSettled, setFlameSettled] = useState(false);

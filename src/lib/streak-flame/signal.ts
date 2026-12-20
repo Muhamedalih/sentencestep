@@ -69,6 +69,11 @@ export function setStreakFlameOnScreen(open: boolean): void {
   }
 }
 
+/** Whether the flame is on screen right now. */
+export function streakFlameOnScreen(): boolean {
+  return flameOnScreen;
+}
+
 /**
  * Permission flameFirst: runs `then` once the flame is off the screen: at once when it is not open
  * (announceStreakLit shows it synchronously, so call this right after announcing), otherwise when

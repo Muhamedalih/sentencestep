@@ -1966,11 +1966,11 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
   flameFirst: {
     id: "flameFirst",
     audience: "learner",
-    title: "Streak flame first, then the finish page (word rounds)",
+    title: "Streak flame first, then the finish page (word rounds, lessons, stories, passages)",
     description:
-      "When a word round (a topic's round or a set of «الأساس») is the day's first finished learning, the finish page waits until the server has answered and the streak flame has been closed with «Continue», so the page no longer shows for a moment before the flame covers it. Rounds after the day's flame, the exam and learners the flame is closed for see the finish page at once, as before.",
+      "When a word round (a topic's round or a set of «الأساس»), a lesson, a story or a passage / series episode is the day's first finished learning, what comes after it (the finish page, a lesson's recall round, an episode's guess) waits until the save has answered and the streak flame has been closed with «Continue», so the page no longer shows for a moment before the flame covers it. A story's words test still comes before the flame, as it did. Later finishes of the day, a word round's exam and learners the flame is closed for see the finish page at once, as before.",
     notes: [
-      "Only the order changes: the flame itself is permission streakFlame. If the server does not answer within 4 seconds the finish page opens anyway.",
+      "Only the order changes: the flame itself is permission streakFlame. If the save does not answer within 4 seconds the finish page opens anyway.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
