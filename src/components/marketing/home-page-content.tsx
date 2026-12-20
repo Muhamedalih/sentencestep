@@ -1,52 +1,29 @@
-import { FreeCta } from "@/components/marketing/free-cta";
-import { FreeExperience } from "@/components/marketing/free-experience";
+import { HomeGuestFallback } from "@/components/marketing/home-guest-fallback";
 import { JsonLd } from "@/components/public-pages/json-ld";
-import { Hero } from "@/components/marketing/hero";
-import { HowItWorks } from "@/components/marketing/how-it-works";
-import { ModeSection } from "@/components/marketing/mode-section";
-import { PremiumSection } from "@/components/marketing/premium-section";
-import { ProgressSection } from "@/components/marketing/progress-section";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
-import { fallbackDictionary, getDictionary } from "@/lib/i18n/dictionary";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { siteGraph } from "@/lib/public-pages/json-ld";
 
 /**
- * The actual homepage markup, shared by both marketing root layouts (see
- * src/app/(default)/page.tsx for the unprefixed "/" variant and
- * src/app/[locale]/page.tsx for the "/ar", "/es", "/tr" variants) so their
- * rendered output can never silently drift apart — the only difference
- * between the two call sites is which `locale` they already know
- * (null vs. a static route param), never a cookie read.
+ * The homepage, shared by both marketing root layouts ("/" in
+ * src/app/(default)/page.tsx, "/ar", "/es", "/tr" in src/app/[locale]/page.tsx).
  *
- * `isAuthenticated` is hardcoded false rather than taken from
- * getCurrentUser(): src/middleware.ts's handleRootRoute already redirects
- * every authenticated visitor away from "/" to "/learn" before this
- * component ever renders (and the locale-prefixed variants below inherit
- * the exact same middleware redirect — see reconcileRootMarketingRoute), so
- * an authenticated visitor provably never reaches this component in the
- * first place. Calling getCurrentUser() here anyway would read the Supabase
- * session cookie and force this whole page dynamic again, defeating the
- * point of making it static.
+ * The old marketing page (hero, how it works, modes, progress, prices, footer)
+ * was removed on the owner's word (2026-12-20): nobody should ever see it again.
+ * What is left is an empty page in the background colour. It is only the canvas
+ * under the "get started" steps mounted by RootHtmlShell (IntroLanding, the
+ * learn-language and language pickers, the level step, the tips, the first
+ * lesson's card), which all cover the whole screen and gate on this path
+ * (isMarketingHomePath). Anyone who is not in those steps is sent to /learn:
+ * a signed-in visitor by middleware.ts, a guest who already picked a level by
+ * RETURNING_GUEST_REDIRECT_SCRIPT, and everyone else by HomeGuestFallback.
+ *
+ * `locale` is kept in the signature so both pages stay identical callers.
  */
-export function HomePageContent({ locale }: { locale: SupportLocale | null }) {
-  const t = locale ? getDictionary(locale) : fallbackDictionary;
-
+export function HomePageContent({ locale: _locale }: { locale: SupportLocale | null }) {
   return (
-    <div className="flex min-h-svh flex-col">
+    <main className="bg-background min-h-svh">
       <JsonLd data={siteGraph()} />
-      <SiteHeader />
-      <main className="flex-1">
-        <Hero isAuthenticated={false} />
-        <HowItWorks t={t} />
-        <ModeSection t={t} />
-        <ProgressSection t={t} locale={locale} />
-        <FreeExperience t={t} />
-        <PremiumSection t={t} />
-        <FreeCta isAuthenticated={false} t={t} />
-      </main>
-      <SiteFooter />
-    </div>
+      <HomeGuestFallback />
+    </main>
   );
 }

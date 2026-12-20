@@ -138,7 +138,7 @@ function GetStartedMaskCleanup() {
 /**
  * The state shared between the six steps of the homepage's "get started"
  * flow — IntroLanding, FirstTimeLanguagePicker, StartingLevelOnboarding,
- * CountryOnboarding, TutorialOnboarding, and OnboardingIntroCard (see
+ * TutorialOnboarding, and OnboardingIntroCard (the country step was removed 2026-12-20) (see
  * root-html-shell.tsx, where all six mount side by side). Neither step's own persisted state (the
  * locale cookie, startingLevel) is ever touched by "going back":
  * forceLanguageStep just tells the language step to show again even though a
@@ -157,13 +157,6 @@ function GetStartedMaskCleanup() {
  * There's deliberately no way back into IntroLanding once continued (unlike
  * forceLanguageStep/forceLevelStep for the steps after it): it's a one-time
  * introduction, not a step worth revisiting.
- *
- * countryStepDone gates TutorialOnboarding the same way pendingDifficulty/
- * startingLevel already does: it starts false, and flips true either once
- * the guest picks a country (CountryOnboarding) or taps its skip control —
- * either way, "this optional step has been shown and resolved," never
- * persisted, so it's simply false again on a fresh page load (matching
- * every other step's fully client-session-scoped state here).
  *
  * tutorialStepDone is the same pattern one step later: it gates the actual
  * last step, OnboardingIntroCard, and flips true once the guest finishes
@@ -202,8 +195,6 @@ interface GetStartedStepContextValue {
   setForceLevelStep: (value: boolean) => void;
   pendingDifficulty: PlacementTier | null;
   setPendingDifficulty: (value: PlacementTier | null) => void;
-  countryStepDone: boolean;
-  setCountryStepDone: (value: boolean) => void;
   tutorialStepDone: boolean;
   setTutorialStepDone: (value: boolean) => void;
 }
@@ -218,8 +209,6 @@ const GetStartedStepContext = createContext<GetStartedStepContextValue>({
   setForceLevelStep: () => {},
   pendingDifficulty: null,
   setPendingDifficulty: () => {},
-  countryStepDone: false,
-  setCountryStepDone: () => {},
   tutorialStepDone: false,
   setTutorialStepDone: () => {},
 });
@@ -242,7 +231,6 @@ export function GetStartedStepProvider({
   const [forceLanguageStep, setForceLanguageStep] = useState(false);
   const [forceLevelStep, setForceLevelStep] = useState(false);
   const [pendingDifficulty, setPendingDifficulty] = useState<PlacementTier | null>(null);
-  const [countryStepDone, setCountryStepDone] = useState(false);
   const [tutorialStepDone, setTutorialStepDone] = useState(false);
   const [firstRunVariant, setFirstRunVariant] = useState<FirstRunVariant | null>(null);
   const pathname = usePathname();
@@ -374,8 +362,6 @@ export function GetStartedStepProvider({
         setForceLevelStep,
         pendingDifficulty,
         setPendingDifficulty,
-        countryStepDone,
-        setCountryStepDone,
         tutorialStepDone,
         setTutorialStepDone,
       }}
