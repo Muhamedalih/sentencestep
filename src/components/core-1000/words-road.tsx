@@ -101,6 +101,22 @@ function SmallRing({ value }: { value: number }) {
   );
 }
 
+/** A set counted without being studied (the level check or a jump): two arrows over it, not a tick. */
+function SkipMark() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M5 7l5 5-5 5M12 7l5 5-5 5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 type StationState = "done" | "open" | "later";
 
 interface PlacedStation extends Station {
@@ -282,7 +298,10 @@ function StageRoad({
                 .join(", ")}`}
               onClick={() => onPick(view)}
             >
-              {state === "done" || state === "auto" ? (
+              {state === "auto" ? (
+                // Counted by the level check or a jump, not studied: a skip mark, not a tick.
+                <SkipMark />
+              ) : state === "done" ? (
                 <MapIcon name="check" size={26} />
               ) : state === "now" ? (
                 <span className={styles.nw}>{set.index}</span>
@@ -616,7 +635,9 @@ export function WordsRoad({
               <div className={styles.t}>
                 <b>{r.stageBanner(stage.n, ar ? stage.titleAr : stage.title)}</b>
                 <small>
-                  {r.stageMeta}
+                  {stage.n <= local.passed && views.some((view) => view.state === "auto")
+                    ? r.skippedMeta
+                    : r.stageMeta}
                   {locked ? ` · ${r.premium}` : ""}
                 </small>
               </div>
