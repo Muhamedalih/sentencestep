@@ -86,7 +86,6 @@ export function StartingLevelOnboarding() {
     forceLevelStep,
     setForceLevelStep,
     setPendingDifficulty,
-    setCountryStepDone,
     firstRunVariant,
     introContinued,
   } = useGetStartedStep();
@@ -144,7 +143,6 @@ export function StartingLevelOnboarding() {
     setPendingDifficulty(difficulty);
     if (firstRunVariant) void trackOnboardingLevelAction(level, firstRunVariant).catch(() => {});
     setForceLevelStep(false);
-    setCountryStepDone(false);
   }
 
   return (
@@ -158,7 +156,7 @@ export function StartingLevelOnboarding() {
       <div className="flex items-center justify-between">
         <Logo />
         <span className="text-muted-foreground text-sm font-medium tabular-nums" dir="ltr">
-          {isShort ? "1/2" : "2/5"}
+          {isShort ? "1/2" : "2/4"}
         </span>
       </div>
 

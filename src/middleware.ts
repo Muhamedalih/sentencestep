@@ -5,7 +5,7 @@ import { DEV_ADMIN_COOKIE } from "@/lib/admin/constants";
 import { isSupabaseConfigured, SUPABASE_AUTH_COOKIE_NAME } from "@/lib/supabase/config";
 import { SUPABASE_AUTH_COOKIE_PATTERN } from "@/lib/supabase/auth-cookie-pattern";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE } from "@/lib/i18n/locale-cookie";
-import { isSupportLocale, SUPPORT_LOCALES } from "@/lib/i18n/locales";
+import { isMarketingHomePath, isSupportLocale, SUPPORT_LOCALES } from "@/lib/i18n/locales";
 import { isPublicPagePath } from "@/lib/public-pages/paths";
 
 /**
@@ -637,11 +637,7 @@ export async function middleware(request: NextRequest) {
   // NextResponse.next({ request })" pattern that function already uses for
   // cookies.
   const nonce = generateNonce();
-  const csp = buildCsp(
-    nonce,
-    isStaticMarketingPath(request.nextUrl.pathname),
-    WITH_YOUTUBE,
-  );
+  const csp = buildCsp(nonce, isStaticMarketingPath(request.nextUrl.pathname), WITH_YOUTUBE);
   // Both set as REQUEST headers (not just the response header every branch
   // below adds via withCsp) — Next's own App Router build pipeline detects
   // this exact x-nonce/Content-Security-Policy request-header pair to
@@ -708,9 +704,11 @@ export async function middleware(request: NextRequest) {
     if (reconciled) response = reconciled;
   }
 
-  if (isRoot && claims) {
-    // Authenticated visitor on "/" -> straight to /learn, unchanged from
-    // before this task and regardless of locale.
+  if (claims && isMarketingHomePath(request.nextUrl.pathname)) {
+    // Authenticated visitor on "/" or "/ar", "/es", "/tr" -> straight to /learn,
+    // regardless of locale. The locale variants were missing until 2026-12-20,
+    // so a signed-in learner opening "/ar" (a search result, an old link) saw
+    // the marketing page; that page no longer exists (see HomePageContent).
     return withCsp(handleRootRoute(request, true, response), csp);
   }
 

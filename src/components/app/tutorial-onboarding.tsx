@@ -48,7 +48,6 @@ export function TutorialOnboarding() {
   const { isLoaded, completions, startingLevel } = useProgress();
   const {
     pendingDifficulty,
-    countryStepDone,
     tutorialStepDone,
     setTutorialStepDone,
     firstRunVariant,
@@ -63,14 +62,13 @@ export function TutorialOnboarding() {
     isLoaded &&
     completions.length === 0 &&
     difficulty !== null &&
-    countryStepDone &&
     !tutorialStepDone;
   useOnboardingStepTracking("tutorial", isShown);
 
   if (firstRunVariant === "short") return null;
   if (!isMarketingHomePath(pathname)) return null;
   if (!locale || !isLoaded || completions.length > 0) return null;
-  if (difficulty === null || !countryStepDone || tutorialStepDone) return null;
+  if (difficulty === null || tutorialStepDone) return null;
 
   const isLast = slide === SLIDES.length - 1;
   const current = SLIDES[slide] ?? SLIDES[0];

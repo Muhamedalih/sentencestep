@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Amiri, Inter, Lora } from "next/font/google";
 
-import { CountryOnboarding } from "@/components/app/country-onboarding";
 import { FirstRunTips } from "@/components/app/first-run-tips";
 import { FirstTimeLanguagePicker } from "@/components/app/first-time-language-picker";
 import { FirstTimeLearnPicker } from "@/components/app/first-time-learn-picker";
@@ -317,7 +316,6 @@ export function RootHtmlShell({
             <FirstTimeLearnPicker />
             <FirstTimeLanguagePicker />
             <StartingLevelOnboarding />
-            <CountryOnboarding />
             <TutorialOnboarding />
             <FirstRunTips />
             <OnboardingIntroCard />

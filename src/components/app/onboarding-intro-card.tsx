@@ -150,7 +150,7 @@ export function OnboardingIntroCard() {
       <div className="flex items-center justify-between">
         <Logo />
         <span className="text-muted-foreground text-sm font-medium tabular-nums" dir="ltr">
-          5/5
+          4/4
         </span>
       </div>
 
