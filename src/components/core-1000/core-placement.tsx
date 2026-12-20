@@ -1,5 +1,7 @@
 "use client";
 
+import { logWordAttemptsAction } from "@/lib/core-1000/attempts";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useEffect, useRef, useState } from "react";
 
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
@@ -66,6 +68,25 @@ export function CorePlacement({
   /** The answer on screen, coloured, before it is counted and the next word comes. */
   const [showing, setShowing] = useState<PlacementAnswer | null>(null);
   const [done, setDone] = useState(false);
+  // Phase 1 of the words plan: the check's answers about real words, sent once when it ends.
+  const { rollouts } = useFeatures();
+  const logged = useRef(false);
+  useEffect(() => {
+    if (!done || logged.current || !rollouts.wordsOneRoad) return;
+    logged.current = true;
+    const source = !stageCheck ? "placement" : jump ? "jump" : "stage-check";
+    void logWordAttemptsAction(
+      answers
+        .filter((one) => !one.question.pseudo)
+        .map((one) => ({
+          wordId: one.question.word.id,
+          kind: stageCheck ? ("check" as const) : ("placement" as const),
+          ok: one.ok,
+          ms: null,
+          source,
+        })),
+    );
+  }, [done, answers, stageCheck, jump, rollouts.wordsOneRoad]);
   const timer = useRef<number | null>(null);
   // The words section's own sounds, as in its rounds: its "right" sound and the error tick, through
   // Admin -> Typing sound's switch and volume and the learner's own mute.

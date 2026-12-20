@@ -2170,6 +2170,29 @@ export interface Database {
         Relationships: [];
       };
       /** «Add a feature» from the phone menu (permission profileV2), read in Admin > Suggestions. See 20250366000000_feature_suggestions.sql. */
+      word_attempts: {
+        Row: {
+          id: number;
+          user_id: string;
+          word_id: string;
+          kind: "meaning" | "listen" | "type" | "letters" | "match" | "placement" | "check" | "other";
+          ok: boolean;
+          ms: number | null;
+          source: "round" | "exam" | "placement" | "stage-check" | "jump" | "station" | "review";
+          created_at: string;
+        };
+        Insert: {
+          user_id?: string;
+          word_id: string;
+          kind: "meaning" | "listen" | "type" | "letters" | "match" | "placement" | "check" | "other";
+          ok: boolean;
+          ms?: number | null;
+          source: "round" | "exam" | "placement" | "stage-check" | "jump" | "station" | "review";
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["word_attempts"]["Insert"]>;
+        Relationships: [];
+      };
       feature_suggestions: {
         Row: {
           id: string;
