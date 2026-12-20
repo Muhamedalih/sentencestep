@@ -151,6 +151,7 @@ export const ROLLOUT_IDS = [
   "wordPictures",
   "seriesWaitTodayFirst",
   "seriesFreeGoOn",
+  "core1000",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1946,6 +1947,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Needs “seriesWaitTodayFirst” open too (the link sits in that layout). Subscribers and the closed episode's own page are unchanged.",
       "Presses are counted on UPGRADE_VIEWED with the source word episode_go_on. No read or request is added to the wait.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page. Admins are counted as subscribers here, so to see it yourself add a free test account under «Specific people».",
+    ],
+  },
+  core1000: {
+    id: "core1000",
+    audience: "learner",
+    title: "Words: «الأساس: أهم 1000 كلمة», the core path before the topics",
+    description:
+      "The thousand most useful English words after the small grammar words, ranked by how often they come in our own lessons, passages and videos: 10 stages of 4 parts, each part 5 sets of 5 words, one set a round of the word ladder. A card at the top of the words page and of the phone's words map shows how much of our texts the learner understands (a ring, from 54.8% with the grammar words only to 88.3% after stage 10) and leads to the stage path: a winding road of 20 sets a stage, where a set already known from a topic turns green by itself and a set shows how many of its words the learner knows from topics. A tap opens a sheet with the set's words (each says itself), the known ones ticked, and «Start · N new words». Each word is heard in two clear teaching voices, a woman (Claire) on the steps that show the word and a man (Max) on the question steps, so every word is heard twice. At the end of a stage the share grows in front of the learner and a real line from one of our passages, every word of it now known, leads to that passage. A two-minute placement check (40 words) is offered once, so a learner who knows the early words starts further on.",
+    notes: [
+      "Stages 1 and 2 are free; 3 to 10 are Premium. The 40 parts are Word Lists topics with ids core-SS-P (scripts/insert-core-1000.ts), kept out of every topic list by that id; while they are Drafts only admins can open them at all.",
+      "Nothing new is stored: sets and stages are worked out from the finished words, a word finished in a topic counts here, and the placement result stays in this browser.",
+      "Approved plan and screens: reports/core-1000-2026-12-20/index.html (screens A to E).",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
 };

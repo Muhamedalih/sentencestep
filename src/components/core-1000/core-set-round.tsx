@@ -1,0 +1,126 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+
+import { useLocale } from "@/components/providers/locale-provider";
+import { LadderRound } from "@/components/words/ladder/ladder-round";
+import { useWordProgress } from "@/hooks/use-word-progress";
+import { readCoreLocal } from "@/lib/core-1000/local";
+import { coreStage, knownCoreWords, setHref, stageHref, stageSets } from "@/lib/core-1000/model";
+import { coreStrings } from "@/lib/core-1000/strings";
+import type { LadderWord } from "@/lib/word-ladder/types";
+
+/**
+ * One set of «الأساس» (permission core1000) played as one round of the word ladder: the set's words the
+ * learner does not know yet (a word known from a topic or a counted stage is left out), or all five when
+ * the sheet asked for a review. The words are fixed when the progress is first read, so a word finished
+ * during the round does not leave it. «Next» leads to the stage's next set with words to learn, and from
+ * the last one back to the road, where the stage's finish opens.
+ */
+export function CoreSetRound({
+  group,
+  words,
+  stage: stageNumber,
+  part,
+  set: setNumber,
+  review,
+  voiceId,
+  bankFeed,
+  todayISO,
+}: {
+  group: { id: string; title: string; supportTitle?: string; level: number };
+  /** The whole part's words (25): the meaning choices are drawn from all of them. */
+  words: LadderWord[];
+  stage: number;
+  part: number;
+  set: number;
+  review: boolean;
+  voiceId: string | null;
+  bankFeed: boolean;
+  todayISO: string;
+}) {
+  const { locale } = useLocale();
+  const s = coreStrings(locale);
+  const router = useRouter();
+  const { isLoaded, completedWordIds, markWordComplete } = useWordProgress();
+  const [mode, setMode] = useState<"round" | "exam">("round");
+  const [runKey, setRunKey] = useState(0);
+  const [visitDone, setVisitDone] = useState<ReadonlySet<string>>(() => new Set());
+
+  const stage = coreStage(stageNumber);
+  const set = stage?.parts[part - 1]?.sets[setNumber - 1] ?? null;
+
+  const completed = useMemo(() => {
+    const all = new Set(completedWordIds);
+    for (const id of visitDone) all.add(id);
+    return all;
+  }, [completedWordIds, visitDone]);
+
+  // The round's words, fixed once the progress is read.
+  const fixed = useRef<LadderWord[] | null>(null);
+  if (isLoaded && set && fixed.current === null) {
+    const known = knownCoreWords(new Set(completedWordIds), readCoreLocal().passed);
+    const ids = new Set(set.words.map((word) => word.id));
+    const inSet = words.filter((word) => ids.has(word.id));
+    const fresh = inSet.filter((word) => !known.has(word.id));
+    fixed.current = review || fresh.length === 0 ? inSet : fresh;
+  }
+  const roundWords = fixed.current;
+
+  const next = useMemo(() => {
+    if (!stage || !set) return null;
+    const known = knownCoreWords(completed, readCoreLocal().passed);
+    for (const word of roundWords ?? []) known.add(word.id);
+    const views = stageSets(stage, completed, known, false);
+    return views.find((view) => view.fresh.length > 0 && view.set !== set) ?? null;
+  }, [stage, set, completed, roundWords]);
+
+  // A set that does not exist (a hand-made link) goes back to the road.
+  useEffect(() => {
+    if (!set) router.replace(stageHref(stageNumber));
+  }, [set, router, stageNumber]);
+
+  const complete = useCallback(
+    (wordId: string) => {
+      markWordComplete(group.id, wordId);
+      setVisitDone((previous) => new Set(previous).add(wordId));
+    },
+    [group.id, markWordComplete],
+  );
+
+  if (!set || !stage || !roundWords) {
+    return <div className="h-app" aria-busy="true" />;
+  }
+
+  const inPart = stage.parts[part - 1]!.sets.flatMap((one) => one.words);
+  const roundIds = new Set(roundWords.map((word) => word.id));
+  const knownNow = knownCoreWords(completed, readCoreLocal().passed);
+  const doneOutside = inPart.filter(
+    (word) => !roundIds.has(word.id) && knownNow.has(word.id),
+  ).length;
+
+  return (
+    <LadderRound
+      key={`${mode}:${runKey}`}
+      mode={mode}
+      words={roundWords}
+      number={set.index}
+      done={doneOutside}
+      total={inPart.length}
+      group={group}
+      voiceId={voiceId}
+      bankFeed={bankFeed}
+      todayISO={todayISO}
+      onWordComplete={complete}
+      next={next ? { number: next.set.index, firstWord: next.fresh[0]!.word } : null}
+      onNext={() => router.push(next ? setHref(next.set) : stageHref(stageNumber))}
+      onExam={() => {
+        setMode("exam");
+        setRunKey((key) => key + 1);
+      }}
+      backHref={stageHref(stageNumber)}
+      roundLabel={s.sheetTitle(stageNumber, part, setNumber)}
+    />
+  );
+}

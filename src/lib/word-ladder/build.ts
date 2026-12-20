@@ -1,6 +1,6 @@
 import { definitionOf, meaningChoices, spellingChoices, termOf } from "@/lib/word-ladder/options";
 import type { LadderWord } from "@/lib/word-ladder/types";
-import { secondVoiceFor, voiceForWordAt } from "@/lib/voice/german-voice-pair";
+import { secondVoiceFor, stepVoiceFor, voiceForWordAt } from "@/lib/voice/german-voice-pair";
 import { BLANK_TOKEN } from "@/types/word-lists";
 import type { VocabularyWord } from "@/types/word-lists";
 
@@ -37,6 +37,7 @@ export function buildLadderWords(
     ...ordered.map((word) => word.targetWord.toLowerCase()),
   ]);
 
+  const stepVoiceId = stepVoiceFor(options.voiceId);
   return ordered.map((word, index) => {
     const hint = word.supportHint ?? word.hintAr;
     const text = word.targetWord.toLowerCase();
@@ -62,6 +63,7 @@ export function buildLadderWords(
       ...(secondVoiceFor(options.voiceId)
         ? { voiceId: voiceForWordAt(options.voiceId, index) }
         : {}),
+      ...(stepVoiceId ? { stepVoiceId } : {}),
     };
   });
 }

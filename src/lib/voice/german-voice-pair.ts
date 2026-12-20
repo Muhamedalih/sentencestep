@@ -37,3 +37,18 @@ export function voiceForWordAt(
   const second = secondVoiceFor(topicVoiceId);
   return second && position % 2 === 1 ? second : topicVoiceId;
 }
+
+/**
+ * «الأساس» (permission core1000): two clear teaching voices (ElevenLabs, American), Claire and Max. Unlike
+ * the pairs above, EVERY word is spoken by both: the topic's own voice (the woman) on the steps that show
+ * the word, the man on the question steps (see stepVoiceFor), so a learner hears each word twice.
+ */
+export const CORE_FEMALE_VOICE_ID = "elevenlabs-umwdc76numbsgtudno3p";
+export const CORE_MALE_VOICE_ID = "elevenlabs-gfpl8yo74is0w6cpuwwt";
+
+const STEP_PAIRS = new Map<string, string>([[CORE_FEMALE_VOICE_ID, CORE_MALE_VOICE_ID]]);
+
+/** The voice of a topic's question steps (the meaning and the hearing test), or null when the topic has one voice for every step. */
+export function stepVoiceFor(voiceId: string | null | undefined): string | null {
+  return (voiceId && STEP_PAIRS.get(voiceId)) || null;
+}

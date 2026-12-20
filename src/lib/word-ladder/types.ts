@@ -21,6 +21,8 @@ export interface LadderWord {
   audioUrl?: string | null;
   /** The voice that speaks THIS word, set only for a topic with two voices (German: the woman or the man, see german-voice-pair.ts). Absent = the topic's voice. */
   voiceId?: string | null;
+  /** The voice of the question steps (the meaning and the hearing test), set only for a topic whose words are spoken by two people each («الأساس»: the man, see stepVoiceFor). Absent = the word's voice on every step. */
+  stepVoiceId?: string | null;
   /**
    * The topic this word belongs to, set only for a round that mixes topics (today's session on the
    * Map tab): the word is then reported, voiced and counted under ITS topic, not under the round's.
