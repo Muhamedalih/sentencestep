@@ -41,6 +41,9 @@ URL, KEY = read_env()
 def rest(method, path, body=None, prefer=None):
     req = urllib.request.Request(f"{URL}/rest/v1/{path}", method=method,
                                  data=None if body is None else json.dumps(body).encode("utf-8"))
+    # Cloudflare in front of the API answers 403 (error 1010) to Python's default
+    # "Python-urllib" User-Agent, so the worker names itself.
+    req.add_header("User-Agent", "SentenceStep-VideoFactory/1.0")
     req.add_header("apikey", KEY)
     req.add_header("Authorization", f"Bearer {KEY}")
     req.add_header("Content-Type", "application/json")

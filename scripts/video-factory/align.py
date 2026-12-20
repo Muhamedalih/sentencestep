@@ -154,7 +154,10 @@ def align_window(wave, t0, t1, words):
         for c in sp:
             if c in d:
                 tokens.append(d[c]); owner.append(wi)
-    if not tokens or len(tokens) > em.shape[1]:
+    # CTC needs a frame per token plus one between each pair of equal neighbours ("ll", "ee"): a window
+    # shorter than that cannot hold the words, and forced_align would raise instead of answering.
+    repeats = sum(1 for x, y in zip(tokens, tokens[1:]) if x == y)
+    if not tokens or len(tokens) + repeats > em.shape[1]:
         return [None] * len(words)
     ali, scores = torchaudio.functional.forced_align(em, torch.tensor([tokens], dtype=torch.int32), blank=0)
     ali, scores = ali[0], scores[0].exp()

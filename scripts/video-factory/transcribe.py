@@ -4,6 +4,9 @@ import json, os, re, sys, wave
 
 os.add_dll_directory("D:/VoiceStudio/project/.venv/Lib/site-packages/torch/lib")
 os.environ["PATH"] = "D:/VoiceStudio/project/.venv/Lib/site-packages/torch/lib;" + os.environ["PATH"]
+# The model is already in D:/VoiceStudio/models: load it from there without asking Hugging Face online
+# for a newer copy, so a slow or broken line cannot hold up a job.
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
 import numpy as np
 from faster_whisper import WhisperModel
 

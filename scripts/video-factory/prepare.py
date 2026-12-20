@@ -116,7 +116,7 @@ def prepare(link, start=None, end=None, slug=None, level="B1", keep_audio=False,
     # The Admin's choice. "captions": the video's own captions are the text, copied as-is (its manual ones,
     # else YouTube's automatic ones); speech recognition writes it only when there are none. "speech":
     # speech recognition writes it.
-    cues, kind = None, None
+    cues, kind, captions_error = None, None, None
     if text != "speech":
         status("reading the captions")
         cues_path = os.path.join(work, "captions.any.json")
@@ -124,11 +124,20 @@ def prepare(link, start=None, end=None, slug=None, level="B1", keep_audio=False,
             got = json.load(open(cues_path, encoding="utf-8"))
             cues, kind = got.get("cues") or None, got.get("kind")
         else:
-            cues, kind = captions.fetch_any(yt, vid, meta, work)
-            json.dump({"kind": kind, "cues": cues or []}, open(cues_path, "w", encoding="utf-8"), ensure_ascii=False)
+            try:
+                cues, kind = captions.fetch_any(yt, vid, meta, work)
+                json.dump({"kind": kind, "cues": cues or []}, open(cues_path, "w", encoding="utf-8"), ensure_ascii=False)
+            except subprocess.CalledProcessError as e:
+                # YouTube can refuse the caption file (HTTP 429, or a PO token it now wants) even though the
+                # video has captions: the speech system writes the text instead, as when there are none,
+                # and nothing is cached so a later redo tries the captions again.
+                lines = [ln for ln in (e.stderr or "").splitlines() if ln.strip()]
+                captions_error = (lines[-1] if lines else str(e))[:300]
+                cues, kind = None, None
         if not cues:
             kind = None
-    step(f"captions: {f'{len(cues)} ({kind})' if cues else 'none'} (asked for {text})", t0)
+    step(f"captions: {f'{len(cues)} ({kind})' if cues else 'none'} (asked for {text})"
+         + (f" - could not download them: {captions_error}" if captions_error else ""), t0)
     known_path = None
     if cues:
         known_path = os.path.join(work, "windows.json")
@@ -205,6 +214,7 @@ def prepare(link, start=None, end=None, slug=None, level="B1", keep_audio=False,
             "text": "captions" if cues else "speech",
             "captions": kind,
             "asked": text,
+            "captionsError": captions_error,
             "cues": captions.evidence_cues(cues, start, end) if cues else [],
             "speech": speech,
         },
