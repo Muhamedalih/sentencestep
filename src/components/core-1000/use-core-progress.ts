@@ -37,7 +37,7 @@ export function useCoreProgress({ fromSession = false }: { fromSession?: boolean
   const onAccount = savedNow ?? accountLevel;
   const local = useMemo<CoreLocal | null>(
     () =>
-      stored && onAccount !== null ? { ...stored, passed: onAccount, offered: true } : stored,
+      stored && onAccount !== null ? { ...stored, passed: onAccount, offered: true, offeredRoad: true } : stored,
     [stored, onAccount],
   );
   const completed = useMemo(() => new Set(completedWordIds), [completedWordIds]);
@@ -58,7 +58,7 @@ export function useCoreProgress({ fromSession = false }: { fromSession?: boolean
     isLoaded: isLoaded && local !== null,
     completed,
     known,
-    local: local ?? { passed: 0, offered: false, celebrated: [] },
+    local: local ?? { passed: 0, offered: false, celebrated: [], offeredRoad: false },
     setLocal,
   };
 }
