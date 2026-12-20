@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { isBankSource } from "@/lib/word-bank/types";
 import type { BankSource, BankWordInput } from "@/lib/word-bank/types";
+import type { FsrsState, ReviewRow } from "@/lib/word-bank/fsrs";
 import type { BankWordState } from "@/lib/word-bank/select";
 
 /**
@@ -164,4 +165,70 @@ export async function fetchWeakestBankWords(userId: string, limit = 30): Promise
     ar: row.ar,
     homeSentence: row.home_sentence,
   }));
+}
+
+/** The learner's bank with each word's FSRS state (permission wordsReview), read whole. */
+export async function fetchReviewRows(userId: string): Promise<ReviewRow[]> {
+  const supabase = await createClient();
+  const rows: ReviewRow[] = [];
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const { data, error } = await supabase
+      .from("learner_words")
+      .select(
+        "word, strength, last_outcome, last_reviewed_on, first_seen_on, misses, lesson_id, fsrs_stability, fsrs_difficulty, fsrs_due_on, fsrs_last_on, fsrs_reps, fsrs_lapses, fsrs_misses",
+      )
+      .eq("user_id", userId)
+      .order("word", { ascending: true })
+      .range(page * PAGE, page * PAGE + PAGE - 1);
+    if (error) throw error;
+    for (const row of data ?? []) {
+      rows.push({
+        word: row.word,
+        strength: row.strength,
+        lastOutcome: row.last_outcome,
+        lastReviewedOn: row.last_reviewed_on,
+        firstSeenOn: row.first_seen_on,
+        misses: row.misses,
+        lessonId: row.lesson_id,
+        fsrs:
+          row.fsrs_stability !== null &&
+          row.fsrs_difficulty !== null &&
+          row.fsrs_due_on !== null &&
+          row.fsrs_last_on !== null
+            ? {
+                stability: row.fsrs_stability,
+                difficulty: row.fsrs_difficulty,
+                dueOn: row.fsrs_due_on,
+                lastOn: row.fsrs_last_on,
+                reps: row.fsrs_reps ?? 0,
+                lapses: row.fsrs_lapses ?? 0,
+                misses: row.fsrs_misses ?? 0,
+              }
+            : null,
+      });
+    }
+    if ((data?.length ?? 0) < PAGE) break;
+  }
+  return rows;
+}
+
+/** Saves the FSRS states of many words in one call. Only the fsrs_ columns are written. */
+export async function saveFsrsStates(
+  states: readonly { word: string; state: FsrsState }[],
+): Promise<void> {
+  if (states.length === 0) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("save_learner_words_fsrs", {
+    p_rows: states.map(({ word, state }) => ({
+      word,
+      stability: state.stability,
+      difficulty: state.difficulty,
+      due_on: state.dueOn,
+      last_on: state.lastOn,
+      reps: state.reps,
+      lapses: state.lapses,
+      misses: state.misses,
+    })),
+  });
+  if (error) throw error;
 }

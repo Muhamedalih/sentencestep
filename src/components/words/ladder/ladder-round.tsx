@@ -66,6 +66,7 @@ import {
   LADDER_PHASES,
   buildExamQueue,
   buildQueue,
+  buildReviewQueue,
   ladderOutcome,
   matchableWords,
   phaseOf,
@@ -107,7 +108,12 @@ export interface LadderRoundProps {
   next: { number: number; firstWord: string } | null;
   onNext: () => void;
   /** "round" is the five steps; "exam" is the test after it: every word heard and typed once, then a score. */
-  mode?: "round" | "exam";
+  mode?: "round" | "exam" | "review";
+  /**
+   * "review" (permission wordsReview) asks words already learned: every meaning, then every word typed.
+   * A miss in either counts as forgotten. This draws its finish page, from the ids answered right.
+   */
+  reviewFinish?: (remembered: ReadonlySet<string>) => ReactNode;
   /** Every answer of the round, right or not (the words road counts a round's score with it). */
   onAnswer?: (correct: boolean, wordId: string | null, step: string | null) => void;
   /** The finish page's «اختبر» button, and the exam result's «أعد الاختبار»: opens the exam of these words. */
@@ -200,8 +206,10 @@ export function LadderRound({
   roundLabel,
   mixed = false,
   single = false,
+  reviewFinish,
 }: LadderRoundProps) {
   const exam = mode === "exam";
+  const review = mode === "review";
   const { locale } = useLocale();
   const s = ladderStrings(locale);
   const reducedMotion = useReducedMotion() ?? false;
@@ -227,9 +235,11 @@ export function LadderRound({
   const [queue, setQueue] = useState<LadderCard[]>(() =>
     exam
       ? buildExamQueue(words, seed)
-      : wordsMatch
-        ? withMatchCard(buildQueue(words, seed, single), words)
-        : buildQueue(words, seed, single),
+      : review
+        ? buildReviewQueue(words, seed)
+        : wordsMatch
+          ? withMatchCard(buildQueue(words, seed, single), words)
+          : buildQueue(words, seed, single),
   );
   const [pos, setPos] = useState(0);
   // The furthest screen reached: the corner arrows go back and forward only up to it. A screen
@@ -304,6 +314,7 @@ export function LadderRound({
   useEffect(() => {
     if (!finished || exam) return;
     tracking.finish();
+    if (review) return;
     if (askRef.current === null) {
       const state = withFinishedRound(readRoundsRatingState(language));
       writeRoundsRatingState(state, language);
@@ -506,7 +517,8 @@ export function LadderRound({
           earlierMisses: nextRun.earlierMisses,
           typedFirst: correct,
         });
-        if (outcome) report(target, outcome);
+        // In a review the meaning counts as much as the spelling: a miss in either is a forgotten word.
+        if (outcome) report(target, review && outcome === "assisted" ? "missed" : outcome);
       }
       if (!correct && !exam) {
         const again = retryOf(current);
@@ -516,7 +528,7 @@ export function LadderRound({
       if (correct) advance();
       else setTypedWrong(written.trim().slice(0, 40));
     },
-    [advance, answered, exam, onWordComplete, report],
+    [advance, answered, exam, onWordComplete, report, review],
   );
 
   const step: LadderCardStep | null = card?.step ?? null;
@@ -579,7 +591,7 @@ export function LadderRound({
               <LadderProgress
                 queue={queue}
                 pos={pos}
-                phases={exam ? ["type"] : single ? SINGLE_PHASES : LADDER_PHASES}
+                phases={exam ? ["type"] : single || review ? SINGLE_PHASES : LADDER_PHASES}
                 className="max-md:order-4 max-md:col-span-2 max-md:w-full"
               />
             )}
@@ -642,7 +654,18 @@ export function LadderRound({
                 transition={{ duration: 0.2 }}
                 className="flex flex-1 items-center justify-center overflow-y-auto px-6 py-4 lg:px-16"
               >
-                {exam ? (
+                {review && reviewFinish ? (
+                  reviewFinish(
+                    new Set(
+                      words
+                        .filter((item) => {
+                          const run = runs[item.id];
+                          return run?.typedFirst === true && run.earlierMisses === 0;
+                        })
+                        .map((item) => item.id),
+                    ),
+                  )
+                ) : exam ? (
                   <LadderExamResult
                     words={words}
                     results={Object.fromEntries(

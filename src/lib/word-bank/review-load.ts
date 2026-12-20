@@ -1,0 +1,83 @@
+import { getDefaultPronunciationVoiceId } from "@/lib/admin/voices-queries";
+import { getEffectiveFeatures } from "@/lib/features/queries";
+import type { SupportLocale } from "@/lib/i18n/locales";
+import { normalizeMistakeWord } from "@/lib/mistakes/normalize";
+import { getCurrentUser } from "@/lib/supabase/auth";
+import { fetchReviewRows, saveFsrsStates } from "@/lib/supabase/queries/learner-words";
+import { resolveWordGroupPlaybackVoiceId } from "@/lib/voice/word-group-playback-voice";
+import { REVIEW_ROUND_SIZE, followRow, reviewDay } from "@/lib/word-bank/fsrs";
+import type { FsrsState, ReviewRow } from "@/lib/word-bank/fsrs";
+import { buildLadderWords } from "@/lib/word-ladder/build";
+import { loadSpellingChecks } from "@/lib/word-ladder/load";
+import type { LadderWord } from "@/lib/word-ladder/types";
+import { getWordGroupById } from "@/lib/word-lists";
+
+/** The signed-in learner the review is open to (permission wordsReview), or null. */
+export async function reviewLearner(): Promise<string | null> {
+  const [features, user] = await Promise.all([getEffectiveFeatures(), getCurrentUser()]);
+  return features.rollouts.wordsReview && user ? user.id : null;
+}
+
+/**
+ * The learner's rows with FSRS up to date: every answer it has not taken in yet is applied, and what
+ * changed is saved in one call. A failed save only means the same work next time.
+ */
+export async function followReviewRows(userId: string): Promise<ReviewRow[]> {
+  try {
+    const changed: { word: string; state: FsrsState }[] = [];
+    const rows = (await fetchReviewRows(userId)).map((row) => {
+      const next = followRow(row);
+      if (next.changed) changed.push({ word: row.word, state: next.state });
+      return { ...row, fsrs: next.state };
+    });
+    await saveFsrsStates(changed).catch((error: unknown) =>
+      console.error("[words-review] saving the FSRS states failed", error),
+    );
+    return rows;
+  } catch (error) {
+    console.error("[words-review] reading the bank failed", error);
+    return [];
+  }
+}
+
+/** Due words looked at to fill one round: some may not be readable (a topic closed since). */
+const POOL = REVIEW_ROUND_SIZE + 6;
+
+/** The words of today's next review round, each with its own topic, sound and meanings. */
+export async function loadReviewWords(args: {
+  userId: string;
+  todayISO: string;
+  locale: SupportLocale | null;
+}): Promise<LadderWord[]> {
+  const day = reviewDay(await followReviewRows(args.userId), args.todayISO);
+  const pool = day.due.slice(0, POOL);
+  if (pool.length === 0) return [];
+  const groupIds = [...new Set(pool.map((item) => item.groupId))];
+  const [checks, defaultVoiceId, groups] = await Promise.all([
+    loadSpellingChecks(),
+    getDefaultPronunciationVoiceId(),
+    Promise.all(
+      groupIds.map((id) => getWordGroupById(id, args.locale ?? undefined).catch(() => undefined)),
+    ),
+  ]);
+  const byGroup = new Map<string, Map<string, LadderWord>>();
+  await Promise.all(
+    groups.map(async (group) => {
+      if (!group || group.words.length === 0) return;
+      const voiceId = (await resolveWordGroupPlaybackVoiceId(group, defaultVoiceId)) ?? null;
+      const topic = { id: group.id, title: group.title, voiceId };
+      byGroup.set(
+        group.id,
+        new Map(
+          buildLadderWords(group.words, { ...checks, voiceId }).map((word) => [
+            normalizeMistakeWord(word.word),
+            { ...word, topic },
+          ]),
+        ),
+      );
+    }),
+  );
+  return pool
+    .flatMap((item) => byGroup.get(item.groupId)?.get(item.word) ?? [])
+    .slice(0, REVIEW_ROUND_SIZE);
+}

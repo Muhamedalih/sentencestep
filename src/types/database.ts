@@ -1569,6 +1569,14 @@ export interface Database {
           first_seen_on: string;
           created_at: string;
           updated_at: string;
+          /** The FSRS state (permission wordsReview), null until the review first reads the word. See 20250369000000_learner_words_fsrs.sql. */
+          fsrs_stability: number | null;
+          fsrs_difficulty: number | null;
+          fsrs_due_on: string | null;
+          fsrs_last_on: string | null;
+          fsrs_reps: number | null;
+          fsrs_lapses: number | null;
+          fsrs_misses: number | null;
         };
         Insert: {
           user_id: string;
@@ -2615,6 +2623,11 @@ export interface Database {
       word_drop_daily_rank: {
         Args: { p_day: string };
         Returns: { my_score: number; my_rank: number; total: number }[];
+      };
+      /** Writes the fsrs_ columns of the caller's own words, many at once. */
+      save_learner_words_fsrs: {
+        Args: { p_rows: Record<string, string | number>[] };
+        Returns: number;
       };
       record_learner_word_review: {
         Args: {

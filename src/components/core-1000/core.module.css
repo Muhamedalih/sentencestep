@@ -1097,3 +1097,133 @@ button.pc {
 .quote .en .read:last-child {
   margin-bottom: 0;
 }
+
+/* ── «مراجعة اليوم» (permission wordsReview), as in
+   reports/words-review-fsrs-mockup-2026-12-21/index.html ──────────────────── */
+.rev {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 70px;
+  margin-top: 10px;
+  border-radius: 16px;
+  padding: 12px;
+  background: var(--c-card);
+  border: 1.5px solid var(--c-blue);
+  color: var(--c-text);
+  font-family: inherit;
+  text-align: start;
+}
+button.rev {
+  cursor: pointer;
+}
+button.rev:active {
+  transform: translateY(2px);
+}
+.rev[data-state="wait"] {
+  border-color: var(--c-line);
+}
+.rev[data-state="done"] {
+  border: 1px solid var(--c-line);
+}
+.revIc {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--c-core-bg);
+  color: var(--c-core-sub);
+}
+.rev[data-state="done"] .revIc {
+  background: var(--c-chip-bg);
+  color: var(--c-chip-ink);
+}
+.revTx {
+  flex: 1;
+  min-width: 0;
+}
+.revTx b {
+  display: block;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.revTx small {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--c-dim);
+}
+.revGo {
+  background: var(--c-blue);
+  color: var(--c-blue-ink);
+  font-weight: 800;
+  font-size: 14px;
+  border-radius: 12px;
+  padding: 8px 14px;
+  box-shadow: 0 3px 0 var(--c-blue-edge);
+}
+.revWhy {
+  margin-top: 10px;
+}
+.revWhy div,
+.revRes div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--c-line);
+}
+.revWhy div:last-child,
+.revRes div:last-child {
+  border-bottom: 0;
+}
+.revWhy b {
+  font-size: 16px;
+}
+.revWhy span {
+  font-size: 12.5px;
+  color: var(--c-dim);
+}
+.revFin {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+}
+.revFin h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+.revFin p {
+  margin: 4px 0 18px;
+  font-size: 14.5px;
+  color: var(--c-dim);
+}
+.revRes {
+  text-align: start;
+  background: var(--c-card);
+  border: 1px solid var(--c-line);
+  border-radius: 14px;
+  padding: 4px 14px;
+}
+.revRes b {
+  font-size: 15px;
+}
+.revRes span {
+  font-size: 14px;
+  color: var(--c-chip-ink);
+}
+.revRes small {
+  font-size: 14px;
+  color: var(--c-dim);
+}
+.revRes [data-missed] span {
+  color: #b04848;
+}
+:global(.dark) .revRes [data-missed] span {
+  color: #f0b0b0;
+}

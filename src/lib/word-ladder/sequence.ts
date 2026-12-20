@@ -200,6 +200,19 @@ export function buildQueue(
   return queue;
 }
 
+/**
+ * A review of words already learned (permission wordsReview): every word's meaning, then every word
+ * typed, each part in its own seeded order. No meeting, letters or hearing test.
+ */
+export function buildReviewQueue(words: readonly SteppedWord[], seed: string): LadderCard[] {
+  return (["meaning", "type"] as const).flatMap((step) =>
+    seededShuffle(
+      words.filter((word) => stepsFor(word).includes(step)),
+      `${seed}:review:${step}`,
+    ).map((word) => ({ wordId: word.id, step, retry: false, tries: 0 })),
+  );
+}
+
 /** The exam after a round: every word heard and typed, in a seeded order, nothing else. */
 export function buildExamQueue(words: readonly SteppedWord[], seed: string): LadderCard[] {
   return seededShuffle(words, `${seed}:exam`).map((word) => ({

@@ -8,6 +8,7 @@ import {
   RETRY_LAG,
   buildExamQueue,
   buildQueue,
+  buildReviewQueue,
   canScramble,
   ladderOutcome,
   learnOrder,
@@ -238,4 +239,19 @@ test("Food's last round writes appetite, grocery, then cinnamon (a pinned typed 
     .filter((card) => card.step === "type")
     .map((card) => card.wordId);
   assert.deepEqual(typed, ["food-appetite", "food-grocery", "food-cinnamon"]);
+});
+
+test("a review asks every meaning, then every word typed, and nothing else", () => {
+  const words = ["keep", "leave", "week"].map((word) => ({
+    id: word,
+    word,
+    meaningOptions: word === "week" ? [] : ["a", "b"],
+    spellingOptions: ["a", "b"],
+  }));
+  const queue = buildReviewQueue(words, "seed");
+  assert.deepEqual(
+    queue.map((card) => card.step),
+    ["meaning", "meaning", "type", "type", "type"],
+  );
+  assert.equal(new Set(queue.slice(2).map((card) => card.wordId)).size, 3);
 });
