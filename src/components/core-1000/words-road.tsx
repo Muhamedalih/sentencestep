@@ -484,7 +484,8 @@ export function WordsRoad({
   );
 
   // Once the progress is known: a stage finished and not celebrated yet opens its finish; a learner
-  // who has not started is offered the level check, once (they can skip it).
+  // with no level check result (on the account, or in this browser for a guest) is offered the check,
+  // once, whatever they did before (they can skip it, which keeps stage 0 as their result).
   const checked = useRef(false);
   useEffect(() => {
     if (!isLoaded || checked.current) return;
@@ -504,8 +505,7 @@ export function WordsRoad({
       setLocal({ celebrated: [...local.celebrated, ...fresh.map((one) => one.n)] });
       return;
     }
-    const started = CORE_WORDS.some((word) => progress.completed.has(word.id));
-    if (!local.offered && !started && local.passed === 0) setAsking(true);
+    if (!local.offeredRoad) setAsking(true);
   }, [isLoaded, known, progress.completed, local, setLocal]);
 
   if (!isLoaded || box === null)
@@ -695,7 +695,7 @@ export function WordsRoad({
               className={styles.btn}
               data-tone="p"
               onClick={() => {
-                setLocal({ offered: true });
+                setLocal({ offered: true, offeredRoad: true });
                 setAsking(false);
                 setPlacing(true);
               }}
@@ -707,12 +707,12 @@ export function WordsRoad({
               className={styles.btn}
               data-tone="q"
               onClick={() => {
-                // «Start from the beginning» is a level too (stage 0), kept like a check's result.
-                setLocal({ offered: true, passed: 0 });
+                // Skipping keeps what the learner has (stage 0 for a new one) as their result, on the account too.
+                setLocal({ offered: true, offeredRoad: true, passed: local.passed });
                 setAsking(false);
               }}
             >
-              {s.placeNo}
+              {local.passed > 0 ? s.later : s.placeNo}
             </button>
           </div>
         </div>
@@ -726,6 +726,7 @@ export function WordsRoad({
             setLocal({
               passed,
               offered: true,
+              offeredRoad: true,
               celebrated: [...new Set([...local.celebrated, ...celebrated])],
             });
             setPlacing(false);

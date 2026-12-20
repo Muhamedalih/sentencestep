@@ -13,9 +13,14 @@ export interface CoreLocal {
   offered: boolean;
   /** Stages whose finish screen was shown. */
   celebrated: number[];
+  /**
+   * The adaptive level check of the words road (permission wordsOneRoad) was offered: kept apart from
+   * `offered`, so a learner who saw the old 40-word check is offered the new one once too.
+   */
+  offeredRoad: boolean;
 }
 
-const EMPTY: CoreLocal = { passed: 0, offered: false, celebrated: [] };
+const EMPTY: CoreLocal = { passed: 0, offered: false, celebrated: [], offeredRoad: false };
 
 export function readCoreLocal(): CoreLocal {
   try {
@@ -25,6 +30,7 @@ export function readCoreLocal(): CoreLocal {
     return {
       passed: Number.isInteger(value.passed) ? Math.max(0, Math.min(10, value.passed!)) : 0,
       offered: value.offered === true,
+      offeredRoad: value.offeredRoad === true,
       celebrated: Array.isArray(value.celebrated)
         ? value.celebrated.filter((n): n is number => Number.isInteger(n))
         : [],
