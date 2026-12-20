@@ -68,14 +68,40 @@ function stagePool(stage: number): CoreWord[] {
   return seededShuffle(one.words, `place2:${stage}`);
 }
 
-function meaningsFor(word: { id: string; ar: string }, stage: number, seed: string): string[] {
-  const others = seededShuffle(
+/** The kind of word a meaning is, from its Arabic: a verb (يفعل), an adverb (…اً) or a name (the rest). */
+export function meaningKind(ar: string): "verb" | "adverb" | "name" {
+  const first = ar.split(" ")[0]!;
+  if (/^ي[\u0600-\u06FF]{2,}/.test(first) && !/ة$/.test(first)) return "verb";
+  if (/اً$/.test(first)) return "adverb";
+  return "name";
+}
+
+/**
+ * Three meanings: the right one and two of the same kind of word from the same stage (a verb among
+ * verbs), so a learner cannot rule the wrong ones out by their form alone. Fewer of that kind: others.
+ */
+export function meaningsFor(word: { id: string; ar: string }, stage: number, seed: string): string[] {
+  const pool = seededShuffle(
     CORE[stage - 1]!.words.filter((other) => other.id !== word.id && other.ar !== word.ar),
     `place2:others:${seed}`,
-  )
-    .slice(0, word.ar ? 2 : 3)
+  );
+  const want = word.ar ? 2 : 3;
+  const kind = word.ar ? meaningKind(word.ar) : null;
+  const same = kind ? pool.filter((other) => meaningKind(other.ar) === kind) : pool;
+  const picked = [...same, ...pool.filter((other) => !same.includes(other))]
+    .slice(0, want)
     .map((other) => other.ar);
-  return seededShuffle(word.ar ? [word.ar, ...others] : others, `place2:order:${seed}`);
+  return seededShuffle(word.ar ? [word.ar, ...picked] : picked, `place2:order:${seed}`);
+}
+
+/** A counted stage's quick check: 10 of its words; it stays counted with 8 right. */
+export const STAGE_CHECK_SIZE = 10;
+export const STAGE_CHECK_PASS = 8;
+
+export function stageCheckQuestions(stage: number): PlacementQuestion[] {
+  return seededShuffle(CORE[stage - 1]!.words, `check:${stage}`)
+    .slice(0, STAGE_CHECK_SIZE)
+    .map((word) => ({ stage, word, pseudo: false, choices: meaningsFor(word, stage, `c:${word.id}`) }));
 }
 
 /** The stage the next real word is asked from, from the real answers so far. */

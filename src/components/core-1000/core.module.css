@@ -1082,3 +1082,9 @@
     transition: none;
   }
 }
+button.pc {
+  border: 0;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}

@@ -90,6 +90,12 @@ const AR = {
   placeSavedAccount: "محفوظ في حسابك، على كل أجهزتك",
   placeSavedHere: "محفوظ على هذا الجهاز. سجّل الدخول ليُحفظ في حسابك.",
   placeAgain: "أعد اختبار البداية",
+  checkTitle: (n: number) => `التحقق من المرحلة ${n}`,
+  checkKept: "تعرف هذه المرحلة فعلاً، فتبقى محسوبة لك ✓",
+  checkBack: (n: number) => `أعدنا المرحلة ${n} إلى طريقك`,
+  checkScore: (right: number, total: number, pass: number) =>
+    `أصبت ${right} من ${total}. تبقى المرحلة محسوبة إذا أصبت ${pass} على الأقل.`,
+  checkGo: "العودة إلى الطريق",
 };
 
 export type CoreStrings = typeof AR;
@@ -184,6 +190,12 @@ const EN: CoreStrings = {
   placeSavedAccount: "Saved on your account, on all your devices",
   placeSavedHere: "Saved on this device. Sign in to keep it on your account.",
   placeAgain: "Take the placement check again",
+  checkTitle: (n: number) => `Checking stage ${n}`,
+  checkKept: "You really know this stage, so it stays counted ✓",
+  checkBack: (n: number) => `Stage ${n} is back on your road`,
+  checkScore: (right: number, total: number, pass: number) =>
+    `${right} of ${total} right. A stage stays counted with ${pass} or more.`,
+  checkGo: "Back to the road",
 };
 
 export function coreStrings(locale: SupportLocale | null | undefined): CoreStrings {

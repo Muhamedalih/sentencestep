@@ -11,7 +11,9 @@ import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { CORE_STAGE_COUNT, coverageAfterStage } from "@/lib/core-1000/model";
 import {
   PLACEMENT_TOTAL,
+  STAGE_CHECK_PASS,
   nextQuestion,
+  stageCheckQuestions,
   placementOutcome,
   type PlacementAnswer,
 } from "@/lib/core-1000/placement";
@@ -42,9 +44,15 @@ function cefrOfStage(stage: number): string {
 export function CorePlacement({
   onDone,
   onClose,
+  stageCheck,
+  onChecked,
 }: {
   onDone: (passed: number) => void;
   onClose: () => void;
+  /** A counted stage's quick check (10 of its words) instead of the level check. */
+  stageCheck?: number;
+  /** The quick check's answer: whether the stage stays counted. */
+  onChecked?: (kept: boolean) => void;
 }) {
   const { locale } = useLocale();
   const s = coreStrings(locale);
@@ -72,7 +80,10 @@ export function CorePlacement({
     [],
   );
 
-  const question = done ? null : nextQuestion(answers);
+  const [checkList] = useState(() => (stageCheck ? stageCheckQuestions(stageCheck) : null));
+  const total = checkList?.length ?? PLACEMENT_TOTAL;
+  const next = (list: PlacementAnswer[]) => (checkList ? (checkList[list.length] ?? null) : nextQuestion(list));
+  const question = done ? null : next(answers);
 
   function answer(picked: string | null) {
     if (showing || !question) return;
@@ -93,10 +104,10 @@ export function CorePlacement({
     timer.current = window.setTimeout(
       () => {
         timer.current = null;
-        const next = [...answers, one];
-        setAnswers(next);
+        const list = [...answers, one];
+        setAnswers(list);
         setShowing(null);
-        if (!nextQuestion(next)) setDone(true);
+        if (!next(list)) setDone(true);
       },
       ok ? SHOW_RIGHT_MS : SHOW_MISS_MS,
     );
@@ -111,11 +122,11 @@ export function CorePlacement({
           <div className={styles.top}>
             <span>{s.placeTitle}</span>
             <span dir="ltr">
-              {answers.length + 1} / {PLACEMENT_TOTAL}
+              {answers.length + 1} / {total}
             </span>
           </div>
           <div className={styles.pbar}>
-            <i style={{ width: `${(answers.length / PLACEMENT_TOTAL) * 100}%` }} />
+            <i style={{ width: `${(answers.length / total) * 100}%` }} />
           </div>
           <div className={styles.q}>{question.word.word}</div>
           <div className={styles.qs}>{s.placeQuestion}</div>
@@ -185,6 +196,30 @@ export function CorePlacement({
           <div className={styles.sp} />
           <button type="button" className={styles.btn} data-tone="q" onClick={onClose}>
             {s.later}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (checkList && stageCheck) {
+    const right = answers.filter((one) => one.ok).length;
+    const kept = right >= STAGE_CHECK_PASS;
+    return (
+      <div className={`${styles.root} ${styles.layer}`} role="dialog" aria-modal="true">
+        <LockBodyScroll />
+        <div className={styles.plc} dir={ar ? "rtl" : "ltr"}>
+          <div className={styles.lvlK}>{s.checkTitle(stageCheck)}</div>
+          <h2>{kept ? s.checkKept : s.checkBack(stageCheck)}</h2>
+          <p className={styles.note}>{s.checkScore(right, answers.length, STAGE_CHECK_PASS)}</p>
+          <div className={styles.sp} />
+          <button
+            type="button"
+            className={styles.btn}
+            data-tone="p"
+            onClick={() => onChecked?.(kept)}
+          >
+            {s.checkGo}
           </button>
         </div>
       </div>

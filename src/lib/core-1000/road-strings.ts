@@ -33,6 +33,7 @@ const AR = {
   grammar: "قواعد",
   placeAgain: "أعد اختبار المستوى",
   close: "إغلاق",
+  quickCheck: "تحقّق سريع",
 };
 
 export type RoadStrings = typeof AR;
@@ -65,6 +66,7 @@ const EN: RoadStrings = {
   grammar: "Grammar",
   placeAgain: "Take the level check again",
   close: "Close",
+  quickCheck: "Quick check",
 };
 
 export function roadStrings(locale: SupportLocale | null | undefined): RoadStrings {
