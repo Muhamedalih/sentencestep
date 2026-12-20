@@ -48,6 +48,7 @@ import type { PauseMark } from "@/lib/passages/narration-pauses";
 import type { SeasonEnd } from "@/lib/passages/season-two";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { announceStreakLit, type StreakLitDetail } from "@/lib/streak-flame/signal";
+import { useFlameFirst } from "@/hooks/use-flame-first";
 import type { Passage, PassageQuestion, PassageSection } from "@/lib/passages/types";
 import { cn } from "@/lib/utils";
 import { calmSpring } from "@/lib/motion/calm-spring";
@@ -177,6 +178,16 @@ export function PassageReader({
   const freeGoOn = useFeatures().rollouts.seriesFreeGoOn;
   // Permission passageFinishFan: on the finish page the bars at the top take the lime of the big number.
   const fanFinish = useFeatures().rollouts.passageFinishFan;
+  // Permission flameFirst: the end (the finish page, or a series episode's guess before it) waits for
+  // the day's streak flame, which waits for the saves still on their way; so the flame comes first.
+  const flameRollouts = useFeatures().rollouts;
+  const [savesOnTheWay, setSavesOnTheWay] = useState(0);
+  const endReady = useFlameFirst(
+    complete,
+    savesOnTheWay === 0,
+    flameRollouts.flameFirst && flameRollouts.streakFlame && Boolean(userId),
+  );
+  const endHeld = complete && !endReady;
   const keyWords = useMemo(
     () => (translationDock ? keyWordMatcher(passage.words) : null),
     [translationDock, passage.words],
@@ -304,42 +315,47 @@ export function PassageReader({
       score: { correct: number; total: number } = { correct: correctCount, total: answeredCount },
     ) => {
       if (!userId) return;
-      const payload = {
-        passageId: passage.id,
-        sectionsDone,
-        correct: score.correct,
-        total: score.total,
-        completed,
-        // The learner's own date: the streak and the daily quest are keyed on it.
-        todayISO: todayLocalISODate(),
-      };
-      // One quiet retry: a dropped request must not leave a finished part unsaved.
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          const result = await savePassageProgressAction(payload);
-          if (result.ok || result.reason === "signed-out" || result.reason === "unavailable") {
-            if (completed) setSaveFailed(false);
-            if (result.rewards) {
-              const earned = result.rewards;
-              setRewards((current) => ({
-                quests: [...current.quests, ...earned.quests],
-                badges: [...current.badges, ...earned.badges],
-              }));
-              const lines = lineForReward(earned);
-              if (lines.length > 0) setNotice(lines.join("  ·  "));
-              // The streak flame waits for the finish page, so it never interrupts the reading.
-              if (earned.streak) {
-                setPendingFlame({ ...earned.streak, todayISO: payload.todayISO });
+      setSavesOnTheWay((count) => count + 1);
+      try {
+        const payload = {
+          passageId: passage.id,
+          sectionsDone,
+          correct: score.correct,
+          total: score.total,
+          completed,
+          // The learner's own date: the streak and the daily quest are keyed on it.
+          todayISO: todayLocalISODate(),
+        };
+        // One quiet retry: a dropped request must not leave a finished part unsaved.
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const result = await savePassageProgressAction(payload);
+            if (result.ok || result.reason === "signed-out" || result.reason === "unavailable") {
+              if (completed) setSaveFailed(false);
+              if (result.rewards) {
+                const earned = result.rewards;
+                setRewards((current) => ({
+                  quests: [...current.quests, ...earned.quests],
+                  badges: [...current.badges, ...earned.badges],
+                }));
+                const lines = lineForReward(earned);
+                if (lines.length > 0) setNotice(lines.join("  ·  "));
+                // The streak flame waits for the finish page, so it never interrupts the reading.
+                if (earned.streak) {
+                  setPendingFlame({ ...earned.streak, todayISO: payload.todayISO });
+                }
               }
+              return;
             }
-            return;
+          } catch {
+            // fall through to the retry
           }
-        } catch {
-          // fall through to the retry
+          await new Promise((resolve) => setTimeout(resolve, 700));
         }
-        await new Promise((resolve) => setTimeout(resolve, 700));
+        if (completed) setSaveFailed(true);
+      } finally {
+        setSavesOnTheWay((count) => Math.max(0, count - 1));
       }
-      if (completed) setSaveFailed(true);
     },
     [answeredCount, correctCount, lineForReward, passage.id, userId],
   );
@@ -709,7 +725,9 @@ export function PassageReader({
               : undefined
         }
       >
-        {complete && guessFirst ? null : complete ? (
+        {endHeld ? (
+          <div key="flame-first" className="min-h-[60svh]" aria-busy="true" />
+        ) : complete && guessFirst ? null : complete ? (
           <motion.div
             key="complete"
             initial={reducedMotion ? false : { opacity: 0, y: 12 }}
@@ -936,15 +954,18 @@ export function PassageReader({
       {episodeOf(passage.id, locale) && !todayNext?.scene ? (
         <SeriesRatingPrompt
           passageId={passage.id}
-          show={complete && !guessOpen && !revealing}
+          show={complete && !endHeld && !guessOpen && !revealing}
           delayMs={1800}
         />
       ) : (
-        <PassageRatingPrompt show={complete && !guessOpen && !revealing} passageId={passage.id} />
+        <PassageRatingPrompt
+          show={complete && !endHeld && !guessOpen && !revealing}
+          passageId={passage.id}
+        />
       )}
 
       {/* An envelope opening on the last part is seen first; the next question follows it. */}
-      {guessOpen && !revealing && asks && userId && (
+      {guessOpen && !endHeld && !revealing && asks && userId && (
         <SeriesGuessStage
           userId={userId}
           {...asks}
