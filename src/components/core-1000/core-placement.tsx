@@ -4,6 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import { useLocale } from "@/components/providers/locale-provider";
+import { useTypingSoundSettings } from "@/components/providers/typing-sound-settings-provider";
+import { useTypingSound } from "@/hooks/use-typing-sound";
+import { resolveSectionSentenceCompleteSound } from "@/lib/admin/typing-sound-settings";
 import { CORE, CORE_STAGE_COUNT, coverageAfterStage } from "@/lib/core-1000/model";
 import {
   PLACEMENT_PASS,
@@ -18,6 +21,8 @@ import styles from "./core.module.css";
 /** How long an answer stays on screen, coloured, before the next word (a miss stays longer, to be read). */
 const SHOW_RIGHT_MS = 650;
 const SHOW_MISS_MS = 1500;
+/** A short double buzz for a wrong pick, as in Passages: felt as "no" without being harsh. */
+const WRONG_BUZZ = [30, 40, 30];
 
 interface Answer {
   ok: boolean;
@@ -48,6 +53,15 @@ export function CorePlacement({
   const [showing, setShowing] = useState<Answer | null>(null);
   const [result, setResult] = useState<number | null>(null);
   const timer = useRef<number | null>(null);
+  // The words section's own sounds, as in its rounds: its "right" sound and the error tick, through
+  // Admin -> Typing sound's switch and volume and the learner's own mute.
+  const soundSettings = useTypingSoundSettings();
+  const { play, playSentenceComplete } = useTypingSound({
+    pack: soundSettings.soundPack,
+    enabled: soundSettings.enabled,
+    volume: soundSettings.volume,
+    sentenceCompleteSound: soundSettings.sentenceCompleteSound,
+  });
 
   useEffect(
     () => () => {
@@ -62,6 +76,17 @@ export function CorePlacement({
     if (!question) return;
     const one: Answer = { ok: picked === question.word.ar, picked };
     setShowing(one);
+    if (one.ok) {
+      playSentenceComplete(resolveSectionSentenceCompleteSound(soundSettings, "wordLists"));
+    } else if (picked !== null) {
+      // A wrong meaning; «I don't know it» is an honest answer, not a mistake, and stays quiet.
+      play("error");
+      try {
+        navigator.vibrate?.(WRONG_BUZZ);
+      } catch {
+        // Not every browser lets a page vibrate (iOS Safari never does).
+      }
+    }
     timer.current = window.setTimeout(
       () => {
         timer.current = null;
