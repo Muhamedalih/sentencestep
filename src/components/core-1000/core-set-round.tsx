@@ -1,6 +1,6 @@
 "use client";
 
-import { recordRound } from "@/lib/core-1000/easy-rounds";
+import { HARD_ROUND_SIZE, lastRoundHard, recordRound } from "@/lib/core-1000/easy-rounds";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -79,7 +79,11 @@ export function CoreSetRound({
     const ids = new Set(set.words.map((word) => word.id));
     const inSet = words.filter((word) => ids.has(word.id));
     const fresh = inSet.filter((word) => !known.has(word.id));
-    fixed.current = review || fresh.length === 0 ? inSet : fresh;
+    // After a hard round (below 60%) the road teaches fewer new words at once: 3 instead of 5; the rest
+    // of the set comes in the next round (permission wordsOneRoad).
+    const small = rollouts.wordsOneRoad && !review && lastRoundHard(stageNumber);
+    fixed.current =
+      review || fresh.length === 0 ? inSet : small ? fresh.slice(0, HARD_ROUND_SIZE) : fresh;
   }
   const roundWords = fixed.current;
 
@@ -88,6 +92,9 @@ export function CoreSetRound({
     const known = knownCoreWords(completed, passed);
     for (const word of roundWords ?? []) known.add(word.id);
     const views = stageSets(stage, completed, known, false);
+    // A smaller round left words of this set: they come next, on this same set.
+    const same = views.find((view) => view.set === set && view.fresh.length > 0);
+    if (same) return same;
     return views.find((view) => view.fresh.length > 0 && view.set !== set) ?? null;
   }, [stage, set, completed, roundWords, passed]);
 
@@ -135,7 +142,9 @@ export function CoreSetRound({
       }}
       onNext={() => {
         if (mode === "round") recordRound(stageNumber, score.current.right, score.current.asked);
-        router.push(next ? setHref(next.set) : roadHref);
+        router.push(
+          !next ? roadHref : next.set === set ? `${setHref(set)}&more=${Date.now()}` : setHref(next.set),
+        );
       }}
       onExam={() => {
         setMode("exam");
