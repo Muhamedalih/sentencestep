@@ -83,6 +83,7 @@ test("a stage asked once is not counted on its own, and one miss low down holds 
   const ask = (stage: number, ok: boolean, n = 0): PlacementAnswer => ({
     question: { stage, word: word(stage, n), pseudo: false, choices: [] },
     ok,
+    picked: ok ? word(stage, n).ar : "",
   });
   // Stages 1 to 4 right once each, then a miss at 5: nothing was asked twice, so nothing counts.
   const once = [ask(1, true), ask(2, true), ask(3, true), ask(4, true), ask(5, false)];

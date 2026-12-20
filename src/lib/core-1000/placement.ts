@@ -3,7 +3,7 @@ import { seededShuffle } from "@/lib/word-ladder/random";
 
 /**
  * The level check of «الأساس» (permission core1000), adaptive, after the research in
- * reports/words-link-mockup-2026-12-20: 15 words, 3 of them made up, about a minute.
+ * reports/words-link-mockup-2026-12-20: first 15 words; now 24 (4 made up), about two minutes, each stage counted on its own evidence.
  *
  * - It starts at stage 3 and moves one stage up after a right answer and one down after a miss or
  *   «I don't know it» (a staircase: it settles where the learner knows about half of a stage's words).
