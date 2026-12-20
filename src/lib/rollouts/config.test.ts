@@ -285,6 +285,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     core1000: false,
     flameFirst: false,
     welcomeV2: false,
+    wordsOneRoad: false,
     sceneWordsCalm: false,
     payPagesV2: false,
     payPagesSimple: false,

@@ -4,6 +4,7 @@ import { startTransition, useEffect, useMemo, useRef, useState, type CSSProperti
 import Link from "next/link";
 
 import { CoreCardSlot } from "@/components/core-1000/core-card-slot";
+import { WordsRoad } from "@/components/core-1000/words-road";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useSharedProgress } from "@/components/providers/progress-provider";
@@ -347,7 +348,18 @@ function Book({ topic }: { topic: BannerTopic }) {
  * numbered parts of four words (three where needed) (see word-ladder/parts.ts). A part opens as one round. It is drawn from
  * the topic list Home already has and the learner's finished words, so nothing else is read.
  */
-export function WordsMap({
+export function WordsMap(props: {
+  groups: WordGroupSummary[];
+  isPremiumUser: boolean;
+  wordStops?: MapWordStops | null;
+}) {
+  const { rollouts } = useFeatures();
+  // «الأساس» and the topics as one road (permission wordsOneRoad, on top of core1000).
+  if (rollouts.wordsOneRoad && rollouts.core1000) return <WordsRoad {...props} />;
+  return <TopicsMap {...props} />;
+}
+
+function TopicsMap({
   groups,
   isPremiumUser,
   wordStops,

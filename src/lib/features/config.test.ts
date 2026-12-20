@@ -507,6 +507,7 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       core1000: false,
       flameFirst: false,
       welcomeV2: false,
+      wordsOneRoad: false,
       sceneWordsCalm: false,
       payPagesV2: false,
       payPagesSimple: false,

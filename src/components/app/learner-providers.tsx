@@ -128,7 +128,7 @@ export async function LearnerProviders({
       {features.rollouts.goldStars && <GoldStarsStyle />}
       {/* After GoldStarsStyle: the spark identity's pink accent and logo. */}
       {features.rollouts.sparkIdentity && <SparkStyle />}
-      <AuthUserProvider userId={user?.id ?? null}>
+      <AuthUserProvider userId={user?.id ?? null} coreLevel={user?.coreLevel ?? null}>
         <FeatureProvider features={features}>
           <VoiceSettingsProvider settings={voiceSettings}>
             <TypingSoundSettingsProvider settings={typingSoundSettings}>

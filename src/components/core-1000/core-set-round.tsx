@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { useCorePassed } from "@/components/core-1000/use-core-progress";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { LadderRound } from "@/components/words/ladder/ladder-round";
 import { useWordProgress } from "@/hooks/use-word-progress";
-import { readCoreLocal } from "@/lib/core-1000/local";
 import { coreStage, knownCoreWords, setHref, stageHref, stageSets } from "@/lib/core-1000/model";
 import { coreStrings } from "@/lib/core-1000/strings";
 import type { LadderWord } from "@/lib/word-ladder/types";
@@ -43,7 +44,18 @@ export function CoreSetRound({
   const { locale } = useLocale();
   const s = coreStrings(locale);
   const router = useRouter();
-  const { isLoaded, completedWordIds, markWordComplete } = useWordProgress();
+  const progress = useWordProgress();
+  const { completedWordIds, markWordComplete } = progress;
+  const passedOrNull = useCorePassed();
+  const passed = passedOrNull ?? 0;
+  const isLoaded = progress.isLoaded && passedOrNull !== null;
+  // One road (permission wordsOneRoad): on a phone the round leads back to the words map, where the road is.
+  const { rollouts } = useFeatures();
+  const [toMap, setToMap] = useState(false);
+  useEffect(() => {
+    setToMap(rollouts.wordsOneRoad && window.matchMedia("(max-width: 767px)").matches);
+  }, [rollouts.wordsOneRoad]);
+  const roadHref = toMap ? "/learn?map=words" : stageHref(stageNumber);
   const [mode, setMode] = useState<"round" | "exam">("round");
   const [runKey, setRunKey] = useState(0);
   const [visitDone, setVisitDone] = useState<ReadonlySet<string>>(() => new Set());
@@ -60,7 +72,7 @@ export function CoreSetRound({
   // The round's words, fixed once the progress is read.
   const fixed = useRef<LadderWord[] | null>(null);
   if (isLoaded && set && fixed.current === null) {
-    const known = knownCoreWords(new Set(completedWordIds), readCoreLocal().passed);
+    const known = knownCoreWords(new Set(completedWordIds), passed);
     const ids = new Set(set.words.map((word) => word.id));
     const inSet = words.filter((word) => ids.has(word.id));
     const fresh = inSet.filter((word) => !known.has(word.id));
@@ -70,11 +82,11 @@ export function CoreSetRound({
 
   const next = useMemo(() => {
     if (!stage || !set) return null;
-    const known = knownCoreWords(completed, readCoreLocal().passed);
+    const known = knownCoreWords(completed, passed);
     for (const word of roundWords ?? []) known.add(word.id);
     const views = stageSets(stage, completed, known, false);
     return views.find((view) => view.fresh.length > 0 && view.set !== set) ?? null;
-  }, [stage, set, completed, roundWords]);
+  }, [stage, set, completed, roundWords, passed]);
 
   // A set that does not exist (a hand-made link) goes back to the road.
   useEffect(() => {
@@ -95,7 +107,7 @@ export function CoreSetRound({
 
   const inPart = stage.parts[part - 1]!.sets.flatMap((one) => one.words);
   const roundIds = new Set(roundWords.map((word) => word.id));
-  const knownNow = knownCoreWords(completed, readCoreLocal().passed);
+  const knownNow = knownCoreWords(completed, passed);
   const doneOutside = inPart.filter(
     (word) => !roundIds.has(word.id) && knownNow.has(word.id),
   ).length;
@@ -114,12 +126,12 @@ export function CoreSetRound({
       todayISO={todayISO}
       onWordComplete={complete}
       next={next ? { number: next.set.index, firstWord: next.fresh[0]!.word } : null}
-      onNext={() => router.push(next ? setHref(next.set) : stageHref(stageNumber))}
+      onNext={() => router.push(next ? setHref(next.set) : roadHref)}
       onExam={() => {
         setMode("exam");
         setRunKey((key) => key + 1);
       }}
-      backHref={stageHref(stageNumber)}
+      backHref={roadHref}
       roundLabel={s.sheetTitle(stageNumber, part, setNumber)}
     />
   );

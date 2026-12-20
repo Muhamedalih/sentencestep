@@ -13,7 +13,6 @@ import {
   stageSets,
   twinTopicId,
 } from "./model";
-import { placementCanStop, placementQuestions, placementResult } from "./placement";
 import { CORE_FEMALE_VOICE_ID, CORE_MALE_VOICE_ID, stepVoiceFor } from "../voice/german-voice-pair";
 
 test("1,000 distinct words: 10 stages of 4 parts of 5 sets of 5", () => {
@@ -84,22 +83,6 @@ test("the road: done, known from topics, now, next and locked", () => {
   assert.equal(views[0]!.state, "done");
   assert.equal(views.filter((view) => view.state === "now").length, 1);
   assert.ok(stageSets(stage, new Set(), new Set(), true).every((view) => view.state === "locked"));
-});
-
-test("placement: 40 questions, the right meaning among three; stages count in a row from 1", () => {
-  const questions = placementQuestions();
-  assert.equal(questions.length, 40);
-  for (const question of questions) {
-    assert.equal(question.choices.length, 3);
-    assert.ok(question.choices.includes(question.word.ar));
-    assert.equal(new Set(question.choices).size, 3);
-  }
-  const all = questions.map(() => true);
-  assert.equal(placementResult(questions, all), 10);
-  const missThird = questions.map((question) => question.stage !== 3);
-  assert.equal(placementResult(questions, missThird), 2);
-  assert.equal(placementCanStop(questions, missThird.slice(0, 12)), true);
-  assert.equal(placementCanStop(questions, all.slice(0, 8)), false);
 });
 
 test("the core topic's question steps are the man's voice", () => {

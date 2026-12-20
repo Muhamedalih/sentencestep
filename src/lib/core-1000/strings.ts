@@ -60,42 +60,35 @@ const AR = {
   // Placement
   placeAsk: "هل تعرف شيئاً من الإنجليزية؟",
   placeAskNote:
-    "اختبار قصير (40 كلمة في دقيقتين) يحسب لك المراحل التي تعرفها، فتبدأ من مستواك ولا تعيد go وcome.",
+    "15 كلمة في دقيقة تقريباً. يبدأ من المرحلة 3، ويصعد إذا أصبت وينزل إذا أخطأت، فتبدأ من مستواك ولا تعيد ما تعرفه.",
   placeYes: "اختبرني",
   placeNo: "أبدأ من البداية",
   placeTitle: "من أين نبدأ؟",
   placeQuestion: "ما معناها؟",
   dontKnow: "لا أعرفها",
   placeSide:
-    "40 كلمة من كل المراحل في دقيقتين. المرحلة التي تعرف أغلب كلماتها تُحسب لك، وتبدأ مما بعدها.",
-  placeResult: (stage: number) =>
-    stage <= 1
-      ? "نبدأ من المرحلة 1"
-      : `حُسبت لك ${stage - 1 === 1 ? "المرحلة 1" : `المراحل 1 إلى ${stage - 1}`}`,
-  placeResultNote: (stage: number, pct: string) =>
-    stage <= 1
-      ? "يبدأ الأساس بأكثر الكلمات استعمالاً، وفي كل مجموعة خمس كلمات."
-      : `تبدأ من المرحلة ${stage}، وأصبحت تفهم ${pct} من كلمات قصصنا.`,
+    "إذا أصبت صعدنا مرحلة، وإذا أخطأت نزلنا. بعض الكلمات ليست إنجليزية أصلاً: إن لم تعرف كلمة فاختر «لا أعرفها».",
+  placeSideFake: "هذه ليست كلمة إنجليزية، فجوابها «لا أعرفها».",
+  placeLevelOf: (stage: number, cefr: string) => `المرحلة ${stage} ≈ ${cefr}`,
   placeAllDone: "تعرف كلمات المراحل العشر كلها، فحُسبت لك جميعاً.",
   placeGo: (stage: number) => `ابدأ المرحلة ${stage}`,
   placeGoAll: "اعرض المراحل",
   placeRight: "صحيح",
   placeMiss: (word: string, meaning: string) => `${word} معناها «${meaning}»`,
-  placeLevel: "مستواك",
-  placeKnown: (words: number, pct: string) =>
-    words === 0
-      ? "يبدأ الأساس بأكثر الكلمات استعمالاً، خمس كلمات في كل مجموعة."
-      : `أي أنك تعرف قرابة ${words} من أهم 1000 كلمة، وتفهم ${pct} من كلمات قصصنا.`,
+  placeLevel: "مستواك في المفردات",
+  placeKnown: (passed: number, pct: string) =>
+    passed === 0
+      ? "نبدأ من أول الأساس: أكثر الكلمات استعمالاً، خمس كلمات في كل مجموعة."
+      : `حُسبت لك ${passed === 1 ? "المرحلة 1" : `المراحل 1 إلى ${passed}`}: نحو ${passed * 100} من أهم 1000 كلمة، وتفهم ${pct} من كلمات قصصنا.`,
   placeStagesLabel: "نتيجة كل مرحلة",
-  placeScore: (right: number, total: number, pass: number, stopped: boolean) =>
-    `أصبت ${right} من ${total}. تُحسب المرحلة إذا عرفت ${pass} من كلماتها الأربع.` +
-    (stopped ? " وتوقف الاختبار عند أول مرحلة لم تُحسب، لأن ما بعدها أصعب." : ""),
+  placeGuesses: (n: number) =>
+    n === 1
+      ? "اخترت معنى لكلمة ليست إنجليزية، فنقصنا مرحلة واحدة."
+      : `اخترت معاني لـ ${n} كلمات ليست إنجليزية، فنقصنا ${n} مراحل.`,
   placeMissedTitle: (n: number) =>
     n === 1 ? "الكلمة التي فاتتك ومعناها الصحيح" : `الكلمات التي فاتتك (${n}) ومعانيها الصحيحة`,
-  placeLink:
-    "المراحل التي حُسبت لك تصبح معروفة ✓ ولا تُطلب منك في الجولات، وأي كلمة تتمّها في المواضيع تُحسب هنا تلقائياً. النتيجة محفوظة على هذا الجهاز.",
-  placeLinkAll:
-    "أصبحت مراحل الأساس كلها معروفة ✓، ويمكنك مراجعة أي مجموعة متى شئت. النتيجة محفوظة على هذا الجهاز.",
+  placeSavedAccount: "محفوظ في حسابك، على كل أجهزتك",
+  placeSavedHere: "محفوظ على هذا الجهاز. سجّل الدخول ليُحفظ في حسابك.",
   placeAgain: "أعد اختبار البداية",
 };
 
@@ -159,44 +152,37 @@ const EN: CoreStrings = {
   backToPath: "Back to the path",
   placeAsk: "Do you know some English already?",
   placeAskNote:
-    "A short check (40 words, two minutes) counts the stages you know, so you start where you are.",
+    "15 words, about a minute. It starts at stage 3, goes up when you are right and down when you miss, so you start where you are.",
   placeYes: "Check me",
   placeNo: "Start from the beginning",
   placeTitle: "Where do we start?",
   placeQuestion: "What does it mean?",
   dontKnow: "I don't know it",
   placeSide:
-    "40 words from all the stages, two minutes. A stage whose words you mostly know counts for you, and you start after it.",
-  placeResult: (stage: number) =>
-    stage <= 1 ? "We start at stage 1" : `Stages 1 to ${stage - 1} count for you`,
-  placeResultNote: (stage: number, pct: string) =>
-    stage <= 1
-      ? "The core starts with the most used words, five at a time."
-      : `You start at stage ${stage}, and you now understand ${pct} of the words in our stories.`,
+    "Right: one stage up. Missed: one stage down. Some words are not English at all: if you do not know a word, pick «I don't know it».",
+  placeSideFake: "That is not an English word, so its answer is «I don't know it».",
+  placeLevelOf: (stage: number, cefr: string) => `Stage ${stage} ≈ ${cefr}`,
   placeAllDone: "You know the words of all ten stages. They all count for you.",
   placeGo: (stage: number) => `Start stage ${stage}`,
   placeGoAll: "See the stages",
   placeRight: "Right",
   placeMiss: (word: string, meaning: string) => `${word} means “${meaning}”`,
-  placeLevel: "Your level",
-  placeKnown: (words: number, pct: string) =>
-    words === 0
-      ? "The core starts with the most used words, five at a time."
-      : `That is about ${words} of the 1,000 most useful words, and ${pct} of the words in our stories.`,
+  placeLevel: "Your words level",
+  placeKnown: (passed: number, pct: string) =>
+    passed === 0
+      ? "We start at the beginning of the core: the most used words, five at a time."
+      : `Stages 1 to ${passed} count for you: about ${passed * 100} of the 1,000 most useful words, and ${pct} of the words in our stories.`,
   placeStagesLabel: "Each stage's score",
-  placeScore: (right: number, total: number, pass: number, stopped: boolean) =>
-    `${right} of ${total} right. A stage counts when ${pass} of its four words are right.` +
-    (stopped
-      ? " The check stopped at the first stage that did not count, as the later ones are harder."
-      : ""),
+  placeGuesses: (n: number) =>
+    n === 1
+      ? "You gave a meaning to a word that is not English, so one stage was taken off."
+      : `You gave meanings to ${n} words that are not English, so ${n} stages were taken off.`,
   placeMissedTitle: (n: number) =>
     n === 1
       ? "The word you missed, with its meaning"
       : `The ${n} words you missed, with their meanings`,
-  placeLink:
-    "The stages that count are marked known ✓ and are not asked in the rounds, and any word you finish in a topic counts here by itself. The result is kept on this device.",
-  placeLinkAll:
-    "Every stage of the core is marked known ✓; you can review any set whenever you like. The result is kept on this device.",
+  placeSavedAccount: "Saved on your account, on all your devices",
+  placeSavedHere: "Saved on this device. Sign in to keep it on your account.",
   placeAgain: "Take the placement check again",
 };
 
