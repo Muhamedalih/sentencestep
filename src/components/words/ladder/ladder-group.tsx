@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { useAttemptLog } from "@/components/core-1000/use-attempt-log";
 import { useCorePassed } from "@/components/core-1000/use-core-progress";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { LadderRound } from "@/components/words/ladder/ladder-round";
@@ -65,7 +66,9 @@ export function LadderGroup({
   const isLoaded = progress.isLoaded && (!oneRoad || corePassed !== null);
   const completedWordIds = useMemo(
     () =>
-      oneRoad ? withCoreTwins(progress.completedWordIds, corePassed ?? 0) : progress.completedWordIds,
+      oneRoad
+        ? withCoreTwins(progress.completedWordIds, corePassed ?? 0)
+        : progress.completedWordIds,
     [oneRoad, progress.completedWordIds, corePassed],
   );
   // A station's words are fixed when the visit starts: the ones not known then.
@@ -82,6 +85,8 @@ export function LadderGroup({
   const [view, setView] = useState<"topic" | "round" | "exam">("topic");
   const [active, setActive] = useState<RoundPlan<LadderWord> | null>(null);
   const [runKey, setRunKey] = useState(0);
+  // Phase 1 of the words plan (permission wordsOneRoad): every answer, sent once when the round ends.
+  const { note, flush } = useAttemptLog(view === "exam" ? "exam" : station ? "station" : "round");
   const [visitDone, setVisitDone] = useState<ReadonlySet<string>>(() => new Set());
   // "Start again" after a finished topic: the saved progress is set aside for this visit.
   const [fresh, setFresh] = useState(false);
@@ -108,7 +113,14 @@ export function LadderGroup({
     if (station && !stationWords) return;
     pickedOnce.current = true;
     const picked = station
-      ? planPart(words, openPart(words.map((word) => word.id), done) ?? 1, done)
+      ? planPart(
+          words,
+          openPart(
+            words.map((word) => word.id),
+            done,
+          ) ?? 1,
+          done,
+        )
       : partMode
         ? planPart(words, partMode, done)
         : pickRound(words, initialRound!, done);
@@ -127,9 +139,10 @@ export function LadderGroup({
 
   /** The exam of the round just played (or again): a fresh screen each time, so it starts from its first word. */
   const exam = useCallback(() => {
+    flush();
     setRunKey((key) => key + 1);
     setView("exam");
-  }, []);
+  }, [flush]);
 
   const complete = useCallback(
     (wordId: string) => {
@@ -178,7 +191,12 @@ export function LadderGroup({
         todayISO={todayISO}
         onWordComplete={complete}
         next={plan ? { number: plan.number, firstWord: plan.words[0]!.word } : null}
-        onNext={() => (plan ? start(plan) : setView("topic"))}
+        onAnswer={note}
+        onNext={() => {
+          flush();
+          if (plan) start(plan);
+          else setView("topic");
+        }}
         onExam={exam}
         {...(partMode
           ? {
