@@ -151,6 +151,7 @@ export const ROLLOUT_IDS = [
   "seriesWaitTodayFirst",
   "seriesFreeGoOn",
   "core1000",
+  "flameFirst",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1944,6 +1945,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Stages 1 and 2 are free; 3 to 10 are Premium. The 40 parts are Word Lists topics with ids core-SS-P (scripts/insert-core-1000.ts), kept out of every topic list by that id; while they are Drafts only admins can open them at all.",
       "Nothing new is stored: sets and stages are worked out from the finished words, a word finished in a topic counts here, and the placement result stays in this browser.",
       "Approved plan and screens: reports/core-1000-2026-12-20/index.html (screens A to E).",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  flameFirst: {
+    id: "flameFirst",
+    audience: "learner",
+    title: "Streak flame first, then the finish page (word rounds)",
+    description:
+      "When a word round (a topic's round or a set of «الأساس») is the day's first finished learning, the finish page waits until the server has answered and the streak flame has been closed with «Continue», so the page no longer shows for a moment before the flame covers it. Rounds after the day's flame, the exam and learners the flame is closed for see the finish page at once, as before.",
+    notes: [
+      "Only the order changes: the flame itself is permission streakFlame. If the server does not answer within 4 seconds the finish page opens anyway.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

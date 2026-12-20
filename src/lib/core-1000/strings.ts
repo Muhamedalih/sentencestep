@@ -76,8 +76,26 @@ const AR = {
     stage <= 1
       ? "الأساس يبدأ بأكثر الكلمات استعمالاً، وكل مجموعة خمس كلمات."
       : `تبدأ من المرحلة ${stage}، وصرت تفهم ${pct} من كلمات قصصنا.`,
-  placeAllDone: "تعرف كلمات المراحل كلها تقريباً. انحسبت لك كلها.",
+  placeAllDone: "تعرف كلمات المراحل العشر كلها. انحسبت لك كلها.",
   placeGo: (stage: number) => `ابدأ المرحلة ${stage}`,
+  placeGoAll: "شوف المراحل",
+  placeRight: "صح",
+  placeMiss: (word: string, meaning: string) => `${word} معناها «${meaning}»`,
+  placeLevel: "مستواك",
+  placeKnown: (words: number, pct: string) =>
+    words === 0
+      ? "الأساس يبدأ بأكثر الكلمات استعمالاً، خمس كلمات بكل مجموعة."
+      : `يعني تعرف تقريباً ${words} من أهم 1000 كلمة، وتفهم ${pct} من كلمات قصصنا.`,
+  placeStagesLabel: "نتيجة كل مرحلة",
+  placeScore: (right: number, total: number, pass: number, stopped: boolean) =>
+    `صح ${right} من ${total}. المرحلة تنحسب إذا عرفت ${pass} من كلماتها الأربع.` +
+    (stopped ? " وقف الاختبار عند أول مرحلة ما انحسبت، لأن اللي بعدها أصعب." : ""),
+  placeMissedTitle: (n: number) =>
+    n === 1 ? "الكلمة اللي فاتتك ومعناها الصحيح" : `الكلمات اللي فاتتك (${n}) ومعانيها الصحيحة`,
+  placeLink:
+    "المراحل اللي انحسبت لك تصير معروفة ✓ وما تنطلب منك بالجولات، وأي كلمة تخلصها بالمواضيع تنحسب هنا تلقائياً. النتيجة محفوظة بهذا الجهاز.",
+  placeLinkAll:
+    "كل مراحل الأساس صارت معروفة ✓، وتقدر تراجع أي مجموعة متى ما تريد. النتيجة محفوظة بهذا الجهاز.",
   placeAgain: "أعد اختبار البداية",
 };
 
@@ -155,8 +173,30 @@ const EN: CoreStrings = {
     stage <= 1
       ? "The core starts with the most used words, five at a time."
       : `You start at stage ${stage}, and you now understand ${pct} of the words in our stories.`,
-  placeAllDone: "You know nearly every stage. They all count for you.",
+  placeAllDone: "You know the words of all ten stages. They all count for you.",
   placeGo: (stage: number) => `Start stage ${stage}`,
+  placeGoAll: "See the stages",
+  placeRight: "Right",
+  placeMiss: (word: string, meaning: string) => `${word} means “${meaning}”`,
+  placeLevel: "Your level",
+  placeKnown: (words: number, pct: string) =>
+    words === 0
+      ? "The core starts with the most used words, five at a time."
+      : `That is about ${words} of the 1,000 most useful words, and ${pct} of the words in our stories.`,
+  placeStagesLabel: "Each stage's score",
+  placeScore: (right: number, total: number, pass: number, stopped: boolean) =>
+    `${right} of ${total} right. A stage counts when ${pass} of its four words are right.` +
+    (stopped
+      ? " The check stopped at the first stage that did not count, as the later ones are harder."
+      : ""),
+  placeMissedTitle: (n: number) =>
+    n === 1
+      ? "The word you missed, with its meaning"
+      : `The ${n} words you missed, with their meanings`,
+  placeLink:
+    "The stages that count are marked known ✓ and are not asked in the rounds, and any word you finish in a topic counts here by itself. The result is kept on this device.",
+  placeLinkAll:
+    "Every stage of the core is marked known ✓; you can review any set whenever you like. The result is kept on this device.",
   placeAgain: "Take the placement check again",
 };
 

@@ -48,7 +48,7 @@ import { splitAroundWord } from "@/lib/passages/text";
 import { cn } from "@/lib/utils";
 import { recordBankWordAction } from "@/lib/word-bank/actions";
 import { lightStreakForWordsAction } from "@/lib/streak-flame/actions";
-import { announceStreakLit } from "@/lib/streak-flame/signal";
+import { afterStreakFlame, announceStreakLit, flameSeenOn } from "@/lib/streak-flame/signal";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { scrambleLetters } from "@/lib/word-ladder/options";
 import {
@@ -201,6 +201,8 @@ export function LadderRound({
   const finishFan = useFeatures().rollouts.wordsFinishFan;
   const finishGlow = useFeatures().rollouts.glowFinish;
   const streakFlame = useFeatures().rollouts.streakFlame;
+  // Permission flameFirst: the day's flame comes first and the finish page after it.
+  const flameFirst = useFeatures().rollouts.flameFirst;
   // Permission wordsMatch: the matching screen after the learning part, and the flame of right
   // answers in a row beside the counter.
   const wordsMatch = useFeatures().rollouts.wordsMatch;
@@ -299,11 +301,18 @@ export function LadderRound({
       writeRoundsRatingState(state, language);
       askRef.current = shouldAskRoundsRating(state);
     }
-    if (!askRef.current) return;
-    const timer = window.setTimeout(() => setRatingOpen(true), 1100);
-    return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the last screen is done
   }, [finished]);
+
+  // Permission flameFirst: while the day's flame may still come (the browser has not shown it today),
+  // the finish page waits for the server's answer and, when the flame opens, for its «Continue»; so
+  // the page is never seen for a moment before the flame covers it. The answer is waited for 4 s at most.
+  const waitForFlame = useMemo(
+    () => finished && !exam && streakFlame && flameFirst && !flameSeenOn(todayLocalISODate()),
+    [finished, exam, streakFlame, flameFirst],
+  );
+  const [flameSettled, setFlameSettled] = useState(false);
+  const finishShown = finished && (!waitForFlame || flameSettled);
 
   // Permission streakFlame: a finished round lights the day's streak (once), and the flame shows.
   const flameAsked = useRef(false);
@@ -311,12 +320,26 @@ export function LadderRound({
     if (!finished || exam || !streakFlame || flameAsked.current) return;
     flameAsked.current = true;
     const todayISO = todayLocalISODate();
+    const settle = () => setFlameSettled(true);
+    const cap = window.setTimeout(settle, 4000);
     lightStreakForWordsAction(todayISO)
       .then((lit) => {
         if (lit) announceStreakLit({ ...lit, todayISO });
+        window.clearTimeout(cap);
+        afterStreakFlame(settle);
       })
-      .catch(() => {});
+      .catch(() => {
+        window.clearTimeout(cap);
+        settle();
+      });
   }, [finished, exam, streakFlame]);
+
+  // The rating card is offered a moment after the finish page is on screen (after the flame).
+  useEffect(() => {
+    if (!finishShown || exam || !askRef.current) return;
+    const timer = window.setTimeout(() => setRatingOpen(true), 1100);
+    return () => window.clearTimeout(timer);
+  }, [finishShown, exam]);
 
   // Permission wordsMatch: the flame beside the counter, and where the last answer was tapped (its
   // spark flies from there; a typed answer's flies from the typing line).
@@ -586,7 +609,9 @@ export function LadderRound({
         {/* overflow-clip: a screen comes in 8px lower (y: 8) and this area touches the bottom of the window, so without it the page grew taller than the window for the 0.18s of the slide and a laptop drew a scroll bar (15px of width), squeezing everything sideways and back at every screen. Clipping here (not on the whole round) keeps a tall screen on a short window scrollable as before. */}
         <div className="flex flex-1 flex-col overflow-clip">
           <AnimatePresence mode="wait">
-            {finished ? (
+            {finished && !finishShown ? (
+              <div key="finish-wait" className="flex-1" aria-busy="true" />
+            ) : finished ? (
               <motion.div
                 key="finish"
                 initial={reducedMotion ? false : { opacity: 0, y: 8 }}

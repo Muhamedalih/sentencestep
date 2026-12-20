@@ -136,8 +136,12 @@ export default async function WordGroupPracticePage({
     // A part of «الأساس» (permission core1000) is played one set of five at a time, from its road.
     const core = parseCoreGroupId(group.id);
     if (core && features.rollouts.core1000) {
+      const coreSet = /^[1-5]$/.test(rawSet ?? "") ? Number(rawSet) : 1;
       return (
         <CoreSetRound
+          // «ابدأ جولة جديدة» opens the part's next set on this same page (only ?set= changes), so the
+          // set is the key: the round starts fresh instead of keeping the finished one on screen.
+          key={`${group.id}:${coreSet}:${rawReview === "1" ? "review" : "learn"}`}
           group={{
             id: group.id,
             title: group.title,
@@ -147,7 +151,7 @@ export default async function WordGroupPracticePage({
           words={buildLadderWords(group.words, { ...checks, voiceId })}
           stage={core.stage}
           part={core.part}
-          set={/^[1-5]$/.test(rawSet ?? "") ? Number(rawSet) : 1}
+          set={coreSet}
           review={rawReview === "1"}
           voiceId={voiceId ?? null}
           bankFeed={Boolean(user) && features.rollouts.wordBank}

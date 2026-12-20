@@ -57,6 +57,31 @@ export function streakFlameHeld(): boolean {
   return holds > 0;
 }
 
+/** Fired when the flame on screen is closed (its «Continue»). */
+export const STREAK_FLAME_CLOSED_EVENT = "ss:streak-flame-closed";
+let flameOnScreen = false;
+
+/** StreakFlameGate says when the flame opens and closes; closing tells whoever waits for it. */
+export function setStreakFlameOnScreen(open: boolean): void {
+  flameOnScreen = open;
+  if (!open && typeof window !== "undefined") {
+    window.dispatchEvent(new Event(STREAK_FLAME_CLOSED_EVENT));
+  }
+}
+
+/**
+ * Permission flameFirst: runs `then` once the flame is off the screen: at once when it is not open
+ * (announceStreakLit shows it synchronously, so call this right after announcing), otherwise when
+ * its «Continue» closes it. A finish page waits on it so the flame comes first and the page after.
+ */
+export function afterStreakFlame(then: () => void): void {
+  if (!flameOnScreen || typeof window === "undefined") {
+    then();
+    return;
+  }
+  window.addEventListener(STREAK_FLAME_CLOSED_EVENT, () => then(), { once: true });
+}
+
 export function flameSeenOn(todayISO: string): boolean {
   try {
     return window.localStorage.getItem(SEEN_KEY) === todayISO;

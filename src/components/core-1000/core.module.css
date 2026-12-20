@@ -720,6 +720,108 @@
 .opt:active {
   transform: translateY(2px);
 }
+/* The placement check's answer, shown before the next word: right green, the wrong pick red. */
+.opt[data-s] {
+  cursor: default;
+  transform: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    opacity 0.15s ease;
+}
+.opt[data-s="ok"] {
+  background: color-mix(in srgb, var(--c-ok) 18%, var(--c-opt));
+  border-color: var(--c-ok);
+  font-weight: 700;
+}
+.opt[data-s="bad"] {
+  background: color-mix(in srgb, #e5484d 16%, var(--c-opt));
+  border-color: #e5484d;
+}
+.opt[data-s="off"] {
+  opacity: 0.45;
+}
+.lvlK {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-dim);
+  margin-top: 28px;
+}
+.lvlK + h2 {
+  margin-top: 6px;
+}
+.stg {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 5px;
+  margin: 22px 0 8px;
+}
+.stgCell {
+  border-radius: 10px;
+  padding: 7px 0 6px;
+  text-align: center;
+  background: var(--c-opt);
+  border: 2px solid var(--c-opt-line);
+  line-height: 1.25;
+}
+.stgCell b {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+}
+.stgCell span {
+  display: block;
+  font-size: 10.5px;
+  color: var(--c-dim);
+}
+.stgCell[data-s="ok"] {
+  background: color-mix(in srgb, var(--c-ok) 18%, var(--c-opt));
+  border-color: var(--c-ok);
+}
+.stgCell[data-s="miss"] {
+  border-color: #e5484d;
+}
+.stgCell[data-s="none"] {
+  border-style: dashed;
+  opacity: 0.6;
+}
+.stgNote {
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--c-dim);
+  line-height: 1.7;
+  margin: 0;
+}
+.miss {
+  margin-top: 18px;
+  border: 2px solid var(--c-opt-line);
+  border-radius: 14px;
+  padding: 12px 14px 6px;
+}
+.missH {
+  font-size: 13.5px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.missRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--c-line);
+  font-size: 15px;
+}
+.missRow span:first-child {
+  font-weight: 700;
+}
+.link {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--c-dim);
+  line-height: 1.8;
+  text-align: center;
+}
 .plc .side {
   font-size: 13px;
   color: var(--c-dim);
