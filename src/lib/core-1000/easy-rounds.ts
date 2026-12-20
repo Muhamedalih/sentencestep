@@ -4,11 +4,16 @@
  */
 const KEY = "ss.core1000.easy";
 export const EASY_SHARE = 0.9;
+/** Below this share right, the next rounds of the stage teach 3 new words instead of 5. */
+export const HARD_SHARE = 0.6;
+export const HARD_ROUND_SIZE = 3;
 
 interface EasyState {
   stage: number;
   streak: number;
   offered: number[];
+  /** The stage whose last round was hard (below 60%), or 0. */
+  hard: number;
 }
 
 function read(): EasyState {
@@ -18,9 +23,10 @@ function read(): EasyState {
       stage: Number(value?.stage) || 0,
       streak: Number(value?.streak) || 0,
       offered: Array.isArray(value?.offered) ? value.offered.map(Number) : [],
+      hard: Number(value?.hard) || 0,
     };
   } catch {
-    return { stage: 0, streak: 0, offered: [] };
+    return { stage: 0, streak: 0, offered: [], hard: 0 };
   }
 }
 
@@ -31,7 +37,8 @@ export function recordRound(stage: number, right: number, asked: number): void {
   const easy = right / asked > EASY_SHARE;
   const streak = easy ? (state.stage === stage ? state.streak : 0) + 1 : 0;
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...state, stage, streak }));
+    const hard = right / asked < HARD_SHARE ? stage : 0;
+    localStorage.setItem(KEY, JSON.stringify({ ...state, stage, streak, hard }));
   } catch {
     // Private mode: the offer is simply not made.
   }
@@ -50,4 +57,9 @@ export function markJumpOffered(stage: number): void {
   } catch {
     // Nothing to keep.
   }
+}
+
+/** The last round of this stage was hard: its next rounds are smaller, until one goes better. */
+export function lastRoundHard(stage: number): boolean {
+  return read().hard === stage;
 }

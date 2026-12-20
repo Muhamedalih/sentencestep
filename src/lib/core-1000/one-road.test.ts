@@ -87,3 +87,12 @@ test("two easy rounds in a row offer the jump once", async () => {
   markJumpOffered(4);
   assert.equal(jumpOffer(), null);
 });
+
+test("a round below 60% makes the stage's next rounds smaller, until one goes better", async () => {
+  const { recordRound, lastRoundHard } = await import("./easy-rounds");
+  recordRound(5, 5, 10);
+  assert.equal(lastRoundHard(5), true);
+  assert.equal(lastRoundHard(6), false);
+  recordRound(5, 8, 10);
+  assert.equal(lastRoundHard(5), false);
+});

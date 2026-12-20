@@ -77,6 +77,7 @@ export default async function WordGroupPracticePage({
     set?: string;
     review?: string;
     station?: string;
+    more?: string;
   }>;
 }) {
   const { groupId } = await params;
@@ -87,6 +88,7 @@ export default async function WordGroupPracticePage({
     set: rawSet,
     review: rawReview,
     station: rawStation,
+    more: rawMore,
   } = await searchParams;
   // The redesign is admin-controlled (see getWordsRedesignEnabled); `weak` is part of it.
   const redesign = await getWordsRedesignEnabled();
@@ -143,7 +145,7 @@ export default async function WordGroupPracticePage({
         <CoreSetRound
           // «ابدأ جولة جديدة» opens the part's next set on this same page (only ?set= changes), so the
           // set is the key: the round starts fresh instead of keeping the finished one on screen.
-          key={`${group.id}:${coreSet}:${rawReview === "1" ? "review" : "learn"}`}
+          key={`${group.id}:${coreSet}:${rawReview === "1" ? "review" : "learn"}:${rawMore ?? ""}`}
           group={{
             id: group.id,
             title: group.title,
