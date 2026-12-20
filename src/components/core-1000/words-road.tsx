@@ -1,5 +1,6 @@
 "use client";
 
+import { jumpOffer as oneRoadEasy, markJumpOffered } from "@/lib/core-1000/easy-rounds";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 
@@ -483,6 +484,8 @@ export function WordsRoad({
   const [checking, setChecking] = useState<number | null>(null);
   // The learner's own stage can be jumped (Step 2, «stay in level»): 9 of 10 counts it for them.
   const [jumping, setJumping] = useState<number | null>(null);
+  // Two easy rounds in a row in a stage: its jump test is offered once, as a sheet.
+  const [easyOffer, setEasyOffer] = useState<number | null>(null);
   const [finish, setFinish] = useState<{ stage: number; before: number; after: number } | null>(
     null,
   );
@@ -510,6 +513,7 @@ export function WordsRoad({
       return;
     }
     if (!local.offeredRoad) setAsking(true);
+    else if (oneRoadEasy()) setEasyOffer(oneRoadEasy());
   }, [isLoaded, known, progress.completed, local, setLocal]);
 
   if (!isLoaded || box === null)
@@ -760,6 +764,42 @@ export function WordsRoad({
             setChecking(null);
           }}
         />
+      )}
+
+      {easyOffer !== null && easyOffer > local.passed && (
+        <div className={styles.root}>
+          <div className={styles.veil} aria-hidden="true" />
+          <div className={styles.sheet} role="dialog" aria-modal="true" dir={dir}>
+            <div className={styles.grab} />
+            <div className={styles.ask}>
+              <h3>{r.easyTitle}</h3>
+              <p>{r.easyNote(easyOffer)}</p>
+            </div>
+            <button
+              type="button"
+              className={styles.btn}
+              data-tone="p"
+              onClick={() => {
+                markJumpOffered(easyOffer);
+                setJumping(easyOffer);
+                setEasyOffer(null);
+              }}
+            >
+              {r.easyGo}
+            </button>
+            <button
+              type="button"
+              className={styles.btn}
+              data-tone="q"
+              onClick={() => {
+                markJumpOffered(easyOffer);
+                setEasyOffer(null);
+              }}
+            >
+              {r.easyStay}
+            </button>
+          </div>
+        </div>
       )}
 
       {jumping !== null && (

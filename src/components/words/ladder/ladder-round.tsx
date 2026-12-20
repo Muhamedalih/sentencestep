@@ -108,6 +108,8 @@ export interface LadderRoundProps {
   onNext: () => void;
   /** "round" is the five steps; "exam" is the test after it: every word heard and typed once, then a score. */
   mode?: "round" | "exam";
+  /** Every answer of the round, right or not (the words road counts a round's score with it). */
+  onAnswer?: (correct: boolean) => void;
   /** The finish page's «اختبر» button, and the exam result's «أعد الاختبار»: opens the exam of these words. */
   onExam: () => void;
   /** Where "back" and "done" lead; the Word Lists page unless the round was opened from the Map. */
@@ -193,6 +195,7 @@ export function LadderRound({
   onNext,
   mode = "round",
   onExam,
+  onAnswer,
   backHref = "/learn/word-lists",
   roundLabel,
   mixed = false,
@@ -374,9 +377,12 @@ export function LadderRound({
   );
 
   /** The sound of an answer, the moment it is given: the soft achievement sound for a right one, the error tick for a wrong one. */
+  const onAnswerRef = useRef(onAnswer);
+  onAnswerRef.current = onAnswer;
   const answered = useCallback(
     (correct: boolean) => {
       streakHit(correct);
+      onAnswerRef.current?.(correct);
       if (correct) {
         playSentenceComplete(resolveSectionSentenceCompleteSound(typingSoundSettings, "wordLists"));
       } else {

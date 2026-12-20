@@ -35,6 +35,11 @@ const AR = {
   close: "إغلاق",
   quickCheck: "تحقّق سريع",
   jump: "اختبار القفز",
+  easyTitle: "تبدو هذه المرحلة سهلة عليك",
+  easyNote: (n: number) =>
+    `أصبت في أكثر من 90% من جولتيك الأخيرتين. إن شئت، اختبر نفسك في 10 كلمات من المرحلة ${n}: إذا أصبت 9 حُسبت لك وانتقلت إلى ما بعدها.`,
+  easyGo: "اختبار القفز",
+  easyStay: "أكمل المرحلة كما هي",
 };
 
 export type RoadStrings = typeof AR;
@@ -69,6 +74,11 @@ const EN: RoadStrings = {
   close: "Close",
   quickCheck: "Quick check",
   jump: "Jump test",
+  easyTitle: "This stage looks easy for you",
+  easyNote: (n: number) =>
+    `Over 90% right in your last two rounds. If you like, try 10 words of stage ${n}: 9 right counts it and moves you on.`,
+  easyGo: "Jump test",
+  easyStay: "Keep going here",
 };
 
 export function roadStrings(locale: SupportLocale | null | undefined): RoadStrings {

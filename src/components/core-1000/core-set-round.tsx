@@ -1,5 +1,6 @@
 "use client";
 
+import { recordRound } from "@/lib/core-1000/easy-rounds";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -58,6 +59,8 @@ export function CoreSetRound({
   const roadHref = toMap ? "/learn?map=words" : stageHref(stageNumber);
   const [mode, setMode] = useState<"round" | "exam">("round");
   const [runKey, setRunKey] = useState(0);
+  // The round's first answers, kept for the jump offer (two easy rounds in a row).
+  const score = useRef({ right: 0, asked: 0 });
   const [visitDone, setVisitDone] = useState<ReadonlySet<string>>(() => new Set());
 
   const stage = coreStage(stageNumber);
@@ -126,7 +129,14 @@ export function CoreSetRound({
       todayISO={todayISO}
       onWordComplete={complete}
       next={next ? { number: next.set.index, firstWord: next.fresh[0]!.word } : null}
-      onNext={() => router.push(next ? setHref(next.set) : roadHref)}
+      onAnswer={(correct) => {
+        score.current.asked += 1;
+        if (correct) score.current.right += 1;
+      }}
+      onNext={() => {
+        if (mode === "round") recordRound(stageNumber, score.current.right, score.current.asked);
+        router.push(next ? setHref(next.set) : roadHref);
+      }}
       onExam={() => {
         setMode("exam");
         setRunKey((key) => key + 1);
