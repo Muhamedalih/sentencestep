@@ -1,5 +1,7 @@
 "use client";
 
+import { useFeatures } from "@/components/providers/feature-provider";
+import { stageReadingAction } from "@/lib/core-1000/actions";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -51,6 +53,19 @@ export function CoreFinish({
   const ar = locale === "ar";
   const quote = CORE_STAGE_QUOTES.find((one) => one.stage === stage);
   const [shown, setShown] = useState(before);
+  // Step 3 (permission wordsOneRoad): the passage's opening lines, read here before opening it.
+  const { rollouts } = useFeatures();
+  const [reading, setReading] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (!quote || !rollouts.wordsOneRoad) return;
+    let live = true;
+    void stageReadingAction(quote.passageId, quote.en).then((lines) => {
+      if (live && lines.length > 1) setReading(lines);
+    });
+    return () => {
+      live = false;
+    };
+  }, [quote, rollouts.wordsOneRoad]);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -91,9 +106,17 @@ export function CoreFinish({
               <bdi>{source.level}</bdi>
             </div>
             <div className={styles.en}>
-              <Line en={quote.en} learned={quote.learned} />
+              {reading ? (
+                reading.map((one, index) => (
+                  <p key={index} className={styles.read}>
+                    <Line en={one} learned={quote.learned} />
+                  </p>
+                ))
+              ) : (
+                <Line en={quote.en} learned={quote.learned} />
+              )}
             </div>
-            {ar && <div className={styles.ar}>{quote.ar}</div>}
+            {ar && !reading && <div className={styles.ar}>{quote.ar}</div>}
             <div className={styles.note}>{s.everyWord}</div>
           </div>
         )}
