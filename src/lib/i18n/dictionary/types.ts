@@ -146,6 +146,27 @@ export interface Dictionary {
     demoBadge: string;
     demoMeta: string;
     demoLiveNote: string;
+    /** Permission welcomeV2 (src/components/app/intro-landing-v2.tsx): the start page «فحمي هادئ». */
+    v2Heading: string;
+    v2Subtitle: string;
+    v2Start: string;
+    v2GoogleNote: string;
+    v2GoogleNoteShort: string;
+    v2CardLabel: string;
+    v2CardHint: string;
+    v2CardTyping: string;
+    v2CardNext: string;
+    v2CardDone: string;
+    v2WrongNote: string;
+    v2InsideLessons: string;
+    v2InsideLessonsBody: string;
+    v2InsideSeries: string;
+    v2InsideSeriesBody: string;
+    v2InsideWords: string;
+    v2InsideWordsBody: string;
+    v2EmailSignIn: string;
+    /** The intro lesson's five sentences in this language, in order; empty strings where the language is English itself. */
+    v2OpenerTranslations: string[];
   };
   firstTimePicker: {
     heading: string;

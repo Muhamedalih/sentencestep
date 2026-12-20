@@ -153,6 +153,7 @@ export const ROLLOUT_IDS = [
   "seriesFreeGoOn",
   "core1000",
   "flameFirst",
+  "welcomeV2",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1972,6 +1973,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Only the order changes: the flame itself is permission streakFlame. If the save does not answer within 4 seconds the finish page opens anyway.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  welcomeV2: {
+    id: "welcomeV2",
+    audience: "visitor",
+    title: "New start page «فحمي هادئ» (soft charcoal, Google button, typed opener)",
+    description:
+      "A first-time visitor's start page and the steps after it (what to learn, language, level, tips, the first-lesson card) sit on a soft charcoal (#16171B) instead of pure black, and the sign-in and sign-up pages too. The start page has «Start the first lesson» with a «Continue with Google» button right beside it (one tap signs a visitor in or makes their account), and a lesson card that types the intro lesson's five sentences one after another, each with its translation; tapping the card lets the visitor type them. Buttons and choices press down like the words path's buttons. The level step shows a real sentence for each level.",
+    notes: [
+      "Admins only: nobody is given it; try it yourself by opening the home page signed out with ?welcome=v2 (and ?welcome=old to go back). The choice is kept in this browser.",
+      "A share of visitors: that percentage of NEW visitors get it, picked at random once and kept.",
+      "Approved mock-up: reports/welcome-mockup-2026-12-20/v3.html (direction «فحمي هادئ»).",
+      "Inside Facebook's and Instagram's browsers the Google button opens the sign-up page instead, where the open in browser strip takes over (Google refuses those browsers).",
     ],
   },
 };

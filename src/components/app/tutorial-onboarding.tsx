@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { isMarketingHomePath } from "@/lib/i18n/locales";
 import { difficultyForStartingLevel } from "@/lib/progress/starting-level";
 import { cn } from "@/lib/utils";
+import { useWelcomeV2 } from "@/lib/welcome-v2/browser";
 
 const SLIDES = [
   { icon: MessageSquare, titleKey: "title1", bodyKey: "body1" },
@@ -44,14 +45,11 @@ const SLIDES = [
  * firstRunVariant), which goes from the level step straight to the lesson.
  */
 export function TutorialOnboarding() {
+  const welcomeV2 = useWelcomeV2();
   const { locale, t, dir } = useLocale();
   const { isLoaded, completions, startingLevel } = useProgress();
-  const {
-    pendingDifficulty,
-    tutorialStepDone,
-    setTutorialStepDone,
-    firstRunVariant,
-  } = useGetStartedStep();
+  const { pendingDifficulty, tutorialStepDone, setTutorialStepDone, firstRunVariant } =
+    useGetStartedStep();
   const difficulty = pendingDifficulty ?? difficultyForStartingLevel(startingLevel);
   const pathname = usePathname();
   const [slide, setSlide] = useState(0);
@@ -84,6 +82,7 @@ export function TutorialOnboarding() {
 
   return (
     <div
+      data-welcome-v2={welcomeV2 ? "" : undefined}
       className="bg-background fixed inset-0 z-100 flex flex-col p-6 max-md:overflow-y-auto max-md:overscroll-contain"
       role="dialog"
       aria-modal="true"

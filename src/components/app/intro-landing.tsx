@@ -6,6 +6,7 @@ import { Eye, Keyboard, TrendingUp, Volume2 } from "lucide-react";
 
 import { useLocale } from "@/components/providers/locale-provider";
 import { useGetStartedStep } from "@/components/providers/get-started-step-provider";
+import { IntroLandingV2 } from "@/components/app/intro-landing-v2";
 import { IntroReviews } from "@/components/app/intro-reviews";
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import { Logo } from "@/components/layout/logo";
@@ -15,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { detectBrowserLocale } from "@/lib/i18n/browser-locale";
 import { LOCALE_META, SUPPORT_LOCALES } from "@/lib/i18n/locales";
 import { setPreferredLanguageAction } from "@/lib/i18n/locale-actions";
+import { useWelcomeV2 } from "@/lib/welcome-v2/browser";
 
 /**
  * story-1's ("A New Neighbor") second sentence, copied verbatim from
@@ -62,6 +64,7 @@ export function IntroLanding() {
   const { introContinued, setIntroContinued, firstRunVariant } = useGetStartedStep();
   const reducedMotion = useReducedMotion();
   const [signingIn, setSigningIn] = useState(false);
+  const welcomeV2 = useWelcomeV2();
   useOnboardingStepTracking("intro", !locale && !introContinued);
   const isShort = firstRunVariant === "short";
 
@@ -90,8 +93,7 @@ export function IntroLanding() {
   // different root layout, see root-html-shell.tsx's own doc comment on why
   // that's always a full navigation anyway) lands on a /login that already
   // resolves a real locale server-side and never renders any of them.
-  async function handleSignIn() {
-    setSigningIn(true);
+  async function persistLocale() {
     try {
       await setPreferredLanguageAction(
         isShort && displayLocale ? displayLocale : detectBrowserLocale(),
@@ -99,6 +101,11 @@ export function IntroLanding() {
     } catch (error) {
       console.error("[intro-landing] setPreferredLanguageAction failed", error);
     }
+  }
+
+  async function handleSignIn() {
+    setSigningIn(true);
+    await persistLocale();
     window.location.href = "/login";
   }
   const restState = Math.round(DEMO_SENTENCE.length * REST_FRACTION);
@@ -137,6 +144,40 @@ export function IntroLanding() {
   // real locale, cookie-backed or not.
   if (locale || introContinued) return null;
 
+  const languageChips = isShort ? (
+    <div role="group" aria-label={t.localeSwitcher.ariaLabel} className="flex gap-1.5" dir="ltr">
+      {SUPPORT_LOCALES.map((option) => (
+        <button
+          key={option}
+          type="button"
+          lang={option}
+          aria-pressed={option === displayLocale}
+          onClick={() => setDisplayLocale(option)}
+          className={cn(
+            "rounded-full border px-3 py-1 text-sm font-medium transition-colors pointer-coarse:min-h-9",
+            option === displayLocale
+              ? "border-primary text-foreground"
+              : "border-border text-muted-foreground hover:text-foreground",
+          )}
+        >
+          {LOCALE_META[option].nativeLabel}
+        </button>
+      ))}
+    </div>
+  ) : null;
+
+  if (welcomeV2) {
+    return (
+      <IntroLandingV2
+        onContinue={handleContinue}
+        onEmailSignIn={handleSignIn}
+        persistLocale={persistLocale}
+        signingIn={signingIn}
+        headerExtra={languageChips}
+      />
+    );
+  }
+
   const percent = Math.max(6, Math.round((typed / DEMO_SENTENCE.length) * 100));
   const steps = [
     [Eye, t.marketing.demoStepSee] as const,
@@ -156,30 +197,7 @@ export function IntroLanding() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Logo />
         {isShort ? (
-          <div
-            role="group"
-            aria-label={t.localeSwitcher.ariaLabel}
-            className="ms-auto flex gap-1.5"
-            dir="ltr"
-          >
-            {SUPPORT_LOCALES.map((option) => (
-              <button
-                key={option}
-                type="button"
-                lang={option}
-                aria-pressed={option === displayLocale}
-                onClick={() => setDisplayLocale(option)}
-                className={cn(
-                  "rounded-full border px-3 py-1 text-sm font-medium transition-colors pointer-coarse:min-h-9",
-                  option === displayLocale
-                    ? "border-primary text-foreground"
-                    : "border-border text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {LOCALE_META[option].nativeLabel}
-              </button>
-            ))}
-          </div>
+          <div className="ms-auto">{languageChips}</div>
         ) : (
           <span className="text-muted-foreground min-w-0 text-end text-sm font-medium">
             {t.introLanding.noAccountNote}

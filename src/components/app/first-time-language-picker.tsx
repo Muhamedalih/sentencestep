@@ -12,6 +12,7 @@ import { useLearnChoice, useLearnStepDone } from "@/lib/learn-choice";
 import { detectBrowserLocale } from "@/lib/i18n/browser-locale";
 import { LOCALE_META, SUPPORT_LOCALES } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
+import { useWelcomeV2 } from "@/lib/welcome-v2/browser";
 
 /**
  * Mounted once, high in src/app/layout.tsx, alongside every page — renders
@@ -51,6 +52,7 @@ import { cn } from "@/lib/utils";
  * header switcher and Settings, like it always was.
  */
 export function FirstTimeLanguagePicker() {
+  const welcomeV2 = useWelcomeV2();
   const { locale, t, setLocaleForOnboarding } = useLocale();
   const { introContinued, forceLanguageStep, setForceLanguageStep, firstRunVariant } =
     useGetStartedStep();
@@ -100,7 +102,10 @@ export function FirstTimeLanguagePicker() {
   // under IntroLanding from showing for a frame.
   if (isShort) {
     return !locale && introContinued && learnStepDone ? (
-      <div className="bg-background fixed inset-0 z-100" />
+      <div
+        data-welcome-v2={welcomeV2 ? "" : undefined}
+        className="bg-background fixed inset-0 z-100"
+      />
     ) : null;
   }
   if (locale && !forceLanguageStep) return null;
@@ -109,6 +114,7 @@ export function FirstTimeLanguagePicker() {
 
   return (
     <div
+      data-welcome-v2={welcomeV2 ? "" : undefined}
       className="bg-background fixed inset-0 z-100 flex flex-col p-6 max-md:overflow-y-auto max-md:overscroll-contain"
       role="dialog"
       aria-modal="true"
@@ -146,9 +152,10 @@ export function FirstTimeLanguagePicker() {
                   setLocaleForOnboarding(option);
                   setForceLanguageStep(false);
                 }}
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.98 }}
+                whileHover={welcomeV2 ? undefined : { scale: 1.04 }}
+                whileTap={welcomeV2 ? undefined : { scale: 0.98 }}
                 transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                data-wv2-press={welcomeV2 ? "" : undefined}
                 className="border-border bg-card hover:border-primary hover:shadow-primary/10 focus-visible:ring-ring focus-visible:ring-offset-background flex flex-col items-center gap-3 rounded-2xl border px-6 py-8 transition-colors outline-none hover:shadow-lg focus-visible:ring-2 focus-visible:ring-offset-2"
               >
                 <span

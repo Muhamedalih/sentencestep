@@ -23,6 +23,7 @@ import { useLearnChoice } from "@/lib/learn-choice";
 import { GERMAN_LETTERS_PATH } from "@/lib/german-letters";
 import { useGermanLettersDone, useGermanZeroPick } from "@/lib/german-letters-state";
 import { difficultyForStartingLevel, openingLessonIdFor } from "@/lib/progress/starting-level";
+import { useWelcomeV2 } from "@/lib/welcome-v2/browser";
 
 /**
  * The fifth and last step of the homepage's "get started" flow, right
@@ -68,6 +69,7 @@ import { difficultyForStartingLevel, openingLessonIdFor } from "@/lib/progress/s
  * there, so this card's step does not exist.
  */
 export function OnboardingIntroCard() {
+  const welcomeV2 = useWelcomeV2();
   const { locale, t, dir } = useLocale();
   const { isLoaded, completions, startingLevel } = useProgress();
   const { pendingDifficulty, tutorialStepDone, firstRunVariant } = useGetStartedStep();
@@ -121,7 +123,10 @@ export function OnboardingIntroCard() {
   // mounted continuously through both loading states.
   if (isNavigating || !settings) {
     return (
-      <div className="bg-background fixed inset-0 z-100 flex items-center justify-center">
+      <div
+        data-welcome-v2={welcomeV2 ? "" : undefined}
+        className="bg-background fixed inset-0 z-100 flex items-center justify-center"
+      >
         <LockBodyScroll />
         <Loader2 className="text-muted-foreground size-8 animate-spin" aria-hidden="true" />
       </div>
@@ -141,6 +146,7 @@ export function OnboardingIntroCard() {
 
   return (
     <div
+      data-welcome-v2={welcomeV2 ? "" : undefined}
       className="bg-background fixed inset-0 z-100 flex flex-col p-6 max-md:overflow-y-auto max-md:overscroll-contain"
       role="dialog"
       aria-modal="true"

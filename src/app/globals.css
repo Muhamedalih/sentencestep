@@ -1799,3 +1799,107 @@ html.dark body:has(.lesson-shell.video-look) {
     animation: none !important;
   }
 }
+
+/*
+ * Permission welcomeV2, the start page «فحمي هادئ» (approved mock-up reports/welcome-mockup-2026-12-20/v3.html):
+ * the start page, every first-run step and the sign-in pages carry data-welcome-v2 (the overlay itself,
+ * or <html> on the sign-in pages), which swaps the near-black for a soft charcoal in dark theme and makes
+ * buttons and choices press down like the words path's buttons: a 4px darker edge under the button, half
+ * of it gone while the pointer is over it, all of it while pressed.
+ */
+.dark[data-welcome-v2],
+.dark [data-welcome-v2] {
+  --background: #16171b;
+  --foreground: #ecedf0;
+  --surface: #1c1d22;
+  --surface-muted: #24252b;
+  --border: #2c2e35;
+  --input: #3a3c44;
+  --muted-foreground: #a0a3ac;
+  --brand: #7c8cff;
+  --brand-foreground: #10131f;
+  --brand-muted: rgba(124, 140, 255, 0.14);
+  /* Derived colours are worked out where .dark sets them, so they are set again here. */
+  --card: #1c1d22;
+  --card-foreground: #ecedf0;
+  --popover: #1c1d22;
+  --popover-foreground: #ecedf0;
+  --primary: #7c8cff;
+  --primary-foreground: #10131f;
+  --secondary: #24252b;
+  --secondary-foreground: #ecedf0;
+  --muted: #24252b;
+  --ring: #7c8cff;
+  --wv2-edge: #4b57b8;
+  --wv2-grey-edge: #3a3c44;
+}
+.dark[data-welcome-v2] body,
+.dark [data-welcome-v2] {
+  background-color: var(--background);
+}
+[data-welcome-v2] {
+  --wv2-edge: #3d48b0;
+  --wv2-grey-edge: #cfd1d6;
+}
+[data-welcome-v2] [data-slot="button"].bg-primary,
+[data-welcome-v2] [data-slot="button"].border-border,
+[data-welcome-v2] [data-wv2-press],
+[data-welcome-v2] .wv2-google {
+  scale: none;
+  opacity: 1;
+  transition:
+    transform 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease-out,
+    background-color 0.2s ease-out;
+}
+[data-welcome-v2] [data-slot="button"].bg-primary {
+  box-shadow: 0 4px 0 var(--wv2-edge);
+}
+[data-welcome-v2] [data-slot="button"].border-border,
+[data-welcome-v2] [data-wv2-press] {
+  box-shadow: 0 3px 0 var(--wv2-grey-edge);
+}
+[data-welcome-v2] .wv2-google {
+  background: #fff;
+  color: #1f1f1f;
+  border: 0;
+  box-shadow: 0 4px 0 #b9bbc2;
+}
+@media (hover: hover) {
+  [data-welcome-v2] [data-slot="button"].bg-primary:hover {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--wv2-edge);
+  }
+  [data-welcome-v2] [data-slot="button"].border-border:hover,
+  [data-welcome-v2] [data-wv2-press]:hover {
+    transform: translateY(1.5px);
+    box-shadow: 0 1.5px 0 var(--wv2-grey-edge);
+  }
+  [data-welcome-v2] [data-wv2-press]:hover {
+    border-color: var(--primary);
+    box-shadow: 0 1.5px 0 var(--wv2-edge);
+  }
+  [data-welcome-v2] .wv2-google:hover {
+    background: #fff;
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #b9bbc2;
+  }
+}
+[data-welcome-v2] [data-slot="button"].bg-primary:active,
+[data-welcome-v2] .wv2-google:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 transparent;
+}
+[data-welcome-v2] [data-slot="button"].border-border:active,
+[data-welcome-v2] [data-wv2-press]:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-welcome-v2] [data-slot="button"],
+  [data-welcome-v2] [data-wv2-press],
+  [data-welcome-v2] .wv2-google {
+    transition: none;
+  }
+}

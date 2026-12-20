@@ -19,6 +19,7 @@ import { isMarketingHomePath } from "@/lib/i18n/locales";
 import { useLearnChoice, useLearnStepDone } from "@/lib/learn-choice";
 import { cefrTierCode, tierSupportLabel } from "@/lib/levels";
 import { STARTING_LEVEL_TIERS, type PlacementTier } from "@/lib/progress/starting-level";
+import { useWelcomeV2 } from "@/lib/welcome-v2/browser";
 
 const TIER_BODY_KEY = {
   beginner: "beginnerBody",
@@ -34,6 +35,13 @@ const TIER_BODY_KEY_DE = {
 } as const;
 
 /** Matches the reference onboarding's colored placement dots — purely decorative, one fixed color per tier, not theme-derived. Same green/blue/purple progression as every other tier badge in the app (see src/lib/tier-colors.ts). */
+/** Permission welcomeV2: a real sentence at each level, so the visitor measures themself against it (English only). */
+const TIER_EXAMPLE: Record<PlacementTier, string> = {
+  beginner: "I live in a small flat with my sister.",
+  intermediate: "She opened her door and saw boxes everywhere.",
+  advanced: "If I had known you were in town, I would have called you.",
+};
+
 const TIER_DOT_CLASS: Record<PlacementTier, string> = {
   beginner: "bg-emerald-500",
   intermediate: "bg-sky-500",
@@ -78,6 +86,7 @@ const TIER_DOT_CLASS: Record<PlacementTier, string> = {
  * a tier hands over to FirstRunTips, the one-page tips that open the lesson.
  */
 export function StartingLevelOnboarding() {
+  const welcomeV2 = useWelcomeV2();
   const { locale, t, dir } = useLocale();
   const { isLoaded, completions, startingLevel, setStartingLevel } = useProgress();
   const {
@@ -147,6 +156,7 @@ export function StartingLevelOnboarding() {
 
   return (
     <div
+      data-welcome-v2={welcomeV2 ? "" : undefined}
       className="bg-background fixed inset-0 z-100 flex flex-col p-6 max-md:overflow-y-auto max-md:overscroll-contain"
       role="dialog"
       aria-modal="true"
@@ -190,9 +200,10 @@ export function StartingLevelOnboarding() {
               <motion.button
                 type="button"
                 onClick={() => handleSelect("beginner", 1, true)}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.99 }}
+                whileHover={welcomeV2 ? undefined : { scale: 1.02 }}
+                whileTap={welcomeV2 ? undefined : { scale: 0.99 }}
                 transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                data-wv2-press={welcomeV2 ? "" : undefined}
                 className="border-border bg-card hover:border-primary hover:shadow-primary/10 focus-visible:ring-ring focus-visible:ring-offset-background flex items-center gap-4 rounded-2xl border px-6 py-5 text-start transition-colors outline-none hover:shadow-lg focus-visible:ring-2 focus-visible:ring-offset-2"
               >
                 <Chevron aria-hidden="true" className="text-muted-foreground size-5 shrink-0" />
@@ -210,9 +221,10 @@ export function StartingLevelOnboarding() {
                 key={difficulty}
                 type="button"
                 onClick={() => handleSelect(difficulty, level)}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.99 }}
+                whileHover={welcomeV2 ? undefined : { scale: 1.02 }}
+                whileTap={welcomeV2 ? undefined : { scale: 0.99 }}
                 transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                data-wv2-press={welcomeV2 ? "" : undefined}
                 className="border-border bg-card hover:border-primary hover:shadow-primary/10 focus-visible:ring-ring focus-visible:ring-offset-background flex items-center gap-4 rounded-2xl border px-6 py-5 text-start transition-colors outline-none hover:shadow-lg focus-visible:ring-2 focus-visible:ring-offset-2"
               >
                 <Chevron aria-hidden="true" className="text-muted-foreground size-5 shrink-0" />
@@ -231,6 +243,11 @@ export function StartingLevelOnboarding() {
                   <span className="text-muted-foreground mt-0.5 block text-sm">
                     {t.onboarding[(germanChoice ? TIER_BODY_KEY_DE : TIER_BODY_KEY)[difficulty]]}
                   </span>
+                  {welcomeV2 && !germanChoice && (
+                    <span dir="ltr" className="mt-2.5 block text-left font-serif text-base">
+                      {TIER_EXAMPLE[difficulty]}
+                    </span>
+                  )}
                 </span>
                 <span
                   aria-hidden="true"
