@@ -6,6 +6,7 @@ import { useFeatures } from "@/components/providers/feature-provider";
 import {
   flameSeenOn,
   markFlameSeen,
+  setStreakFlameOnScreen,
   STREAK_FLAME_RELEASE_EVENT,
   STREAK_LIT_EVENT,
   streakFlameHeld,
@@ -23,6 +24,8 @@ export function StreakFlameGate() {
   const rollouts = useFeatures().rollouts;
   const open = rollouts.streakFlame;
   const [shown, setShown] = useState<StreakLitDetail | null>(null);
+  // Leaving the screens with the flame open must not leave a finish page waiting for it.
+  useEffect(() => () => setStreakFlameOnScreen(false), []);
 
   useEffect(() => {
     if (!open) return;
@@ -32,6 +35,7 @@ export function StreakFlameGate() {
     const show = (detail: StreakLitDetail) => {
       if (flameSeenOn(detail.todayISO)) return;
       markFlameSeen(detail.todayISO);
+      setStreakFlameOnScreen(true);
       setShown(detail);
     };
     const onLit = (event: Event) => {
@@ -61,7 +65,10 @@ export function StreakFlameGate() {
       days={shown.days}
       frozen={shown.frozen}
       pink={rollouts.streakCard}
-      onDone={() => setShown(null)}
+      onDone={() => {
+        setShown(null);
+        setStreakFlameOnScreen(false);
+      }}
     />
   );
 }
