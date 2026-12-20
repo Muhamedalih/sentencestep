@@ -27,10 +27,10 @@ function run(knows: number, guesser = false): PlacementAnswer[] {
   }
 }
 
-test("15 questions, 3 made-up; starts at stage 3, a stage up after a right answer and down after a miss", () => {
+test("24 questions, 4 made-up; starts at stage 1, a stage up after a right answer and down after a miss", () => {
   const answers = run(5);
   assert.equal(answers.length, PLACEMENT_TOTAL);
-  assert.equal(answers.filter((one) => one.question.pseudo).length, 3);
+  assert.equal(answers.filter((one) => one.question.pseudo).length, 4);
   assert.equal(answers[0]!.question.stage, PLACEMENT_START);
   assert.equal(answers[1]!.question.stage, PLACEMENT_START + 1);
   assert.equal(new Set(answers.map((one) => one.question.word.id)).size, answers.length);
@@ -60,8 +60,8 @@ test("the stages counted follow what the learner knows", () => {
 
 test("each made-up word given a meaning takes a stage off", () => {
   const outcome = placementOutcome(run(6, true));
-  assert.equal(outcome.guesses, 3);
-  assert.equal(outcome.passed, 3);
+  assert.equal(outcome.guesses, 4);
+  assert.equal(outcome.passed, 2);
 });
 
 test("wrong meanings are the same kind of word; a stage check has 10 words", async () => {
@@ -76,4 +76,19 @@ test("wrong meanings are the same kind of word; a stage check has 10 words", asy
     const kinds = new Set(one.choices.map(meaningKind));
     assert.ok(kinds.size <= 2, one.choices.join(","));
   }
+});
+
+test("a stage asked once is not counted on its own, and one miss low down holds the count", () => {
+  const word = (stage: number, n: number) => CORE[stage - 1]!.words[n]!;
+  const ask = (stage: number, ok: boolean, n = 0): PlacementAnswer => ({
+    question: { stage, word: word(stage, n), pseudo: false, choices: [] },
+    ok,
+    picked: ok ? word(stage, n).ar : "",
+  });
+  // Stages 1 to 4 right once each, then a miss at 5: nothing was asked twice, so nothing counts.
+  const once = [ask(1, true), ask(2, true), ask(3, true), ask(4, true), ask(5, false)];
+  assert.equal(placementOutcome(once).passed, 0);
+  // Stage 3 asked twice and right, but a miss at stage 1 among 4 answers below it (75%): not counted.
+  const slip = [ask(1, false), ask(2, true), ask(3, true), ask(3, true, 1)];
+  assert.equal(placementOutcome(slip).passed, 0);
 });

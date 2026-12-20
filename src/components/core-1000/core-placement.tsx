@@ -35,7 +35,7 @@ function cefrOfStage(stage: number): string {
 
 /**
  * Screens A and B of reports/words-link-mockup-2026-12-20 (permission core1000): the adaptive level
- * check. 15 words, three of them made up (see lib/core-1000/placement.ts): it starts at stage 3 and
+ * check. 24 words, four of them made up (see lib/core-1000/placement.ts): it starts at stage 1 and
  * moves a stage up after a right answer and down after a miss; the strip under the word shows the stage
  * asked. Every answer is shown at once (the tapped meaning green or red, the right one green) with the
  * site's right sound, or its error sound and a short buzz. Then the level: the stage to start, about
