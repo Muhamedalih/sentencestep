@@ -13,6 +13,8 @@ export interface CurrentUser {
   avatarUrl: string | null;
   /** The short bio a learner writes on their phone Profile page (permission profileV2), kept on the account like the name. */
   bio?: string | null;
+  /** «الأساس» stages the words level check counted (permission core1000), kept on the account; null: not taken. */
+  coreLevel?: number | null;
 }
 
 /**
@@ -50,6 +52,13 @@ export interface CurrentUser {
  * for functions that take some. Purely a per-request memoization: it can
  * never serve one request's identity to another.
  */
+/** The saved level check result (0 to 10), or null when there is none. */
+export function coreLevelOf(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 10
+    ? value
+    : null;
+}
+
 export const getCurrentUser = cache(async function getCurrentUser(): Promise<CurrentUser | null> {
   if (!isSupabaseConfigured()) return null;
   if (!(await hasSupabaseAuthCookie())) return null;
@@ -66,5 +75,6 @@ export const getCurrentUser = cache(async function getCurrentUser(): Promise<Cur
     displayName: (claims.user_metadata?.display_name as string | undefined) ?? null,
     avatarUrl: googleAvatarUrl(claims.user_metadata as Record<string, unknown> | undefined),
     bio: (claims.user_metadata?.bio as string | undefined) ?? null,
+    coreLevel: coreLevelOf(claims.user_metadata?.core_level),
   };
 });

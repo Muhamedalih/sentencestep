@@ -1,0 +1,72 @@
+import type { SupportLocale } from "@/lib/i18n/locales";
+
+/**
+ * The words road of the phone's Home (permission wordsOneRoad), in Modern Standard Arabic, as in
+ * reports/words-link-mockup-2026-12-20/map.html.
+ */
+const AR = {
+  understand: (pct: string) => `تفهم ${pct} من كلمات قصصنا`,
+  boxLine: (from: number, to: number, words: number) =>
+    `المراحل ${from}–${to} · ${words} كلمة في هذا المستوى`,
+  stageBanner: (n: number, title: string) => `المرحلة ${n} · ${title}`,
+  stageMeta: "100 كلمة · 20 مجموعة",
+  premium: "للمشتركين",
+  stationDone: "أتممته ✓",
+  stationKnow: (known: number, total: number) => `تعرف ${known} من ${total}`,
+  stationAfter: (set: number) => `بعد المجموعة ${set}`,
+  stationTitle: (title: string) => `محطة «${title}»`,
+  stationSub: (total: number, stage: number) => `${total} كلمة · بجانب المرحلة ${stage}`,
+  stationSubOther: (total: number) => `${total} كلمة · من مواضيع هذا المستوى`,
+  legendKnown: (n: number) => `${n} تعرفها`,
+  legendLater: (n: number) => `${n} في مرحلة لاحقة`,
+  legendOwn: (n: number) => `${n} خاصة بالموضوع`,
+  stationNote: (fresh: number, known: number, groups: number) =>
+    known === 0
+      ? `المحطة تعلّمك كلماتها الـ${fresh} في ${groups} ${groups === 1 ? "مجموعة" : groups === 2 ? "مجموعتين" : "مجموعات"}.`
+      : `المحطة تعلّمك الـ${fresh} التي لا تعرفها فقط، في ${groups} ${groups === 1 ? "مجموعة" : groups === 2 ? "مجموعتين" : "مجموعات"}. ${known === 1 ? "الكلمة المعروفة لا تعود" : `الـ${known} المعروفة لا تعود`} إلا في المراجعة.`,
+  stationAllKnown: "تعرف كلمات هذه المحطة كلها. يمكنك مراجعتها متى شئت.",
+  stationGo: (groups: number) =>
+    `ابدأ المحطة · ${groups} ${groups === 1 ? "مجموعة" : groups === 2 ? "مجموعتين" : "مجموعات"}`,
+  stationReview: "راجع المحطة",
+  stationLocked: "اشترك لتفتح المحطة",
+  others: "مواضيع أخرى في هذا المستوى",
+  grammar: "قواعد",
+  placeAgain: "أعد اختبار المستوى",
+  close: "إغلاق",
+};
+
+export type RoadStrings = typeof AR;
+
+const EN: RoadStrings = {
+  understand: (pct: string) => `You understand ${pct} of the words in our stories`,
+  boxLine: (from: number, to: number, words: number) =>
+    `Stages ${from}–${to} · ${words} words at this level`,
+  stageBanner: (n: number, title: string) => `Stage ${n} · ${title}`,
+  stageMeta: "100 words · 20 sets",
+  premium: "Premium",
+  stationDone: "Done ✓",
+  stationKnow: (known: number, total: number) => `You know ${known} of ${total}`,
+  stationAfter: (set: number) => `After set ${set}`,
+  stationTitle: (title: string) => `Station: ${title}`,
+  stationSub: (total: number, stage: number) => `${total} words · beside stage ${stage}`,
+  stationSubOther: (total: number) => `${total} words · a topic of this level`,
+  legendKnown: (n: number) => `${n} you know`,
+  legendLater: (n: number) => `${n} in a later stage`,
+  legendOwn: (n: number) => `${n} of the topic only`,
+  stationNote: (fresh: number, known: number, groups: number) =>
+    known === 0
+      ? `The station teaches its ${fresh} words in ${groups} set${groups === 1 ? "" : "s"}.`
+      : `The station teaches only the ${fresh} you do not know, in ${groups} set${groups === 1 ? "" : "s"}. The ${known} you know come back only in review.`,
+  stationAllKnown: "You know every word of this station. Review it whenever you like.",
+  stationGo: (groups: number) => `Start the station · ${groups} set${groups === 1 ? "" : "s"}`,
+  stationReview: "Review the station",
+  stationLocked: "Subscribe to open the station",
+  others: "Other topics at this level",
+  grammar: "Grammar",
+  placeAgain: "Take the level check again",
+  close: "Close",
+};
+
+export function roadStrings(locale: SupportLocale | null | undefined): RoadStrings {
+  return locale === "ar" ? AR : EN;
+}

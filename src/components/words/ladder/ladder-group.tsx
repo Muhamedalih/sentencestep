@@ -2,11 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { useCorePassed } from "@/components/core-1000/use-core-progress";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { LadderRound } from "@/components/words/ladder/ladder-round";
 import { LadderTopic } from "@/components/words/ladder/ladder-topic";
 import { useLocale } from "@/components/providers/locale-provider";
 import { WordSplit } from "@/components/words/word-split";
 import { useWordProgress } from "@/hooks/use-word-progress";
+import { withCoreTwins } from "@/lib/core-1000/one-road";
 import { homeMapsStrings } from "@/lib/home-maps/strings";
 import { openPart, planPart } from "@/lib/word-ladder/parts";
 import { pickRound, planRound } from "@/lib/word-ladder/rounds";
@@ -23,13 +26,14 @@ import type { LadderWord } from "@/lib/word-ladder/types";
  */
 export function LadderGroup({
   group,
-  words,
+  words: allWords,
   voiceId,
   bankFeed,
   todayISO,
   split,
   initialRound,
   initialPart,
+  station = false,
 }: {
   group: { id: string; title: string; supportTitle?: string; level: number };
   words: LadderWord[];
@@ -45,9 +49,36 @@ export function LadderGroup({
    * of the topic's parts of five words instead of rounds of four, and leads back to that map.
    */
   initialPart?: number;
+  /**
+   * A station of the words road (?station=1, permission wordsOneRoad): only the topic's words not known
+   * yet (from it or from «الأساس») are played, in parts of four, and the visit leads back to the map.
+   */
+  station?: boolean;
 }) {
   const { locale } = useLocale();
-  const { isLoaded, completedWordIds, markWordComplete } = useWordProgress();
+  const { rollouts } = useFeatures();
+  // One road (permission wordsOneRoad): a word known in «الأساس» counts in its topics too.
+  const oneRoad = rollouts.wordsOneRoad && rollouts.core1000;
+  const corePassed = useCorePassed();
+  const progress = useWordProgress();
+  const markWordComplete = progress.markWordComplete;
+  const isLoaded = progress.isLoaded && (!oneRoad || corePassed !== null);
+  const completedWordIds = useMemo(
+    () =>
+      oneRoad ? withCoreTwins(progress.completedWordIds, corePassed ?? 0) : progress.completedWordIds,
+    [oneRoad, progress.completedWordIds, corePassed],
+  );
+  // A station's words are fixed when the visit starts: the ones not known then.
+  const [stationWords, setStationWords] = useState<LadderWord[] | null>(null);
+  useEffect(() => {
+    if (!station || !isLoaded || stationWords) return;
+    const known = new Set(completedWordIds);
+    const left = allWords.filter((word) => !known.has(word.id));
+    setStationWords(left.length > 0 ? left : allWords);
+  }, [station, isLoaded, stationWords, completedWordIds, allWords]);
+  const words = station ? (stationWords ?? allWords) : allWords;
+  // A station is played in parts, from its first open one.
+  const partMode = station ? 1 : initialPart;
   const [view, setView] = useState<"topic" | "round" | "exam">("topic");
   const [active, setActive] = useState<RoundPlan<LadderWord> | null>(null);
   const [runKey, setRunKey] = useState(0);
@@ -62,27 +93,30 @@ export function LadderGroup({
     return finished;
   }, [completedWordIds, fresh, topicIds, visitDone]);
   const plan = useMemo(() => {
-    if (!initialPart) return planRound(words, done);
+    if (!partMode) return planRound(words, done);
     const next = openPart(
       words.map((word) => word.id),
       done,
     );
     return next ? planPart(words, next, done) : null;
-  }, [words, done, initialPart]);
+  }, [words, done, partMode]);
 
   // The picked round opens once, as soon as the saved progress is known (so the "N of M" before it is true).
   const pickedOnce = useRef(false);
   useEffect(() => {
-    if ((!initialRound && !initialPart) || pickedOnce.current || !isLoaded) return;
+    if ((!initialRound && !partMode) || pickedOnce.current || !isLoaded) return;
+    if (station && !stationWords) return;
     pickedOnce.current = true;
-    const picked = initialPart
-      ? planPart(words, initialPart, done)
-      : pickRound(words, initialRound!, done);
+    const picked = station
+      ? planPart(words, openPart(words.map((word) => word.id), done) ?? 1, done)
+      : partMode
+        ? planPart(words, partMode, done)
+        : pickRound(words, initialRound!, done);
     if (!picked) return;
     setActive(picked);
     setRunKey((key) => key + 1);
     setView("round");
-  }, [initialRound, initialPart, isLoaded, words, done]);
+  }, [initialRound, partMode, station, stationWords, isLoaded, words, done]);
 
   const start = useCallback((next: RoundPlan<LadderWord> | null) => {
     if (!next) return;
@@ -108,7 +142,7 @@ export function LadderGroup({
   function again() {
     setFresh(true);
     setVisitDone(new Set());
-    start(initialPart ? planPart(words, 1, new Set()) : planRound(words, new Set()));
+    start(partMode ? planPart(words, 1, new Set()) : planRound(words, new Set()));
   }
 
   // With the picture beside the words every screen of the visit (the topic, a round, its exam) sits in
@@ -146,7 +180,7 @@ export function LadderGroup({
         next={plan ? { number: plan.number, firstWord: plan.words[0]!.word } : null}
         onNext={() => (plan ? start(plan) : setView("topic"))}
         onExam={exam}
-        {...(initialPart
+        {...(partMode
           ? {
               backHref: "/learn?map=words",
               roundLabel: homeMapsStrings(locale).part(active.number),
@@ -161,7 +195,7 @@ export function LadderGroup({
       group={group}
       plan={plan}
       words={words}
-      loading={!isLoaded || Boolean((initialRound || initialPart) && !pickedOnce.current)}
+      loading={!isLoaded || Boolean((initialRound || partMode) && !pickedOnce.current)}
       split={Boolean(split)}
       onStart={() => start(plan)}
       onAgain={again}

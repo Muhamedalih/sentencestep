@@ -1,69 +1,146 @@
-import { CORE, type CoreWord } from "@/lib/core-1000/model";
+import { CORE, CORE_STAGE_COUNT, type CoreWord } from "@/lib/core-1000/model";
 import { seededShuffle } from "@/lib/word-ladder/random";
 
 /**
- * The placement check of «الأساس» (permission core1000): 4 words from each of the 10 stages, in stage
- * order, each with its Arabic meaning among two others of the same stage and «I don't know it». A
- * stage counts for the learner when 3 of its 4 words are right; the stages counted are the ones in a
- * row from stage 1 (a learner who misses stage 3 starts at stage 3 whatever comes after).
+ * The level check of «الأساس» (permission core1000), adaptive, after the research in
+ * reports/words-link-mockup-2026-12-20: 15 words, 3 of them made up, about a minute.
+ *
+ * - It starts at stage 3 and moves one stage up after a right answer and one down after a miss or
+ *   «I don't know it» (a staircase: it settles where the learner knows about half of a stage's words).
+ *   The stages counted: the average stage of the answers after the first four (rounded down), less
+ *   any stage at the top of that range where most of the words asked were missed.
+ * - Three made-up words (not English) are asked like the others; the right answer is «I don't know it».
+ *   Picking a meaning for one is a guess, and each such guess takes one stage off the result (the usual
+ *   correction of yes/no vocabulary tests with pseudowords).
  */
 
-export const PLACEMENT_PER_STAGE = 4;
-export const PLACEMENT_PASS = 3;
+export const PLACEMENT_REAL = 12;
+/** After which real answers a made-up word comes (so 15 questions in all). */
+export const PSEUDO_AFTER = [3, 7, 10] as const;
+export const PLACEMENT_TOTAL = PLACEMENT_REAL + PSEUDO_AFTER.length;
+export const PLACEMENT_START = 3;
+/** Answers before this many real ones only find the level; the estimate uses the rest. */
+const WARM_UP = 4;
+
+/** Not English words, made to look like English ones (checked against the dictionary list by hand). */
+export const PSEUDOWORDS = [
+  "plimber",
+  "snorvel",
+  "crendle",
+  "fosket",
+  "blantic",
+  "glimber",
+  "wrudle",
+  "pentorn",
+  "clabish",
+  "morvent",
+  "trusket",
+  "flendor",
+  "spundle",
+  "harnick",
+  "voltrish",
+  "drimsy",
+  "brollen",
+  "quettle",
+] as const;
 
 export interface PlacementQuestion {
+  /** The stage asked (0 for a made-up word). */
   stage: number;
-  word: CoreWord;
-  /** Three meanings, the right one among them, in a fixed order for this word. */
+  /** The word shown; for a made-up word only `word` is set and `ar` is empty. */
+  word: Pick<CoreWord, "id" | "word" | "ar">;
+  pseudo: boolean;
+  /** Three meanings in a fixed order; a real word's right one is among them. */
   choices: string[];
 }
 
-/** The 40 questions: from each stage the words spread over its four parts, not the stage's first four. */
-export function placementQuestions(): PlacementQuestion[] {
-  return CORE.flatMap((stage) => {
-    const picks = stage.parts.map((part) => part.sets[1 + (stage.n % 3)]!.words[stage.n % 5]!);
-    return picks.slice(0, PLACEMENT_PER_STAGE).map((word, index) => {
-      const others = seededShuffle(
-        stage.words.filter((other) => other.id !== word.id && other.ar !== word.ar),
-        `place:${word.id}`,
-      )
-        .slice(0, 2)
-        .map((other) => other.ar);
-      return {
-        stage: stage.n,
-        word,
-        choices: seededShuffle([word.ar, ...others], `order:${word.id}:${index}`),
-      };
-    });
-  });
+export interface PlacementAnswer {
+  question: PlacementQuestion;
+  /** Right: the real word's meaning, or «I don't know it» for a made-up one. */
+  ok: boolean;
+  /** The meaning tapped, or null for «I don't know it». */
+  picked: string | null;
 }
 
-/** The stages that count for the learner, from the answers (true = right) in question order. */
-export function placementResult(questions: PlacementQuestion[], right: readonly boolean[]): number {
-  let passed = 0;
-  for (const stage of CORE) {
-    const answers = questions
-      .map((question, index) => ({ question, ok: right[index] === true }))
-      .filter((one) => one.question.stage === stage.n);
-    if (answers.filter((one) => one.ok).length >= PLACEMENT_PASS) passed = stage.n;
-    else break;
+/** A stage's words in the order the check asks them, the same for everyone. */
+function stagePool(stage: number): CoreWord[] {
+  const one = CORE[stage - 1]!;
+  return seededShuffle(one.words, `place2:${stage}`);
+}
+
+function meaningsFor(word: { id: string; ar: string }, stage: number, seed: string): string[] {
+  const others = seededShuffle(
+    CORE[stage - 1]!.words.filter((other) => other.id !== word.id && other.ar !== word.ar),
+    `place2:others:${seed}`,
+  )
+    .slice(0, word.ar ? 2 : 3)
+    .map((other) => other.ar);
+  return seededShuffle(word.ar ? [word.ar, ...others] : others, `place2:order:${seed}`);
+}
+
+/** The stage the next real word is asked from, from the real answers so far. */
+export function nextStage(real: readonly PlacementAnswer[]): number {
+  let stage = PLACEMENT_START;
+  for (const answer of real)
+    stage = Math.min(CORE_STAGE_COUNT, Math.max(1, stage + (answer.ok ? 1 : -1)));
+  return stage;
+}
+
+/** The next question, or null when the check is over. */
+export function nextQuestion(answers: readonly PlacementAnswer[]): PlacementQuestion | null {
+  const real = answers.filter((answer) => !answer.question.pseudo);
+  const pseudos = answers.length - real.length;
+  if (pseudos < PSEUDO_AFTER.length && real.length === PSEUDO_AFTER[pseudos]) {
+    const word = PSEUDOWORDS[pseudos * 5 + (real.filter((a) => a.ok).length % 5)]!;
+    const stage = Math.max(1, nextStage(real));
+    return {
+      stage: 0,
+      word: { id: `pseudo-${word}`, word, ar: "" },
+      pseudo: true,
+      choices: meaningsFor({ id: word, ar: "" }, stage, word),
+    };
   }
-  return passed;
+  if (real.length >= PLACEMENT_REAL) return null;
+  const stage = nextStage(real);
+  const asked = new Set(answers.map((answer) => answer.question.word.id));
+  const word = stagePool(stage).find((one) => !asked.has(one.id))!;
+  return { stage, word, pseudo: false, choices: meaningsFor(word, stage, word.id) };
 }
 
-/**
- * Whether the check can stop now: a stage was just finished and missed, so no later stage can count
- * (the stages counted are the ones in a row from stage 1).
- */
-export function placementCanStop(
-  questions: PlacementQuestion[],
-  right: readonly boolean[],
-): boolean {
-  const answered = right.length;
-  if (answered === 0 || answered % PLACEMENT_PER_STAGE !== 0) return false;
-  const stage = questions[answered - 1]!.stage;
-  const hits = questions.filter(
-    (question, index) => question.stage === stage && index < answered && right[index] === true,
-  ).length;
-  return hits < PLACEMENT_PASS;
+export interface PlacementOutcome {
+  /** Stages counted (0 to 10). */
+  passed: number;
+  /** Made-up words given a meaning. */
+  guesses: number;
+  /** Right and asked, by stage (index 0 = stage 1); stages not asked are 0 / 0. */
+  byStage: { right: number; asked: number }[];
+}
+
+export function placementOutcome(answers: readonly PlacementAnswer[]): PlacementOutcome {
+  const real = answers.filter((answer) => !answer.question.pseudo);
+  const guesses = answers.filter((answer) => answer.question.pseudo && !answer.ok).length;
+  const byStage = CORE.map(() => ({ right: 0, asked: 0 }));
+  for (const answer of real) {
+    const one = byStage[answer.question.stage - 1]!;
+    one.asked += 1;
+    if (answer.ok) one.right += 1;
+  }
+  const settled = real.slice(WARM_UP);
+  let passed = 0;
+  if (settled.length > 0) {
+    const top = byStage[CORE_STAGE_COUNT - 1]!;
+    if (top.right >= 2 && top.right >= top.asked - 1) passed = CORE_STAGE_COUNT;
+    else {
+      const mean = settled.reduce((n, answer) => n + answer.question.stage, 0) / settled.length;
+      passed = Math.floor(mean);
+      // A stage mostly missed is not counted, and so on down (a beginner held at stage 1 gets 0).
+      while (passed > 0) {
+        const one = byStage[passed - 1]!;
+        if (one.asked > 0 && one.right * 2 <= one.asked) passed -= 1;
+        else break;
+      }
+    }
+  }
+  passed = Math.max(0, Math.min(CORE_STAGE_COUNT, passed - guesses));
+  return { passed, guesses, byStage };
 }

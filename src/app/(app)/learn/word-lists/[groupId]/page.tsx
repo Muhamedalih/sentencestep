@@ -76,6 +76,7 @@ export default async function WordGroupPracticePage({
     part?: string;
     set?: string;
     review?: string;
+    station?: string;
   }>;
 }) {
   const { groupId } = await params;
@@ -85,6 +86,7 @@ export default async function WordGroupPracticePage({
     part: rawPart,
     set: rawSet,
     review: rawReview,
+    station: rawStation,
   } = await searchParams;
   // The redesign is admin-controlled (see getWordsRedesignEnabled); `weak` is part of it.
   const redesign = await getWordsRedesignEnabled();
@@ -180,6 +182,10 @@ export default async function WordGroupPracticePage({
           features.rollouts.phoneTwoMaps && /^[1-9]\d?$/.test(rawPart ?? "")
             ? Number(rawPart)
             : undefined
+        }
+        // A station of the words road (permission wordsOneRoad): only the words not known yet.
+        station={
+          rawStation === "1" && features.rollouts.wordsOneRoad && features.rollouts.core1000
         }
       />
     );

@@ -1,18 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useTypingSoundSettings } from "@/components/providers/typing-sound-settings-provider";
 import { useTypingSound } from "@/hooks/use-typing-sound";
 import { resolveSectionSentenceCompleteSound } from "@/lib/admin/typing-sound-settings";
-import { CORE, CORE_STAGE_COUNT, coverageAfterStage } from "@/lib/core-1000/model";
+import { useAuthUserId } from "@/components/providers/auth-user-provider";
+import { CORE_STAGE_COUNT, coverageAfterStage } from "@/lib/core-1000/model";
 import {
-  PLACEMENT_PASS,
-  placementCanStop,
-  placementQuestions,
-  placementResult,
+  PLACEMENT_TOTAL,
+  nextQuestion,
+  placementOutcome,
+  type PlacementAnswer,
 } from "@/lib/core-1000/placement";
 import { coreStrings, pctText } from "@/lib/core-1000/strings";
 
@@ -24,18 +25,19 @@ const SHOW_MISS_MS = 1500;
 /** A short double buzz for a wrong pick, as in Passages: felt as "no" without being harsh. */
 const WRONG_BUZZ = [30, 40, 30];
 
-interface Answer {
-  ok: boolean;
-  /** The meaning tapped, or null for «I don't know it». */
-  picked: string | null;
+/** The level a stage is about (the level boxes of the words map). */
+function cefrOfStage(stage: number): string {
+  return stage <= 2 ? "A1" : stage <= 4 ? "A2" : stage <= 8 ? "B1" : "B2";
 }
 
 /**
- * Screen E of «الأساس» (permission core1000): the placement check. 40 words, four of each stage in stage
- * order, each with three meanings and «I don't know it». Every answer is shown at once (the tapped
- * meaning green or red, the right one green). It stops at the first stage missed (no later one could
- * count), then gives the level (the stages counted and about how many of the 1,000 words that is), each
- * stage's score, and the words missed with their right meanings. `onDone` gets the number of stages counted.
+ * Screens A and B of reports/words-link-mockup-2026-12-20 (permission core1000): the adaptive level
+ * check. 15 words, three of them made up (see lib/core-1000/placement.ts): it starts at stage 3 and
+ * moves a stage up after a right answer and down after a miss; the strip under the word shows the stage
+ * asked. Every answer is shown at once (the tapped meaning green or red, the right one green) with the
+ * site's right sound, or its error sound and a short buzz. Then the level: the stage to start, about
+ * which CEFR level that is, the stages counted, each stage's score, where it is kept (the account when
+ * signed in) and the words missed with their right meanings. `onDone` gets the number of stages counted.
  */
 export function CorePlacement({
   onDone,
@@ -47,11 +49,11 @@ export function CorePlacement({
   const { locale } = useLocale();
   const s = coreStrings(locale);
   const ar = locale === "ar";
-  const questions = useMemo(() => placementQuestions(), []);
-  const [answers, setAnswers] = useState<Answer[]>([]);
+  const signedIn = Boolean(useAuthUserId());
+  const [answers, setAnswers] = useState<PlacementAnswer[]>([]);
   /** The answer on screen, coloured, before it is counted and the next word comes. */
-  const [showing, setShowing] = useState<Answer | null>(null);
-  const [result, setResult] = useState<number | null>(null);
+  const [showing, setShowing] = useState<PlacementAnswer | null>(null);
+  const [done, setDone] = useState(false);
   const timer = useRef<number | null>(null);
   // The words section's own sounds, as in its rounds: its "right" sound and the error tick, through
   // Admin -> Typing sound's switch and volume and the learner's own mute.
@@ -70,13 +72,14 @@ export function CorePlacement({
     [],
   );
 
+  const question = done ? null : nextQuestion(answers);
+
   function answer(picked: string | null) {
-    if (showing || result !== null) return;
-    const question = questions[answers.length];
-    if (!question) return;
-    const one: Answer = { ok: picked === question.word.ar, picked };
+    if (showing || !question) return;
+    const ok = question.pseudo ? picked === null : picked === question.word.ar;
+    const one: PlacementAnswer = { question, ok, picked };
     setShowing(one);
-    if (one.ok) {
+    if (ok) {
       playSentenceComplete(resolveSectionSentenceCompleteSound(soundSettings, "wordLists"));
     } else if (picked !== null) {
       // A wrong meaning; «I don't know it» is an honest answer, not a mistake, and stays quiet.
@@ -93,18 +96,14 @@ export function CorePlacement({
         const next = [...answers, one];
         setAnswers(next);
         setShowing(null);
-        const right = next.map((item) => item.ok);
-        if (next.length === questions.length || placementCanStop(questions, right)) {
-          setResult(placementResult(questions, right));
-        }
+        if (!nextQuestion(next)) setDone(true);
       },
-      one.ok ? SHOW_RIGHT_MS : SHOW_MISS_MS,
+      ok ? SHOW_RIGHT_MS : SHOW_MISS_MS,
     );
   }
 
-  const question = questions[answers.length];
-
-  if (result === null && question) {
+  if (question) {
+    const rightChoice = question.pseudo ? null : question.word.ar;
     return (
       <div className={`${styles.root} ${styles.layer}`} role="dialog" aria-modal="true">
         <LockBodyScroll />
@@ -112,18 +111,18 @@ export function CorePlacement({
           <div className={styles.top}>
             <span>{s.placeTitle}</span>
             <span dir="ltr">
-              {answers.length + 1} / {questions.length}
+              {answers.length + 1} / {PLACEMENT_TOTAL}
             </span>
           </div>
           <div className={styles.pbar}>
-            <i style={{ width: `${(answers.length / questions.length) * 100}%` }} />
+            <i style={{ width: `${(answers.length / PLACEMENT_TOTAL) * 100}%` }} />
           </div>
           <div className={styles.q}>{question.word.word}</div>
           <div className={styles.qs}>{s.placeQuestion}</div>
           {question.choices.map((choice) => {
             const state = !showing
               ? undefined
-              : choice === question.word.ar
+              : choice === rightChoice
                 ? "ok"
                 : choice === showing.picked
                   ? "bad"
@@ -145,17 +144,42 @@ export function CorePlacement({
             key={`${answers.length}:none`}
             type="button"
             className={styles.opt}
-            data-s={!showing ? undefined : showing.picked === null ? "bad" : "off"}
+            data-s={
+              !showing
+                ? undefined
+                : showing.picked === null
+                  ? question.pseudo
+                    ? "ok"
+                    : "bad"
+                  : question.pseudo
+                    ? "ok"
+                    : "off"
+            }
             disabled={Boolean(showing)}
             onClick={() => answer(null)}
           >
             {s.dontKnow}
           </button>
+          <div className={styles.stg} dir="ltr" aria-hidden="true">
+            {Array.from({ length: CORE_STAGE_COUNT }, (_unused, index) => (
+              <div
+                key={index}
+                className={styles.stgCell}
+                data-s={!question.pseudo && question.stage === index + 1 ? "ok" : "none"}
+              >
+                <b>{index + 1}</b>
+              </div>
+            ))}
+          </div>
           <div className={styles.side} aria-live="polite">
             {showing
-              ? showing.ok
-                ? s.placeRight
-                : s.placeMiss(question.word.word, question.word.ar)
+              ? question.pseudo
+                ? showing.ok
+                  ? s.placeRight
+                  : s.placeSideFake
+                : showing.ok
+                  ? s.placeRight
+                  : s.placeMiss(question.word.word, question.word.ar)
               : s.placeSide}
           </div>
           <div className={styles.sp} />
@@ -167,59 +191,40 @@ export function CorePlacement({
     );
   }
 
-  const passed = result ?? 0;
+  const outcome = placementOutcome(answers);
+  const passed = outcome.passed;
   const allDone = passed >= CORE_STAGE_COUNT;
   const startAt = Math.min(CORE_STAGE_COUNT, passed + 1);
-  const rightCount = answers.filter((one) => one.ok).length;
-  const missed = questions
-    .map((one, index) => ({ one, answer: answers[index] }))
-    .filter((item) => item.answer && !item.answer.ok);
-  const perStage = CORE.map((stage) => {
-    const asked = questions
-      .map((one, index) => ({ one, answer: answers[index] }))
-      .filter((item) => item.one.stage === stage.n && item.answer);
-    return {
-      n: stage.n,
-      asked: asked.length,
-      right: asked.filter((item) => item.answer!.ok).length,
-    };
-  });
+  const missed = answers.filter((one) => !one.ok && !one.question.pseudo);
 
   return (
     <div className={`${styles.root} ${styles.layer}`} role="dialog" aria-modal="true">
       <LockBodyScroll />
       <div className={styles.plc} dir={ar ? "rtl" : "ltr"}>
         <div className={styles.lvlK}>{s.placeLevel}</div>
-        <h2>{allDone ? s.placeAllDone : s.placeResult(startAt)}</h2>
-        <p className={styles.note}>
-          {s.placeKnown(passed * 100, pctText(coverageAfterStage(passed)))}
-        </p>
+        <h2>{allDone ? s.placeAllDone : s.placeLevelOf(startAt, cefrOfStage(startAt))}</h2>
+        <p className={styles.note}>{s.placeKnown(passed, pctText(coverageAfterStage(passed)))}</p>
 
         <div className={styles.stg} dir="ltr" aria-label={s.placeStagesLabel}>
-          {perStage.map((stage) => (
+          {outcome.byStage.map((stage, index) => (
             <div
-              key={stage.n}
+              key={index}
               className={styles.stgCell}
-              data-s={stage.n <= passed ? "ok" : stage.asked === 0 ? "none" : "miss"}
+              data-s={index + 1 <= passed ? "ok" : stage.asked === 0 ? "none" : "miss"}
             >
-              <b>{stage.n}</b>
+              <b>{index + 1}</b>
               <span>{stage.asked === 0 ? "–" : `${stage.right}/${stage.asked}`}</span>
             </div>
           ))}
         </div>
-        <p className={styles.stgNote}>
-          {s.placeScore(
-            rightCount,
-            answers.length,
-            PLACEMENT_PASS,
-            answers.length < questions.length,
-          )}
-        </p>
+        {outcome.guesses > 0 && <p className={styles.stgNote}>{s.placeGuesses(outcome.guesses)}</p>}
+
+        <p className={styles.link}>✓ {signedIn ? s.placeSavedAccount : s.placeSavedHere}</p>
 
         {missed.length > 0 && (
           <div className={styles.miss}>
             <div className={styles.missH}>{s.placeMissedTitle(missed.length)}</div>
-            {missed.map(({ one }) => (
+            {missed.map(({ question: one }) => (
               <div key={one.word.id} className={styles.missRow}>
                 <span dir="ltr">{one.word.word}</span>
                 <span>{one.word.ar}</span>
@@ -227,8 +232,6 @@ export function CorePlacement({
             ))}
           </div>
         )}
-
-        <p className={styles.link}>{allDone ? s.placeLinkAll : s.placeLink}</p>
 
         <div className={styles.sp} />
         <button type="button" className={styles.btn} data-tone="p" onClick={() => onDone(passed)}>
