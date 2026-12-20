@@ -1,5 +1,6 @@
 "use client";
 
+import { logWordAttemptsAction, type WordAttempt } from "@/lib/core-1000/attempts";
 import { HARD_ROUND_SIZE, lastRoundHard, recordRound } from "@/lib/core-1000/easy-rounds";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -61,6 +62,15 @@ export function CoreSetRound({
   const [runKey, setRunKey] = useState(0);
   // The round's first answers, kept for the jump offer (two easy rounds in a row).
   const score = useRef({ right: 0, asked: 0 });
+  // Phase 1 of the words plan: every answer of the round, sent once when the round ends.
+  const attempts = useRef<WordAttempt[]>([]);
+  const lastAt = useRef<number | null>(null);
+  const flush = useCallback(() => {
+    const batch = attempts.current;
+    attempts.current = [];
+    if (batch.length > 0 && rollouts.wordsOneRoad) void logWordAttemptsAction(batch);
+  }, [rollouts.wordsOneRoad]);
+  useEffect(() => flush, [flush]);
   const [visitDone, setVisitDone] = useState<ReadonlySet<string>>(() => new Set());
 
   const stage = coreStage(stageNumber);
@@ -136,12 +146,24 @@ export function CoreSetRound({
       todayISO={todayISO}
       onWordComplete={complete}
       next={next ? { number: next.set.index, firstWord: next.fresh[0]!.word } : null}
-      onAnswer={(correct) => {
+      onAnswer={(correct, wordId, step) => {
         score.current.asked += 1;
         if (correct) score.current.right += 1;
+        const now = Date.now();
+        if (wordId) {
+          attempts.current.push({
+            wordId,
+            kind: attemptKind(step),
+            ok: correct,
+            ms: lastAt.current === null ? null : now - lastAt.current,
+            source: mode === "exam" ? "exam" : "round",
+          });
+        }
+        lastAt.current = now;
       }}
       onNext={() => {
         if (mode === "round") recordRound(stageNumber, score.current.right, score.current.asked);
+        flush();
         router.push(
           !next ? roadHref : next.set === set ? `${setHref(set)}&more=${Date.now()}` : setHref(next.set),
         );
@@ -154,4 +176,11 @@ export function CoreSetRound({
       roundLabel={s.sheetTitle(stageNumber, part, setNumber)}
     />
   );
+}
+
+/** The kind of question a ladder step is, as word_attempts keeps it. */
+function attemptKind(step: string | null): WordAttempt["kind"] {
+  return step === "meaning" || step === "listen" || step === "type" || step === "letters" || step === "match"
+    ? step
+    : "other";
 }
