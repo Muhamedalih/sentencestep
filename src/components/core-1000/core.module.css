@@ -1088,3 +1088,12 @@ button.pc {
   font-family: inherit;
   cursor: pointer;
 }
+.quote .en .read {
+  margin: 0 0 6px;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.quote .en .read:last-child {
+  margin-bottom: 0;
+}

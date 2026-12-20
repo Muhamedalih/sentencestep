@@ -23,3 +23,23 @@ export async function saveCoreLevelAction(passed: number): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * Step 3 of the words road: the opening of the passage a finished stage leads to, read right on the
+ * finish screen: six lines around the stage's own line, English only.
+ */
+export async function stageReadingAction(passageId: string, line: string): Promise<string[]> {
+  if (!/^[a-z0-9-]{1,80}$/.test(passageId)) return [];
+  try {
+    const { loadPassageSentences } = await import("@/lib/passages/narration");
+    const supabase = await createClient();
+    const lines = (await loadPassageSentences(supabase, passageId)).map((one) => one.en.trim());
+    const head = line.split(/[.!?]/)[0]!.trim().toLowerCase();
+    const at = lines.findIndex((one) => one.toLowerCase().includes(head));
+    // Six lines with the stage's own line among them (four before it when the story has them).
+    const start = at < 0 ? 0 : Math.max(0, Math.min(at - 4, lines.length - 6));
+    return lines.slice(start, start + 6).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
