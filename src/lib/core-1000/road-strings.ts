@@ -34,6 +34,7 @@ const AR = {
   placeAgain: "أعد اختبار المستوى",
   close: "إغلاق",
   quickCheck: "تحقّق سريع",
+  jump: "اختبار القفز",
 };
 
 export type RoadStrings = typeof AR;
@@ -67,6 +68,7 @@ const EN: RoadStrings = {
   placeAgain: "Take the level check again",
   close: "Close",
   quickCheck: "Quick check",
+  jump: "Jump test",
 };
 
 export function roadStrings(locale: SupportLocale | null | undefined): RoadStrings {

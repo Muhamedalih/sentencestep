@@ -96,6 +96,11 @@ const AR = {
   checkScore: (right: number, total: number, pass: number) =>
     `أصبت ${right} من ${total}. تبقى المرحلة محسوبة إذا أصبت ${pass} على الأقل.`,
   checkGo: "العودة إلى الطريق",
+  jumpTitle: (n: number) => `اختبار القفز · المرحلة ${n}`,
+  jumpKept: (n: number) => `حُسبت لك المرحلة ${n}، وننتقل إلى ما بعدها`,
+  jumpStay: (n: number) => `نبقى في المرحلة ${n}، فهي تناسب مستواك الآن`,
+  jumpScore: (right: number, total: number, pass: number) =>
+    `أصبت ${right} من ${total}. تُحسب المرحلة إذا أصبت ${pass} على الأقل.`,
 };
 
 export type CoreStrings = typeof AR;
@@ -196,6 +201,11 @@ const EN: CoreStrings = {
   checkScore: (right: number, total: number, pass: number) =>
     `${right} of ${total} right. A stage stays counted with ${pass} or more.`,
   checkGo: "Back to the road",
+  jumpTitle: (n: number) => `Jump test · stage ${n}`,
+  jumpKept: (n: number) => `Stage ${n} counts for you; on to the next`,
+  jumpStay: (n: number) => `We stay in stage ${n}: it fits your level now`,
+  jumpScore: (right: number, total: number, pass: number) =>
+    `${right} of ${total} right. The stage counts with ${pass} or more.`,
 };
 
 export function coreStrings(locale: SupportLocale | null | undefined): CoreStrings {

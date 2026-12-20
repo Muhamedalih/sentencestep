@@ -481,6 +481,8 @@ export function WordsRoad({
   const [placing, setPlacing] = useState(false);
   // A counted stage's quick check (option C): it stays counted, or comes back onto the road.
   const [checking, setChecking] = useState<number | null>(null);
+  // The learner's own stage can be jumped (Step 2, «stay in level»): 9 of 10 counts it for them.
+  const [jumping, setJumping] = useState<number | null>(null);
   const [finish, setFinish] = useState<{ stage: number; before: number; after: number } | null>(
     null,
   );
@@ -618,6 +620,10 @@ export function WordsRoad({
                 <button type="button" className={styles.pc} onClick={() => setChecking(stage.n)}>
                   {r.quickCheck}
                 </button>
+              ) : stage.n === mineN && !locked ? (
+                <button type="button" className={styles.pc} onClick={() => setJumping(stage.n)}>
+                  {r.jump}
+                </button>
               ) : (
                 <span className={styles.pc}>
                   {knownInStage(stage, known)}/{stage.words.length}
@@ -752,6 +758,25 @@ export function WordsRoad({
             // A stage not known after all: it and the stages after it come back onto the road.
             if (!kept) setLocal({ passed: checking - 1 });
             setChecking(null);
+          }}
+        />
+      )}
+
+      {jumping !== null && (
+        <CorePlacement
+          stageCheck={jumping}
+          jump
+          onDone={() => undefined}
+          onClose={() => setJumping(null)}
+          onChecked={(passed) => {
+            if (passed) {
+              setLocal({
+                passed: jumping,
+                celebrated: [...new Set([...local.celebrated, jumping])],
+              });
+              setBox(boxOfStage(Math.min(10, jumping + 1)));
+            }
+            setJumping(null);
           }}
         />
       )}
