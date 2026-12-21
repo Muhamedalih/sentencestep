@@ -2,12 +2,22 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { CORE_WORDS } from "./model";
-import { BOX_STAGES, boxOfStage, layoutRoad, roadStops, stationCounts, withCoreTwins } from "./one-road";
+import {
+  BOX_STAGES,
+  boxOfStage,
+  layoutRoad,
+  roadStops,
+  stationCounts,
+  withCoreTwins,
+} from "./one-road";
 
 const go = CORE_WORDS.find((word) => word.word === "go" && word.twins.length > 0)!;
 
 test("the boxes hold stages 1–4, 5–8 and 9–10", () => {
-  assert.deepEqual([...BOX_STAGES[1], ...BOX_STAGES[2], ...BOX_STAGES[3]], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  assert.deepEqual(
+    [...BOX_STAGES[1], ...BOX_STAGES[2], ...BOX_STAGES[3]],
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  );
   assert.equal(boxOfStage(4), 1);
   assert.equal(boxOfStage(5), 2);
   assert.equal(boxOfStage(9), 3);
@@ -67,7 +77,10 @@ test("one grammar stop after each part, taken in turn from the stations", () => 
       ["a", 3, 4],
     ],
   );
-  assert.deepEqual(roadStops([], () => 0), []);
+  assert.deepEqual(
+    roadStops([], () => 0),
+    [],
+  );
 });
 
 test("two easy rounds in a row offer the jump once", async () => {
@@ -77,22 +90,22 @@ test("two easy rounds in a row offer the jump once", async () => {
     setItem: (k: string, v: string) => void store.set(k, v),
   };
   const { recordRound, jumpOffer, markJumpOffered } = await import("./easy-rounds");
-  recordRound(4, 19, 20);
-  assert.equal(jumpOffer(), null);
-  recordRound(4, 10, 20);
-  recordRound(4, 20, 20);
-  assert.equal(jumpOffer(), null);
-  recordRound(4, 20, 20);
-  assert.equal(jumpOffer(), 4);
-  markJumpOffered(4);
-  assert.equal(jumpOffer(), null);
+  recordRound("a", 4, 19, 20);
+  assert.equal(jumpOffer("a"), null);
+  recordRound("a", 4, 10, 20);
+  recordRound("a", 4, 20, 20);
+  assert.equal(jumpOffer("a"), null);
+  recordRound("a", 4, 20, 20);
+  assert.equal(jumpOffer("a"), 4);
+  markJumpOffered("a", 4);
+  assert.equal(jumpOffer("a"), null);
 });
 
 test("a round below 60% makes the stage's next rounds smaller, until one goes better", async () => {
   const { recordRound, lastRoundHard } = await import("./easy-rounds");
-  recordRound(5, 5, 10);
-  assert.equal(lastRoundHard(5), true);
-  assert.equal(lastRoundHard(6), false);
-  recordRound(5, 8, 10);
-  assert.equal(lastRoundHard(5), false);
+  recordRound("a", 5, 5, 10);
+  assert.equal(lastRoundHard("a", 5), true);
+  assert.equal(lastRoundHard("a", 6), false);
+  recordRound("a", 5, 8, 10);
+  assert.equal(lastRoundHard("a", 5), false);
 });

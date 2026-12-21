@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { FreeStartEnd } from "@/components/core-1000/free-start";
 import { useAttemptLog } from "@/components/core-1000/use-attempt-log";
 import { useCorePassed } from "@/components/core-1000/use-core-progress";
+import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { LadderRound } from "@/components/words/ladder/ladder-round";
@@ -52,6 +53,7 @@ export function CoreSetRound({
   const router = useRouter();
   const progress = useWordProgress();
   const { completedWordIds, markWordComplete } = progress;
+  const userId = useAuthUserId();
   const passedOrNull = useCorePassed();
   const passed = passedOrNull ?? 0;
   const isLoaded = progress.isLoaded && passedOrNull !== null;
@@ -88,7 +90,8 @@ export function CoreSetRound({
     const fresh = inSet.filter((word) => !known.has(word.id));
     // After a hard round (below 60%) the road teaches fewer new words at once: 3 instead of 5; the rest
     // of the set comes in the next round (permission wordsOneRoad).
-    const small = rollouts.wordsOneRoad && !review && !freeStart && lastRoundHard(stageNumber);
+    const small =
+      rollouts.wordsOneRoad && !review && !freeStart && lastRoundHard(userId, stageNumber);
     fixed.current =
       review || fresh.length === 0 ? inSet : small ? fresh.slice(0, HARD_ROUND_SIZE) : fresh;
   }
@@ -161,7 +164,8 @@ export function CoreSetRound({
         note(correct, wordId, step);
       }}
       onNext={() => {
-        if (mode === "round") recordRound(stageNumber, score.current.right, score.current.asked);
+        if (mode === "round")
+          recordRound(userId, stageNumber, score.current.right, score.current.asked);
         flush();
         router.push(
           !next
