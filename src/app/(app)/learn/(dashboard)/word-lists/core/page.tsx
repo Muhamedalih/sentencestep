@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { CorePath } from "@/components/core-1000/core-path";
-import { isAdmin } from "@/lib/admin/access";
-import { hasPremiumAccess } from "@/lib/billing/access";
+import { getWordsAccess } from "@/lib/core-1000/free-start";
 import { CORE_STAGE_COUNT } from "@/lib/core-1000/model";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 
@@ -25,12 +24,13 @@ export default async function CorePathPage({
   if (!(await getEffectiveFeatures()).rollouts.core1000) notFound();
   const { stage } = await searchParams;
   const n = Number(stage);
-  const [premium, admin] = await Promise.all([hasPremiumAccess(), isAdmin()]);
+  const access = await getWordsAccess();
   return (
     <CorePath
       key={stage ?? "mine"}
       initialStage={Number.isInteger(n) && n >= 1 && n <= CORE_STAGE_COUNT ? n : null}
-      canPremium={premium || admin}
+      canPremium={access.premium}
+      freeView={access.adminView}
     />
   );
 }

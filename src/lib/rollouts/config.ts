@@ -221,6 +221,8 @@ export function withRolloutDependencies(
     taskSteps: access.taskSteps && homeCards,
     guestCards: access.guestCards && homeCards,
     homeWordsFirst: access.homeWordsFirst && homeCards,
+    wordsFreeStart:
+      access.wordsFreeStart && access.wordsOneRoad && access.core1000 && access.wordLadder,
     wordsReview:
       access.wordsReview &&
       access.wordsOneRoad &&

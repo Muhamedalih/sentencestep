@@ -1,5 +1,6 @@
 "use server";
 
+import { giveFreeStart } from "@/lib/core-1000/free-start";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -41,5 +42,23 @@ export async function stageReadingAction(passageId: string, line: string): Promi
     return lines.slice(start, start + 6).filter(Boolean);
   } catch {
     return [];
+  }
+}
+
+/**
+ * The free first station of the learner's own stage (permission wordsFreeStart): gives it if it was not
+ * given yet, and answers the stage it is in. The sign-in token is renewed, so the next page knows it.
+ */
+export async function giveFreeStartAction(passed: number): Promise<number | null> {
+  try {
+    const stage = await giveFreeStart(passed);
+    const user = await getCurrentUser();
+    if (stage !== null && user && !user.coreFree) {
+      await (await createClient()).auth.refreshSession().catch(() => undefined);
+    }
+    return stage;
+  } catch (error) {
+    console.error("[words-free-start] giving the station failed", error);
+    return null;
   }
 }

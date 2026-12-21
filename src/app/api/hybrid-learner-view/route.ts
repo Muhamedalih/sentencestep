@@ -7,7 +7,7 @@ import { getRequestOrigin } from "@/lib/request-origin";
 
 /**
  * An admin turns the learner's view on for this browser (`?on=1`, the default) or off (`?on=0`), then
- * lands on Home. Anyone else only goes to Home: the view changes nothing for them. See learner-view.ts.
+ * lands on Home (`?to=words`: on its words road, `?to=core`: on the laptop's stage path). Anyone else only goes to Home: the view changes nothing for them. See learner-view.ts.
  */
 export const dynamic = "force-dynamic";
 
@@ -27,5 +27,8 @@ export async function GET(request: Request) {
     }
   }
   // The public address the visitor used, not the server's bind address (see request-origin.ts).
-  return NextResponse.redirect(new URL("/learn", getRequestOrigin(request)), 303);
+  const to = url.searchParams.get("to");
+  const target =
+    to === "words" ? "/learn?map=words" : to === "core" ? "/learn/word-lists/core" : "/learn";
+  return NextResponse.redirect(new URL(target, getRequestOrigin(request)), 303);
 }

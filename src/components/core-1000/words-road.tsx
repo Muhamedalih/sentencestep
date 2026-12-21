@@ -29,6 +29,7 @@ import {
   type RoadStop,
   type Station,
 } from "@/lib/core-1000/one-road";
+import { freeStrings } from "@/lib/core-1000/free-strings";
 import { roadStrings } from "@/lib/core-1000/road-strings";
 import { coreStrings, pctText } from "@/lib/core-1000/strings";
 import { stopHref, type StopState } from "@/components/home-maps/path-items";
@@ -41,6 +42,7 @@ import type { WordGroupSummary } from "@/types/word-lists";
 import { CoreFinish } from "./core-finish";
 import { CorePlacement } from "./core-placement";
 import { CoreSheet } from "./core-sheet";
+import { FreeViewSwitch, useFreeStart } from "./free-start";
 import { ReviewCardSlot } from "./review-card";
 import styles from "./core.module.css";
 import { useCoreProgress } from "./use-core-progress";
@@ -138,6 +140,7 @@ function StageRoad({
   stopState,
   onPick,
   onStation,
+  freeFirst = false,
 }: {
   views: CoreSetView[];
   stations: PlacedStation[];
@@ -145,6 +148,8 @@ function StageRoad({
   stopState: (stop: RoadStop) => StopState;
   onPick: (view: CoreSetView) => void;
   onStation: (station: PlacedStation) => void;
+  /** The stage is locked but its first set is free (permission wordsFreeStart). */
+  freeFirst?: boolean;
 }) {
   const { locale } = useLocale();
   const s = coreStrings(locale);
@@ -322,9 +327,11 @@ function StageRoad({
                 style={{ left: pct(x), top: top - 50 }}
                 dir={ar ? "rtl" : "ltr"}
               >
-                {view.fresh.length < set.words.length - view.fromTopics
-                  ? s.bubbleGoOn
-                  : s.bubbleStart}
+                {freeFirst
+                  ? freeStrings(locale).bubble
+                  : view.fresh.length < set.words.length - view.fromTopics
+                    ? s.bubbleGoOn
+                    : s.bubbleStart}
                 <small>{s.setWords(view.fresh.length)}</small>
               </span>
             )}
@@ -361,9 +368,7 @@ function StationSheet({
     ...group.wordIds.filter((id) => completed.has(id)),
     ...group.wordIds.filter((id) => !completed.has(id)),
   ];
-  const twin = new Set(
-    group.wordIds.filter((id) => !completed.has(id) && CORE_TWIN_IDS.has(id)),
-  );
+  const twin = new Set(group.wordIds.filter((id) => !completed.has(id) && CORE_TWIN_IDS.has(id)));
   const share = (n: number) => `${(n / Math.max(1, counts.total)) * 100}%`;
 
   useEffect(() => {
@@ -408,10 +413,7 @@ function StationSheet({
         </div>
         <div className={styles.chips} dir="ltr">
           {ordered.map((id) => (
-            <span
-              key={id}
-              data-k={completed.has(id) ? "known" : twin.has(id) ? "later" : "own"}
-            >
+            <span key={id} data-k={completed.has(id) ? "known" : twin.has(id) ? "later" : "own"}>
               {name(id).replace(/-/g, " ")}
               {completed.has(id) ? " ✓" : ""}
             </span>
@@ -450,10 +452,13 @@ export function WordsRoad({
   groups,
   isPremiumUser,
   wordStops,
+  freeView = null,
 }: {
   groups: WordGroupSummary[];
   isPremiumUser: boolean;
   wordStops?: MapWordStops | null;
+  /** Admins only (permission wordsFreeStart): whether they look at the road as someone who has not paid. */
+  freeView?: boolean | null;
 }) {
   const { locale } = useLocale();
   const s = coreStrings(locale);
@@ -473,6 +478,13 @@ export function WordsRoad({
   const byId = useMemo(() => new Map(groups.map((group) => [group.id, group])), [groups]);
   const mine = currentStage(known);
   const mineN = mine?.n ?? CORE.length + 1;
+  const { free, start: startFree } = useFreeStart({
+    isPremiumUser,
+    isLoaded,
+    stageN: mineN,
+    passed: local.passed,
+    known,
+  });
 
   const [box, setBoxState] = useState<RoadBox | null>(null);
   useEffect(() => {
@@ -538,8 +550,7 @@ export function WordsRoad({
     else if (oneRoadEasy()) setEasyOffer(oneRoadEasy());
   }, [isLoaded, known, progress.completed, local, setLocal]);
 
-  if (!isLoaded || box === null)
-    return <div className={mapStyles.band} aria-hidden="true" />;
+  if (!isLoaded || box === null) return <div className={mapStyles.band} aria-hidden="true" />;
 
   const stages = BOX_STAGES[box].map((n) => CORE[n - 1]!);
   const boxWords = stages.reduce((n, stage) => n + stage.words.length, 0);
@@ -577,8 +588,11 @@ export function WordsRoad({
 
   const viewsOf = (stage: CoreStage) => {
     const locked = !stage.free && !isPremiumUser;
-    return stageSets(stage, progress.completed, known, locked).map((view) =>
-      view.state === "now" && stage.n !== mineN ? { ...view, state: "next" as const } : view,
+    const firstFree = locked && stage.n === free?.stage;
+    return stageSets(stage, progress.completed, known, locked, firstFree).map((view) =>
+      view.state === "now" && stage.n !== mineN && !firstFree
+        ? { ...view, state: "next" as const }
+        : view,
     );
   };
 
@@ -594,18 +608,24 @@ export function WordsRoad({
 
   const extras = layout.extras.get(box) ?? [];
 
+  const keepResult = (passed: number) => {
+    const celebrated = CORE.filter((one) => one.n <= passed).map((one) => one.n);
+    setLocal({
+      passed,
+      offered: true,
+      offeredRoad: true,
+      celebrated: [...new Set([...local.celebrated, ...celebrated])],
+    });
+    setBox(boxOfStage(Math.min(10, passed + 1)));
+  };
+
   return (
     <div className={styles.root}>
       <div className={mapStyles.levels}>
         {([1, 2, 3] as const).map((one) => {
           const inBox = BOX_STAGES[one].map((n) => CORE[n - 1]!);
           return (
-            <button
-              key={one}
-              type="button"
-              aria-pressed={box === one}
-              onClick={() => setBox(one)}
-            >
+            <button key={one} type="button" aria-pressed={box === one} onClick={() => setBox(one)}>
               {cefrLevelCode(one)}
               <small>
                 {inBox.reduce((n, stage) => n + knownInStage(stage, known), 0)} /{" "}
@@ -640,6 +660,7 @@ export function WordsRoad({
           ? roadStops(stations, (id) => wordStops.byTopic[id]?.length ?? 0)
           : [];
         const locked = !stage.free && !isPremiumUser;
+        const freeFirst = locked && stage.n === free?.stage;
         return (
           <section key={stage.n}>
             <div className={styles.sbanner} dir={dir}>
@@ -647,10 +668,13 @@ export function WordsRoad({
               <div className={styles.t}>
                 <b>{r.stageBanner(stage.n, ar ? stage.titleAr : stage.title)}</b>
                 <small>
-                  {stage.n <= local.passed && views.some((view) => view.state === "auto")
-                    ? r.skippedMeta
-                    : r.stageMeta}
-                  {locked ? ` · ${r.premium}` : ""}
+                  {freeFirst
+                    ? freeStrings(locale).banner
+                    : `${
+                        stage.n <= local.passed && views.some((view) => view.state === "auto")
+                          ? r.skippedMeta
+                          : r.stageMeta
+                      }${locked ? ` · ${r.premium}` : ""}`}
                 </small>
               </div>
               {stage.n <= local.passed ? (
@@ -674,6 +698,7 @@ export function WordsRoad({
               stopState={stopStateOf(stage, views)}
               onPick={setPicked}
               onStation={(one) => setStation({ id: one.topicId, stage: stage.n })}
+              freeFirst={freeFirst}
             />
           </section>
         );
@@ -712,12 +737,14 @@ export function WordsRoad({
       <button type="button" className={styles.again} onClick={() => setPlacing(true)}>
         {r.placeAgain}
       </button>
+      {freeView !== null && <FreeViewSwitch on={freeView} to="words" />}
 
       {picked && (
         <CoreSheet
           view={picked}
           part={CORE[picked.set.stage - 1]!.parts[picked.set.part - 1]!}
           completed={progress.completed}
+          free={free}
           onClose={() => setPicked(null)}
         />
       )}
@@ -771,17 +798,17 @@ export function WordsRoad({
 
       {placing && (
         <CorePlacement
+          // An admin's view follows the latest check, so the check always offers the station there.
+          free={free && freeView ? { stage: null, done: false } : free}
+          onFreeStart={(passed) => {
+            keepResult(passed);
+            // The check stays on screen until the station opens; without one, the road comes back.
+            void startFree(passed).finally(() => setPlacing(false));
+          }}
           onClose={() => setPlacing(false)}
           onDone={(passed) => {
-            const celebrated = CORE.filter((one) => one.n <= passed).map((one) => one.n);
-            setLocal({
-              passed,
-              offered: true,
-              offeredRoad: true,
-              celebrated: [...new Set([...local.celebrated, ...celebrated])],
-            });
+            keepResult(passed);
             setPlacing(false);
-            setBox(boxOfStage(Math.min(10, passed + 1)));
           }}
         />
       )}

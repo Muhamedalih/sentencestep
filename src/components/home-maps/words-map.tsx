@@ -352,6 +352,7 @@ export function WordsMap(props: {
   groups: WordGroupSummary[];
   isPremiumUser: boolean;
   wordStops?: MapWordStops | null;
+  freeView?: boolean | null;
 }) {
   const { rollouts } = useFeatures();
   // «الأساس» and the topics as one road (permission wordsOneRoad, on top of core1000).

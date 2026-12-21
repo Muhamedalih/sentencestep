@@ -1,0 +1,114 @@
+import { isAdmin } from "@/lib/admin/access";
+import { hasPremiumAccess } from "@/lib/billing/access";
+import {
+  CORE_FREE_STAGES,
+  CORE_STAGE_COUNT,
+  coreStage,
+  currentStage,
+  knownCoreWords,
+  parseCoreGroupId,
+} from "@/lib/core-1000/model";
+import { getEffectiveFeatures } from "@/lib/features/queries";
+import { isLearnerViewOn } from "@/lib/hybrid/learner-view";
+import { getCurrentUser } from "@/lib/supabase/auth";
+import { fetchWordProgress } from "@/lib/supabase/queries/word-progress";
+import { createServiceRoleClient, isServiceRoleConfigured } from "@/lib/supabase/service-role";
+
+/**
+ * The free first station of a learner's own stage (permission wordsFreeStart). The level check can place
+ * a learner who has not paid in a stage that is Premium: its first set (5 words) is then theirs, once.
+ * Which stage it is stays in the account's app_metadata (`core_free`), which only the server can write,
+ * and comes with the sign-in token, so asking about it reads nothing.
+ */
+
+export interface WordsAccess {
+  /** Every stage opens. */
+  premium: boolean;
+  /** An admin looks at the words as a learner who has not paid: no station is given to their account. */
+  preview: boolean;
+  /** Admins only: whether they look as such a learner now. Null for everyone else. */
+  adminView: boolean | null;
+}
+
+/** What the words open for this visitor. The learner's view only ever takes an admin's access away. */
+export async function getWordsAccess(): Promise<WordsAccess> {
+  const [premium, admin, view, features] = await Promise.all([
+    hasPremiumAccess(),
+    isAdmin(),
+    isLearnerViewOn(),
+    getEffectiveFeatures(),
+  ]);
+  const open = features.rollouts.wordsFreeStart;
+  const preview = open && admin && view;
+  return {
+    premium: preview ? false : premium || admin,
+    preview,
+    adminView: open && admin ? view : null,
+  };
+}
+
+/** The Premium stage the learner stands in, from their finished words and the stages counted for them. */
+async function ownPaidStage(userId: string, passed: number): Promise<number | null> {
+  const known = knownCoreWords(new Set(await fetchWordProgress(userId)), passed);
+  const n = currentStage(known)?.n ?? null;
+  return n !== null && n > CORE_FREE_STAGES ? n : null;
+}
+
+/** The stage whose first set is free for this learner, or null: not given yet, or no need of one. */
+export async function freeStartStage(access: WordsAccess): Promise<number | null> {
+  if (access.premium || !(await getEffectiveFeatures()).rollouts.wordsFreeStart) return null;
+  const user = await getCurrentUser();
+  if (!user) return null;
+  if (!access.preview) return user.coreFree ?? null;
+  return ownPaidStage(user.id, user.coreLevel ?? 0);
+}
+
+/** Whether a set of a Premium part is the one free for this learner. */
+export async function isFreeStartSet(
+  access: WordsAccess,
+  groupId: string,
+  set: number,
+): Promise<boolean> {
+  const core = parseCoreGroupId(groupId);
+  if (!core || core.part !== 1 || set !== 1 || core.stage <= CORE_FREE_STAGES) return false;
+  return (await freeStartStage(access)) === core.stage;
+}
+
+/** Whether a word is one of the five of this learner's free station (its group being a Premium part). */
+export async function isFreeStartWord(groupId: string, wordId: string): Promise<boolean> {
+  const core = parseCoreGroupId(groupId);
+  if (!core || core.part !== 1 || core.stage <= CORE_FREE_STAGES) return false;
+  const words = coreStage(core.stage)?.parts[0]?.sets[0]?.words ?? [];
+  if (!words.some((word) => word.id === wordId)) return false;
+  return isFreeStartSet(await getWordsAccess(), groupId, 1);
+}
+
+/**
+ * Gives the learner their free station, once: the first stage it was given in stays, whatever a later
+ * check says. Answers the stage, or null when there is nothing to give (paid, signed out, stages 1-2).
+ */
+export async function giveFreeStart(passed: number): Promise<number | null> {
+  const level = Number.isInteger(passed) ? Math.max(0, Math.min(CORE_STAGE_COUNT, passed)) : 0;
+  const [access, features, user] = await Promise.all([
+    getWordsAccess(),
+    getEffectiveFeatures(),
+    getCurrentUser(),
+  ]);
+  if (!features.rollouts.wordsFreeStart || access.premium || !user) return null;
+  if (access.preview) return ownPaidStage(user.id, level);
+  if (user.coreFree) return user.coreFree;
+  if (!isServiceRoleConfigured()) return null;
+  const stage = await ownPaidStage(user.id, level);
+  if (stage === null) return null;
+  const auth = createServiceRoleClient().auth.admin;
+  // The token may be older than the account: the account decides.
+  const { data, error } = await auth.getUserById(user.id);
+  if (error) throw error;
+  const given: unknown = data.user.app_metadata?.core_free;
+  if (typeof given === "number") return given;
+  const { error: failed } = await auth.updateUserById(user.id, {
+    app_metadata: { core_free: stage },
+  });
+  if (failed) throw failed;
+  return stage;
+}

@@ -3,6 +3,7 @@
 import { logWordAttemptsAction } from "@/lib/core-1000/attempts";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import { useLocale } from "@/components/providers/locale-provider";
@@ -10,7 +11,8 @@ import { useTypingSoundSettings } from "@/components/providers/typing-sound-sett
 import { useTypingSound } from "@/hooks/use-typing-sound";
 import { resolveSectionSentenceCompleteSound } from "@/lib/admin/typing-sound-settings";
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
-import { CORE_STAGE_COUNT, coverageAfterStage } from "@/lib/core-1000/model";
+import { freeStrings } from "@/lib/core-1000/free-strings";
+import { CORE_FREE_STAGES, CORE_STAGE_COUNT, coverageAfterStage } from "@/lib/core-1000/model";
 import {
   PLACEMENT_TOTAL,
   STAGE_CHECK_PASS,
@@ -22,6 +24,7 @@ import {
 } from "@/lib/core-1000/placement";
 import { coreStrings, pctText } from "@/lib/core-1000/strings";
 
+import { FreeStartBox, type FreeStart } from "./free-start";
 import styles from "./core.module.css";
 
 /** How long an answer stays on screen, coloured, before the next word (a miss stays longer, to be read). */
@@ -50,6 +53,8 @@ export function CorePlacement({
   stageCheck,
   jump = false,
   onChecked,
+  free,
+  onFreeStart,
 }: {
   onDone: (passed: number) => void;
   onClose: () => void;
@@ -59,15 +64,21 @@ export function CorePlacement({
   jump?: boolean;
   /** The quick check's answer: whether the stage stays counted. */
   onChecked?: (kept: boolean) => void;
+  /** The learner's free first station (permission wordsFreeStart); undefined: it does not concern them. */
+  free?: FreeStart;
+  /** Keeps the result and opens the free station. */
+  onFreeStart?: (passed: number) => void;
 }) {
   const { locale } = useLocale();
   const s = coreStrings(locale);
+  const f = freeStrings(locale);
   const ar = locale === "ar";
   const signedIn = Boolean(useAuthUserId());
   const [answers, setAnswers] = useState<PlacementAnswer[]>([]);
   /** The answer on screen, coloured, before it is counted and the next word comes. */
   const [showing, setShowing] = useState<PlacementAnswer | null>(null);
   const [done, setDone] = useState(false);
+  const [starting, setStarting] = useState(false);
   // Phase 1 of the words plan: the check's answers about real words, sent once when it ends.
   const { rollouts } = useFeatures();
   const logged = useRef(false);
@@ -107,7 +118,8 @@ export function CorePlacement({
 
   const [checkList] = useState(() => (stageCheck ? stageCheckQuestions(stageCheck) : null));
   const total = checkList?.length ?? PLACEMENT_TOTAL;
-  const next = (list: PlacementAnswer[]) => (checkList ? (checkList[list.length] ?? null) : nextQuestion(list));
+  const next = (list: PlacementAnswer[]) =>
+    checkList ? (checkList[list.length] ?? null) : nextQuestion(list);
   const question = done ? null : next(answers);
 
   function answer(picked: string | null) {
@@ -271,6 +283,22 @@ export function CorePlacement({
   const allDone = passed >= CORE_STAGE_COUNT;
   const startAt = Math.min(CORE_STAGE_COUNT, passed + 1);
   const missed = answers.filter((one) => !one.ok && !one.question.pseudo);
+  // Placed in a Premium stage without having paid: its first station is free, once per account.
+  const paid = Boolean(free) && !allDone && startAt > CORE_FREE_STAGES;
+  const freeUsed = Boolean(free?.stage) && (free!.stage !== startAt || free!.done);
+
+  // Under the button when a free station is offered, so the button stays in sight.
+  const missedList = missed.length > 0 && (
+    <div className={styles.miss}>
+      <div className={styles.missH}>{s.placeMissedTitle(missed.length)}</div>
+      {missed.map(({ question: one }) => (
+        <div key={one.word.id} className={styles.missRow}>
+          <span dir="ltr">{one.word.word}</span>
+          <span>{one.word.ar}</span>
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <div className={`${styles.root} ${styles.layer}`} role="dialog" aria-modal="true">
@@ -294,24 +322,45 @@ export function CorePlacement({
         </div>
         {outcome.guesses > 0 && <p className={styles.stgNote}>{s.placeGuesses(outcome.guesses)}</p>}
 
+        {paid && !freeUsed && <FreeStartBox stage={startAt} />}
+        {paid && freeUsed && <p className={styles.note}>{f.used(startAt, free!.stage!)}</p>}
+
         <p className={styles.link}>✓ {signedIn ? s.placeSavedAccount : s.placeSavedHere}</p>
 
-        {missed.length > 0 && (
-          <div className={styles.miss}>
-            <div className={styles.missH}>{s.placeMissedTitle(missed.length)}</div>
-            {missed.map(({ question: one }) => (
-              <div key={one.word.id} className={styles.missRow}>
-                <span dir="ltr">{one.word.word}</span>
-                <span>{one.word.ar}</span>
-              </div>
-            ))}
-          </div>
-        )}
+        {!(paid && !freeUsed) && missedList}
 
         <div className={styles.sp} />
-        <button type="button" className={styles.btn} data-tone="p" onClick={() => onDone(passed)}>
-          {allDone ? s.placeGoAll : s.placeGo(startAt)}
-        </button>
+        {paid && !freeUsed ? (
+          signedIn ? (
+            <button
+              type="button"
+              className={styles.btn}
+              data-tone="p"
+              disabled={starting}
+              onClick={() => {
+                setStarting(true);
+                onFreeStart?.(passed);
+              }}
+            >
+              {f.start}
+            </button>
+          ) : (
+            // The result stays in this browser, so it is still theirs after signing in.
+            <Link
+              href={`/login?next=${encodeURIComponent("/learn?map=words")}`}
+              className={styles.btn}
+              data-tone="p"
+              onClick={() => onDone(passed)}
+            >
+              {f.signIn}
+            </Link>
+          )
+        ) : (
+          <button type="button" className={styles.btn} data-tone="p" onClick={() => onDone(passed)}>
+            {allDone ? s.placeGoAll : paid ? f.road : s.placeGo(startAt)}
+          </button>
+        )}
+        {paid && !freeUsed && missedList}
       </div>
     </div>
   );

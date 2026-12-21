@@ -181,13 +181,15 @@ export interface CoreSetView {
  * Each set of a stage as the road draws it: finished (every word learned here, or some here and the
  * rest from topics), "auto" (every word known from topics or the placement check, nothing played
  * here), the one to take now (the first with a word still to learn), and the rest. A Premium stage
- * the learner cannot open is all "locked".
+ * the learner cannot open is all "locked", except its first set when that one is free for them
+ * (permission wordsFreeStart).
  */
 export function stageSets(
   stage: CoreStage,
   completed: ReadonlySet<string>,
   known: ReadonlySet<string>,
   locked: boolean,
+  firstFree = false,
 ): CoreSetView[] {
   let nowGiven = false;
   return stage.parts.flatMap((part) =>
@@ -195,7 +197,7 @@ export function stageSets(
       const fresh = set.words.filter((word) => !known.has(word.id));
       const fromTopics = set.words.filter((word) => fromTopic(word, completed)).length;
       let state: CoreSetState;
-      if (locked) state = "locked";
+      if (locked && !(firstFree && set.index === 1)) state = "locked";
       else if (fresh.length === 0)
         state = set.words.some((word) => completed.has(word.id)) ? "done" : "auto";
       else if (!nowGiven) {

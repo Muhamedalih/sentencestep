@@ -29,6 +29,7 @@ import { isAdmin } from "@/lib/admin/access";
 import { getAccessState } from "@/lib/billing/access";
 import { REMINDER_WINDOW_DAYS } from "@/lib/billing/expiry-reminders";
 import { getOpenCheckout } from "@/lib/billing/open-checkout";
+import { getWordsAccess } from "@/lib/core-1000/free-start";
 import { getHomeLessons } from "@/lib/content";
 import { withOpeningLessonPlacement } from "@/lib/content-helpers";
 import { startHomeEngagement } from "@/lib/features/home-engagement";
@@ -403,6 +404,8 @@ export default async function LearnHomePage({
     // The words-first order (permission "homeWordsFirst") needs the word-list titles for its banner; its
     // words card replaces the one at the foot, so the meanings and the words bank are not read for it.
     const wordsFirst = features.rollouts.homeWordsFirst;
+    // Permission wordsFreeStart: what the words road opens (an admin may look as a learner who has not paid).
+    const wordsAccess = features.rollouts.wordsFreeStart ? await getWordsAccess() : null;
     const [videosFinished, wordHints, wordsBank, wordsFirstGroups] = await Promise.all([
       user ? fetchFinishedVideoCount(user.id) : Promise.resolve(null),
       user && locale === "ar" && !wordsFirst
@@ -452,7 +455,8 @@ export default async function LearnHomePage({
               stopsOpen: features.rollouts.mapStops,
             })}
             groups={wordsFirstGroups}
-            isPremiumUser={isPremiumUser}
+            isPremiumUser={wordsAccess ? wordsAccess.premium : isPremiumUser}
+            freeView={wordsAccess?.adminView ?? null}
             // The grammar stops between the word parts: a finished stop is a rule of the rule course.
             wordStops={
               features.rollouts.wordStops && features.rollouts.dailyRule

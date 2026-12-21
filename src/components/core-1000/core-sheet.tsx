@@ -7,6 +7,7 @@ import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import { useLocale } from "@/components/providers/locale-provider";
 import { CORE_TWIN_TOPICS } from "@/data/word-lists/core-1000-map";
 import { loadCoreWordClipsAction } from "@/lib/core-1000/audio-action";
+import { freeStrings } from "@/lib/core-1000/free-strings";
 import {
   fromTopic,
   setHref,
@@ -16,6 +17,7 @@ import {
 } from "@/lib/core-1000/model";
 import { coreStrings } from "@/lib/core-1000/strings";
 
+import type { FreeStart } from "./free-start";
 import styles from "./core.module.css";
 
 function say(word: string, url: string | undefined) {
@@ -39,15 +41,19 @@ export function CoreSheet({
   view,
   part,
   completed,
+  free,
   onClose,
 }: {
   view: CoreSetView;
   part: CorePart;
   completed: ReadonlySet<string>;
+  /** The learner's free first station (permission wordsFreeStart); undefined: it does not concern them. */
+  free?: FreeStart;
   onClose: () => void;
 }) {
   const { locale } = useLocale();
   const s = coreStrings(locale);
+  const f = freeStrings(locale);
   const ar = locale === "ar";
   const close = useRef<HTMLButtonElement>(null);
   const [clips, setClips] = useState<Record<string, string>>({});
@@ -97,7 +103,8 @@ export function CoreSheet({
         : topicNames.join(ar ? " و" : " and ");
 
   let why: string | null = null;
-  if (state === "locked") why = s.premiumNote;
+  if (state === "locked")
+    why = !free?.stage ? s.premiumNote : free.done ? f.whyDone : f.whyOpen(free.stage);
   else if (fresh.length === 0) why = state === "auto" ? s.allKnown : s.doneNote;
   else if (twins.length > 0) why = s.why(twins.length, topics, fresh.length);
 
@@ -156,7 +163,7 @@ export function CoreSheet({
         )}
         {state === "locked" ? (
           <Link href="/upgrade" prefetch={false} className={styles.btn} data-tone="p">
-            {s.getPremium}
+            {free ? f.unlock : s.getPremium}
           </Link>
         ) : fresh.length > 0 ? (
           <Link href={setHref(set)} prefetch={false} className={styles.btn} data-tone="p">
