@@ -5,8 +5,19 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAccountCoreLevel, useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useWordProgress } from "@/hooks/use-word-progress";
 import { saveCoreLevelAction } from "@/lib/core-1000/actions";
-import { readCoreLocal, writeCoreLocal, type CoreLocal } from "@/lib/core-1000/local";
+import {
+  claimCoreLocal,
+  readCoreLocal,
+  writeCoreLocal,
+  type CoreLocal,
+} from "@/lib/core-1000/local";
 import { knownCoreWords } from "@/lib/core-1000/model";
+
+const localOf = (userId: string | null, accountLevel: number | null) =>
+  userId ? claimCoreLocal(userId, accountLevel) : readCoreLocal(null);
+
+/** Accounts whose result kept here was sent to the account in this tab. */
+const sent = new Set<string>();
 
 /**
  * The «الأساس» stages the level check counted for the learner (0: none or not taken): on a signed-in
@@ -14,8 +25,9 @@ import { knownCoreWords } from "@/lib/core-1000/model";
  */
 export function useCorePassed(): number | null {
   const accountLevel = useAccountCoreLevel();
+  const userId = useAuthUserId();
   const [local, setLocal] = useState<number | null>(null);
-  useEffect(() => setLocal(readCoreLocal().passed), []);
+  useEffect(() => setLocal(localOf(userId, accountLevel).passed), [userId, accountLevel]);
   if (accountLevel !== null) return accountLevel;
   return local;
 }
@@ -32,12 +44,21 @@ export function useCoreProgress({ fromSession = false }: { fromSession?: boolean
   // A result saved in this visit, before the sign-in token carries it.
   const [savedNow, setSavedNow] = useState<number | null>(null);
   const [stored, setLocalState] = useState<CoreLocal | null>(null);
-  useEffect(() => setLocalState(readCoreLocal()), []);
+  useEffect(() => {
+    const mine = localOf(userId, accountLevel);
+    setLocalState(mine);
+    // Taken as a guest, or a save that failed: the account gets the result now, once.
+    if (!userId || accountLevel !== null || mine.passed === 0 || sent.has(userId)) return;
+    sent.add(userId);
+    void saveCoreLevelAction(mine.passed).catch(() => undefined);
+  }, [userId, accountLevel]);
 
   const onAccount = savedNow ?? accountLevel;
   const local = useMemo<CoreLocal | null>(
     () =>
-      stored && onAccount !== null ? { ...stored, passed: onAccount, offered: true, offeredRoad: true } : stored,
+      stored && onAccount !== null
+        ? { ...stored, passed: onAccount, offered: true, offeredRoad: true }
+        : stored,
     [stored, onAccount],
   );
   const completed = useMemo(() => new Set(completedWordIds), [completedWordIds]);
@@ -45,8 +66,9 @@ export function useCoreProgress({ fromSession = false }: { fromSession?: boolean
   const known = useMemo(() => knownCoreWords(completed, passed), [completed, passed]);
   const setLocal = useCallback(
     (change: Partial<CoreLocal>) => {
-      setLocalState(writeCoreLocal(change));
+      setLocalState(writeCoreLocal(userId, change));
       if (userId && change.passed !== undefined) {
+        sent.add(userId);
         setSavedNow(change.passed);
         void saveCoreLevelAction(change.passed).catch(() => undefined);
       }

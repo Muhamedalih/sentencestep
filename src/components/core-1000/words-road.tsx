@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { MapIcon } from "@/components/home-maps/icons";
 import mapStyles from "@/components/home-maps/home-maps.module.css";
+import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import {
@@ -466,6 +467,9 @@ export function WordsRoad({
   const ar = locale === "ar";
   const dir = ar ? "rtl" : "ltr";
   const { rollouts } = useFeatures();
+  const userId = useAuthUserId();
+  // The picked box is this learner's, not the next one's on the same phone.
+  const boxKey = `${SHOWN_BOX_KEY}:${userId ?? "guest"}`;
   const progress = useCoreProgress({ fromSession: true });
   const { isLoaded, known, local, setLocal } = progress;
   // Both ways: a core word known ticks its topic twins, and a topic word ticks the core word.
@@ -491,16 +495,16 @@ export function WordsRoad({
     if (!isLoaded || box !== null) return;
     let kept: number | null = null;
     try {
-      kept = Number(window.sessionStorage.getItem(SHOWN_BOX_KEY));
+      kept = Number(window.sessionStorage.getItem(boxKey));
     } catch {
       // No storage: the learner's own box.
     }
     setBoxState(kept === 1 || kept === 2 || kept === 3 ? kept : boxOfStage(Math.min(mineN, 10)));
-  }, [isLoaded, box, mineN]);
+  }, [isLoaded, box, mineN, boxKey]);
   const setBox = (next: RoadBox) => {
     setBoxState(next);
     try {
-      window.sessionStorage.setItem(SHOWN_BOX_KEY, String(next));
+      window.sessionStorage.setItem(boxKey, String(next));
     } catch {
       // The pick then lasts until the page is left.
     }
@@ -547,8 +551,8 @@ export function WordsRoad({
       return;
     }
     if (!local.offeredRoad) setAsking(true);
-    else if (oneRoadEasy()) setEasyOffer(oneRoadEasy());
-  }, [isLoaded, known, progress.completed, local, setLocal]);
+    else if (oneRoadEasy(userId)) setEasyOffer(oneRoadEasy(userId));
+  }, [isLoaded, known, progress.completed, local, setLocal, userId]);
 
   if (!isLoaded || box === null) return <div className={mapStyles.band} aria-hidden="true" />;
 
@@ -840,7 +844,7 @@ export function WordsRoad({
               className={styles.btn}
               data-tone="p"
               onClick={() => {
-                markJumpOffered(easyOffer);
+                markJumpOffered(userId, easyOffer);
                 setJumping(easyOffer);
                 setEasyOffer(null);
               }}
@@ -852,7 +856,7 @@ export function WordsRoad({
               className={styles.btn}
               data-tone="q"
               onClick={() => {
-                markJumpOffered(easyOffer);
+                markJumpOffered(userId, easyOffer);
                 setEasyOffer(null);
               }}
             >
