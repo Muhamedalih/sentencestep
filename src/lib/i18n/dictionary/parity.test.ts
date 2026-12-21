@@ -5,6 +5,8 @@ import { ar } from "./ar";
 import { en } from "./en";
 import { es } from "./es";
 import { tr } from "./tr";
+import { checkoutV2Strings } from "@/lib/billing/checkout-v2-strings";
+import { upgradeModalStrings } from "@/lib/billing/upgrade-modal-strings";
 
 /**
  * The static, automatable half of the "no missing Spanish translations"
@@ -44,6 +46,18 @@ test("dictionary completeness: no empty-string translations in ar, es, or tr", (
         .split(".")
         .reduce<unknown>((acc, key) => (acc as Record<string, unknown>)[key], dictionary);
       assert.notEqual(value, "", `${locale}.${path} is an empty string`);
+    }
+  }
+});
+
+test("the plans page and the upgrade pop-up are in Spanish, with the English placeholders", () => {
+  for (const strings of [checkoutV2Strings, upgradeModalStrings]) {
+    const english = strings(null) as unknown as Record<string, string>;
+    const spanish = strings("es") as unknown as Record<string, string>;
+    const holes = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
+    for (const [key, value] of Object.entries(english)) {
+      assert.deepEqual(holes(spanish[key]!), holes(value), key);
+      if (key !== "egpUnit") assert.notEqual(spanish[key], value, `${key} is still English`);
     }
   }
 });
