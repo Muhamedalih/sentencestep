@@ -42,6 +42,28 @@ export const SITE_METADATA: Metadata = {
   },
 };
 
+const SPANISH_TITLE = "SentenceStep — Aprende inglés escribiendo, letra por letra";
+const SPANISH_DESCRIPTION =
+  "Una web para aprender inglés: escuchas una frase, la escribes letra por letra y ves su traducción al instante. Historias, lecciones, listas de palabras y gramática.";
+
+/** The site-wide metadata for a visitor's language: Spanish has its own text, everyone else SITE_METADATA. */
+export function siteMetadata(locale: string | null): Metadata {
+  if (locale !== "es") return SITE_METADATA;
+  return {
+    ...SITE_METADATA,
+    title: { default: SPANISH_TITLE, template: "%s · SentenceStep" },
+    description: SPANISH_DESCRIPTION,
+    keywords: ["aprender inglés", "inglés escribiendo", "lecciones de inglés", "practicar inglés"],
+    openGraph: {
+      title: SPANISH_TITLE,
+      description: SPANISH_DESCRIPTION,
+      siteName: "SentenceStep",
+      type: "website",
+      locale: "es_ES",
+    },
+  };
+}
+
 export const SITE_VIEWPORT: Viewport = {
   // The browser bar takes the page colour: black, the site's look for everyone (see THEME_INIT_SCRIPT).
   themeColor: "#020202",

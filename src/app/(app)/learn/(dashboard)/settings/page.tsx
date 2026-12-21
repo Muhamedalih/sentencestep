@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle, Home, KeyRound, SlidersHorizontal, UserRound } from "lucide-react";
@@ -47,10 +46,9 @@ import { fetchAttemptCount, fetchStreak, fetchXp } from "@/lib/supabase/queries/
 import { fetchWordProgress } from "@/lib/supabase/queries/word-progress";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { getDictionary, fallbackDictionary } from "@/lib/i18n/dictionary";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Settings",
-};
+export const generateMetadata = () => pageMetadata("Settings");
 
 // Reads live account state (profile fields, plan, service-role availability)
 // on every request — same reasoning as /upgrade's own dynamic export.

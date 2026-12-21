@@ -466,6 +466,7 @@ export const es: Dictionary = {
     benefitPassages:
       "Todos los Textos: escenas de la vida real para escuchar, cada una con su propia lección de palabras",
     signInToUpgrade: "Inicia sesión para mejorar tu plan",
+    signInToUpgradeShort: "Iniciar sesión",
     redirecting: "Redirigiendo…",
     oneTimeBadge: "Pago único",
     perDayCaption: "Unos {amount} al día",

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -13,11 +12,12 @@ import { fetchProgressCached } from "@/lib/progress/cached";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { fetchLearnerRuleStates, isMissingRulesSchema } from "@/lib/supabase/queries/learner-rules";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // What is due changes with every answer, and the list is per learner.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "My rules" };
+export const generateMetadata = () => pageMetadata("My rules");
 
 /**
  * The rule library («قواعدي»), part of the rule of the day (the dailyRule permission, Admins only until

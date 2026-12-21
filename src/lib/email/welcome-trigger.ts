@@ -4,6 +4,8 @@ import { welcomeEmail } from "@/lib/email/templates/welcome";
 export interface WelcomeUser {
   email: string;
   displayName: string | null;
+  /** The learner's support language, when known. */
+  language?: string | null;
 }
 
 /**
@@ -24,7 +26,11 @@ export async function queueWelcomeEmail(user: WelcomeUser, origin: string): Prom
   if (process.env.WELCOME_EMAIL_ENABLED !== "true") return;
 
   try {
-    const content = welcomeEmail({ origin, displayName: user.displayName });
+    const content = welcomeEmail({
+      origin,
+      displayName: user.displayName,
+      language: user.language,
+    });
     await sendTemplateEmail(user.email, content, { priority: "bulk" });
   } catch (error) {
     console.error("[notifications] queueWelcomeEmail failed", error);

@@ -1,6 +1,5 @@
 import { getLearnLanguage } from "@/lib/learn-language-server";
 import { viewerHasSeriesSection } from "@/lib/passages/series-viewer";
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { PassagesLibrary } from "@/components/passages/passages-library";
@@ -21,12 +20,13 @@ import {
 } from "@/lib/passages/queries";
 import { viewerChosenLevel } from "@/lib/progress/chosen-level";
 import { getCurrentUser } from "@/lib/supabase/auth";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // A learner's own progress (Continue / Done) and the live Passages switch decide
 // what this page shows — neither may come from a build-time or shared cache.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Passages" };
+export const generateMetadata = () => pageMetadata("Passages");
 
 export default async function PassagesPage() {
   // The one gate for the whole section: Off hides it from everyone, Admin preview

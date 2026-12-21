@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -15,11 +14,12 @@ import { todayLocalISODate } from "@/lib/progress/streak";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { wordStopFromParam } from "@/lib/word-stops";
 import { wordStopStrings } from "@/lib/word-stops/strings";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // What is due changes with every answer, and it is per learner.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Today's session" };
+export const generateMetadata = () => pageMetadata("Today's session");
 
 /**
  * The rule of the day ("Rule of the day" permission). Three ways in:

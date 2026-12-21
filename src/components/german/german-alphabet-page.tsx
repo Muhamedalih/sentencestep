@@ -60,7 +60,7 @@ export function GermanAlphabetPage() {
               <span className="text-muted-foreground mt-1 text-sm">{entry.nameAr}</span>
               <span className="text-xs" lang="de" dir="ltr">
                 {entry.word} <span aria-hidden="true">·</span>{" "}
-                {arabic ? entry.wordAr : entry.wordEn}
+                {locale === "ar" ? entry.wordAr : locale === "es" ? entry.wordEs : entry.wordEn}
               </span>
               <Volume2 className="text-muted-foreground mt-1 size-4" aria-hidden="true" />
             </button>

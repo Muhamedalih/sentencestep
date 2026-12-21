@@ -454,6 +454,7 @@ export const en: Dictionary = {
     ],
     benefitPassages: "All Passages: real-life scenes to listen to, each with its own word lesson",
     signInToUpgrade: "Sign in to upgrade",
+    signInToUpgradeShort: "Sign in to upgrade",
     redirecting: "Redirecting…",
     oneTimeBadge: "One-time payment",
     perDayCaption: "About {amount} a day",

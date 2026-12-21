@@ -515,6 +515,8 @@ export interface Dictionary {
     /** One more benefit, shown only while the Passages section is open to everyone (see premiumBenefits): whoever subscribes gets the whole section. Named after the section (passages.title). */
     benefitPassages: string;
     signInToUpgrade: string;
+    /** The same button in the narrow bar at the bottom of a phone, beside the price. */
+    signInToUpgradeShort: string;
     redirecting: string;
     /** Short chip beside the price: it is a single purchase, not a subscription. */
     oneTimeBadge: string;

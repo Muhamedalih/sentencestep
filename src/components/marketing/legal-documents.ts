@@ -1,5 +1,5 @@
 /**
- * The Terms of Service and the Privacy Policy, in English and Arabic. They
+ * The Terms of Service and the Privacy Policy, in English, Arabic and Spanish. They
  * describe what the product does today (one-time Premium purchases paid
  * through Wayl, or by a Binance Pay transfer in USDT, where the payment
  * partner is responsible for the payment itself, no auto-renewal, no
@@ -9,7 +9,7 @@
 
 import { isSupportLocale } from "@/lib/i18n/locales";
 
-export type LegalLanguage = "en" | "ar";
+export type LegalLanguage = "en" | "ar" | "es";
 
 export interface LegalSection {
   heading: string;
@@ -25,11 +25,15 @@ export interface LegalDocument {
 }
 
 export function legalLanguage(locale: string | null | undefined): LegalLanguage {
-  return locale === "ar" ? "ar" : "en";
+  return locale === "ar" || locale === "es" ? locale : "en";
 }
 
-/** The Back button's label, in the language of the text on the page (so a Spanish visitor reading the English text sees "Back", not a mix). */
-export const LEGAL_BACK_LABEL: Record<LegalLanguage, string> = { en: "Back", ar: "رجوع" };
+/** The Back button's label, in the language of the text on the page (so a Turkish visitor reading the English text sees "Back", not a mix). */
+export const LEGAL_BACK_LABEL: Record<LegalLanguage, string> = {
+  en: "Back",
+  ar: "رجوع",
+  es: "Volver",
+};
 
 /**
  * Where Back goes when the page was opened directly and there is nothing to
@@ -419,5 +423,190 @@ const PRIVACY_AR: LegalDocument = {
   ],
 };
 
-export const TERMS: Record<LegalLanguage, LegalDocument> = { en: TERMS_EN, ar: TERMS_AR };
-export const PRIVACY: Record<LegalLanguage, LegalDocument> = { en: PRIVACY_EN, ar: PRIVACY_AR };
+const TERMS_ES: LegalDocument = {
+  title: "Términos del servicio",
+  updated: "Última actualización: 1 de noviembre de 2026",
+  intro:
+    "Estos términos son el acuerdo entre tú y SentenceStep cuando usas sentencestep.com. Al crear una cuenta o usar el sitio, los aceptas. Si no estás de acuerdo, no uses SentenceStep.",
+  sections: [
+    {
+      heading: "Qué es SentenceStep",
+      paragraphs: [
+        "SentenceStep es un servicio para practicar inglés en el que escuchas una frase y la escribes letra por letra, con lecciones, historias y listas de palabras. Una parte es gratuita; el resto es Premium.",
+      ],
+    },
+    {
+      heading: "Tu cuenta",
+      paragraphs: [
+        "Necesitas una cuenta para guardar tu progreso entre dispositivos y para comprar Premium. Danos una dirección de correo real, mantén tu contraseña en privado y avísanos si crees que otra persona ha usado tu cuenta. Eres responsable de lo que ocurra en tu cuenta. Cada cuenta es para una sola persona, así que no la compartas. Si tienes menos de 18 años, usa SentenceStep con el permiso de tu madre, padre o tutor, y pídele que haga cualquier compra.",
+      ],
+    },
+    {
+      heading: "Gratis y Premium",
+      paragraphs: [
+        "El plan gratuito incluye las lecciones y listas de palabras marcadas como gratuitas (por ahora, una selección de lecciones e historias y una lista de palabras inicial). Premium abre la biblioteca completa. Lo que es gratuito y lo que es Premium puede cambiar con el tiempo, y podemos ofrecer promociones gratuitas, pero una promoción nunca es una promesa de que algo seguirá siendo gratuito.",
+      ],
+    },
+    {
+      heading: "Comprar Premium",
+      bullets: [
+        "Premium es una compra única que da acceso durante un número fijo de días (30, 90 o 180, según el plan que elijas). No se renueva automáticamente y nunca volvemos a cobrarte a menos que decidas pagar de nuevo.",
+        "Si compras otra vez mientras aún tienes Premium, los días nuevos se suman a los que te quedan.",
+        "Los precios se muestran en dólares estadounidenses. Si pagas con Wayl, Wayl cobra el pago en dinares iraquíes, convertidos desde el precio en dólares a un tipo fijo, y su página de pago muestra el importe antes de que confirmes. Tu banco o el emisor de tu tarjeta puede aplicar su propio tipo de cambio o comisiones, que nosotros no controlamos.",
+        "Si pagas con Binance Pay, envías el mismo precio en dólares en USDT (un USDT por cada dólar) mediante una transferencia de Binance Pay desde tu propia cuenta de Binance a la nuestra, y escribes en la nota de la transferencia el código de pedido que aparece en la página de pago. No aplicamos ningún tipo de cambio; Binance puede aplicarte sus propias comisiones o límites.",
+        "Premium se activa automáticamente cuando se confirma el pago, normalmente en unos instantes. Con Binance Pay eso significa cuando llega tu transferencia con el código de pedido en la nota; sin el código solo podemos activar Premium después de comprobarlo a mano, lo que lleva más tiempo. Si pagaste y no está activo, usa la opción para informar de un problema con tu pago en la página de planes o escríbenos; lo comprobaremos y activaremos los días que pagaste.",
+        "Los precios dependen de tu país y pueden cambiar. Un cambio nunca afecta a los días que ya has pagado.",
+        "Los días de regalo de una promoción son días extra de acceso. No tienen valor en dinero.",
+      ],
+    },
+    {
+      heading: "Quién gestiona tu pago",
+      paragraphs: [
+        "Cuando pagas con tarjeta o monedero electrónico, pagas en la página de pago de nuestro socio de pagos, Wayl, una empresa independiente, y se aplican los términos propios de Wayl. Es Wayl, no SentenceStep, quien procesa tu pago; los datos de tu tarjeta o monedero se introducen en la página de Wayl y nunca nos llegan.",
+        "Wayl y tu banco o el emisor de tu tarjeta son responsables del pago en sí: el cargo, el tipo de cambio y las comisiones que apliquen, los pagos rechazados o fallidos, los cargos duplicados, las disputas y contracargos, y cualquier anulación de un pago. Si un cargo te parece incorrecto, contacta con Wayl y con tu banco; escríbenos y te daremos los datos de tu pedido para ayudarte.",
+        "Cuando pagas con Binance Pay, la transferencia se hace en tu aplicación de Binance según los términos propios de Binance. La realiza Binance, una empresa independiente, y SentenceStep nunca ve tu contraseña ni tu monedero de Binance. Binance y tu propia cuenta son responsables de la transferencia en sí: su disponibilidad, las comisiones o límites que Binance te aplique y los errores en lo que envías, como la moneda equivocada, el importe equivocado o el Binance ID equivocado. Una transferencia de criptomonedas no se puede revertir con un contracargo. Solo se acredita el USDT enviado por Binance Pay por al menos el precio mostrado, y solo se acredita automáticamente cuando el código de pedido está escrito en la nota. Si se envió otra cosa o faltó el código, escríbenos con tu código de pedido y los datos de la transferencia y lo comprobaremos.",
+      ],
+    },
+    {
+      heading: "Todas las ventas son definitivas",
+      paragraphs: [
+        "Como Premium es un acceso digital que empieza de inmediato, todas las compras son definitivas y SentenceStep no ofrece reembolsos, ya sea por un cambio de opinión, por días sin usar o porque hayas dejado de usar SentenceStep. Esto no limita los derechos que te reconozca la ley del lugar donde vives.",
+      ],
+    },
+    {
+      heading: "Uso de SentenceStep",
+      paragraphs: [
+        "Usa SentenceStep para tu propio aprendizaje. No copies, extraigas de forma automatizada ni revendas nuestro contenido, no intentes romper o sobrecargar el servicio, no eludas Premium ni uses la cuenta de otra persona. Podemos suspender o cerrar una cuenta que lo haga. Si eso ocurre por incumplir estos términos, los días pagados no se reembolsan.",
+      ],
+    },
+    {
+      heading: "Vídeos de YouTube",
+      paragraphs: [
+        `La sección Vídeo reproduce vídeos de YouTube en el propio reproductor de YouTube, mediante YouTube API Services. Al usar esa sección también aceptas quedar vinculado por los Términos del Servicio de YouTube (${YOUTUBE_TERMS_URL}). Los vídeos no son nuestros: siguen en YouTube y pertenecen a sus propietarios.`,
+      ],
+    },
+    {
+      heading: "Nuestro contenido y tus datos",
+      paragraphs: [
+        "Las lecciones, el audio, las traducciones y el diseño son nuestros o se usan con permiso. Puedes usarlos para aprender, no para volver a publicarlos. Tu progreso y tus ajustes son tuyos, y la forma en que los tratamos se describe en la Política de privacidad.",
+      ],
+    },
+    {
+      heading: "Cambios y disponibilidad",
+      paragraphs: [
+        "Seguimos mejorando SentenceStep, así que las funciones y el contenido pueden cambiar, y a veces el servicio puede no estar disponible. No prometemos un acceso sin interrupciones. Podemos actualizar estos términos; cuando lo hagamos cambiaremos la fecha de arriba, y si sigues usando SentenceStep después, aceptas la actualización.",
+      ],
+    },
+    {
+      heading: "Nuestra responsabilidad",
+      paragraphs: [
+        "SentenceStep se ofrece «tal cual». Trabajamos mucho para que sea preciso y esté disponible, pero no podemos prometer que no tendrá errores ni que te dará un resultado concreto. En la medida en que la ley lo permita, no respondemos de pérdidas indirectas o consecuentes, ni de servicios gestionados por terceros, como Wayl, Binance, tu banco o el emisor de tu tarjeta, incluidos su disponibilidad, retrasos, comisiones, tipos de cambio y errores. Nuestra responsabilidad total por cualquier reclamación se limita al importe que pagaste por Premium en los 12 meses anteriores.",
+      ],
+    },
+    {
+      heading: "Cerrar tu cuenta",
+      paragraphs: [
+        "Puedes eliminar tu cuenta en cualquier momento en Configuración. Al eliminarla se borran tu perfil y tus datos de aprendizaje, y terminan sin reembolso los días de Premium que te queden. Conservamos los registros de pago durante el tiempo que exijan las obligaciones contables y legales.",
+      ],
+    },
+    {
+      heading: "Ley aplicable",
+      paragraphs: ["Estos términos se rigen por las leyes de Irak."],
+    },
+    {
+      heading: "Contacto",
+      paragraphs: [`Preguntas o problemas: ${SUPPORT_EMAIL}`],
+    },
+  ],
+};
+
+const PRIVACY_ES: LegalDocument = {
+  title: "Política de privacidad",
+  updated: "Última actualización: 7 de noviembre de 2026",
+  intro:
+    "Esta página explica qué recoge SentenceStep, por qué y quién nos ayuda a hacerlo funcionar. No vendemos tus datos ni los compartimos con anunciantes.",
+  sections: [
+    {
+      heading: "Qué recogemos",
+      bullets: [
+        "Cuenta: tu dirección de correo, un nombre visible si lo indicas y tu contraseña (nuestro proveedor de inicio de sesión la guarda solo como un hash seguro). Si inicias sesión con Google, recibimos tu correo y tu nombre de Google.",
+        "Aprendizaje: tus lecciones e intentos, progreso, rachas, puntos, errores, avance en las listas de palabras, ajustes y preferencias.",
+        "País: el país que eliges al configurar tu cuenta y el país desde el que parece venir tu conexión, que nuestro proveedor de alojamiento nos indica cuando abres la página de planes, una lección o lista de palabras bloqueada, o empiezas un pago. Solo lo usamos para elegir el precio que te corresponde.",
+        "Pagos: cuando compras Premium guardamos un registro del pedido (plan, precio, importe, estado y fechas) y la referencia de nuestro socio de pagos. Los datos de tu tarjeta o monedero se introducen en la página de nuestro socio de pagos y nunca nos llegan. Si pagas con Binance Pay también guardamos lo que Binance nos muestra de tu transferencia: su identificador de transacción, hora, importe y moneda, la nota que escribiste (el código de pedido), y tu Binance ID y nombre visible tal como los comunica Binance. Mientras la página de pago de Binance Pay está abierta también registramos, para poder resolver problemas de pago, cuándo se abrió y se cerró, cuánto tiempo estuvo abierta, si copiaste el ID o el código de pedido, tu ubicación aproximada (el país y, si está disponible, la ciudad), tu zona horaria e idioma, y el tipo de dispositivo y navegador. Este registro no incluye tu dirección IP. Nunca vemos tu contraseña ni tu monedero de Binance.",
+        "Mensajes: los avisos y correos que nos envías, y nuestras respuestas.",
+        "Valoraciones: si valoras la aplicación, tus estrellas, tu comentario, la lección que acababas de terminar y tu idioma. Si has iniciado sesión, las guardamos con tu cuenta y podemos responderte al correo de tu cuenta; si no, puedes dejar un correo para que te respondamos. Podemos mostrar una valoración y su comentario en nuestro sitio web, nunca con tu nombre ni tu correo, y solo después de haberla aprobado.",
+        "Datos técnicos y de uso: información básica sobre errores y rendimiento, eventos sencillos sobre lo que haces en la aplicación (como terminar una lección o abrir la página de planes), que guardamos nosotros mismos, y ajustes guardados en tu navegador, como el idioma y el tema, tu progreso si no tienes cuenta, y una cookie que dura una hora y recuerda en qué lección estabas al empezar un pago, para poder llevarte de vuelta a ella.",
+      ],
+    },
+    {
+      heading: "Cómo los usamos",
+      bullets: [
+        "Para ofrecerte las lecciones y guardar tu progreso.",
+        "Para procesar compras, activar Premium y mostrarte el precio correcto.",
+        "Para enviarte los correos que cabe esperar: una bienvenida, un recibo cuando compras Premium, avisos de la cuenta como el fin de Premium, recordatorios y logros que puedes desactivar en Configuración, y respuestas a tus mensajes.",
+        "Para resolver problemas, proteger el servicio de abusos y mejorar las lecciones.",
+      ],
+    },
+    {
+      heading: "Quién nos ayuda a hacer funcionar SentenceStep",
+      paragraphs: ["Cada uno recibe solo lo que necesita para hacer su trabajo:"],
+      bullets: [
+        "Supabase: nuestra base de datos y el inicio de sesión.",
+        "DigitalOcean: los servidores que hacen funcionar SentenceStep, incluido uno pequeño en Alemania que lee las transferencias de Binance Pay que recibimos.",
+        "Cloudflare: está delante del servicio para mantenerlo rápido y seguro, y nos indica tu país aproximado a partir de tu conexión.",
+        "Wayl: pagos. Wayl es una empresa independiente: lo que les das en su página, como tu nombre, tu número de teléfono y los datos de tu tarjeta o monedero, se trata según los términos y la política de privacidad propios de Wayl.",
+        "Binance: solo si pagas con Binance Pay. Binance es una empresa independiente: la transferencia se hace en tu aplicación de Binance según los términos y la política de privacidad propios de Binance, y nosotros leemos las transferencias que llegan a nuestra propia cuenta para asociarlas a tu pedido.",
+        "Resend: envío de correos.",
+        "Cuando están activados: Sentry, para vigilar los errores, y Cloudflare Turnstile, para comprobar que los registros vienen de una persona.",
+        "Google: solo si eliges continuar con Google. Si valoras la aplicación, tu valoración y tu comentario se guardan en nuestra base de datos y, como copia de seguridad, en una hoja de cálculo que controlamos nosotros.",
+        `YouTube (Google): solo si abres la sección Vídeo. Sus vídeos se reproducen en el propio reproductor de YouTube mediante YouTube API Services, así que mientras se reproduce un vídeo YouTube y Google pueden recoger datos sobre lo que ves, como se describe en la Política de Privacidad de Google (${GOOGLE_PRIVACY_URL}). No pedimos a YouTube ninguna información sobre ti. SentenceStep solo registra qué vídeos suyos abres y terminas ahí y con qué precisión los escribiste, como el resto de tu aprendizaje.`,
+        "El servicio de notificaciones de tu navegador: solo si activas las notificaciones.",
+      ],
+    },
+    {
+      heading: "Lo que no hacemos",
+      paragraphs: [
+        "No vendemos tus datos personales, no mostramos anuncios y no compartimos tus datos con anunciantes.",
+      ],
+    },
+    {
+      heading: "Cuánto tiempo los guardamos",
+      paragraphs: [
+        "Los datos de tu cuenta y de tu aprendizaje se conservan hasta que eliminas tu cuenta. Los registros de pago se guardan durante el tiempo que exijan las obligaciones contables y legales, incluso después de eliminar una cuenta. Los avisos y correos que nos envías se guardan para poder ayudarte y mejorar el servicio.",
+      ],
+    },
+    {
+      heading: "Tus opciones",
+      paragraphs: [
+        "En Configuración puedes descargar tus datos en un archivo, cambiar tus preferencias de correo y notificaciones, activar o desactivar las notificaciones push y eliminar tu cuenta. Para corregir tus datos o preguntar por ellos, escríbenos un correo.",
+      ],
+    },
+    {
+      heading: "Seguridad",
+      paragraphs: [
+        "Tus datos se guardan en Supabase mediante conexiones cifradas, el acceso se limita a lo que el servicio necesita y los datos de tu tarjeta nunca pasan por nuestros servidores. Ningún servicio en línea puede prometer una seguridad perfecta, pero ponemos cuidado en proteger la tuya.",
+      ],
+    },
+    {
+      heading: "Cambios",
+      paragraphs: [
+        "Si cambiamos la forma en que usamos tus datos, actualizaremos esta página y su fecha.",
+      ],
+    },
+    {
+      heading: "Contacto",
+      paragraphs: [`Preguntas sobre tus datos: ${SUPPORT_EMAIL}`],
+    },
+  ],
+};
+
+export const TERMS: Record<LegalLanguage, LegalDocument> = {
+  en: TERMS_EN,
+  ar: TERMS_AR,
+  es: TERMS_ES,
+};
+export const PRIVACY: Record<LegalLanguage, LegalDocument> = {
+  en: PRIVACY_EN,
+  ar: PRIVACY_AR,
+  es: PRIVACY_ES,
+};

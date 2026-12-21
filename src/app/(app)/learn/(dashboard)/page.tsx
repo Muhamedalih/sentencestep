@@ -1,6 +1,5 @@
 import { GermanHomeCards } from "@/components/german/german-home-cards";
 import { getLearnLanguage } from "@/lib/learn-language-server";
-import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 
@@ -76,8 +75,9 @@ import { VIDEO_NEWS_COOKIE, isVideoNewsSeen } from "@/lib/video-dictation/news";
 import { videoHomeCopy, videoStrings } from "@/lib/video-dictation/strings";
 import { cn } from "@/lib/utils";
 import type { Book } from "@/types/library";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
-export const metadata: Metadata = { title: "Home" };
+export const generateMetadata = () => pageMetadata("Home");
 
 /**
  * Reads live content/progress on every request — same "no build-time cache

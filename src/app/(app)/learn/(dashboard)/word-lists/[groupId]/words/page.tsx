@@ -15,6 +15,7 @@ import {
   getWordsRedesignEnabled,
 } from "@/lib/word-mastery/access";
 import { readMasteryStates } from "@/lib/word-mastery/queue";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 /**
  * The redesigned topic page ("word wall"): every word of one Word Lists topic
@@ -34,7 +35,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { groupId } = await params;
   const group = await getWordGroupById(groupId);
-  return { title: group ? `${group.title} · Word Lists` : "Word Lists" };
+  return pageMetadata("Word Lists", { name: group?.title });
 }
 
 export default async function WordGroupWallPage({

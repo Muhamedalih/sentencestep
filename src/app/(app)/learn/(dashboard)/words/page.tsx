@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { MyWordsList, MyWordsOverview, isBankListView } from "@/components/words/my-words-page";
@@ -11,11 +10,12 @@ import { fetchBankStates, isMissingBankSchema } from "@/lib/supabase/queries/lea
 import { bankOverview, shelveBank } from "@/lib/word-bank/shelves";
 import { bankStrings } from "@/lib/word-bank/strings";
 import { getLearnerToday } from "@/lib/word-mastery/access";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // The page is the learner's own words on the day it is opened: never cached.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "My Words" };
+export const generateMetadata = () => pageMetadata("My Words");
 
 /**
  * The words bank's own section («كلماتي»): today's words (five at most), where the learner's words

@@ -35,7 +35,8 @@ export async function GermanHome({
   userId: string | null;
   locale: SupportLocale | null;
 }) {
-  const arabic = locale === "ar";
+  const say = (ar: string, en: string, es: string) =>
+    locale === "ar" ? ar : locale === "es" ? es : en;
   const timeZone = (await cookies()).get(TIMEZONE_COOKIE)?.value;
   const learnerToday = localISODateInTimeZone(timeZone);
   const [lessons, stories, groups, passages, progress, passageProgress, wordProgress, ruleStates] =
@@ -70,9 +71,9 @@ export async function GermanHome({
   );
   const passageToday = passageProgress.some((p) => p.completedAt && doneToday(p.completedAt));
   const plan = [
-    { label: arabic ? "درس" : "Lesson", done: lessonToday },
-    { label: arabic ? "قصة" : "Story", done: storyToday },
-    { label: arabic ? "قراءة" : "Passage", done: passageToday },
+    { label: say("درس", "Lesson", "Lección"), done: lessonToday },
+    { label: say("قصة", "Story", "Historia"), done: storyToday },
+    { label: say("قراءة", "Passage", "Texto"), done: passageToday },
   ];
   const streak = progress?.streak.currentStreak ?? 0;
   const doneLessons = new Set((progress?.completions ?? []).map((entry) => entry.lessonId));
@@ -89,7 +90,7 @@ export async function GermanHome({
 
   const rows: { label: string; row: Row | undefined }[] = [
     {
-      label: arabic ? "الدرس التالي" : "Next lesson",
+      label: say("الدرس التالي", "Next lesson", "Siguiente lección"),
       row: nextLesson && {
         href: `/learn/normal/${nextLesson.id}`,
         title: nextLesson.title,
@@ -99,7 +100,7 @@ export async function GermanHome({
       },
     },
     {
-      label: arabic ? "القصة التالية" : "Next story",
+      label: say("القصة التالية", "Next story", "Siguiente historia"),
       row: nextStory && {
         href: `/learn/stories/${nextStory.id}`,
         title: nextStory.title,
@@ -109,41 +110,45 @@ export async function GermanHome({
       },
     },
     {
-      label: arabic ? "قائمة كلمات" : "Word list",
+      label: say("قائمة كلمات", "Word list", "Lista de palabras"),
       row: nextGroup && {
         href: `/learn/word-lists/${nextGroup.id}`,
         title: nextGroup.title,
-        subtitle: nextGroup.titleAr,
+        subtitle: nextGroup.supportTitle ?? nextGroup.titleAr,
         done: finishedGroups.length,
         total: groups.length,
       },
     },
     {
-      label: arabic ? "القاعدة اليومية" : "Rule of the day",
+      label: say("القاعدة اليومية", "Rule of the day", "Regla del día"),
       row: {
         href: "/learn/today/rule?daily=1",
         title: "Regel des Tages",
-        subtitle: arabic
-          ? "قاعدة جديدة كل يوم بالشرح، ثم تمرين قصير"
-          : "One new rule a day, then a short practice",
+        subtitle: say(
+          "قاعدة جديدة كل يوم بالشرح، ثم تمرين قصير",
+          "One new rule a day, then a short practice",
+          "Una regla nueva al día y una práctica corta",
+        ),
         done: metRules,
         total: ALL_DE_RULES.length,
       },
     },
     {
-      label: arabic ? "قواعدي" : "My rules",
+      label: say("قواعدي", "My rules", "Mis reglas"),
       row: {
         href: "/learn/rules",
         title: "Grammatik",
-        subtitle: arabic
-          ? "كل قواعد الألمانية الـ150 في مكان واحد"
-          : "All 150 German rules in one place",
+        subtitle: say(
+          "كل قواعد الألمانية الـ150 في مكان واحد",
+          "All 150 German rules in one place",
+          "Las 150 reglas de alemán en un solo lugar",
+        ),
         done: metRules,
         total: ALL_DE_RULES.length,
       },
     },
     {
-      label: arabic ? "قراءة" : "Passage",
+      label: say("قراءة", "Passage", "Texto"),
       row: nextPassage && {
         href: `/learn/passages/${nextPassage.id}`,
         title: nextPassage.title,
@@ -160,9 +165,11 @@ export async function GermanHome({
         Heute
       </h1>
       <p className="text-muted-foreground mt-1 text-sm" dir="auto">
-        {arabic
-          ? "مسار الألمانية: درس وقصة وكلمات وقراءة. غيّر اللغة من الشريحة في الأعلى."
-          : "The German track: a lesson, a story, words and a passage. Switch language with the chip above."}
+        {say(
+          "مسار الألمانية: درس وقصة وكلمات وقراءة. غيّر اللغة من الشريحة في الأعلى.",
+          "The German track: a lesson, a story, words and a passage. Switch language with the chip above.",
+          "El curso de alemán: una lección, una historia, palabras y un texto. Cambia de idioma con el botón de arriba.",
+        )}
       </p>
       {userId && (
         <div className="border-border bg-card mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border px-5 py-4">
@@ -170,12 +177,12 @@ export async function GermanHome({
             <Flame className="text-primary size-5" aria-hidden="true" />
             {streak}
             <span className="text-muted-foreground text-xs font-medium" dir="auto">
-              {arabic ? "يوم متتالي" : "day streak"}
+              {say("يوم متتالي", "day streak", "días seguidos")}
             </span>
           </span>
           <ul
             className="flex flex-wrap items-center gap-2"
-            aria-label={arabic ? "خطة اليوم" : "Today's plan"}
+            aria-label={say("خطة اليوم", "Today's plan", "Plan de hoy")}
           >
             {plan.map((step) => (
               <li
@@ -193,7 +200,11 @@ export async function GermanHome({
             ))}
           </ul>
           <span className="text-muted-foreground ms-auto text-xs tabular-nums" dir="auto">
-            {arabic ? `كلمات ألمانية: ${doneWords.size}` : `German words: ${doneWords.size}`}
+            {say(
+              `كلمات ألمانية: ${doneWords.size}`,
+              `German words: ${doneWords.size}`,
+              `Palabras en alemán: ${doneWords.size}`,
+            )}
           </span>
         </div>
       )}

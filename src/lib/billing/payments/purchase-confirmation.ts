@@ -20,7 +20,12 @@ export async function sendPurchaseConfirmation({
   premiumUntil,
 }: FulfilledEvent): Promise<void> {
   try {
-    const { data } = await createServiceRoleClient().auth.admin.getUserById(order.user_id);
+    const db = createServiceRoleClient();
+    // The language only picks the receipt's wording: without it the receipt is still sent, in English.
+    const [{ data }, { data: profile }] = await Promise.all([
+      db.auth.admin.getUserById(order.user_id),
+      db.from("profiles").select("preferred_language").eq("id", order.user_id).maybeSingle(),
+    ]);
     const address = data.user?.email;
     if (!address) return;
 
@@ -30,6 +35,7 @@ export async function sendPurchaseConfirmation({
       premiumUntil,
       priceUsdCents: order.price_usd_cents,
       reference: order.reference_id,
+      language: profile?.preferred_language,
     });
     await withinTime(sendTemplateEmail(address, content), EMAIL_DEADLINE_MS);
   } catch (error) {

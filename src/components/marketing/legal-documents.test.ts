@@ -33,9 +33,10 @@ function fullText(document: LegalDocument): string {
   return everyText(document).join("\n");
 }
 
-test("legalLanguage: Arabic gets the Arabic text, every other visitor the English", () => {
+test("legalLanguage: Arabic and Spanish get their own text, every other visitor the English", () => {
   assert.equal(legalLanguage("ar"), "ar");
-  for (const other of ["es", "tr", "en", "", null, undefined]) {
+  assert.equal(legalLanguage("es"), "es");
+  for (const other of ["tr", "en", "", null, undefined]) {
     assert.equal(legalLanguage(other), "en", String(other));
   }
 });
@@ -43,6 +44,7 @@ test("legalLanguage: Arabic gets the Arabic text, every other visitor the Englis
 test("Back: the label is in the language of the text, and with nowhere to go back to it leads to the visitor's own home page", () => {
   assert.equal(LEGAL_BACK_LABEL.en, "Back");
   assert.equal(LEGAL_BACK_LABEL.ar, "رجوع");
+  assert.equal(LEGAL_BACK_LABEL.es, "Volver");
   assert.equal(legalHomeHref("ar"), "/ar");
   assert.equal(legalHomeHref("es"), "/es");
   assert.equal(legalHomeHref("tr"), "/tr");
@@ -51,28 +53,30 @@ test("Back: the label is in the language of the text, and with nowhere to go bac
   }
 });
 
-test("both languages of each document have the same shape, so one can't silently lose a section", () => {
+test("every language of each document have the same shape, so one can't silently lose a section", () => {
   for (const pair of [TERMS, PRIVACY]) {
-    assert.equal(pair.en.sections.length, pair.ar.sections.length);
-    pair.en.sections.forEach((section, index) => {
-      const other = pair.ar.sections[index]!;
-      assert.equal(
-        section.paragraphs?.length ?? 0,
-        other.paragraphs?.length ?? 0,
-        `paragraphs of section ${index + 1}`,
-      );
-      assert.equal(
-        section.bullets?.length ?? 0,
-        other.bullets?.length ?? 0,
-        `bullets of section ${index + 1}`,
-      );
-    });
+    for (const translated of [pair.ar, pair.es]) {
+      assert.equal(pair.en.sections.length, translated.sections.length);
+      pair.en.sections.forEach((section, index) => {
+        const other = translated.sections[index]!;
+        assert.equal(
+          section.paragraphs?.length ?? 0,
+          other.paragraphs?.length ?? 0,
+          `paragraphs of section ${index + 1}`,
+        );
+        assert.equal(
+          section.bullets?.length ?? 0,
+          other.bullets?.length ?? 0,
+          `bullets of section ${index + 1}`,
+        );
+      });
+    }
   }
 });
 
 test("nothing is empty and nothing is left as a placeholder", () => {
   for (const pair of [TERMS, PRIVACY]) {
-    for (const document of [pair.en, pair.ar]) {
+    for (const document of [pair.en, pair.ar, pair.es]) {
       for (const text of everyText(document)) {
         assert.ok(text.trim().length > 0);
         assert.equal(/TODO|TBD|XXX|lorem|\[\s*\]/i.test(text), false, text);
@@ -135,7 +139,7 @@ test("the terms say which law applies and ask minors to use SentenceStep with a 
 });
 
 test("the privacy policy names the services that touch personal data, in both languages", () => {
-  for (const document of [PRIVACY.en, PRIVACY.ar]) {
+  for (const document of [PRIVACY.en, PRIVACY.ar, PRIVACY.es]) {
     const text = fullText(document);
     for (const service of ["Supabase", "DigitalOcean", "Cloudflare", "Wayl", "Resend"]) {
       assert.ok(text.includes(service), service);
@@ -159,7 +163,7 @@ test("the privacy policy promises what the product actually does: no selling, no
 
 test("every document ends with a way to reach us", () => {
   for (const pair of [TERMS, PRIVACY]) {
-    for (const document of [pair.en, pair.ar]) {
+    for (const document of [pair.en, pair.ar, pair.es]) {
       const last = document.sections.at(-1)!;
       assert.ok((last.paragraphs ?? []).some((paragraph) => paragraph.includes(SUPPORT_EMAIL)));
     }
@@ -234,16 +238,34 @@ test("the terms no longer say that every payment is made on Wayl's page", () => 
 });
 
 test("the terms show YouTube's Terms of Service, and the privacy policy says the Video section uses YouTube API Services and links the Google Privacy Policy, in both languages", () => {
-  for (const document of [TERMS.en, TERMS.ar]) {
+  for (const document of [TERMS.en, TERMS.ar, TERMS.es]) {
     const text = fullText(document);
     assert.ok(text.includes(YOUTUBE_TERMS_URL), "the address of the YouTube Terms of Service");
     assert.match(text, /YouTube API Services/);
   }
-  for (const document of [PRIVACY.en, PRIVACY.ar]) {
+  for (const document of [PRIVACY.en, PRIVACY.ar, PRIVACY.es]) {
     const text = fullText(document);
     assert.ok(text.includes(GOOGLE_PRIVACY_URL), "the address of the Google Privacy Policy");
     assert.match(text, /YouTube API Services/);
   }
+});
+
+test("the Spanish documents keep the promises of the English ones: one-time, no renewal, no refunds, no selling", () => {
+  const terms = fullText(TERMS.es);
+  assert.match(terms, /compra única/);
+  assert.match(terms, /No se renueva automáticamente/);
+  assert.match(terms, /no ofrece reembolsos/);
+  assert.match(terms, /activaremos los días que pagaste/);
+  assert.match(terms, /leyes de Irak/);
+  assert.match(terms, /menos de 18 años/);
+  assert.match(terms, /no se puede revertir con un contracargo/);
+  assert.match(terms, /dinares iraquíes/);
+
+  const privacy = fullText(PRIVACY.es);
+  assert.match(privacy, /No vendemos tus datos personales/);
+  assert.match(privacy, /nunca pasan por nuestros servidores/);
+  assert.match(privacy, /una cookie que dura una hora/);
+  assert.match(privacy, /No pedimos a YouTube ninguna información sobre ti/);
 });
 
 test("splitLegalLinks: the support address and the two YouTube-rule addresses become links, the rest stays text", () => {

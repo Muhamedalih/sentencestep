@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { WordDropGame } from "@/components/word-drop/word-drop-game";
@@ -22,11 +21,12 @@ import { dailySeed, parseSeed, utcDay } from "@/lib/word-drop/seed";
 import { loadDropSentences } from "@/lib/word-drop/sentences";
 import { loadDailyBoard, type DailyBoard } from "@/lib/word-drop/store";
 import type { VocabularyWord } from "@/types/word-lists";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // A visit reads the learner's own words and the day's board, so it is never cached.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Word Drop" };
+export const generateMetadata = () => pageMetadata("Word Drop");
 
 /** How many Word Lists groups are read at a time, and the most batches (6 groups) before a thin pool is accepted. */
 const GROUPS_PER_BATCH = 3;

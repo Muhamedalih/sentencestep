@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -15,11 +14,12 @@ import { SENTENCE_REVIEW_HREF } from "@/lib/sentence-bank/review";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { loadTodayNext, loadTodayWeek } from "@/lib/today/load";
 import { hasMoreTodayWords } from "@/lib/today/session-words-load";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // Per learner and per moment: what is waiting tomorrow is read live.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Today's session" };
+export const generateMetadata = () => pageMetadata("Today's session");
 
 /**
  * The finish screen of Today's session: how many of the words were remembered, what comes back

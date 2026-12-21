@@ -35,6 +35,7 @@ import { fetchProgressCached } from "@/lib/progress/cached";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { getGateFigures } from "@/lib/stats/gate-figures";
 import { getCurrentUser } from "@/lib/supabase/auth";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 /**
  * The full-screen passage reader — outside the "(dashboard)" route group, same
@@ -51,12 +52,12 @@ export async function generateMetadata({
   params: Promise<{ passageId: string }>;
 }): Promise<Metadata> {
   // A title is content: never hand it to a visitor the section is not open to.
-  if (!(await getEffectiveFeatures()).passages.enabled) return { title: "Passages" };
+  if (!(await getEffectiveFeatures()).passages.enabled) return pageMetadata("Passages");
   const { passageId } = await params;
   const passage = await fetchPassage(passageId);
-  return {
-    title: passage?.status === "published" ? `${passage.title} · Passages` : "Passages",
-  };
+  return pageMetadata("Passages", {
+    name: passage?.status === "published" ? passage.title : undefined,
+  });
 }
 
 /** Whether this series episode is of the series the learner's day is made of. */

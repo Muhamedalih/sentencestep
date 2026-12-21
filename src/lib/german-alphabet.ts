@@ -17,6 +17,7 @@ export interface GermanAlphabetEntry {
   word: string;
   wordAr: string;
   wordEn: string;
+  wordEs: string;
 }
 
 export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
@@ -29,6 +30,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Apfel",
     wordAr: "تفاحة",
     wordEn: "apple",
+    wordEs: "manzana",
   },
   {
     letter: "B",
@@ -39,6 +41,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Buch",
     wordAr: "كتاب",
     wordEn: "book",
+    wordEs: "libro",
   },
   {
     letter: "C",
@@ -49,6 +52,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Computer",
     wordAr: "حاسوب",
     wordEn: "computer",
+    wordEs: "ordenador",
   },
   {
     letter: "D",
@@ -59,6 +63,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Danke",
     wordAr: "شكراً",
     wordEn: "thanks",
+    wordEs: "gracias",
   },
   {
     letter: "E",
@@ -69,6 +74,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Esel",
     wordAr: "حمار",
     wordEn: "donkey",
+    wordEs: "burro",
   },
   {
     letter: "F",
@@ -79,6 +85,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Fisch",
     wordAr: "سمكة",
     wordEn: "fish",
+    wordEs: "pez",
   },
   {
     letter: "G",
@@ -89,6 +96,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Garten",
     wordAr: "حديقة",
     wordEn: "garden",
+    wordEs: "jardín",
   },
   {
     letter: "H",
@@ -99,6 +107,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Haus",
     wordAr: "بيت",
     wordEn: "house",
+    wordEs: "casa",
   },
   {
     letter: "I",
@@ -109,6 +118,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Insel",
     wordAr: "جزيرة",
     wordEn: "island",
+    wordEs: "isla",
   },
   {
     letter: "J",
@@ -119,6 +129,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Jahr",
     wordAr: "سنة",
     wordEn: "year",
+    wordEs: "año",
   },
   {
     letter: "K",
@@ -129,6 +140,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Katze",
     wordAr: "قطة",
     wordEn: "cat",
+    wordEs: "gato",
   },
   {
     letter: "L",
@@ -139,6 +151,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Licht",
     wordAr: "ضوء",
     wordEn: "light",
+    wordEs: "luz",
   },
   {
     letter: "M",
@@ -149,6 +162,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Milch",
     wordAr: "حليب",
     wordEn: "milk",
+    wordEs: "leche",
   },
   {
     letter: "N",
@@ -159,6 +173,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Nacht",
     wordAr: "ليل",
     wordEn: "night",
+    wordEs: "noche",
   },
   {
     letter: "O",
@@ -169,6 +184,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Ofen",
     wordAr: "فرن",
     wordEn: "oven",
+    wordEs: "horno",
   },
   {
     letter: "P",
@@ -179,6 +195,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Papier",
     wordAr: "ورق",
     wordEn: "paper",
+    wordEs: "papel",
   },
   {
     letter: "Q",
@@ -189,6 +206,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Quelle",
     wordAr: "نبع",
     wordEn: "spring",
+    wordEs: "manantial",
   },
   {
     letter: "R",
@@ -199,6 +217,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Regen",
     wordAr: "مطر",
     wordEn: "rain",
+    wordEs: "lluvia",
   },
   {
     letter: "S",
@@ -209,6 +228,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Sonne",
     wordAr: "شمس",
     wordEn: "sun",
+    wordEs: "sol",
   },
   {
     letter: "T",
@@ -219,6 +239,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Tisch",
     wordAr: "طاولة",
     wordEn: "table",
+    wordEs: "mesa",
   },
   {
     letter: "U",
@@ -229,6 +250,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Uhr",
     wordAr: "ساعة",
     wordEn: "clock",
+    wordEs: "reloj",
   },
   {
     letter: "V",
@@ -239,6 +261,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Vogel",
     wordAr: "طائر",
     wordEn: "bird",
+    wordEs: "pájaro",
   },
   {
     letter: "W",
@@ -249,6 +272,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Wasser",
     wordAr: "ماء",
     wordEn: "water",
+    wordEs: "agua",
   },
   {
     letter: "X",
@@ -259,6 +283,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Xylophon",
     wordAr: "إكسيليفون",
     wordEn: "xylophone",
+    wordEs: "xilófono",
   },
   {
     letter: "Y",
@@ -269,6 +294,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Yoga",
     wordAr: "يوغا",
     wordEn: "yoga",
+    wordEs: "yoga",
   },
   {
     letter: "Z",
@@ -279,6 +305,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Zeit",
     wordAr: "وقت",
     wordEn: "time",
+    wordEs: "tiempo",
   },
   {
     letter: "Ä",
@@ -289,6 +316,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Äpfel",
     wordAr: "تفاح",
     wordEn: "apples",
+    wordEs: "manzanas",
   },
   {
     letter: "Ö",
@@ -299,6 +327,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Öl",
     wordAr: "زيت",
     wordEn: "oil",
+    wordEs: "aceite",
   },
   {
     letter: "Ü",
@@ -309,6 +338,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Über",
     wordAr: "فوق",
     wordEn: "over",
+    wordEs: "sobre",
   },
   {
     letter: "ß",
@@ -319,6 +349,7 @@ export const GERMAN_ALPHABET: readonly GermanAlphabetEntry[] = [
     word: "Straße",
     wordAr: "شارع",
     wordEn: "street",
+    wordEs: "calle",
   },
 ];
 

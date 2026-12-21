@@ -18,9 +18,11 @@ import { getEffectiveFeatures } from "@/lib/features/queries";
 import { isLearnerViewOn } from "@/lib/hybrid/learner-view";
 import { getDictionary, fallbackDictionary } from "@/lib/i18n/dictionary";
 import { getLocale } from "@/lib/i18n/get-locale";
-import { LEARNING_MODES, isLearningMode, modeMeta } from "@/lib/learning-modes";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { fetchVocabularyRecallCountAction } from "@/lib/vocabulary-recall/actions";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
+import { LEARNING_MODES, isLearningMode } from "@/lib/learning-modes";
+import { MODE_PAGE_TITLE } from "@/lib/i18n/page-title";
 
 export function generateStaticParams() {
   return LEARNING_MODES.map((mode) => ({ mode }));
@@ -46,7 +48,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { mode } = await params;
   if (!isLearningMode(mode)) return {};
-  return { title: modeMeta[mode].title };
+  return pageMetadata(MODE_PAGE_TITLE[mode]);
 }
 
 /**

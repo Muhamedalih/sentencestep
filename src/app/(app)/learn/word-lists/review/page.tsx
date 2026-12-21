@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { WordReviewSession, type ReviewWord } from "@/components/learning/word-review-session";
@@ -10,13 +9,14 @@ import { getLearnerToday, getSmartWordsAccess } from "@/lib/word-mastery/access"
 import { buildSmartReviewQueue } from "@/lib/word-mastery/queue";
 import { lookupCachedAudioUrl } from "@/lib/voice/voice-audio";
 import { resolveGroupPlaybackVoices } from "@/lib/voice/word-group-playback-voice";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // Same reasoning as /learn/word-lists and /learn/word-lists/[groupId]:
 // weak words are session-derived, so this page must never be statically
 // cached.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Review All Words · Word Lists" };
+export const generateMetadata = () => pageMetadata("Review All Words · Word Lists");
 
 /**
  * The one entry point into "review just the words I got wrong" (see

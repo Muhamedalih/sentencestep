@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { WordStopScreen } from "@/components/word-stops/word-stop-screen";
@@ -20,11 +19,12 @@ import {
   stopSentences,
   wordStopAt,
 } from "@/lib/word-stops";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 /** Per learner (which rules they have met) and behind a permission. */
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Grammar stop" };
+export const generateMetadata = () => pageMetadata("Grammar stop");
 
 /**
  * A grammar stop of the phone's words map (permission wordStops, with dailyRule: a finished stop is recorded

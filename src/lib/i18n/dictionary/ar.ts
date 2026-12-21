@@ -436,6 +436,7 @@ export const ar: Dictionary = {
     ],
     benefitPassages: "كل النصوص: مشاهد من الحياة الواقعية تستمع إليها، ولكل نص درس كلمات خاص به",
     signInToUpgrade: "سجّل الدخول للترقية",
+    signInToUpgradeShort: "سجّل الدخول للترقية",
     redirecting: "جارٍ إعادة التوجيه…",
     oneTimeBadge: "دفعة واحدة",
     perDayCaption: "نحو {amount} في اليوم",

@@ -157,13 +157,14 @@ export function GermanLettersLesson({ next }: { next: string }) {
             </button>
           </div>
           <div className="text-muted-foreground mt-2 text-base" lang="de" dir="ltr">
-            {letter.word} <span aria-hidden="true">·</span> {arabic ? letter.wordAr : letter.wordEn}
+            {letter.word} <span aria-hidden="true">·</span>{" "}
+            {locale === "ar" ? letter.wordAr : locale === "es" ? letter.wordEs : letter.wordEn}
           </div>
           <p
             className="bg-muted text-muted-foreground mt-3 max-w-md rounded-2xl px-4 py-2 text-sm"
             dir={arabic ? "rtl" : "ltr"}
           >
-            {arabic ? letter.soundAr : letter.soundEn}
+            {locale === "ar" ? letter.soundAr : locale === "es" ? letter.soundEs : letter.soundEn}
           </p>
 
           <p className="mt-7 mb-2 text-sm" dir={arabic ? "rtl" : "ltr"}>

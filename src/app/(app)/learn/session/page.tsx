@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { WordReviewSession } from "@/components/learning/word-review-session";
 import { getDefaultPronunciationVoiceId } from "@/lib/admin/voices-queries";
 import { fetchDailySessionWordsAction } from "@/lib/features/daily-session-actions";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // The session is per-learner and time-dependent (what's due right now).
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Today's session" };
+export const generateMetadata = () => pageMetadata("Today's session");
 
 /**
  * Today's session (admin feature "Daily session"): one short run through

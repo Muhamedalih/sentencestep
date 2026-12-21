@@ -32,6 +32,7 @@ import { createPublicClient } from "@/lib/supabase/public-client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { emptyProgressState } from "@/lib/progress/types";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 /**
  * The full-screen Book Learning Engine reading route — outside the
@@ -50,7 +51,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { bookId } = await params;
   const book = await fetchBookById(bookId);
-  return { title: book ? `${book.title} · Reading` : "Reading" };
+  return pageMetadata("Reading", { name: book?.title });
 }
 
 export default async function BookReadingPage({

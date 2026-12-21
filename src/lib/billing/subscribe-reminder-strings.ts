@@ -1,6 +1,6 @@
 import type { SupportLocale } from "@/lib/i18n/locales";
 
-/** The words of the subscribe reminder pop-up (permission subscribeReminder), in Arabic and English (every other language reads the English). */
+/** The words of the subscribe reminder pop-up (permission subscribeReminder), in Arabic, English and Spanish (every other language reads the English). */
 export interface SubscribeReminderStrings {
   heading: string;
   /** {amount}: the 6-month plan's price per day. */
@@ -86,8 +86,35 @@ const en: SubscribeReminderStrings = {
   continueCta: "Continue to payment",
 };
 
+const es: SubscribeReminderStrings = {
+  heading: "Sigue aprendiendo sin parar",
+  subheading: "Solo {amount} al día con el plan de 6 meses",
+  perDayUnit: "/ día",
+  unlocks: [
+    { title: "Todas las lecciones", sub: "Todos los niveles" },
+    { title: "Series", sub: "Todos los episodios" },
+    { title: "Historias y palabras", sub: "Sin límites" },
+  ],
+  perMonthLine: "{amount} al mes",
+  mostChosen: "El más elegido",
+  recommended: "Recomendado",
+  compareOthers: "Apps de idiomas conocidas:",
+  compareOthersPrice: "unos $13 al mes",
+  compareUs: "Aquí: desde {amount} al mes",
+  cta: "Suscríbete ahora",
+  signInCta: "Inicia sesión y suscríbete",
+  footer: "Pago seguro · Sin renovación automática · Pago único",
+  later: "Más tarde",
+  plansLabel: "Planes",
+  ratingsLine: "Más de {count} valoraciones",
+  ratingAria: "Valoración media: {rating} de 5",
+  methodTitle: "Elige cómo pagar",
+  methodSub: "Plan de {plan}",
+  continueCta: "Continuar con el pago",
+};
+
 export function subscribeReminderStrings(
   locale: SupportLocale | null | undefined,
 ): SubscribeReminderStrings {
-  return locale === "ar" ? ar : en;
+  return locale === "ar" ? ar : locale === "es" ? es : en;
 }
