@@ -28,6 +28,7 @@ import { useWelcomeV2 } from "@/lib/welcome-v2/browser";
  */
 const DEMO_SENTENCE = "She opened her door and saw boxes everywhere in the hallway";
 const DEMO_TRANSLATION = "فتحت بابها ورأت صناديق في كل مكان في الممر.";
+const DEMO_TRANSLATION_ES = "Abrió la puerta y vio cajas por todas partes en el pasillo.";
 
 const TYPE_INTERVAL_MS = 200;
 const REST_FRACTION = 0.42;
@@ -108,6 +109,7 @@ export function IntroLanding() {
     await persistLocale();
     window.location.href = "/login";
   }
+  const spanish = (locale ?? displayLocale) === "es";
   const restState = Math.round(DEMO_SENTENCE.length * REST_FRACTION);
   const [typed, setTyped] = useState(restState);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -292,8 +294,8 @@ export function IntroLanding() {
                 />
               </div>
 
-              <p className="text-muted-foreground mt-5 text-base" dir="rtl">
-                {DEMO_TRANSLATION}
+              <p className="text-muted-foreground mt-5 text-base" dir={spanish ? "ltr" : "rtl"}>
+                {spanish ? DEMO_TRANSLATION_ES : DEMO_TRANSLATION}
               </p>
 
               <div className="border-border mt-6 flex items-center justify-between gap-3 border-t pt-5">

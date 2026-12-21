@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import { Logo } from "@/components/layout/logo";
 import { useGetStartedStep } from "@/components/providers/get-started-step-provider";
+import { useLocale } from "@/components/providers/locale-provider";
 import { finishLearnStep, useLearnStepDone } from "@/lib/learn-choice";
 import type { TargetLanguage } from "@/lib/learn-language";
 import { cn } from "@/lib/utils";
@@ -16,10 +17,18 @@ const OPTIONS: readonly {
   flag: string;
   name: string;
   note: string;
+  noteEs: string;
   isNew?: boolean;
 }[] = [
-  { language: "en", flag: "gb", name: "English", note: "الإنجليزية · English" },
-  { language: "de", flag: "de", name: "Deutsch", note: "الألمانية · German", isNew: true },
+  { language: "en", flag: "gb", name: "English", note: "الإنجليزية · English", noteEs: "Inglés" },
+  {
+    language: "de",
+    flag: "de",
+    name: "Deutsch",
+    note: "الألمانية · German",
+    noteEs: "Alemán",
+    isNew: true,
+  },
 ];
 
 /**
@@ -35,6 +44,10 @@ export function FirstTimeLearnPicker() {
   const welcomeV2 = useWelcomeV2();
   const { introContinued } = useGetStartedStep();
   const done = useLearnStepDone();
+  // A visitor reading Spanish sees the step in Spanish; everyone else keeps the English and Arabic one.
+  const { locale, displayLocale } = useLocale();
+  const spanish = (locale ?? displayLocale) === "es";
+  const heading = spanish ? "¿Qué quieres aprender?" : "What do you want to learn?";
   const [open, setOpen] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   // Right after the introduction's Continue, whether or not a language is set yet: the short first run picks the language at that very tap.
@@ -96,7 +109,7 @@ export function FirstTimeLearnPicker() {
       className="bg-background fixed inset-0 z-100 flex flex-col p-6 max-md:overflow-y-auto max-md:overscroll-contain"
       role="dialog"
       aria-modal="true"
-      aria-label="What do you want to learn?"
+      aria-label={heading}
     >
       <LockBodyScroll />
       <div className="flex items-center justify-between">
@@ -111,11 +124,13 @@ export function FirstTimeLearnPicker() {
           className="w-full max-w-2xl text-center"
         >
           <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl" dir="ltr">
-            What do you want to learn?
+            {heading}
           </h1>
-          <p className="text-muted-foreground mt-2 text-sm text-balance" dir="rtl">
-            ما اللغة التي تريد تعلّمها؟
-          </p>
+          {!spanish && (
+            <p className="text-muted-foreground mt-2 text-sm text-balance" dir="rtl">
+              ما اللغة التي تريد تعلّمها؟
+            </p>
+          )}
 
           <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2" dir="ltr">
             {OPTIONS.map((option) => (
@@ -132,7 +147,7 @@ export function FirstTimeLearnPicker() {
               >
                 {option.isNew && (
                   <span className="bg-primary text-primary-foreground absolute end-3 top-3 rounded-full px-2.5 py-0.5 text-[11px] leading-4 font-bold">
-                    جديد · New
+                    {spanish ? "Nuevo" : "جديد · New"}
                   </span>
                 )}
                 <span
@@ -143,13 +158,20 @@ export function FirstTimeLearnPicker() {
                   )}
                 />
                 <span className="text-lg font-medium">{option.name}</span>
-                <span className="text-muted-foreground text-xs">{option.note}</span>
+                <span className="text-muted-foreground text-xs">
+                  {spanish ? option.noteEs : option.note}
+                </span>
               </motion.button>
             ))}
           </div>
 
-          <p className="text-muted-foreground mt-8 text-xs text-balance" dir="rtl">
-            تقدر تغيّرها بأي وقت من الشريط العلوي، وتقدمك في كل لغة منفصل.
+          <p
+            className="text-muted-foreground mt-8 text-xs text-balance"
+            dir={spanish ? "ltr" : "rtl"}
+          >
+            {spanish
+              ? "Puedes cambiarlo cuando quieras en la barra superior. Tu progreso en cada idioma se guarda por separado."
+              : "تقدر تغيّرها بأي وقت من الشريط العلوي، وتقدمك في كل لغة منفصل."}
           </p>
         </motion.div>
       </div>

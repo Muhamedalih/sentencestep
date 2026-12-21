@@ -1,7 +1,7 @@
 import type { SupportLocale } from "@/lib/i18n/locales";
 
 /**
- * The words of the one-screen checkout (permission checkoutV2), in Arabic and English (every other
+ * The words of the one-screen checkout (permission checkoutV2), in Arabic, Spanish and English (every other
  * language reads the English). Kept here, not in the shared dictionaries, so the page that still
  * uses the old card is untouched while this one is tried by admins.
  */
@@ -58,6 +58,22 @@ const en: CheckoutV2Strings = {
   autoPicked: "We picked Vodafone Cash for your country. You can change it.",
 };
 
+const es: CheckoutV2Strings = {
+  heading: "Mejora a SentenceStep Premium",
+  ratingsLine: "Más de {count} valoraciones",
+  subscribersLine: "Más de {count} suscriptores",
+  ratingAria: "Valoración media: {rating} de 5",
+  compareLine:
+    "Las apps de idiomas más conocidas suelen costar entre $7 y $18 al mes. Aquí pagas solo {amount} al mes.",
+  whatYouGet: "Lo que incluye",
+  mostChosen: "El más elegido",
+  giftLine: "{gift} de regalo con este plan: {total} en total",
+  payNow: "Pagar ahora",
+  payVia: "Pagar con {method}",
+  egpUnit: "EGP",
+  autoPicked: "Elegimos Vodafone Cash según tu país. Puedes cambiarlo.",
+};
+
 export function checkoutV2Strings(locale: SupportLocale | null): CheckoutV2Strings {
-  return locale === "ar" ? ar : en;
+  return locale === "ar" ? ar : locale === "es" ? es : en;
 }

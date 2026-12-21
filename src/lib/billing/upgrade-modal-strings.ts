@@ -1,7 +1,7 @@
 import type { SupportLocale } from "@/lib/i18n/locales";
 
 /**
- * The words of the upgrade pop-up (permission upgradeModal), in Arabic and English (every other
+ * The words of the upgrade pop-up (permission upgradeModal), in Arabic, Spanish and English (every other
  * language reads the English). Kept here, not in the shared dictionaries, so nothing else that
  * is being edited there is touched while admins try the pop-up. No figure about the library is
  * written in it on purpose: it says how big and how alive the library is in words, so no number
@@ -164,6 +164,54 @@ const en: UpgradeModalStrings = {
   loadError: "Couldn't open the pop-up. Taking you to the plans page.",
 };
 
+const es: UpgradeModalStrings = {
+  close: "Cerrar",
+  back: "Volver",
+  loading: "Cargando…",
+  contextLabel: "Has tocado:",
+  heading: "Abre toda la biblioteca",
+  subheading: "Escucha la frase, escríbela letra por letra y se te queda grabada",
+  ratingsLine: "Más de {count} valoraciones",
+  ratingAria: "Valoración media: {rating} de 5",
+  progressBoth: "Has escrito {sentences} frases en {days} días. El resto te espera.",
+  progressSentences: "Has escrito {sentences} frases. El resto te espera.",
+  rowStoriesTitle: "Una enorme biblioteca de historias",
+  rowStoriesText: "Para cada nivel, de la más fácil a la más difícil",
+  rowLessonsTitle: "Todas las lecciones, en orden",
+  rowLessonsText: "Avanzas paso a paso, sin barreras",
+  rowWordsTitle: "Un mar de palabras",
+  rowWordsText: "Listas amplias que escribes y escuchas hasta recordarlas",
+  rowPassagesTitle: "Textos de la vida real",
+  rowPassagesText: "Escenas reales con una voz clara",
+  rowGrowingTitle: "Una biblioteca que no deja de crecer",
+  rowGrowingText: "Todo lo nuevo que añadimos es tuyo, sin pagar más",
+  compareLine:
+    "Las apps de idiomas más conocidas suelen costar entre $7 y $18 al mes. Aquí pagas solo {amount} al mes.",
+  startFrom: "Empieza desde {amount} al mes",
+  trustLine: "Pago seguro · Sin renovación automática · Pago único · Se abre al instante",
+  signInToUpgrade: "Inicia sesión para mejorar tu plan",
+  chooseHeading: "Elige tu plan",
+  chooseSub: "Elige la duración y cómo pagar",
+  methodHeading: "Método de pago",
+  payOnce: "Pagas {amount} una sola vez",
+  perMonth: "/ mes",
+  egpPerMonth: "EGP / mes",
+  egpUnit: "EGP",
+  mostChosen: "El más elegido",
+  bestValue: "Mejor precio",
+  cardTitle: "Tarjeta bancaria",
+  cardDesc: "Paga en dólares",
+  binanceDesc: "Paga con USDT",
+  egyptDesc: "Desde tu monedero, en libras",
+  egyptNote: "¿Estás en Egipto? Paga con Vodafone Cash en libras egipcias",
+  egyptNoteFrom: "Desde {amount} al mes; elígelo en el siguiente paso",
+  autoPicked: "Lo elegimos según tu país. Puedes cambiarlo.",
+  pay: "Pagar {amount}",
+  payVia: "Pagar {amount} con {method}",
+  redirecting: "Redirigiendo…",
+  loadError: "No se pudo abrir la ventana. Te llevamos a la página de planes.",
+};
+
 export function upgradeModalStrings(locale: SupportLocale | null): UpgradeModalStrings {
-  return locale === "ar" ? ar : en;
+  return locale === "ar" ? ar : locale === "es" ? es : en;
 }
