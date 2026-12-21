@@ -4,9 +4,14 @@ import { useActionState } from "react";
 import { Check } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useLevelTestOpen } from "@/components/level-test/level-test-host";
+import { useOwnTier } from "@/components/level-test/use-own-tier";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { cefrTierCode, tierSupportLabel } from "@/lib/levels";
+import { FIVE_LEVELS } from "@/lib/level-test/levels";
+import { LEVEL_TEXTS } from "@/lib/level-test/texts";
+import { profileV2Strings } from "@/components/settings/profile-v2/strings";
 import { STARTING_LEVEL_TIERS } from "@/lib/progress/starting-level";
 import { cn } from "@/lib/utils";
 import { updateStartingLevelAction } from "@/lib/supabase/profile-actions";
@@ -20,6 +25,9 @@ export function StartingLevelForm({ startingLevel }: { startingLevel: number | n
   const { t, locale } = useLocale();
   // The "cefrLevels" permission: each level shows its CEFR code (A1–A2 / B1 / B2).
   const { rollouts } = useFeatures();
+  // Permission levelTest: the five levels, each said in what the learner can do.
+  const five = useLevelTestOpen();
+  const own = useOwnTier(startingLevel);
 
   return (
     <Card>
@@ -32,7 +40,40 @@ export function StartingLevelForm({ startingLevel }: { startingLevel: number | n
           <p className="text-muted-foreground text-sm">{t.settings.startingLevelNotChosen}</p>
         )}
 
-        <div className="flex flex-wrap gap-2">
+        {five && (
+          <div role="radiogroup" className="flex flex-col gap-2" dir="rtl">
+            {FIVE_LEVELS.map(({ n, cefr }) => (
+              <button
+                key={n}
+                type="button"
+                role="radio"
+                aria-checked={own.tier === n}
+                onClick={() => void own.pick(n)}
+                className={cn(
+                  "border-border flex items-center gap-3 rounded-lg border px-4 py-2.5 text-start text-sm transition-colors",
+                  own.tier === n ? "border-primary bg-brand-muted" : "hover:bg-muted",
+                )}
+              >
+                <span className="min-w-0 flex-1">
+                  <b className="block font-medium">{LEVEL_TEXTS[n].title}</b>
+                  <span className="text-muted-foreground text-xs">{LEVEL_TEXTS[n].can}</span>
+                </span>
+                <span dir="ltr" className="text-muted-foreground text-xs tabular-nums">
+                  {cefr}
+                </span>
+                {own.tier === n && (
+                  <Check className="text-primary size-4 shrink-0" aria-hidden="true" />
+                )}
+              </button>
+            ))}
+            {own.failed && (
+              <p role="alert" className="text-danger text-sm">
+                {profileV2Strings(locale).levelSaveError}
+              </p>
+            )}
+          </div>
+        )}
+        <div className={cn("flex flex-wrap gap-2", five && "hidden")}>
           {STARTING_LEVEL_TIERS.map(({ difficulty, level }) => {
             const isSelected = startingLevel === level;
             return (

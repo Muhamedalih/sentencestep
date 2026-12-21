@@ -36,6 +36,7 @@ import { subscribeReminderOpen } from "@/lib/billing/subscribe-reminder";
 import { upgradeModalForViewer } from "@/lib/billing/upgrade-modal-audience";
 import { resolveViewerCountry } from "@/lib/billing/viewer-country";
 import { getCurrentUser } from "@/lib/supabase/auth";
+import { TierClaim } from "@/components/level-test/tier-claim";
 
 /**
  * Everything a learner screen needs around it: the context providers (auth id,
@@ -132,6 +133,8 @@ export async function LearnerProviders({
         userId={user?.id ?? null}
         coreLevel={user?.coreLevel ?? null}
         coreFree={user?.coreFree ?? null}
+        tier={user?.fiveLevel ?? null}
+        test={user?.levelTest ?? null}
       >
         <FeatureProvider features={features}>
           <VoiceSettingsProvider settings={voiceSettings}>
@@ -151,6 +154,8 @@ export async function LearnerProviders({
                     {viewer?.view && <EgyptViewChip view={viewer.view} />}
                     {/* The streak flame (permission streakFlame): today's first finish lights a step of the stairs. */}
                     {!asGuest && <StreakFlameGate />}
+                    {/* The level a visitor chose among the five before signing up goes to the account. */}
+                    {user && !user.fiveLevel && <TierClaim userId={user.id} />}
                     {/* Permission installApp: keeps Chrome's install window for the invite and registers the service worker. */}
                     {!asGuest && features.rollouts.installApp && <InstallAppCapture />}
                     {!asGuest && features.rollouts.installApp && <InstallEntryHost />}

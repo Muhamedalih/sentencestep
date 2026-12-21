@@ -223,6 +223,7 @@ export function withRolloutDependencies(
     homeWordsFirst: access.homeWordsFirst && homeCards,
     wordsFreeStart:
       access.wordsFreeStart && access.wordsOneRoad && access.core1000 && access.wordLadder,
+    levelTest: access.levelTest && access.wordsOneRoad && access.core1000 && access.wordLadder,
     wordsReview:
       access.wordsReview &&
       access.wordsOneRoad &&

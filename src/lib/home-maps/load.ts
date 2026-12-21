@@ -1,4 +1,5 @@
 import { isAdmin } from "@/lib/admin/access";
+import { getCefrReading } from "@/lib/level-test/reading-server";
 import { hasPremiumAccess } from "@/lib/billing/access";
 import { getFeatureConfig } from "@/lib/features/queries";
 import {
@@ -63,15 +64,17 @@ export async function loadSeriesMap(args: {
   stopsOpen: boolean;
 }): Promise<SeriesMapData> {
   try {
-    const [cards, progress, texts, admin, learnerView, premium, config] = await Promise.all([
-      fetchSeriesEpisodeCards(),
-      args.userId ? fetchPassageProgress(args.userId) : Promise.resolve([]),
-      fetchPassageSummaries(),
-      isAdmin(),
-      isLearnerViewOn(),
-      hasPremiumAccess(),
-      getFeatureConfig(),
-    ]);
+    const [cards, progress, texts, admin, learnerView, premium, config, reading] =
+      await Promise.all([
+        fetchSeriesEpisodeCards(),
+        args.userId ? fetchPassageProgress(args.userId) : Promise.resolve([]),
+        fetchPassageSummaries(),
+        isAdmin(),
+        isLearnerViewOn(),
+        hasPremiumAccess(),
+        getFeatureConfig(),
+        getCefrReading(),
+      ]);
     const ownAdmin = admin && !learnerView;
     const opensAll = ownAdmin || premium;
     const own = mapLevel(args.startingLevel);
@@ -80,7 +83,12 @@ export async function loadSeriesMap(args: {
     );
     const cardOf = new Map(cards.map((card) => [card.id, card]));
 
-    const series: MapSeries[] = PASSAGE_SERIES.flatMap((entry) => {
+    // Someone who holds a simple conversation meets the A2 series of their box before the A1 ones.
+    const a2First = reading === "a2" && args.startingLevel === 1;
+    const inOrder = a2First
+      ? [...PASSAGE_SERIES].sort((a, b) => Number(a.level === "A1") - Number(b.level === "A1"))
+      : PASSAGE_SERIES;
+    const series: MapSeries[] = inOrder.flatMap((entry) => {
       const episodes = entry.episodes.flatMap(({ passageId }, index) => {
         const card = cardOf.get(passageId);
         // A draft is an admin's alone.

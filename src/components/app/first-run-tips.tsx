@@ -1,10 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Keyboard, Loader2, Mic, RefreshCw, Volume2 } from "lucide-react";
 import { motion } from "framer-motion";
 
+import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useProgress } from "@/hooks/use-progress";
 import { useOnboardingStepTracking } from "@/hooks/use-onboarding-step-tracking";
@@ -18,7 +20,13 @@ import { useLearnChoice } from "@/lib/learn-choice";
 import { GERMAN_LETTERS_PATH } from "@/lib/german-letters";
 import { useGermanLettersDone, useGermanZeroPick } from "@/lib/german-letters-state";
 import { difficultyForStartingLevel, openingLessonIdFor } from "@/lib/progress/starting-level";
+import { agreedTier } from "@/lib/level-test/levels";
+import { readTier } from "@/lib/level-test/saved";
+import { useFiveLevels } from "@/lib/level-test/visitor-browser";
 import { useWelcomeV2 } from "@/lib/welcome-v2/browser";
+
+/** Permission fiveLevels: what three months bring, in place of the tips. */
+const ThreeMonths = dynamic(() => import("@/components/level-test/three-months"), { ssr: false });
 
 const TIPS = [
   { icon: Keyboard, title: "tip1Title", body: "tip1Body" },
@@ -43,8 +51,16 @@ export function FirstRunTips() {
   const welcomeV2 = useWelcomeV2();
   const { locale, t } = useLocale();
   const { isLoaded, completions, startingLevel } = useProgress();
-  const { pendingDifficulty, tutorialStepDone, setTutorialStepDone, firstRunVariant } =
-    useGetStartedStep();
+  const {
+    pendingDifficulty,
+    tutorialStepDone,
+    setTutorialStepDone,
+    firstRunVariant,
+    forceLevelStep,
+    setForceLevelStep,
+  } = useGetStartedStep();
+  const fiveOpen = useFiveLevels();
+  const userId = useAuthUserId();
   const pathname = usePathname();
   const router = useRouter();
   const [isNavigating, setIsNavigating] = useState(false);
@@ -92,6 +108,21 @@ export function FirstRunTips() {
     await new Promise((resolve) => setTimeout(resolve, 0));
     await waitForLocaleCookie();
     router.push(lessonPath);
+  }
+
+  if (fiveOpen && locale === "ar" && language === "en") {
+    // Back to the five levels: they stand over this page until one is chosen again.
+    const tier = agreedTier(readTier(userId), startingLevel);
+    if (forceLevelStep || !tier) return null;
+    return (
+      <div data-welcome-v2={welcomeV2 ? "" : undefined}>
+        <ThreeMonths
+          tier={tier}
+          onBack={() => setForceLevelStep(true)}
+          onStart={() => void openLesson()}
+        />
+      </div>
+    );
   }
 
   return (

@@ -1,16 +1,22 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import dynamic from "next/dynamic";
 import { Check, ChevronRight, X } from "lucide-react";
 
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
+import { useLevelTestOpen } from "@/components/level-test/level-test-host";
+import { useOwnTier } from "@/components/level-test/use-own-tier";
 import { useLocale } from "@/components/providers/locale-provider";
 import { cefrTierCode, tierLabel, tierSupportLabel, type Difficulty } from "@/lib/levels";
+import { FIVE_LEVELS, fiveLevel } from "@/lib/level-test/levels";
 import { STARTING_LEVEL_TIERS } from "@/lib/progress/starting-level";
 import { updateStartingLevelAction } from "@/lib/supabase/profile-actions";
 import { cn } from "@/lib/utils";
 
 import { PROFILE_LOOK, profileV2Strings } from "./strings";
+
+const LevelChooser = dynamic(() => import("@/components/level-test/level-chooser"), { ssr: false });
 
 /**
  * The Profile's «مستوى الإنجليزية» row for a learner of English: the level they chose (the same
@@ -33,7 +39,14 @@ export function LevelRow({
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
-  const tier = STARTING_LEVEL_TIERS.find((item) => item.level === chosen);
+  // Permission levelTest: the five levels, chosen on their own cards.
+  const five = useLevelTestOpen();
+  const own = useOwnTier(startingLevel);
+  const ownLevel = five && own.tier ? fiveLevel(own.tier) : null;
+
+  const tier = STARTING_LEVEL_TIERS.find(
+    (item) => item.level === (ownLevel ? ownLevel.startingLevel : chosen),
+  );
   const nameOf = (difficulty: Difficulty) =>
     locale ? tierSupportLabel(difficulty, locale) : tierLabel(difficulty).label;
 
@@ -72,15 +85,18 @@ export function LevelRow({
               style={{ color: PROFILE_LOOK.green }}
               dir="ltr"
             >
-              {cefrTierCode(tier.difficulty)}
+              {ownLevel ? ownLevel.cefr : cefrTierCode(tier.difficulty)}
             </span>
             <span className="flex items-center gap-[3px]" aria-hidden="true">
-              {STARTING_LEVEL_TIERS.map((item) => (
+              {(ownLevel ? FIVE_LEVELS.map((item) => item.n) : [1, 2, 3]).map((n) => (
                 <span
-                  key={item.level}
+                  key={n}
                   className="h-[7px] w-[11px] rounded-full"
                   style={{
-                    background: item.level <= tier.level ? PROFILE_LOOK.green : PROFILE_LOOK.dotOff,
+                    background:
+                      n <= (ownLevel ? ownLevel.n : tier.level)
+                        ? PROFILE_LOOK.green
+                        : PROFILE_LOOK.dotOff,
                   }}
                 />
               ))}
@@ -98,7 +114,23 @@ export function LevelRow({
         />
       </button>
 
-      {open && (
+      {five && own.failed && (
+        <p role="alert" className="text-[13px] text-[#f05252]" dir="auto">
+          {s.levelSaveError}
+        </p>
+      )}
+      {five && open && (
+        <LevelChooser
+          chosen={own.tier}
+          onCancel={() => setOpen(false)}
+          onDone={(next) => {
+            setOpen(false);
+            void own.pick(next);
+          }}
+        />
+      )}
+
+      {!five && open && (
         <div
           className="fixed inset-0 z-[85] flex items-end"
           role="dialog"

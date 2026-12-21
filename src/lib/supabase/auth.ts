@@ -1,5 +1,8 @@
 import { cache } from "react";
 
+import type { Tier } from "@/lib/level-test/engine";
+import { isTier } from "@/lib/level-test/levels";
+import { unpackTest, type SavedTest } from "@/lib/level-test/saved";
 import { googleAvatarUrl } from "@/lib/supabase/avatar-url";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -17,6 +20,10 @@ export interface CurrentUser {
   coreLevel?: number | null;
   /** The «الأساس» stage whose first set is free for them (permission wordsFreeStart); only the server writes it. */
   coreFree?: number | null;
+  /** The level chosen among the five (permissions fiveLevels, levelTest), kept on the account; null: not chosen. */
+  fiveLevel?: Tier | null;
+  /** The level test's result (permission levelTest); null: not taken. */
+  levelTest?: SavedTest | null;
 }
 
 /**
@@ -79,5 +86,7 @@ export const getCurrentUser = cache(async function getCurrentUser(): Promise<Cur
     bio: (claims.user_metadata?.bio as string | undefined) ?? null,
     coreLevel: coreLevelOf(claims.user_metadata?.core_level),
     coreFree: coreLevelOf(claims.app_metadata?.core_free) || null,
+    fiveLevel: isTier(claims.user_metadata?.five_level) ? claims.user_metadata.five_level : null,
+    levelTest: unpackTest(claims.user_metadata?.level_test),
   };
 });

@@ -1,10 +1,21 @@
 "use client";
 
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
+
+import type { Tier } from "@/lib/level-test/engine";
+import type { SavedTest } from "@/lib/level-test/saved";
 
 const AuthUserContext = createContext<string | null>(null);
 const CoreLevelContext = createContext<number | null>(null);
 const CoreFreeContext = createContext<number | null>(null);
+
+/** What the account keeps of the five levels and the level test (permission levelTest). */
+export interface AccountLevel {
+  tier: Tier | null;
+  test: SavedTest | null;
+}
+const NO_LEVEL: AccountLevel = { tier: null, test: null };
+const AccountLevelContext = createContext<AccountLevel>(NO_LEVEL);
 
 /**
  * Makes the signed-in user's id (resolved server-side) available to client components — see
@@ -15,18 +26,26 @@ export function AuthUserProvider({
   userId,
   coreLevel = null,
   coreFree = null,
+  tier = null,
+  test = null,
   children,
 }: {
   userId: string | null;
   coreLevel?: number | null;
   coreFree?: number | null;
+  tier?: Tier | null;
+  test?: SavedTest | null;
   children: ReactNode;
 }) {
+  const level = useMemo<AccountLevel>(
+    () => (userId ? { tier, test } : NO_LEVEL),
+    [userId, tier, test],
+  );
   return (
     <AuthUserContext.Provider value={userId}>
       <CoreLevelContext.Provider value={userId ? coreLevel : null}>
         <CoreFreeContext.Provider value={userId ? coreFree : null}>
-          {children}
+          <AccountLevelContext.Provider value={level}>{children}</AccountLevelContext.Provider>
         </CoreFreeContext.Provider>
       </CoreLevelContext.Provider>
     </AuthUserContext.Provider>
@@ -45,4 +64,9 @@ export function useAccountCoreLevel(): number | null {
 /** The «الأساس» stage whose first set is free for the signed-in learner (permission wordsFreeStart), or null. */
 export function useAccountCoreFree(): number | null {
   return useContext(CoreFreeContext);
+}
+
+/** The level the signed-in learner chose among the five, and their level test, as the account keeps them. */
+export function useAccountLevel(): AccountLevel {
+  return useContext(AccountLevelContext);
 }

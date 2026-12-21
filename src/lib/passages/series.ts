@@ -6,6 +6,7 @@
 
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { PASSAGE_LEVELS, type PassageLevel, type PassageProgress } from "@/lib/passages/types";
+import type { CefrReading } from "@/lib/level-test/reading";
 import { passageStartIndex } from "@/lib/today/next";
 
 type Said = Record<"en" | SupportLocale, string>;
@@ -1276,7 +1277,7 @@ export function seriesForLearner<Episode extends { id: string }>(
   episodes: readonly Episode[],
   startingLevel: number | null,
   /** The "cefrLevels" permission: Intermediate reads the B1 series and Advanced the B2 one. */
-  cefrLevels = false,
+  cefrLevels: CefrReading = false,
 ): SeriesShelfEntry<Episode>[] {
   // Level 4 (the hardest a learner can choose) reads the B2 series; the rest as the day's passages.
   const own =
@@ -1307,7 +1308,7 @@ export function dayEpisodes<Episode extends { id: string; isFree: boolean }>(
   episodes: readonly Episode[],
   startingLevel: number | null,
   opensAll: boolean,
-  cefrLevels = false,
+  cefrLevels: CefrReading = false,
 ): { open: Episode[]; upcoming: Episode[] } {
   const shelves = seriesForLearner(episodes, startingLevel, cefrLevels);
   const opens = (episode: Episode) => opensAll || episode.isFree;

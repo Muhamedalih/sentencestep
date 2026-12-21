@@ -40,11 +40,13 @@ async function WordsSlot({
   isPremiumUser,
   wordStops,
   freeView,
+  startingLevel,
 }: {
   groups: WordGroupSummary[];
   isPremiumUser: boolean;
   wordStops: Promise<MapWordStops>;
   freeView: boolean | null;
+  startingLevel: number | null;
 }) {
   return (
     <WordsMap
@@ -52,6 +54,7 @@ async function WordsSlot({
       isPremiumUser={isPremiumUser}
       wordStops={await wordStops}
       freeView={freeView}
+      startingLevel={startingLevel}
     />
   );
 }
@@ -67,6 +70,7 @@ export function HomeMaps({
   footer,
   wordStops,
   freeView = null,
+  startingLevel = null,
 }: {
   stream: HomeEngagementStream;
   map: Promise<SeriesMapData>;
@@ -76,6 +80,8 @@ export function HomeMaps({
   wordStops?: Promise<MapWordStops> | null;
   /** Admins only (permission wordsFreeStart): whether they look at the words as someone who has not paid. */
   freeView?: boolean | null;
+  /** profiles.starting_level: where the level test begins (permission levelTest). */
+  startingLevel?: number | null;
   initialTab: MapTab;
   banners?: ReactNode;
   footer?: ReactNode;
@@ -98,10 +104,16 @@ export function HomeMaps({
               isPremiumUser={isPremiumUser}
               wordStops={wordStops}
               freeView={freeView}
+              startingLevel={startingLevel}
             />
           </Suspense>
         ) : (
-          <WordsMap groups={groups} isPremiumUser={isPremiumUser} freeView={freeView} />
+          <WordsMap
+            groups={groups}
+            isPremiumUser={isPremiumUser}
+            freeView={freeView}
+            startingLevel={startingLevel}
+          />
         )
       }
     />

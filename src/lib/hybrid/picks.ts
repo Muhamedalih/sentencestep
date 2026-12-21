@@ -1,5 +1,6 @@
 import { PASSAGE_LEVELS } from "@/lib/passages/types";
 import type { PassageProgress, PassageSummary } from "@/lib/passages/types";
+import type { CefrReading } from "@/lib/level-test/reading";
 import { passageStartIndex, pickPassage, pickStory } from "@/lib/today/next";
 import type { LessonUnit } from "@/types/content";
 
@@ -20,7 +21,7 @@ export interface TodayPicksInput {
   taste: boolean;
   startingLevel: number | null;
   /** The "cefrLevels" permission: the chosen level starts the passages on A1 / B1 / B2 (see passageStartIndex). */
-  cefrLevels?: boolean;
+  cefrLevels?: CefrReading;
   /** The passage side; a page that only needs the story leaves it out, and the passage pick is then null. */
   passages?: { summaries: readonly PassageSummary[]; progress: readonly PassageProgress[] };
   storiesUnits: readonly LessonUnit[];

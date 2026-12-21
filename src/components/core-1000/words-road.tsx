@@ -9,11 +9,13 @@ import mapStyles from "@/components/home-maps/home-maps.module.css";
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
+import { LevelTestHost, useLevelTestOpen } from "@/components/level-test/level-test-host";
 import {
   CORE,
   CORE_WORDS,
   coverageOf,
   currentStage,
+  knownCoreWords,
   knownInStage,
   stageSets,
   type CoreSetView,
@@ -45,6 +47,7 @@ import { CorePlacement } from "./core-placement";
 import { CoreSheet } from "./core-sheet";
 import { FreeViewSwitch, useFreeStart } from "./free-start";
 import { ReviewCardSlot } from "./review-card";
+import { StageRow, boxNote, stageRowState } from "./stage-row";
 import styles from "./core.module.css";
 import { useCoreProgress } from "./use-core-progress";
 
@@ -122,7 +125,8 @@ function SkipMark() {
   );
 }
 
-type StationState = "done" | "open" | "later";
+/** "skipped" (permission levelTest): every word counted by the level test, not all of them studied. */
+type StationState = "done" | "skipped" | "open" | "later";
 
 interface PlacedStation extends Station {
   title: string;
@@ -220,7 +224,7 @@ function StageRoad({
           <span key={station.topicId}>
             <i
               className={styles.stLink}
-              data-state={station.state}
+              data-state={station.state === "skipped" ? "open" : station.state}
               style={{
                 left: pct(Math.min(x, edge)),
                 width: pct(Math.abs(edge - x)),
@@ -231,7 +235,7 @@ function StageRoad({
             <button
               type="button"
               className={styles.station}
-              data-state={station.state}
+              data-state={station.state === "skipped" ? "open" : station.state}
               style={{ left: pct(cardLeft), top, width: STATION_WIDTH }}
               dir={ar ? "rtl" : "ltr"}
               onClick={() => onStation(station)}
@@ -242,9 +246,11 @@ function StageRoad({
                 <small>
                   {station.state === "done"
                     ? r.stationDone
-                    : station.state === "open"
-                      ? r.stationKnow(station.known, station.total)
-                      : r.stationAfter(views[index]!.set.index)}
+                    : station.state === "skipped"
+                      ? r.stationSkipped
+                      : station.state === "open"
+                        ? r.stationKnow(station.known, station.total)
+                        : r.stationAfter(views[index]!.set.index)}
                 </small>
               </span>
             </button>
@@ -454,10 +460,13 @@ export function WordsRoad({
   isPremiumUser,
   wordStops,
   freeView = null,
+  startingLevel = null,
 }: {
   groups: WordGroupSummary[];
   isPremiumUser: boolean;
   wordStops?: MapWordStops | null;
+  /** profiles.starting_level: where the level test begins (permission levelTest). */
+  startingLevel?: number | null;
   /** Admins only (permission wordsFreeStart): whether they look at the road as someone who has not paid. */
   freeView?: boolean | null;
 }) {
@@ -477,6 +486,13 @@ export function WordsRoad({
     () => new Set(withCoreTwins([...progress.completed], local.passed)),
     [progress.completed, local.passed],
   );
+  // Permission levelTest: what was really learned, with nothing counted by a test.
+  const testOpen = useLevelTestOpen();
+  const studied = useMemo(() => knownCoreWords(progress.completed, 0), [progress.completed]);
+  const studiedTopics = useMemo(
+    () => new Set(withCoreTwins([...progress.completed], 0)),
+    [progress.completed],
+  );
 
   const layout = useMemo(() => layoutRoad(groups), [groups]);
   const byId = useMemo(() => new Map(groups.map((group) => [group.id, group])), [groups]);
@@ -488,6 +504,7 @@ export function WordsRoad({
     stageN: mineN,
     passed: local.passed,
     known,
+    completed: progress.completed,
   });
 
   const [box, setBoxState] = useState<RoadBox | null>(null);
@@ -518,6 +535,9 @@ export function WordsRoad({
   const [station, setStation] = useState<{ id: string; stage: number | null } | null>(null);
   const [asking, setAsking] = useState(false);
   const [placing, setPlacing] = useState(false);
+  const [testing, setTesting] = useState(false);
+  /** Permission levelTest: the stage whose road is open under its row. */
+  const [openStage, setOpenStage] = useState<number | null>(null);
   // A counted stage's quick check (option C): it stays counted, or comes back onto the road.
   const [checking, setChecking] = useState<number | null>(null);
   // The learner's own stage can be jumped (Step 2, «stay in level»): 9 of 10 counts it for them.
@@ -550,9 +570,17 @@ export function WordsRoad({
       setLocal({ celebrated: [...local.celebrated, ...fresh.map((one) => one.n)] });
       return;
     }
-    if (!local.offeredRoad) setAsking(true);
+    if (testOpen) {
+      // From 768px this map is on the page but not shown: the words page offers the test there.
+      const shown = window.matchMedia("(max-width: 767px)").matches;
+      if (shown && !local.offeredTest && currentStage(known)) {
+        setTesting(true);
+        return;
+      }
+      if (oneRoadEasy(userId)) setEasyOffer(oneRoadEasy(userId));
+    } else if (!local.offeredRoad) setAsking(true);
     else if (oneRoadEasy(userId)) setEasyOffer(oneRoadEasy(userId));
-  }, [isLoaded, known, progress.completed, local, setLocal, userId]);
+  }, [isLoaded, known, progress.completed, local, setLocal, userId, testOpen]);
 
   if (!isLoaded || box === null) return <div className={mapStyles.band} aria-hidden="true" />;
 
@@ -572,7 +600,13 @@ export function WordsRoad({
       const counts = stationCounts(group.wordIds, completed);
       const reached = stage.n < mineN || (stage.n === mineN && setIndexNow(stage) >= at);
       const state: StationState =
-        counts.known === counts.total ? "done" : reached ? "open" : "later";
+        counts.known === counts.total
+          ? testOpen && stationCounts(group.wordIds, studiedTopics).known < counts.total
+            ? "skipped"
+            : "done"
+          : reached
+            ? "open"
+            : "later";
       return [
         {
           ...one,
@@ -632,8 +666,12 @@ export function WordsRoad({
             <button key={one} type="button" aria-pressed={box === one} onClick={() => setBox(one)}>
               {cefrLevelCode(one)}
               <small>
-                {inBox.reduce((n, stage) => n + knownInStage(stage, known), 0)} /{" "}
-                {inBox.reduce((n, stage) => n + stage.words.length, 0)}
+                {testOpen
+                  ? r.box[boxNote(one, inBox, mineN, studied)]
+                  : `${inBox.reduce((n, stage) => n + knownInStage(stage, known), 0)} / ${inBox.reduce(
+                      (n, stage) => n + stage.words.length,
+                      0,
+                    )}`}
               </small>
             </button>
           );
@@ -643,7 +681,11 @@ export function WordsRoad({
       <div className={styles.rcard} dir={dir}>
         <SmallRing value={coverage} />
         <div>
-          <b>{r.understand(pctText(coverage))}</b>
+          <b>
+            {testOpen
+              ? r.aboutUnderstand(pctText(Math.round(coverage)))
+              : r.understand(pctText(coverage))}
+          </b>
           <small>{r.boxLine(stages[0]!.n, stages.at(-1)!.n, boxWords)}</small>
         </div>
       </div>
@@ -657,6 +699,12 @@ export function WordsRoad({
         />
       )}
 
+      {testOpen && stages.every((stage) => stageRowState(stage, mineN, studied) === "skipped") && (
+        <p className={styles.rowHint} dir={dir}>
+          {r.skippedHint}
+        </p>
+      )}
+
       {stages.map((stage) => {
         const views = viewsOf(stage);
         const stations = placeStations(stage);
@@ -665,6 +713,34 @@ export function WordsRoad({
           : [];
         const locked = !stage.free && !isPremiumUser;
         const freeFirst = locked && stage.n === free?.stage;
+        const road = (
+          <StageRoad
+            views={views}
+            stations={stations}
+            stops={stageStops}
+            stopState={stopStateOf(stage, views)}
+            onPick={setPicked}
+            onStation={(one) => setStation({ id: one.topicId, stage: stage.n })}
+            freeFirst={freeFirst}
+          />
+        );
+        const rowState = stageRowState(stage, mineN, studied);
+        if (testOpen && rowState !== "mine")
+          return (
+            <section key={stage.n} dir={dir}>
+              <StageRow
+                stage={stage}
+                state={rowState}
+                studied={studied}
+                locked={locked && !freeFirst}
+                open={openStage === stage.n}
+                onOpen={() => setOpenStage(openStage === stage.n ? null : stage.n)}
+                onCheck={stage.n <= local.passed ? () => setChecking(stage.n) : undefined}
+              >
+                {road}
+              </StageRow>
+            </section>
+          );
         return (
           <section key={stage.n}>
             <div className={styles.sbanner} dir={dir}>
@@ -695,15 +771,7 @@ export function WordsRoad({
                 </span>
               )}
             </div>
-            <StageRoad
-              views={views}
-              stations={stations}
-              stops={stageStops}
-              stopState={stopStateOf(stage, views)}
-              onPick={setPicked}
-              onStation={(one) => setStation({ id: one.topicId, stage: stage.n })}
-              freeFirst={freeFirst}
-            />
+            {road}
           </section>
         );
       })}
@@ -715,12 +783,14 @@ export function WordsRoad({
             const group = byId.get(id);
             if (!group) return null;
             const counts = stationCounts(group.wordIds, completed);
+            const skipped =
+              testOpen && stationCounts(group.wordIds, studiedTopics).known < counts.total;
             return (
               <button
                 key={id}
                 type="button"
                 className={styles.station}
-                data-state={counts.known === counts.total ? "done" : "open"}
+                data-state={counts.known === counts.total && !skipped ? "done" : "open"}
                 onClick={() => setStation({ id, stage: null })}
               >
                 <span className={styles.pic} style={{ background: toneOf(id) }} />
@@ -728,7 +798,9 @@ export function WordsRoad({
                   <b>{ar ? group.titleAr || group.title : group.title}</b>
                   <small>
                     {counts.known === counts.total
-                      ? r.stationDone
+                      ? skipped
+                        ? r.stationSkipped
+                        : r.stationDone
                       : r.stationKnow(counts.known, counts.total)}
                   </small>
                 </span>
@@ -738,7 +810,11 @@ export function WordsRoad({
         </div>
       )}
 
-      <button type="button" className={styles.again} onClick={() => setPlacing(true)}>
+      <button
+        type="button"
+        className={styles.again}
+        onClick={() => (testOpen ? setTesting(true) : setPlacing(true))}
+      >
         {r.placeAgain}
       </button>
       {freeView !== null && <FreeViewSwitch on={freeView} to="words" />}
@@ -760,6 +836,19 @@ export function WordsRoad({
           completed={completed}
           locked={!byId.get(station.id)!.isFree && !isPremiumUser}
           onClose={() => setStation(null)}
+        />
+      )}
+
+      {testing && (
+        <LevelTestHost
+          startingLevel={startingLevel}
+          progress={progress}
+          onClose={(passed) => {
+            setTesting(false);
+            if (passed === null) return;
+            setOpenStage(null);
+            setBox(boxOfStage(Math.min(10, passed + 1)));
+          }}
         />
       )}
 

@@ -11,6 +11,7 @@ import { getLocale } from "@/lib/i18n/get-locale";
 import { getLearnLanguage } from "@/lib/learn-language-server";
 import { fetchProgressCached } from "@/lib/progress/cached";
 import { todayLocalISODate } from "@/lib/progress/streak";
+import { rulesLevel } from "@/lib/level-test/reading";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { wordStopFromParam } from "@/lib/word-stops";
 import { wordStopStrings } from "@/lib/word-stops/strings";
@@ -94,7 +95,10 @@ export default async function TodayRulePage({
 
   const progress = await fetchProgressCached(todayISO).catch(() => null);
   // The German course starts at A1 for everyone: the starting level is an English one.
-  const level = language === "de" ? 1 : (progress?.startingLevel ?? 1);
+  const level =
+    language === "de"
+      ? 1
+      : rulesLevel(features.rollouts.levelTest, user?.levelTest, progress?.startingLevel);
   const dailyMode = daily === "1";
   const redoMode = redo === "1";
   const fromStory =

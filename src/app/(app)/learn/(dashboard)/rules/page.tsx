@@ -10,6 +10,7 @@ import { getLocale } from "@/lib/i18n/get-locale";
 import { getLearnLanguage } from "@/lib/learn-language-server";
 import { fetchProgressCached } from "@/lib/progress/cached";
 import { todayLocalISODate } from "@/lib/progress/streak";
+import { rulesLevel } from "@/lib/level-test/reading";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { fetchLearnerRuleStates, isMissingRulesSchema } from "@/lib/supabase/queries/learner-rules";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
@@ -53,7 +54,10 @@ export default async function RulesPage() {
         states,
         today: todayISO,
         // The German course starts at A1 for everyone: the starting level is an English one.
-        level: language === "de" ? 1 : (progress?.startingLevel ?? 1),
+        level:
+          language === "de"
+            ? 1
+            : rulesLevel(features.rollouts.levelTest, user.levelTest, progress?.startingLevel),
         locale,
         preview: admin,
         language,

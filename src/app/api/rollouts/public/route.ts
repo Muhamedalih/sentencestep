@@ -16,6 +16,7 @@ export async function GET() {
     {
       shortFirstRun: { share: visitorShare(config.shortFirstRun) },
       welcomeV2: { share: visitorShare(config.welcomeV2) },
+      fiveLevels: { share: visitorShare(config.fiveLevels) },
     },
     {
       headers: {

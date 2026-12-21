@@ -11,6 +11,7 @@ import { fetchProgressCached } from "@/lib/progress/cached";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { sentenceReviewPending } from "@/lib/sentence-bank/quest";
 import { SENTENCE_REVIEW_HREF } from "@/lib/sentence-bank/review";
+import { cefrReading } from "@/lib/level-test/reading";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { loadTodayNext, loadTodayWeek } from "@/lib/today/load";
 import { hasMoreTodayWords } from "@/lib/today/session-words-load";
@@ -52,7 +53,7 @@ export default async function TodayEndPage({
       isPremium: premium,
       admin,
       hybridOffers: features.rollouts.hybridOffers,
-      cefrLevels: features.rollouts.cefrLevels,
+      cefrLevels: cefrReading(features.rollouts, user?.fiveLevel),
       passagesEnabled: features.passages.enabled,
       scene: features.rollouts.dailyScene,
     }),
@@ -84,7 +85,7 @@ export default async function TodayEndPage({
       isPremium: premium,
       admin,
       hybridOffers: features.rollouts.hybridOffers,
-      cefrLevels: features.rollouts.cefrLevels,
+      cefrLevels: cefrReading(features.rollouts, user?.fiveLevel),
       passagesEnabled: features.passages.enabled,
     }).catch(() => false),
   ]);

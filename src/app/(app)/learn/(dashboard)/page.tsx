@@ -457,6 +457,7 @@ export default async function LearnHomePage({
             groups={wordsFirstGroups}
             isPremiumUser={wordsAccess ? wordsAccess.premium : isPremiumUser}
             freeView={wordsAccess?.adminView ?? null}
+            startingLevel={initialProgress?.startingLevel ?? null}
             // The grammar stops between the word parts: a finished stop is a rule of the rule course.
             wordStops={
               features.rollouts.wordStops && features.rollouts.dailyRule

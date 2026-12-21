@@ -157,6 +157,8 @@ export const ROLLOUT_IDS = [
   "wordsOneRoad",
   "wordsReview",
   "wordsFreeStart",
+  "levelTest",
+  "fiveLevels",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -2017,6 +2019,35 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "The number of words waiting is never shown, only the day's 10.",
       "Approved mock-up: reports/words-review-fsrs-mockup-2026-12-21/index.html.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  levelTest: {
+    id: "levelTest",
+    audience: "learner",
+    title:
+      "Words: the real level test, its report, and the road that starts at the learner's stage",
+    description:
+      "The first time a learner opens the words, a short adaptive test is offered in place of the 12-word check: 11 questions, about 4 minutes (meanings, grammar, matching, listening, a sentence to complete, two sentences heard and written letter by letter, one read aloud with the microphone, which can be skipped). A complete beginner gets 6 easy ones and writes a first sentence over its letters; if they know more than they said, the other questions follow. Every answer decides the next question. The report says which stage of the words road to start in, how many of the 1,000 words they know, and how grammar, listening, writing and speaking went, and can move the whole site to the level that fits. The road then opens on the learner's own stage; the stages before it read «تجاوزته» («you passed it») instead of 400/400, and each can be checked or studied. A free first station that is not finished moves with a newer result.",
+    notes: [
+      "Needs wordsOneRoad, core1000 and wordLadder open to the same people. Learners whose interface is not Arabic keep the 12-word check until the questions are translated.",
+      "Nothing new is stored in a table: the result (user_metadata.level_test, core_level) and the level chosen (five_level) stay on the account beside the display name; the answers go to word_attempts like the check's.",
+      "On 3,366 simulated learners 87% land on their own stage or the one beside it, 96% after the first two stations.",
+      "Approved mock-up: reports/level-test-mockup-2026-12-22/v4.html.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  fiveLevels: {
+    id: "fiveLevels",
+    audience: "visitor",
+    title: "First run: five levels described by what the learner can do, then a three-month page",
+    description:
+      "In a new visitor's first run (Arabic interface, learning English) the three levels become five cards, each saying what someone at that level can do («I can order in a restaurant and ask the way»); the chosen card opens to show how much of the site is at that level, with four of its series. The tips page after it becomes «what you can do in three months»: 5 or 10 words a day, the staircase climbing to the stage that reaches, and how many sentences they will have heard and written. The first lesson then opens as before.",
+    notes: [
+      "Admins only: nobody is given it; try it yourself by opening the home page signed out with ?levels=new (and ?levels=old to go back). The choice is kept in this browser.",
+      "A share of visitors: that percentage of NEW visitors get it, picked at random once and kept.",
+      "The five are kept over the site's three stored levels (1 to 3 are Beginner, 4 Intermediate, 5 Advanced); the third opens on the A2 series and texts first.",
+      "The numbers of sentences are counted from the published content once a day and rounded down.",
+      "Approved mock-up: reports/level-test-mockup-2026-12-22/v4.html.",
     ],
   },
   welcomeV2: {

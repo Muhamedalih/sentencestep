@@ -83,9 +83,18 @@ export async function isFreeStartWord(groupId: string, wordId: string): Promise<
   return isFreeStartSet(await getWordsAccess(), groupId, 1);
 }
 
+/** The five words of the free station in a stage are all known: it was used, and stays where it is. */
+function stationDone(stage: number, completed: ReadonlySet<string>): boolean {
+  const words = coreStage(stage)?.parts[0]?.sets[0]?.words ?? [];
+  const learned = knownCoreWords(completed, 0);
+  return words.length > 0 && words.every((word) => learned.has(word.id));
+}
+
 /**
- * Gives the learner their free station, once: the first stage it was given in stays, whatever a later
- * check says. Answers the stage, or null when there is nothing to give (paid, signed out, stages 1-2).
+ * Gives the learner their free station: the first stage it was given in stays, whatever a later check
+ * says. With permission levelTest it moves with a newer result until its five words are learned, so a
+ * test taken again never leaves it in a stage too hard for them. Answers the stage, or null when there is
+ * nothing to give (paid, signed out, stages 1-2).
  */
 export async function giveFreeStart(passed: number): Promise<number | null> {
   const level = Number.isInteger(passed) ? Math.max(0, Math.min(CORE_STAGE_COUNT, passed)) : 0;
@@ -96,16 +105,20 @@ export async function giveFreeStart(passed: number): Promise<number | null> {
   ]);
   if (!features.rollouts.wordsFreeStart || access.premium || !user) return null;
   if (access.preview) return ownPaidStage(user.id, level);
-  if (user.coreFree) return user.coreFree;
-  if (!isServiceRoleConfigured()) return null;
+  const follows = features.rollouts.levelTest;
+  if (user.coreFree && !follows) return user.coreFree;
+  if (!isServiceRoleConfigured()) return user.coreFree ?? null;
   const stage = await ownPaidStage(user.id, level);
-  if (stage === null) return null;
+  if (stage === null) return user.coreFree ?? null;
   const auth = createServiceRoleClient().auth.admin;
   // The token may be older than the account: the account decides.
   const { data, error } = await auth.getUserById(user.id);
   if (error) throw error;
   const given: unknown = data.user.app_metadata?.core_free;
-  if (typeof given === "number") return given;
+  if (typeof given === "number") {
+    if (!follows || given === stage) return given;
+    if (stationDone(given, new Set(await fetchWordProgress(user.id)))) return given;
+  }
   const { error: failed } = await auth.updateUserById(user.id, {
     app_metadata: { core_free: stage },
   });
