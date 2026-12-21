@@ -23,6 +23,7 @@ test("two accounts on one phone never share a level, and the guest sees neither"
     offered: false,
     celebrated: [],
     offeredRoad: false,
+    offeredTest: false,
   });
   assert.equal(readCoreLocal(null).passed, 0);
 });

@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 
 import { PASSAGE_EXAMS } from "@/data/passages/exams";
+import { getCefrReading } from "@/lib/level-test/reading-server";
 import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
 import type { EffectiveFeatures } from "@/lib/features/config";
@@ -29,7 +30,7 @@ async function viewer(userId: string, features: EffectiveFeatures) {
     isPremium,
     admin,
     hybridOffers: features.rollouts.hybridOffers,
-    cefrLevels: features.rollouts.cefrLevels,
+    cefrLevels: await getCefrReading(),
     passagesEnabled: features.passages.enabled,
   };
 }

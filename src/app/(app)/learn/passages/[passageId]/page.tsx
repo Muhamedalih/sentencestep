@@ -27,6 +27,7 @@ import { arrangedExam } from "@/lib/passages/exam";
 import { localizePassage } from "@/lib/passages/localize";
 import { resumeSectionIndex } from "@/lib/passages/progress";
 import { fetchPassage, fetchPassageProgress, fetchPassageSummaries } from "@/lib/passages/queries";
+import { getCefrReading } from "@/lib/level-test/reading-server";
 import { dayEpisodes, episodeOf, episodeStripFor } from "@/lib/passages/series";
 import { episodeSaleFor, seriesStagesFor } from "@/lib/passages/series-guess-load";
 import { seasonEndFor } from "@/lib/passages/season-end-load";
@@ -61,10 +62,11 @@ export async function generateMetadata({
 }
 
 /** Whether this series episode is of the series the learner's day is made of. */
-async function isOwnLevelEpisode(passageId: string, cefrLevels: boolean): Promise<boolean> {
-  const [episodes, { startingLevel }] = await Promise.all([
+async function isOwnLevelEpisode(passageId: string): Promise<boolean> {
+  const [episodes, { startingLevel }, cefrLevels] = await Promise.all([
     viewerSeriesEpisodes(),
     fetchProgressCached(todayLocalISODate()),
+    getCefrReading(),
   ]);
   return dayEpisodes(episodes, startingLevel, false, cefrLevels).upcoming.some(
     (one) => one.id === passageId,
@@ -295,7 +297,7 @@ export default async function PassageReaderPage({
           features.rollouts.dailyScene &&
           user &&
           episodeOf(passage.id, locale) &&
-          (canOpenPremium || (await isOwnLevelEpisode(passage.id, features.rollouts.cefrLevels)))
+          (canOpenPremium || (await isOwnLevelEpisode(passage.id)))
             ? { href: "/learn/today/scene", scene: true }
             : await todayNextLink(
                 features.rollouts.todaySession,

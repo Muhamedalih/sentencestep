@@ -13,7 +13,10 @@ import { getRolloutConfig } from "@/lib/rollouts/queries";
 export async function GET() {
   const config = await getRolloutConfig();
   return NextResponse.json(
-    { shortFirstRun: { share: visitorShare(config.shortFirstRun) } },
+    {
+      shortFirstRun: { share: visitorShare(config.shortFirstRun) },
+      fiveLevels: { share: visitorShare(config.fiveLevels) },
+    },
     {
       headers: {
         "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=300",

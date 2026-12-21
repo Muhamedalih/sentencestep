@@ -5,6 +5,7 @@ import { getWordsAccess } from "@/lib/core-1000/free-start";
 import { CORE_STAGE_COUNT } from "@/lib/core-1000/model";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
+import { getOwnStartingLevel } from "@/lib/level-test/own-level";
 
 export const generateMetadata = () => pageMetadata("The Core: 1,000 words");
 
@@ -21,16 +22,21 @@ export default async function CorePathPage({
 }: {
   searchParams: Promise<{ stage?: string }>;
 }) {
-  if (!(await getEffectiveFeatures()).rollouts.core1000) notFound();
+  const { rollouts } = await getEffectiveFeatures();
+  if (!rollouts.core1000) notFound();
   const { stage } = await searchParams;
   const n = Number(stage);
-  const access = await getWordsAccess();
+  const [access, startingLevel] = await Promise.all([
+    getWordsAccess(),
+    rollouts.levelTest ? getOwnStartingLevel() : null,
+  ]);
   return (
     <CorePath
       key={stage ?? "mine"}
       initialStage={Number.isInteger(n) && n >= 1 && n <= CORE_STAGE_COUNT ? n : null}
       canPremium={access.premium}
       freeView={access.adminView}
+      startingLevel={startingLevel}
     />
   );
 }

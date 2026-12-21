@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
 
+import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useProgress } from "@/hooks/use-progress";
@@ -19,6 +21,12 @@ import { isMarketingHomePath } from "@/lib/i18n/locales";
 import { useLearnChoice, useLearnStepDone } from "@/lib/learn-choice";
 import { cefrTierCode, tierSupportLabel } from "@/lib/levels";
 import { STARTING_LEVEL_TIERS, type PlacementTier } from "@/lib/progress/starting-level";
+import { fiveLevel } from "@/lib/level-test/levels";
+import { readTier, writeTier } from "@/lib/level-test/saved";
+import { useFiveLevels } from "@/lib/level-test/visitor-browser";
+
+/** Permission fiveLevels: loaded only for a visitor who gets it (it carries the series' drawings). */
+const LevelChooser = dynamic(() => import("@/components/level-test/level-chooser"), { ssr: false });
 
 const TIER_BODY_KEY = {
   beginner: "beginnerBody",
@@ -90,6 +98,8 @@ export function StartingLevelOnboarding() {
     introContinued,
   } = useGetStartedStep();
   const pathname = usePathname();
+  const fiveOpen = useFiveLevels();
+  const userId = useAuthUserId();
   // A visitor who chose German in the first step gets the same questions and opening as an English learner, worded for German.
   const germanChoice = useLearnChoice() === "de";
   // The "cefrLevels" permission: each English level shows its CEFR code (A1–A2 / B1 / B2).
@@ -143,6 +153,20 @@ export function StartingLevelOnboarding() {
     setPendingDifficulty(difficulty);
     if (firstRunVariant) void trackOnboardingLevelAction(level, firstRunVariant).catch(() => {});
     setForceLevelStep(false);
+  }
+
+  // Permission fiveLevels: five levels said in what the learner can do, over the same three stored ones.
+  if (fiveOpen && isShort && locale === "ar" && !germanChoice) {
+    return (
+      <LevelChooser
+        chosen={forceLevelStep ? readTier(userId) : null}
+        onDone={(tier) => {
+          const { difficulty, startingLevel: level } = fiveLevel(tier);
+          writeTier(userId, tier);
+          handleSelect(difficulty, level);
+        }}
+      />
+    );
   }
 
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -14,6 +14,7 @@ import {
   CORE_FREE_STAGES,
   CORE_STAGE_COUNT,
   coreStage,
+  knownCoreWords,
   setHref,
   type CoreSet,
 } from "@/lib/core-1000/model";
@@ -39,6 +40,7 @@ export function useFreeStart({
   stageN,
   passed,
   known,
+  completed,
 }: {
   isPremiumUser: boolean;
   isLoaded: boolean;
@@ -46,8 +48,13 @@ export function useFreeStart({
   stageN: number;
   passed: number;
   known: ReadonlySet<string>;
+  /** The words finished, with none counted by a test. */
+  completed: ReadonlySet<string>;
 }): { free: FreeStart | undefined; start: (passed: number) => Promise<void> } {
-  const open = useFeatures().rollouts.wordsFreeStart && !isPremiumUser;
+  const { rollouts } = useFeatures();
+  const open = rollouts.wordsFreeStart && !isPremiumUser;
+  /** Permission levelTest: the station moves with a newer result until its words are learned. */
+  const follows = rollouts.levelTest;
   const signedIn = Boolean(useAuthUserId());
   const account = useAccountCoreFree();
   const [given, setGiven] = useState<number | null>(null);
@@ -55,15 +62,24 @@ export function useFreeStart({
   const askedFor = useRef<number | null>(null);
   const stage = given ?? account;
 
+  const words = stage === null ? [] : (coreStage(stage)?.parts[0]?.sets[0]?.words ?? []);
+  // A stage the test counted later is not a station that was learned.
+  const learned = useMemo(
+    () => (follows ? knownCoreWords(completed, 0) : known),
+    [follows, completed, known],
+  );
+  const done = words.length > 0 && words.every((word) => learned.has(word.id));
+  const settled = stage !== null && (!follows || done || stage === stageN);
+
   useEffect(() => {
-    if (!open || !signedIn || !isLoaded || account !== null) return;
+    if (!open || !signedIn || !isLoaded || settled) return;
     if (stageN <= CORE_FREE_STAGES || stageN > CORE_STAGE_COUNT) return;
     if (askedFor.current === stageN) return;
     askedFor.current = stageN;
     void giveFreeStartAction(passed)
       .then((n) => n !== null && setGiven(n))
       .catch(() => undefined);
-  }, [open, signedIn, isLoaded, account, stageN, passed]);
+  }, [open, signedIn, isLoaded, settled, stageN, passed]);
 
   /** Straight from the level check into the free station. */
   const start = useCallback(
@@ -78,11 +94,7 @@ export function useFreeStart({
   );
 
   if (!open) return { free: undefined, start };
-  const words = stage === null ? [] : (coreStage(stage)?.parts[0]?.sets[0]?.words ?? []);
-  return {
-    free: { stage, done: words.length > 0 && words.every((word) => known.has(word.id)) },
-    start,
-  };
+  return { free: { stage, done }, start };
 }
 
 /** On the level check's result: the station that is free, with its five words. */

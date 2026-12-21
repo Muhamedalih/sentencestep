@@ -508,6 +508,8 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       wordsOneRoad: false,
       wordsReview: false,
       wordsFreeStart: false,
+      levelTest: false,
+      fiveLevels: false,
       sceneWordsCalm: false,
       payPagesV2: false,
       payPagesSimple: false,

@@ -4,6 +4,7 @@ import { BookOpen } from "lucide-react";
 
 import { CoreWordsShelf } from "@/components/words/core-words-shelf";
 import { CoreCardSlot } from "@/components/core-1000/core-card-slot";
+import { LevelTestOffer } from "@/components/level-test/level-test-offer";
 import { WordsMapView } from "@/components/words/map/words-map-view";
 import { WordsHubHeader } from "@/components/words/words-hub-header";
 import { WordsBanner } from "@/components/words/words-banner";
@@ -25,6 +26,7 @@ import { getDraftWordGroupSummaries, getWordGroupSummaries } from "@/lib/word-li
 import { viewerChosenLevel } from "@/lib/progress/chosen-level";
 import { getLearnerToday } from "@/lib/word-mastery/access";
 import { availableTabs, parseListsTab, showsTabs } from "@/lib/words-hub/tabs";
+import { getOwnStartingLevel } from "@/lib/level-test/own-level";
 import { loadWordsMap } from "@/lib/words-map/load";
 
 /**
@@ -109,6 +111,10 @@ export async function WordsHubPage({
       <>
         {/* «الأساس: أهم 1000 كلمة» (permission core1000) stands first; the topics follow it as enrichment. */}
         {features.rollouts.core1000 && !german && <CoreCardSlot className="mt-5" />}
+        {/* The level test (permission levelTest), offered once on the first visit to the words. */}
+        {features.rollouts.levelTest && !german && user && (
+          <LevelTestOffer startingLevel={await getOwnStartingLevel()} />
+        )}
         {features.rollouts.wordsBanner
           ? // The banner (permission wordsBanner) takes the review strip's place; its button goes where the strip's did.
             groups.length > 0 && (

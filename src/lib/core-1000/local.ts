@@ -19,9 +19,20 @@ export interface CoreLocal {
    * `offered`, so a learner who saw the old 40-word check is offered the new one once too.
    */
   offeredRoad: boolean;
+  /**
+   * The level test (permission levelTest) was offered: kept apart again, so a learner with only a result
+   * of the check before it is offered the test once too.
+   */
+  offeredTest: boolean;
 }
 
-const EMPTY: CoreLocal = { passed: 0, offered: false, celebrated: [], offeredRoad: false };
+const EMPTY: CoreLocal = {
+  passed: 0,
+  offered: false,
+  celebrated: [],
+  offeredRoad: false,
+  offeredTest: false,
+};
 
 /** `owner`: the signed-in learner's id, or null for a guest. */
 export function readCoreLocal(owner: string | null): CoreLocal {
@@ -33,6 +44,7 @@ export function readCoreLocal(owner: string | null): CoreLocal {
       passed: Number.isInteger(value.passed) ? Math.max(0, Math.min(10, value.passed!)) : 0,
       offered: value.offered === true,
       offeredRoad: value.offeredRoad === true,
+      offeredTest: value.offeredTest === true,
       celebrated: Array.isArray(value.celebrated)
         ? value.celebrated.filter((n): n is number => Number.isInteger(n))
         : [],

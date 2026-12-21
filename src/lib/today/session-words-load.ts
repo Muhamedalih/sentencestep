@@ -1,3 +1,4 @@
+import type { CefrReading } from "@/lib/level-test/reading";
 import { getLessonById } from "@/lib/content";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { fetchPassage } from "@/lib/passages/queries";
@@ -53,7 +54,7 @@ export async function loadLinkedWords(args: {
   admin: boolean;
   hybridOffers: boolean;
   /** The "cefrLevels" permission (see passageStartIndex). */
-  cefrLevels?: boolean;
+  cefrLevels?: CefrReading;
   passagesEnabled: boolean;
 }): Promise<LinkedWords> {
   const { locale } = args;

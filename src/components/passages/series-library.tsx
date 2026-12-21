@@ -10,7 +10,9 @@ import { PhoneLevelBar } from "@/components/passages/phone-level-bar";
 import { SeriesAdminPreview } from "@/components/passages/series-admin-preview";
 import { SeriesIntro } from "@/components/passages/series-intro";
 import type { SeriesPreview } from "@/components/passages/series-stage-props";
+import { useAccountLevel } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
+import { cefrReading } from "@/lib/level-test/reading";
 import { useLocale } from "@/components/providers/locale-provider";
 import { EPISODE_CROPS, SERIES_ART } from "@/lib/passages/series-art";
 import { passageStatus } from "@/lib/passages/progress";
@@ -89,7 +91,8 @@ export function SeriesLibrary({
   const textDir = locale === "ar" ? "rtl" : "ltr";
   const progressById = new Map(progress.map((entry) => [entry.passageId, entry]));
   const { rollouts } = useFeatures();
-  const shelves = seriesForLearner(series, startingLevel, rollouts.cefrLevels);
+  const { tier } = useAccountLevel();
+  const shelves = seriesForLearner(series, startingLevel, cefrReading(rollouts, tier));
   const [chosenId, setChosenId] = useState<string | null>(null);
   // Permission microMotion: the episode whose tile has grown to show its title and Start button.
   const [openEpisode, setOpenEpisode] = useState<string | null>(null);

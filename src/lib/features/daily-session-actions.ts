@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { after } from "next/server";
 
 import type { ReviewWord } from "@/components/learning/word-review-session";
+import { getCefrReading } from "@/lib/level-test/reading-server";
 import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
 import { awardEventBadge } from "@/lib/features/badge-service";
@@ -133,7 +134,7 @@ export async function fetchTodayWordsAction(size: number, more = false): Promise
       isPremium: premium,
       admin,
       hybridOffers: features.rollouts.hybridOffers,
-      cefrLevels: features.rollouts.cefrLevels,
+      cefrLevels: await getCefrReading(),
       passagesEnabled: features.passages.enabled,
     });
     const { story, passage } = more ? sessionLeftovers({ ...linked, size }) : linked;

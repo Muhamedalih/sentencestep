@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { useLocale } from "@/components/providers/locale-provider";
 import { MapIcon } from "@/components/home-maps/icons";
+import { LevelTestHost, useLevelTestOpen } from "@/components/level-test/level-test-host";
 import {
   CORE,
   CORE_STAGE_COUNT,
@@ -14,6 +15,7 @@ import {
   coverageAfterStage,
   coverageOf,
   currentStage,
+  knownCoreWords,
   knownInStage,
   stageHref,
   stageSets,
@@ -21,13 +23,17 @@ import {
   type CoreStage,
 } from "@/lib/core-1000/model";
 import { freeStrings } from "@/lib/core-1000/free-strings";
+import { BOX_STAGES, boxOfStage, type RoadBox } from "@/lib/core-1000/one-road";
+import { roadStrings } from "@/lib/core-1000/road-strings";
 import { coreStrings, pctText } from "@/lib/core-1000/strings";
+import { cefrLevelCode } from "@/lib/levels";
 
 import { CoreCard } from "./core-card";
 import { CoreFinish } from "./core-finish";
 import { CorePlacement } from "./core-placement";
 import { CoreSheet } from "./core-sheet";
 import { FreeViewSwitch, useFreeStart } from "./free-start";
+import { StageRow, boxNote, stageRowState } from "./stage-row";
 import styles from "./core.module.css";
 import { useCoreProgress } from "./use-core-progress";
 
@@ -40,6 +46,22 @@ const NOW_ROOM = 46;
 const FIRST = 98;
 const pct = (x: number) => `${((x / WIDTH) * 100).toFixed(2)}%`;
 
+/** A set counted without being studied (permission levelTest): two arrows, not a tick. */
+function Skip() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M5 7l5 5-5 5M12 7l5 5-5 5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function Check() {
   return <MapIcon name="check" size={26} />;
 }
@@ -49,12 +71,15 @@ function Road({
   views,
   onPick,
   freeFirst,
+  skips = false,
 }: {
   stage: CoreStage;
   views: CoreSetView[];
   onPick: (view: CoreSetView) => void;
   /** The stage is locked but its first set is free (permission wordsFreeStart). */
   freeFirst: boolean;
+  /** Permission levelTest: a set nobody studied is marked as skipped, not as done. */
+  skips?: boolean;
 }) {
   const { locale } = useLocale();
   const s = coreStrings(locale);
@@ -147,7 +172,9 @@ function Road({
               aria-label={label}
               onClick={() => onPick(view)}
             >
-              {state === "done" || state === "auto" ? (
+              {skips && state === "auto" ? (
+                <Skip />
+              ) : state === "done" || state === "auto" ? (
                 <Check />
               ) : state === "now" ? (
                 <span className={styles.nw}>{set.index}</span>
@@ -189,18 +216,29 @@ export function CorePath({
   initialStage,
   canPremium,
   freeView = null,
+  startingLevel = null,
 }: {
   initialStage: number | null;
   canPremium: boolean;
   /** Admins only (permission wordsFreeStart): whether they look at the path as someone who has not paid. */
   freeView?: boolean | null;
+  /** profiles.starting_level: where the level test begins (permission levelTest). */
+  startingLevel?: number | null;
 }) {
   const { locale } = useLocale();
   const s = coreStrings(locale);
+  const r = roadStrings(locale);
   const ar = locale === "ar";
   const dir = ar ? "rtl" : "ltr";
   const router = useRouter();
-  const { isLoaded, completed, known, local, setLocal } = useCoreProgress();
+  const progress = useCoreProgress();
+  const { isLoaded, completed, known, local, setLocal } = progress;
+  // Permission levelTest: what was really learned, with nothing counted by a test.
+  const testOpen = useLevelTestOpen();
+  const studied = useMemo(() => knownCoreWords(completed, 0), [completed]);
+  const [testing, setTesting] = useState(false);
+  const [checking, setChecking] = useState<number | null>(null);
+  const [pickedBox, setPickedBox] = useState<RoadBox | null>(null);
   const [view, setView] = useState<"stage" | "all">("stage");
   const [picked, setPicked] = useState<CoreSetView | null>(null);
   const [asking, setAsking] = useState(false);
@@ -219,6 +257,7 @@ export function CorePath({
     stageN: mine?.n ?? CORE_STAGE_COUNT + 1,
     passed: local.passed,
     known,
+    completed,
   });
   const freeFirst = locked && stage.n === free?.stage;
   const views = useMemo(
@@ -247,9 +286,13 @@ export function CorePath({
       setLocal({ celebrated: [...local.celebrated, ...fresh.map((one) => one.n)] });
       return;
     }
+    if (testOpen) {
+      if (!local.offeredTest && currentStage(known)) setTesting(true);
+      return;
+    }
     const started = CORE_WORDS.some((word) => completed.has(word.id));
     if (!local.offered && !started && local.passed === 0) setAsking(true);
-  }, [isLoaded, known, completed, local, setLocal]);
+  }, [isLoaded, known, completed, local, setLocal, testOpen]);
 
   const keepResult = (passed: number) => {
     const celebrated = CORE.filter((one) => one.n <= passed).map((one) => one.n);
@@ -263,32 +306,121 @@ export function CorePath({
   const coverage = coverageOf(known);
   const from = coverageAfterStage(stage.n - 1);
   const to = coverageAfterStage(stage.n);
+  const road = (
+    <>
+      <div className={styles.sbanner} dir={dir}>
+        <div className={styles.t}>
+          <b>{s.stageTitle(stage.n, ar ? stage.titleAr : stage.title)}</b>
+          <small>
+            {freeFirst
+              ? freeStrings(locale).banner
+              : `${s.stageMeta}${locked ? ` · ${s.premium}` : ""}`}
+          </small>
+        </div>
+        <span className={styles.pc}>
+          {pctText(from)} → {pctText(to)}
+        </span>
+      </div>
+      <Road stage={stage} views={views} onPick={setPicked} freeFirst={freeFirst} skips={testOpen} />
+    </>
+  );
+
+  // Permission levelTest: the three level boxes, the stages of one as rows, and the road of the stage picked
+  // (the learner's own at first): side by side on a laptop.
+  const mineN = mine?.n ?? CORE_STAGE_COUNT + 1;
+  const box = pickedBox ?? boxOfStage(stage.n);
+  const boxStages = BOX_STAGES[box].map((n) => CORE[n - 1]!);
+  const levels = testOpen && (
+    <div aria-busy={!isLoaded}>
+      <div className={styles.boxes} dir="ltr">
+        {([1, 2, 3] as const).map((one) => (
+          <button
+            key={one}
+            type="button"
+            aria-pressed={box === one}
+            onClick={() => setPickedBox(one)}
+          >
+            <b>{cefrLevelCode(one)}</b>
+            <small>
+              {isLoaded
+                ? r.box[
+                    boxNote(
+                      one,
+                      BOX_STAGES[one].map((n) => CORE[n - 1]!),
+                      mineN,
+                      studied,
+                    )
+                  ]
+                : "\u00a0"}
+            </small>
+          </button>
+        ))}
+      </div>
+      {isLoaded && (
+        <div className={styles.cols} dir={dir}>
+          <div>
+            {boxStages.every((one) => stageRowState(one, mineN, studied) === "skipped") && (
+              <p className={styles.rowHint}>{r.skippedHint}</p>
+            )}
+            {boxStages.map((one) => (
+              <StageRow
+                key={one.n}
+                stage={one}
+                state={stageRowState(one, mineN, studied)}
+                studied={studied}
+                locked={!one.free && !canPremium && one.n !== free?.stage}
+                open={one.n === stage.n}
+                onOpen={() => {
+                  setPickedBox(null);
+                  router.replace(stageHref(one.n), { scroll: false });
+                }}
+                onCheck={one.n <= local.passed ? () => setChecking(one.n) : undefined}
+              />
+            ))}
+            <p className={styles.rowHint}>{r.aboutUnderstand(pctText(Math.round(coverage)))}</p>
+            <button type="button" className={styles.again} onClick={() => setTesting(true)}>
+              {r.placeAgain}
+            </button>
+          </div>
+          {boxOfStage(stage.n) === box && (
+            <div className={styles.colRoad} dir="ltr">
+              {road}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
 
   return (
-    <div className={`${styles.root} ${styles.page}`}>
+    <div className={`${styles.root} ${styles.page}`} data-wide={testOpen ? "" : undefined}>
       <div className={styles.head} dir={dir}>
         <Link href="/learn/word-lists" prefetch={false}>
           {ar ? "›" : "‹"} {s.short}
         </Link>
       </div>
-      <nav className={styles.tabs} dir={dir} aria-label={s.title}>
-        <button
-          type="button"
-          data-on={view === "stage" ? "" : undefined}
-          onClick={() => setView("stage")}
-        >
-          {s.stageTab(stage.n)}
-        </button>
-        <button
-          type="button"
-          data-on={view === "all" ? "" : undefined}
-          onClick={() => setView("all")}
-        >
-          {s.allStages}
-        </button>
-      </nav>
+      {!testOpen && (
+        <nav className={styles.tabs} dir={dir} aria-label={s.title}>
+          <button
+            type="button"
+            data-on={view === "stage" ? "" : undefined}
+            onClick={() => setView("stage")}
+          >
+            {s.stageTab(stage.n)}
+          </button>
+          <button
+            type="button"
+            data-on={view === "all" ? "" : undefined}
+            onClick={() => setView("all")}
+          >
+            {s.allStages}
+          </button>
+        </nav>
+      )}
 
-      {view === "all" ? (
+      {testOpen ? (
+        levels
+      ) : view === "all" ? (
         <div className={styles.stages}>
           <CoreCard />
           {CORE.map((one) => {
@@ -322,20 +454,7 @@ export function CorePath({
         </div>
       ) : (
         <>
-          <div className={styles.sbanner} dir={dir}>
-            <div className={styles.t}>
-              <b>{s.stageTitle(stage.n, ar ? stage.titleAr : stage.title)}</b>
-              <small>
-                {freeFirst
-                  ? freeStrings(locale).banner
-                  : `${s.stageMeta}${locked ? ` · ${s.premium}` : ""}`}
-              </small>
-            </div>
-            <span className={styles.pc}>
-              {pctText(from)} → {pctText(to)}
-            </span>
-          </div>
-          <Road stage={stage} views={views} onPick={setPicked} freeFirst={freeFirst} />
+          {road}
           <div className={styles.legend} dir={dir}>
             <span>
               <i style={{ background: "var(--c-ok)" }} />
@@ -369,6 +488,32 @@ export function CorePath({
           completed={completed}
           free={free}
           onClose={() => setPicked(null)}
+        />
+      )}
+
+      {testing && (
+        <LevelTestHost
+          startingLevel={startingLevel}
+          progress={progress}
+          onClose={(passed) => {
+            setTesting(false);
+            if (passed === null) return;
+            setPickedBox(null);
+            router.replace(stageHref(Math.min(CORE_STAGE_COUNT, passed + 1)), { scroll: false });
+          }}
+        />
+      )}
+
+      {checking !== null && (
+        <CorePlacement
+          stageCheck={checking}
+          onDone={() => undefined}
+          onClose={() => setChecking(null)}
+          onChecked={(kept) => {
+            // A stage not known after all: it and the stages after it come back onto the road.
+            if (!kept) setLocal({ passed: checking - 1 });
+            setChecking(null);
+          }}
         />
       )}
 

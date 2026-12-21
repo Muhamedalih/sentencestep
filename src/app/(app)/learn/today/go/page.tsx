@@ -8,6 +8,7 @@ import { TIMEZONE_COOKIE, localISODateInTimeZone } from "@/lib/features/learner-
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { todayLocalISODate } from "@/lib/progress/streak";
+import { cefrReading } from "@/lib/level-test/reading";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { loadTodayNext, loadTodayStoryDone } from "@/lib/today/load";
 import { STEP_KINDS } from "@/lib/today/plan";
@@ -40,7 +41,7 @@ export default async function TodayGoPage({
     isPremium: premium,
     admin,
     hybridOffers: features.rollouts.hybridOffers,
-    cefrLevels: features.rollouts.cefrLevels,
+    cefrLevels: cefrReading(features.rollouts, user?.fiveLevel),
     passagesEnabled: features.passages.enabled,
     scene: features.rollouts.dailyScene,
   });

@@ -17,6 +17,8 @@ import { todayPicks } from "@/lib/hybrid/picks";
 import { getLocale } from "@/lib/i18n/get-locale";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { fetchPassage, fetchPassageProgress, fetchPassageSummaries } from "@/lib/passages/queries";
+import type { CefrReading } from "@/lib/level-test/reading";
+import { getCefrReading } from "@/lib/level-test/reading-server";
 import { dayEpisodes, seriesDayEpisode } from "@/lib/passages/series";
 import { seriesEpisodeFacts } from "@/lib/passages/series-facts";
 import { viewerSeriesEpisodes } from "@/lib/passages/series-viewer";
@@ -84,7 +86,7 @@ async function readLessonPicks(args: {
   isPremium: boolean;
   hybridOffers: boolean;
   /** The "cefrLevels" permission (see passageStartIndex). */
-  cefrLevels?: boolean;
+  cefrLevels?: CefrReading;
   startingLevel: number | null;
   passagesEnabled: boolean;
   storiesUnits: LessonUnit[];
@@ -218,7 +220,7 @@ export async function loadTodaySteps(args: {
   isPremium: boolean;
   hybridOffers: boolean;
   /** The "cefrLevels" permission (see passageStartIndex). */
-  cefrLevels?: boolean;
+  cefrLevels?: CefrReading;
   passagesEnabled: boolean;
   quests: readonly DailyQuest[];
   /** The dailyScene permission: the three steps are built around one passage. */
@@ -343,7 +345,7 @@ export async function loadTodaySteps(args: {
     story: {
       title: storyShown?.title ?? "",
       supportTitle: storyShown?.supportTitle ?? null,
-      levelCode: storyShown ? cefrForLevel(storyShown.level, args.cefrLevels) : null,
+      levelCode: storyShown ? cefrForLevel(storyShown.level, Boolean(args.cefrLevels)) : null,
       href: picks.story ? `/learn/stories/${picks.story.id}?today=1` : "/learn/stories",
       redoHref: storyDoneUnit ? `/learn/stories/${storyDoneUnit.id}` : null,
       accuracy: storyToday?.accuracy ?? null,
@@ -449,12 +451,13 @@ export async function enrichTodayQuests(args: {
   const todayRows = args.quests.filter((quest) => quest.slot >= TODAY_QUEST_SLOT_BASE);
   if (todayRows.length === 0) return null;
   try {
-    const [locale, premium, admin, progress, cookieStore] = await Promise.all([
+    const [locale, premium, admin, progress, cookieStore, cefrLevels] = await Promise.all([
       getLocale(),
       hasPremiumAccess(),
       isAdmin(),
       fetchProgressCached(args.todayISO),
       cookies(),
+      getCefrReading(),
     ]);
     const timeZone = cookieStore.get(TIMEZONE_COOKIE)?.value;
     const learnerView = cookieStore.get(LEARNER_VIEW_COOKIE)?.value === "1";
@@ -476,7 +479,7 @@ export async function enrichTodayQuests(args: {
         // An admin who asked to see the learner's view (learner-view.ts) gets the learner's Today.
         isPremium: premium || (admin && !learnerView),
         hybridOffers: args.features.rollouts.hybridOffers,
-        cefrLevels: args.features.rollouts.cefrLevels,
+        cefrLevels,
         passagesEnabled: args.features.passages.enabled,
         quests: todayRows,
         scene: args.features.rollouts.dailyScene,
@@ -625,7 +628,7 @@ export async function loadTodayNext(args: {
   admin: boolean;
   hybridOffers: boolean;
   /** The "cefrLevels" permission (see passageStartIndex). */
-  cefrLevels?: boolean;
+  cefrLevels?: CefrReading;
   passagesEnabled: boolean;
   /** The dailyScene permission. */
   scene?: boolean;
@@ -775,7 +778,7 @@ export async function loadTodayLessonIds(args: {
   admin: boolean;
   hybridOffers: boolean;
   /** The "cefrLevels" permission (see passageStartIndex). */
-  cefrLevels?: boolean;
+  cefrLevels?: CefrReading;
   passagesEnabled: boolean;
 }): Promise<{ passageId: string | null; storyId: string | null }> {
   const { picks, storiesUnits, storyCompletions, todayISO, dayOf } = await readToday(args);

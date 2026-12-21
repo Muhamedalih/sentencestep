@@ -1,3 +1,4 @@
+import type { CefrReading } from "@/lib/level-test/reading";
 import { findCurrentLesson } from "@/lib/progress/level";
 import { openablePassages } from "@/lib/passages/access";
 import { passageStatus } from "@/lib/passages/progress";
@@ -14,10 +15,14 @@ import type { LessonUnit } from "@/types/content";
 /**
  * The passage level a learner's chosen level (1 Beginner, 2 Intermediate, 3 Advanced) starts on: A1,
  * A2, B1. Under the "cefrLevels" permission the levels mean A1–A2 / B1 / B2, so they start on A1 (then
- * A2), B1 and B2.
+ * A2), B1 and B2; a Beginner who already holds a simple conversation ("a2") starts on A2.
  */
-export function passageStartIndex(startingLevel: number | null, cefrLevels = false): number {
+export function passageStartIndex(
+  startingLevel: number | null,
+  cefrLevels: CefrReading = false,
+): number {
   if (cefrLevels) {
+    if (cefrLevels === "a2" && startingLevel === 1) return PASSAGE_LEVELS.indexOf("A2");
     if (startingLevel === 2) return PASSAGE_LEVELS.indexOf("B1");
     if (startingLevel === 3) return PASSAGE_LEVELS.indexOf("B2");
     return 0;
@@ -37,7 +42,7 @@ export function pickPassage(
   progressById: ReadonlyMap<string, PassageProgress>,
   canOpenPremium: boolean,
   startingLevel: number | null,
-  cefrLevels = false,
+  cefrLevels: CefrReading = false,
 ): PassageSummary | null {
   const start = passageStartIndex(startingLevel, cefrLevels);
   const rank = (passage: PassageSummary) => {
