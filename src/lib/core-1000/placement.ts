@@ -1,61 +1,38 @@
 import { confusableWith } from "@/lib/core-1000/confusable";
+import { hasManyMeanings } from "@/lib/core-1000/many-meanings";
 import { CORE, CORE_STAGE_COUNT, type CoreWord } from "@/lib/core-1000/model";
 import { seededShuffle } from "@/lib/word-ladder/random";
 
 /**
- * The level check of «الأساس» (permission core1000), adaptive, after the research in
- * reports/words-link-mockup-2026-12-20: first 15 words; now 24 (4 made up), about two minutes, each stage counted on its own evidence.
+ * The level check of «الأساس» (permission core1000): 12 words, under a minute.
  *
- * - It starts at stage 1 and moves one stage up after a right answer and one down after a miss or
- *   «I don't know it» (a staircase: it settles where the learner knows about half of a stage's words).
- * - Four made-up words (not English) are asked like the others; the right answer is «I don't know it».
- *   Picking a meaning for one is a guess: it tells how much the right answers can be trusted.
- * - The stages counted are the likeliest ones for all the answers together (see `placementOutcome`).
+ * - After every answer it works out how likely each level is (0 to 10 stages known) from all the answers
+ *   so far, and asks the next word from the stage that tells the most about what is still open. It
+ *   starts low and climbs at most three stages above the highest one answered right.
+ * - A wrong meaning picked, where «I don't know it» was there to pick, is a guess: the more of them,
+ *   the less the right answers are trusted. (Until 2026-12-21 four made-up words measured this; learners
+ *   took them for mistakes of ours.)
+ * - Words with a second everyday meaning are never asked (see many-meanings.ts).
  */
 
-export const PLACEMENT_REAL = 20;
-/** After which real answers a made-up word comes (24 questions in all). */
-export const PSEUDO_AFTER = [3, 8, 13, 18] as const;
-export const PLACEMENT_TOTAL = PLACEMENT_REAL + PSEUDO_AFTER.length;
-export const PLACEMENT_START = 1;
-
-/** Not English words, made to look like English ones (checked against the dictionary list by hand). */
-export const PSEUDOWORDS = [
-  "plimber",
-  "snorvel",
-  "crendle",
-  "fosket",
-  "blantic",
-  "glimber",
-  "wrudle",
-  "pentorn",
-  "clabish",
-  "morvent",
-  "trusket",
-  "flendor",
-  "spundle",
-  "harnick",
-  "voltrish",
-  "drimsy",
-  "brollen",
-  "quettle",
-] as const;
+export const PLACEMENT_TOTAL = 12;
+export const PLACEMENT_START = 2;
+/** How far above the highest stage answered right the next word may be. */
+const CLIMB = 3;
 
 export interface PlacementQuestion {
-  /** The stage asked (0 for a made-up word). */
+  /** The stage asked. */
   stage: number;
-  /** The word shown; for a made-up word only `word` is set and `ar` is empty. */
   word: Pick<CoreWord, "id" | "word" | "ar">;
-  pseudo: boolean;
-  /** The right meaning, in the language of the choices; null for a made-up word. */
-  meaning: string | null;
-  /** Three meanings in a fixed order; a real word's right one is among them. */
+  /** The right meaning, in the language of the choices. */
+  meaning: string;
+  /** Three meanings in a fixed order, the right one among them. */
   choices: string[];
 }
 
 export interface PlacementAnswer {
   question: PlacementQuestion;
-  /** Right: the real word's meaning, or «I don't know it» for a made-up one. */
+  /** The right meaning was tapped. */
   ok: boolean;
   /** The meaning tapped, or null for «I don't know it». */
   picked: string | null;
@@ -71,7 +48,10 @@ export interface CheckOptions {
 
 /** A stage's words in the order the check asks them, the same for everyone; the avoided ones last. */
 function stagePool(stage: number, seed: string, avoid?: ReadonlySet<string>): CoreWord[] {
-  const pool = seededShuffle(CORE[stage - 1]!.words, seed);
+  const pool = seededShuffle(
+    CORE[stage - 1]!.words.filter((one) => !hasManyMeanings(one.word)),
+    seed,
+  );
   if (!avoid?.size) return pool;
   return [...pool.filter((one) => !avoid.has(one.id)), ...pool.filter((one) => avoid.has(one.id))];
 }
@@ -103,13 +83,12 @@ export function meaningsFor(
     ),
     `place2:others:${seed}`,
   );
-  const want = word.ar ? 2 : 3;
-  const kind = word.ar ? meaningKind(word.ar) : null;
-  const same = kind ? pool.filter((other) => meaningKind(other.ar) === kind) : pool;
-  const picked: string[] = word.ar ? [shown(word)] : [];
+  const kind = meaningKind(word.ar);
+  const same = pool.filter((other) => meaningKind(other.ar) === kind);
+  const picked: string[] = [shown(word)];
   const used = new Set(picked.map((one) => one.toLowerCase()));
   for (const other of [...same, ...pool.filter((one) => !same.includes(one))]) {
-    if (picked.length === want + (word.ar ? 1 : 0)) break;
+    if (picked.length === 3) break;
     const meaning = shown(other);
     // Two words can share a meaning, in one language and not in another.
     if (used.has(meaning.toLowerCase())) continue;
@@ -143,56 +122,9 @@ function realQuestion(
   return {
     stage,
     word,
-    pseudo: false,
     meaning: meanings?.[word.id] ?? word.ar,
     choices: meaningsFor(word, stage, seed, meanings),
   };
-}
-
-/** The stage the next real word is asked from, from the real answers so far. */
-export function nextStage(real: readonly PlacementAnswer[]): number {
-  let stage = PLACEMENT_START;
-  for (const answer of real)
-    stage = Math.min(CORE_STAGE_COUNT, Math.max(1, stage + (answer.ok ? 1 : -1)));
-  return stage;
-}
-
-/** The next question, or null when the check is over. */
-export function nextQuestion(
-  answers: readonly PlacementAnswer[],
-  { avoid, meanings }: CheckOptions = {},
-): PlacementQuestion | null {
-  const real = answers.filter((answer) => !answer.question.pseudo);
-  const pseudos = answers.length - real.length;
-  const asked = new Set(answers.map((answer) => answer.question.word.id));
-  const stage = nextStage(real);
-  if (pseudos < PSEUDO_AFTER.length && real.length === PSEUDO_AFTER[pseudos]) {
-    const left = PSEUDOWORDS.filter((one) => !asked.has(pseudoId(one)));
-    const fresh = left.filter((one) => !avoid?.has(pseudoId(one)));
-    const from = fresh.length > 0 ? fresh : left;
-    const word = from[(pseudos * 5 + real.filter((a) => a.ok).length) % from.length]!;
-    return {
-      stage: 0,
-      word: { id: pseudoId(word), word, ar: "" },
-      pseudo: true,
-      meaning: null,
-      choices: meaningsFor({ id: word, ar: "" }, stage, word, meanings),
-    };
-  }
-  if (real.length >= PLACEMENT_REAL) return null;
-  const word = stagePool(stage, `place2:${stage}`, avoid).find((one) => !asked.has(one.id))!;
-  return realQuestion(stage, word, word.id, meanings);
-}
-
-const pseudoId = (word: string) => `pseudo-${word}`;
-
-export interface PlacementOutcome {
-  /** Stages counted (0 to 10). */
-  passed: number;
-  /** Made-up words given a meaning. */
-  guesses: number;
-  /** Right and asked, by stage (index 0 = stage 1); stages not asked are 0 / 0. */
-  byStage: { right: number; asked: number }[];
 }
 
 /** How likely a learner who knows the stages up to `level` is to know a word of `stage`. */
@@ -200,52 +132,104 @@ function knows(stage: number, level: number): number {
   return stage <= level ? 0.95 : stage === level + 1 ? 0.5 : stage === level + 2 ? 0.25 : 0.08;
 }
 
-/** How much worse one stage too high is than one too low, by the made-up words given a meaning (0 to 4). */
-const TOO_HIGH_COST = [3, 3, 4, 6, 12] as const;
+/** The chance that a right answer was a lucky one: how often this learner guesses, one in three right. */
+function luckOf(answers: readonly PlacementAnswer[]): number {
+  const misses = answers.filter((answer) => !answer.ok);
+  const wrong = misses.filter((answer) => answer.picked !== null).length;
+  const share = (wrong + 0.3) / (misses.length + 1);
+  // Of the words not known, a guesser misses two in three; the rest of the misses are «I don't know it».
+  const guessing = share / (2 / 3 + share / 3);
+  return Math.min(1, guessing) / 3;
+}
 
-/**
- * The stages counted. For each possible level, how well it explains every answer: a right answer is a
- * known word or a lucky guess (one in three when guessing; how often this learner guesses is read from
- * the made-up words). Then the level with the least expected cost, a stage too high costing more than
- * one too low, and the more so the more they guessed. So one slip on an easy word does not undo the
- * check, and a guess does not take whole stages away. The top stage counted must also stand on answers:
- * one right at it, and with its two neighbours at least three asked and half of them right. Whatever is
- * above it is the learner's to take with the jump test. Compared with the earlier rule on simulated learners on 2026-12-21.
- */
-export function placementOutcome(answers: readonly PlacementAnswer[]): PlacementOutcome {
-  const real = answers.filter((answer) => !answer.question.pseudo);
-  const guesses = answers.filter((answer) => answer.question.pseudo && !answer.ok).length;
-  const byStage = CORE.map(() => ({ right: 0, asked: 0 }));
-  for (const answer of real) {
-    const one = byStage[answer.question.stage - 1]!;
-    one.asked += 1;
-    if (answer.ok) one.right += 1;
-  }
-
-  const lucky = (guesses + 0.3) / (PSEUDO_AFTER.length + 0.9) / 3;
+/** How likely each level (0 to 10 stages known) is, from the answers so far; they add up to 1. */
+function levelChances(answers: readonly PlacementAnswer[]): number[] {
+  const luck = luckOf(answers);
   const fit = Array.from({ length: CORE_STAGE_COUNT + 1 }, (_unused, level) =>
-    byStage.reduce((sum, { right, asked }, index) => {
-      const known = knows(index + 1, level);
-      const p = known + (1 - known) * lucky;
-      return sum + right * Math.log(p) + (asked - right) * Math.log(1 - p);
+    answers.reduce((sum, { question, ok }) => {
+      const known = knows(question.stage, level);
+      const p = known + (1 - known) * luck;
+      return sum + Math.log(ok ? p : 1 - p);
     }, 0),
   );
   const top = Math.max(...fit);
   const weight = fit.map((one) => Math.exp(one - top));
-  const tooHigh = TOO_HIGH_COST[Math.min(guesses, TOO_HIGH_COST.length - 1)]!;
-  const cost = weight.map((_unused, level) =>
-    weight.reduce(
-      (sum, w, truth) => sum + w * (level > truth ? tooHigh * (level - truth) : truth - level),
+  const total = weight.reduce((a, b) => a + b, 0);
+  return weight.map((one) => one / total);
+}
+
+const entropy = (chances: readonly number[]) =>
+  chances.reduce((sum, p) => (p > 0 ? sum - p * Math.log(p) : sum), 0);
+
+/** The stage the next word is asked from: the one whose answer is expected to tell the most. */
+export function nextStage(answers: readonly PlacementAnswer[]): number {
+  if (answers.length === 0) return PLACEMENT_START;
+  const chances = levelChances(answers);
+  const luck = luckOf(answers);
+  const highest = Math.max(0, ...answers.filter((a) => a.ok).map((a) => a.question.stage));
+  const cap = Math.min(CORE_STAGE_COUNT, highest + CLIMB);
+  let best = 1;
+  let least = Infinity;
+  for (let stage = 1; stage <= cap; stage += 1) {
+    const right = chances.map((p, level) => {
+      const known = knows(stage, level);
+      return p * (known + (1 - known) * luck);
+    });
+    const pRight = right.reduce((a, b) => a + b, 0);
+    const left =
+      pRight * entropy(right.map((p) => p / pRight)) +
+      (1 - pRight) * entropy(right.map((p, level) => (chances[level]! - p) / (1 - pRight)));
+    if (left < least - 1e-9) {
+      least = left;
+      best = stage;
+    }
+  }
+  return best;
+}
+
+/** The next question, or null when the check is over. */
+export function nextQuestion(
+  answers: readonly PlacementAnswer[],
+  { avoid, meanings }: CheckOptions = {},
+): PlacementQuestion | null {
+  if (answers.length >= PLACEMENT_TOTAL) return null;
+  const asked = new Set(answers.map((answer) => answer.question.word.id));
+  const stage = nextStage(answers);
+  const word = stagePool(stage, `place2:${stage}`, avoid).find((one) => !asked.has(one.id))!;
+  return realQuestion(stage, word, word.id, meanings);
+}
+
+export interface PlacementOutcome {
+  /** Stages counted (0 to 10). */
+  passed: number;
+  /** Right and asked, by stage (index 0 = stage 1); stages not asked are 0 / 0. */
+  byStage: { right: number; asked: number }[];
+}
+
+/** How much worse a stage too high is than one too low; more so for a learner who guesses. */
+const tooHighCost = (luck: number) => 2 + luck * 6;
+
+/**
+ * The stages counted: the level with the least expected cost, a stage too high costing more than one too
+ * low, so one slip does not undo the check and luck does not make it. The top stage counted must also
+ * stand on an answer: one right at it or above. What is above is the learner's to take with the jump test.
+ */
+export function placementOutcome(answers: readonly PlacementAnswer[]): PlacementOutcome {
+  const byStage = CORE.map(() => ({ right: 0, asked: 0 }));
+  for (const answer of answers) {
+    const one = byStage[answer.question.stage - 1]!;
+    one.asked += 1;
+    if (answer.ok) one.right += 1;
+  }
+  const chances = levelChances(answers);
+  const tooHigh = tooHighCost(luckOf(answers));
+  const cost = chances.map((_unused, level) =>
+    chances.reduce(
+      (sum, p, truth) => sum + p * (level > truth ? tooHigh * (level - truth) : truth - level),
       0,
     ),
   );
   let passed = cost.indexOf(Math.min(...cost));
-  const proven = (stage: number) => {
-    const near = byStage.slice(Math.max(0, stage - 2), stage + 1);
-    const asked = near.reduce((n, one) => n + one.asked, 0);
-    const right = near.reduce((n, one) => n + one.right, 0);
-    return byStage[stage - 1]!.right > 0 && asked >= 3 && right * 2 >= asked;
-  };
-  while (passed > 0 && !proven(passed)) passed -= 1;
-  return { passed, guesses, byStage };
+  while (passed > 0 && !byStage.slice(passed - 1).some((one) => one.right > 0)) passed -= 1;
+  return { passed, byStage };
 }
