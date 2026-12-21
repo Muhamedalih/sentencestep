@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -15,11 +14,12 @@ import { fallbackDictionary, getDictionary } from "@/lib/i18n/dictionary";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { dirFor } from "@/lib/i18n/locales";
 import { getCurrentUser } from "@/lib/supabase/auth";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // A learner's badges must never come from a stale cache.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Achievements" };
+export const generateMetadata = () => pageMetadata("Achievements");
 
 /**
  * The Achievements shelf (admin feature "Badges & achievements"): every

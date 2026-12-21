@@ -11,13 +11,15 @@ export interface GermanLetter {
   letter: string;
   /** The same letter in lower case ("ä"): the key it lives on in a German keyboard. */
   lower: string;
-  /** An example word that starts with it (or holds it), and what it means in Arabic and English. */
+  /** An example word that starts with it (or holds it), and what it means in Arabic, English and Spanish. */
   word: string;
   wordAr: string;
   wordEn: string;
-  /** How it sounds, in Arabic and in English. */
+  wordEs: string;
+  /** How it sounds, in Arabic, in English and in Spanish. */
   soundAr: string;
   soundEn: string;
+  soundEs: string;
   /** What is read aloud by the sound button: the letter, then the example word. */
   speak: string;
 }
@@ -29,8 +31,10 @@ export const GERMAN_LETTERS: readonly GermanLetter[] = [
     word: "Äpfel",
     wordAr: "تفاح",
     wordEn: "apples",
+    wordEs: "manzanas",
     soundAr: "تُلفظ «إي» مفتوحة، مثل a في كلمة bad بالإنجليزي",
     soundEn: "Like the e in bed, a little more open",
+    soundEs: "Como la e de «mesa», un poco más abierta",
     speak: "Ä. Äpfel.",
   },
   {
@@ -39,8 +43,10 @@ export const GERMAN_LETTERS: readonly GermanLetter[] = [
     word: "Öl",
     wordAr: "زيت",
     wordEn: "oil",
+    wordEs: "aceite",
     soundAr: "بين «أو» و«إي»: قل «إي» وشفاهك مدوّرة",
     soundEn: "Say “e” with your lips rounded, like in French peu",
+    soundEs: "Di «e» con los labios redondeados, como en el francés peu",
     speak: "Ö. Öl.",
   },
   {
@@ -49,8 +55,10 @@ export const GERMAN_LETTERS: readonly GermanLetter[] = [
     word: "Über",
     wordAr: "فوق",
     wordEn: "over",
+    wordEs: "sobre",
     soundAr: "قل «إي» الطويلة وشفاهك مدوّرة، مثل u في الفرنسي",
     soundEn: "Say “ee” with your lips rounded, like in French tu",
+    soundEs: "Di «i» con los labios redondeados, como en el francés tu",
     speak: "Ü. Über.",
   },
   {
@@ -59,8 +67,10 @@ export const GERMAN_LETTERS: readonly GermanLetter[] = [
     word: "Straße",
     wordAr: "شارع",
     wordEn: "street",
+    wordEs: "calle",
     soundAr: "حرف «س» طويلة ومشدّدة، ويسمى «إيس-تسيت»",
     soundEn: "A long, sharp “s”, called Eszett",
+    soundEs: "Una «s» larga y fuerte; se llama Eszett",
     speak: "Eszett. Straße.",
   },
   {
@@ -69,8 +79,10 @@ export const GERMAN_LETTERS: readonly GermanLetter[] = [
     word: "Zeit",
     wordAr: "وقت",
     wordEn: "time",
+    wordEs: "tiempo",
     soundAr: "تُلفظ «تس» وليس «زد»، وهي مفتاح Y على الكيبورد الألماني",
     soundEn: "Sounds like “ts”, never “z”; it sits where Y is on an English keyboard",
+    soundEs: "Suena «ts», nunca como la «z» española; está donde la Y en un teclado español",
     speak: "Zet. Zeit.",
   },
   {
@@ -79,8 +91,11 @@ export const GERMAN_LETTERS: readonly GermanLetter[] = [
     word: "Yoga",
     wordAr: "يوغا",
     wordEn: "yoga",
+    wordEs: "yoga",
     soundAr: "في الكلمات المستعارة تُلفظ «ي»، وهي مفتاح Z على الكيبورد الألماني",
     soundEn: "A “y” in borrowed words; it sits where Z is on an English keyboard",
+    soundEs:
+      "Una «y» suave (casi «i») en palabras de otros idiomas; está donde la Z en un teclado español",
     speak: "Ypsilon. Yoga.",
   },
 ];
@@ -227,8 +242,43 @@ const en: GermanLettersStrings = {
   popupStart: "Start",
 };
 
+const es: GermanLettersStrings = {
+  title: "Letras alemanas",
+  skip: "Omitir",
+  help: "Ayuda: ¿dónde está la letra?",
+  helpOpen: "Este es un teclado alemán. La tecla iluminada es la de la letra.",
+  helpNote: "Solo para mirar: las teclas no escriben.",
+  helpView: "Teclado alemán",
+  typeIt: "Escribe la letra",
+  placeholder: "Escribe aquí",
+  right: "Correcto",
+  wrong: "Esa no es. Mira el teclado e inténtalo de nuevo.",
+  next: "Siguiente",
+  finish: "Terminar",
+  doneTitle: "Letras alemanas completadas",
+  doneBody: "Puedes volver cuando quieras desde la página de palabras.",
+  doneCta: "Continuar",
+  listen: "Escuchar",
+  repeat: "Repetir la lección",
+  repeatDone: "Hecho",
+  cardTitle: "Letras alemanas",
+  cardBody: "Primera lección: todas las letras alemanas con su sonido",
+  cardStart: "Empezar",
+  alphabetBack: "Palabras",
+  alphabetOpen: "Abrir",
+  tileTitle: "Buchstaben",
+  tileCount: (count) => `${count} letras`,
+  alphabetBody:
+    "Toca una letra para oír su nombre y una palabra. Después practica las seis más difíciles.",
+  zeroName: "Desde cero",
+  zeroBody: "Todavía no sé nada de alemán. Empezar por las letras",
+  popupTitle: "Elige tu nivel de alemán",
+  popupNote: "Puedes cambiarlo cuando quieras",
+  popupStart: "Empezar",
+};
+
 export function germanLettersStrings(
   locale: SupportLocale | null | undefined,
 ): GermanLettersStrings {
-  return locale === "ar" ? ar : en;
+  return locale === "ar" ? ar : locale === "es" ? es : en;
 }

@@ -1,6 +1,6 @@
 import type { SupportLocale } from "@/lib/i18n/locales";
 
-/** The words of the Black Friday pop-up (permission blackFriday), in Arabic and English (every other language reads the English). */
+/** The words of the Black Friday pop-up (permission blackFriday), in Arabic, English and Spanish (every other language reads the English). */
 export interface BlackFridayStrings {
   heading: string;
   subheading: string;
@@ -64,6 +64,26 @@ const en: BlackFridayStrings = {
   continueCta: "Continue to payment",
 };
 
+const es: BlackFridayStrings = {
+  heading: "Los planes de 3 y 6 meses, a mitad de precio",
+  subheading: "Todas las lecciones, historias y palabras. Solo 3 días",
+  endsIn: "La oferta termina en",
+  days: "días",
+  hours: "horas",
+  minutes: "min",
+  seconds: "s",
+  perMonthLine: "{amount} al mes",
+  cta: "Aprovecha el descuento",
+  signInCta: "Inicia sesión y aprovecha el descuento",
+  footer: "Pago seguro · Sin renovación automática · Pago único",
+  later: "Más tarde",
+  mostChosen: "El más elegido",
+  recommended: "Recomendado",
+  methodTitle: "Elige cómo pagar",
+  methodSub: "{plan} con el descuento de Black Friday",
+  continueCta: "Continuar con el pago",
+};
+
 export function blackFridayStrings(locale: SupportLocale | null | undefined): BlackFridayStrings {
-  return locale === "ar" ? ar : en;
+  return locale === "ar" ? ar : locale === "es" ? es : en;
 }

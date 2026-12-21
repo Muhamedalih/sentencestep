@@ -2,9 +2,9 @@ import "@/app/globals.css";
 
 import { RootHtmlShell } from "@/components/layout/root-html-shell";
 import { getLocale } from "@/lib/i18n/get-locale";
-import { SITE_METADATA, SITE_VIEWPORT } from "@/lib/site-metadata";
+import { SITE_VIEWPORT, siteMetadata } from "@/lib/site-metadata";
 
-export const metadata = SITE_METADATA;
+export const generateMetadata = async () => siteMetadata(await getLocale());
 export const viewport = SITE_VIEWPORT;
 
 /**

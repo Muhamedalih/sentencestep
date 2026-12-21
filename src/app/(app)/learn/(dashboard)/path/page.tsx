@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { PathView } from "@/components/path/path-view";
@@ -9,8 +8,9 @@ import { withOpeningLessonPlacement } from "@/lib/content-helpers";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { viewerChosenLevel } from "@/lib/progress/chosen-level";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
-export const metadata: Metadata = { title: "Daily lessons" };
+export const generateMetadata = () => pageMetadata("Daily lessons");
 
 /**
  * Reads live content and the viewer's own plan on every request, like the lesson list pages.

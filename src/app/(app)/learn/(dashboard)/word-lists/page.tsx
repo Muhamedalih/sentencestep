@@ -1,6 +1,5 @@
 import { GermanLettersCard } from "@/components/german/german-letters-card";
 import { getLearnLanguage, isGermanZeroOpen } from "@/lib/learn-language-server";
-import type { Metadata } from "next";
 
 import { WordListsLibrary } from "@/components/app/word-lists-library";
 import { CoreWordsShelf } from "@/components/words/core-words-shelf";
@@ -23,6 +22,7 @@ import {
 } from "@/lib/word-mastery/access";
 import { readMasteryStates, summarizeLibraryMastery } from "@/lib/word-mastery/queue";
 import type { LibraryMastery } from "@/lib/word-mastery/types";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // Same reasoning as /learn/[mode] and /learn/stories: premium access is
 // cookie/session-derived, so this page must never be statically cached —
@@ -30,7 +30,7 @@ import type { LibraryMastery } from "@/lib/word-mastery/types";
 // this guards against.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Word Lists" };
+export const generateMetadata = () => pageMetadata("Word Lists");
 
 export default async function WordListsPage({
   searchParams,

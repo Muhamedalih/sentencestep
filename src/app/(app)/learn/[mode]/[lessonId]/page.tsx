@@ -46,7 +46,7 @@ import {
 } from "@/lib/supabase/queries/content";
 import type { Sentence } from "@/types/content";
 import { DEFAULT_WPM, estimateStoryMinutes } from "@/lib/today/plan";
-import { isLearningMode, modeMeta } from "@/lib/learning-modes";
+import { isLearningMode } from "@/lib/learning-modes";
 import { getDefaultNormalLessonVoiceId, getDefaultVoiceId } from "@/lib/admin/voices-queries";
 import { createPublicClient } from "@/lib/supabase/public-client";
 import { getCurrentUser } from "@/lib/supabase/auth";
@@ -56,6 +56,8 @@ import { resolveWordAudioForText } from "@/lib/voice/isolated-word-audio";
 import { lookupCachedAudioUrl } from "@/lib/voice/voice-audio";
 import { getSpeakerVoiceMap } from "@/lib/voice/speaker-voices";
 import { cn } from "@/lib/utils";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
+import { MODE_PAGE_TITLE } from "@/lib/i18n/page-title";
 
 /**
  * This route is force-dynamic (see below) — the route that decides premium
@@ -83,7 +85,7 @@ export async function generateMetadata({
   // below calls it with (no locale set), the two share one fetch instead of
   // issuing it twice for the same request.
   const unit = await getLessonById(mode, lessonId);
-  return { title: unit?.title ?? modeMeta[mode].title };
+  return unit ? { title: unit.title } : pageMetadata(MODE_PAGE_TITLE[mode]);
 }
 
 /**

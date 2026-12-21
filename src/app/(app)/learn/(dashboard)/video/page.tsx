@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { MarkVideoNewsSeen } from "@/components/video-dictation/mark-news-seen";
@@ -13,8 +12,9 @@ import { applyLevelOrder, flattenSections } from "@/lib/video-dictation/arrange"
 import { arrangeVideoLessons, videoCard } from "@/lib/video-dictation/content";
 import { getLibraryLessons } from "@/lib/video-dictation/factory-store";
 import { videoStrings } from "@/lib/video-dictation/strings";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
-export const metadata: Metadata = { title: "Video" };
+export const generateMetadata = () => pageMetadata("Video");
 
 /**
  * The library of Video dictation: the videos prepared for it, in sections by kind (comedy first until an

@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { GermanLettersLesson } from "@/components/german/german-letters-lesson";
 import { isGermanZeroOpen } from "@/lib/learn-language-server";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "German letters" };
+export const generateMetadata = () => pageMetadata("German letters");
 
 /**
  * The German letters lesson, full screen like the lesson player (no header or sidebar). The "germanZero"

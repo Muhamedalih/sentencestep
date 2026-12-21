@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { SingleWordRound, WORD_LIST_HREF } from "@/components/words/map/single-word-round";
@@ -13,6 +12,7 @@ import { loadSpellingChecks } from "@/lib/word-ladder/load";
 import { getWordGroupById } from "@/lib/word-lists";
 import { getLearnerToday } from "@/lib/word-mastery/access";
 import { resolveWordGroupPlaybackVoiceId } from "@/lib/voice/word-group-playback-voice";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 /**
  * One word of the Map tab's word list (the wordsMap permission), played alone in the round's four
@@ -22,7 +22,7 @@ import { resolveWordGroupPlaybackVoiceId } from "@/lib/voice/word-group-playback
  */
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Word · Words" };
+export const generateMetadata = () => pageMetadata("Word · Words");
 
 export default async function SingleWordPage({
   params,

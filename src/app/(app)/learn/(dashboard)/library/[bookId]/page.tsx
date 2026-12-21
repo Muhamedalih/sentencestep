@@ -12,6 +12,7 @@ import { fetchBookById } from "@/lib/supabase/queries/library";
 import { fetchBookRatingSummary } from "@/lib/supabase/queries/book-ratings";
 import { createPublicClient } from "@/lib/supabase/public-client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { bookId } = await params;
   const book = await fetchBookById(bookId);
-  return { title: book?.title ?? "Book" };
+  return book ? { title: book.title } : pageMetadata("Book");
 }
 
 export default async function BookOverviewPage({

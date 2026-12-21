@@ -4,9 +4,10 @@ import "@/app/globals.css";
 
 import { RootHtmlShell } from "@/components/layout/root-html-shell";
 import { isSupportLocale, SUPPORT_LOCALES } from "@/lib/i18n/locales";
-import { SITE_METADATA, SITE_VIEWPORT } from "@/lib/site-metadata";
+import { SITE_VIEWPORT, siteMetadata } from "@/lib/site-metadata";
 
-export const metadata = SITE_METADATA;
+export const generateMetadata = async ({ params }: { params: Promise<{ locale: string }> }) =>
+  siteMetadata((await params).locale);
 export const viewport = SITE_VIEWPORT;
 
 /** One static page per support locale — "/ar", "/es", "/tr" (+ their /privacy, /terms children). */

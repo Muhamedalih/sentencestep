@@ -11,12 +11,50 @@ export interface PremiumPurchasedEmailInput {
   priceUsdCents: number;
   /** Our reference for the order, the one to quote to support. */
   reference: string;
+  /** Spanish has its own text; every other language reads the English. */
+  language?: string | null;
 }
 
-function formatEnglishDate(iso: string): string | null {
+const ENGLISH = {
+  active: (until: string | null) =>
+    until
+      ? `Thank you for supporting SentenceStep. Your Premium access is active until ${until}.`
+      : "Thank you for supporting SentenceStep. Your Premium access is active.",
+  plan: "Plan",
+  planValue: (days: number) => `${days} days of Premium`,
+  price: "Price",
+  reference: "Reference",
+  terms:
+    "Days you buy while Premium is active are added after the days you have left, and nothing renews on its own.",
+  subject: "Your SentenceStep Premium is active",
+  heading: "Premium is active",
+  cta: "Start learning",
+  footer:
+    "This confirms your purchase on SentenceStep. If anything looks wrong, reply to this email or write to support@sentencestep.com and quote the reference.",
+};
+
+const SPANISH: typeof ENGLISH = {
+  active: (until) =>
+    until
+      ? `Gracias por apoyar a SentenceStep. Tu acceso Premium está activo hasta el ${until}.`
+      : "Gracias por apoyar a SentenceStep. Tu acceso Premium está activo.",
+  plan: "Plan",
+  planValue: (days) => `${days} días de Premium`,
+  price: "Precio",
+  reference: "Referencia",
+  terms:
+    "Los días que compres mientras Premium está activo se suman a los que te quedan, y nada se renueva solo.",
+  subject: "Tu Premium de SentenceStep está activo",
+  heading: "Premium está activo",
+  cta: "Empezar a aprender",
+  footer:
+    "Este mensaje confirma tu compra en SentenceStep. Si algo no cuadra, responde a este correo o escribe a support@sentencestep.com e indica la referencia.",
+};
+
+function formatDate(iso: string, language: "en" | "es"): string | null {
   const time = Date.parse(iso);
   if (Number.isNaN(time)) return null;
-  return new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(time);
+  return new Intl.DateTimeFormat(language, { dateStyle: "long", timeZone: "UTC" }).format(time);
 }
 
 /**
@@ -31,18 +69,19 @@ export function premiumPurchasedEmail({
   premiumUntil,
   priceUsdCents,
   reference,
+  language,
 }: PremiumPurchasedEmailInput): EmailContent {
-  const until = premiumUntil ? formatEnglishDate(premiumUntil) : null;
+  const lang = language === "es" ? "es" : "en";
+  const copy = lang === "es" ? SPANISH : ENGLISH;
+  const until = premiumUntil ? formatDate(premiumUntil, lang) : null;
   const price = formatUsd(priceUsdCents);
-  const intro = until
-    ? `Thank you for supporting SentenceStep. Your Premium access is active until ${until}.`
-    : "Thank you for supporting SentenceStep. Your Premium access is active.";
+  const intro = copy.active(until);
   const startUrl = `${origin}/learn`;
 
   const rows: [string, string][] = [
-    ["Plan", `${days} days of Premium`],
-    ["Price", price],
-    ["Reference", reference],
+    [copy.plan, copy.planValue(days)],
+    [copy.price, price],
+    [copy.reference, reference],
   ];
 
   const bodyHtml = `
@@ -57,20 +96,20 @@ export function premiumPurchasedEmail({
         )
         .join("")}
     </table>
-    <p style="margin:0;">Days you buy while Premium is active are added after the days you have left, and nothing renews on its own.</p>
+    <p style="margin:0;">${escapeHtml(copy.terms)}</p>
   `;
 
   return {
-    subject: "Your SentenceStep Premium is active",
+    subject: copy.subject,
     html: renderEmailLayout({
+      lang,
       previewText: intro,
-      heading: "Premium is active",
+      heading: copy.heading,
       bodyHtml,
-      ctaLabel: "Start learning",
+      ctaLabel: copy.cta,
       ctaUrl: startUrl,
-      footerNote:
-        "This confirms your purchase on SentenceStep. If anything looks wrong, reply to this email or write to support@sentencestep.com and quote the reference.",
+      footerNote: copy.footer,
     }),
-    text: `${intro}\n\n${rows.map(([label, value]) => `${label}: ${value}`).join("\n")}\n\nDays you buy while Premium is active are added after the days you have left, and nothing renews on its own.\n\nStart learning: ${startUrl}\n\nThis confirms your purchase on SentenceStep. If anything looks wrong, reply to this email or write to support@sentencestep.com and quote the reference.`,
+    text: `${intro}\n\n${rows.map(([label, value]) => `${label}: ${value}`).join("\n")}\n\n${copy.terms}\n\n${copy.cta}: ${startUrl}\n\n${copy.footer}`,
   };
 }

@@ -690,7 +690,9 @@ export function CheckoutCard({
               </Button>
             ) : (
               <Button asChild size="lg">
-                <Link href={upgradeSignInHref(afterPaymentPath)}>{t.premium.signInToUpgrade}</Link>
+                <Link href={upgradeSignInHref(afterPaymentPath)}>
+                  {t.premium.signInToUpgradeShort}
+                </Link>
               </Button>
             )}
           </div>

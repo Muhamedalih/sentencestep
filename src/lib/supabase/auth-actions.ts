@@ -181,7 +181,10 @@ export async function signUp(
 
   if (data.session) {
     await track({ name: "USER_SIGNED_UP", category: "AUTH", properties: {} }, data.session.user.id);
-    await queueWelcomeEmail({ email, displayName: displayName || null }, origin);
+    await queueWelcomeEmail(
+      { email, displayName: displayName || null, language: await getLocale() },
+      origin,
+    );
 
     // The new profile row defaults preferred_language to 'ar' (see
     // supabase/migrations/20250101000000_init_schema.sql's handle_new_user

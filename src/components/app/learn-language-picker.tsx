@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { useLocale } from "@/components/providers/locale-provider";
 import { rememberLearnChoice } from "@/lib/learn-choice";
 import type { TargetLanguage } from "@/lib/learn-language";
 
@@ -12,6 +13,8 @@ import type { TargetLanguage } from "@/lib/learn-language";
  */
 export function LearnLanguagePicker() {
   const router = useRouter();
+  const { locale, displayLocale } = useLocale();
+  const spanish = (locale ?? displayLocale) === "es";
   const [open, setOpen] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -45,16 +48,18 @@ export function LearnLanguagePicker() {
         dir="ltr"
       >
         <h2 id="learn-language-title" className="text-lg font-semibold">
-          What do you want to learn?
+          {spanish ? "¿Qué quieres aprender?" : "What do you want to learn?"}
         </h2>
-        <p className="text-muted-foreground mt-1 text-sm" dir="rtl">
-          ما اللغة التي تريد تعلّمها؟
-        </p>
+        {!spanish && (
+          <p className="text-muted-foreground mt-1 text-sm" dir="rtl">
+            ما اللغة التي تريد تعلّمها؟
+          </p>
+        )}
         <div className="mt-4 flex flex-col gap-2">
           {(
             [
-              ["en", "English", "الإنجليزية"],
-              ["de", "Deutsch", "الألمانية"],
+              ["en", "English", spanish ? "Inglés" : "الإنجليزية"],
+              ["de", "Deutsch", spanish ? "Alemán" : "الألمانية"],
             ] as const
           ).map(([language, name, note]) => (
             <button
@@ -65,7 +70,7 @@ export function LearnLanguagePicker() {
               className="border-border hover:bg-muted/50 focus-visible:ring-ring flex items-center justify-between rounded-xl border px-4 py-3 text-start focus-visible:ring-2 focus-visible:outline-none"
             >
               <span className="font-medium">{name}</span>
-              <span className="text-muted-foreground text-xs" dir="rtl">
+              <span className="text-muted-foreground text-xs" dir="auto">
                 {note}
               </span>
             </button>

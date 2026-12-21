@@ -7,6 +7,7 @@ import { track } from "@/lib/analytics/track";
 import { CONFIRMATION_FAILED_ERROR } from "@/lib/supabase/auth-errors";
 import { safeNextPath } from "@/lib/supabase/safe-redirect";
 import { getRequestOrigin } from "@/lib/request-origin";
+import { getLocale } from "@/lib/i18n/get-locale";
 
 /**
  * Where the "Confirm sign up" email template's link points (token_hash +
@@ -37,7 +38,10 @@ export async function GET(request: Request) {
         await track({ name: "USER_SIGNED_UP", category: "AUTH", properties: {} }, data.user.id);
       }
       if (data.user?.email) {
-        await queueWelcomeEmail({ email: data.user.email, displayName }, origin);
+        await queueWelcomeEmail(
+          { email: data.user.email, displayName, language: await getLocale() },
+          origin,
+        );
       }
       return NextResponse.redirect(`${origin}${next}`);
     }

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LoginForm } from "@/components/auth/login-form";
@@ -10,10 +9,9 @@ import { getLocale } from "@/lib/i18n/get-locale";
 import { getInAppStripDecision } from "@/lib/in-app-strip/server";
 import { isConfirmationFailedError, isOAuthFailedError } from "@/lib/supabase/auth-errors";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Sign in",
-};
+export const generateMetadata = () => pageMetadata("Sign in");
 
 export default async function LoginPage({
   searchParams,

@@ -24,6 +24,12 @@ export interface EmailLayoutInput {
   preferences?: { text: string; linkLabel: string };
 }
 
+/** The footer of a Spanish email (the same words as the nudges, see nudges/copy.ts). */
+export const SPANISH_PREFERENCES = {
+  text: "Recibes este mensaje porque tienes una cuenta de SentenceStep.",
+  linkLabel: "Gestionar preferencias de correo",
+} as const;
+
 export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")

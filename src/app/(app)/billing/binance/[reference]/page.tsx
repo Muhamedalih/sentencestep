@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -31,10 +30,9 @@ import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { isFirstPayment } from "@/lib/progress/thirty-day-plan";
 import { getCurrentUser } from "@/lib/supabase/auth";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Pay with Binance Pay",
-};
+export const generateMetadata = () => pageMetadata("Pay with Binance Pay");
 
 // Rendered per request: what it shows is whatever the database says about this
 // order right now, and it re-renders itself while the transfer is awaited.

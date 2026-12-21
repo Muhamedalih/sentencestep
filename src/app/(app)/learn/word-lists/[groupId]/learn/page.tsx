@@ -14,6 +14,7 @@ import { getWordGroupById } from "@/lib/word-lists";
 import { getSmartWordsAccess, getWordsRedesignEnabled } from "@/lib/word-mastery/access";
 import { lookupCachedAudioUrl } from "@/lib/voice/voice-audio";
 import { resolveWordGroupPlaybackVoiceId } from "@/lib/voice/word-group-playback-voice";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 /**
  * Full-screen Learn (flashcard/study) route for one word group — the
@@ -34,7 +35,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { groupId } = await params;
   const group = await getWordGroupById(groupId);
-  return { title: group ? `${group.title} · Word Lists` : "Word Lists" };
+  return pageMetadata("Word Lists", { name: group?.title });
 }
 
 export default async function WordGroupLearnPage({
