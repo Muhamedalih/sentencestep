@@ -60,15 +60,13 @@ const AR = {
   // Placement
   placeAsk: "هل تعرف شيئاً من الإنجليزية؟",
   placeAskNote:
-    "24 كلمة في دقيقتين تقريباً. يبدأ من المرحلة 1، ويصعد إذا أصبت وينزل إذا أخطأت. خطأ واحد لا يُضيع نتيجتك، والتخمين لا يرفعها: إن لم تعرف كلمة فاختر «لا أعرفها».",
+    "12 كلمة في أقل من دقيقة، لتبدأ من مستواك. إن لم تعرف كلمة فاختر «لا أعرفها»: خطأ واحد لا يُضيع نتيجتك، والتخمين لا يرفعها.",
   placeYes: "اختبرني",
   placeNo: "أبدأ من البداية",
   placeTitle: "من أين نبدأ؟",
   placeQuestion: "ما معناها؟",
   dontKnow: "لا أعرفها",
-  placeSide:
-    "إذا أصبت صعدنا مرحلة، وإذا أخطأت نزلنا. بعض الكلمات ليست إنجليزية أصلاً: إن لم تعرف كلمة فاختر «لا أعرفها».",
-  placeSideFake: "هذه ليست كلمة إنجليزية، فجوابها «لا أعرفها».",
+  placeSide: "إن لم تعرف الكلمة فاختر «لا أعرفها».",
   placeLevelOf: (stage: number, cefr: string) => `المرحلة ${stage} ≈ ${cefr}`,
   placeAllDone: "تعرف كلمات المراحل العشر كلها، فحُسبت لك جميعاً.",
   placeGo: (stage: number) => `ابدأ المرحلة ${stage}`,
@@ -81,10 +79,6 @@ const AR = {
       ? "نبدأ من أول الأساس: أكثر الكلمات استعمالاً، خمس كلمات في كل مجموعة."
       : `حُسبت لك ${passed === 1 ? "المرحلة 1" : `المراحل 1 إلى ${passed}`}: نحو ${passed * 100} من أهم 1000 كلمة، وتفهم ${pct} من كلمات قصصنا.`,
   placeStagesLabel: "نتيجة كل مرحلة",
-  placeGuesses: (n: number) =>
-    n === 1
-      ? "اخترت معنى لكلمة ليست إنجليزية، فأخذنا التخمين في الحساب."
-      : `اخترت معنى ${n === 2 ? "لكلمتين ليستا إنجليزيتين" : `لـ${n} كلمات ليست إنجليزية`}، فأخذنا التخمين في الحساب.`,
   placeMissedTitle: (n: number) =>
     n === 1 ? "الكلمة التي فاتتك ومعناها الصحيح" : `الكلمات التي فاتتك (${n}) ومعانيها الصحيحة`,
   placeSavedAccount: "محفوظ في حسابك، على كل أجهزتك",
@@ -164,15 +158,13 @@ const EN: CoreStrings = {
   backToPath: "Back to the path",
   placeAsk: "Do you know some English already?",
   placeAskNote:
-    "24 words, about two minutes. It starts at stage 1, goes up when you are right and down when you miss. One slip does not spoil your result, and guessing does not raise it: if you do not know a word, pick «I don't know it».",
+    "12 words, under a minute, to start at your level. If you do not know a word, pick «I don't know it»: one slip does not spoil your result, and guessing does not raise it.",
   placeYes: "Check me",
   placeNo: "Start from the beginning",
   placeTitle: "Where do we start?",
   placeQuestion: "What does it mean?",
   dontKnow: "I don't know it",
-  placeSide:
-    "Right: one stage up. Missed: one stage down. Some words are not English at all: if you do not know a word, pick «I don't know it».",
-  placeSideFake: "That is not an English word, so its answer is «I don't know it».",
+  placeSide: "If you do not know the word, pick «I don't know it».",
   placeLevelOf: (stage: number, cefr: string) => `Stage ${stage} ≈ ${cefr}`,
   placeAllDone: "You know the words of all ten stages. They all count for you.",
   placeGo: (stage: number) => `Start stage ${stage}`,
@@ -185,10 +177,6 @@ const EN: CoreStrings = {
       ? "We start at the beginning of the core: the most used words, five at a time."
       : `Stages 1 to ${passed} count for you: about ${passed * 100} of the 1,000 most useful words, and ${pct} of the words in our stories.`,
   placeStagesLabel: "Each stage's score",
-  placeGuesses: (n: number) =>
-    n === 1
-      ? "You gave a meaning to a word that is not English, so we allowed for guessing."
-      : `You gave meanings to ${n} words that are not English, so we allowed for guessing.`,
   placeMissedTitle: (n: number) =>
     n === 1
       ? "The word you missed, with its meaning"

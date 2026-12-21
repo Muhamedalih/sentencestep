@@ -31,7 +31,7 @@ import { useCoreMeanings } from "./use-core-meanings";
 import styles from "./core.module.css";
 
 /** How long an answer stays on screen, coloured, before the next word (a miss stays longer, to be read). */
-const SHOW_RIGHT_MS = 650;
+const SHOW_RIGHT_MS = 450;
 const SHOW_MISS_MS = 1500;
 /** A short double buzz for a wrong pick, as in Passages: felt as "no" without being harsh. */
 const WRONG_BUZZ = [30, 40, 30];
@@ -43,7 +43,7 @@ function cefrOfStage(stage: number): string {
 
 /**
  * Screens A and B of reports/words-link-mockup-2026-12-20 (permission core1000): the adaptive level
- * check. 24 words, four of them made up (see lib/core-1000/placement.ts): it starts at stage 1 and
+ * check. 12 words (see lib/core-1000/placement.ts): it starts at stage 2 and
  * moves a stage up after a right answer and down after a miss; the strip under the word shows the stage
  * asked. Every answer is shown at once (the tapped meaning green or red, the right one green) with the
  * site's right sound, or its error sound and a short buzz. Then the level: the stage to start, about
@@ -90,15 +90,13 @@ export function CorePlacement({
     logged.current = true;
     const source = !stageCheck ? "placement" : jump ? "jump" : "stage-check";
     void logWordAttemptsAction(
-      answers
-        .filter((one) => !one.question.pseudo)
-        .map((one) => ({
-          wordId: one.question.word.id,
-          kind: stageCheck ? ("check" as const) : ("placement" as const),
-          ok: one.ok,
-          ms: null,
-          source,
-        })),
+      answers.map((one) => ({
+        wordId: one.question.word.id,
+        kind: stageCheck ? ("check" as const) : ("placement" as const),
+        ok: one.ok,
+        ms: null,
+        source,
+      })),
     );
   }, [done, answers, stageCheck, jump, rollouts.wordsOneRoad]);
   const timer = useRef<number | null>(null);
@@ -202,17 +200,7 @@ export function CorePlacement({
             key={`${answers.length}:none`}
             type="button"
             className={styles.opt}
-            data-s={
-              !showing
-                ? undefined
-                : showing.picked === null
-                  ? question.pseudo
-                    ? "ok"
-                    : "bad"
-                  : question.pseudo
-                    ? "ok"
-                    : "off"
-            }
+            data-s={!showing ? undefined : showing.picked === null ? "bad" : "off"}
             disabled={Boolean(showing)}
             onClick={() => answer(null)}
           >
@@ -223,22 +211,18 @@ export function CorePlacement({
               <div
                 key={index}
                 className={styles.stgCell}
-                data-s={!question.pseudo && question.stage === index + 1 ? "ok" : "none"}
+                data-s={question.stage === index + 1 ? "ok" : "none"}
               >
                 <b>{index + 1}</b>
               </div>
             ))}
           </div>
           <div className={styles.side} aria-live="polite">
-            {showing
-              ? question.pseudo
-                ? showing.ok
-                  ? s.placeRight
-                  : s.placeSideFake
-                : showing.ok
-                  ? s.placeRight
-                  : s.placeMiss(question.word.word, question.meaning ?? "")
-              : s.placeSide}
+            {!showing
+              ? s.placeSide
+              : showing.ok
+                ? s.placeRight
+                : s.placeMiss(question.word.word, question.meaning)}
           </div>
           <div className={styles.sp} />
           <button type="button" className={styles.btn} data-tone="q" onClick={onClose}>
@@ -315,7 +299,7 @@ export function CorePlacement({
   const passed = outcome.passed;
   const allDone = passed >= CORE_STAGE_COUNT;
   const startAt = Math.min(CORE_STAGE_COUNT, passed + 1);
-  const missed = answers.filter((one) => !one.ok && !one.question.pseudo);
+  const missed = answers.filter((one) => !one.ok);
   // Placed in a Premium stage without having paid: its first station is free, once per account.
   const paid = Boolean(free) && !allDone && startAt > CORE_FREE_STAGES;
   const freeUsed = Boolean(free?.stage) && (free!.stage !== startAt || free!.done);
@@ -353,7 +337,6 @@ export function CorePlacement({
             </div>
           ))}
         </div>
-        {outcome.guesses > 0 && <p className={styles.stgNote}>{s.placeGuesses(outcome.guesses)}</p>}
 
         {paid && !freeUsed && <FreeStartBox stage={startAt} />}
         {paid && freeUsed && <p className={styles.note}>{f.used(startAt, free!.stage!)}</p>}

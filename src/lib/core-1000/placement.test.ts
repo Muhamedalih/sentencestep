@@ -2,11 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { CONFUSABLE, confusableWith } from "./confusable";
+import { MANY_MEANINGS, hasManyMeanings } from "./many-meanings";
 import { CORE } from "./model";
 import {
   PLACEMENT_START,
   PLACEMENT_TOTAL,
-  PSEUDOWORDS,
   meaningKind,
   meaningsFor,
   nextQuestion,
@@ -15,84 +15,77 @@ import {
   type PlacementAnswer,
 } from "./placement";
 
-/** Runs the check for a learner who knows every word up to stage `knows` and claims made-up words when `guesser`. */
-function run(knows: number, guesser = false): PlacementAnswer[] {
+/** Runs the check for a learner who knows every word up to stage `knows`; `slip`: the question missed anyway. */
+function run(knows: number, slip = -1, avoid?: ReadonlySet<string>): PlacementAnswer[] {
   const answers: PlacementAnswer[] = [];
   for (;;) {
-    const question = nextQuestion(answers);
+    const question = nextQuestion(answers, { avoid });
     if (!question) return answers;
-    if (question.pseudo) {
-      const picked = guesser ? question.choices[0]! : null;
-      answers.push({ question, ok: picked === null, picked });
-    } else {
-      const ok = question.stage <= knows;
-      answers.push({ question, ok, picked: ok ? question.word.ar : null });
-    }
+    const ok = question.stage <= knows && answers.length !== slip;
+    answers.push({ question, ok, picked: ok ? question.meaning : null });
   }
 }
 
-test("24 questions, 4 made-up; starts at stage 1, a stage up after a right answer and down after a miss", () => {
-  const answers = run(5);
-  assert.equal(answers.length, PLACEMENT_TOTAL);
-  assert.equal(answers.filter((one) => one.question.pseudo).length, 4);
-  assert.equal(answers[0]!.question.stage, PLACEMENT_START);
-  assert.equal(answers[1]!.question.stage, PLACEMENT_START + 1);
-  assert.equal(new Set(answers.map((one) => one.question.word.id)).size, answers.length);
-});
-
-test("the choices: three different meanings, the right one among them for a real word", () => {
-  for (const one of run(4)) {
-    assert.equal(one.question.choices.length, 3);
-    assert.equal(new Set(one.question.choices).size, 3);
-    if (!one.question.pseudo) assert.ok(one.question.choices.includes(one.question.word.ar));
-    else assert.ok(!one.question.choices.includes(""));
+test("12 different words, starting low and never far above what was answered right", () => {
+  for (let knows = 0; knows <= 10; knows += 1) {
+    const answers = run(knows);
+    assert.equal(answers.length, PLACEMENT_TOTAL);
+    assert.equal(answers[0]!.question.stage, PLACEMENT_START);
+    assert.equal(new Set(answers.map((one) => one.question.word.id)).size, answers.length);
+    let highest = 0;
+    for (const { question, ok } of answers) {
+      assert.ok(question.stage <= Math.max(PLACEMENT_START, highest + 3));
+      if (ok) highest = Math.max(highest, question.stage);
+    }
   }
-});
-
-test("the made-up words are not words of the list", () => {
-  const all = new Set(CORE.flatMap((stage) => stage.words.map((word) => word.word.toLowerCase())));
-  for (const word of PSEUDOWORDS) assert.ok(!all.has(word), word);
 });
 
 test("the stages counted follow what the learner knows", () => {
-  assert.equal(placementOutcome(run(0)).passed, 0);
-  assert.equal(placementOutcome(run(2)).passed, 2);
-  assert.equal(placementOutcome(run(5)).passed, 5);
-  assert.equal(placementOutcome(run(7)).passed, 7);
-  assert.equal(placementOutcome(run(10)).passed, 10);
-});
-
-test("giving meanings to made-up words lowers the trust in the answers, not stage by stage", () => {
-  const outcome = placementOutcome(run(6, true));
-  assert.equal(outcome.guesses, 4);
-  assert.ok(outcome.passed >= 4 && outcome.passed <= 6, String(outcome.passed));
-});
-
-test("a check taken again asks no word of the one before, real or made up", () => {
-  const first = run(5);
-  const seen = new Set(first.map((one) => one.question.word.id));
-  const answers: PlacementAnswer[] = [];
-  for (;;) {
-    const question = nextQuestion(answers, { avoid: seen });
-    if (!question) break;
-    assert.ok(question.word.word);
-    assert.ok(!seen.has(question.word.id), question.word.id);
-    const ok = question.pseudo || question.stage <= 5;
-    answers.push({ question, ok, picked: ok ? question.meaning : null });
-  }
-  assert.equal(answers.length, PLACEMENT_TOTAL);
-  assert.equal(placementOutcome(answers).passed, 5);
-  // Every word seen before: it still asks a full check.
-  const all = new Set([
-    ...CORE.flatMap((stage) => stage.words.map((word) => word.id)),
-    ...PSEUDOWORDS.map((word) => `pseudo-${word}`),
-  ]);
-  assert.ok(nextQuestion([], { avoid: all }));
-});
-
-test("every made-up word asked is a real entry of the list, however many answers were right", () => {
   for (let knows = 0; knows <= 10; knows += 1)
-    for (const one of run(knows)) assert.ok(one.question.word.word);
+    assert.equal(placementOutcome(run(knows)).passed, knows);
+});
+
+test("one slip anywhere costs a stage at most", () => {
+  for (let knows = 1; knows <= 10; knows += 1)
+    for (let slip = 0; slip < PLACEMENT_TOTAL; slip += 1) {
+      const { passed } = placementOutcome(run(knows, slip));
+      assert.ok(passed >= knows - 1 && passed <= knows + 1, `${knows}, slip ${slip}: ${passed}`);
+    }
+});
+
+test("wrong meanings picked lower the trust in the right ones", () => {
+  const honest = run(6);
+  const guessed = honest.map((one) => (one.ok ? one : { ...one, picked: "x" }));
+  assert.ok(placementOutcome(guessed).passed <= placementOutcome(honest).passed);
+});
+
+test("every word asked is a real one with one plain meaning, its meaning among three choices", () => {
+  for (const [stage, line] of Object.entries(MANY_MEANINGS)) {
+    const words = CORE[Number(stage) - 1]!.words;
+    for (const word of line.split(" "))
+      assert.ok(
+        words.some((one) => one.word === word),
+        `${stage}: ${word}`,
+      );
+    assert.ok(words.filter((one) => !hasManyMeanings(one.word)).length >= 60, stage);
+  }
+  for (let knows = 0; knows <= 10; knows += 1)
+    for (const { question } of run(knows)) {
+      assert.ok(!hasManyMeanings(question.word.word), question.word.word);
+      assert.equal(new Set(question.choices).size, 3);
+      assert.ok(question.choices.includes(question.meaning));
+    }
+  for (let stage = 1; stage <= 10; stage += 1)
+    for (const one of stageCheckQuestions(stage)) assert.ok(!hasManyMeanings(one.word.word));
+});
+
+test("a check taken again asks no word of the one before", () => {
+  const seen = new Set(run(5).map((one) => one.question.word.id));
+  const again = run(5, -1, seen);
+  assert.ok(again.every((one) => !seen.has(one.question.word.id)));
+  assert.equal(placementOutcome(again).passed, 5);
+  const all = new Set(CORE.flatMap((stage) => stage.words.map((word) => word.id)));
+  assert.equal(run(5, -1, all).length, PLACEMENT_TOTAL);
 });
 
 test("the choices and the right meaning come in the learner's language, never twice the same", () => {
@@ -101,12 +94,12 @@ test("the choices and the right meaning come in the learner's language, never tw
   );
   const question = nextQuestion([], { meanings })!;
   assert.equal(question.meaning, meanings[question.word.id]);
-  assert.ok(question.choices.includes(question.meaning!));
+  assert.ok(question.choices.includes(question.meaning));
   for (let stage = 1; stage <= 10; stage += 1)
     for (const one of stageCheckQuestions(stage, { meanings })) {
       assert.equal(new Set(one.choices).size, 3);
       assert.ok(one.choices.every((choice) => choice.startsWith("m")));
-      assert.ok(one.choices.includes(one.meaning!));
+      assert.ok(one.choices.includes(one.meaning));
     }
 });
 
@@ -126,31 +119,6 @@ test("wrong meanings are the same kind of word; a stage check has 10 words", () 
     const kinds = new Set(one.choices.map(meaningKind));
     assert.ok(kinds.size <= 2, one.choices.join(","));
   }
-});
-
-test("a few answers are not enough to count a stage, and one early slip does not undo the check", () => {
-  const word = (stage: number, n: number) => CORE[stage - 1]!.words[n]!;
-  const ask = (stage: number, ok: boolean, n = 0): PlacementAnswer => ({
-    question: {
-      stage,
-      word: word(stage, n),
-      pseudo: false,
-      meaning: word(stage, n).ar,
-      choices: [],
-    },
-    ok,
-    picked: ok ? word(stage, n).ar : "",
-  });
-  assert.equal(placementOutcome([ask(1, true), ask(2, true)]).passed, 0);
-  // The learner of stage 5 who missed the very first word.
-  const answers: PlacementAnswer[] = [];
-  for (;;) {
-    const question = nextQuestion(answers);
-    if (!question) break;
-    const ok = answers.length > 0 && (question.pseudo || question.stage <= 5);
-    answers.push({ question, ok, picked: ok ? question.meaning : null });
-  }
-  assert.ok(placementOutcome(answers).passed >= 4);
 });
 
 test("a meaning that could pass for the right one is never offered as a wrong one", () => {
