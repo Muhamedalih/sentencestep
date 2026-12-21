@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { LibraryMobileTabs } from "@/components/app/library-mobile-tabs";
@@ -15,12 +14,13 @@ import { getCurrentUser } from "@/lib/supabase/auth";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { createPublicClient } from "@/lib/supabase/public-client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // Same reasoning as the Library homepage this route sits beside: live
 // admin-authored content must never be statically cached at build time.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Novels" };
+export const generateMetadata = () => pageMetadata("Novels");
 
 export default async function NovelsHomePage() {
   // The Library (Books and Novels) is for admins, and for subscribers once the "libraryGift"

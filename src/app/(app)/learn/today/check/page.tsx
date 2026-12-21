@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -11,11 +10,12 @@ import { todayLocalISODate } from "@/lib/progress/streak";
 import { loadWeeklyCheckScreen } from "@/lib/sentence-bank/weekly-load";
 import type { WeeklyCheckScreen } from "@/lib/sentence-bank/weekly-load";
 import { getCurrentUser } from "@/lib/supabase/auth";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // Per learner and per moment.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Today's session" };
+export const generateMetadata = () => pageMetadata("Today's session");
 
 /**
  * The weekly sentence check ("Sentence bank" permission): eight sentences from the general stories

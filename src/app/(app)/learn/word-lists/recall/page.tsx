@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { ReviewRound } from "@/components/core-1000/review-round";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { loadReviewWords, reviewLearner } from "@/lib/word-bank/review-load";
 import { getLearnerToday } from "@/lib/word-mastery/access";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // Built from the learner's own words and the day: never cached.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Today's review · Words" };
+export const generateMetadata = () => pageMetadata("Today's review · Words");
 
 /**
  * «مراجعة اليوم» (permission wordsReview): the ten words the learner is likeliest to forget, chosen here

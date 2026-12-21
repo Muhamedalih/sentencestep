@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { WordReviewSession } from "@/components/learning/word-review-session";
@@ -6,12 +5,13 @@ import { getDefaultPronunciationVoiceId } from "@/lib/admin/voices-queries";
 import { isLearningMode } from "@/lib/learning-modes";
 import { fetchVocabularyRecallWordsAction } from "@/lib/vocabulary-recall/actions";
 import { lookupCachedAudioUrl } from "@/lib/voice/voice-audio";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // Same reasoning as /learn/word-lists/review: this queue is session-derived,
 // so this page must never be statically cached.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Vocabulary Recall" };
+export const generateMetadata = () => pageMetadata("Vocabulary Recall");
 
 /**
  * The one entry point into Vocabulary Recall (see VocabularySectionRecallCard,

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { SceneLines } from "@/components/today/scene/scene-lines";
@@ -8,11 +7,12 @@ import { getCurrentUser } from "@/lib/supabase/auth";
 import { loadTodayScene } from "@/lib/today/scene-load";
 import { loadSceneWordClips } from "@/lib/today/scene-word-clips";
 import { sceneWordMeanings } from "@/lib/today/scene-word-meanings";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // Which passage is today's is read live, per learner.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Today's scene" };
+export const generateMetadata = () => pageMetadata("Today's scene");
 
 /**
  * The second step of the day's scene (permission "dailyScene"): today's passage with some of its

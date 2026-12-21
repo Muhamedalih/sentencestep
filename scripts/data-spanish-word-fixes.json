@@ -1,0 +1,3318 @@
+{
+  "hints": [
+    {
+      "id": "family-aunt",
+      "from": "La tía: hermana de tu padre o de tu madre.",
+      "to": "La tía."
+    },
+    {
+      "id": "de-family-aunt",
+      "from": "La tía: hermana de tu padre o de tu madre.",
+      "to": "La tía."
+    },
+    {
+      "id": "family-cousin",
+      "from": "Hijo o hija del tío o la tía.",
+      "to": "El primo, la prima."
+    },
+    {
+      "id": "de-family-cousin",
+      "from": "Hijo o hija del tío o la tía.",
+      "to": "El primo, la prima."
+    },
+    {
+      "id": "family-granddaughter",
+      "from": "La nieta (mujer).",
+      "to": "La nieta."
+    },
+    {
+      "id": "de-family-granddaughter",
+      "from": "La nieta (mujer).",
+      "to": "La nieta."
+    },
+    {
+      "id": "family-grandfather",
+      "from": "El abuelo: padre de tu padre o de tu madre.",
+      "to": "El abuelo."
+    },
+    {
+      "id": "de-family-grandfather",
+      "from": "El abuelo: padre de tu padre o de tu madre.",
+      "to": "El abuelo."
+    },
+    {
+      "id": "family-grandmother",
+      "from": "La abuela: madre de tu padre o de tu madre.",
+      "to": "La abuela."
+    },
+    {
+      "id": "de-family-grandmother",
+      "from": "La abuela: madre de tu padre o de tu madre.",
+      "to": "La abuela."
+    },
+    {
+      "id": "family-grandson",
+      "from": "El nieto (varón).",
+      "to": "El nieto."
+    },
+    {
+      "id": "de-family-grandson",
+      "from": "El nieto (varón).",
+      "to": "El nieto."
+    },
+    {
+      "id": "family-in-laws",
+      "from": "La familia política, del esposo o de la esposa.",
+      "to": "La familia política."
+    },
+    {
+      "id": "de-family-in-laws",
+      "from": "La familia política, del esposo o de la esposa.",
+      "to": "La familia política."
+    },
+    {
+      "id": "family-nephew",
+      "from": "El hijo del hermano o la hermana.",
+      "to": "El sobrino."
+    },
+    {
+      "id": "de-family-nephew",
+      "from": "El hijo del hermano o la hermana.",
+      "to": "El sobrino."
+    },
+    {
+      "id": "family-niece",
+      "from": "La hija del hermano o la hermana.",
+      "to": "La sobrina."
+    },
+    {
+      "id": "de-family-niece",
+      "from": "La hija del hermano o la hermana.",
+      "to": "La sobrina."
+    },
+    {
+      "id": "family-parents",
+      "from": "Los padres: el padre y la madre juntos.",
+      "to": "Los padres."
+    },
+    {
+      "id": "de-family-parents",
+      "from": "Los padres: el padre y la madre juntos.",
+      "to": "Los padres."
+    },
+    {
+      "id": "family-relative",
+      "from": "Un pariente o familiar, en general.",
+      "to": "El pariente, el familiar."
+    },
+    {
+      "id": "de-family-relative",
+      "from": "Un pariente o familiar, en general.",
+      "to": "El pariente, el familiar."
+    },
+    {
+      "id": "core-relative",
+      "from": "Un pariente o familiar, en general.",
+      "to": "El pariente, el familiar."
+    },
+    {
+      "id": "family-sibling",
+      "from": "El hermano o la hermana, en general, sin especificar el género.",
+      "to": "El hermano o la hermana."
+    },
+    {
+      "id": "de-family-sibling",
+      "from": "El hermano o la hermana, en general, sin especificar el género.",
+      "to": "El hermano o la hermana."
+    },
+    {
+      "id": "family-stepfather",
+      "from": "El padrastro, no el padre biológico.",
+      "to": "El padrastro."
+    },
+    {
+      "id": "de-family-stepfather",
+      "from": "El padrastro, no el padre biológico.",
+      "to": "El padrastro."
+    },
+    {
+      "id": "family-stepmother",
+      "from": "La madrastra, no la madre biológica.",
+      "to": "La madrastra."
+    },
+    {
+      "id": "de-family-stepmother",
+      "from": "La madrastra, no la madre biológica.",
+      "to": "La madrastra."
+    },
+    {
+      "id": "family-twin",
+      "from": "El gemelo o la gemela: hermano o hermana nacido al mismo tiempo.",
+      "to": "El gemelo, la gemela."
+    },
+    {
+      "id": "de-family-twin",
+      "from": "El gemelo o la gemela: hermano o hermana nacido al mismo tiempo.",
+      "to": "El gemelo, la gemela."
+    },
+    {
+      "id": "family-uncle",
+      "from": "El tío: hermano de tu padre o de tu madre.",
+      "to": "El tío."
+    },
+    {
+      "id": "de-family-uncle",
+      "from": "El tío: hermano de tu padre o de tu madre.",
+      "to": "El tío."
+    },
+    {
+      "id": "time-tomorrow",
+      "from": "El día siguiente a hoy.",
+      "to": "Mañana (el día después de hoy)."
+    },
+    {
+      "id": "core-tomorrow",
+      "from": "El día siguiente a hoy.",
+      "to": "Mañana (el día después de hoy)."
+    },
+    {
+      "id": "colors-beige",
+      "from": "Color beige, entre el blanco y el marrón claro.",
+      "to": "Color beige."
+    },
+    {
+      "id": "de-colors-beige",
+      "from": "Color beige, entre el blanco y el marrón claro.",
+      "to": "Color beige."
+    },
+    {
+      "id": "colors-cream",
+      "from": "Color crema, blanco con un toque amarillo claro.",
+      "to": "Color crema."
+    },
+    {
+      "id": "de-colors-cream",
+      "from": "Color crema, blanco con un toque amarillo claro.",
+      "to": "Color crema."
+    },
+    {
+      "id": "colors-lime",
+      "from": "Color verde lima, un verde claro y llamativo.",
+      "to": "Color verde lima."
+    },
+    {
+      "id": "de-colors-lime",
+      "from": "Color verde lima, un verde claro y llamativo.",
+      "to": "Color verde lima."
+    },
+    {
+      "id": "colors-maroon",
+      "from": "Color granate, un rojo oscuro tirando a marrón.",
+      "to": "Color granate."
+    },
+    {
+      "id": "de-colors-maroon",
+      "from": "Color granate, un rojo oscuro tirando a marrón.",
+      "to": "Color granate."
+    },
+    {
+      "id": "colors-tan",
+      "from": "Color bronceado claro, a menudo el color de la piel después del sol.",
+      "to": "Color canela."
+    },
+    {
+      "id": "de-colors-tan",
+      "from": "Color bronceado claro, a menudo el color de la piel después del sol.",
+      "to": "Color canela."
+    },
+    {
+      "id": "colors-turquoise",
+      "from": "Color turquesa, entre el azul y el verde.",
+      "to": "Color turquesa."
+    },
+    {
+      "id": "de-colors-turquoise",
+      "from": "Color turquesa, entre el azul y el verde.",
+      "to": "Color turquesa."
+    },
+    {
+      "id": "colors-violet",
+      "from": "Color violeta, tirando a azul.",
+      "to": "Color violeta."
+    },
+    {
+      "id": "de-colors-violet",
+      "from": "Color violeta, tirando a azul.",
+      "to": "Color violeta."
+    },
+    {
+      "id": "travel-accommodation",
+      "from": "El alojamiento, como un hotel o un apartamento.",
+      "to": "El alojamiento."
+    },
+    {
+      "id": "de-travel-accommodation",
+      "from": "El alojamiento, como un hotel o un apartamento.",
+      "to": "El alojamiento."
+    },
+    {
+      "id": "travel-boarding",
+      "from": "El embarque, subir al avión.",
+      "to": "El embarque."
+    },
+    {
+      "id": "de-travel-boarding",
+      "from": "El embarque, subir al avión.",
+      "to": "El embarque."
+    },
+    {
+      "id": "travel-customs",
+      "from": "La aduana, en el aeropuerto o en la frontera.",
+      "to": "La aduana."
+    },
+    {
+      "id": "de-travel-customs",
+      "from": "La aduana, en el aeropuerto o en la frontera.",
+      "to": "La aduana."
+    },
+    {
+      "id": "travel-destination",
+      "from": "El destino, el lugar al que te diriges.",
+      "to": "El destino."
+    },
+    {
+      "id": "de-travel-destination",
+      "from": "El destino, el lugar al que te diriges.",
+      "to": "El destino."
+    },
+    {
+      "id": "travel-detour",
+      "from": "Un desvío o camino alternativo.",
+      "to": "El desvío."
+    },
+    {
+      "id": "de-travel-detour",
+      "from": "Un desvío o camino alternativo.",
+      "to": "El desvío."
+    },
+    {
+      "id": "travel-excursion",
+      "from": "Una excursión o recorrido corto.",
+      "to": "La excursión."
+    },
+    {
+      "id": "de-travel-excursion",
+      "from": "Una excursión o recorrido corto.",
+      "to": "La excursión."
+    },
+    {
+      "id": "travel-journey",
+      "from": "El viaje, generalmente uno largo o importante.",
+      "to": "El viaje (largo)."
+    },
+    {
+      "id": "de-travel-journey",
+      "from": "El viaje, generalmente uno largo o importante.",
+      "to": "El viaje (largo)."
+    },
+    {
+      "id": "travel-layover",
+      "from": "Una escala entre dos vuelos.",
+      "to": "La escala."
+    },
+    {
+      "id": "de-travel-layover",
+      "from": "Una escala entre dos vuelos.",
+      "to": "La escala."
+    },
+    {
+      "id": "travel-sightseeing",
+      "from": "Recorrer un lugar para ver sus atractivos turísticos.",
+      "to": "Hacer turismo."
+    },
+    {
+      "id": "de-travel-sightseeing",
+      "from": "Recorrer un lugar para ver sus atractivos turísticos.",
+      "to": "Hacer turismo."
+    },
+    {
+      "id": "travel-wanderlust",
+      "from": "Las ganas intensas de viajar y explorar lugares nuevos.",
+      "to": "Las ganas de viajar."
+    },
+    {
+      "id": "de-travel-wanderlust",
+      "from": "Las ganas intensas de viajar y explorar lugares nuevos.",
+      "to": "Las ganas de viajar."
+    },
+    {
+      "id": "travel-transit",
+      "from": "El tránsito o traslado entre dos destinos.",
+      "to": "El tránsito."
+    },
+    {
+      "id": "de-travel-transit",
+      "from": "El tránsito o traslado entre dos destinos.",
+      "to": "El tránsito."
+    },
+    {
+      "id": "travel-itinerary",
+      "from": "El itinerario o plan del viaje.",
+      "to": "El itinerario."
+    },
+    {
+      "id": "de-travel-itinerary",
+      "from": "El itinerario o plan del viaje.",
+      "to": "El itinerario."
+    },
+    {
+      "id": "finance-diversify",
+      "from": "Diversificar las inversiones para reducir riesgos.",
+      "to": "Diversificar."
+    },
+    {
+      "id": "de-finance-diversify",
+      "from": "Diversificar las inversiones para reducir riesgos.",
+      "to": "Diversificar."
+    },
+    {
+      "id": "finance-inflation",
+      "from": "La inflación, el aumento generalizado de los precios.",
+      "to": "La inflación."
+    },
+    {
+      "id": "de-finance-inflation",
+      "from": "La inflación, el aumento generalizado de los precios.",
+      "to": "La inflación."
+    },
+    {
+      "id": "finance-insolvency",
+      "from": "La insolvencia, la incapacidad de pagar las deudas.",
+      "to": "La insolvencia."
+    },
+    {
+      "id": "de-finance-insolvency",
+      "from": "La insolvencia, la incapacidad de pagar las deudas.",
+      "to": "La insolvencia."
+    },
+    {
+      "id": "finance-mortgage",
+      "from": "La hipoteca, un préstamo para comprar una vivienda.",
+      "to": "La hipoteca."
+    },
+    {
+      "id": "de-finance-mortgage",
+      "from": "La hipoteca, un préstamo para comprar una vivienda.",
+      "to": "La hipoteca."
+    },
+    {
+      "id": "finance-valuation",
+      "from": "La valoración financiera de una empresa o un activo.",
+      "to": "La valoración."
+    },
+    {
+      "id": "de-finance-valuation",
+      "from": "La valoración financiera de una empresa o un activo.",
+      "to": "La valoración."
+    },
+    {
+      "id": "finance-liability",
+      "from": "El pasivo o la deuda financiera.",
+      "to": "El pasivo, la deuda."
+    },
+    {
+      "id": "de-finance-liability",
+      "from": "El pasivo o la deuda financiera.",
+      "to": "El pasivo, la deuda."
+    },
+    {
+      "id": "finance-equity",
+      "from": "La participación accionaria en una empresa.",
+      "to": "La participación en una empresa."
+    },
+    {
+      "id": "de-finance-equity",
+      "from": "La participación accionaria en una empresa.",
+      "to": "La participación en una empresa."
+    },
+    {
+      "id": "technology-backend",
+      "from": "El backend, la parte trasera del sistema, invisible para el usuario.",
+      "to": "El backend."
+    },
+    {
+      "id": "de-technology-backend",
+      "from": "El backend, la parte trasera del sistema, invisible para el usuario.",
+      "to": "El backend."
+    },
+    {
+      "id": "technology-bandwidth",
+      "from": "El ancho de banda, la velocidad de transferencia de datos.",
+      "to": "El ancho de banda."
+    },
+    {
+      "id": "de-technology-bandwidth",
+      "from": "El ancho de banda, la velocidad de transferencia de datos.",
+      "to": "El ancho de banda."
+    },
+    {
+      "id": "technology-breach",
+      "from": "La violación o brecha de seguridad.",
+      "to": "La brecha de seguridad."
+    },
+    {
+      "id": "de-technology-breach",
+      "from": "La violación o brecha de seguridad.",
+      "to": "La brecha de seguridad."
+    },
+    {
+      "id": "technology-compatibility",
+      "from": "La compatibilidad entre sistemas o dispositivos.",
+      "to": "La compatibilidad."
+    },
+    {
+      "id": "de-technology-compatibility",
+      "from": "La compatibilidad entre sistemas o dispositivos.",
+      "to": "La compatibilidad."
+    },
+    {
+      "id": "technology-deployment",
+      "from": "El despliegue o lanzamiento de una actualización de software.",
+      "to": "El despliegue."
+    },
+    {
+      "id": "de-technology-deployment",
+      "from": "El despliegue o lanzamiento de una actualización de software.",
+      "to": "El despliegue."
+    },
+    {
+      "id": "technology-deprecated",
+      "from": "Obsoleto o descontinuado gradualmente.",
+      "to": "Obsoleto, en desuso."
+    },
+    {
+      "id": "de-technology-deprecated",
+      "from": "Obsoleto o descontinuado gradualmente.",
+      "to": "Obsoleto, en desuso."
+    },
+    {
+      "id": "technology-firmware",
+      "from": "El firmware, el software integrado en un dispositivo.",
+      "to": "El firmware."
+    },
+    {
+      "id": "de-technology-firmware",
+      "from": "El firmware, el software integrado en un dispositivo.",
+      "to": "El firmware."
+    },
+    {
+      "id": "technology-glitch",
+      "from": "Un fallo pequeño y momentáneo.",
+      "to": "El fallo pequeño."
+    },
+    {
+      "id": "de-technology-glitch",
+      "from": "Un fallo pequeño y momentáneo.",
+      "to": "El fallo pequeño."
+    },
+    {
+      "id": "technology-integration",
+      "from": "La integración o conexión entre sistemas.",
+      "to": "La integración."
+    },
+    {
+      "id": "de-technology-integration",
+      "from": "La integración o conexión entre sistemas.",
+      "to": "La integración."
+    },
+    {
+      "id": "technology-latency",
+      "from": "La latencia, el retraso en la red.",
+      "to": "La latencia."
+    },
+    {
+      "id": "de-technology-latency",
+      "from": "La latencia, el retraso en la red.",
+      "to": "La latencia."
+    },
+    {
+      "id": "technology-obsolete",
+      "from": "Obsoleto o superado por el tiempo.",
+      "to": "Obsoleto."
+    },
+    {
+      "id": "de-technology-obsolete",
+      "from": "Obsoleto o superado por el tiempo.",
+      "to": "Obsoleto."
+    },
+    {
+      "id": "technology-protocol",
+      "from": "El protocolo, un conjunto de reglas de comunicación.",
+      "to": "El protocolo."
+    },
+    {
+      "id": "de-technology-protocol",
+      "from": "El protocolo, un conjunto de reglas de comunicación.",
+      "to": "El protocolo."
+    },
+    {
+      "id": "politics-activism",
+      "from": "El activismo social o político.",
+      "to": "El activismo."
+    },
+    {
+      "id": "de-politics-activism",
+      "from": "El activismo social o político.",
+      "to": "El activismo."
+    },
+    {
+      "id": "politics-autonomy",
+      "from": "La autonomía o autogobierno.",
+      "to": "La autonomía."
+    },
+    {
+      "id": "de-politics-autonomy",
+      "from": "La autonomía o autogobierno.",
+      "to": "La autonomía."
+    },
+    {
+      "id": "politics-bureaucracy",
+      "from": "La burocracia, los trámites administrativos complejos.",
+      "to": "La burocracia."
+    },
+    {
+      "id": "de-politics-bureaucracy",
+      "from": "La burocracia, los trámites administrativos complejos.",
+      "to": "La burocracia."
+    },
+    {
+      "id": "politics-censorship",
+      "from": "La censura de medios o contenido.",
+      "to": "La censura."
+    },
+    {
+      "id": "de-politics-censorship",
+      "from": "La censura de medios o contenido.",
+      "to": "La censura."
+    },
+    {
+      "id": "politics-constituency",
+      "from": "La circunscripción o distrito electoral.",
+      "to": "El distrito electoral."
+    },
+    {
+      "id": "de-politics-constituency",
+      "from": "La circunscripción o distrito electoral.",
+      "to": "El distrito electoral."
+    },
+    {
+      "id": "politics-dissent",
+      "from": "La disidencia u oposición.",
+      "to": "La disidencia."
+    },
+    {
+      "id": "de-politics-dissent",
+      "from": "La disidencia u oposición.",
+      "to": "La disidencia."
+    },
+    {
+      "id": "politics-electorate",
+      "from": "El electorado, el conjunto de votantes.",
+      "to": "El electorado."
+    },
+    {
+      "id": "de-politics-electorate",
+      "from": "El electorado, el conjunto de votantes.",
+      "to": "El electorado."
+    },
+    {
+      "id": "politics-legislation",
+      "from": "La legislación o ley.",
+      "to": "La legislación."
+    },
+    {
+      "id": "de-politics-legislation",
+      "from": "La legislación o ley.",
+      "to": "La legislación."
+    },
+    {
+      "id": "politics-lobbying",
+      "from": "El cabildeo, presionar a quienes toman decisiones.",
+      "to": "El cabildeo."
+    },
+    {
+      "id": "de-politics-lobbying",
+      "from": "El cabildeo, presionar a quienes toman decisiones.",
+      "to": "El cabildeo."
+    },
+    {
+      "id": "politics-propaganda",
+      "from": "La propaganda dirigida.",
+      "to": "La propaganda."
+    },
+    {
+      "id": "de-politics-propaganda",
+      "from": "La propaganda dirigida.",
+      "to": "La propaganda."
+    },
+    {
+      "id": "politics-referendum",
+      "from": "El referéndum popular.",
+      "to": "El referéndum."
+    },
+    {
+      "id": "de-politics-referendum",
+      "from": "El referéndum popular.",
+      "to": "El referéndum."
+    },
+    {
+      "id": "politics-regime",
+      "from": "El régimen gobernante.",
+      "to": "El régimen."
+    },
+    {
+      "id": "de-politics-regime",
+      "from": "El régimen gobernante.",
+      "to": "El régimen."
+    },
+    {
+      "id": "politics-coalition",
+      "from": "La coalición política.",
+      "to": "La coalición."
+    },
+    {
+      "id": "de-politics-coalition",
+      "from": "La coalición política.",
+      "to": "La coalición."
+    },
+    {
+      "id": "politics-sovereignty",
+      "from": "La soberanía nacional.",
+      "to": "La soberanía."
+    },
+    {
+      "id": "de-politics-sovereignty",
+      "from": "La soberanía nacional.",
+      "to": "La soberanía."
+    },
+    {
+      "id": "health-allergic",
+      "from": "Alérgico a algo.",
+      "to": "Alérgico."
+    },
+    {
+      "id": "de-health-allergic",
+      "from": "Alérgico a algo.",
+      "to": "Alérgico."
+    },
+    {
+      "id": "health-checkup",
+      "from": "El chequeo o revisión médica de rutina.",
+      "to": "El chequeo médico."
+    },
+    {
+      "id": "de-health-checkup",
+      "from": "El chequeo o revisión médica de rutina.",
+      "to": "El chequeo médico."
+    },
+    {
+      "id": "health-chronic",
+      "from": "Crónico, una condición que dura mucho tiempo.",
+      "to": "Crónico."
+    },
+    {
+      "id": "de-health-chronic",
+      "from": "Crónico, una condición que dura mucho tiempo.",
+      "to": "Crónico."
+    },
+    {
+      "id": "health-diagnosis",
+      "from": "El diagnóstico médico.",
+      "to": "El diagnóstico."
+    },
+    {
+      "id": "de-health-diagnosis",
+      "from": "El diagnóstico médico.",
+      "to": "El diagnóstico."
+    },
+    {
+      "id": "health-exhausted",
+      "from": "Agotado o muy cansado.",
+      "to": "Agotado."
+    },
+    {
+      "id": "de-health-exhausted",
+      "from": "Agotado o muy cansado.",
+      "to": "Agotado."
+    },
+    {
+      "id": "health-immune",
+      "from": "Relativo al sistema inmunológico.",
+      "to": "Inmune."
+    },
+    {
+      "id": "de-health-immune",
+      "from": "Relativo al sistema inmunológico.",
+      "to": "Inmune."
+    },
+    {
+      "id": "health-insomnia",
+      "from": "El insomnio, dificultad para dormir.",
+      "to": "El insomnio."
+    },
+    {
+      "id": "de-health-insomnia",
+      "from": "El insomnio, dificultad para dormir.",
+      "to": "El insomnio."
+    },
+    {
+      "id": "health-remedy",
+      "from": "El remedio, a menudo casero o tradicional.",
+      "to": "El remedio."
+    },
+    {
+      "id": "de-health-remedy",
+      "from": "El remedio, a menudo casero o tradicional.",
+      "to": "El remedio."
+    },
+    {
+      "id": "health-therapy",
+      "from": "La terapia física o psicológica.",
+      "to": "La terapia."
+    },
+    {
+      "id": "de-health-therapy",
+      "from": "La terapia física o psicológica.",
+      "to": "La terapia."
+    },
+    {
+      "id": "health-wellbeing",
+      "from": "El bienestar, la salud general.",
+      "to": "El bienestar."
+    },
+    {
+      "id": "de-health-wellbeing",
+      "from": "El bienestar, la salud general.",
+      "to": "El bienestar."
+    },
+    {
+      "id": "health-recover",
+      "from": "Recuperarse o sanar.",
+      "to": "Recuperarse."
+    },
+    {
+      "id": "de-health-recover",
+      "from": "Recuperarse o sanar.",
+      "to": "Recuperarse."
+    },
+    {
+      "id": "core-recover",
+      "from": "Recuperarse o sanar.",
+      "to": "Recuperarse."
+    },
+    {
+      "id": "friendship-argument",
+      "from": "Un desacuerdo o discusión.",
+      "to": "La discusión."
+    },
+    {
+      "id": "de-friendship-argument",
+      "from": "Un desacuerdo o discusión.",
+      "to": "La discusión."
+    },
+    {
+      "id": "friendship-betray",
+      "from": "Traicionar o revelar un secreto.",
+      "to": "Traicionar."
+    },
+    {
+      "id": "de-friendship-betray",
+      "from": "Traicionar o revelar un secreto.",
+      "to": "Traicionar."
+    },
+    {
+      "id": "friendship-bond",
+      "from": "Un vínculo o lazo estrecho.",
+      "to": "El vínculo."
+    },
+    {
+      "id": "de-friendship-bond",
+      "from": "Un vínculo o lazo estrecho.",
+      "to": "El vínculo."
+    },
+    {
+      "id": "friendship-companion",
+      "from": "Compañero o acompañante.",
+      "to": "El compañero."
+    },
+    {
+      "id": "de-friendship-companion",
+      "from": "Compañero o acompañante.",
+      "to": "El compañero."
+    },
+    {
+      "id": "friendship-confide",
+      "from": "Confiarle un secreto a alguien de confianza.",
+      "to": "Confiar (un secreto)."
+    },
+    {
+      "id": "de-friendship-confide",
+      "from": "Confiarle un secreto a alguien de confianza.",
+      "to": "Confiar (un secreto)."
+    },
+    {
+      "id": "friendship-distant",
+      "from": "Distante, poco cercano emocionalmente.",
+      "to": "Distante."
+    },
+    {
+      "id": "de-friendship-distant",
+      "from": "Distante, poco cercano emocionalmente.",
+      "to": "Distante."
+    },
+    {
+      "id": "friendship-gossip",
+      "from": "Chismear o hablar mal de otros.",
+      "to": "Chismear."
+    },
+    {
+      "id": "de-friendship-gossip",
+      "from": "Chismear o hablar mal de otros.",
+      "to": "Chismear."
+    },
+    {
+      "id": "friendship-grudge",
+      "from": "El rencor, un resentimiento antiguo.",
+      "to": "El rencor."
+    },
+    {
+      "id": "de-friendship-grudge",
+      "from": "El rencor, un resentimiento antiguo.",
+      "to": "El rencor."
+    },
+    {
+      "id": "friendship-inseparable",
+      "from": "Inseparables, siempre juntos.",
+      "to": "Inseparables."
+    },
+    {
+      "id": "de-friendship-inseparable",
+      "from": "Inseparables, siempre juntos.",
+      "to": "Inseparables."
+    },
+    {
+      "id": "friendship-loyal",
+      "from": "Leal o fiel.",
+      "to": "Leal."
+    },
+    {
+      "id": "de-friendship-loyal",
+      "from": "Leal o fiel.",
+      "to": "Leal."
+    },
+    {
+      "id": "friendship-reconcile",
+      "from": "Reconciliarse después de un conflicto.",
+      "to": "Reconciliarse."
+    },
+    {
+      "id": "de-friendship-reconcile",
+      "from": "Reconciliarse después de un conflicto.",
+      "to": "Reconciliarse."
+    },
+    {
+      "id": "friendship-reliable",
+      "from": "Confiable, en quien se puede confiar.",
+      "to": "Confiable, de confianza."
+    },
+    {
+      "id": "de-friendship-reliable",
+      "from": "Confiable, en quien se puede confiar.",
+      "to": "Confiable, de confianza."
+    },
+    {
+      "id": "friendship-reunite",
+      "from": "Reunirse de nuevo después de estar separados.",
+      "to": "Reencontrarse."
+    },
+    {
+      "id": "de-friendship-reunite",
+      "from": "Reunirse de nuevo después de estar separados.",
+      "to": "Reencontrarse."
+    },
+    {
+      "id": "friendship-sincere",
+      "from": "Sincero, honesto en sus sentimientos.",
+      "to": "Sincero."
+    },
+    {
+      "id": "de-friendship-sincere",
+      "from": "Sincero, honesto en sus sentimientos.",
+      "to": "Sincero."
+    },
+    {
+      "id": "friendship-support",
+      "from": "Apoyar o respaldar.",
+      "to": "Apoyar."
+    },
+    {
+      "id": "de-friendship-support",
+      "from": "Apoyar o respaldar.",
+      "to": "Apoyar."
+    },
+    {
+      "id": "core-support",
+      "from": "Apoyar o respaldar.",
+      "to": "Apoyar."
+    },
+    {
+      "id": "shopping-afford",
+      "from": "Poder costear algo.",
+      "to": "Poder pagar, permitirse."
+    },
+    {
+      "id": "de-shopping-afford",
+      "from": "Poder costear algo.",
+      "to": "Poder pagar, permitirse."
+    },
+    {
+      "id": "core-policy",
+      "from": "La política o decisión oficial.",
+      "to": "La política (norma)."
+    },
+    {
+      "id": "politics-policy",
+      "from": "La política o decisión oficial.",
+      "to": "La política (norma)."
+    },
+    {
+      "id": "de-politics-policy",
+      "from": "La política o decisión oficial.",
+      "to": "La política (norma)."
+    },
+    {
+      "id": "core-cost",
+      "from": "Costar; el coste.",
+      "to": "Costar, el coste."
+    },
+    {
+      "id": "core-campaign",
+      "from": "La campaña electoral.",
+      "to": "La campaña."
+    }
+  ],
+  "openerWords": {
+    "onboarding-scene-airport-advanced-s1": [
+      {
+        "en": "Your",
+        "text": "Tu"
+      },
+      {
+        "en": "connecting",
+        "text": "de conexión"
+      },
+      {
+        "en": "flight",
+        "text": "vuelo"
+      },
+      {
+        "en": "is",
+        "text": "está"
+      },
+      {
+        "en": "canceled",
+        "text": "cancelado"
+      }
+    ],
+    "onboarding-scene-airport-advanced-s2": [
+      {
+        "en": "Every",
+        "text": "Cada"
+      },
+      {
+        "en": "announcement",
+        "text": "anuncio"
+      },
+      {
+        "en": "is",
+        "text": "es"
+      },
+      {
+        "en": "fast",
+        "text": "rápido"
+      },
+      {
+        "en": "noisy",
+        "text": "ruidoso"
+      },
+      {
+        "en": "and",
+        "text": "y"
+      },
+      {
+        "en": "full",
+        "text": "lleno"
+      },
+      {
+        "en": "of",
+        "text": "de"
+      },
+      {
+        "en": "details",
+        "text": "detalles"
+      }
+    ],
+    "onboarding-scene-airport-advanced-s3": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "catch",
+        "text": "captas"
+      },
+      {
+        "en": "the",
+        "text": "el"
+      },
+      {
+        "en": "one",
+        "text": "único"
+      },
+      {
+        "en": "detail",
+        "text": "detalle"
+      },
+      {
+        "en": "everyone",
+        "text": "todos"
+      },
+      {
+        "en": "missed",
+        "text": "se perdieron"
+      },
+      {
+        "en": "gate",
+        "text": "puerta"
+      },
+      {
+        "en": "nine",
+        "text": "nueve"
+      }
+    ],
+    "onboarding-scene-airport-advanced-s4": [
+      {
+        "en": "By",
+        "text": "Para"
+      },
+      {
+        "en": "the",
+        "text": "el"
+      },
+      {
+        "en": "time",
+        "text": "momento"
+      },
+      {
+        "en": "they",
+        "text": "ellos"
+      },
+      {
+        "en": "work",
+        "text": "descifran"
+      },
+      {
+        "en": "it",
+        "text": "lo"
+      },
+      {
+        "en": "out",
+        "text": "por completo"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "are",
+        "text": "estás"
+      },
+      {
+        "en": "already",
+        "text": "ya"
+      },
+      {
+        "en": "boarding",
+        "text": "embarcando"
+      }
+    ],
+    "onboarding-scene-airport-beginner-s1": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "are",
+        "text": "estás"
+      },
+      {
+        "en": "at",
+        "text": "en"
+      },
+      {
+        "en": "the",
+        "text": "el"
+      },
+      {
+        "en": "airport",
+        "text": "aeropuerto"
+      }
+    ],
+    "onboarding-scene-airport-beginner-s2": [
+      {
+        "en": "A",
+        "text": "Un"
+      },
+      {
+        "en": "man",
+        "text": "hombre"
+      },
+      {
+        "en": "asks",
+        "text": "pregunta"
+      },
+      {
+        "en": "you",
+        "text": "te"
+      },
+      {
+        "en": "a",
+        "text": "una"
+      },
+      {
+        "en": "question",
+        "text": "pregunta"
+      }
+    ],
+    "onboarding-scene-airport-beginner-s3": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "understand",
+        "text": "entiendes"
+      },
+      {
+        "en": "him",
+        "text": "a él"
+      }
+    ],
+    "onboarding-scene-airport-beginner-s4": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "answer",
+        "text": "respondes"
+      },
+      {
+        "en": "in",
+        "text": "en"
+      },
+      {
+        "en": "English",
+        "text": "inglés"
+      },
+      {
+        "en": "and",
+        "text": "y"
+      },
+      {
+        "en": "he",
+        "text": "él"
+      },
+      {
+        "en": "smiles",
+        "text": "sonríe"
+      }
+    ],
+    "onboarding-scene-airport-intermediate-s1": [
+      {
+        "en": "Your",
+        "text": "Tu"
+      },
+      {
+        "en": "flight",
+        "text": "vuelo"
+      },
+      {
+        "en": "lands",
+        "text": "aterriza"
+      },
+      {
+        "en": "at",
+        "text": "de"
+      },
+      {
+        "en": "night",
+        "text": "noche"
+      }
+    ],
+    "onboarding-scene-airport-intermediate-s2": [
+      {
+        "en": "The",
+        "text": "El"
+      },
+      {
+        "en": "officer",
+        "text": "agente"
+      },
+      {
+        "en": "asks",
+        "text": "pregunta"
+      },
+      {
+        "en": "why",
+        "text": "por qué"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "came",
+        "text": "viniste"
+      }
+    ],
+    "onboarding-scene-airport-intermediate-s3": [
+      {
+        "en": "Last",
+        "text": "Pasado"
+      },
+      {
+        "en": "year",
+        "text": "año"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "could",
+        "text": "podías"
+      },
+      {
+        "en": "not",
+        "text": "no"
+      },
+      {
+        "en": "answer",
+        "text": "responder"
+      },
+      {
+        "en": "this",
+        "text": "esta"
+      },
+      {
+        "en": "question",
+        "text": "pregunta"
+      }
+    ],
+    "onboarding-scene-airport-intermediate-s4": [
+      {
+        "en": "Tonight",
+        "text": "Esta noche"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "explain",
+        "text": "explicas"
+      },
+      {
+        "en": "everything",
+        "text": "todo"
+      },
+      {
+        "en": "with",
+        "text": "con"
+      },
+      {
+        "en": "a",
+        "text": "una"
+      },
+      {
+        "en": "smile",
+        "text": "sonrisa"
+      }
+    ],
+    "onboarding-scene-films-advanced-s1": [
+      {
+        "en": "The",
+        "text": "La"
+      },
+      {
+        "en": "film",
+        "text": "película"
+      },
+      {
+        "en": "has",
+        "text": "tiene"
+      },
+      {
+        "en": "no",
+        "text": "ningún"
+      },
+      {
+        "en": "subtitles",
+        "text": "subtítulos"
+      },
+      {
+        "en": "and",
+        "text": "y"
+      },
+      {
+        "en": "a",
+        "text": "una"
+      },
+      {
+        "en": "lot",
+        "text": "gran cantidad"
+      },
+      {
+        "en": "of",
+        "text": "de"
+      },
+      {
+        "en": "slang",
+        "text": "jerga"
+      }
+    ],
+    "onboarding-scene-films-advanced-s2": [
+      {
+        "en": "The",
+        "text": "Los"
+      },
+      {
+        "en": "actors",
+        "text": "actores"
+      },
+      {
+        "en": "talk",
+        "text": "hablan"
+      },
+      {
+        "en": "fast",
+        "text": "rápido"
+      },
+      {
+        "en": "and",
+        "text": "y"
+      },
+      {
+        "en": "mumble",
+        "text": "murmuran"
+      },
+      {
+        "en": "their",
+        "text": "sus"
+      },
+      {
+        "en": "lines",
+        "text": "frases"
+      }
+    ],
+    "onboarding-scene-films-advanced-s3": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "catch",
+        "text": "captas"
+      },
+      {
+        "en": "the",
+        "text": "el"
+      },
+      {
+        "en": "joke",
+        "text": "chiste"
+      },
+      {
+        "en": "hidden",
+        "text": "escondido"
+      },
+      {
+        "en": "in",
+        "text": "en"
+      },
+      {
+        "en": "the",
+        "text": "la"
+      },
+      {
+        "en": "last",
+        "text": "última"
+      },
+      {
+        "en": "scene",
+        "text": "escena"
+      }
+    ],
+    "onboarding-scene-films-advanced-s4": [
+      {
+        "en": "Your",
+        "text": "Tus"
+      },
+      {
+        "en": "friends",
+        "text": "amigos"
+      },
+      {
+        "en": "need",
+        "text": "necesitan"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "to",
+        "text": "que"
+      },
+      {
+        "en": "explain",
+        "text": "expliques"
+      },
+      {
+        "en": "it",
+        "text": "lo"
+      },
+      {
+        "en": "to",
+        "text": "a"
+      },
+      {
+        "en": "them",
+        "text": "ellos"
+      }
+    ],
+    "onboarding-scene-films-beginner-s1": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "watch",
+        "text": "ves"
+      },
+      {
+        "en": "a",
+        "text": "una"
+      },
+      {
+        "en": "new",
+        "text": "nueva"
+      },
+      {
+        "en": "film",
+        "text": "película"
+      }
+    ],
+    "onboarding-scene-films-beginner-s2": [
+      {
+        "en": "There",
+        "text": "Allí"
+      },
+      {
+        "en": "are",
+        "text": "hay"
+      },
+      {
+        "en": "no",
+        "text": "ningún"
+      },
+      {
+        "en": "subtitles",
+        "text": "subtítulos"
+      }
+    ],
+    "onboarding-scene-films-beginner-s3": [
+      {
+        "en": "But",
+        "text": "Pero"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "understand",
+        "text": "entiendes"
+      },
+      {
+        "en": "the",
+        "text": "los"
+      },
+      {
+        "en": "jokes",
+        "text": "chistes"
+      }
+    ],
+    "onboarding-scene-films-beginner-s4": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "laugh",
+        "text": "ríes"
+      },
+      {
+        "en": "before",
+        "text": "antes que"
+      },
+      {
+        "en": "your",
+        "text": "tus"
+      },
+      {
+        "en": "friends",
+        "text": "amigos"
+      }
+    ],
+    "onboarding-scene-films-intermediate-s1": [
+      {
+        "en": "Your",
+        "text": "Tu"
+      },
+      {
+        "en": "favorite",
+        "text": "favorita"
+      },
+      {
+        "en": "series",
+        "text": "serie"
+      },
+      {
+        "en": "has",
+        "text": "tiene"
+      },
+      {
+        "en": "a",
+        "text": "un"
+      },
+      {
+        "en": "new",
+        "text": "nuevo"
+      },
+      {
+        "en": "episode",
+        "text": "episodio"
+      }
+    ],
+    "onboarding-scene-films-intermediate-s2": [
+      {
+        "en": "The",
+        "text": "La"
+      },
+      {
+        "en": "translation",
+        "text": "traducción"
+      },
+      {
+        "en": "will",
+        "text": "(futuro)"
+      },
+      {
+        "en": "not",
+        "text": "no"
+      },
+      {
+        "en": "be",
+        "text": "estar"
+      },
+      {
+        "en": "ready",
+        "text": "lista"
+      },
+      {
+        "en": "until",
+        "text": "hasta"
+      },
+      {
+        "en": "tomorrow",
+        "text": "mañana"
+      }
+    ],
+    "onboarding-scene-films-intermediate-s3": [
+      {
+        "en": "So",
+        "text": "Así que"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "watch",
+        "text": "ves"
+      },
+      {
+        "en": "it",
+        "text": "la"
+      },
+      {
+        "en": "in",
+        "text": "en"
+      },
+      {
+        "en": "English",
+        "text": "inglés"
+      },
+      {
+        "en": "tonight",
+        "text": "esta noche"
+      }
+    ],
+    "onboarding-scene-films-intermediate-s4": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "catch",
+        "text": "captas"
+      },
+      {
+        "en": "every",
+        "text": "cada"
+      },
+      {
+        "en": "word",
+        "text": "palabra"
+      },
+      {
+        "en": "and",
+        "text": "y"
+      },
+      {
+        "en": "the",
+        "text": "el"
+      },
+      {
+        "en": "ending",
+        "text": "final"
+      },
+      {
+        "en": "surprises",
+        "text": "sorprende"
+      },
+      {
+        "en": "you",
+        "text": "te"
+      }
+    ],
+    "onboarding-scene-university-advanced-s1": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "stand",
+        "text": "te levantas"
+      },
+      {
+        "en": "up",
+        "text": "arriba"
+      },
+      {
+        "en": "to",
+        "text": "para"
+      },
+      {
+        "en": "present",
+        "text": "presentar"
+      },
+      {
+        "en": "your",
+        "text": "tu"
+      },
+      {
+        "en": "research",
+        "text": "investigación"
+      }
+    ],
+    "onboarding-scene-university-advanced-s2": [
+      {
+        "en": "The",
+        "text": "La"
+      },
+      {
+        "en": "hall",
+        "text": "sala"
+      },
+      {
+        "en": "is",
+        "text": "está"
+      },
+      {
+        "en": "full",
+        "text": "llena"
+      },
+      {
+        "en": "and",
+        "text": "y"
+      },
+      {
+        "en": "the",
+        "text": "las"
+      },
+      {
+        "en": "questions",
+        "text": "preguntas"
+      },
+      {
+        "en": "are",
+        "text": "son"
+      },
+      {
+        "en": "tough",
+        "text": "difíciles"
+      }
+    ],
+    "onboarding-scene-university-advanced-s3": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "answer",
+        "text": "respondes"
+      },
+      {
+        "en": "each",
+        "text": "cada"
+      },
+      {
+        "en": "one",
+        "text": "una"
+      },
+      {
+        "en": "clearly",
+        "text": "con claridad"
+      },
+      {
+        "en": "without",
+        "text": "sin"
+      },
+      {
+        "en": "notes",
+        "text": "notas"
+      }
+    ],
+    "onboarding-scene-university-advanced-s4": [
+      {
+        "en": "When",
+        "text": "Cuando"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "finish",
+        "text": "terminas"
+      },
+      {
+        "en": "the",
+        "text": "la"
+      },
+      {
+        "en": "room",
+        "text": "sala"
+      },
+      {
+        "en": "breaks",
+        "text": "estalla"
+      },
+      {
+        "en": "into",
+        "text": "en"
+      },
+      {
+        "en": "applause",
+        "text": "aplausos"
+      }
+    ],
+    "onboarding-scene-university-beginner-s1": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "open",
+        "text": "abres"
+      },
+      {
+        "en": "an",
+        "text": "un"
+      },
+      {
+        "en": "English",
+        "text": "en inglés"
+      },
+      {
+        "en": "book",
+        "text": "libro"
+      }
+    ],
+    "onboarding-scene-university-beginner-s2": [
+      {
+        "en": "The",
+        "text": "La"
+      },
+      {
+        "en": "first",
+        "text": "primera"
+      },
+      {
+        "en": "page",
+        "text": "página"
+      },
+      {
+        "en": "looks",
+        "text": "parece"
+      },
+      {
+        "en": "hard",
+        "text": "difícil"
+      }
+    ],
+    "onboarding-scene-university-beginner-s3": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "read",
+        "text": "lees"
+      },
+      {
+        "en": "it",
+        "text": "la"
+      },
+      {
+        "en": "again",
+        "text": "otra vez"
+      },
+      {
+        "en": "slowly",
+        "text": "despacio"
+      }
+    ],
+    "onboarding-scene-university-beginner-s4": [
+      {
+        "en": "Now",
+        "text": "Ahora"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "understand",
+        "text": "entiendes"
+      },
+      {
+        "en": "it",
+        "text": "la"
+      }
+    ],
+    "onboarding-scene-university-intermediate-s1": [
+      {
+        "en": "Your",
+        "text": "Tu"
+      },
+      {
+        "en": "first",
+        "text": "primera"
+      },
+      {
+        "en": "lecture",
+        "text": "clase"
+      },
+      {
+        "en": "is",
+        "text": "es"
+      },
+      {
+        "en": "in",
+        "text": "en"
+      },
+      {
+        "en": "English",
+        "text": "inglés"
+      }
+    ],
+    "onboarding-scene-university-intermediate-s2": [
+      {
+        "en": "The",
+        "text": "El"
+      },
+      {
+        "en": "professor",
+        "text": "profesor"
+      },
+      {
+        "en": "speaks",
+        "text": "habla"
+      },
+      {
+        "en": "quickly",
+        "text": "rápido"
+      }
+    ],
+    "onboarding-scene-university-intermediate-s3": [
+      {
+        "en": "But",
+        "text": "Pero"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "follow",
+        "text": "sigues"
+      },
+      {
+        "en": "every",
+        "text": "cada"
+      },
+      {
+        "en": "point",
+        "text": "punto"
+      },
+      {
+        "en": "and",
+        "text": "y"
+      },
+      {
+        "en": "take",
+        "text": "tomas"
+      },
+      {
+        "en": "notes",
+        "text": "apuntes"
+      }
+    ],
+    "onboarding-scene-university-intermediate-s4": [
+      {
+        "en": "After",
+        "text": "Después de"
+      },
+      {
+        "en": "class",
+        "text": "clase"
+      },
+      {
+        "en": "a",
+        "text": "un"
+      },
+      {
+        "en": "student",
+        "text": "estudiante"
+      },
+      {
+        "en": "asks",
+        "text": "pide"
+      },
+      {
+        "en": "to",
+        "text": "(infinitivo)"
+      },
+      {
+        "en": "borrow",
+        "text": "tomar prestados"
+      },
+      {
+        "en": "your",
+        "text": "tus"
+      },
+      {
+        "en": "notes",
+        "text": "apuntes"
+      }
+    ],
+    "onboarding-scene-work-advanced-s1": [
+      {
+        "en": "The",
+        "text": "El"
+      },
+      {
+        "en": "client",
+        "text": "cliente"
+      },
+      {
+        "en": "calls",
+        "text": "llama"
+      },
+      {
+        "en": "with",
+        "text": "con"
+      },
+      {
+        "en": "a",
+        "text": "un"
+      },
+      {
+        "en": "serious",
+        "text": "serio"
+      },
+      {
+        "en": "problem",
+        "text": "problema"
+      }
+    ],
+    "onboarding-scene-work-advanced-s2": [
+      {
+        "en": "He",
+        "text": "Él"
+      },
+      {
+        "en": "talks",
+        "text": "habla"
+      },
+      {
+        "en": "fast",
+        "text": "rápido"
+      },
+      {
+        "en": "and",
+        "text": "y"
+      },
+      {
+        "en": "he",
+        "text": "él"
+      },
+      {
+        "en": "is",
+        "text": "está"
+      },
+      {
+        "en": "clearly",
+        "text": "claramente"
+      },
+      {
+        "en": "upset",
+        "text": "molesto"
+      }
+    ],
+    "onboarding-scene-work-advanced-s3": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "stay",
+        "text": "mantienes"
+      },
+      {
+        "en": "calm",
+        "text": "la calma"
+      },
+      {
+        "en": "and",
+        "text": "y"
+      },
+      {
+        "en": "ask",
+        "text": "haces"
+      },
+      {
+        "en": "exactly",
+        "text": "exactamente"
+      },
+      {
+        "en": "the",
+        "text": "las"
+      },
+      {
+        "en": "right",
+        "text": "correctas"
+      },
+      {
+        "en": "questions",
+        "text": "preguntas"
+      }
+    ],
+    "onboarding-scene-work-advanced-s4": [
+      {
+        "en": "Ten",
+        "text": "Diez"
+      },
+      {
+        "en": "minutes",
+        "text": "minutos"
+      },
+      {
+        "en": "later",
+        "text": "después"
+      },
+      {
+        "en": "he",
+        "text": "él"
+      },
+      {
+        "en": "thanks",
+        "text": "agradece"
+      },
+      {
+        "en": "you",
+        "text": "te"
+      },
+      {
+        "en": "for",
+        "text": "por"
+      },
+      {
+        "en": "saving",
+        "text": "salvar"
+      },
+      {
+        "en": "the",
+        "text": "el"
+      },
+      {
+        "en": "deal",
+        "text": "trato"
+      }
+    ],
+    "onboarding-scene-work-beginner-s1": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "have",
+        "text": "tienes"
+      },
+      {
+        "en": "a",
+        "text": "un"
+      },
+      {
+        "en": "new",
+        "text": "nuevo"
+      },
+      {
+        "en": "job",
+        "text": "trabajo"
+      }
+    ],
+    "onboarding-scene-work-beginner-s2": [
+      {
+        "en": "Your",
+        "text": "Tu"
+      },
+      {
+        "en": "boss",
+        "text": "jefe"
+      },
+      {
+        "en": "speaks",
+        "text": "habla"
+      },
+      {
+        "en": "English",
+        "text": "inglés"
+      }
+    ],
+    "onboarding-scene-work-beginner-s3": [
+      {
+        "en": "Today",
+        "text": "Hoy"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "understand",
+        "text": "entiendes"
+      },
+      {
+        "en": "every",
+        "text": "cada"
+      },
+      {
+        "en": "word",
+        "text": "palabra"
+      }
+    ],
+    "onboarding-scene-work-beginner-s4": [
+      {
+        "en": "And",
+        "text": "Y"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "answer",
+        "text": "respondes"
+      },
+      {
+        "en": "without",
+        "text": "sin"
+      },
+      {
+        "en": "fear",
+        "text": "miedo"
+      }
+    ],
+    "onboarding-scene-work-intermediate-s1": [
+      {
+        "en": "The",
+        "text": "La"
+      },
+      {
+        "en": "meeting",
+        "text": "reunión"
+      },
+      {
+        "en": "starts",
+        "text": "empieza"
+      },
+      {
+        "en": "in",
+        "text": "en"
+      },
+      {
+        "en": "five",
+        "text": "cinco"
+      },
+      {
+        "en": "minutes",
+        "text": "minutos"
+      }
+    ],
+    "onboarding-scene-work-intermediate-s2": [
+      {
+        "en": "Everyone",
+        "text": "Todos"
+      },
+      {
+        "en": "in",
+        "text": "en"
+      },
+      {
+        "en": "the",
+        "text": "la"
+      },
+      {
+        "en": "room",
+        "text": "sala"
+      },
+      {
+        "en": "speaks",
+        "text": "hablan"
+      },
+      {
+        "en": "English",
+        "text": "inglés"
+      }
+    ],
+    "onboarding-scene-work-intermediate-s3": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "used",
+        "text": "solías"
+      },
+      {
+        "en": "to",
+        "text": "(infinitivo)"
+      },
+      {
+        "en": "stay",
+        "text": "quedarte"
+      },
+      {
+        "en": "quiet",
+        "text": "callado"
+      },
+      {
+        "en": "in",
+        "text": "en"
+      },
+      {
+        "en": "meetings",
+        "text": "reuniones"
+      },
+      {
+        "en": "like",
+        "text": "como"
+      },
+      {
+        "en": "this",
+        "text": "esta"
+      }
+    ],
+    "onboarding-scene-work-intermediate-s4": [
+      {
+        "en": "Today",
+        "text": "Hoy"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "share",
+        "text": "compartes"
+      },
+      {
+        "en": "your",
+        "text": "tu"
+      },
+      {
+        "en": "idea",
+        "text": "idea"
+      },
+      {
+        "en": "and",
+        "text": "y"
+      },
+      {
+        "en": "they",
+        "text": "ellos"
+      },
+      {
+        "en": "listen",
+        "text": "escuchan"
+      }
+    ],
+    "onboarding-short-advanced-s1": [
+      {
+        "en": "Learning",
+        "text": "Aprender"
+      },
+      {
+        "en": "English",
+        "text": "inglés"
+      },
+      {
+        "en": "can",
+        "text": "puede"
+      },
+      {
+        "en": "be",
+        "text": "ser"
+      },
+      {
+        "en": "simple",
+        "text": "simple"
+      }
+    ],
+    "onboarding-short-advanced-s2": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "listen,",
+        "text": "escuchas"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "type,",
+        "text": "escribes"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "learn",
+        "text": "aprendes"
+      }
+    ],
+    "onboarding-short-advanced-s3": [
+      {
+        "en": "Make",
+        "text": "Comete"
+      },
+      {
+        "en": "a",
+        "text": "un"
+      },
+      {
+        "en": "mistake,",
+        "text": "error"
+      },
+      {
+        "en": "try",
+        "text": "intenta"
+      },
+      {
+        "en": "again",
+        "text": "de nuevo"
+      }
+    ],
+    "onboarding-short-advanced-s4": [
+      {
+        "en": "English",
+        "text": "El inglés"
+      },
+      {
+        "en": "starts",
+        "text": "empieza"
+      },
+      {
+        "en": "to",
+        "text": "a"
+      },
+      {
+        "en": "feel",
+        "text": "sentirse"
+      },
+      {
+        "en": "natural",
+        "text": "natural"
+      }
+    ],
+    "onboarding-short-advanced-s5": [
+      {
+        "en": "Take",
+        "text": "Da"
+      },
+      {
+        "en": "your",
+        "text": "tu"
+      },
+      {
+        "en": "first",
+        "text": "primer"
+      },
+      {
+        "en": "step",
+        "text": "paso"
+      }
+    ],
+    "onboarding-short-beginner-s1": [
+      {
+        "en": "Learning",
+        "text": "Aprender"
+      },
+      {
+        "en": "English",
+        "text": "inglés"
+      },
+      {
+        "en": "can",
+        "text": "puede"
+      },
+      {
+        "en": "be",
+        "text": "ser"
+      },
+      {
+        "en": "simple",
+        "text": "simple"
+      }
+    ],
+    "onboarding-short-beginner-s2": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "listen,",
+        "text": "escuchas"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "type,",
+        "text": "escribes"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "learn",
+        "text": "aprendes"
+      }
+    ],
+    "onboarding-short-beginner-s3": [
+      {
+        "en": "Make",
+        "text": "Comete"
+      },
+      {
+        "en": "a",
+        "text": "un"
+      },
+      {
+        "en": "mistake,",
+        "text": "error"
+      },
+      {
+        "en": "try",
+        "text": "intenta"
+      },
+      {
+        "en": "again",
+        "text": "de nuevo"
+      }
+    ],
+    "onboarding-short-beginner-s4": [
+      {
+        "en": "English",
+        "text": "El inglés"
+      },
+      {
+        "en": "starts",
+        "text": "empieza"
+      },
+      {
+        "en": "to",
+        "text": "a"
+      },
+      {
+        "en": "feel",
+        "text": "sentirse"
+      },
+      {
+        "en": "natural",
+        "text": "natural"
+      }
+    ],
+    "onboarding-short-beginner-s5": [
+      {
+        "en": "Take",
+        "text": "Da"
+      },
+      {
+        "en": "your",
+        "text": "tu"
+      },
+      {
+        "en": "first",
+        "text": "primer"
+      },
+      {
+        "en": "step",
+        "text": "paso"
+      }
+    ],
+    "onboarding-short-intermediate-s1": [
+      {
+        "en": "Learning",
+        "text": "Aprender"
+      },
+      {
+        "en": "English",
+        "text": "inglés"
+      },
+      {
+        "en": "can",
+        "text": "puede"
+      },
+      {
+        "en": "be",
+        "text": "ser"
+      },
+      {
+        "en": "simple",
+        "text": "simple"
+      }
+    ],
+    "onboarding-short-intermediate-s2": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "listen,",
+        "text": "escuchas"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "type,",
+        "text": "escribes"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "learn",
+        "text": "aprendes"
+      }
+    ],
+    "onboarding-short-intermediate-s3": [
+      {
+        "en": "Make",
+        "text": "Comete"
+      },
+      {
+        "en": "a",
+        "text": "un"
+      },
+      {
+        "en": "mistake,",
+        "text": "error"
+      },
+      {
+        "en": "try",
+        "text": "intenta"
+      },
+      {
+        "en": "again",
+        "text": "de nuevo"
+      }
+    ],
+    "onboarding-short-intermediate-s4": [
+      {
+        "en": "English",
+        "text": "El inglés"
+      },
+      {
+        "en": "starts",
+        "text": "empieza"
+      },
+      {
+        "en": "to",
+        "text": "a"
+      },
+      {
+        "en": "feel",
+        "text": "sentirse"
+      },
+      {
+        "en": "natural",
+        "text": "natural"
+      }
+    ],
+    "onboarding-short-intermediate-s5": [
+      {
+        "en": "Take",
+        "text": "Da"
+      },
+      {
+        "en": "your",
+        "text": "tu"
+      },
+      {
+        "en": "first",
+        "text": "primer"
+      },
+      {
+        "en": "step",
+        "text": "paso"
+      }
+    ],
+    "onboarding-advanced-s1": [
+      {
+        "en": "Learning",
+        "text": "Aprender"
+      },
+      {
+        "en": "English",
+        "text": "inglés"
+      },
+      {
+        "en": "can",
+        "text": "puede"
+      },
+      {
+        "en": "be",
+        "text": "ser"
+      },
+      {
+        "en": "simple",
+        "text": "simple"
+      }
+    ],
+    "onboarding-advanced-s2": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "listen,",
+        "text": "escuchas"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "type,",
+        "text": "escribes"
+      },
+      {
+        "en": "and",
+        "text": "y"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "learn",
+        "text": "aprendes"
+      },
+      {
+        "en": "one",
+        "text": "una"
+      },
+      {
+        "en": "sentence",
+        "text": "oración"
+      },
+      {
+        "en": "at",
+        "text": "a"
+      },
+      {
+        "en": "a",
+        "text": "la"
+      },
+      {
+        "en": "time",
+        "text": "vez"
+      }
+    ],
+    "onboarding-advanced-s3": [
+      {
+        "en": "Make",
+        "text": "Comete"
+      },
+      {
+        "en": "a",
+        "text": "un"
+      },
+      {
+        "en": "mistake,",
+        "text": "error"
+      },
+      {
+        "en": "try",
+        "text": "intenta"
+      },
+      {
+        "en": "again,",
+        "text": "de nuevo"
+      },
+      {
+        "en": "and",
+        "text": "y"
+      },
+      {
+        "en": "keep",
+        "text": "sigue"
+      },
+      {
+        "en": "going",
+        "text": "adelante"
+      }
+    ],
+    "onboarding-advanced-s4": [
+      {
+        "en": "With",
+        "text": "Con"
+      },
+      {
+        "en": "every",
+        "text": "cada"
+      },
+      {
+        "en": "sentence,",
+        "text": "oración"
+      },
+      {
+        "en": "English",
+        "text": "el inglés"
+      },
+      {
+        "en": "starts",
+        "text": "empieza"
+      },
+      {
+        "en": "to",
+        "text": "a"
+      },
+      {
+        "en": "feel",
+        "text": "sentirse"
+      },
+      {
+        "en": "more",
+        "text": "más"
+      },
+      {
+        "en": "natural",
+        "text": "natural"
+      }
+    ],
+    "onboarding-advanced-s5": [
+      {
+        "en": "So",
+        "text": "Así que"
+      },
+      {
+        "en": "take",
+        "text": "da"
+      },
+      {
+        "en": "your",
+        "text": "tu"
+      },
+      {
+        "en": "first",
+        "text": "primer"
+      },
+      {
+        "en": "step,",
+        "text": "paso"
+      },
+      {
+        "en": "and",
+        "text": "y"
+      },
+      {
+        "en": "let",
+        "text": "deja"
+      },
+      {
+        "en": "your",
+        "text": "tu"
+      },
+      {
+        "en": "English",
+        "text": "inglés"
+      },
+      {
+        "en": "grow",
+        "text": "crecer"
+      },
+      {
+        "en": "from",
+        "text": "desde"
+      },
+      {
+        "en": "here",
+        "text": "aquí"
+      }
+    ],
+    "onboarding-beginner-s1": [
+      {
+        "en": "Learning",
+        "text": "Aprender"
+      },
+      {
+        "en": "English",
+        "text": "inglés"
+      },
+      {
+        "en": "can",
+        "text": "puede"
+      },
+      {
+        "en": "be",
+        "text": "ser"
+      },
+      {
+        "en": "simple",
+        "text": "simple"
+      }
+    ],
+    "onboarding-beginner-s2": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "listen,",
+        "text": "escuchas"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "type,",
+        "text": "escribes"
+      },
+      {
+        "en": "and",
+        "text": "y"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "learn",
+        "text": "aprendes"
+      },
+      {
+        "en": "one",
+        "text": "una"
+      },
+      {
+        "en": "sentence",
+        "text": "oración"
+      },
+      {
+        "en": "at",
+        "text": "a"
+      },
+      {
+        "en": "a",
+        "text": "la"
+      },
+      {
+        "en": "time",
+        "text": "vez"
+      }
+    ],
+    "onboarding-beginner-s3": [
+      {
+        "en": "Make",
+        "text": "Comete"
+      },
+      {
+        "en": "a",
+        "text": "un"
+      },
+      {
+        "en": "mistake,",
+        "text": "error"
+      },
+      {
+        "en": "try",
+        "text": "intenta"
+      },
+      {
+        "en": "again,",
+        "text": "de nuevo"
+      },
+      {
+        "en": "and",
+        "text": "y"
+      },
+      {
+        "en": "keep",
+        "text": "sigue"
+      },
+      {
+        "en": "going",
+        "text": "adelante"
+      }
+    ],
+    "onboarding-beginner-s4": [
+      {
+        "en": "With",
+        "text": "Con"
+      },
+      {
+        "en": "every",
+        "text": "cada"
+      },
+      {
+        "en": "sentence,",
+        "text": "oración"
+      },
+      {
+        "en": "English",
+        "text": "el inglés"
+      },
+      {
+        "en": "starts",
+        "text": "empieza"
+      },
+      {
+        "en": "to",
+        "text": "a"
+      },
+      {
+        "en": "feel",
+        "text": "sentirse"
+      },
+      {
+        "en": "more",
+        "text": "más"
+      },
+      {
+        "en": "natural",
+        "text": "natural"
+      }
+    ],
+    "onboarding-beginner-s5": [
+      {
+        "en": "So",
+        "text": "Así que"
+      },
+      {
+        "en": "take",
+        "text": "da"
+      },
+      {
+        "en": "your",
+        "text": "tu"
+      },
+      {
+        "en": "first",
+        "text": "primer"
+      },
+      {
+        "en": "step,",
+        "text": "paso"
+      },
+      {
+        "en": "and",
+        "text": "y"
+      },
+      {
+        "en": "let",
+        "text": "deja"
+      },
+      {
+        "en": "your",
+        "text": "tu"
+      },
+      {
+        "en": "English",
+        "text": "inglés"
+      },
+      {
+        "en": "grow",
+        "text": "crecer"
+      },
+      {
+        "en": "from",
+        "text": "desde"
+      },
+      {
+        "en": "here",
+        "text": "aquí"
+      }
+    ],
+    "onboarding-intermediate-s1": [
+      {
+        "en": "Learning",
+        "text": "Aprender"
+      },
+      {
+        "en": "English",
+        "text": "inglés"
+      },
+      {
+        "en": "can",
+        "text": "puede"
+      },
+      {
+        "en": "be",
+        "text": "ser"
+      },
+      {
+        "en": "simple",
+        "text": "simple"
+      }
+    ],
+    "onboarding-intermediate-s2": [
+      {
+        "en": "You",
+        "text": "tú"
+      },
+      {
+        "en": "listen,",
+        "text": "escuchas"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "type,",
+        "text": "escribes"
+      },
+      {
+        "en": "and",
+        "text": "y"
+      },
+      {
+        "en": "you",
+        "text": "tú"
+      },
+      {
+        "en": "learn",
+        "text": "aprendes"
+      },
+      {
+        "en": "one",
+        "text": "una"
+      },
+      {
+        "en": "sentence",
+        "text": "oración"
+      },
+      {
+        "en": "at",
+        "text": "a"
+      },
+      {
+        "en": "a",
+        "text": "la"
+      },
+      {
+        "en": "time",
+        "text": "vez"
+      }
+    ],
+    "onboarding-intermediate-s3": [
+      {
+        "en": "Make",
+        "text": "Comete"
+      },
+      {
+        "en": "a",
+        "text": "un"
+      },
+      {
+        "en": "mistake,",
+        "text": "error"
+      },
+      {
+        "en": "try",
+        "text": "intenta"
+      },
+      {
+        "en": "again,",
+        "text": "de nuevo"
+      },
+      {
+        "en": "and",
+        "text": "y"
+      },
+      {
+        "en": "keep",
+        "text": "sigue"
+      },
+      {
+        "en": "going",
+        "text": "adelante"
+      }
+    ],
+    "onboarding-intermediate-s4": [
+      {
+        "en": "With",
+        "text": "Con"
+      },
+      {
+        "en": "every",
+        "text": "cada"
+      },
+      {
+        "en": "sentence,",
+        "text": "oración"
+      },
+      {
+        "en": "English",
+        "text": "el inglés"
+      },
+      {
+        "en": "starts",
+        "text": "empieza"
+      },
+      {
+        "en": "to",
+        "text": "a"
+      },
+      {
+        "en": "feel",
+        "text": "sentirse"
+      },
+      {
+        "en": "more",
+        "text": "más"
+      },
+      {
+        "en": "natural",
+        "text": "natural"
+      }
+    ],
+    "onboarding-intermediate-s5": [
+      {
+        "en": "So",
+        "text": "Así que"
+      },
+      {
+        "en": "take",
+        "text": "da"
+      },
+      {
+        "en": "your",
+        "text": "tu"
+      },
+      {
+        "en": "first",
+        "text": "primer"
+      },
+      {
+        "en": "step,",
+        "text": "paso"
+      },
+      {
+        "en": "and",
+        "text": "y"
+      },
+      {
+        "en": "let",
+        "text": "deja"
+      },
+      {
+        "en": "your",
+        "text": "tu"
+      },
+      {
+        "en": "English",
+        "text": "inglés"
+      },
+      {
+        "en": "grow",
+        "text": "crecer"
+      },
+      {
+        "en": "from",
+        "text": "desde"
+      },
+      {
+        "en": "here",
+        "text": "aquí"
+      }
+    ]
+  }
+}

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { NotConfiguredNotice } from "@/components/auth/not-configured-notice";
@@ -10,10 +9,9 @@ import { getLocale } from "@/lib/i18n/get-locale";
 import { getInAppStripDecision } from "@/lib/in-app-strip/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { safeNextPath } from "@/lib/supabase/safe-redirect";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Create your account",
-};
+export const generateMetadata = () => pageMetadata("Create your account");
 
 export default async function RegisterPage({
   searchParams,

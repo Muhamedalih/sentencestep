@@ -1,5 +1,4 @@
 import { getLearnLanguage } from "@/lib/learn-language-server";
-import type { Metadata } from "next";
 
 import { ReportProblemButton } from "@/components/app/report-problem-button";
 import { StoriesLibrary } from "@/components/app/stories-library";
@@ -20,13 +19,14 @@ import { difficultyForLevel } from "@/lib/levels";
 import { cn } from "@/lib/utils";
 import { loadLessonWords } from "@/lib/word-bank/lesson-words";
 import { readinessByLesson } from "@/lib/word-bank/readiness";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // Same reasoning as the generic [mode]/page.tsx this route sits beside: live
 // admin-authored content and the viewer's real premium status must never be
 // statically cached at build time — see that file's doc comment.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Stories" };
+export const generateMetadata = () => pageMetadata("Stories");
 
 export default async function StoriesLibraryPage() {
   // On a phone with the mobilePath permission the Daily Lessons are on the Path, so the switch to them is left out.

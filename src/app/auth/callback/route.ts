@@ -6,6 +6,7 @@ import { track } from "@/lib/analytics/track";
 import { CONFIRMATION_FAILED_ERROR, OAUTH_FAILED_ERROR } from "@/lib/supabase/auth-errors";
 import { safeNextPath } from "@/lib/supabase/safe-redirect";
 import { getRequestOrigin } from "@/lib/request-origin";
+import { getLocale } from "@/lib/i18n/get-locale";
 
 /**
  * Where Supabase sends the learner back after either (a) they click the
@@ -51,7 +52,10 @@ export async function GET(request: Request) {
         );
       }
       if (isNewUser && data.user?.email) {
-        await queueWelcomeEmail({ email: data.user.email, displayName }, origin);
+        await queueWelcomeEmail(
+          { email: data.user.email, displayName, language: await getLocale() },
+          origin,
+        );
       }
       return NextResponse.redirect(`${origin}${next}`);
     }

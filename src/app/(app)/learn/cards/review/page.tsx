@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { WordReviewSession } from "@/components/learning/word-review-session";
 import { getDefaultPronunciationVoiceId } from "@/lib/admin/voices-queries";
 import { fetchCardReviewWordsAction } from "@/lib/cards/actions";
 import { lookupCachedAudioUrl } from "@/lib/voice/voice-audio";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // The queue is per-learner and time-dependent (what's due now).
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Saved words" };
+export const generateMetadata = () => pageMetadata("Saved words");
 
 /**
  * Reviews the learner's saved word cards with the same fill-in-the-blank

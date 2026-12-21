@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -6,11 +5,10 @@ import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
 import { applyUnsubscribe, unsubscribeLanguage } from "@/lib/email/unsubscribe";
 import { unsubscribeQuery, verifyUnsubscribeToken } from "@/lib/email/unsubscribe-token";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Unsubscribe",
-  robots: { index: false, follow: false },
-};
+export const generateMetadata = () =>
+  pageMetadata("Unsubscribe", { robots: { index: false, follow: false } });
 
 type Language = "ar" | "es" | "tr" | "en";
 

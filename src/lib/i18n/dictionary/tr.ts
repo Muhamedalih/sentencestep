@@ -483,6 +483,7 @@ export const tr: Dictionary = {
     benefitPassages:
       "Tüm Metinler: dinleyebileceğiniz gerçek hayat sahneleri, her biri kendi kelime dersiyle",
     signInToUpgrade: "Yükseltmek için giriş yapın",
+    signInToUpgradeShort: "Yükseltmek için giriş yapın",
     redirecting: "Yönlendiriliyor…",
     oneTimeBadge: "Tek seferlik ödeme",
     perDayCaption: "Günde yaklaşık {amount}",

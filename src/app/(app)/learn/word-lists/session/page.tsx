@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -18,6 +17,7 @@ import { getLearnerToday } from "@/lib/word-mastery/access";
 import { resolveWordGroupPlaybackVoiceId } from "@/lib/voice/word-group-playback-voice";
 import { loadSessionPick } from "@/lib/words-map/load";
 import { wordsMapStrings } from "@/lib/words-map/strings";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 /**
  * Today's session of the Map tab (the wordsMap permission): four new words from four topics, played
@@ -28,7 +28,7 @@ import { wordsMapStrings } from "@/lib/words-map/strings";
  */
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Today's session · Words" };
+export const generateMetadata = () => pageMetadata("Today's session · Words");
 
 export default async function WordsSessionPage() {
   const [user, features, locale] = await Promise.all([

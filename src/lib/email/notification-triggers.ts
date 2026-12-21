@@ -12,6 +12,7 @@ import {
 import { sendTemplateEmail } from "@/lib/email/send";
 import { milestoneEmail } from "@/lib/email/templates/milestone";
 import type { MilestoneEvent } from "@/lib/email/templates/milestone";
+import { getLocale } from "@/lib/i18n/get-locale";
 import { trustedOrigin } from "@/lib/security/trusted-origin";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import type { ProgressState } from "@/lib/progress/types";
@@ -113,10 +114,11 @@ export async function evaluateAndNotify(
     const emailable = candidates.filter((event) => isEmailableMilestone(event, emailMode));
     if (emailable.length === 0) return { level, levelCompleted };
 
-    const [preferences, user, originHeader] = await Promise.all([
+    const [preferences, user, originHeader, language] = await Promise.all([
       getEmailPreferences(userId),
       getCurrentUser(),
       headers().then((list) => list.get("origin")),
+      getLocale(),
     ]);
     if (!user) return { level, levelCompleted };
 
@@ -136,7 +138,12 @@ export async function evaluateAndNotify(
       const record = await recordNotificationEvent(userId, event, "queued");
       if (record.status === "duplicate") continue;
 
-      const content = milestoneEmail({ origin, displayName: user.displayName, event });
+      const content = milestoneEmail({
+        origin,
+        displayName: user.displayName,
+        event,
+        language,
+      });
       const result = await sendTemplateEmail(user.email, content, { priority: "bulk" });
       if (result.status === "sent") {
         await markNotificationEventSent(record.id);

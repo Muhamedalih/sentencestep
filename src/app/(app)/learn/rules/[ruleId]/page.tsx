@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { RuleLibraryDetail, type RulePreview } from "@/components/today/rule-library-detail";
@@ -13,11 +12,12 @@ import { getCurrentUser } from "@/lib/supabase/auth";
 import { wordStopFromParam } from "@/lib/word-stops";
 import { wordStopStrings } from "@/lib/word-stops/strings";
 import { fetchLearnerRuleStates } from "@/lib/supabase/queries/learner-rules";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // Which rules the learner has met changes with every answer, and the page is per learner.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "My rules" };
+export const generateMetadata = () => pageMetadata("My rules");
 
 /**
  * One rule of the rule library, opened (the dailyRule permission): the same two pages that taught it, then

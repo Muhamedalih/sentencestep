@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { SavedReviewSession } from "@/components/learning/saved-review-session";
@@ -6,12 +5,13 @@ import { getLocale } from "@/lib/i18n/get-locale";
 import { fetchMySavedSentences } from "@/lib/supabase/queries/saved-sentences";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import type { Sentence } from "@/types/content";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // Same "never a stale cache for a signed-in learner's own state" reasoning
 // as the My Saves route this session is launched from.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Review My Saves" };
+export const generateMetadata = () => pageMetadata("Review My Saves");
 
 const REVIEW_LIMIT = 30;
 

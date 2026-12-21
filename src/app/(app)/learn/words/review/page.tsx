@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { BankReviewSession } from "@/components/learning/bank-review-session";
@@ -6,11 +5,12 @@ import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { loadBankRound } from "@/lib/word-bank/round-load";
 import { getLearnerToday } from "@/lib/word-mastery/access";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // A round is built from the learner's own words and the day it is asked on: never cached.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Review · My Words" };
+export const generateMetadata = () => pageMetadata("Review · My Words");
 
 /**
  * A review round of the learner's words bank («كلماتي»): up to five of their words that are due, each

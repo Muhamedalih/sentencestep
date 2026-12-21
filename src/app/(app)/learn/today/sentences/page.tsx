@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -12,11 +11,12 @@ import { todayLocalISODate } from "@/lib/progress/streak";
 import { loadSentenceReviewScreen } from "@/lib/sentence-bank/load";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { sentenceQuest } from "@/lib/today/quests";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // What is due changes with every answer, and it is per learner.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Today's session" };
+export const generateMetadata = () => pageMetadata("Today's session");
 
 /**
  * The day's test ("Sentence bank" permission): a few sentences of the passage and the story the

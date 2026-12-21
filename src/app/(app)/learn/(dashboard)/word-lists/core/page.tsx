@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { CorePath } from "@/components/core-1000/core-path";
 import { getWordsAccess } from "@/lib/core-1000/free-start";
 import { CORE_STAGE_COUNT } from "@/lib/core-1000/model";
 import { getEffectiveFeatures } from "@/lib/features/queries";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
-export const metadata: Metadata = { title: "The Core: 1,000 words" };
+export const generateMetadata = () => pageMetadata("The Core: 1,000 words");
 
 /** Who may open a Premium stage can change at any time (a payment), so the page is never cached. */
 export const dynamic = "force-dynamic";

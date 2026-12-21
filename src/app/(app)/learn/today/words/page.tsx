@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { SceneWords } from "@/components/today/scene/scene-words";
@@ -12,11 +11,12 @@ import { WORDS_PER_ROUND } from "@/lib/today/plan";
 import { sceneReviewWords, sceneWordCards } from "@/lib/today/scene";
 import { loadTodayScene } from "@/lib/today/scene-load";
 import { withoutBank } from "@/lib/today/session-words";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // What is due changes by the minute, and it is per learner.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Today's session" };
+export const generateMetadata = () => pageMetadata("Today's session");
 
 /**
  * The words step of Today's session ("Today's session (new Home)" permission): five words — the

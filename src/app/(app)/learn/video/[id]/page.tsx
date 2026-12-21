@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { VideoSession } from "@/components/video-dictation/video-session";
@@ -14,8 +13,9 @@ import { localizeVideoLesson } from "@/lib/video-dictation/localize";
 import { withPcWordTimes } from "@/lib/video-dictation/pc-word-times";
 import { withReadingSkips } from "@/lib/video-dictation/reading-skip-server";
 import { loadVideoWordClips } from "@/lib/video-dictation/word-clips";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
-export const metadata: Metadata = { title: "Video" };
+export const generateMetadata = () => pageMetadata("Video");
 
 /**
  * One video of Video dictation, full screen (no header or sidebar, like the lesson player): the

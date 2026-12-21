@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { BankReviewSession } from "@/components/learning/bank-review-session";
@@ -7,11 +6,12 @@ import { getLocale } from "@/lib/i18n/get-locale";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { getLearnerToday } from "@/lib/word-mastery/access";
 import { loadSeriesRound, loadSeriesShelves } from "@/lib/words-series/load";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // A round is drawn afresh each time: never cached.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Series words" };
+export const generateMetadata = () => pageMetadata("Series words");
 
 /**
  * A review round of the series words (permission seriesWords), in the bank's own review screen: up to

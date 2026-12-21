@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { SavedSentencesList } from "@/components/app/saved-sentences-list";
@@ -18,13 +17,14 @@ import {
   fetchMySavedSentencesCount,
 } from "@/lib/supabase/queries/saved-sentences";
 import { getCurrentUser } from "@/lib/supabase/auth";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // A signed-in learner's saved library must never come from a stale cache —
 // same reasoning as every other learner-progress route (see e.g. the Book
 // Reading route's own doc comment).
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "My Saves" };
+export const generateMetadata = () => pageMetadata("My Saves");
 
 /**
  * «محفوظاتي», everything a learner keeps: the words saved with the star in a lesson (feature "Personal

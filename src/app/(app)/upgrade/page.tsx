@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { Check } from "lucide-react";
@@ -50,10 +49,9 @@ import {
 } from "@/lib/stats/public-ratings";
 import { decidePayStrip } from "@/lib/in-app-strip/strip";
 import { getCurrentUser } from "@/lib/supabase/auth";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
-export const metadata: Metadata = {
-  title: "Upgrade to Premium",
-};
+export const generateMetadata = () => pageMetadata("Upgrade to Premium");
 
 // Forced dynamic rather than left to infer from cookies() usage: with no
 // Supabase project configured, getCurrentUser()/getAccessState() both

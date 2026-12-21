@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { SeriesLibrary } from "@/components/passages/series-library";
@@ -15,11 +14,12 @@ import { viewerHasSeriesSection, viewerSeriesEpisodes } from "@/lib/passages/ser
 import { fetchProgressCached } from "@/lib/progress/cached";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { getCurrentUser } from "@/lib/supabase/auth";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // A learner's own progress and the permission decide what this page shows.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Series" };
+export const generateMetadata = () => pageMetadata("Series");
 
 /**
  * The «Series» half of the Passages section (permission passageSeries): anyone it is closed to, and

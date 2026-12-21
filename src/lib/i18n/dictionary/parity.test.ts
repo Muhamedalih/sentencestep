@@ -5,7 +5,9 @@ import { ar } from "./ar";
 import { en } from "./en";
 import { es } from "./es";
 import { tr } from "./tr";
+import { blackFridayStrings } from "@/lib/billing/black-friday-strings";
 import { checkoutV2Strings } from "@/lib/billing/checkout-v2-strings";
+import { subscribeReminderStrings } from "@/lib/billing/subscribe-reminder-strings";
 import { upgradeModalStrings } from "@/lib/billing/upgrade-modal-strings";
 
 /**
@@ -50,14 +52,23 @@ test("dictionary completeness: no empty-string translations in ar, es, or tr", (
   }
 });
 
-test("the plans page and the upgrade pop-up are in Spanish, with the English placeholders", () => {
-  for (const strings of [checkoutV2Strings, upgradeModalStrings]) {
-    const english = strings(null) as unknown as Record<string, string>;
-    const spanish = strings("es") as unknown as Record<string, string>;
+test("the plans page and the pay pop-ups are in Spanish, with the English placeholders", () => {
+  // The reminder's `unlocks` is a list, so every value is compared as its JSON text.
+  const texts = (value: object) =>
+    Object.fromEntries(Object.entries(value).map(([key, text]) => [key, JSON.stringify(text)]));
+  for (const strings of [
+    checkoutV2Strings,
+    upgradeModalStrings,
+    subscribeReminderStrings,
+    blackFridayStrings,
+  ]) {
+    const english = texts(strings(null));
+    const spanish = texts(strings("es"));
     const holes = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
     for (const [key, value] of Object.entries(english)) {
       assert.deepEqual(holes(spanish[key]!), holes(value), key);
-      if (key !== "egpUnit") assert.notEqual(spanish[key], value, `${key} is still English`);
+      if (key !== "egpUnit" && key !== "minutes")
+        assert.notEqual(spanish[key], value, `${key} is still English`);
     }
   }
 });

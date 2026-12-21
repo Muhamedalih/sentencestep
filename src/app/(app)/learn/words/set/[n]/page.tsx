@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { BankReviewSession } from "@/components/learning/bank-review-session";
@@ -10,11 +9,12 @@ import { fetchBankStates } from "@/lib/supabase/queries/learner-words";
 import { coreSet } from "@/lib/word-bank/core-sets";
 import { loadCoreSetRound } from "@/lib/word-bank/core-load";
 import { getLearnerToday } from "@/lib/word-mastery/access";
+import { pageMetadata } from "@/lib/i18n/page-metadata";
 
 // A round is built for the day it is asked on: never cached.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Core words · My Words" };
+export const generateMetadata = () => pageMetadata("Core words · My Words");
 
 /**
  * One set of the site's core words («كلمات الموقع الأساسية», the shelf on Word Lists), asked in the bank's
