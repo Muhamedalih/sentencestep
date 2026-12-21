@@ -5,6 +5,7 @@ import { fetchWordProgress, upsertWordCompletion } from "@/lib/supabase/queries/
 import { getWordGroupById } from "@/lib/word-lists";
 import { hasPremiumAccess } from "@/lib/billing/access";
 import { isAdmin } from "@/lib/admin/access";
+import { isFreeStartWord } from "@/lib/core-1000/free-start";
 import { emptyWordProgressState } from "@/lib/word-progress/types";
 import type { WordProgressState } from "@/lib/word-progress/types";
 
@@ -41,6 +42,13 @@ export async function recordWordCompletionAction(
 ): Promise<WordProgressState> {
   const userId = await getAuthenticatedUserId();
   if (!userId) throw new Error("Sign in to save progress.");
+
+  // The free first station of the learner's own stage (permission wordsFreeStart): its five words, and
+  // only those, are saved although the rest of the group is Premium.
+  if (await isFreeStartWord(groupId, wordId)) {
+    await upsertWordCompletion(userId, wordId);
+    return fetchWordProgressAction();
+  }
 
   const group = await getWordGroupById(groupId);
   if (!group) throw new Error("That word group doesn't exist.");

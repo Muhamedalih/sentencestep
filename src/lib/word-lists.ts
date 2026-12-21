@@ -90,6 +90,24 @@ export const getWordGroupById = cache(async function getWordGroupById(
 });
 
 /**
+ * One set of five of a Premium part of «الأساس», for the learner it is free for (permission
+ * wordsFreeStart). The caller must have checked that (isFreeStartSet): the read goes past the row rule,
+ * and only these words leave the server.
+ */
+export async function getFreeSetGroup(
+  groupId: string,
+  wordIds: readonly string[],
+  locale?: SupportLocale,
+): Promise<WordGroup | undefined> {
+  const group = isSupabaseConfigured()
+    ? await fetchWordGroupById(groupId, locale, true)
+    : localWordGroups.find((candidate) => candidate.id === groupId);
+  if (!group) return undefined;
+  const ids = new Set(wordIds);
+  return withIpa({ ...group, words: group.words.filter((word) => ids.has(word.id)) });
+}
+
+/**
  * A part's words for the phone's words path sheet (permission wordsPathV2), in the order of `ids`:
  * only the ones this viewer may read (a locked group gives none). Server-only.
  */

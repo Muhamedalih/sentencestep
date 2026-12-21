@@ -114,6 +114,8 @@ export interface LadderRoundProps {
    * A miss in either counts as forgotten. This draws its finish page, from the ids answered right.
    */
   reviewFinish?: (remembered: ReadonlySet<string>) => ReactNode;
+  /** Drawn instead of the finish page (the free first station, permission wordsFreeStart). */
+  endPage?: ReactNode;
   /** Every answer of the round, right or not (the words road counts a round's score with it). */
   onAnswer?: (correct: boolean, wordId: string | null, step: string | null) => void;
   /** The finish page's «اختبر» button, and the exam result's «أعد الاختبار»: opens the exam of these words. */
@@ -207,6 +209,7 @@ export function LadderRound({
   mixed = false,
   single = false,
   reviewFinish,
+  endPage,
 }: LadderRoundProps) {
   const exam = mode === "exam";
   const review = mode === "review";
@@ -314,7 +317,8 @@ export function LadderRound({
   useEffect(() => {
     if (!finished || exam) return;
     tracking.finish();
-    if (review) return;
+    // Nor over the page of the free first station: it is short and says one thing.
+    if (review || endPage) return;
     if (askRef.current === null) {
       const state = withFinishedRound(readRoundsRatingState(language));
       writeRoundsRatingState(state, language);
@@ -665,6 +669,8 @@ export function LadderRound({
                         .map((item) => item.id),
                     ),
                   )
+                ) : !exam && endPage ? (
+                  endPage
                 ) : exam ? (
                   <LadderExamResult
                     words={words}

@@ -39,12 +39,21 @@ async function WordsSlot({
   groups,
   isPremiumUser,
   wordStops,
+  freeView,
 }: {
   groups: WordGroupSummary[];
   isPremiumUser: boolean;
   wordStops: Promise<MapWordStops>;
+  freeView: boolean | null;
 }) {
-  return <WordsMap groups={groups} isPremiumUser={isPremiumUser} wordStops={await wordStops} />;
+  return (
+    <WordsMap
+      groups={groups}
+      isPremiumUser={isPremiumUser}
+      wordStops={await wordStops}
+      freeView={freeView}
+    />
+  );
 }
 
 /** The server half of the phone's two maps: the series tab streams in by itself, the words are drawn in the browser. */
@@ -57,6 +66,7 @@ export function HomeMaps({
   banners,
   footer,
   wordStops,
+  freeView = null,
 }: {
   stream: HomeEngagementStream;
   map: Promise<SeriesMapData>;
@@ -64,6 +74,8 @@ export function HomeMaps({
   isPremiumUser: boolean;
   /** The grammar stops of the words map (permission wordStops); null while it is closed. */
   wordStops?: Promise<MapWordStops> | null;
+  /** Admins only (permission wordsFreeStart): whether they look at the words as someone who has not paid. */
+  freeView?: boolean | null;
   initialTab: MapTab;
   banners?: ReactNode;
   footer?: ReactNode;
@@ -81,10 +93,15 @@ export function HomeMaps({
       words={
         wordStops ? (
           <Suspense fallback={<div className={styles.band} aria-hidden="true" />}>
-            <WordsSlot groups={groups} isPremiumUser={isPremiumUser} wordStops={wordStops} />
+            <WordsSlot
+              groups={groups}
+              isPremiumUser={isPremiumUser}
+              wordStops={wordStops}
+              freeView={freeView}
+            />
           </Suspense>
         ) : (
-          <WordsMap groups={groups} isPremiumUser={isPremiumUser} />
+          <WordsMap groups={groups} isPremiumUser={isPremiumUser} freeView={freeView} />
         )
       }
     />

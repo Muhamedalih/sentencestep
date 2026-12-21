@@ -1227,3 +1227,114 @@ button.rev:active {
 :global(.dark) .revRes [data-missed] span {
   color: #f0b0b0;
 }
+
+/* ── The free first station (permission wordsFreeStart), as in
+   reports/words-free-start-mockup-2026-12-21/index.html ───────────────────── */
+.freeBox {
+  background: var(--c-core-bg);
+  border: 1.5px solid var(--c-blue);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-top: 14px;
+}
+.freeBox b {
+  display: block;
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+.freeBox small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--c-core-sub);
+}
+.freeBox div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.freeBox div span {
+  background: var(--c-ring-track);
+  border-radius: 9px;
+  padding: 3px 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.freeEnd {
+  width: 100%;
+  max-width: 420px;
+}
+.freeEnd h2 {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+}
+.freeOk {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+  background: var(--c-ok);
+  box-shadow: 0 5px 0 var(--c-ok-edge);
+  color: #fff;
+}
+.freeWords {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 14px 0 10px;
+}
+.freeWords div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--c-tile);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.freeWords i {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 11px;
+  background: var(--c-ok);
+  color: #fff;
+}
+.freeWords b {
+  font-size: 16px;
+}
+.freeWords span {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--c-dim);
+}
+.freeInfo {
+  background: var(--c-core-bg);
+  color: var(--c-core-sub);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+.freeView {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  margin: 12px 14px 0;
+  font-size: 13px;
+  color: var(--c-dim);
+}
+.freeView a {
+  color: var(--c-core-sub);
+  font-weight: 700;
+  text-decoration: underline;
+}

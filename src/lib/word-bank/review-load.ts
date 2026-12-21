@@ -1,4 +1,6 @@
 import { getDefaultPronunciationVoiceId } from "@/lib/admin/voices-queries";
+import { getWordsAccess, isFreeStartSet } from "@/lib/core-1000/free-start";
+import { coreStage, isCoreGroupId, parseCoreGroupId } from "@/lib/core-1000/model";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { normalizeMistakeWord } from "@/lib/mistakes/normalize";
@@ -10,7 +12,7 @@ import type { FsrsState, ReviewRow } from "@/lib/word-bank/fsrs";
 import { buildLadderWords } from "@/lib/word-ladder/build";
 import { loadSpellingChecks } from "@/lib/word-ladder/load";
 import type { LadderWord } from "@/lib/word-ladder/types";
-import { getWordGroupById } from "@/lib/word-lists";
+import { getFreeSetGroup, getWordGroupById } from "@/lib/word-lists";
 
 /** The signed-in learner the review is open to (permission wordsReview), or null. */
 export async function reviewLearner(): Promise<string | null> {
@@ -40,6 +42,23 @@ export async function followReviewRows(userId: string): Promise<ReviewRow[]> {
   }
 }
 
+/** A topic's words as the learner may read them; of a Premium part, the free first station's (permission wordsFreeStart). */
+async function readGroup(id: string, locale?: SupportLocale) {
+  try {
+    const group = await getWordGroupById(id, locale);
+    if (!group || group.words.length > 0 || group.isFree || !isCoreGroupId(id)) return group;
+    if (!(await isFreeStartSet(await getWordsAccess(), id, 1))) return group;
+    const set = coreStage(parseCoreGroupId(id)!.stage)!.parts[0]!.sets[0]!;
+    return await getFreeSetGroup(
+      id,
+      set.words.map((word) => word.id),
+      locale,
+    );
+  } catch {
+    return undefined;
+  }
+}
+
 /** Due words looked at to fill one round: some may not be readable (a topic closed since). */
 const POOL = REVIEW_ROUND_SIZE + 6;
 
@@ -56,9 +75,7 @@ export async function loadReviewWords(args: {
   const [checks, defaultVoiceId, groups] = await Promise.all([
     loadSpellingChecks(),
     getDefaultPronunciationVoiceId(),
-    Promise.all(
-      groupIds.map((id) => getWordGroupById(id, args.locale ?? undefined).catch(() => undefined)),
-    ),
+    Promise.all(groupIds.map((id) => readGroup(id, args.locale ?? undefined))),
   ]);
   const byGroup = new Map<string, Map<string, LadderWord>>();
   await Promise.all(

@@ -154,6 +154,7 @@ export const ROLLOUT_IDS = [
   "flameFirst",
   "wordsOneRoad",
   "wordsReview",
+  "wordsFreeStart",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1971,6 +1972,20 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Needs core1000 open to the same people (the road is its stages); with core1000 closed the map stays as it was. English only: in German the map is unchanged.",
       "Nothing new is stored on the server except the level check result, kept in the account's own data (user_metadata.core_level) beside the display name; a guest's stays in the browser.",
       "Approved mock-ups: reports/words-link-mockup-2026-12-20/map.html and index.html.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  wordsFreeStart: {
+    id: "wordsFreeStart",
+    audience: "learner",
+    title: "Words: the first station of the learner's own stage is free (5 words)",
+    description:
+      "The level check can place a learner who has not paid in stages 3 to 10, which are Premium, where every station was locked. With this open, the first station of that stage (5 words) is free: the level check's result says so and starts it, the road shows it open and the rest locked, and the page after it offers Premium. One station per account: the first stage it was given in stays, whatever a later check says. Someone who finishes stages 1 and 2 by studying gets the first station of stage 3.",
+    notes: [
+      "Needs wordsOneRoad, core1000 and wordLadder open to the same people. Paying learners see no change.",
+      "The stage is kept on the account (app_metadata.core_free), which only the server writes; the server opens that one set and nothing else, whatever the address says.",
+      "To try it, an admin presses «شاهد الطريق كشخص غير مشترك» under the words road: that view gives the account no station and follows the latest level check (words answered in it are saved as usual).",
+      "Approved mock-up: reports/words-free-start-mockup-2026-12-21/index.html.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

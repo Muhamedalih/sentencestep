@@ -1,0 +1,164 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
+import { MapIcon } from "@/components/home-maps/icons";
+import { useAccountCoreFree, useAuthUserId } from "@/components/providers/auth-user-provider";
+import { useFeatures } from "@/components/providers/feature-provider";
+import { useLocale } from "@/components/providers/locale-provider";
+import { giveFreeStartAction } from "@/lib/core-1000/actions";
+import { freeStrings } from "@/lib/core-1000/free-strings";
+import {
+  CORE_FREE_STAGES,
+  CORE_STAGE_COUNT,
+  coreStage,
+  setHref,
+  type CoreSet,
+} from "@/lib/core-1000/model";
+
+import styles from "./core.module.css";
+
+export interface FreeStart {
+  /** The stage whose first set is free for this learner; null: none given yet. */
+  stage: number | null;
+  /** The words of that set are all known. */
+  done: boolean;
+}
+
+/**
+ * The free first station of a learner who has not paid (permission wordsFreeStart): which stage it is
+ * in, asked for by itself once the learner stands in a Premium stage. Undefined while it does not
+ * concern them (paid, or the permission is closed): everything then stays as it was.
+ */
+export function useFreeStart({
+  isPremiumUser,
+  isLoaded,
+  stageN,
+  passed,
+  known,
+}: {
+  isPremiumUser: boolean;
+  isLoaded: boolean;
+  /** The learner's stage now (one past the last when every word is known). */
+  stageN: number;
+  passed: number;
+  known: ReadonlySet<string>;
+}): { free: FreeStart | undefined; start: (passed: number) => Promise<void> } {
+  const open = useFeatures().rollouts.wordsFreeStart && !isPremiumUser;
+  const signedIn = Boolean(useAuthUserId());
+  const account = useAccountCoreFree();
+  const [given, setGiven] = useState<number | null>(null);
+  const router = useRouter();
+  const askedFor = useRef<number | null>(null);
+  const stage = given ?? account;
+
+  useEffect(() => {
+    if (!open || !signedIn || !isLoaded || account !== null) return;
+    if (stageN <= CORE_FREE_STAGES || stageN > CORE_STAGE_COUNT) return;
+    if (askedFor.current === stageN) return;
+    askedFor.current = stageN;
+    void giveFreeStartAction(passed)
+      .then((n) => n !== null && setGiven(n))
+      .catch(() => undefined);
+  }, [open, signedIn, isLoaded, account, stageN, passed]);
+
+  /** Straight from the level check into the free station. */
+  const start = useCallback(
+    async (nowPassed: number) => {
+      askedFor.current = Math.min(CORE_STAGE_COUNT, nowPassed + 1);
+      const n = await giveFreeStartAction(nowPassed).catch(() => null);
+      if (n === null) return;
+      setGiven(n);
+      router.push(setHref({ stage: n, part: 1, n: 1 }));
+    },
+    [router],
+  );
+
+  if (!open) return { free: undefined, start };
+  const words = stage === null ? [] : (coreStage(stage)?.parts[0]?.sets[0]?.words ?? []);
+  return {
+    free: { stage, done: words.length > 0 && words.every((word) => known.has(word.id)) },
+    start,
+  };
+}
+
+/** On the level check's result: the station that is free, with its five words. */
+export function FreeStartBox({ stage }: { stage: number }) {
+  const { locale } = useLocale();
+  const f = freeStrings(locale);
+  return (
+    <div className={styles.freeBox}>
+      <b>{f.boxTitle}</b>
+      <small>{f.boxNote}</small>
+      <div dir="ltr">
+        {coreStage(stage)?.parts[0]?.sets[0]?.words.map((word) => (
+          <span key={word.id}>{word.word}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The page after the free station: its words, what is left of the stage, and Premium. */
+export function FreeStartEnd({
+  words,
+  stage,
+  left,
+  next,
+  backHref,
+}: {
+  words: readonly { id: string; word: string; ar: string }[];
+  stage: number;
+  left: number;
+  next: CoreSet | null;
+  backHref: string;
+}) {
+  const { locale } = useLocale();
+  const f = freeStrings(locale);
+  const ar = locale === "ar";
+  return (
+    <div className={`${styles.root} ${styles.freeEnd}`} dir={ar ? "rtl" : "ltr"}>
+      <span className={styles.freeOk}>
+        <MapIcon name="check" size={28} />
+      </span>
+      <h2>{f.learned(words.length)}</h2>
+      <div className={styles.freeWords}>
+        {words.map((word) => (
+          <div key={word.id} dir="ltr">
+            <i aria-hidden="true">✓</i>
+            <b>{word.word}</b>
+            {ar && <span dir="rtl">{word.ar}</span>}
+          </div>
+        ))}
+      </div>
+      {next && left > 0 && (
+        <div className={styles.freeInfo}>
+          {f.left(left, stage)} {next.words.map((word) => word.word).join(ar ? "، " : ", ")}.
+        </div>
+      )}
+      <Link href="/upgrade" prefetch={false} className={styles.btn} data-tone="p">
+        {f.unlock}
+      </Link>
+      <Link href={backHref} prefetch={false} className={styles.btn} data-tone="o">
+        {f.road}
+      </Link>
+    </div>
+  );
+}
+
+/** Admins only: look at the road as someone who has not paid, and stop. */
+export function FreeViewSwitch({ on, to }: { on: boolean; to: "words" | "core" }) {
+  const { locale } = useLocale();
+  const f = freeStrings(locale);
+  return (
+    <div className={styles.freeView} dir={locale === "ar" ? "rtl" : "ltr"}>
+      {on && <span>{f.viewOn}</span>}
+      {/* A plain link: the whole page is asked for again with the new view. */}
+      <a href={`/api/hybrid-learner-view?to=${to}&on=${on ? 0 : 1}`}>
+        {on ? f.viewEnd : f.viewStart}
+      </a>
+    </div>
+  );
+}

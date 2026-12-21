@@ -6,6 +6,7 @@ import {
   CORE,
   CORE_WORDS,
   coreGroupId,
+  coreStage,
   coverageAfterStage,
   coverageOf,
   knownCoreWords,
@@ -89,4 +90,17 @@ test("the core topic's question steps are the man's voice", () => {
   assert.equal(stepVoiceFor(CORE_FEMALE_VOICE_ID), CORE_MALE_VOICE_ID);
   assert.equal(stepVoiceFor(CORE_MALE_VOICE_ID), null);
   assert.equal(stepVoiceFor(null), null);
+});
+
+test("a locked stage with a free first station opens that one set only", () => {
+  const stage = coreStage(5)!;
+  const none = new Set<string>();
+  const views = stageSets(stage, none, none, true, true);
+  assert.equal(views[0]!.state, "now");
+  assert.ok(views.slice(1).every((view) => view.state === "locked"));
+  const five = new Set(stage.parts[0]!.sets[0]!.words.map((word) => word.id));
+  const after = stageSets(stage, five, five, true, true);
+  assert.equal(after[0]!.state, "done");
+  assert.ok(after.slice(1).every((view) => view.state === "locked"));
+  assert.ok(stageSets(stage, none, none, true).every((view) => view.state === "locked"));
 });

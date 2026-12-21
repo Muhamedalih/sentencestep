@@ -4,6 +4,7 @@ import { HARD_ROUND_SIZE, lastRoundHard, recordRound } from "@/lib/core-1000/eas
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { FreeStartEnd } from "@/components/core-1000/free-start";
 import { useAttemptLog } from "@/components/core-1000/use-attempt-log";
 import { useCorePassed } from "@/components/core-1000/use-core-progress";
 import { useFeatures } from "@/components/providers/feature-provider";
@@ -28,6 +29,7 @@ export function CoreSetRound({
   part,
   set: setNumber,
   review,
+  freeStart = false,
   voiceId,
   bankFeed,
   todayISO,
@@ -39,6 +41,8 @@ export function CoreSetRound({
   part: number;
   set: number;
   review: boolean;
+  /** The set is the free first station of a stage the learner has not paid for (permission wordsFreeStart). */
+  freeStart?: boolean;
   voiceId: string | null;
   bankFeed: boolean;
   todayISO: string;
@@ -84,7 +88,7 @@ export function CoreSetRound({
     const fresh = inSet.filter((word) => !known.has(word.id));
     // After a hard round (below 60%) the road teaches fewer new words at once: 3 instead of 5; the rest
     // of the set comes in the next round (permission wordsOneRoad).
-    const small = rollouts.wordsOneRoad && !review && lastRoundHard(stageNumber);
+    const small = rollouts.wordsOneRoad && !review && !freeStart && lastRoundHard(stageNumber);
     fixed.current =
       review || fresh.length === 0 ? inSet : small ? fresh.slice(0, HARD_ROUND_SIZE) : fresh;
   }
@@ -121,6 +125,7 @@ export function CoreSetRound({
   const inPart = stage.parts[part - 1]!.sets.flatMap((one) => one.words);
   const roundIds = new Set(roundWords.map((word) => word.id));
   const knownNow = knownCoreWords(completed, passed);
+  const knownAfter = new Set([...knownNow, ...roundIds]);
   const doneOutside = inPart.filter(
     (word) => !roundIds.has(word.id) && knownNow.has(word.id),
   ).length;
@@ -139,6 +144,17 @@ export function CoreSetRound({
       todayISO={todayISO}
       onWordComplete={complete}
       next={next ? { number: next.set.index, firstWord: next.fresh[0]!.word } : null}
+      endPage={
+        freeStart ? (
+          <FreeStartEnd
+            words={set.words.filter((word) => roundIds.has(word.id))}
+            stage={stageNumber}
+            left={stage.words.filter((word) => !knownAfter.has(word.id)).length}
+            next={next?.set ?? null}
+            backHref={roadHref}
+          />
+        ) : undefined
+      }
       onAnswer={(correct, wordId, step) => {
         score.current.asked += 1;
         if (correct) score.current.right += 1;

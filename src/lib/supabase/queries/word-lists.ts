@@ -222,8 +222,10 @@ export async function fetchWordsOfGroup(
 export async function fetchWordGroupById(
   groupId: string,
   locale?: SupportLocale,
+  /** Reads past the row rule that hides a Premium group's words: only for a caller that checked what it may show. */
+  asServer = false,
 ): Promise<WordGroup | undefined> {
-  const supabase = await createClient();
+  const supabase = asServer ? createServiceRoleClient() : await createClient();
 
   const { data: group, error: groupError } = await supabase
     .from("word_groups")

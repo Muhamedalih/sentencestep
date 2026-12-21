@@ -20,12 +20,14 @@ import {
   type CoreSetView,
   type CoreStage,
 } from "@/lib/core-1000/model";
+import { freeStrings } from "@/lib/core-1000/free-strings";
 import { coreStrings, pctText } from "@/lib/core-1000/strings";
 
 import { CoreCard } from "./core-card";
 import { CoreFinish } from "./core-finish";
 import { CorePlacement } from "./core-placement";
 import { CoreSheet } from "./core-sheet";
+import { FreeViewSwitch, useFreeStart } from "./free-start";
 import styles from "./core.module.css";
 import { useCoreProgress } from "./use-core-progress";
 
@@ -46,10 +48,13 @@ function Road({
   stage,
   views,
   onPick,
+  freeFirst,
 }: {
   stage: CoreStage;
   views: CoreSetView[];
   onPick: (view: CoreSetView) => void;
+  /** The stage is locked but its first set is free (permission wordsFreeStart). */
+  freeFirst: boolean;
 }) {
   const { locale } = useLocale();
   const s = coreStrings(locale);
@@ -161,9 +166,11 @@ function Road({
                 style={{ left: pct(x), top: y - 50 }}
                 dir={ar ? "rtl" : "ltr"}
               >
-                {view.fresh.length < set.words.length - view.fromTopics
-                  ? s.bubbleGoOn
-                  : s.bubbleStart}
+                {freeFirst
+                  ? freeStrings(locale).bubble
+                  : view.fresh.length < set.words.length - view.fromTopics
+                    ? s.bubbleGoOn
+                    : s.bubbleStart}
                 <small>{s.setWords(view.fresh.length)}</small>
               </span>
             )}
@@ -181,9 +188,12 @@ function Road({
 export function CorePath({
   initialStage,
   canPremium,
+  freeView = null,
 }: {
   initialStage: number | null;
   canPremium: boolean;
+  /** Admins only (permission wordsFreeStart): whether they look at the path as someone who has not paid. */
+  freeView?: boolean | null;
 }) {
   const { locale } = useLocale();
   const s = coreStrings(locale);
@@ -203,9 +213,17 @@ export function CorePath({
   const shownN = initialStage ?? mine?.n ?? CORE_STAGE_COUNT;
   const stage = coreStage(shownN) ?? CORE[0]!;
   const locked = !stage.free && !canPremium;
+  const { free, start: startFree } = useFreeStart({
+    isPremiumUser: canPremium,
+    isLoaded,
+    stageN: mine?.n ?? CORE_STAGE_COUNT + 1,
+    passed: local.passed,
+    known,
+  });
+  const freeFirst = locked && stage.n === free?.stage;
   const views = useMemo(
-    () => stageSets(stage, completed, known, locked),
-    [stage, completed, known, locked],
+    () => stageSets(stage, completed, known, locked, freeFirst),
+    [stage, completed, known, locked, freeFirst],
   );
 
   // Once the progress is known: a stage finished here and not celebrated yet opens its finish; a
@@ -232,6 +250,15 @@ export function CorePath({
     const started = CORE_WORDS.some((word) => completed.has(word.id));
     if (!local.offered && !started && local.passed === 0) setAsking(true);
   }, [isLoaded, known, completed, local, setLocal]);
+
+  const keepResult = (passed: number) => {
+    const celebrated = CORE.filter((one) => one.n <= passed).map((one) => one.n);
+    setLocal({
+      passed,
+      offered: true,
+      celebrated: [...new Set([...local.celebrated, ...celebrated])],
+    });
+  };
 
   const coverage = coverageOf(known);
   const from = coverageAfterStage(stage.n - 1);
@@ -299,15 +326,16 @@ export function CorePath({
             <div className={styles.t}>
               <b>{s.stageTitle(stage.n, ar ? stage.titleAr : stage.title)}</b>
               <small>
-                {s.stageMeta}
-                {locked ? ` · ${s.premium}` : ""}
+                {freeFirst
+                  ? freeStrings(locale).banner
+                  : `${s.stageMeta}${locked ? ` · ${s.premium}` : ""}`}
               </small>
             </div>
             <span className={styles.pc}>
               {pctText(from)} → {pctText(to)}
             </span>
           </div>
-          <Road stage={stage} views={views} onPick={setPicked} />
+          <Road stage={stage} views={views} onPick={setPicked} freeFirst={freeFirst} />
           <div className={styles.legend} dir={dir}>
             <span>
               <i style={{ background: "var(--c-ok)" }} />
@@ -332,11 +360,14 @@ export function CorePath({
         </>
       )}
 
+      {freeView !== null && <FreeViewSwitch on={freeView} to="core" />}
+
       {picked && (
         <CoreSheet
           view={picked}
           part={stage.parts[picked.set.part - 1]!}
           completed={completed}
+          free={free}
           onClose={() => setPicked(null)}
         />
       )}
@@ -379,14 +410,15 @@ export function CorePath({
 
       {placing && (
         <CorePlacement
+          // An admin's view follows the latest check, so the check always offers the station there.
+          free={free && freeView ? { stage: null, done: false } : free}
+          onFreeStart={(passed) => {
+            keepResult(passed);
+            void startFree(passed).finally(() => setPlacing(false));
+          }}
           onClose={() => setPlacing(false)}
           onDone={(passed) => {
-            const celebrated = CORE.filter((one) => one.n <= passed).map((one) => one.n);
-            setLocal({
-              passed,
-              offered: true,
-              celebrated: [...new Set([...local.celebrated, ...celebrated])],
-            });
+            keepResult(passed);
             setPlacing(false);
             setView("stage");
             router.replace(stageHref(Math.min(CORE_STAGE_COUNT, passed + 1)), { scroll: false });

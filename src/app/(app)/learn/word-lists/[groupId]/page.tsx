@@ -11,11 +11,12 @@ import { getDefaultPronunciationVoiceId } from "@/lib/admin/voices-queries";
 import { hasPremiumAccess } from "@/lib/billing/access";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
-import { parseCoreGroupId } from "@/lib/core-1000/model";
+import { getWordsAccess, isFreeStartSet } from "@/lib/core-1000/free-start";
+import { coreStage, isCoreGroupId, parseCoreGroupId } from "@/lib/core-1000/model";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { buildLadderWords } from "@/lib/word-ladder/build";
 import { loadSpellingChecks } from "@/lib/word-ladder/load";
-import { getWordGroupById } from "@/lib/word-lists";
+import { getFreeSetGroup, getWordGroupById } from "@/lib/word-lists";
 import {
   getLearnerToday,
   getSmartWordsAccess,
@@ -95,11 +96,32 @@ export default async function WordGroupPracticePage({
   const requestedScope = practiceScope(rawScope);
   const scope = requestedScope === "weak" && !redesign ? "continue" : requestedScope;
   const locale = await getLocale();
-  const group = await getWordGroupById(groupId, locale ?? undefined);
+  let group = await getWordGroupById(groupId, locale ?? undefined);
   if (!group) notFound();
 
+  // A part of «الأساس»: an admin may look at it as a learner who has not paid, and one set of the
+  // learner's own stage can be free (permission wordsFreeStart). Only that set's words are read.
+  const wordsAccess = !group.isFree && isCoreGroupId(group.id) ? await getWordsAccess() : null;
+  let freeStart = false;
+  if (
+    wordsAccess &&
+    !wordsAccess.premium &&
+    (await isFreeStartSet(wordsAccess, groupId, Number(rawSet)))
+  ) {
+    const set = coreStage(parseCoreGroupId(groupId)!.stage)!.parts[0]!.sets[0]!;
+    group = await getFreeSetGroup(
+      groupId,
+      set.words.map((word) => word.id),
+      locale ?? undefined,
+    );
+    if (!group) notFound();
+    freeStart = true;
+  }
   const canAccess =
-    group.isFree || (await Promise.all([hasPremiumAccess(), isAdmin()])).some(Boolean);
+    freeStart ||
+    (wordsAccess
+      ? wordsAccess.premium
+      : group.isFree || (await Promise.all([hasPremiumAccess(), isAdmin()])).some(Boolean));
   if (!canAccess) {
     return (
       <div className="mx-auto flex min-h-svh max-w-5xl flex-col justify-center px-4 pt-8 pb-28 sm:px-6 sm:py-14">
@@ -157,6 +179,7 @@ export default async function WordGroupPracticePage({
           part={core.part}
           set={coreSet}
           review={rawReview === "1"}
+          freeStart={freeStart}
           voiceId={voiceId ?? null}
           bankFeed={Boolean(user) && features.rollouts.wordBank}
           todayISO={todayISO}
@@ -186,9 +209,7 @@ export default async function WordGroupPracticePage({
             : undefined
         }
         // A station of the words road (permission wordsOneRoad): only the words not known yet.
-        station={
-          rawStation === "1" && features.rollouts.wordsOneRoad && features.rollouts.core1000
-        }
+        station={rawStation === "1" && features.rollouts.wordsOneRoad && features.rollouts.core1000}
       />
     );
   }

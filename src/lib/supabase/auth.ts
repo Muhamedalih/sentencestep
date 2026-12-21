@@ -15,6 +15,8 @@ export interface CurrentUser {
   bio?: string | null;
   /** «الأساس» stages the words level check counted (permission core1000), kept on the account; null: not taken. */
   coreLevel?: number | null;
+  /** The «الأساس» stage whose first set is free for them (permission wordsFreeStart); only the server writes it. */
+  coreFree?: number | null;
 }
 
 /**
@@ -76,5 +78,6 @@ export const getCurrentUser = cache(async function getCurrentUser(): Promise<Cur
     avatarUrl: googleAvatarUrl(claims.user_metadata as Record<string, unknown> | undefined),
     bio: (claims.user_metadata?.bio as string | undefined) ?? null,
     coreLevel: coreLevelOf(claims.user_metadata?.core_level),
+    coreFree: coreLevelOf(claims.app_metadata?.core_free) || null,
   };
 });
