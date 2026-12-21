@@ -2,7 +2,7 @@
 
 import { logWordAttemptsAction } from "@/lib/core-1000/attempts";
 import { useFeatures } from "@/components/providers/feature-provider";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
@@ -24,7 +24,10 @@ import {
 } from "@/lib/core-1000/placement";
 import { coreStrings, pctText } from "@/lib/core-1000/strings";
 
+import { readAsked, rememberAsked } from "@/lib/core-1000/asked";
+
 import { FreeStartBox, type FreeStart } from "./free-start";
+import { useCoreMeanings } from "./use-core-meanings";
 import styles from "./core.module.css";
 
 /** How long an answer stays on screen, coloured, before the next word (a miss stays longer, to be read). */
@@ -116,15 +119,22 @@ export function CorePlacement({
     [],
   );
 
-  const [checkList] = useState(() => (stageCheck ? stageCheckQuestions(stageCheck) : null));
+  const { ready, meanings } = useCoreMeanings();
+  // As they stood when the check opened: a check taken again asks other words.
+  const [avoid] = useState(readAsked);
+  const checkList = useMemo(
+    () => (stageCheck ? stageCheckQuestions(stageCheck, { avoid, meanings }) : null),
+    [stageCheck, avoid, meanings],
+  );
   const total = checkList?.length ?? PLACEMENT_TOTAL;
   const next = (list: PlacementAnswer[]) =>
-    checkList ? (checkList[list.length] ?? null) : nextQuestion(list);
-  const question = done ? null : next(answers);
+    checkList ? (checkList[list.length] ?? null) : nextQuestion(list, { avoid, meanings });
+  const question = done || !ready ? null : next(answers);
 
   function answer(picked: string | null) {
     if (showing || !question) return;
-    const ok = question.pseudo ? picked === null : picked === question.word.ar;
+    const ok = picked === question.meaning;
+    rememberAsked(question.word.id);
     const one: PlacementAnswer = { question, ok, picked };
     setShowing(one);
     if (ok) {
@@ -151,7 +161,7 @@ export function CorePlacement({
   }
 
   if (question) {
-    const rightChoice = question.pseudo ? null : question.word.ar;
+    const rightChoice = question.meaning;
     return (
       <div className={`${styles.root} ${styles.layer}`} role="dialog" aria-modal="true">
         <LockBodyScroll />
@@ -227,8 +237,31 @@ export function CorePlacement({
                   : s.placeSideFake
                 : showing.ok
                   ? s.placeRight
-                  : s.placeMiss(question.word.word, question.word.ar)
+                  : s.placeMiss(question.word.word, question.meaning ?? "")
               : s.placeSide}
+          </div>
+          <div className={styles.sp} />
+          <button type="button" className={styles.btn} data-tone="q" onClick={onClose}>
+            {s.later}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!ready) {
+    // Spanish and Turkish: the meanings are on their way.
+    return (
+      <div
+        className={`${styles.root} ${styles.layer}`}
+        role="dialog"
+        aria-modal="true"
+        aria-busy="true"
+      >
+        <LockBodyScroll />
+        <div className={styles.plc}>
+          <div className={styles.top}>
+            <span>{s.placeTitle}</span>
           </div>
           <div className={styles.sp} />
           <button type="button" className={styles.btn} data-tone="q" onClick={onClose}>
@@ -294,7 +327,7 @@ export function CorePlacement({
       {missed.map(({ question: one }) => (
         <div key={one.word.id} className={styles.missRow}>
           <span dir="ltr">{one.word.word}</span>
-          <span>{one.word.ar}</span>
+          <span>{one.meaning}</span>
         </div>
       ))}
     </div>

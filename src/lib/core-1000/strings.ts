@@ -60,7 +60,7 @@ const AR = {
   // Placement
   placeAsk: "هل تعرف شيئاً من الإنجليزية؟",
   placeAskNote:
-    "24 كلمة في دقيقتين تقريباً. يبدأ من المرحلة 1، ويصعد إذا أصبت وينزل إذا أخطأت. لا تُحسب لك مرحلة إلا إذا سُئلت عنها مرتين على الأقل وأصبت فيهما، وما فوقها تتجاوزه باختبار القفز.",
+    "24 كلمة في دقيقتين تقريباً. يبدأ من المرحلة 1، ويصعد إذا أصبت وينزل إذا أخطأت. خطأ واحد لا يُضيع نتيجتك، والتخمين لا يرفعها: إن لم تعرف كلمة فاختر «لا أعرفها».",
   placeYes: "اختبرني",
   placeNo: "أبدأ من البداية",
   placeTitle: "من أين نبدأ؟",
@@ -83,8 +83,8 @@ const AR = {
   placeStagesLabel: "نتيجة كل مرحلة",
   placeGuesses: (n: number) =>
     n === 1
-      ? "اخترت معنى لكلمة ليست إنجليزية، فنقصنا مرحلة واحدة."
-      : `اخترت معاني لـ ${n} كلمات ليست إنجليزية، فنقصنا ${n} مراحل.`,
+      ? "اخترت معنى لكلمة ليست إنجليزية، فأخذنا التخمين في الحساب."
+      : `اخترت معنى ${n === 2 ? "لكلمتين ليستا إنجليزيتين" : `لـ${n} كلمات ليست إنجليزية`}، فأخذنا التخمين في الحساب.`,
   placeMissedTitle: (n: number) =>
     n === 1 ? "الكلمة التي فاتتك ومعناها الصحيح" : `الكلمات التي فاتتك (${n}) ومعانيها الصحيحة`,
   placeSavedAccount: "محفوظ في حسابك، على كل أجهزتك",
@@ -134,7 +134,8 @@ const EN: CoreStrings = {
   why: (known: number, _topics: string, fresh: number) =>
     `You know ${known} of these from the topics, so we go over them quickly and focus on the ${fresh} new ${fresh === 1 ? "one" : "ones"}.`,
   topicsWord: "the topics",
-  allKnown: "You skipped it because it is easy for you, but you have not studied it in detail yet. Study it any time.",
+  allKnown:
+    "You skipped it because it is easy for you, but you have not studied it in detail yet. Study it any time.",
   doneNote: "You finished this set. Review it whenever you like.",
   stepMeaning: "Meaning",
   stepSentence: "Sentence",
@@ -163,7 +164,7 @@ const EN: CoreStrings = {
   backToPath: "Back to the path",
   placeAsk: "Do you know some English already?",
   placeAskNote:
-    "24 words, about two minutes. It starts at stage 1, goes up when you are right and down when you miss. A stage counts only if you were asked at least twice from it and got them all right; above that, the jump test takes you on.",
+    "24 words, about two minutes. It starts at stage 1, goes up when you are right and down when you miss. One slip does not spoil your result, and guessing does not raise it: if you do not know a word, pick «I don't know it».",
   placeYes: "Check me",
   placeNo: "Start from the beginning",
   placeTitle: "Where do we start?",
@@ -186,8 +187,8 @@ const EN: CoreStrings = {
   placeStagesLabel: "Each stage's score",
   placeGuesses: (n: number) =>
     n === 1
-      ? "You gave a meaning to a word that is not English, so one stage was taken off."
-      : `You gave meanings to ${n} words that are not English, so ${n} stages were taken off.`,
+      ? "You gave a meaning to a word that is not English, so we allowed for guessing."
+      : `You gave meanings to ${n} words that are not English, so we allowed for guessing.`,
   placeMissedTitle: (n: number) =>
     n === 1
       ? "The word you missed, with its meaning"
