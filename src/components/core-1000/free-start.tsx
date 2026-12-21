@@ -18,6 +18,7 @@ import {
   type CoreSet,
 } from "@/lib/core-1000/model";
 
+import { useCoreMeanings } from "./use-core-meanings";
 import styles from "./core.module.css";
 
 export interface FreeStart {
@@ -118,6 +119,7 @@ export function FreeStartEnd({
   const { locale } = useLocale();
   const f = freeStrings(locale);
   const ar = locale === "ar";
+  const { ready, meaningOf, dir } = useCoreMeanings();
   return (
     <div className={`${styles.root} ${styles.freeEnd}`} dir={ar ? "rtl" : "ltr"}>
       <span className={styles.freeOk}>
@@ -129,7 +131,7 @@ export function FreeStartEnd({
           <div key={word.id} dir="ltr">
             <i aria-hidden="true">✓</i>
             <b>{word.word}</b>
-            {ar && <span dir="rtl">{word.ar}</span>}
+            {ready && <span dir={dir}>{meaningOf(word)}</span>}
           </div>
         ))}
       </div>

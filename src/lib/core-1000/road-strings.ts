@@ -29,7 +29,7 @@ const AR = {
   stationGo: (groups: number) =>
     `ابدأ المحطة · ${groups} ${groups === 1 ? "مجموعة" : groups === 2 ? "مجموعتين" : "مجموعات"}`,
   stationReview: "راجع المحطة",
-  stationLocked: "اشترك لتفتح المحطة",
+  stationLocked: "افتح جميع دروس البريميوم",
   others: "مواضيع أخرى في هذا المستوى",
   grammar: "قواعد",
   placeAgain: "أعد اختبار المستوى",
@@ -69,7 +69,7 @@ const EN: RoadStrings = {
   stationAllKnown: "You know every word of this station. Review it whenever you like.",
   stationGo: (groups: number) => `Start the station · ${groups} set${groups === 1 ? "" : "s"}`,
   stationReview: "Review the station",
-  stationLocked: "Subscribe to open the station",
+  stationLocked: "Unlock every Premium lesson",
   others: "Other topics at this level",
   grammar: "Grammar",
   placeAgain: "Take the level check again",

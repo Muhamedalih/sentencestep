@@ -18,6 +18,7 @@ import {
 import { coreStrings } from "@/lib/core-1000/strings";
 
 import type { FreeStart } from "./free-start";
+import { useCoreMeanings } from "./use-core-meanings";
 import styles from "./core.module.css";
 
 function say(word: string, url: string | undefined) {
@@ -55,6 +56,7 @@ export function CoreSheet({
   const s = coreStrings(locale);
   const f = freeStrings(locale);
   const ar = locale === "ar";
+  const { ready, meaningOf, dir } = useCoreMeanings();
   const close = useRef<HTMLButtonElement>(null);
   const [clips, setClips] = useState<Record<string, string>>({});
   const { set, state, fresh } = view;
@@ -135,7 +137,7 @@ export function CoreSheet({
               >
                 <i aria-hidden="true">{ok ? "✓" : "▶"}</i>
                 <b>{word.word}</b>
-                <small dir="rtl">{word.ar}</small>
+                <small dir={dir}>{ready ? meaningOf(word) : ""}</small>
               </button>
             );
           })}
@@ -144,7 +146,7 @@ export function CoreSheet({
         {state !== "locked" && fresh.length > 0 && (
           <div className={styles.steps} aria-hidden="true">
             <div>
-              <i>ع</i>
+              <i>{ar ? "ع" : "Aa"}</i>
               {s.stepMeaning}
             </div>
             <div>
