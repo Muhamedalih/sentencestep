@@ -31,6 +31,8 @@ export interface LessonCompletion {
   mode: LearningMode;
   /** ISO timestamp of the most recent completion. */
   completedAt: string;
+  /** ISO timestamp of the first completion, only on a lesson that was finished again since. */
+  firstCompletedAt?: string;
   /** 0–1 ratio of correct to total keystrokes across the lesson's last attempt. */
   accuracy: number;
 }
