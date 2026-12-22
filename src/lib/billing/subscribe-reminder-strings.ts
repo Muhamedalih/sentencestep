@@ -1,6 +1,6 @@
 import type { SupportLocale } from "@/lib/i18n/locales";
 
-/** The words of the subscribe reminder pop-up (permission subscribeReminder), in Arabic, English and Spanish (every other language reads the English). */
+/** The words of the subscribe reminder pop-up (permission subscribeReminder), in Arabic, English, Spanish and, for the redesigned pop-up only, Turkish. */
 export interface SubscribeReminderStrings {
   heading: string;
   /** {amount}: the 6-month plan's price per day. */
@@ -113,8 +113,41 @@ const es: SubscribeReminderStrings = {
   continueCta: "Continuar con el pago",
 };
 
+const tr: SubscribeReminderStrings = {
+  heading: "Öğrenmeye ara verme",
+  subheading: "6 aylık planla günde sadece {amount}",
+  perDayUnit: "/ gün",
+  unlocks: [
+    { title: "Tüm dersler", sub: "Tüm seviyeler" },
+    { title: "Diziler", sub: "Tüm bölümler" },
+    { title: "Hikâyeler ve kelimeler", sub: "Sınırsız" },
+  ],
+  perMonthLine: "ayda {amount}",
+  mostChosen: "En çok seçilen",
+  recommended: "Önerilen",
+  compareOthers: "Bilinen dil uygulamaları:",
+  compareOthersPrice: "ayda yaklaşık $13",
+  compareUs: "Burada: ayda {amount} ile başlar",
+  cta: "Hemen abone ol",
+  signInCta: "Giriş yap ve abone ol",
+  footer: "Güvenli ödeme · Otomatik yenileme yok · Tek seferlik ödeme",
+  later: "Daha sonra",
+  plansLabel: "Planlar",
+  ratingsLine: "{count}+ değerlendirme",
+  ratingAria: "Ortalama puan: 5 üzerinden {rating}",
+  methodTitle: "Ödeme yöntemini seç",
+  methodSub: "{plan}lık plan",
+  continueCta: "Ödemeye devam et",
+};
+
+/**
+ * `turkish`: the redesigned pop-up (permission subscribePopupV2) speaks Turkish. The reminder everyone
+ * else has keeps its English for a Turkish reader until the redesigned one opens to them.
+ */
 export function subscribeReminderStrings(
   locale: SupportLocale | null | undefined,
+  turkish = false,
 ): SubscribeReminderStrings {
+  if (turkish && locale === "tr") return tr;
   return locale === "ar" ? ar : locale === "es" ? es : en;
 }

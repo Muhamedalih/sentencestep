@@ -116,7 +116,7 @@ export function SubscribePopupV2Offer({
   const { t, locale, displayLocale } = useLocale();
   const language = locale ?? displayLocale;
   const s = subscribePopupV2Strings(language);
-  const sr = subscribeReminderStrings(language);
+  const sr = subscribeReminderStrings(language, true);
   const selected = plans.find((plan) => plan.id === selectedId) ?? plans.at(-1)!;
   const { counts } = popup;
   const boxes = counts

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useAnnounceLessonFinished } from "@/lib/billing/lesson-finished";
-import { wordsFinished } from "@/lib/billing/words-result";
+import { topicName, wordsFinished } from "@/lib/billing/words-result";
 
 import { PAPER } from "@/components/home-cards/palette";
 import { useLocale } from "@/components/providers/locale-provider";
@@ -73,7 +73,12 @@ export function LadderFinish({
   // The subscribe pop-up and the Black Friday one open a moment later; the first says this result.
   useAnnounceLessonFinished(
     true,
-    wordsFinished({ title: supportTitle ?? title, done: doneAfter, total, mixed }),
+    wordsFinished({
+      title: topicName({ title, supportTitle }, locale),
+      done: doneAfter,
+      total,
+      mixed,
+    }),
   );
 
   return (

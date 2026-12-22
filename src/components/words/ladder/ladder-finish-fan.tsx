@@ -8,7 +8,7 @@ import { usePronunciationSettings } from "@/components/providers/pronunciation-s
 import type { FinishRun } from "@/components/words/ladder/ladder-finish";
 import { useEnterToContinue } from "@/hooks/use-enter-to-continue";
 import { useAnnounceLessonFinished } from "@/lib/billing/lesson-finished";
-import { wordsFinished } from "@/lib/billing/words-result";
+import { topicName, wordsFinished } from "@/lib/billing/words-result";
 import { ladderStrings } from "@/lib/word-ladder/strings";
 import type { LadderWord } from "@/lib/word-ladder/types";
 
@@ -114,7 +114,12 @@ export function LadderFinishFan({
   // The subscribe pop-up and the Black Friday one open a moment later; the first says this result.
   useAnnounceLessonFinished(
     true,
-    wordsFinished({ title: supportTitle ?? title, done: doneAfter, total, mixed }),
+    wordsFinished({
+      title: topicName({ title, supportTitle }, locale),
+      done: doneAfter,
+      total,
+      mixed,
+    }),
   );
   useEnterToContinue(next !== null, onNext);
 
