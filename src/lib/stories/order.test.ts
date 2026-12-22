@@ -6,17 +6,19 @@ import { pickStory } from "@/lib/today/next";
 import type { LessonUnit } from "@/types/content";
 
 import {
+  FREE_AT_START,
   SECOND_LEVEL_START,
   STORY_ORDERS,
   THIRD_LEVEL_START,
-  keepsTodaysOrder,
+  levelsBegunBefore,
   orderStories,
   storyStart,
 } from "./order";
 
 const STORY_ORDER = STORY_ORDERS[1];
-/** The free ones as they are live (2026-12-22). */
-const FREE = new Set([81, 80, 79, 139, 99, 159, 119, 179].map((n) => `story-${n}`));
+const LEVELS = [1, 2, 3, 4] as const;
+/** The free ones: what scripts/stories-free-first.ts writes. */
+const FREE = new Set(LEVELS.flatMap((level) => STORY_ORDERS[level].slice(0, FREE_AT_START[level])));
 /** Today's order: story-81 is 81, story-80 is 82, story-82 is 84 ... and story-79 is 500. */
 function todaysNumber(id: string): number {
   const n = Number(id.replace("story-", ""));
@@ -98,9 +100,6 @@ test("the other levels walk their own order from its first, wherever the Beginne
     assert.deepEqual(walk(ordered, true, 45, 3), [...STORY_ORDERS[3]]);
     assert.deepEqual(walk(ordered, true, 10, 4), [...STORY_ORDERS[4]]);
   }
-  // On the free plan each level starts with the free story it starts with today.
-  assert.deepEqual(walk(orderStories(STORIES), false, 2, 2), ["story-99", "story-159"]);
-  assert.deepEqual(walk(orderStories(STORIES), false, 2, 3), ["story-119", "story-179"]);
 });
 
 test("the third level starts at the 21st and meets the easier ones after the last", () => {
@@ -112,19 +111,27 @@ test("the third level starts at the 21st and meets the easier ones after the las
   assert.equal(findNextLesson(ordered, STORY_ORDER[44]!)?.id, STORY_ORDER[0]);
 });
 
-test("the free plan: the balloon before «Too Slow», and «Too Slow» first on the third level", () => {
-  assert.deepEqual(walk(orderStories(STORIES), false, 4), [
-    "story-81",
-    "story-80",
-    "story-79",
-    "story-139",
-  ]);
-  assert.deepEqual(walk(orderStories(STORIES, THIRD_LEVEL_START), false, 4), [
-    "story-139",
-    "story-81",
-    "story-80",
-    "story-79",
-  ]);
+test("the free ones are the first of every level, in this order and in the one before it", () => {
+  assert.deepEqual([...FREE], ["story-81", "story-80", "story-99", "story-119", "story-215"]);
+  for (const level of LEVELS) {
+    const free = STORY_ORDERS[level].slice(0, FREE_AT_START[level]);
+    assert.deepEqual(walk(orderStories(STORIES), false, free.length, level), free);
+    // Expert is the exception, and only for an account that had finished an Expert story: those had Premium.
+    if (level === 4) continue;
+    const before = STORIES.filter((unit) => STORY_ORDERS[level].includes(unit.id));
+    before.sort((a, b) => a.order - b.order);
+    assert.deepEqual(
+      before.slice(0, free.length).map((unit) => unit.id),
+      free,
+    );
+  }
+});
+
+test("a level begun before the opening keeps its order, the others get the new one", () => {
+  const ordered = orderStories(STORIES, 1, [1]);
+  assert.equal(findNextLesson(ordered, "story-80")?.id, "story-82");
+  assert.equal(findNextLesson(ordered, "story-99")?.id, STORY_ORDERS[2][1]);
+  assert.deepEqual(orderStories(STORIES, THIRD_LEVEL_START, [1, 2, 3, 4]), STORIES);
 });
 
 test("where each level starts", () => {
@@ -134,27 +141,30 @@ test("where each level starts", () => {
   assert.equal(at(2, 1, true), 6);
   assert.equal(at(2, 1, false), 1);
   assert.equal(at(3, 1, true), 21);
-  assert.equal(at(3, 1, false), 21);
+  assert.equal(at(3, 1, false), 1);
   // Only the old three-step level is known, or the learner has moved up since.
   assert.equal(at(null, 1, true), 1);
   assert.equal(at(3, 2, true), 1);
 });
 
-test("who keeps today's order", () => {
+test("which levels keep the order they had", () => {
   const opened = "2027-01-01T00:00:00Z";
   const before = { lessonId: "story-81", completedAt: "2026-12-01T10:00:00Z" };
   const after = { lessonId: "story-81", completedAt: "2027-01-05T10:00:00Z" };
-  assert.equal(keepsTodaysOrder([], opened), false);
-  assert.equal(keepsTodaysOrder([before], opened), true);
-  assert.equal(keepsTodaysOrder([after], opened), false);
+  assert.deepEqual(levelsBegunBefore([], opened), []);
+  assert.deepEqual(levelsBegunBefore([before], opened), [1]);
+  assert.deepEqual(levelsBegunBefore([after], opened), []);
   // Repeating a story moves its date; the first time is what counts.
-  assert.equal(
-    keepsTodaysOrder([{ ...after, firstCompletedAt: before.completedAt }], opened),
-    true,
+  assert.deepEqual(
+    levelsBegunBefore([{ ...after, firstCompletedAt: before.completedAt }], opened),
+    [1],
   );
-  // A story of any level counts; a German one does not.
-  assert.equal(keepsTodaysOrder([{ ...before, lessonId: "story-99" }], opened), true);
-  assert.equal(keepsTodaysOrder([{ ...before, lessonId: "de-story-81" }], opened), false);
-  // Not opened to learners yet: whoever has begun stays as they are.
-  assert.equal(keepsTodaysOrder([after], null), true);
+  assert.deepEqual(
+    levelsBegunBefore([before, { ...before, lessonId: "story-119" }], opened),
+    [1, 3],
+  );
+  // A German story does not count.
+  assert.deepEqual(levelsBegunBefore([{ ...before, lessonId: "de-story-81" }], opened), []);
+  // Not opened to learners: whoever has begun stays as they are.
+  assert.deepEqual(levelsBegunBefore([after], null), [1]);
 });

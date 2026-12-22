@@ -2042,10 +2042,11 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     audience: "learner",
     title: "Stories: each level from the easiest to the hardest",
     description:
-      "The Beginner, Intermediate, Advanced and Expert stories are each met from the easiest to the hardest, by the words a learner of the level knows, the length of the sentences and the grammar in them. In the Beginner ones a learner who chose the first of the five levels starts at the first story, the second at the 6th (on the free plan at the first), the third at the 21st; the easier ones come after the last. The Stories page, Home, Today's story and the story offered at the end of another all follow it.",
+      "The Beginner, Intermediate, Advanced and Expert stories are each met from the easiest to the hardest, by the words a learner of the level knows, the length of the sentences and the grammar in them. In the Beginner ones a learner who chose the first of the five levels starts at the first story, the second at the 6th and the third at the 21st (on the free plan all three at the first); the easier ones come after the last. The Stories page, Home, Today's story and the story offered at the end of another all follow it.",
     notes: [
-      "Nothing is written to the stories themselves: closing this brings today's order back at once.",
-      "Before opening it to learners, the opening day must be written in the code (STORY_ORDER_OPENED_AT in src/lib/stories/order.ts): an account that finished a story before that day keeps today's order. Until it is written, everyone who has finished one keeps today's order; only admins always see the new one.",
+      "The order is not written to the stories themselves: closing this brings today's order back at once.",
+      "An account that finished a story of a level before the opening day (STORY_ORDER_OPENED_AT in src/lib/stories/order.ts) keeps the order it knew on that level, so its next story does not change; admins always see the new one.",
+      "The free stories are the first two of Beginner and the first of every other level. That is set on the stories themselves (scripts/stories-free-first.ts), so it stays when this is closed.",
       "The site does not know what a visitor without an account has finished, so their next story can change.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
