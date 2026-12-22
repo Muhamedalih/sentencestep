@@ -2040,12 +2040,12 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
   storiesOrder: {
     id: "storiesOrder",
     audience: "learner",
-    title: "Stories: the Beginner ones from the easiest to the hardest",
+    title: "Stories: each level from the easiest to the hardest",
     description:
-      "The 45 Beginner stories are met from the easiest to the hardest, by the words a beginner knows, the length of the sentences and the grammar in them. A learner who chose the first of the five levels starts at the first story, the second at the 6th (on the free plan at the first), the third at the 21st; the easier ones come after the last. The Stories page, Home, Today's story and the story offered at the end of another all follow it.",
+      "The Beginner, Intermediate, Advanced and Expert stories are each met from the easiest to the hardest, by the words a learner of the level knows, the length of the sentences and the grammar in them. In the Beginner ones a learner who chose the first of the five levels starts at the first story, the second at the 6th (on the free plan at the first), the third at the 21st; the easier ones come after the last. The Stories page, Home, Today's story and the story offered at the end of another all follow it.",
     notes: [
       "Nothing is written to the stories themselves: closing this brings today's order back at once.",
-      "Before opening it to learners, the opening day must be written in the code (STORY_ORDER_OPENED_AT in src/lib/stories/order.ts): an account that finished a Beginner story before that day keeps today's order. Until it is written, everyone who has finished one keeps today's order; only admins always see the new one.",
+      "Before opening it to learners, the opening day must be written in the code (STORY_ORDER_OPENED_AT in src/lib/stories/order.ts): an account that finished a story before that day keeps today's order. Until it is written, everyone who has finished one keeps today's order; only admins always see the new one.",
       "The site does not know what a visitor without an account has finished, so their next story can change.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],

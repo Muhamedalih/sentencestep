@@ -1,13 +1,13 @@
 import type { LessonCompletion } from "@/lib/progress/types";
 
 /**
- * The Beginner stories from the easiest to the hardest (permission storiesOrder), and where each of the
- * first three of the five levels starts in them. Scored on 2026-12-22 on the words a learner of the first
- * stages of «الأساس» knows, the length of the sentences and the grammar in them, then read one by one.
+ * The stories of each level from the easiest to the hardest (permission storiesOrder), and where each of the
+ * first three of the five levels starts in the Beginner ones. Scored on 2026-12-22 on the words a learner of
+ * the level knows from «الأساس», the length of the sentences and the grammar in them, then read one by one.
  * Pure and client-safe. Nothing is written to the database: a story keeps its own order there, and only the
  * numbers the viewer's list carries change hands, so closing the permission brings today's order back.
  */
-export const STORY_ORDER: readonly string[] = [
+const BEGINNER: readonly string[] = [
   "story-81", // 1. Waiting in the Rain
   "story-80", // 2. My Phone Hates Me
   "story-79", // 3. The Runaway Balloon
@@ -55,10 +55,124 @@ export const STORY_ORDER: readonly string[] = [
   "story-199", // 45. The 8:15 Bus
 ];
 
-/** Every one of them is on the first level of the Stories. */
-const STORY_LEVEL = 1;
+const INTERMEDIATE: readonly string[] = [
+  "story-103", // 1. Third Application
+  "story-107", // 2. The Shoes I Didn't Buy
+  "story-99", // 3. The Search
+  "story-116", // 4. Let Her Finish
+  "story-101", // 5. The Empty Seat
+  "story-113", // 6. New City, New Rules
+  "story-100", // 7. I Forgot Your Name
+  "story-163", // 8. The Fish Story
+  "story-115", // 9. The Sunny Day
+  "story-110", // 10. The New Place Downtown
+  "story-160", // 11. The Promotion I Forgot
+  "story-105", // 12. Six Months Late
+  "story-104", // 13. The Remote Control War
+  "story-108", // 14. Two Minutes
+  "story-168", // 15. The Broken Mug
+  "story-159", // 16. Face First
+  "story-102", // 17. Almost Gave Up
+  "story-164", // 18. Event Planner
+  "story-169", // 19. Sign-Up Sheet
+  "story-114", // 20. Too Early
+  "story-111", // 21. The Small Lie
+  "story-167", // 22. The Scroll
+  "story-177", // 23. Blank Mind
+  "story-173", // 24. Coffee Shop
+  "story-174", // 25. The Shortcut
+  "story-172", // 26. Wrong Assumption
+  "story-178", // 27. The Rumor
+  "story-112", // 28. All Night
+  "story-106", // 29. Line Forgotten
+  "story-109", // 30. The Vase
+  "story-165", // 31. Eating My Words
+  "story-176", // 32. The Whisper
+  "story-171", // 33. The Dentist
+  "story-118", // 34. It Got Back to Her
+  "story-162", // 35. The Phone Drawer
+  "story-170", // 36. Just Kidding
+  "story-175", // 37. Dessert First
+  "story-166", // 38. Passport Panic
+  "story-117", // 39. 26.2
+  "story-161", // 40. The Chore Wheel
+  "story-205", // 41. The Anniversary Surprise
+  "story-203", // 42. The Group Project
+  "story-204", // 43. Long Distance
+  "story-206", // 44. The Blind Date Disaster
+  "story-212", // 45. The Dog Ate the Ring
+];
 
-/** Where a learner of the second and the third of the five levels starts, counted from 1. */
+const ADVANCED: readonly string[] = [
+  "story-119", // 1. Three Dots
+  "story-181", // 2. The Wall
+  "story-193", // 3. Empty Cup
+  "story-125", // 4. The Quiet One
+  "story-192", // 5. The Feedback
+  "story-179", // 6. The Pattern
+  "story-194", // 7. No, Thank You
+  "story-134", // 8. One-Way Ticket
+  "story-184", // 9. Five Years
+  "story-186", // 10. The Group Chat
+  "story-130", // 11. Six Time Zones Away
+  "story-189", // 12. One Bad Day
+  "story-197", // 13. The Family Dinner
+  "story-129", // 14. Her Promotion
+  "story-196", // 15. The Group Decision
+  "story-136", // 16. The List
+  "story-133", // 17. The Secret
+  "story-185", // 18. The Dream Job
+  "story-188", // 19. The Quiet Neighbor
+  "story-120", // 20. Old Photos
+  "story-182", // 21. No Applause
+  "story-195", // 22. Left on Read
+  "story-180", // 23. The Spark
+  "story-132", // 24. Five Minutes Before
+  "story-187", // 25. One Small Push
+  "story-127", // 26. Fine, I'll Try It
+  "story-131", // 27. The Missed Birthday
+  "story-126", // 28. Small Joys
+  "story-122", // 29. The Return Line
+  "story-135", // 30. His Favorite Spot
+  "story-183", // 31. Thaw
+  "story-121", // 32. The Weekend Offline
+  "story-128", // 33. Mile Eighteen
+  "story-137", // 34. One More Chapter
+  "story-124", // 35. 3 A.M.
+  "story-190", // 36. The Corner Office
+  "story-123", // 37. The Grocery Aisle
+  "story-191", // 38. The Old Hobby
+  "story-138", // 39. The Twenties Version of Me
+  "story-198", // 40. Sunday Mornings
+  "story-213", // 41. My Mother's Four Words
+  "story-209", // 42. The Last Day
+  "story-207", // 43. Falling for My Best Friend
+  "story-208", // 44. Choosing You Again
+  "story-210", // 45. Revenge of the Foil Desk
+];
+
+const EXPERT: readonly string[] = [
+  "story-215", // 1. The Parrot Told Everyone
+  "story-216", // 2. Seventy-Eight and Swiping
+  "story-214", // 3. The Rooster Next Door
+  "story-219", // 4. In the Margins
+  "story-221", // 5. Paid by a Stranger
+  "story-220", // 6. Two Tickets
+  "story-217", // 7. Stuck in the Chicken Suit
+  "story-223", // 8. The Time Capsule
+  "story-222", // 9. The Hired Girlfriend
+  "story-218", // 10. The Last Haircut
+];
+
+/** By the level of the Stories they are on. */
+export const STORY_ORDERS: Readonly<Record<1 | 2 | 3 | 4, readonly string[]>> = {
+  1: BEGINNER,
+  2: INTERMEDIATE,
+  3: ADVANCED,
+  4: EXPERT,
+};
+
+/** Where a learner of the second and the third of the five levels starts in the Beginner ones, from 1. */
 export const SECOND_LEVEL_START = 6;
 export const THIRD_LEVEL_START = 21;
 
@@ -70,7 +184,7 @@ export const THIRD_LEVEL_START = 21;
 export const STORY_ORDER_OPENED_AT: string | null = null;
 
 /**
- * The place in the order (from 1) a learner starts at. The second level's start is for a learner who can
+ * The place in the Beginner order (from 1) a learner starts at; the other levels start at their first. The second level's start is for a learner who can
  * open every story: the free ones are the 1st, 2nd, 3rd and 30th, so on the free plan it would begin
  * with the hardest of the four.
  */
@@ -81,12 +195,12 @@ export function storyStart(input: {
   startingLevel: number | null | undefined;
   isPremium: boolean;
 }): number {
-  if (input.startingLevel && input.startingLevel > STORY_LEVEL) return 1;
+  if (input.startingLevel && input.startingLevel > 1) return 1;
   if (input.tier === 3) return THIRD_LEVEL_START;
   return input.tier === 2 && input.isPremium ? SECOND_LEVEL_START : 1;
 }
 
-/** Whether this learner had already begun the Beginner stories when the order was opened. */
+/** Whether this learner had already begun the stories, on any level, when the order was opened. */
 export function keepsTodaysOrder(
   completions: readonly Pick<LessonCompletion, "lessonId" | "completedAt" | "firstCompletedAt">[],
   openedAt: string | null = STORY_ORDER_OPENED_AT,
@@ -94,30 +208,34 @@ export function keepsTodaysOrder(
   const opened = openedAt === null ? Infinity : Date.parse(openedAt);
   return completions.some(
     (entry) =>
-      STORY_ORDER.includes(entry.lessonId) &&
+      Object.values(STORY_ORDERS).some((ids) => ids.includes(entry.lessonId)) &&
       Date.parse(entry.firstCompletedAt ?? entry.completedAt) < opened,
   );
 }
 
 /**
- * The same list, with the Beginner stories' own order numbers dealt out again: the easiest first, or from
- * `start` on with the easier ones after the last. The list's sequence and every other story are left as
- * they are (each reader sorts by level and order itself), and no number is used twice.
+ * The same list, with each level's own order numbers dealt out again among its stories: the easiest first,
+ * or on the Beginner level from `start` on with the easier ones after the last. The list's sequence and
+ * every story not named above are left as they are (each reader sorts by level and order itself), and no
+ * number is used twice.
  */
 export function orderStories<T extends { id: string; level: number; order: number }>(
   units: T[],
   start = 1,
 ): T[] {
-  const listed = new Map(
-    units.filter((unit) => unit.level === STORY_LEVEL).map((unit) => [unit.id, unit] as const),
-  );
-  const ids = [...STORY_ORDER.slice(start - 1), ...STORY_ORDER.slice(0, start - 1)].filter((id) =>
-    listed.has(id),
-  );
-  const numbers = ids.map((id) => listed.get(id)!.order).sort((a, b) => a - b);
-  const orderOf = new Map(ids.map((id, index) => [id, numbers[index]!] as const));
+  const orderOf = new Map<string, number>();
+  for (const [key, all] of Object.entries(STORY_ORDERS)) {
+    const level = Number(key);
+    const listed = new Map(
+      units.filter((unit) => unit.level === level).map((unit) => [unit.id, unit.order] as const),
+    );
+    const from = level === 1 ? start - 1 : 0;
+    const ids = [...all.slice(from), ...all.slice(0, from)].filter((id) => listed.has(id));
+    const numbers = ids.map((id) => listed.get(id)!).sort((a, b) => a - b);
+    ids.forEach((id, index) => orderOf.set(id, numbers[index]!));
+  }
   return units.map((unit) => {
-    const order = listed.has(unit.id) ? orderOf.get(unit.id) : undefined;
+    const order = orderOf.get(unit.id);
     return order === undefined ? unit : { ...unit, order };
   });
 }
