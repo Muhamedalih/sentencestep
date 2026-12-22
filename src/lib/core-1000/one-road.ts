@@ -1,4 +1,11 @@
-import { CORE, CORE_WORDS, type CoreStage, type CoreWord } from "@/lib/core-1000/model";
+import {
+  CORE,
+  CORE_WORDS,
+  type CorePart,
+  type CoreSet,
+  type CoreStage,
+  type CoreWord,
+} from "@/lib/core-1000/model";
 
 /**
  * «الأساس» and the topics as one road (permission wordsOneRoad), after
@@ -155,18 +162,19 @@ export function stationCounts(
   return { known, later, own, total: wordIds.length };
 }
 
-/** A grammar stop of a station topic, shown on the road after part `afterPart` of its stage. */
+/** A grammar stop of a station topic, shown on the road of part `part` after its set `after`. */
 export interface RoadStop {
   topicId: string;
   /** The stop's number in its topic (from 1). */
   n: number;
-  afterPart: number;
+  part: number;
+  after: 2 | 4;
 }
 
 /**
- * The grammar stops on a stage's road: one after each of its four parts, taken in turn from the stage's
- * stations (their first stop, then their second, ...), so the rules match the level of the words
- * around them. A stage whose stations have fewer stops gets fewer.
+ * The grammar stops on a stage's road, taken in turn from the stage's stations (their first stop, then
+ * their second, ...), so the rules match the level of the words around them: one after the second set of
+ * each part, then one after the fourth. A stage whose stations have fewer stops gets fewer.
  */
 export function roadStops(
   stations: readonly Station[],
@@ -178,5 +186,71 @@ export function roadStops(
   for (let n = 1; n <= most; n += 1)
     for (const station of stations)
       if (n <= stopCount(station.topicId)) queue.push({ topicId: station.topicId, n });
-  return queue.slice(0, parts).map((stop, index) => ({ ...stop, afterPart: index + 1 }));
+  return queue.slice(0, parts * 2).map((stop, index) => ({
+    ...stop,
+    part: (index % parts) + 1,
+    after: index < parts ? 2 : 4,
+  }));
+}
+
+/**
+ * A set as the phone's road draws it. "skip": every word is known, but not all of them were studied (the
+ * level test counted them): two arrows, never a tick. "now": the learner's place, the one set the road opens on.
+ */
+export type PlaceState = "done" | "skip" | "now" | "open" | "locked";
+
+export interface RoadPlace {
+  set: CoreSet;
+  state: PlaceState;
+  /** It cannot be opened without Premium (the learner's place too can be such a set). */
+  locked: boolean;
+  /** Its words still to learn. */
+  fresh: CoreWord[];
+}
+
+/** The learner's place: the first set, in road order, with a word still to learn. Null when all are known. */
+export function placeNow(known: ReadonlySet<string>): CoreSet | null {
+  for (const stage of CORE)
+    for (const part of stage.parts)
+      for (const set of part.sets) if (set.words.some((word) => !known.has(word.id))) return set;
+  return null;
+}
+
+/** The five places of a part. `studied`: the core words really learned, with none counted by a test. */
+export function partPlaces(
+  part: CorePart,
+  mine: CoreSet | null,
+  known: ReadonlySet<string>,
+  studied: ReadonlySet<string>,
+  /** The stage is Premium and the learner has not paid; its first set may be free all the same. */
+  locked: boolean,
+  firstFree: boolean,
+): RoadPlace[] {
+  return part.sets.map((set) => {
+    const fresh = set.words.filter((word) => !known.has(word.id));
+    const shut = locked && !(firstFree && set.index === 1);
+    const state: PlaceState =
+      fresh.length === 0
+        ? set.words.every((word) => studied.has(word.id))
+          ? "done"
+          : "skip"
+        : set === mine
+          ? "now"
+          : shut
+            ? "locked"
+            : "open";
+    return { set, state, locked: shut, fresh };
+  });
+}
+
+/** The words a learner has learned on the road: core words studied, and topic words that are not one of them. */
+export function learnedOnRoad(
+  completed: ReadonlySet<string>,
+  studied: ReadonlySet<string>,
+  topics: readonly { wordIds: readonly string[] }[],
+): number {
+  const own = new Set<string>();
+  for (const topic of topics)
+    for (const id of topic.wordIds) if (completed.has(id) && !CORE_BY_TWIN.has(id)) own.add(id);
+  return studied.size + own.size;
 }

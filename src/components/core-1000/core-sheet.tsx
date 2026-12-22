@@ -21,7 +21,7 @@ import type { FreeStart } from "./free-start";
 import { useCoreMeanings } from "./use-core-meanings";
 import styles from "./core.module.css";
 
-function say(word: string, url: string | undefined) {
+export function say(word: string, url: string | undefined) {
   if (url) {
     void new Audio(url).play().catch(() => undefined);
     return;

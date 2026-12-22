@@ -1,0 +1,259 @@
+/* The phone's words road (permission wordsOneRoad), after reports/words-map-mockup-2026-12-22. The road
+   itself (banners, circles, bubble, stops, sheets) keeps the classes of words-path.module.css; here are its
+   pinned top, the line between stages, the topic pictures and the labels. */
+
+/* ── The top (the page's bar and the tabs above it are pinned in words-road-pin.css) ── */
+.top {
+  position: sticky;
+  top: calc(var(--wr-bar, 0px) + var(--wr-tabs, 0px) + 9px);
+  z-index: 30;
+  margin-top: -7px;
+}
+/* the page's ground behind the box, up to the tabs, and a soft edge under it */
+.top::before,
+.top::after {
+  content: "";
+  position: absolute;
+  inset-inline: -15px;
+  pointer-events: none;
+}
+.top::before {
+  z-index: -1;
+  top: -12px;
+  bottom: -8px;
+  background: var(--background);
+}
+.top::after {
+  top: calc(100% + 8px);
+  height: 14px;
+  background: linear-gradient(var(--background), transparent);
+}
+.top[data-slim]::before,
+.top[data-slim]::after {
+  display: none;
+}
+.top[data-slim] .box {
+  transform: translateY(-230px);
+  visibility: hidden;
+}
+.box {
+  transition:
+    transform 0.22s ease-out,
+    visibility 0.22s;
+}
+.eye {
+  overflow: visible;
+}
+
+.slim {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 1;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: calc(12px + env(safe-area-inset-top)) 28px 0;
+  height: calc(58px + env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--th-band-ink, #f1efe6);
+  font-size: 14px;
+  font-weight: 700;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.18s ease-out;
+}
+.top[data-slim] .slim {
+  visibility: visible;
+  opacity: 1;
+}
+/* the page's ground over the road, then the green line itself */
+.slim::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 -20px;
+  background: linear-gradient(var(--background) 74%, transparent);
+}
+.slim::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(12px + env(safe-area-inset-top)) 15px 0;
+  border-radius: 14px;
+  background: var(--th-band, #1f4a39);
+}
+.slim > span {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.slim small {
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--th-band-sub, #c2e5d1);
+}
+
+.menuVeil {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+}
+.menu {
+  position: absolute;
+  z-index: 3;
+  top: 42px;
+  inset-inline-start: 8px;
+  width: 246px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--lu-drawer, #26282e);
+  color: var(--lu-ink, #eceef2);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+}
+.menu[data-slim] {
+  position: fixed;
+  top: calc(64px + env(safe-area-inset-top));
+  inset-inline-start: 15px;
+}
+.menu > button {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 13px;
+  border-radius: 11px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: start;
+}
+.menu > button[aria-current] {
+  background: var(--th-chip, #262c52);
+  color: var(--th-chip-ink, #c3cbff);
+}
+.menu > button[data-line] {
+  margin-top: 6px;
+  border-top: 1px solid rgba(128, 132, 142, 0.28);
+  border-radius: 0 0 11px 11px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.menu small {
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.72;
+}
+
+.jump {
+  min-height: 44px;
+  padding: 9px 16px;
+  font-size: 13.5px;
+}
+
+/* ── The line that opens a stage, and what the learner can do with it ───────── */
+.stage {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 34px 0 4px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.stage i {
+  flex: 1;
+  min-width: 12px;
+  height: 1px;
+  background: rgba(128, 132, 142, 0.3);
+}
+.stage b {
+  flex: none;
+  font-size: 16px;
+  color: var(--foreground);
+}
+.ask {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 4px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #5b66b8;
+}
+:global(.dark) .ask {
+  color: #b4bdf5;
+}
+.ask button {
+  position: relative;
+  min-height: 34px;
+  padding: 2px 15px;
+  border-radius: 99px;
+  background: #dfe3fb;
+  color: #3544a8;
+}
+:global(.dark) .ask button {
+  background: #262c52;
+  color: #dfe3ff;
+}
+.ask button::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+/* ── On the road ─────────────────────────────────────────────────────────────── */
+.partTitle {
+  line-height: 1.35;
+  text-align: left !important;
+}
+.topicPic {
+  position: absolute;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 5px 0 #c9ccd4;
+  transition: transform 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+:global(.dark) .topicPic {
+  box-shadow: 0 5px 0 #3b3e47;
+}
+.topicPic:active {
+  transform: translate(-50%, calc(-50% + 3px));
+}
+.label {
+  position: absolute;
+  transform: translateY(-50%);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--wp-dim);
+  pointer-events: none;
+}
+.label b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: inherit;
+  color: var(--wp-label);
+}
+
+.list {
+  max-height: 46svh;
+  overflow-y: auto;
+  margin-bottom: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .box,
+  .slim,
+  .topicPic {
+    transition: none;
+  }
+}

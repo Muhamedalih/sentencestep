@@ -23,6 +23,13 @@
   --wp-ring-gap: var(--background);
   --wp-dim: #6b7180;
   --wp-label: #3a3d45;
+  --wp-skip: #8f9bea;
+  --wp-skip-edge: #6673c9;
+  --wp-skip-ink: #ffffff;
+  --wp-skip-road: #c3caf5;
+  --wp-stop-skip: #e9ecfd;
+  --wp-stop-skip-edge: #8f9bea;
+  --wp-stop-skip-ink: #4b57a8;
   margin-top: 18px;
 }
 :global(.dark) .topic {
@@ -42,6 +49,13 @@
   --wp-stop-done-ink: #7fd69a;
   --wp-dim: #8b8f97;
   --wp-label: #c3c7d0;
+  --wp-skip: #4b57a8;
+  --wp-skip-edge: #2b3269;
+  --wp-skip-ink: #e6e9ff;
+  --wp-skip-road: #39427f;
+  --wp-stop-skip: #1e2345;
+  --wp-stop-skip-edge: #5965bd;
+  --wp-stop-skip-ink: #b9c2ff;
 }
 
 /* the topic's banner, in its own colour (the shelf's book colour, made deeper) */
@@ -58,6 +72,11 @@
 }
 .unit[data-locked] {
   filter: saturate(0.55);
+}
+/* the words road's parts (core-1000/road-part.tsx): the colour of the part's own drawing */
+.unit[data-part] {
+  background: color-mix(in oklab, var(--tc) 60%, #0d0d12);
+  box-shadow: 0 4px 0 color-mix(in oklab, var(--tc) 36%, #050507);
 }
 .chip {
   position: absolute;
@@ -114,6 +133,9 @@
   border-radius: 3px;
   background: #fff;
 }
+.bar[data-skip] i {
+  background: #aab4ff;
+}
 .unitGo {
   width: 40px;
   height: 40px;
@@ -146,6 +168,9 @@
 .track[data-lit] {
   stroke: var(--wp-lit);
 }
+.track[data-skip] {
+  stroke: var(--wp-skip-road);
+}
 
 .node {
   position: absolute;
@@ -172,6 +197,12 @@
   background: var(--wp-ok);
   box-shadow: 0 5px 0 var(--wp-ok-edge);
   color: #fff;
+}
+/* counted by the level test, not studied: never the green of a finished one */
+.node[data-state="skip"] {
+  background: var(--wp-skip);
+  box-shadow: 0 5px 0 var(--wp-skip-edge);
+  color: var(--wp-skip-ink);
 }
 .node[data-state="open"] {
   background: var(--wp-next);
@@ -303,6 +334,11 @@
   background: var(--wp-stop-done);
   border-color: var(--wp-ok);
   color: var(--wp-stop-done-ink);
+}
+.stop[data-state="passed"] {
+  background: var(--wp-stop-skip);
+  border-color: var(--wp-stop-skip-edge);
+  color: var(--wp-stop-skip-ink);
 }
 .stop[data-state="ready"],
 .stop[data-state="skipped"] {

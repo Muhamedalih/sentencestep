@@ -23,19 +23,19 @@ import styles from "./words-path.module.css";
  * 342-wide frame laid over the column, as on the older map.
  */
 
-const WIDTH = 342;
-const pct = (x: number) => `${((x / WIDTH) * 100).toFixed(2)}%`;
+export const WIDTH = 342;
+export const pct = (x: number) => `${((x / WIDTH) * 100).toFixed(2)}%`;
 /** The road's sway, one step a row (from the mock-up's 0 / 78 / 108 in its 359-wide phone). */
-const SWAY = [0, -74, -103, -74, 0, 74, 103, 74];
-const GAP = 120;
+export const SWAY = [0, -74, -103, -74, 0, 74, 103, 74];
+export const GAP = 120;
 /** The part to take now gets more room above it, for its bubble. */
-const NOW_ROOM = 34;
-const FIRST = 46;
+export const NOW_ROOM = 34;
+export const FIRST = 46;
 /** Seconds a word takes over a round's five steps, for the sheet's «about N minutes». */
 const SECONDS_PER_WORD = 40;
 
 /** The attribute the part to take now carries, so the «↑ موضعك» button and the sheet can find it. */
-const NOW_ATTR = "data-wp-now";
+export const NOW_ATTR = "data-wp-now";
 
 type PartState = "done" | "now" | "open" | "locked";
 
@@ -406,10 +406,13 @@ function Words({
 export function PathSheet({
   target,
   mine,
+  onMine,
   onClose,
 }: {
   target: PathTarget;
   mine: MinePlace | null;
+  /** The words road's own way back to the learner's place; absent, it is brought to the middle of the screen. */
+  onMine?: () => void;
   onClose: () => void;
 }) {
   const { locale } = useLocale();
@@ -434,6 +437,7 @@ export function PathSheet({
   const mineHere = document.querySelector(`[${NOW_ATTR}]`);
   const toMine = () => {
     onClose();
+    if (onMine) return onMine();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     mineHere?.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
   };

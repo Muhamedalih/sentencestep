@@ -44,7 +44,10 @@ export function DashboardChrome({
       <div className="flex flex-1 flex-col md:flex-row">
         <div className={focusedDesktopScreen ? "md:hidden" : undefined}>{sidebar}</div>
         <div className="flex min-w-0 flex-1 flex-col" data-soft-page={softPage ? "" : undefined}>
-          <div className={focusedDesktopScreen ? "md:hidden" : undefined}>{header}</div>
+          {/* data-app-bar: the phone's words road pins this bar while the learner is at their place (words-road.module.css). */}
+          <div data-app-bar="" className={focusedDesktopScreen ? "md:hidden" : undefined}>
+            {header}
+          </div>
           <main
             id="main-content"
             tabIndex={-1}

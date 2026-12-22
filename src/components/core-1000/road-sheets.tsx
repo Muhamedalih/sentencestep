@@ -1,0 +1,263 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
+
+import { LockBodyScroll } from "@/components/app/lock-body-scroll";
+import { MapIcon } from "@/components/home-maps/icons";
+import path from "@/components/home-maps/words-path.module.css";
+import { useLocale } from "@/components/providers/locale-provider";
+import { StagePartArt } from "@/components/words/word-cover-scenes-stages";
+import { loadCoreWordClipsAction } from "@/lib/core-1000/audio-action";
+import { freeStrings } from "@/lib/core-1000/free-strings";
+import { setHref, type CorePart, type CoreWord } from "@/lib/core-1000/model";
+import type { RoadPlace } from "@/lib/core-1000/one-road";
+import { roadStrings } from "@/lib/core-1000/road-strings";
+import { wordsPathStrings } from "@/lib/home-maps/path-strings";
+
+import { say } from "./core-sheet";
+import type { FreeStart } from "./free-start";
+import styles from "./words-road.module.css";
+
+/** The old road's sheet (words-path.tsx) for a part of «الأساس»: its picture, a title and what is under it. */
+function Sheet({
+  part,
+  title,
+  sub,
+  onClose,
+  children,
+}: {
+  part: CorePart;
+  title: string;
+  sub: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const { locale } = useLocale();
+  const s = wordsPathStrings(locale);
+  const close = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    close.current?.focus();
+    const key = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("keydown", key);
+      before?.focus?.({ preventScroll: true });
+    };
+    // Opened afresh for every place.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <>
+      <LockBodyScroll />
+      <div className={path.veil} onClick={onClose} aria-hidden="true" />
+      <div
+        className={path.sheet}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        dir={locale === "ar" ? "rtl" : "ltr"}
+      >
+        <span className={path.grab} aria-hidden="true" />
+        <button
+          ref={close}
+          type="button"
+          className={path.close}
+          aria-label={s.close}
+          onClick={onClose}
+        >
+          <MapIcon name="close" size={18} />
+        </button>
+        <div className={path.sheetHead}>
+          <span className={path.sheetCover}>
+            <StagePartArt stage={part.stage} part={part.n} />
+          </span>
+          <div>
+            <b>{title}</b>
+            <small>{sub}</small>
+          </div>
+        </div>
+        {children}
+      </div>
+    </>
+  );
+}
+
+/** Words that say themselves when tapped, the known ones ticked. */
+function SheetWords({
+  words,
+  ticked,
+}: {
+  words: readonly CoreWord[];
+  ticked: ReadonlySet<string>;
+}) {
+  const { locale } = useLocale();
+  const s = wordsPathStrings(locale);
+  const [clips, setClips] = useState<Record<string, string>>({});
+  const ids = words.map((word) => word.id).join(",");
+  useEffect(() => {
+    let live = true;
+    void loadCoreWordClipsAction(ids.split(","))
+      .then((found) => live && setClips(found))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [ids]);
+  return (
+    <div className={path.words} dir="ltr">
+      {words.map((word) => {
+        const ok = ticked.has(word.id);
+        return (
+          <button
+            key={word.id}
+            type="button"
+            data-ok={ok ? "" : undefined}
+            onClick={() => say(word.word, clips[word.id])}
+            aria-label={s.listen(word.word)}
+          >
+            <i aria-hidden="true">{ok ? "✓" : "♪"}</i>
+            {word.word}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** What a tap on a set opens before its round. */
+export function SetSheet({
+  part,
+  place,
+  studied,
+  free,
+  onMine,
+  onClose,
+}: {
+  part: CorePart;
+  place: RoadPlace;
+  /** Words really learned: ticked (never the ones a test counted). */
+  studied: ReadonlySet<string>;
+  /** The learner's free first station (permission wordsFreeStart); undefined: it does not concern them. */
+  free?: FreeStart;
+  onMine: () => void;
+  onClose: () => void;
+}) {
+  const { locale } = useLocale();
+  const s = wordsPathStrings(locale);
+  const r = roadStrings(locale);
+  const f = freeStrings(locale);
+  const ar = locale === "ar";
+  const { set, state, locked } = place;
+
+  const link = (href: string, tone: string, label: string) => (
+    <Link href={href} prefetch={false} className={path.btn} data-tone={tone}>
+      {label}
+    </Link>
+  );
+  let note: string | null = null;
+  let buttons: ReactNode;
+  if (state === "done") {
+    buttons = link(`${setHref(set)}&review=1`, "green", s.review);
+  } else if (locked) {
+    // A set the test counted in a Premium stage is still a Premium set.
+    note = !free?.stage
+      ? s.premiumNote
+      : free.done
+        ? f.whyDone
+        : free.stage === set.stage
+          ? f.whyOpen(free.stage)
+          : f.used(set.stage, free.stage);
+    buttons = link("/upgrade", "violet", f.unlock);
+  } else if (state === "skip") {
+    note = r.skipNote;
+    buttons = link(setHref(set), "blue", r.study);
+  } else if (state === "now") {
+    buttons = link(
+      setHref(set),
+      "blue",
+      place.fresh.length < set.words.length ? s.goOnPart(set.n) : s.startPart(set.n),
+    );
+  } else {
+    note = r.openNote;
+    buttons = (
+      <>
+        <button
+          type="button"
+          className={path.btn}
+          data-tone="blue"
+          onClick={() => {
+            onClose();
+            onMine();
+          }}
+        >
+          {r.goMine}
+        </button>
+        {link(setHref(set), "outline", s.startAnyway(set.n))}
+      </>
+    );
+  }
+
+  return (
+    <Sheet
+      part={part}
+      title={s.part(set.n)}
+      sub={r.setSub(ar ? part.titleAr : part.title, part.stage)}
+      onClose={onClose}
+    >
+      <SheetWords words={set.words} ticked={studied} />
+      {note && (
+        <p className={path.why} data-tone="grey">
+          {note}
+        </p>
+      )}
+      {buttons}
+      {state !== "open" && (
+        <button type="button" className={path.quiet} onClick={onClose}>
+          {s.notNow}
+        </button>
+      )}
+    </Sheet>
+  );
+}
+
+/** The list button of a part's banner: its 25 words. */
+export function PartListSheet({
+  part,
+  studied,
+  locked,
+  onClose,
+}: {
+  part: CorePart;
+  studied: ReadonlySet<string>;
+  locked: boolean;
+  onClose: () => void;
+}) {
+  const { locale } = useLocale();
+  const s = wordsPathStrings(locale);
+  const r = roadStrings(locale);
+  const words = part.sets.flatMap((set) => set.words);
+  return (
+    <Sheet
+      part={part}
+      title={locale === "ar" ? part.titleAr : part.title}
+      sub={r.listSub(words.length, part.stage)}
+      onClose={onClose}
+    >
+      <div className={styles.list}>
+        <SheetWords words={words} ticked={studied} />
+      </div>
+      {locked && (
+        <Link href="/upgrade" prefetch={false} className={path.btn} data-tone="violet">
+          {freeStrings(locale).unlock}
+        </Link>
+      )}
+      <button type="button" className={path.btn} data-tone="outline" onClick={onClose}>
+        {s.close}
+      </button>
+    </Sheet>
+  );
+}
