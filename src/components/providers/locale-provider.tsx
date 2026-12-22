@@ -73,7 +73,7 @@ export function LocaleProvider({
   const router = useRouter();
   const pathname = usePathname();
 
-  // Pre-choice chrome (IntroLanding, FirstTimeLanguagePicker) otherwise
+  // Pre-choice chrome (Opening, FirstTimeLanguagePicker) otherwise
   // always renders the English fallback dictionary below, regardless of who's
   // looking at it — this detects the browser's own language once, client-side
   // only, and swaps just the displayed dictionary to match when it's one of

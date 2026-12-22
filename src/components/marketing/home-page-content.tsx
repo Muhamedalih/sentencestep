@@ -10,7 +10,7 @@ import { siteGraph } from "@/lib/public-pages/json-ld";
  * The old marketing page (hero, how it works, modes, progress, prices, footer)
  * was removed on the owner's word (2026-12-20): nobody should ever see it again.
  * What is left is an empty page in the background colour. It is only the canvas
- * under the "get started" steps mounted by RootHtmlShell (IntroLanding, the
+ * under the "get started" steps mounted by RootHtmlShell (Opening, the
  * learn-language and language pickers, the level step, the tips, the first
  * lesson's card), which all cover the whole screen and gate on this path
  * (isMarketingHomePath). Anyone who is not in those steps is sent to /learn:

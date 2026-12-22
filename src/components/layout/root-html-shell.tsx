@@ -7,7 +7,6 @@ import { FirstTimeLearnPicker } from "@/components/app/first-time-learn-picker";
 import { FirstTouchCookie } from "@/components/app/first-touch-cookie";
 import { InAppBucketCookie } from "@/components/app/in-app-bucket-cookie";
 import { VisitorTokenCookie } from "@/components/app/visitor-token-cookie";
-import { IntroLanding } from "@/components/app/intro-landing";
 import { OnboardingIntroCard } from "@/components/app/onboarding-intro-card";
 import { StartingLevelOnboarding } from "@/components/app/starting-level-onboarding";
 import { TutorialOnboarding } from "@/components/app/tutorial-onboarding";
@@ -314,7 +313,6 @@ export function RootHtmlShell({
         <LocaleProvider initialLocale={locale} localizedNavigation={localizedNavigation}>
           <GetStartedStepProvider localizedNavigation={localizedNavigation}>
             <FirstVisit>
-              <IntroLanding />
               <FirstTimeLearnPicker />
               <FirstTimeLanguagePicker />
               <StartingLevelOnboarding />

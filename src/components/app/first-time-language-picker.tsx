@@ -25,9 +25,9 @@ import { useWelcomeV2 } from "@/lib/welcome-v2/browser";
  * through to the level step exactly as the first time through. Otherwise a
  * genuinely first-time, cookie-less visitor sees it on top of whatever page
  * they landed on, EXCEPT for the very first moment of all, which now
- * belongs to IntroLanding (mounted right before this one in
+ * belongs to Opening (mounted right before this one in
  * root-html-shell.tsx): this component also waits on `introContinued`
- * alongside `locale`, so a brand-new visitor sees IntroLanding's
+ * alongside `locale`, so a brand-new visitor sees Opening's
  * introduction first and only reaches this step once they tap its Continue
  * button. Fully opaque (not a backdrop-blur-through modal) and paired with
  * StartingLevelOnboarding's identical minimal-top-bar/step-badge shell —
@@ -46,7 +46,7 @@ import { useWelcomeV2 } from "@/lib/welcome-v2/browser";
  * synchronous state update now, same tick as the tap — nothing to mask.
  *
  * The short first run (see GetStartedStepProvider's firstRunVariant) has no
- * language step at all: the instant IntroLanding's Continue is tapped this
+ * language step at all: the instant Opening's Continue is tapped this
  * picks the browser's own language (Arabic when it has none we translate
  * into) through that same setLocaleForOnboarding and renders nothing, so the
  * level step follows at once. The language stays changeable later, from the
@@ -100,7 +100,7 @@ export function FirstTimeLanguagePicker() {
   }, [locale, isShort]);
 
   // The effect above sets the locale in the next render; until then a plain cover keeps the page
-  // under IntroLanding from showing for a frame.
+  // under Opening from showing for a frame.
   if (isShort) {
     return !locale && introContinued && learnStepDone ? (
       <div
@@ -110,7 +110,7 @@ export function FirstTimeLanguagePicker() {
     ) : null;
   }
   if (locale && !forceLanguageStep) return null;
-  if (!locale && !introContinued) return null; // IntroLanding is still showing — see its own doc comment
+  if (!locale && !introContinued) return null; // Opening is still showing — see its own doc comment
   if (!locale && !learnStepDone) return null; // the learn-language step is still showing — see FirstTimeLearnPicker
 
   return (
