@@ -8,6 +8,7 @@ import { useGetStartedStep } from "@/components/providers/get-started-step-provi
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import { Logo } from "@/components/layout/logo";
 import { useOnboardingStepTracking } from "@/hooks/use-onboarding-step-tracking";
+import { isShortRun } from "@/lib/first-run/variant";
 import { useLearnChoice, useLearnStepDone } from "@/lib/learn-choice";
 import { detectBrowserLocale } from "@/lib/i18n/browser-locale";
 import { LOCALE_META, SUPPORT_LOCALES } from "@/lib/i18n/locales";
@@ -56,7 +57,7 @@ export function FirstTimeLanguagePicker() {
   const { locale, t, setLocaleForOnboarding } = useLocale();
   const { introContinued, forceLanguageStep, setForceLanguageStep, firstRunVariant } =
     useGetStartedStep();
-  const isShort = firstRunVariant === "short";
+  const isShort = isShortRun(firstRunVariant);
   // The «what do you want to learn?» step (FirstTimeLearnPicker, permission germanTrack) comes first and marks itself done at once when German is closed.
   const learnStepDone = useLearnStepDone();
   const germanChoice = useLearnChoice() === "de";

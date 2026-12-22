@@ -13,6 +13,7 @@ import { useGetStartedStep } from "@/components/providers/get-started-step-provi
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
+import { isShortRun } from "@/lib/first-run/variant";
 import { isMarketingHomePath } from "@/lib/i18n/locales";
 import { getOnboardingCardSettings } from "@/lib/admin/onboarding-card-queries";
 import {
@@ -87,7 +88,7 @@ export function OnboardingIntroCard() {
 
   const difficulty = pendingDifficulty ?? difficultyForStartingLevel(startingLevel);
   const shouldShow =
-    firstRunVariant !== "short" &&
+    !isShortRun(firstRunVariant) &&
     isMarketingHomePath(pathname) &&
     !!locale &&
     isLoaded &&

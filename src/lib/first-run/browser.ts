@@ -3,7 +3,7 @@ import {
   FIRST_RUN_COOKIE,
   FIRST_RUN_COOKIE_MAX_AGE,
   FIRST_RUN_STORAGE_KEY,
-  decideFirstRunVariant,
+  decideFirstRun,
   parseFirstRunCookie,
   sharePercentFromConfig,
   variantFromSearch,
@@ -43,11 +43,8 @@ function store(variant: FirstRunVariant): void {
  * provider can use it before the first paint. Browser only.
  */
 export function readFirstRunVariantNow(): FirstRunVariant | null {
-  const forced = variantFromSearch(window.location.search);
-  if (forced) {
-    store(forced);
-    return forced;
-  }
+  const forced = forcedFirstRunVariant();
+  if (forced) return forced;
   const existing = readStored();
   if (existing) {
     store(existing);
@@ -56,34 +53,40 @@ export function readFirstRunVariantNow(): FirstRunVariant | null {
   return null;
 }
 
-/** The share of new visitors given the short first run, from the Permissions page; 0 on any failure or after 2.5 seconds, so a slow answer never holds the visitor up. */
-async function fetchShortShare(): Promise<number> {
+/** What the Permissions page says about new visitors; null on any failure or after 2.5 seconds, so a slow answer never holds the visitor up. */
+async function fetchConfig(): Promise<unknown> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), 2500);
   try {
     const response = await fetch(FIRST_RUN_CONFIG_URL, { signal: controller.signal });
-    if (!response.ok) return 0;
-    return sharePercentFromConfig(await response.json());
+    return response.ok ? await response.json() : null;
   } catch {
-    return 0;
+    return null;
   } finally {
     window.clearTimeout(timer);
   }
 }
 
+/** The variant in the address (`?first_run=`), kept from then on, or null. Browser only. */
+export function forcedFirstRunVariant(): FirstRunVariant | null {
+  const forced = variantFromSearch(window.location.search);
+  if (forced) store(forced);
+  return forced;
+}
+
 /**
- * The first run for a visitor who has none yet: randomized by the share the Permissions page has
- * switched on, and remembered — or the long first run, remembering nothing, while that share is 0.
- * Browser only.
+ * The first run for a visitor who is still at the first screen: decided by the shares the Permissions page
+ * has switched on (see decideFirstRun), and remembered. Browser only.
  */
 export async function resolveFirstRunVariant(): Promise<FirstRunVariant> {
-  const known = readFirstRunVariantNow();
-  if (known) return known;
-  const decision = decideFirstRunVariant({
-    forced: null,
-    stored: null,
-    sharePercent: await fetchShortShare(),
+  const config = await fetchConfig();
+  const decision = decideFirstRun({
+    forced: variantFromSearch(window.location.search),
+    stored: readStored(),
+    firstVisitShare: config === null ? null : sharePercentFromConfig(config, "firstVisit"),
+    shortShare: sharePercentFromConfig(config),
     random: Math.random(),
+    randomShort: Math.random(),
   });
   if (decision.remember) store(decision.variant);
   return decision.variant;

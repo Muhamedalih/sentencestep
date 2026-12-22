@@ -4,7 +4,7 @@ import type { PassageLevel } from "@/lib/passages/types";
 import type { Tier } from "./engine";
 
 /**
- * The five levels a learner describes themself with (permissions fiveLevels and levelTest), over the
+ * The five levels a learner describes themself with (permissions firstVisit and levelTest), over the
  * three the site stores (profiles.starting_level): 1 to 3 are the first, 4 the second, 5 the third.
  * The choice itself is kept beside it, so level 3 can open on the A2 series and texts.
  */

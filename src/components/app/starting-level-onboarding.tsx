@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
 
-import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useProgress } from "@/hooks/use-progress";
@@ -15,19 +13,14 @@ import { useGetStartedStep } from "@/components/providers/get-started-step-provi
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import { Logo } from "@/components/layout/logo";
 import { trackOnboardingLevelAction } from "@/lib/analytics/track-actions";
+import { isShortRun } from "@/lib/first-run/variant";
 import { germanLettersStrings } from "@/lib/german-letters";
 import { setGermanZeroPick } from "@/lib/german-letters-state";
 import { isMarketingHomePath } from "@/lib/i18n/locales";
 import { useLearnChoice, useLearnStepDone } from "@/lib/learn-choice";
 import { cefrTierCode, tierSupportLabel } from "@/lib/levels";
 import { STARTING_LEVEL_TIERS, type PlacementTier } from "@/lib/progress/starting-level";
-import { fiveLevel } from "@/lib/level-test/levels";
-import { readTier, writeTier } from "@/lib/level-test/saved";
-import { useFiveLevels } from "@/lib/level-test/visitor-browser";
 import { useWelcomeV2 } from "@/lib/welcome-v2/browser";
-
-/** Permission fiveLevels: loaded only for a visitor who gets it (it carries the series' drawings). */
-const LevelChooser = dynamic(() => import("@/components/level-test/level-chooser"), { ssr: false });
 
 const TIER_BODY_KEY = {
   beginner: "beginnerBody",
@@ -107,8 +100,6 @@ export function StartingLevelOnboarding() {
     introContinued,
   } = useGetStartedStep();
   const pathname = usePathname();
-  const fiveOpen = useFiveLevels();
-  const userId = useAuthUserId();
   // A visitor who chose German in the first step gets the same questions and opening as an English learner, worded for German.
   const germanChoice = useLearnChoice() === "de";
   // The "cefrLevels" permission: each English level shows its CEFR code (A1–A2 / B1 / B2).
@@ -118,7 +109,7 @@ export function StartingLevelOnboarding() {
   // The «what do you want to learn?» step (FirstTimeLearnPicker) comes before the level questions: they wait for it.
   const learnStepDone = useLearnStepDone();
   const waitingForLearnStep = introContinued && !learnStepDone;
-  const isShort = firstRunVariant === "short";
+  const isShort = isShortRun(firstRunVariant);
   // The fourth level, «From zero» (permission germanZero): asked once, only for a learner of German, and only when the permission is open to them.
   const [zeroOpen, setZeroOpen] = useState(false);
   const zeroStrings = germanLettersStrings(locale);
@@ -162,22 +153,6 @@ export function StartingLevelOnboarding() {
     setPendingDifficulty(difficulty);
     if (firstRunVariant) void trackOnboardingLevelAction(level, firstRunVariant).catch(() => {});
     setForceLevelStep(false);
-  }
-
-  // Permission fiveLevels: five levels said in what the learner can do, over the same three stored ones.
-  if (fiveOpen && isShort && locale === "ar" && !germanChoice) {
-    return (
-      <div data-welcome-v2={welcomeV2 ? "" : undefined}>
-        <LevelChooser
-          chosen={forceLevelStep ? readTier(userId) : null}
-          onDone={(tier) => {
-            const { difficulty, startingLevel: level } = fiveLevel(tier);
-            writeTier(userId, tier);
-            handleSelect(difficulty, level);
-          }}
-        />
-      </div>
-    );
   }
 
   return (

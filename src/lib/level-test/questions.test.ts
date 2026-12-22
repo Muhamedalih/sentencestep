@@ -8,7 +8,6 @@ import { FIVE_LEVELS, agreedTier, planGoal, tierOfStage } from "./levels";
 import { CONTENT_FLOOR, sentencesOfTier, shownContent } from "./content";
 import { FIRST_SENTENCE, GRAMMAR_QUESTIONS, SPEAK_SENTENCES, STAGE_QUESTIONS } from "./questions";
 import { grammarLevel, packTest, unpackTest } from "./saved";
-import { decideLevelsLook, levelsLookFromSearch, levelsShareFromConfig } from "./visitor";
 
 const different = (list: readonly string[]) => new Set(list).size === list.length;
 
@@ -116,20 +115,4 @@ test("the saved result comes back as it was, and nothing else does", () => {
   for (const bad of [null, 3, {}, { p: 11, g: 1, d: "2026-12-22" }, { p: 4, g: 1, d: "today" }])
     assert.equal(unpackTest(bad), null);
   assert.deepEqual([0, 1, 2, 3].map(grammarLevel), [1, 2, 3, 3]);
-});
-
-test("the five levels are only for whoever has the link until a share is open", () => {
-  assert.equal(levelsLookFromSearch("?levels=new"), "new");
-  assert.equal(levelsLookFromSearch("?levels=x"), null);
-  assert.equal(levelsShareFromConfig({ fiveLevels: { share: 250 } }), 100);
-  assert.equal(levelsShareFromConfig(null), 0);
-  assert.deepEqual(decideLevelsLook({ pinned: null, sharePercent: 0, random: 0 }), {
-    look: "old",
-    remember: false,
-  });
-  assert.deepEqual(decideLevelsLook({ pinned: "new", sharePercent: 0, random: 0.9 }), {
-    look: "new",
-    remember: true,
-  });
-  assert.equal(decideLevelsLook({ pinned: null, sharePercent: 50, random: 0.4 }).look, "new");
 });

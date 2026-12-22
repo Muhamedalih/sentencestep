@@ -12,6 +12,7 @@ import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
 import { useOnboardingStepTracking } from "@/hooks/use-onboarding-step-tracking";
+import { isShortRun } from "@/lib/first-run/variant";
 import { cn } from "@/lib/utils";
 import { detectBrowserLocale } from "@/lib/i18n/browser-locale";
 import { LOCALE_META, SUPPORT_LOCALES } from "@/lib/i18n/locales";
@@ -67,7 +68,7 @@ export function IntroLanding() {
   const [signingIn, setSigningIn] = useState(false);
   const welcomeV2 = useWelcomeV2();
   useOnboardingStepTracking("intro", !locale && !introContinued);
-  const isShort = firstRunVariant === "short";
+  const isShort = isShortRun(firstRunVariant);
 
   // The short first run has no language page: the language is chosen here, on the chips at the top.
   // They start on the browser's language (Arabic when it has none we translate into), a tap shows

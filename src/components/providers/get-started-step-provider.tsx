@@ -12,10 +12,15 @@ import {
 import { usePathname } from "next/navigation";
 
 import { useProgress } from "@/hooks/use-progress";
-import { readFirstRunVariantNow, resolveFirstRunVariant } from "@/lib/first-run/browser";
-import type { FirstRunVariant } from "@/lib/first-run/variant";
+import {
+  forcedFirstRunVariant,
+  readFirstRunVariantNow,
+  resolveFirstRunVariant,
+} from "@/lib/first-run/browser";
+import { isShortRun, type FirstRunVariant } from "@/lib/first-run/variant";
+import { hasLocaleCookie } from "@/lib/i18n/browser-locale";
 import type { PlacementTier } from "@/lib/progress/starting-level";
-import { clearProgress, setFreshGuestWrites } from "@/lib/progress/store";
+import { clearProgress, readProgress, setFreshGuestWrites } from "@/lib/progress/store";
 import { LOCALE_COOKIE } from "@/lib/i18n/locale-cookie";
 import { hasSupabaseAuthCookieClient } from "@/lib/supabase/has-session-cookie-client";
 
@@ -79,6 +84,8 @@ function wasAwayTooLong(): boolean {
  */
 function forgetGuestChoices(marketingOnly: boolean) {
   if (!marketingOnly || hasSupabaseAuthCookieClient()) return false;
+  // Someone who left the first visit after its level step (to read a message, or for Google's page) comes back to where they were.
+  if (readFirstRunVariantNow() === "journey" && readProgress().startingLevel !== null) return false;
   document.cookie = `${LOCALE_COOKIE}=; path=/; max-age=0`;
   clearProgress();
   // A plain reload isn't enough on a locale-prefixed path ("/ar", ...):
@@ -187,6 +194,8 @@ function GetStartedMaskCleanup() {
  */
 interface GetStartedStepContextValue {
   firstRunVariant: FirstRunVariant | null;
+  /** Whether this visitor gets the first visit (permission firstVisit, see src/components/first-visit). "maybe" while a new visitor's variant is being decided: its first screen, which is in the static pages' HTML, shows meanwhile. */
+  firstVisit: "yes" | "maybe" | "no";
   introContinued: boolean;
   setIntroContinued: (value: boolean) => void;
   forceLanguageStep: boolean;
@@ -201,6 +210,7 @@ interface GetStartedStepContextValue {
 
 const GetStartedStepContext = createContext<GetStartedStepContextValue>({
   firstRunVariant: null,
+  firstVisit: "no",
   introContinued: false,
   setIntroContinued: () => {},
   forceLanguageStep: false,
@@ -233,29 +243,42 @@ export function GetStartedStepProvider({
   const [pendingDifficulty, setPendingDifficulty] = useState<PlacementTier | null>(null);
   const [tutorialStepDone, setTutorialStepDone] = useState(false);
   const [firstRunVariant, setFirstRunVariant] = useState<FirstRunVariant | null>(null);
+  const [undecided, setUndecided] = useState(localizedNavigation);
   const pathname = usePathname();
 
   // A visitor who already has a variant (stored, or pinned by ?first_run=) is known before the
   // first paint that could show any step past IntroLanding (those all wait on useProgress()'s own
   // layout effect, which runs after this). A first-time visitor on a marketing page has none yet:
-  // it is decided by the "Short first run" permission — a share of new visitors, none while it is
-  // Admins only — which takes one small cached request, well inside the seconds IntroLanding is
-  // read. Until then the variant is null, and null behaves as the long first run everywhere.
+  // it is decided by the "First visit" and "Short first run" permissions, which takes one small cached
+  // request, well inside the seconds the first screen is read. Until then the variant is null. So is
+  // the variant of a visitor an earlier test had filed who never got past the first screen: they may
+  // get the first visit now.
   // Signed-in visitors are never put in the test. The guest store writes the newer way only in the
   // short first run (see setFreshGuestWrites), so the long one is exactly what it was.
   useLayoutEffect(() => {
-    const known = readFirstRunVariantNow();
-    if (known) {
-      setFirstRunVariant(known);
-      setFreshGuestWrites(known === "short");
+    const settle = (variant: FirstRunVariant | null) => {
+      setFirstRunVariant(variant);
+      setFreshGuestWrites(isShortRun(variant));
+      setUndecided(false);
+    };
+    const signedIn = hasSupabaseAuthCookieClient();
+    const known = forcedFirstRunVariant() ?? readFirstRunVariantNow();
+    const atFirstScreen =
+      localizedNavigation &&
+      !signedIn &&
+      !hasLocaleCookie() &&
+      readProgress().startingLevel === null;
+    if (known && (known === "journey" || !atFirstScreen || forcedFirstRunVariant())) {
+      settle(known);
       return;
     }
-    if (!localizedNavigation || hasSupabaseAuthCookieClient()) return;
+    if (!localizedNavigation || signedIn) {
+      settle(null);
+      return;
+    }
     let cancelled = false;
     void resolveFirstRunVariant().then((variant) => {
-      if (cancelled) return;
-      setFirstRunVariant(variant);
-      setFreshGuestWrites(variant === "short");
+      if (!cancelled) settle(variant);
     });
     return () => {
       cancelled = true;
@@ -354,6 +377,13 @@ export function GetStartedStepProvider({
     <GetStartedStepContext.Provider
       value={{
         firstRunVariant,
+        firstVisit: !localizedNavigation
+          ? "no"
+          : undecided
+            ? "maybe"
+            : firstRunVariant === "journey"
+              ? "yes"
+              : "no",
         introContinued,
         setIntroContinued,
         forceLanguageStep,

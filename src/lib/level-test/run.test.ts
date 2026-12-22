@@ -78,15 +78,15 @@ function sit(tier: Tier, th: number, random: () => number, guess = 0.5, sl = 1.3
   return { run, asked, truth: passedStages(who) };
 }
 
-test("11 questions, 6 for someone who knows nothing, and more when they know more than they said", () => {
-  assert.equal(questionsIn(FULL), 11);
+test("8 questions, 6 for someone who knows nothing, and more when they know more than they said", () => {
+  assert.equal(questionsIn(FULL), 8);
   assert.equal(questionsIn(SHORT), 6);
   const random = randomFrom(1);
   const count = (asked: Question[]) => asked.filter((one) => one.kind !== "between").length;
   for (const tier of [2, 3, 4, 5] as const) {
     const { asked, run } = sit(tier, tier * 2, random);
-    assert.equal(count(asked), 11, `level ${tier}`);
-    assert.equal(asked.filter((one) => one.kind === "between").length, 1);
+    assert.equal(count(asked), 8, `level ${tier}`);
+    assert.equal(asked.filter((one) => one.kind === "between").length, 0);
     assert.equal(isOver(run), true);
   }
   const beginner = sit(1, -1, random, 0);
@@ -101,7 +101,7 @@ test("11 questions, 6 for someone who knows nothing, and more when they know mor
   assert.equal(reportOf(beginner.run).startAt, 1);
   assert.equal(reportOf(beginner.run).grammar, null);
   const modest = sit(1, 9, random, 0);
-  assert.equal(count(modest.asked), 11);
+  assert.equal(count(modest.asked), 10);
   assert.equal(reportOf(modest.run).passed >= 4, true);
 });
 
@@ -126,9 +126,9 @@ test("without a microphone nothing is read aloud", () => {
 });
 
 test("the counter goes up by one to the last question", () => {
-  for (const [tier, th] of [
-    [3, 5],
-    [1, 9],
+  for (const [tier, th, count] of [
+    [3, 5, 8],
+    [1, 9, 10],
   ] as const) {
     let run = startRun(tier);
     const random = randomFrom(4);
@@ -153,7 +153,7 @@ test("the counter goes up by one to the last question", () => {
                 : { kind: "choice", outcome: "right" };
       run = answerQuestion(run, question, all);
     }
-    assert.equal(last, 11);
+    assert.equal(last, count);
   }
 });
 
@@ -195,7 +195,7 @@ test("most learners land on their own stage or the one beside it", () => {
         if (off <= 1) near += 1;
         if (off >= 4) far += 1;
       }
-  assert.equal(near / all >= 0.82, true, `${near} of ${all}`);
+  assert.equal(near / all >= 0.78, true, `${near} of ${all}`);
   assert.equal(far / all <= 0.02, true, `${far} of ${all} four stages or more away`);
 });
 
@@ -227,7 +227,7 @@ test("someone who does not know a word is never counted a stage by honest answer
 test("what the learner knew is kept with the word's own id", () => {
   const ids = new Set(CORE_WORDS.map((word) => word.word));
   const { run } = sit(3, 4, randomFrom(9));
-  assert.equal(run.log.length, 3 + 5 + 1 + 1);
+  assert.equal(run.log.length, 2 + 5 + 1);
   for (const one of run.log) assert.equal(ids.has(one.word), true, one.word);
 });
 

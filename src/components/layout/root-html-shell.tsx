@@ -11,6 +11,7 @@ import { IntroLanding } from "@/components/app/intro-landing";
 import { OnboardingIntroCard } from "@/components/app/onboarding-intro-card";
 import { StartingLevelOnboarding } from "@/components/app/starting-level-onboarding";
 import { TutorialOnboarding } from "@/components/app/tutorial-onboarding";
+import { FirstVisit } from "@/components/first-visit/first-visit";
 import { GetStartedStepProvider } from "@/components/providers/get-started-step-provider";
 import { LocaleProvider } from "@/components/providers/locale-provider";
 import { dirFor, type SupportLocale } from "@/lib/i18n/locales";
@@ -312,13 +313,15 @@ export function RootHtmlShell({
         <VisitorTokenCookie />
         <LocaleProvider initialLocale={locale} localizedNavigation={localizedNavigation}>
           <GetStartedStepProvider localizedNavigation={localizedNavigation}>
-            <IntroLanding />
-            <FirstTimeLearnPicker />
-            <FirstTimeLanguagePicker />
-            <StartingLevelOnboarding />
-            <TutorialOnboarding />
-            <FirstRunTips />
-            <OnboardingIntroCard />
+            <FirstVisit>
+              <IntroLanding />
+              <FirstTimeLearnPicker />
+              <FirstTimeLanguagePicker />
+              <StartingLevelOnboarding />
+              <TutorialOnboarding />
+              <FirstRunTips />
+              <OnboardingIntroCard />
+            </FirstVisit>
           </GetStartedStepProvider>
           {children}
         </LocaleProvider>

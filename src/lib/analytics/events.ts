@@ -142,8 +142,8 @@ export type AnalyticsEvent =
   | {
       name: "ONBOARDING_STEP_VIEWED";
       category: "ENGAGEMENT";
-      /** A first-run screen was shown to a visitor (see src/lib/first-run/variant.ts for the steps and the two variants). At most once per step per browser session, so the rows are visitors reaching a step, not page renders. Where the funnel leaks, per variant. */
-      properties: { step: OnboardingStep; variant: FirstRunVariant };
+      /** A first-run screen was shown to a visitor (see src/lib/first-run/variant.ts for the steps and the two variants). At most once per step per browser session, so the rows are visitors reaching a step, not page renders. `seconds`: since they opened the first screen (first visit only). Where the funnel leaks, per variant. */
+      properties: { step: OnboardingStep; variant: FirstRunVariant; seconds?: number };
     }
   | {
       name: "ONBOARDING_LEVEL_SELECTED";

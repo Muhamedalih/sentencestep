@@ -24,7 +24,7 @@ const FACES: Readonly<Record<Tier, PalFace>> = {
 };
 
 /**
- * The first run's level step (permission fiveLevels): five cards, each saying what someone at the level can
+ * The first run's level step (permission firstVisit): five cards, each saying what someone at the level can
  * do. The chosen card opens on the phone; on a laptop its details stand beside the cards. Keys 1 to 5
  * choose, Enter goes on.
  */

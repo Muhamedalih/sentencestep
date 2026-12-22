@@ -45,11 +45,3 @@ export function sentencesOfTier(content: LevelContent, tier: Tier): number {
   const { cefr } = fiveLevel(tier);
   return content.sentences[cefr === "B1" || cefr === "B2" || cefr === "A2" ? cefr : "A1"];
 }
-
-/**
- * Sentences heard and written in three months at one a day, five days a week (65): the level's 39 to 43
- * episodes and texts, of about 25 sentences each, then stories of 8. Rounded down: 1,241 and 1,173.
- */
-export function sentencesInThreeMonths(tier: Tier): number {
-  return tier === 5 ? 1100 : 1200;
-}
