@@ -1,6 +1,6 @@
 import type { SupportLocale } from "@/lib/i18n/locales";
 
-/** The words of the subscribe reminder pop-up (permission subscribeReminder), in Arabic, English, Spanish and, for the redesigned pop-up only, Turkish. */
+/** The words of the subscribe reminder pop-up (permission subscribeReminder), in Arabic, Spanish, Turkish and English. */
 export interface SubscribeReminderStrings {
   heading: string;
   /** {amount}: the 6-month plan's price per day. */
@@ -140,14 +140,17 @@ const tr: SubscribeReminderStrings = {
   continueCta: "Ödemeye devam et",
 };
 
-/**
- * `turkish`: the redesigned pop-up (permission subscribePopupV2) speaks Turkish. The reminder everyone
- * else has keeps its English for a Turkish reader until the redesigned one opens to them.
- */
 export function subscribeReminderStrings(
   locale: SupportLocale | null | undefined,
-  turkish = false,
 ): SubscribeReminderStrings {
-  if (turkish && locale === "tr") return tr;
-  return locale === "ar" ? ar : locale === "es" ? es : en;
+  switch (locale) {
+    case "ar":
+      return ar;
+    case "es":
+      return es;
+    case "tr":
+      return tr;
+    default:
+      return en;
+  }
 }

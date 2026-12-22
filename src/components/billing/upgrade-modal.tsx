@@ -186,10 +186,8 @@ export function UpgradeModal({
 }) {
   const router = useRouter();
   const { locale, displayLocale } = useLocale();
-  // The redesigned subscribe pop-up speaks one language in both its steps, Turkish included.
-  const s = request.popup
-    ? upgradeModalStrings(locale ?? displayLocale, true)
-    : upgradeModalStrings(locale);
+  // The redesigned subscribe pop-up speaks one language in both its steps.
+  const s = upgradeModalStrings(request.popup ? (locale ?? displayLocale) : locale);
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<UpgradeModalData | null>(null);
@@ -592,7 +590,7 @@ function Content({
 
   if (step === "offer" && request.variant === "subscribeReminder") {
     // The same language as the rest of this pop-up (its own words follow locale ?? displayLocale).
-    const sr = subscribeReminderStrings(locale ?? displayLocale, popup !== null);
+    const sr = subscribeReminderStrings(locale ?? displayLocale);
     const small = cn(BIG_BUTTON, "h-[56px] rounded-[16px] text-[17px] sm:text-[18px]");
     const press = () =>
       void recordSubscribeReminderPress(selectedId, request.popup?.moment ?? null).catch(
@@ -845,7 +843,7 @@ function Content({
     const bf =
       request.variant === "blackFriday"
         ? blackFridayStrings(locale)
-        : subscribeReminderStrings(locale ?? displayLocale, popup !== null);
+        : subscribeReminderStrings(locale ?? displayLocale);
     // The redesigned subscribe pop-up keeps the plan and the amount in front of the learner up to the last press.
     const v2 = popup ? subscribePopupV2Strings(locale ?? displayLocale) : null;
     const planName = t.premium[PLAN_NAME_KEYS[selected.id]];
