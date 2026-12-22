@@ -30,6 +30,7 @@ import { loadWeeklyLine } from "@/lib/sentence-bank/weekly-load";
 import type { WeeklyLine } from "@/lib/sentence-bank/weekly";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import type { ProgressState } from "@/lib/progress/types";
+import { storiesForViewer } from "@/lib/stories/viewer-order";
 import { fetchLessonSentenceStats } from "@/lib/supabase/queries/content";
 import type { LessonUnit } from "@/types/content";
 
@@ -233,7 +234,7 @@ export async function loadTodaySteps(args: {
     localISODateInTimeZone(timeZone, new Date(iso)) ?? iso.slice(0, 10);
   const questOf = questsByStep(args.quests);
 
-  const [storiesUnits, sessionDates, wpmValues] = await Promise.all([
+  const [catalogStories, sessionDates, wpmValues] = await Promise.all([
     quiet("stories", () => getLessonSummaries("stories", locale ?? undefined), [] as LessonUnit[]),
     userId
       ? quiet("session dates", () => fetchSessionDatesSince(userId, todayISO), [] as string[])
@@ -242,6 +243,10 @@ export async function loadTodaySteps(args: {
       ? quiet("typing speed", () => fetchRecentWpm(userId), [] as (number | null)[])
       : ([] as (number | null)[]),
   ]);
+  const storiesUnits = await storiesForViewer(catalogStories, {
+    isPremium: args.isPremium,
+    history: progress,
+  });
   const picks = await readLessonPicks({
     userId,
     todayISO,
@@ -651,12 +656,14 @@ export async function loadTodayNext(args: {
     sceneToday: false,
   };
   try {
-    const [storiesUnits, progress, cookieStore] = await Promise.all([
+    const [catalogStories, progress, cookieStore] = await Promise.all([
       getLessonSummaries("stories", args.locale ?? undefined),
       fetchProgressCached(todayLocalISODate()),
       cookies(),
     ]);
     const learnerView = cookieStore.get(LEARNER_VIEW_COOKIE)?.value === "1";
+    const isPremium = args.isPremium || (args.admin && !learnerView);
+    const storiesUnits = await storiesForViewer(catalogStories, { isPremium, history: progress });
     const storyCompletions = (progress?.completions ?? []).filter(
       (entry) => entry.mode === "stories",
     );
@@ -664,7 +671,7 @@ export async function loadTodayNext(args: {
     const picks = await readLessonPicks({
       userId: args.userId,
       todayISO,
-      isPremium: args.isPremium || (args.admin && !learnerView),
+      isPremium,
       hybridOffers: args.hybridOffers,
       cefrLevels: args.cefrLevels,
       startingLevel: progress?.startingLevel ?? null,
@@ -813,19 +820,21 @@ async function readToday(args: Parameters<typeof loadTodayLessonIds>[0]) {
   const todayISO = localISODateInTimeZone(args.timeZone) ?? todayLocalISODate();
   const dayOf = (iso: string) =>
     localISODateInTimeZone(args.timeZone, new Date(iso)) ?? iso.slice(0, 10);
-  const [storiesUnits, progress, cookieStore] = await Promise.all([
+  const [catalogStories, progress, cookieStore] = await Promise.all([
     getLessonSummaries("stories", args.locale ?? undefined),
     fetchProgressCached(todayLocalISODate()),
     cookies(),
   ]);
   const learnerView = cookieStore.get(LEARNER_VIEW_COOKIE)?.value === "1";
+  const isPremium = args.isPremium || (args.admin && !learnerView);
+  const storiesUnits = await storiesForViewer(catalogStories, { isPremium, history: progress });
   const storyCompletions = (progress?.completions ?? []).filter(
     (entry) => entry.mode === "stories",
   );
   const picks = await readLessonPicks({
     userId: args.userId,
     todayISO,
-    isPremium: args.isPremium || (args.admin && !learnerView),
+    isPremium,
     hybridOffers: args.hybridOffers,
     cefrLevels: args.cefrLevels,
     startingLevel: progress?.startingLevel ?? null,

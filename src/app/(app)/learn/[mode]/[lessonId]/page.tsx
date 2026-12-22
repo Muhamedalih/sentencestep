@@ -39,6 +39,7 @@ import {
 } from "@/lib/opener/scenes";
 import { shortOpenerRowId } from "@/lib/opener/shared";
 import { GERMAN_OPENING_LESSON_ID } from "@/lib/progress/starting-level";
+import { storiesForViewer } from "@/lib/stories/viewer-order";
 import {
   fetchLessonSentenceStats,
   fetchOpenerSceneSentences,
@@ -302,7 +303,13 @@ export default async function LessonPage({
     );
   }
 
-  const nextLesson = findNextLesson(lessonNav, unit.id);
+  // The stories are followed in the order this viewer meets them (permission storiesOrder).
+  const nextLesson = findNextLesson(
+    mode === "stories"
+      ? await storiesForViewer(lessonNav, { isPremium: viewerHasAccess })
+      : lessonNav,
+    unit.id,
+  );
   // Only when the next lesson is Premium is the viewer's access worth asking
   // about: then the finish screen says so on its button instead of leading to
   // a lock page by surprise.

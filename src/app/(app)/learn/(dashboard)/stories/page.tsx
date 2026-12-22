@@ -14,6 +14,7 @@ import { getLocale } from "@/lib/i18n/get-locale";
 import { viewerChosenLevel } from "@/lib/progress/chosen-level";
 import { fetchProgressCached } from "@/lib/progress/cached";
 import { todayLocalISODate } from "@/lib/progress/streak";
+import { storiesForViewer } from "@/lib/stories/viewer-order";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { difficultyForLevel } from "@/lib/levels";
 import { cn } from "@/lib/utils";
@@ -74,9 +75,9 @@ export default async function StoriesLibraryPage() {
   const listedLessons =
     language === "de"
       ? draftLessons
-      : draftLessons.length > 0
-        ? [...lessons, ...draftLessons]
-        : lessons;
+      : await storiesForViewer(draftLessons.length > 0 ? [...lessons, ...draftLessons] : lessons, {
+          isPremium: isPremiumUser,
+        });
   // The taste of the day (see lib/hybrid): a free learner's story for today is open in the grid too.
   const openTodayId =
     user && features.rollouts.hybridOffers && !isPremiumUser
