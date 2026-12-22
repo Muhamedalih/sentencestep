@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { MapIcon } from "@/components/home-maps/icons";
 import mapStyles from "@/components/home-maps/home-maps.module.css";
@@ -42,7 +42,7 @@ export function RoadTop({
   registerToMine,
 }: {
   /** The road under it. */
-  root: RefObject<HTMLElement | null>;
+  root: HTMLElement | null;
   mine: CoreSet | null;
   learned: number;
   setsDone: number;
@@ -101,7 +101,7 @@ export function RoadTop({
   const toLevel = (box: RoadBox) => {
     setMenu(false);
     if (box === own) return toMine();
-    const line = root.current?.querySelector(`[data-wr-stage="${BOX_STAGES[box][0]}"]`);
+    const line = root?.querySelector(`[data-wr-stage="${BOX_STAGES[box][0]}"]`);
     if (!line) return;
     window.scrollTo({
       top: line.getBoundingClientRect().top + window.scrollY - 70,

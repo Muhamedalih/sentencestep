@@ -242,7 +242,7 @@ export function WordsRoad({
     null,
   );
 
-  const rootRef = useRef<HTMLDivElement>(null);
+  const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const toMineRef = useRef<() => void>(() => undefined);
   const registerToMine = useCallback((toMine: () => void) => {
     toMineRef.current = toMine;
@@ -373,9 +373,9 @@ export function WordsRoad({
   const testAgain = () => (testOpen ? setTesting(true) : setPlacing(true));
 
   return (
-    <div className={styles.root} ref={rootRef}>
+    <div className={styles.root} ref={setRoot}>
       <RoadTop
-        root={rootRef}
+        root={root}
         mine={mine}
         learned={learnedOnRoad(progress.completed, studied, groups)}
         setsDone={allParts.reduce(
