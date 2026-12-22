@@ -56,9 +56,9 @@ const BEGINNER: readonly string[] = [
 ];
 
 const INTERMEDIATE: readonly string[] = [
-  "story-103", // 1. Third Application
-  "story-107", // 2. The Shoes I Didn't Buy
-  "story-99", // 3. The Search
+  "story-99", // 1. The Search
+  "story-103", // 2. Third Application
+  "story-107", // 3. The Shoes I Didn't Buy
   "story-116", // 4. Let Her Finish
   "story-101", // 5. The Empty Seat
   "story-113", // 6. New City, New Rules
@@ -172,21 +172,29 @@ export const STORY_ORDERS: Readonly<Record<1 | 2 | 3 | 4, readonly string[]>> = 
   4: EXPERT,
 };
 
+/**
+ * How many stories open each level for free: the first two of the Beginner ones and the first of every other
+ * level (the owner's rule, 2026-12-22). What really opens a story is lessons.is_free in the database;
+ * scripts/stories-free-first.ts writes it from this. On the first three levels they are also the first ones
+ * of the order before, so whoever keeps that order starts with the free ones too.
+ */
+export const FREE_AT_START: Readonly<Record<1 | 2 | 3 | 4, number>> = { 1: 2, 2: 1, 3: 1, 4: 1 };
+
 /** Where a learner of the second and the third of the five levels starts in the Beginner ones, from 1. */
 export const SECOND_LEVEL_START = 6;
 export const THIRD_LEVEL_START = 21;
 
 /**
- * The moment the order is opened to learners (ISO), to be written here in the release that opens it. An
- * account that finished one of these stories before it keeps today's order, so its next story does not
- * change. While it is null, every learner who has finished one keeps today's order.
+ * The moment the order was opened to learners (ISO). An account that finished a story of a level before it
+ * keeps the order it knew on that level, so its next story does not change. While it is null, every learner
+ * who has finished one keeps it.
  */
-export const STORY_ORDER_OPENED_AT: string | null = null;
+export const STORY_ORDER_OPENED_AT: string | null = "2026-12-22T12:30:00Z";
 
 /**
- * The place in the Beginner order (from 1) a learner starts at; the other levels start at their first. The second level's start is for a learner who can
- * open every story: the free ones are the 1st, 2nd, 3rd and 30th, so on the free plan it would begin
- * with the hardest of the four.
+ * The place in the Beginner order (from 1) a learner starts at; the other levels start at their first. The
+ * second and the third level's starts are for a learner who can open every story: the free ones are the first
+ * two, so on the free plan the list would begin with locked ones.
  */
 export function storyStart(input: {
   /** The level chosen among the five, if any. */
@@ -195,37 +203,42 @@ export function storyStart(input: {
   startingLevel: number | null | undefined;
   isPremium: boolean;
 }): number {
-  if (input.startingLevel && input.startingLevel > 1) return 1;
+  if (!input.isPremium || (input.startingLevel && input.startingLevel > 1)) return 1;
   if (input.tier === 3) return THIRD_LEVEL_START;
-  return input.tier === 2 && input.isPremium ? SECOND_LEVEL_START : 1;
+  return input.tier === 2 ? SECOND_LEVEL_START : 1;
 }
 
-/** Whether this learner had already begun the stories, on any level, when the order was opened. */
-export function keepsTodaysOrder(
+/** The levels this learner had already begun when the order was opened: they keep the order they knew. */
+export function levelsBegunBefore(
   completions: readonly Pick<LessonCompletion, "lessonId" | "completedAt" | "firstCompletedAt">[],
   openedAt: string | null = STORY_ORDER_OPENED_AT,
-): boolean {
+): number[] {
   const opened = openedAt === null ? Infinity : Date.parse(openedAt);
-  return completions.some(
-    (entry) =>
-      Object.values(STORY_ORDERS).some((ids) => ids.includes(entry.lessonId)) &&
-      Date.parse(entry.firstCompletedAt ?? entry.completedAt) < opened,
+  const before = new Set(
+    completions
+      .filter((entry) => Date.parse(entry.firstCompletedAt ?? entry.completedAt) < opened)
+      .map((entry) => entry.lessonId),
   );
+  return Object.entries(STORY_ORDERS)
+    .filter(([, ids]) => ids.some((id) => before.has(id)))
+    .map(([level]) => Number(level));
 }
 
 /**
  * The same list, with each level's own order numbers dealt out again among its stories: the easiest first,
- * or on the Beginner level from `start` on with the easier ones after the last. The list's sequence and
- * every story not named above are left as they are (each reader sorts by level and order itself), and no
- * number is used twice.
+ * or on the Beginner level from `start` on with the easier ones after the last. The levels in `keep`, the
+ * list's sequence and every story not named above are left as they are (each reader sorts by level and order
+ * itself), and no number is used twice.
  */
 export function orderStories<T extends { id: string; level: number; order: number }>(
   units: T[],
   start = 1,
+  keep: readonly number[] = [],
 ): T[] {
   const orderOf = new Map<string, number>();
   for (const [key, all] of Object.entries(STORY_ORDERS)) {
     const level = Number(key);
+    if (keep.includes(level)) continue;
     const listed = new Map(
       units.filter((unit) => unit.level === level).map((unit) => [unit.id, unit.order] as const),
     );

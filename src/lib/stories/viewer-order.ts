@@ -5,7 +5,7 @@ import { getRolloutAccess } from "@/lib/rollouts/queries";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { fetchUserProgress } from "@/lib/supabase/queries/progress";
 
-import { keepsTodaysOrder, orderStories, storyStart } from "./order";
+import { levelsBegunBefore, orderStories, storyStart } from "./order";
 
 /** What the caller has already read of the signed-in learner; without it one small read is made here. */
 interface StoryHistory {
@@ -34,9 +34,9 @@ async function readHistory(userId: string): Promise<StoryHistory> {
 /**
  * The stories list in the order this viewer meets it (permission storiesOrder, see order.ts): used by every
  * place that shows the stories or picks the next one, so they all agree. The list comes back untouched when
- * the permission is closed (nothing is read then), for a learner who had begun before the order was opened,
- * and when a read fails. An admin always gets the new order, to be able to look at it. Not to be called
- * inside unstable_cache: it asks who is looking.
+ * the permission is closed (nothing is read then) and when a read fails; a level the learner had begun before
+ * the order was opened keeps the order they knew. An admin always gets the new order, to be able to look at
+ * it. Not to be called inside unstable_cache: it asks who is looking.
  */
 export async function storiesForViewer<T extends { id: string; level: number; order: number }>(
   units: T[],
@@ -51,7 +51,6 @@ export async function storiesForViewer<T extends { id: string; level: number; or
     const [user, admin] = await Promise.all([getCurrentUser(), isAdmin()]);
     if (!user) return orderStories(units);
     const history = viewer.history ?? (await readHistory(user.id));
-    if (!admin && keepsTodaysOrder(history.completions)) return units;
     return orderStories(
       units,
       storyStart({
@@ -60,6 +59,7 @@ export async function storiesForViewer<T extends { id: string; level: number; or
         isPremium:
           typeof viewer.isPremium === "function" ? await viewer.isPremium() : viewer.isPremium,
       }),
+      admin ? [] : levelsBegunBefore(history.completions),
     );
   } catch (error) {
     console.error("[stories] reading the viewer's order failed; today's order stays", error);
