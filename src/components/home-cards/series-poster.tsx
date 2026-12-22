@@ -305,6 +305,225 @@ const SCENES: Record<PosterId, (c: Colours) => ReactNode> = {
     </>
   ),
 
+  "monday-again": (c) => (
+    <>
+      <circle cx="170" cy="40" r="28" fill={c.far} stroke={c.glow} strokeWidth="4" />
+      <path
+        className={styles.lamp}
+        d="M170 40L161 55M170 40V20"
+        stroke={c.pale}
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <path d="M92 74h48M98 74v10M134 74v10" stroke={c.pale} strokeWidth="3" opacity=".45" />
+      <rect x="102" y="58" width="28" height="14" rx="2" fill={c.solid} />
+      <path d="M101 58h30v4q-4 5-7 0-4 5-8 0-4 5-8 0-4 5-7 0z" fill={c.pale} />
+      <path d="M116 58v-9" stroke={c.glow} strokeWidth="2.5" />
+      <circle className={styles.lamp} cx="116" cy="46" r="2.6" fill="#f3a58e" />
+      <path d="M230 84V46" stroke={c.pale} strokeWidth="3" opacity=".5" />
+      <circle cx="230" cy="42" r="10" fill="#3f5a94" />
+      <text
+        x="230"
+        y="45"
+        textAnchor="middle"
+        fontFamily="Arial,Helvetica,sans-serif"
+        fontSize="8"
+        fontWeight="700"
+        fill={c.pale}
+      >
+        BUS
+      </text>
+    </>
+  ),
+  "restaurant-twelve": (c) => (
+    <>
+      <path d="M142 14V0M198 14V0" stroke={c.pale} strokeWidth="2" opacity=".5" />
+      <path className={styles.lamp} d="M132 50h76l22 34H110z" fill={c.glow} opacity=".08" />
+      <rect x="128" y="12" width="84" height="40" rx="4" fill={c.solid} />
+      <rect
+        x="132"
+        y="16"
+        width="76"
+        height="32"
+        rx="2"
+        fill="none"
+        stroke={c.pale}
+        strokeWidth="1.5"
+      />
+      <text
+        x="170"
+        y="40"
+        textAnchor="middle"
+        fontFamily="Arial,Helvetica,sans-serif"
+        fontSize="24"
+        fontWeight="700"
+        fill={c.pale}
+      >
+        12
+      </text>
+      <path
+        d="M142 80v-10q4 2 8 0l3 5q5 2 11 2 5 1 5 3zM174 80v-10q4 2 8 0l3 5q5 2 11 2 5 1 5 3z"
+        fill="#8a6150"
+      />
+      <path d="M141 81h29M173 81h29" stroke={c.near} strokeWidth="2.5" />
+    </>
+  ),
+  "who-killed-the-cake": (c) => (
+    <>
+      <path d="M100 52L170 10l70 42z" fill={c.pale} />
+      <path d="M140 52L170 10l30 42z" fill={c.solid} opacity=".8" />
+      <rect x="100" y="52" width="140" height="4" fill={c.far} />
+      <path d="M170 10V2" stroke={c.pale} strokeWidth="2" />
+      <path d="M170 2l12 3-12 3z" fill="#b23a48" />
+      <ellipse
+        className={styles.lamp}
+        cx="170"
+        cy="72"
+        rx="44"
+        ry="16"
+        fill={c.glow}
+        opacity=".12"
+      />
+      <rect x="150" y="66" width="40" height="15" rx="2" fill={c.solid} />
+      <path d="M149 66h42v4q-5 6-10 0-5 6-11 0-5 6-11 0-5 6-10 0z" fill={c.pale} />
+      <path d="M144 82h52" stroke={c.pale} strokeWidth="2.5" opacity=".6" />
+      <path d="M174 66l3 5-4 3 3 7" stroke={c.near} strokeWidth="1.8" fill="none" />
+    </>
+  ),
+  "grandson-for-rent": (c) => (
+    <>
+      <rect x="112" y="8" width="116" height="58" rx="2" fill={c.far} />
+      <g transform="rotate(-3 156 36)">
+        <rect x="134" y="14" width="44" height="46" rx="1" fill={c.pale} />
+        <text
+          x="156"
+          y="27"
+          textAnchor="middle"
+          fontFamily="Arial,Helvetica,sans-serif"
+          fontSize="8"
+          fontWeight="700"
+          fill={c.solid}
+        >
+          WANTED
+        </text>
+        <path d="M140 34h32M140 41h26M140 48h30" stroke="#9aa89c" strokeWidth="2" />
+        <circle cx="156" cy="16" r="2" fill={c.solid} />
+      </g>
+      <path d="M194 66h38q-1 16-12 16h-14q-11 0-12-16z" fill="#4f8287" />
+      <ellipse cx="213" cy="66" rx="19" ry="3.5" fill="#b07a62" />
+      <path
+        className={styles.lamp}
+        d="M208 58q-4-6 0-12M218 58q-4-6 0-12"
+        stroke={c.glow}
+        strokeWidth="2"
+        fill="none"
+        opacity=".8"
+      />
+    </>
+  ),
+  "nobody-is-filming": (c) => (
+    <>
+      <circle cx="264" cy="22" r="8" fill={c.pale} opacity=".85" />
+      <path
+        d="M96 84q4-28-2-54M94 30q-14-6-24 6M94 30q14-8 24 4M94 30q-4-12-14-14M94 30q6-12 16-12"
+        stroke="#5d8a6a"
+        strokeWidth="3"
+        fill="none"
+      />
+      <rect x="146" y="32" width="38" height="25" rx="4" fill={c.near} />
+      <path d="M184 41l14-7v22l-14-7z" fill={c.near} />
+      <circle cx="156" cy="25" r="8" fill={c.far} />
+      <circle cx="173" cy="25" r="8" fill={c.far} />
+      <circle cx="163" cy="45" r="6" fill={c.far} />
+      <path d="M163 57l-13 27M163 57l13 27M163 57v27" stroke={c.near} strokeWidth="3" />
+      <circle className={styles.lamp} cx="177" cy="38" r="2.5" fill={c.solid} />
+      <path
+        d="M200 92q8-5 16 0t16 0M110 96q8-5 16 0t16 0"
+        stroke={c.pale}
+        strokeWidth="2"
+        fill="none"
+        opacity=".4"
+      />
+    </>
+  ),
+  "notes-to-myself": (c) => (
+    <>
+      <g fill={c.pale}>
+        <ellipse cx="170" cy="17" rx="10" ry="12" />
+        <ellipse cx="170" cy="17" rx="10" ry="12" transform="rotate(60 170 31)" />
+        <ellipse cx="170" cy="17" rx="10" ry="12" transform="rotate(120 170 31)" />
+        <ellipse cx="170" cy="17" rx="10" ry="12" transform="rotate(180 170 31)" />
+        <ellipse cx="170" cy="17" rx="10" ry="12" transform="rotate(240 170 31)" />
+        <ellipse cx="170" cy="17" rx="10" ry="12" transform="rotate(300 170 31)" />
+      </g>
+      <circle className={styles.lamp} cx="170" cy="31" r="10" fill={c.glow} opacity=".55" />
+      <path d="M170 55q3 14-2 29M169 70q-9-6-16-2" stroke="#5d8a6a" strokeWidth="3" fill="none" />
+      <g transform="rotate(-7 124 70)">
+        <rect x="104" y="57" width="40" height="26" rx="1.5" fill={c.pale} />
+        <path d="M110 65h28M110 71h24M110 77h17" stroke="#8a80a4" strokeWidth="2" />
+      </g>
+      <rect x="206" y="48" width="17" height="35" rx="4" fill={c.far} />
+      <circle cx="214.5" cy="70" r="4" fill={c.solid} />
+      <path d="M210 55h9" stroke={c.glow} strokeWidth="3" />
+    </>
+  ),
+  "box-212": (c) => (
+    <>
+      <circle cx="170" cy="42" r="38" fill={c.far} />
+      <circle cx="170" cy="42" r="32" fill={c.pale} />
+      <g stroke={c.far} strokeWidth="3.5" strokeLinecap="round">
+        <path d="M170 22v40M152.7 32l34.6 20M152.7 52l34.6-20" />
+      </g>
+      <circle cx="170" cy="42" r="8" fill={c.far} />
+      <rect className={styles.lamp} x="152" y="68" width="36" height="15" rx="1.5" fill={c.glow} />
+      <text
+        x="170"
+        y="80"
+        textAnchor="middle"
+        fontFamily="Arial,Helvetica,sans-serif"
+        fontSize="11"
+        fontWeight="700"
+        fill={c.near}
+      >
+        212
+      </text>
+      <circle cx="228" cy="72" r="11" fill={c.solid} />
+      <path
+        d="M219 68q9-6 17 1M218 75q10-5 20 1"
+        stroke={c.near}
+        strokeWidth="1.5"
+        fill="none"
+        opacity=".6"
+      />
+      <path d="M218 80q-10 6-20 1" stroke={c.solid} strokeWidth="2" fill="none" />
+      <circle cx="108" cy="74" r="5" fill="none" stroke="#a8735a" strokeWidth="2.5" />
+      <path d="M113 74h20M127 74v5M132 74v4" stroke="#a8735a" strokeWidth="2.5" />
+    </>
+  ),
+  "the-man-from-velmora": (c) => (
+    <>
+      <path d="M52 82L104 36l32 26 38-38 42 38 30-20 46 40z" fill={c.far} />
+      <rect y="82" width="340" height="36" fill={c.near} />
+      <rect x="162" y="42" width="16" height="42" fill={c.pale} />
+      <path d="M159 42l11-20 11 20z" fill={c.solid} />
+      <rect className={styles.lamp} x="166" y="48" width="8" height="11" rx="4" fill={c.glow} />
+      <path
+        d="M132 90q8-5 16 0t16 0M186 94q8-5 16 0t16 0"
+        stroke={c.glow}
+        strokeWidth="2"
+        fill="none"
+        opacity=".5"
+      />
+      <path d="M204 82h26l-5 7h-16z" fill="#8a6150" />
+      <path
+        d="M96 12l-3 9M124 20l-3 9M206 10l-3 9M240 22l-3 9"
+        stroke={c.glow}
+        strokeWidth="2"
+        opacity=".6"
+      />
+    </>
+  ),
+
   "dads-truck": (c) => (
     <>
       <path d="M0 84V42h44v42z M232 84V32h46v52z M286 84V50h30v34z" fill={c.far} />
