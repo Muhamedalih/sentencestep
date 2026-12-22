@@ -12,7 +12,7 @@ import {
 } from "@/lib/i18n/content-translations";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { isGermanOpen } from "@/lib/learn-language-server";
-import { canOpenWordGroup } from "@/lib/word-lists-access";
+import { canOpenWordGroup, unlistedTopicStatuses } from "@/lib/word-lists-access";
 import type { Database } from "@/types/database";
 import type { WordGroup, WordGroupSummary } from "@/types/word-lists";
 
@@ -78,17 +78,18 @@ export async function fetchWordGroupSummaries(locale?: SupportLocale): Promise<W
  * The topics nobody has published yet (drafts), as summaries, so the library can show them to an
  * ADMIN and to nobody else: the public client cannot read a draft at all, so this uses the
  * service-role client, and its caller MUST have checked isAdmin() first. A passage's own word list
- * (id passage-..., a draft for good) stays out. Each summary is marked `draft`.
+ * (id passage-..., a draft for good) stays out. Each summary is marked `draft`, except the German ones:
+ * learners see those, and the mark is an admin's "Draft" label.
  */
 export async function fetchDraftWordGroupSummaries(
   locale?: SupportLocale,
-  /** "de": the German drafts (ids "de-…", permission germanTrack) instead of the English ones. */
+  /** "de": the German topics, draft or published (ids "de-…", permission germanTrack), instead of the English drafts. */
   language: "en" | "de" = "en",
 ): Promise<WordGroupSummary[]> {
   const base = createServiceRoleClient()
     .from("word_groups")
     .select("*, vocabulary_words(id)")
-    .eq("status", "draft");
+    .in("status", unlistedTopicStatuses(language));
   const { data, error } = await (
     language === "de"
       ? base.like("id", "de-%")
@@ -96,7 +97,7 @@ export async function fetchDraftWordGroupSummaries(
   ).order("order_index");
   if (error) throw error;
   const drafts = await summarizeGroups((data ?? []) as unknown as GroupWithWordIds[], locale);
-  return drafts.map((group) => ({ ...group, draft: true }));
+  return language === "de" ? drafts : drafts.map((group) => ({ ...group, draft: true }));
 }
 
 async function summarizeGroups(
