@@ -9,7 +9,8 @@ import { reminderChoices, writeReminder } from "@/lib/first-visit/saved";
 import { waitForLocaleCookie } from "@/lib/i18n/browser-locale";
 import type { Tier } from "@/lib/level-test/engine";
 import { fiveLevel } from "@/lib/level-test/levels";
-import { OPENING_LESSON_ID } from "@/lib/progress/starting-level";
+import type { TargetLanguage } from "@/lib/learn-language";
+import { openingLessonIdFor } from "@/lib/progress/starting-level";
 import { signInWithGoogle } from "@/lib/supabase/auth-actions";
 import { cn } from "@/lib/utils";
 
@@ -18,14 +19,19 @@ import { report } from "./parts";
 import { keyTap, playClip, stopClip, wake } from "./sound";
 import styles from "./first-visit.module.css";
 
-/** A step of the five is a word heard on the way: three of them have their recording. */
-const CLIPS = ["open", "listen", "step", "write", "remember"] as const;
-
 /**
  * The end of the first visit: the five words, tomorrow's reminder (kept in this browser until there is an
  * account to put it on), and an account, or not now. Every way out opens the site as it always is.
  */
-export function SavePlace({ story, tier }: { story: FirstStory; tier: Tier }) {
+export function SavePlace({
+  story,
+  tier,
+  learn,
+}: {
+  story: FirstStory;
+  tier: Tier;
+  learn: TargetLanguage;
+}) {
   const [choices] = useState(() => reminderChoices(new Date()));
   const [reminder, setReminder] = useState<"now" | "evening" | "no">("now");
   const [leaving, setLeaving] = useState(false);
@@ -45,7 +51,7 @@ export function SavePlace({ story, tier }: { story: FirstStory; tier: Tier }) {
       at && withAccount
         ? {
             remindAt: at.toISOString(),
-            lessonId: OPENING_LESSON_ID[fiveLevel(tier).difficulty],
+            lessonId: openingLessonIdFor(fiveLevel(tier).difficulty, learn),
           }
         : null,
     );
@@ -84,13 +90,13 @@ export function SavePlace({ story, tier }: { story: FirstStory; tier: Tier }) {
         <FiveStairs n={5} big label={VISIT.steps(5)} />
         <h3>{VISIT.save.title}</h3>
         <div className={styles.earned}>
-          {FIVE_WORDS.map(([word, meaning], i) => (
+          {FIVE_WORDS[learn].map(({ word, meaning, clip }) => (
             <button
               key={word}
               type="button"
               onClick={() => {
                 wake();
-                void playClip(CLIPS[i]!, word);
+                void playClip(clip, word, undefined, learn);
               }}
             >
               <b className={styles.en}>{word}</b>

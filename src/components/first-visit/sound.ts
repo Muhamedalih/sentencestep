@@ -1,5 +1,6 @@
 "use client";
 
+import { speechLangFor, type TargetLanguage } from "@/lib/learn-language";
 import { acquireSharedAudio, installAudioUnlock } from "@/lib/shared-audio";
 
 /**
@@ -81,7 +82,7 @@ async function volumesOf(clip: string): Promise<number[]> {
 }
 
 /** The device's own voice, for a clip that would not play. */
-function speak(text: string): Promise<void> {
+function speak(text: string, language: TargetLanguage): Promise<void> {
   return new Promise((resolve) => {
     const guard = window.setTimeout(resolve, 6000);
     const done = () => {
@@ -90,7 +91,7 @@ function speak(text: string): Promise<void> {
     };
     try {
       const words = new SpeechSynthesisUtterance(text);
-      words.lang = "en-US";
+      words.lang = speechLangFor(language);
       words.rate = 0.9;
       words.onend = done;
       words.onerror = done;
@@ -111,6 +112,7 @@ export async function playClip(
   clip: string,
   text: string,
   onFrame?: (loudness: (lag: number) => number) => void,
+  language: TargetLanguage = "en",
 ): Promise<void> {
   stopClip();
   // Taking the element over stops whoever had it, this file included: count the turn after that.
@@ -149,7 +151,7 @@ export async function playClip(
     audio.src = pathOf(clip);
     audio.play().then(follow, () => finish(mine !== turn));
   });
-  if (!played && mine === turn) await speak(text);
+  if (!played && mine === turn) await speak(text, language);
 }
 
 export function stopClip(): void {

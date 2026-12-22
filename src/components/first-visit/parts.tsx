@@ -6,6 +6,7 @@ import { trackOnboardingStepAction } from "@/lib/analytics/track-actions";
 import { FIVE_WORDS, VISIT } from "@/lib/first-visit/content";
 import { isFirstReport } from "@/lib/first-run/first-report";
 import type { OnboardingStep } from "@/lib/first-run/variant";
+import type { TargetLanguage } from "@/lib/learn-language";
 import { useKeys } from "@/components/level-test/use-keys";
 import { cn } from "@/lib/utils";
 
@@ -57,24 +58,26 @@ export function useFiveWords(start: number) {
 }
 
 export function Head({
+  learn,
   lit,
   news,
   overArt = false,
   hidden = false,
 }: {
+  learn: TargetLanguage;
   lit: number;
   news: number | null;
   /** Over the story's picture the logo steps aside. */
   overArt?: boolean;
   hidden?: boolean;
 }) {
-  const word = news ? FIVE_WORDS[news - 1] : null;
+  const word = news ? FIVE_WORDS[learn][news - 1] : null;
   return (
     <div className={cn(styles.head, overArt && styles.headOverArt, hidden && styles.headHidden)}>
       {word ? (
         <span key={news} className={styles.news} role="status">
-          <b className={styles.en}>{word[0]}</b>
-          {word[1]}
+          <b className={styles.en}>{word.word}</b>
+          {word.meaning}
         </span>
       ) : (
         <span className={styles.brand}>

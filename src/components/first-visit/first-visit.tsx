@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -10,7 +10,8 @@ import { useOnboardingStepTracking } from "@/hooks/use-onboarding-step-tracking"
 import { useProgress } from "@/hooks/use-progress";
 import { hasLocaleCookie, waitForLocaleCookie } from "@/lib/i18n/browser-locale";
 import { isMarketingHomePath, type SupportLocale } from "@/lib/i18n/locales";
-import { finishLearnStep, useLearnChoice } from "@/lib/learn-choice";
+import { settleLearnLanguage, useLearnChoice } from "@/lib/learn-choice";
+import type { TargetLanguage } from "@/lib/learn-language";
 
 import { Opening } from "./opening";
 import styles from "./first-visit.module.css";
@@ -27,8 +28,9 @@ const Steps = dynamic(loadSteps, { ssr: false, loading: Cover });
  * and is asked to save their place. Then the site opens as it always does.
  *
  * It stands in for the first-run steps it wraps, and hands over to them for everyone it is not written
- * for: another interface language, a learner of German, the share of visitors kept out of it. The first
- * screen is the same for all of them, and the only one the site has: it also stands before any other page
+ * for: another interface language, the share of visitors kept out of it. A learner of German has the same
+ * visit in German (lib/first-visit/german.ts). The first screen, where both languages are chosen, is the
+ * same for all of them, and the only one the site has: it also stands before any other page
  * opened with no language chosen (a shared link, the page after signing out), which then opens as it is.
  * A visitor who comes back half way starts at the level.
  */
@@ -36,16 +38,20 @@ export function FirstVisit({ children }: { children: ReactNode }) {
   const { locale, displayLocale, setDisplayLocale, setLocaleForOnboarding } = useLocale();
   const { firstVisit, introContinued, setIntroContinued } = useGetStartedStep();
   const { isLoaded, completions, startingLevel } = useProgress();
-  const german = useLearnChoice() === "de";
+  // Whoever chose German here before finds it still chosen.
+  const learned = useLearnChoice() ?? "en";
   const router = useRouter();
   const pathname = usePathname();
   // "/learn" only ever is `open` for a new visitor who arrived there from a link (see GetStartedStepProvider).
   const home = isMarketingHomePath(pathname) || pathname === "/learn";
   const [phase, setPhase] = useState<"shut" | "opening" | "inside">("shut");
   const [picked, setPicked] = useState<SupportLocale | null>(null);
+  const [pickedLearn, setPickedLearn] = useState<TargetLanguage | null>(null);
+  const learn = pickedLearn ?? learned;
+  const settled = useRef<Promise<void>>(Promise.resolve());
 
   const open = firstVisit !== "no";
-  const mine = open && home && locale === "ar" && !german;
+  const mine = open && home && locale === "ar";
   const unfinished = isLoaded && completions.length === 0 && startingLevel === null;
   // Someone who came straight to /ar has a language from the address but has not been through the door.
   const cameToArabic = mine && unfinished && firstVisit === "yes" && !hasLocaleCookie();
@@ -64,31 +70,34 @@ export function FirstVisit({ children }: { children: ReactNode }) {
     return (
       <Opening
         language={language}
+        learn={learn}
+        onLearn={setPickedLearn}
         onLanguage={(next) => {
           setPicked(next);
           setDisplayLocale(next);
         }}
-        onOpen={(learn) => {
+        onOpen={() => {
           setPhase("opening");
           setLocaleForOnboarding(language);
-          // The other languages keep their «what do you want to learn?» step, unless German was picked here.
-          if (language === "ar" || learn === "de") finishLearnStep(learn);
+          settled.current = settleLearnLanguage(learn);
           setIntroContinued(true);
         }}
         onOpened={() => {
           setPhase("inside");
           // A page of the app was built before there was a language: once the choice is saved it is asked
           // for again, so its translations come in that language.
-          if (firstVisit === "no") void waitForLocaleCookie().then(() => router.refresh());
+          if (firstVisit === "no")
+            void Promise.all([waitForLocaleCookie(), settled.current]).then(() => router.refresh());
         }}
       />
     );
   }
 
   if (mine) {
-    if (phase === "inside") return firstVisit === "yes" ? <Steps fromDoor /> : <Cover />;
+    if (phase === "inside")
+      return firstVisit === "yes" ? <Steps fromDoor learn={learn} /> : <Cover />;
     if (!unfinished) return null;
-    return firstVisit === "yes" ? <Steps fromDoor={false} /> : <Cover />;
+    return firstVisit === "yes" ? <Steps fromDoor={false} learn={learn} /> : <Cover />;
   }
   // The answer to «who gets it» is still on its way behind a door already open.
   if (phase === "inside" && firstVisit === "maybe") return <Cover />;

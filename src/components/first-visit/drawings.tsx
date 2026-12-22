@@ -7,6 +7,8 @@ import {
   SPARK_EYES,
   SPARK_PINK,
 } from "@/components/spark/geometry";
+import type { SupportLocale } from "@/lib/i18n/locales";
+import type { TargetLanguage } from "@/lib/learn-language";
 import type { ObjectName } from "@/lib/first-visit/content";
 import { cn } from "@/lib/utils";
 
@@ -235,4 +237,20 @@ export function ObjectDrawing({ name }: { name: ObjectName }) {
       {OBJECT_DRAWINGS[name]}
     </svg>
   );
+}
+
+/** The flag beside a language: files of ours, so the first screen's own HTML stays small. */
+export function Flag({ of }: { of: SupportLocale | TargetLanguage }) {
+  return (
+    <span className={styles.flag} aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element -- a small SVG of our own, nothing to optimise */}
+      <img src={`/first-visit/flag-${of}.svg`} alt="" width={48} height={36} draggable={false} />
+    </span>
+  );
+}
+
+/** A cover or a story's picture from public/first-visit. */
+export function Picture({ file, title = "" }: { file: string; title?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element -- already small, and never on the first screen
+  return <img src={`/first-visit/${file}`} alt={title} draggable={false} />;
 }

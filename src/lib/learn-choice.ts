@@ -90,3 +90,20 @@ export function rememberLearnChoice(language: TargetLanguage): void {
   }
   notify();
 }
+
+/**
+ * The language standing on the first screen is the visitor's answer (see first-visit/opening.tsx): kept
+ * here, and on the server, which opens the site in it. English is what the server assumes of a browser it
+ * knows nothing about, so only a visitor who has or had German costs a request. Never rejects.
+ */
+export async function settleLearnLanguage(language: TargetLanguage): Promise<void> {
+  const before = readLang();
+  finishLearnStep(language);
+  if (language === "en" && before !== "de") return;
+  await fetch("/api/learn-language", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ language, asked: true }),
+    keepalive: true,
+  }).catch(() => undefined);
+}
