@@ -25,3 +25,13 @@ export function canOpenWordGroup(
   }
   return false;
 }
+
+/**
+ * The statuses the unpublished-topics read asks for. English: drafts alone. German (ids de-..., permission
+ * germanTrack): drafts AND published ones, because the permission, not the status, opens a German topic.
+ * Asking for drafts alone emptied the German Words page for everyone when the topics were set to
+ * published in the table; archived ones stay out.
+ */
+export function unlistedTopicStatuses(language: "en" | "de"): Array<"draft" | "published"> {
+  return language === "de" ? ["draft", "published"] : ["draft"];
+}
