@@ -247,6 +247,26 @@
   width: 20px;
   height: 20px;
 }
+/* The first screen's one big button, and the quiet way under it. */
+.buttonBig {
+  min-height: 66px;
+  border-radius: 17px;
+  font-size: 19px;
+}
+.buttonBig .googleIcon {
+  width: 26px;
+  height: 26px;
+}
+.startLink {
+  min-height: 44px;
+  padding: 0 14px;
+  color: #dfe1e7;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: #6d707b;
+  text-underline-offset: 6px;
+}
 .pair {
   display: grid;
   grid-template-columns: 1.7fr 1fr;
@@ -315,6 +335,41 @@
 .sheet .button {
   max-width: none;
   margin-top: 10px;
+}
+.byHand {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 4px;
+  counter-reset: step;
+}
+.byHand li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--card2);
+  font-size: 16px;
+  text-align: start;
+  counter-increment: step;
+}
+.byHand li::before {
+  content: counter(step);
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--iris);
+  color: var(--on);
+  font-weight: 600;
+  line-height: 26px;
+  text-align: center;
+}
+.byHand svg {
+  display: inline;
+  width: 20px;
+  height: 20px;
+  vertical-align: -4px;
 }
 .options {
   display: grid;
@@ -391,8 +446,10 @@
 }
 .seam {
   --fs: min(34cqw, 58cqh);
+  /* The middle of the word. Where the screen is short it is the middle of what the buttons leave. */
+  --at: 43%;
   --gap: max(7px, calc(var(--fs) * 0.055));
-  --y2: calc(43% + var(--fs) * 0.02);
+  --y2: calc(var(--at) + var(--fs) * 0.02);
   --y1: calc(var(--y2) + var(--fs) * 0.2);
   --y3: calc(var(--y2) - var(--fs) * 0.2);
   position: absolute;
@@ -425,7 +482,7 @@
 }
 .openWord {
   position: absolute;
-  top: 43%;
+  top: var(--at);
   left: 0;
   width: 100%;
   color: var(--ink);
@@ -690,6 +747,13 @@
   font-weight: 500;
   text-align: center;
   opacity: 0.86;
+}
+.frontFoot .gain {
+  margin: 4px 0 -2px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  opacity: 1;
 }
 
 /* ---------- 2. listening ---------- */
@@ -1258,6 +1322,9 @@
   }
 }
 @container (max-height: 700px) {
+  .seam {
+    --at: calc(50% - 119px - var(--fs) * 0.035);
+  }
   .head,
   .frontHead {
     height: 62px;
@@ -1280,6 +1347,9 @@
   }
   .button {
     min-height: 50px;
+  }
+  .buttonBig {
+    min-height: 60px;
   }
   .cardTop {
     min-height: 48px;
@@ -1351,6 +1421,10 @@
 
 /* ---------- laptop ---------- */
 @container (min-width: 760px) {
+  .seam {
+    --fs: min(34cqw, 58cqh, calc((100cqh - 440px) * 1.1));
+    --at: calc(50% - 118px - var(--fs) * 0.035);
+  }
   .head,
   .frontHead {
     height: 84px;
@@ -1376,18 +1450,22 @@
     font-size: 18px;
   }
   .frontFoot {
-    flex-flow: row wrap;
-    justify-content: center;
     gap: 16px;
     padding-bottom: 38px;
   }
   .frontFoot p {
-    flex-basis: 100%;
     margin-bottom: 0;
     font-size: 19px;
   }
-  .frontFoot .button {
-    width: 270px;
+  .frontFoot .gain {
+    margin: 0 0 -6px;
+    font-size: 17px;
+  }
+  .frontFoot .buttonBig {
+    width: 400px;
+  }
+  .frontFoot .startLink {
+    margin-top: -6px;
   }
   .twoLanguages {
     max-width: 556px;
@@ -1562,6 +1640,20 @@
   }
 }
 @container (min-width: 760px) and (max-height: 520px) {
+  .seam {
+    --fs: min(34cqw, calc((100cqh - 206px) * 1.05));
+    --at: calc(50% - 45px - var(--fs) * 0.035);
+  }
+  .frontFoot {
+    flex-flow: row wrap;
+    justify-content: center;
+  }
+  .frontFoot p {
+    flex-basis: 100%;
+  }
+  .frontFoot .gain {
+    display: none;
+  }
   .twoLanguages {
     max-width: 330px;
   }
@@ -1574,11 +1666,15 @@
     height: 21px;
     border-radius: 5px;
   }
-  .frontFoot .button {
-    width: 198px;
+  .frontFoot .buttonBig {
+    width: 250px;
     padding: 0 10px;
-    font-size: 15px;
+    border-radius: 15px;
+    font-size: 16px;
     white-space: nowrap;
+  }
+  .frontFoot .startLink {
+    margin: 0 30%;
   }
   .head,
   .frontHead {

@@ -1,4 +1,5 @@
 import type { SupportLocale } from "@/lib/i18n/locales";
+import type { EmbeddedApp } from "@/lib/in-app-strip/exit";
 import type { TargetLanguage } from "@/lib/learn-language";
 import type { Tier } from "@/lib/level-test/engine";
 
@@ -35,7 +36,9 @@ export const FIVE_WORDS: Readonly<Record<TargetLanguage, readonly VisitWord[]>> 
 
 export interface OpeningTexts {
   hint: string;
-  /** The button and the staircase do the same. */
+  /** What an account is for, over Google's button. */
+  gain: string;
+  /** The quiet way in, without an account: the same as a touch on the staircase. */
   go: string;
   google: string;
   signIn: string;
@@ -48,12 +51,24 @@ export interface OpeningTexts {
   askLearn: string;
   names: Readonly<Record<TargetLanguage, string>>;
   holds: Readonly<Record<TargetLanguage, string>>;
+  /** Inside an app's own browser, when Google was touched and no other browser opened. */
+  stuck: {
+    title: (app: string) => string;
+    apps: Readonly<Record<EmbeddedApp, string>>;
+    /** {menu} is the app's three dots. */
+    menu: string;
+    choose: string;
+    copy: string;
+    copied: string;
+    email: string;
+  };
 }
 
 export const OPENING: Readonly<Record<SupportLocale, OpeningTexts>> = {
   ar: {
     hint: "المس الدرج لينفتح",
-    go: "افتح الموقع مجاناً",
+    gain: "احفظ تقدّمك وأكمل من أي جهاز",
+    go: "ابدأ بدون تسجيل",
     google: "المتابعة عبر Google",
     signIn: "دخول",
     means: { en: "يفتح", de: "مفتوح" },
@@ -63,10 +78,20 @@ export const OPENING: Readonly<Record<SupportLocale, OpeningTexts>> = {
     askLearn: "ماذا تريد أن تتعلّم؟",
     names: { en: "الإنجليزية", de: "الألمانية" },
     holds: { en: "قصص ومسلسلات وفيديو", de: "قصص ونصوص وقواعد" },
+    stuck: {
+      title: (app) => `لا يفتح Google داخل ${app}`,
+      apps: { instagram: "إنستغرام", facebook: "فيسبوك", tiktok: "تيك توك" },
+      menu: "اضغط {menu} في أعلى الشاشة",
+      choose: "اختر «فتح في المتصفح»، ثم اضغط Google هناك",
+      copy: "انسخ الرابط",
+      copied: "تم النسخ، الصقه في متصفحك",
+      email: "أو أنشئ حساباً بالبريد هنا",
+    },
   },
   es: {
     hint: "Toca la escalera para abrir",
-    go: "Abrir gratis",
+    gain: "Guarda tu progreso y sigue donde quieras",
+    go: "Empezar sin registrarme",
     google: "Continuar con Google",
     signIn: "Entrar",
     means: { en: "abrir", de: "abierto" },
@@ -76,10 +101,20 @@ export const OPENING: Readonly<Record<SupportLocale, OpeningTexts>> = {
     askLearn: "¿Qué quieres aprender?",
     names: { en: "Inglés", de: "Alemán" },
     holds: { en: "Historias, series y vídeos", de: "Historias, textos y gramática" },
+    stuck: {
+      title: (app) => `Google no se abre dentro de ${app}`,
+      apps: { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok" },
+      menu: "Toca {menu} en la parte superior",
+      choose: "Elige «Abrir en el navegador» y toca Google allí",
+      copy: "Copiar el enlace",
+      copied: "Copiado: pégalo en tu navegador",
+      email: "O crea una cuenta con tu correo aquí",
+    },
   },
   tr: {
     hint: "Açmak için merdivene dokun",
-    go: "Ücretsiz aç",
+    gain: "İlerlemeni kaydet, her cihazda devam et",
+    go: "Kayıt olmadan başla",
     google: "Google ile devam et",
     signIn: "Giriş",
     means: { en: "açmak", de: "açık" },
@@ -89,6 +124,15 @@ export const OPENING: Readonly<Record<SupportLocale, OpeningTexts>> = {
     askLearn: "Ne öğrenmek istiyorsun?",
     names: { en: "İngilizce", de: "Almanca" },
     holds: { en: "Hikâye, dizi ve video", de: "Hikâye, metin ve dil bilgisi" },
+    stuck: {
+      title: (app) => `Google, ${app} içinde açılmıyor`,
+      apps: { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok" },
+      menu: "Ekranın üstündeki {menu} simgesine dokun",
+      choose: "“Tarayıcıda aç”ı seç, sonra orada Google'a dokun",
+      copy: "Bağlantıyı kopyala",
+      copied: "Kopyalandı, tarayıcına yapıştır",
+      email: "Ya da burada e-postayla hesap aç",
+    },
   },
 };
 
@@ -99,6 +143,8 @@ export const VISIT = {
     ask: ["اسمع، ثم المس ما سمعته", "انفتح. واحدة أخرى", "واحدة أخيرة", "فهمت ثلاث كلمات بأذنك"],
     wrong: (word: string) => `هذا اسمه ${word}`,
     again: "اسمع مرة ثانية",
+    /** The page came back from signing in, and no browser lets it speak before a touch. */
+    first: "المس الأعمدة لتسمع أول كلمة",
     hint: "المس الأعمدة لتسمع مرة ثانية",
   },
   level: {
@@ -143,6 +189,9 @@ export const VISIT = {
     google: "المتابعة عبر Google",
     email: "بالبريد",
     later: "لاحقاً",
+    /** For someone who already has an account. */
+    kept: (series: string) => `مكانك محفوظ في «${series}»`,
+    go: "أكمل إلى الموقع",
   },
 } as const;
 

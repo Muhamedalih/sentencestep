@@ -36,6 +36,13 @@ export function safeNextPath(next: FormDataEntryValue | string | null): string {
 }
 
 /**
+ * Where an account made just now goes: /learn, asking for the first visit it has not had (see
+ * first-visit/account-visit.tsx). Anywhere else the learner was on the way to stays as it is.
+ */
+export const NEW_ACCOUNT_PATH = "/learn?visit=1";
+export const newAccountPath = (next: string) => (next === "/learn" ? NEW_ACCOUNT_PATH : next);
+
+/**
  * The sign-in or sign-up page, carrying `next` along only when it points
  * somewhere other than the default (/learn), so every plain link keeps exactly
  * the address it had. Lets a learner who is sent to sign in or create an

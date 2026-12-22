@@ -3,6 +3,7 @@ import type { GateSource } from "@/lib/billing/gate-source";
 import type { PlanId, PricingTier } from "@/lib/billing/plans";
 import type { FirstRunVariant, OnboardingStep } from "@/lib/first-run/variant";
 import type { HybridMoment } from "@/lib/hybrid/moments";
+import type { EmbeddedApp } from "@/lib/in-app-strip/exit";
 import type { StripPage, StripPlatform } from "@/lib/in-app-strip/strip";
 import type { OpenerStep, OpenerVariant } from "@/lib/opener/shared";
 import type { SessionEndAction } from "@/lib/session-end/action-names";
@@ -313,6 +314,17 @@ export type AnalyticsEvent =
       category: "AUTH";
       /** The visitor tapped the strip's "copy link" button and the link was copied. */
       properties: { app: InAppBrowser; platform: StripPlatform; page: StripPage; bucket?: number };
+    }
+  | {
+      name: "APP_EXIT";
+      category: "AUTH";
+      /** Out of an app's built-in browser (see in-app-strip/exit.ts): `tried` the first screen tried to open the visitor's own browser, by itself or because Google was `tapped`; `arrived` that browser opened the site. Arrived over tried, per app and platform, is how often it works. */
+      properties: {
+        step: "tried" | "arrived";
+        app: EmbeddedApp;
+        platform: StripPlatform;
+        tapped: boolean;
+      };
     }
   | {
       name: "SEASON_TWO_REMIND_ASKED";

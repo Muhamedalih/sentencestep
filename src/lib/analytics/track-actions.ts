@@ -6,6 +6,7 @@ import { completedEvent, startedEvent } from "@/lib/analytics/events";
 import { track } from "@/lib/analytics/track";
 import { getLessonById } from "@/lib/content";
 import { isFirstRunVariant, isOnboardingStep } from "@/lib/first-run/variant";
+import { isEmbeddedApp } from "@/lib/in-app-strip/exit";
 import { isInAppBrowserName, isStripPage, isStripPlatform } from "@/lib/in-app-strip/strip";
 import {
   isOpenerLessonId,
@@ -230,6 +231,27 @@ export async function trackInAppStripAction(details: {
   } else if (kind === "copy") {
     await track({ name: "IN_APP_STRIP_COPY_CLICKED", category: "AUTH", properties: base }, userId);
   }
+}
+
+/** Called when the site tries to open the visitor's own browser from inside an app, and when that browser opens it (see APP_EXIT). Re-validated like the strip's above. */
+export async function trackAppExitAction(details: {
+  step: string;
+  app: string;
+  platform: string;
+  tapped: boolean;
+}): Promise<void> {
+  const { step, app, platform } = details;
+  if (step !== "tried" && step !== "arrived") return;
+  if (!isEmbeddedApp(app) || !isStripPlatform(platform)) return;
+  const user = await getCurrentUser();
+  await track(
+    {
+      name: "APP_EXIT",
+      category: "AUTH",
+      properties: { step, app, platform, tapped: details.tapped === true },
+    },
+    user?.id ?? null,
+  );
 }
 
 /**

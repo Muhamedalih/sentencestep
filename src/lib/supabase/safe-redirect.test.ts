@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { authPageHref, safeNextPath } from "./safe-redirect";
+import { authPageHref, newAccountPath, safeNextPath } from "./safe-redirect";
 
 test("safeNextPath: a real same-origin path is passed through unchanged", () => {
   assert.equal(safeNextPath("/learn/normal/normal-3"), "/learn/normal/normal-3");
@@ -85,4 +85,10 @@ test("authPageHref: what it builds survives a trip through the page's own query 
   assert.equal(safeNextPath(next), next);
   const inner = new URL(String(next), "https://sentencestep.com").searchParams.get("next");
   assert.equal(inner, "/learn/normal/normal-7");
+});
+
+test("newAccountPath: a new account gets its first visit, unless it was on the way somewhere", () => {
+  assert.equal(newAccountPath("/learn"), "/learn?visit=1");
+  assert.equal(newAccountPath("/learn?tier=3"), "/learn?tier=3");
+  assert.equal(newAccountPath("/upgrade"), "/upgrade");
 });
