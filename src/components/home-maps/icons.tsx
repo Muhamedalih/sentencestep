@@ -9,6 +9,7 @@ const PATHS = {
   ),
   words: <path d="M4 6h10M4 12h16M4 18h12" />,
   check: <path d="M5 12.5l4.5 4.5L19 7" />,
+  skip: <path d="M5 7l5 5-5 5M12 7l5 5-5 5" />,
   lock: (
     <>
       <rect x="5" y="11" width="14" height="10" rx="2" />
@@ -49,7 +50,7 @@ export function MapIcon({ name, size = 20 }: { name: MapIconName; size?: number 
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={name === "check" ? 3.2 : 2}
+      strokeWidth={name === "check" ? 3.2 : name === "skip" ? 2.8 : 2}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

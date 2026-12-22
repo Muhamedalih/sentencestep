@@ -1,15 +1,26 @@
 "use client";
 
 import { jumpOffer as oneRoadEasy, markJumpOffered } from "@/lib/core-1000/easy-rounds";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  startTransition,
+} from "react";
 import Link from "next/link";
 
-import { MapIcon } from "@/components/home-maps/icons";
 import mapStyles from "@/components/home-maps/home-maps.module.css";
+import type { StopState } from "@/components/home-maps/path-items";
+import { PathSheet } from "@/components/home-maps/words-path";
+import path from "@/components/home-maps/words-path.module.css";
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { LevelTestHost, useLevelTestOpen } from "@/components/level-test/level-test-host";
+import { TopicPicture } from "@/components/words/map/map-parts";
 import {
   CORE,
   CORE_WORDS,
@@ -17,26 +28,22 @@ import {
   currentStage,
   knownCoreWords,
   knownInStage,
-  stageSets,
-  type CoreSetView,
-  type CoreStage,
+  type CorePart,
 } from "@/lib/core-1000/model";
 import {
   BOX_STAGES,
   boxOfStage,
   layoutRoad,
+  learnedOnRoad,
+  partPlaces,
+  placeNow,
   roadStops,
   stationCounts,
   withCoreTwins,
-  type RoadBox,
-  type RoadStop,
-  type Station,
+  type RoadPlace,
 } from "@/lib/core-1000/one-road";
-import { freeStrings } from "@/lib/core-1000/free-strings";
 import { roadStrings } from "@/lib/core-1000/road-strings";
-import { coreStrings, pctText } from "@/lib/core-1000/strings";
-import { stopHref, type StopState } from "@/components/home-maps/path-items";
-import { cefrLevelCode } from "@/lib/levels";
+import { coreStrings } from "@/lib/core-1000/strings";
 import { splitParts } from "@/lib/word-ladder/parts";
 import type { MapWordStops } from "@/lib/word-stops/load";
 import { readLocalStops, stopKey, type LocalStops } from "@/lib/word-stops/local";
@@ -44,310 +51,14 @@ import type { WordGroupSummary } from "@/types/word-lists";
 
 import { CoreFinish } from "./core-finish";
 import { CorePlacement } from "./core-placement";
-import { CoreSheet } from "./core-sheet";
+import styles from "./core.module.css";
 import { FreeViewSwitch, useFreeStart } from "./free-start";
 import { ReviewCardSlot } from "./review-card";
-import { StageRow, boxNote, stageRowState } from "./stage-row";
-import styles from "./core.module.css";
+import { RoadPart, type PartStop, type PartTopic } from "./road-part";
+import { PartListSheet, SetSheet } from "./road-sheets";
+import { RoadTop } from "./road-top";
 import { useCoreProgress } from "./use-core-progress";
-
-/** The road's frame and its sway, as on the stage path of «الأساس» (359 wide). */
-const WIDTH = 359;
-const SWAY = [180, 258, 288, 258, 180, 102, 72, 102];
-const STEP = 92;
-const PART_ROOM = 66;
-const NOW_ROOM = 46;
-const FIRST = 58;
-const END_ROOM = 70;
-const STATION_GAP = 40;
-const STATION_WIDTH = 134;
-const pct = (x: number) => `${((x / WIDTH) * 100).toFixed(2)}%`;
-const SHOWN_BOX_KEY = "ss.wordsRoad.box";
-
-/** A colour for each stage's picture square (the banner), as in the mock-up. */
-const STAGE_TONES = [
-  "#7fb3d5",
-  "#a99ae0",
-  "#e3a0a0",
-  "#9ccf9f",
-  "#d6b48a",
-  "#c9a27a",
-  "#8ec5c0",
-  "#e0a3c8",
-  "#b5c98a",
-  "#a0aee3",
-];
-/** Picture squares of stations: a soft colour from the topic id. */
-const STATION_TONES = ["#c9a27a", "#e3a0a0", "#9ccf9f", "#a99ae0", "#d6b48a", "#8ec5c0", "#e0a3c8"];
-function toneOf(id: string): string {
-  let hash = 0;
-  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return STATION_TONES[hash % STATION_TONES.length]!;
-}
-
-function SmallRing({ value }: { value: number }) {
-  const r = 21;
-  const length = 2 * Math.PI * r;
-  return (
-    <div className={styles.rring}>
-      <svg width="50" height="50" viewBox="0 0 50 50" aria-hidden="true">
-        <circle cx="25" cy="25" r={r} stroke="var(--c-ring-track)" strokeWidth="5" fill="none" />
-        <circle
-          cx="25"
-          cy="25"
-          r={r}
-          stroke="var(--c-blue)"
-          strokeWidth="5"
-          fill="none"
-          strokeLinecap="round"
-          strokeDasharray={length}
-          strokeDashoffset={length * (1 - value / 100)}
-        />
-      </svg>
-      <b>{Math.round(value)}%</b>
-    </div>
-  );
-}
-
-/** A set counted without being studied (the level check or a jump): two arrows over it, not a tick. */
-function SkipMark() {
-  return (
-    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M5 7l5 5-5 5M12 7l5 5-5 5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-/** "skipped" (permission levelTest): every word counted by the level test, not all of them studied. */
-type StationState = "done" | "skipped" | "open" | "later";
-
-interface PlacedStation extends Station {
-  title: string;
-  /** The set it stands beside on the road (moved on when two topics want the same set). */
-  at: number;
-  state: StationState;
-  known: number;
-  total: number;
-}
-
-/** One stage of the road: its sets, the stations beside them and a grammar stop after each part. */
-function StageRoad({
-  views,
-  stations,
-  stops,
-  stopState,
-  onPick,
-  onStation,
-  freeFirst = false,
-}: {
-  views: CoreSetView[];
-  stations: PlacedStation[];
-  stops: RoadStop[];
-  stopState: (stop: RoadStop) => StopState;
-  onPick: (view: CoreSetView) => void;
-  onStation: (station: PlacedStation) => void;
-  /** The stage is locked but its first set is free (permission wordsFreeStart). */
-  freeFirst?: boolean;
-}) {
-  const { locale } = useLocale();
-  const s = coreStrings(locale);
-  const r = roadStrings(locale);
-  const ar = locale === "ar";
-  const nowRef = useRef<HTMLButtonElement>(null);
-
-  let y = FIRST;
-  const places = views.map((view, index) => {
-    if (index > 0) y += STEP + (view.set.n === 1 ? PART_ROOM : 0);
-    if (view.state === "now") y += NOW_ROOM;
-    return { x: SWAY[index % SWAY.length]!, y };
-  });
-  const height = (places.at(-1)?.y ?? 0) + END_ROOM;
-  const nowAt = views.findIndex((view) => view.state === "now");
-  const allLit = views.every((view) => view.state === "done" || view.state === "auto");
-  const litTo = nowAt === -1 ? (allLit ? views.length - 1 : 0) : nowAt;
-  const points = places.map((p) => `${p.x} ${p.y}`);
-  const track = `M${points.join(" L")}`;
-  const lit = litTo > 0 ? `M${points.slice(0, litTo + 1).join(" L")}` : null;
-
-  useEffect(() => {
-    const node = nowRef.current;
-    if (!node) return;
-    const box = node.getBoundingClientRect();
-    if (box.top > window.innerHeight * 0.8) node.scrollIntoView({ block: "center" });
-  }, []);
-
-  return (
-    <div className={styles.path} style={{ height }}>
-      <svg
-        className={styles.track}
-        viewBox={`0 0 ${WIDTH} ${height}`}
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path
-          d={track}
-          stroke="var(--c-track)"
-          strokeWidth="12"
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          vectorEffect="non-scaling-stroke"
-        />
-        {lit && (
-          <path
-            d={lit}
-            stroke="#2f7d4a"
-            strokeWidth="12"
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        )}
-      </svg>
-
-      {stations.map((station) => {
-        const index = station.at - 1;
-        const { x, y: top } = places[index]!;
-        // The station stands on the side of the node with more room.
-        const left = x >= WIDTH / 2;
-        const edge = left ? x - STATION_GAP : x + STATION_GAP;
-        const cardLeft = left ? edge - STATION_WIDTH : edge;
-        return (
-          <span key={station.topicId}>
-            <i
-              className={styles.stLink}
-              data-state={station.state === "skipped" ? "open" : station.state}
-              style={{
-                left: pct(Math.min(x, edge)),
-                width: pct(Math.abs(edge - x)),
-                top,
-              }}
-              aria-hidden="true"
-            />
-            <button
-              type="button"
-              className={styles.station}
-              data-state={station.state === "skipped" ? "open" : station.state}
-              style={{ left: pct(cardLeft), top, width: STATION_WIDTH }}
-              dir={ar ? "rtl" : "ltr"}
-              onClick={() => onStation(station)}
-            >
-              <span className={styles.pic} style={{ background: toneOf(station.topicId) }} />
-              <span className={styles.stTx}>
-                <b>{station.title}</b>
-                <small>
-                  {station.state === "done"
-                    ? r.stationDone
-                    : station.state === "skipped"
-                      ? r.stationSkipped
-                      : station.state === "open"
-                        ? r.stationKnow(station.known, station.total)
-                        : r.stationAfter(views[index]!.set.index)}
-                </small>
-              </span>
-            </button>
-          </span>
-        );
-      })}
-
-      {stops.map((stop) => {
-        // Between the part's last set and the next part's first, or after the stage's last set.
-        const last = stop.afterPart * 5 - 1;
-        const a = places[last]!;
-        const b = places[last + 1];
-        const x = b ? (a.x + b.x) / 2 : a.x;
-        const top = b ? a.y + (STEP + PART_ROOM) / 2 : a.y + END_ROOM * 0.62;
-        const state = stopState(stop);
-        const label = `${r.grammar} ${stop.afterPart}`;
-        const inner = (
-          <span className={styles.gr} data-state={state}>
-            <span>{state === "done" ? <MapIcon name="check" size={16} /> : ar ? "ق" : "G"}</span>
-          </span>
-        );
-        return state === "off" ? (
-          <span
-            key={`${stop.topicId}:${stop.n}`}
-            className={styles.grAt}
-            style={{ left: pct(x), top }}
-            aria-label={label}
-          >
-            {inner}
-          </span>
-        ) : (
-          <Link
-            key={`${stop.topicId}:${stop.n}`}
-            href={stopHref(stop.topicId, stop.n)}
-            prefetch={false}
-            className={styles.grAt}
-            style={{ left: pct(x), top }}
-            aria-label={label}
-          >
-            {inner}
-          </Link>
-        );
-      })}
-
-      {views.map((view, index) => {
-        const { x, y: top } = places[index]!;
-        const { set, state } = view;
-        return (
-          <span key={`${set.part}-${set.n}`}>
-            <button
-              ref={state === "now" ? nowRef : undefined}
-              type="button"
-              className={styles.n}
-              data-state={state}
-              style={{ left: pct(x), top }}
-              title={set.words.map((word) => word.word).join(", ")}
-              aria-label={`${s.sheetTitle(set.stage, set.part, set.n)}: ${set.words
-                .map((word) => word.word)
-                .join(", ")}`}
-              onClick={() => onPick(view)}
-            >
-              {state === "auto" ? (
-                // Counted by the level check or a jump, not studied: a skip mark, not a tick.
-                <SkipMark />
-              ) : state === "done" ? (
-                <MapIcon name="check" size={26} />
-              ) : state === "now" ? (
-                <span className={styles.nw}>{set.index}</span>
-              ) : state === "locked" ? (
-                <MapIcon name="lock" size={22} />
-              ) : (
-                set.index
-              )}
-              {view.fromTopics > 0 && state !== "auto" && state !== "locked" && (
-                <em>{view.fromTopics}✓</em>
-              )}
-            </button>
-            {state === "now" && (
-              <span
-                className={styles.bubble}
-                style={{ left: pct(x), top: top - 50 }}
-                dir={ar ? "rtl" : "ltr"}
-              >
-                {freeFirst
-                  ? freeStrings(locale).bubble
-                  : view.fresh.length < set.words.length - view.fromTopics
-                    ? s.bubbleGoOn
-                    : s.bubbleStart}
-                <small>{s.setWords(view.fresh.length)}</small>
-              </span>
-            )}
-          </span>
-        );
-      })}
-    </div>
-  );
-}
+import road from "./words-road.module.css";
 
 /** The sheet a station opens: what of its topic is known, what comes later on the road, what is its own. */
 function StationSheet({
@@ -390,7 +101,11 @@ function StationSheet({
       <div className={styles.sheet} role="dialog" aria-modal="true" dir={ar ? "rtl" : "ltr"}>
         <div className={styles.grab} />
         <div className={styles.sh}>
-          <span className={styles.pic} style={{ background: toneOf(group.id) }} />
+          <span className={path.sheetCover}>
+            <TopicPicture
+              topic={{ title: group.title, level: group.level, coverUrl: group.coverUrl ?? null }}
+            />
+          </span>
           <div>
             <h3>{r.stationTitle(ar ? group.titleAr || group.title : group.title)}</h3>
             <div className={styles.sub}>
@@ -449,11 +164,12 @@ const CORE_TWIN_IDS: ReadonlySet<string> = new Set(CORE_WORDS.flatMap((word) => 
 
 /**
  * The words tab of the phone's Home as one road (permission wordsOneRoad, with core1000), after
- * reports/words-link-mockup-2026-12-20/map.html: the level boxes (A1–A2: stages 1–4, B1: 5–8, B2: 9–10),
- * a ring with how much of our stories the learner understands, then each stage of the box as a banner
- * and its winding road of 20 sets of five, every topic a station beside the set of the stage it shares
- * the most words with, and a grammar stop after each part. A word known in one place is ticked in the
- * other. The level check is offered by itself on the first visit, once.
+ * reports/words-map-mockup-2026-12-22: the ten stages of «الأساس» on one winding road in the look of the
+ * older words path, each stage four parts of five sets of five words. It always opens on the learner's
+ * own set. What came before stays whole above it: green where they studied, iris with two arrows where the
+ * level test counted it. Every topic is a small picture at the end of the part it shares the most words
+ * with; a word known in one place is ticked in the other. The level test is offered by itself on the first visit,
+ * once.
  */
 export function WordsRoad({
   groups,
@@ -477,8 +193,6 @@ export function WordsRoad({
   const dir = ar ? "rtl" : "ltr";
   const { rollouts } = useFeatures();
   const userId = useAuthUserId();
-  // The picked box is this learner's, not the next one's on the same phone.
-  const boxKey = `${SHOWN_BOX_KEY}:${userId ?? "guest"}`;
   const progress = useCoreProgress({ fromSession: true });
   const { isLoaded, known, local, setLocal } = progress;
   // Both ways: a core word known ticks its topic twins, and a topic word ticks the core word.
@@ -486,8 +200,8 @@ export function WordsRoad({
     () => new Set(withCoreTwins([...progress.completed], local.passed)),
     [progress.completed, local.passed],
   );
-  // Permission levelTest: what was really learned, with nothing counted by a test.
   const testOpen = useLevelTestOpen();
+  // What was really learned, with nothing counted by a test.
   const studied = useMemo(() => knownCoreWords(progress.completed, 0), [progress.completed]);
   const studiedTopics = useMemo(
     () => new Set(withCoreTwins([...progress.completed], 0)),
@@ -496,8 +210,8 @@ export function WordsRoad({
 
   const layout = useMemo(() => layoutRoad(groups), [groups]);
   const byId = useMemo(() => new Map(groups.map((group) => [group.id, group])), [groups]);
-  const mine = currentStage(known);
-  const mineN = mine?.n ?? CORE.length + 1;
+  const mine = useMemo(() => placeNow(known), [known]);
+  const mineN = mine?.stage ?? CORE.length + 1;
   const { free, start: startFree } = useFreeStart({
     isPremiumUser,
     isLoaded,
@@ -507,37 +221,17 @@ export function WordsRoad({
     completed: progress.completed,
   });
 
-  const [box, setBoxState] = useState<RoadBox | null>(null);
-  useEffect(() => {
-    if (!isLoaded || box !== null) return;
-    let kept: number | null = null;
-    try {
-      kept = Number(window.sessionStorage.getItem(boxKey));
-    } catch {
-      // No storage: the learner's own box.
-    }
-    setBoxState(kept === 1 || kept === 2 || kept === 3 ? kept : boxOfStage(Math.min(mineN, 10)));
-  }, [isLoaded, box, mineN, boxKey]);
-  const setBox = (next: RoadBox) => {
-    setBoxState(next);
-    try {
-      window.sessionStorage.setItem(boxKey, String(next));
-    } catch {
-      // The pick then lasts until the page is left.
-    }
-  };
-
   const [stops, setStops] = useState<LocalStops>({ done: [], skipped: [] });
   useEffect(() => setStops(readLocalStops()), []);
   const metRules = useMemo(() => new Set(wordStops?.met ?? []), [wordStops]);
 
-  const [picked, setPicked] = useState<CoreSetView | null>(null);
+  const [picked, setPicked] = useState<{ part: CorePart; place: RoadPlace } | null>(null);
+  const [listed, setListed] = useState<CorePart | null>(null);
+  const [stop, setStop] = useState<PartStop | null>(null);
   const [station, setStation] = useState<{ id: string; stage: number | null } | null>(null);
   const [asking, setAsking] = useState(false);
   const [placing, setPlacing] = useState(false);
   const [testing, setTesting] = useState(false);
-  /** Permission levelTest: the stage whose road is open under its row. */
-  const [openStage, setOpenStage] = useState<number | null>(null);
   // A counted stage's quick check (option C): it stays counted, or comes back onto the road.
   const [checking, setChecking] = useState<number | null>(null);
   // The learner's own stage can be jumped (Step 2, «stay in level»): 9 of 10 counts it for them.
@@ -547,6 +241,20 @@ export function WordsRoad({
   const [finish, setFinish] = useState<{ stage: number; before: number; after: number } | null>(
     null,
   );
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const toMineRef = useRef<() => void>(() => undefined);
+  const registerToMine = useCallback((toMine: () => void) => {
+    toMineRef.current = toMine;
+  }, []);
+  const toMine = useCallback(() => toMineRef.current(), []);
+
+  // The road down to the learner's own stage is drawn first; the stages after it right behind it, out
+  // of the way of the tap that opened the tab.
+  const [whole, setWhole] = useState(false);
+  useEffect(() => {
+    if (isLoaded && !whole) startTransition(() => setWhole(true));
+  }, [isLoaded, whole]);
 
   // Once the progress is known: a stage finished and not celebrated yet opens its finish; a learner
   // with no level check result (on the account, or in this browser for a guest) is offered the check,
@@ -582,69 +290,76 @@ export function WordsRoad({
     else if (oneRoadEasy(userId)) setEasyOffer(oneRoadEasy(userId));
   }, [isLoaded, known, progress.completed, local, setLocal, userId, testOpen]);
 
-  if (!isLoaded || box === null) return <div className={mapStyles.band} aria-hidden="true" />;
+  if (!isLoaded) return <div className={mapStyles.band} aria-hidden="true" />;
 
-  const stages = BOX_STAGES[box].map((n) => CORE[n - 1]!);
-  const boxWords = stages.reduce((n, stage) => n + stage.words.length, 0);
-  const coverage = coverageOf(known);
-
-  const placeStations = (stage: CoreStage): PlacedStation[] => {
-    const taken = new Set<number>();
-    return (layout.byStage.get(stage.n) ?? []).flatMap((one) => {
-      const group = byId.get(one.topicId);
-      if (!group) return [];
-      let at = one.afterSet;
-      while (taken.has(at) && at < 20) at += 1;
-      while (taken.has(at) && at > 1) at -= 1;
-      taken.add(at);
-      const counts = stationCounts(group.wordIds, completed);
-      const reached = stage.n < mineN || (stage.n === mineN && setIndexNow(stage) >= at);
-      const state: StationState =
-        counts.known === counts.total
-          ? testOpen && stationCounts(group.wordIds, studiedTopics).known < counts.total
-            ? "skipped"
-            : "done"
-          : reached
-            ? "open"
-            : "later";
-      return [
-        {
-          ...one,
-          at,
-          title: ar ? group.titleAr || group.title : group.title,
-          state,
-          known: counts.known,
-          total: counts.total,
-        },
-      ];
-    });
+  const lockedStage = (n: number) => !CORE[n - 1]!.free && !isPremiumUser;
+  const plan = CORE.map((stage) => {
+    const locked = lockedStage(stage.n);
+    const stations = layout.byStage.get(stage.n) ?? [];
+    const box = boxOfStage(stage.n);
+    // The topics that share no word with «الأساس» end their level's last stage.
+    const extras = BOX_STAGES[box].at(-1) === stage.n ? (layout.extras.get(box) ?? []) : [];
+    const ruleStops = wordStops
+      ? roadStops(stations, (id) => wordStops.byTopic[id]?.length ?? 0)
+      : [];
+    return {
+      stage,
+      parts: stage.parts.map((part) => {
+        const places = partPlaces(
+          part,
+          mine,
+          known,
+          studied,
+          locked,
+          locked && free?.stage === stage.n,
+        );
+        const partStops: PartStop[] = ruleStops
+          .filter((one) => one.part === part.n)
+          .map((one) => {
+            const key = stopKey(one.topicId, one.n);
+            const rule = wordStops!.byTopic[one.topicId]![one.n - 1]!;
+            const met = metRules.has(rule.ruleId) || stops.done.includes(key);
+            const reached = places.slice(0, one.after).every((place) => place.fresh.length === 0);
+            const state: StopState = met
+              ? "done"
+              : !reached || locked
+                ? "off"
+                : stops.skipped.includes(key)
+                  ? "skipped"
+                  : "ready";
+            return { ...one, title: rule.title, state };
+          });
+        const ids = [
+          ...stations
+            .filter((one) => Math.ceil(one.afterSet / 5) === part.n)
+            .map((one) => one.topicId),
+          ...(part.n === stage.parts.length ? extras : []),
+        ];
+        const topics: PartTopic[] = ids.flatMap((id) => {
+          const group = byId.get(id);
+          if (!group) return [];
+          const { known: knows, total } = stationCounts(group.wordIds, completed);
+          const learned = stationCounts(group.wordIds, studiedTopics).known;
+          return [
+            {
+              group,
+              title: ar ? group.titleAr || group.title : group.title,
+              state: knows < total ? "open" : learned < total ? "skipped" : "done",
+            },
+          ];
+        });
+        return { part, places, stops: partStops, topics };
+      }),
+    };
+  });
+  const allParts = plan.flatMap((one) =>
+    one.parts.map(({ part, places }) => ({ stage: part.stage, part: part.n, places })),
+  );
+  const minePlace = plan[mineN - 1]?.parts[mine!.part - 1]?.places[mine!.n - 1] ?? null;
+  const topicTitle = (id: string) => {
+    const group = byId.get(id);
+    return group ? (ar ? group.titleAr || group.title : group.title) : null;
   };
-  /** The set to take now in the learner's stage (1 to 20). */
-  const setIndexNow = (stage: CoreStage) =>
-    stageSets(stage, progress.completed, known, false).find((view) => view.state === "now")?.set
-      .index ?? 20;
-
-  const viewsOf = (stage: CoreStage) => {
-    const locked = !stage.free && !isPremiumUser;
-    const firstFree = locked && stage.n === free?.stage;
-    return stageSets(stage, progress.completed, known, locked, firstFree).map((view) =>
-      view.state === "now" && stage.n !== mineN && !firstFree
-        ? { ...view, state: "next" as const }
-        : view,
-    );
-  };
-
-  const stopStateOf = (stage: CoreStage, views: CoreSetView[]) => (stop: RoadStop) => {
-    const key = stopKey(stop.topicId, stop.n);
-    const rule = wordStops?.byTopic[stop.topicId]?.[stop.n - 1]?.ruleId;
-    if ((rule && metRules.has(rule)) || stops.done.includes(key)) return "done";
-    const partViews = views.filter((view) => view.set.part === stop.afterPart);
-    const partDone = partViews.every((view) => view.state === "done" || view.state === "auto");
-    if (!partDone || (!stage.free && !isPremiumUser)) return "off";
-    return stops.skipped.includes(key) ? "skipped" : "ready";
-  };
-
-  const extras = layout.extras.get(box) ?? [];
 
   const keepResult = (passed: number) => {
     const celebrated = CORE.filter((one) => one.n <= passed).map((one) => one.n);
@@ -654,178 +369,127 @@ export function WordsRoad({
       offeredRoad: true,
       celebrated: [...new Set([...local.celebrated, ...celebrated])],
     });
-    setBox(boxOfStage(Math.min(10, passed + 1)));
   };
+  const testAgain = () => (testOpen ? setTesting(true) : setPlacing(true));
 
   return (
-    <div className={styles.root}>
-      <div className={mapStyles.levels}>
-        {([1, 2, 3] as const).map((one) => {
-          const inBox = BOX_STAGES[one].map((n) => CORE[n - 1]!);
-          return (
-            <button key={one} type="button" aria-pressed={box === one} onClick={() => setBox(one)}>
-              {cefrLevelCode(one)}
-              <small>
-                {testOpen
-                  ? r.box[boxNote(one, inBox, mineN, studied)]
-                  : `${inBox.reduce((n, stage) => n + knownInStage(stage, known), 0)} / ${inBox.reduce(
-                      (n, stage) => n + stage.words.length,
-                      0,
-                    )}`}
-              </small>
+    <div className={styles.root} ref={rootRef}>
+      <RoadTop
+        root={rootRef}
+        mine={mine}
+        learned={learnedOnRoad(progress.completed, studied, groups)}
+        setsDone={allParts.reduce(
+          (n, one) => n + one.places.filter((place) => place.state === "done").length,
+          0,
+        )}
+        parts={allParts}
+        more={(close) => (
+          <>
+            <button
+              type="button"
+              data-line=""
+              onClick={() => {
+                close();
+                testAgain();
+              }}
+            >
+              {r.placeAgain}
             </button>
-          );
-        })}
-      </div>
+            {freeView !== null && <FreeViewSwitch on={freeView} to="words" />}
+          </>
+        )}
+        onStart={() =>
+          mine &&
+          minePlace &&
+          setPicked({ part: CORE[mine.stage - 1]!.parts[mine.part - 1]!, place: minePlace })
+        }
+        registerToMine={registerToMine}
+      />
 
-      <div className={styles.rcard} dir={dir}>
-        <SmallRing value={coverage} />
-        <div>
-          <b>
-            {testOpen
-              ? r.aboutUnderstand(pctText(Math.round(coverage)))
-              : r.understand(pctText(coverage))}
-          </b>
-          <small>{r.boxLine(stages[0]!.n, stages.at(-1)!.n, boxWords)}</small>
-        </div>
-      </div>
+      {plan
+        .filter((one) => whole || one.stage.n <= Math.max(mineN, 1))
+        .map(({ stage, parts }) => (
+          <Fragment key={stage.n}>
+            <div className={road.stage} data-wr-stage={stage.n} dir={dir}>
+              <i />
+              <b>{r.stage(stage.n)}</b>
+              <span>{ar ? stage.titleAr : stage.title}</span>
+              <i />
+            </div>
+            {stage.n <= local.passed && knownInStage(stage, studied) < stage.words.length ? (
+              <div className={road.ask} dir={dir}>
+                {r.stageSkipped}
+                <button type="button" onClick={() => setChecking(stage.n)}>
+                  {r.rowCheck}
+                </button>
+              </div>
+            ) : stage.n === mineN && !lockedStage(stage.n) ? (
+              <div className={road.ask} dir={dir}>
+                {r.rowMine}
+                <button type="button" onClick={() => setJumping(stage.n)}>
+                  {r.jump}
+                </button>
+              </div>
+            ) : null}
+            {parts.map(({ part, places, stops: partStops, topics }) => (
+              <Fragment key={part.n}>
+                {rollouts.wordsReview && mine?.stage === stage.n && mine.part === part.n && (
+                  <div data-wr-lead="">
+                    <ReviewCardSlot topicTitle={topicTitle} />
+                  </div>
+                )}
+                <RoadPart
+                  part={part}
+                  places={places}
+                  stops={partStops}
+                  topics={topics}
+                  onSet={(place) => setPicked({ part, place })}
+                  onList={() => setListed(part)}
+                  onStop={setStop}
+                  onTopic={(topic) => setStation({ id: topic.group.id, stage: stage.n })}
+                />
+              </Fragment>
+            ))}
+          </Fragment>
+        ))}
 
-      {rollouts.wordsReview && (
-        <ReviewCardSlot
-          topicTitle={(id) => {
-            const group = byId.get(id);
-            return group ? (ar ? group.titleAr || group.title : group.title) : null;
-          }}
+      <button type="button" className={styles.again} onClick={testAgain}>
+        {r.placeAgain}
+      </button>
+
+      {picked && (
+        <SetSheet
+          part={picked.part}
+          place={picked.place}
+          studied={studied}
+          free={free}
+          onMine={toMine}
+          onClose={() => setPicked(null)}
         />
       )}
 
-      {testOpen && stages.every((stage) => stageRowState(stage, mineN, studied) === "skipped") && (
-        <p className={styles.rowHint} dir={dir}>
-          {r.skippedHint}
-        </p>
+      {listed && (
+        <PartListSheet
+          part={listed}
+          studied={studied}
+          locked={lockedStage(listed.stage)}
+          onClose={() => setListed(null)}
+        />
       )}
 
-      {stages.map((stage) => {
-        const views = viewsOf(stage);
-        const stations = placeStations(stage);
-        const stageStops = wordStops
-          ? roadStops(stations, (id) => wordStops.byTopic[id]?.length ?? 0)
-          : [];
-        const locked = !stage.free && !isPremiumUser;
-        const freeFirst = locked && stage.n === free?.stage;
-        const road = (
-          <StageRoad
-            views={views}
-            stations={stations}
-            stops={stageStops}
-            stopState={stopStateOf(stage, views)}
-            onPick={setPicked}
-            onStation={(one) => setStation({ id: one.topicId, stage: stage.n })}
-            freeFirst={freeFirst}
-          />
-        );
-        const rowState = stageRowState(stage, mineN, studied);
-        if (testOpen && rowState !== "mine")
-          return (
-            <section key={stage.n} dir={dir}>
-              <StageRow
-                stage={stage}
-                state={rowState}
-                studied={studied}
-                locked={locked && !freeFirst}
-                open={openStage === stage.n}
-                onOpen={() => setOpenStage(openStage === stage.n ? null : stage.n)}
-                onCheck={stage.n <= local.passed ? () => setChecking(stage.n) : undefined}
-              >
-                {road}
-              </StageRow>
-            </section>
-          );
-        return (
-          <section key={stage.n}>
-            <div className={styles.sbanner} dir={dir}>
-              <span className={styles.cv} style={{ background: STAGE_TONES[stage.n - 1] }} />
-              <div className={styles.t}>
-                <b>{r.stageBanner(stage.n, ar ? stage.titleAr : stage.title)}</b>
-                <small>
-                  {freeFirst
-                    ? freeStrings(locale).banner
-                    : `${
-                        stage.n <= local.passed && views.some((view) => view.state === "auto")
-                          ? r.skippedMeta
-                          : r.stageMeta
-                      }${locked ? ` · ${r.premium}` : ""}`}
-                </small>
-              </div>
-              {stage.n <= local.passed ? (
-                <button type="button" className={styles.pc} onClick={() => setChecking(stage.n)}>
-                  {r.quickCheck}
-                </button>
-              ) : stage.n === mineN && !locked ? (
-                <button type="button" className={styles.pc} onClick={() => setJumping(stage.n)}>
-                  {r.jump}
-                </button>
-              ) : (
-                <span className={styles.pc}>
-                  {knownInStage(stage, known)}/{stage.words.length}
-                </span>
-              )}
-            </div>
-            {road}
-          </section>
-        );
-      })}
-
-      {extras.length > 0 && (
-        <div className={styles.others} dir={dir}>
-          <h4>{r.others}</h4>
-          {extras.map((id) => {
-            const group = byId.get(id);
-            if (!group) return null;
-            const counts = stationCounts(group.wordIds, completed);
-            const skipped =
-              testOpen && stationCounts(group.wordIds, studiedTopics).known < counts.total;
-            return (
-              <button
-                key={id}
-                type="button"
-                className={styles.station}
-                data-state={counts.known === counts.total && !skipped ? "done" : "open"}
-                onClick={() => setStation({ id, stage: null })}
-              >
-                <span className={styles.pic} style={{ background: toneOf(id) }} />
-                <span className={styles.stTx}>
-                  <b>{ar ? group.titleAr || group.title : group.title}</b>
-                  <small>
-                    {counts.known === counts.total
-                      ? skipped
-                        ? r.stationSkipped
-                        : r.stationDone
-                      : r.stationKnow(counts.known, counts.total)}
-                  </small>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      <button
-        type="button"
-        className={styles.again}
-        onClick={() => (testOpen ? setTesting(true) : setPlacing(true))}
-      >
-        {r.placeAgain}
-      </button>
-      {freeView !== null && <FreeViewSwitch on={freeView} to="words" />}
-
-      {picked && (
-        <CoreSheet
-          view={picked}
-          part={CORE[picked.set.stage - 1]!.parts[picked.set.part - 1]!}
-          completed={progress.completed}
-          free={free}
-          onClose={() => setPicked(null)}
+      {stop && byId.get(stop.topicId) && (
+        <PathSheet
+          target={{
+            kind: "stop",
+            group: byId.get(stop.topicId)!,
+            n: stop.n,
+            after: stop.after,
+            title: stop.title,
+            state: stop.state,
+          }}
+          mine={mine ? { groupId: stop.topicId, part: mine.n } : null}
+          onMine={toMine}
+          onClose={() => setStop(null)}
         />
       )}
 
@@ -843,12 +507,8 @@ export function WordsRoad({
         <LevelTestHost
           startingLevel={startingLevel}
           progress={progress}
-          onClose={(passed) => {
-            setTesting(false);
-            if (passed === null) return;
-            setOpenStage(null);
-            setBox(boxOfStage(Math.min(10, passed + 1)));
-          }}
+          // The road moves to the learner's new place by itself (use-road-view.ts).
+          onClose={() => setTesting(false)}
         />
       )}
 
@@ -967,7 +627,6 @@ export function WordsRoad({
                 passed: jumping,
                 celebrated: [...new Set([...local.celebrated, jumping])],
               });
-              setBox(boxOfStage(Math.min(10, jumping + 1)));
             }
             setJumping(null);
           }}

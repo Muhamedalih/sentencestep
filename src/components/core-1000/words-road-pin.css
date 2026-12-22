@@ -1,0 +1,35 @@
+/* The phone's words road (words-road.tsx): the page's bar, the tabs and the green box stay in place over the road while the learner is
+   at their place, and give way to one green line while they look around. The rows keep their height in the
+   page either way, so nothing jumps. The heights come from use-road-view.ts. */
+@media (max-width: 767.98px) {
+  html[data-words-road] [data-app-bar] {
+    position: sticky;
+    top: 0;
+    z-index: 31;
+    transition:
+      transform 0.22s ease-out,
+      visibility 0.22s;
+  }
+  html[data-words-road] [data-app-bar] header {
+    box-shadow: none;
+  }
+  html[data-words-road] [data-swipe-tabs] {
+    top: var(--wr-bar, 0px);
+    z-index: 31;
+    transition:
+      transform 0.22s ease-out,
+      visibility 0.22s;
+  }
+  html[data-words-road="slim"] [data-app-bar],
+  html[data-words-road="slim"] [data-swipe-tabs] {
+    transform: translateY(calc(-1 * (var(--wr-bar, 0px) + var(--wr-tabs, 0px) + 20px)));
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-words-road] [data-app-bar],
+  html[data-words-road] [data-swipe-tabs] {
+    transition: none;
+  }
+}

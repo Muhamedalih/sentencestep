@@ -6,15 +6,9 @@ import type { SupportLocale } from "@/lib/i18n/locales";
  */
 const AR = {
   understand: (pct: string) => `تفهم ${pct} من كلمات قصصنا`,
-  boxLine: (from: number, to: number, words: number) =>
-    `المراحل ${from}–${to} · ${words} كلمة في هذا المستوى`,
-  stageBanner: (n: number, title: string) => `المرحلة ${n} · ${title}`,
   stageMeta: "100 كلمة · 20 مجموعة",
-  skippedMeta: "تجاوزتها: سهلة عليك، ولم تدرسها بالتفصيل",
   premium: "للمشتركين",
   stationDone: "أتممته ✓",
-  stationKnow: (known: number, total: number) => `تعرف ${known} من ${total}`,
-  stationAfter: (set: number) => `بعد المجموعة ${set}`,
   stationTitle: (title: string) => `محطة «${title}»`,
   stationSub: (total: number, stage: number) => `${total} كلمة · بجانب المرحلة ${stage}`,
   stationSubOther: (total: number) => `${total} كلمة · من مواضيع هذا المستوى`,
@@ -54,21 +48,34 @@ const AR = {
   skippedHint:
     "لم تدرس هذه المراحل، لكن اختبارك أظهر أنك تعرف أغلب كلماتها. افتح أي مرحلة، أو تحقّق منها بعشر كلمات.",
   stationSkipped: "تجاوزته",
+  // The phone's road (reports/words-map-mockup-2026-12-22): one road of ten stages that opens on the learner's set.
+  stage: (n: number) => `المرحلة ${n}`,
+  stageOf: (n: number, total: number) => `المرحلة ${n} من ${total}`,
+  startFirst: "ابدأ أول كلماتك",
+  allLearned: "أكملت الطريق كله",
+  fromStage: (n: number) => `المرحلة ${n} وما بعدها`,
+  stageSkipped: "» تجاوزتها بالاختبار",
+  partSkipped: "» تجاوزته بالاختبار",
+  partCount: (n: number) => `${n} أجزاء`,
+  partDone: "أكملته",
+  freeWords: "أول 5 كلمات مجانية",
+  yourPlace: "موضعك",
+  extraTopic: "موضوع إضافي",
+  setSub: (part: string, stage: number) => `${part} · المرحلة ${stage}`,
+  listSub: (words: number, stage: number) => `${words} كلمة · المرحلة ${stage}`,
+  skipNote: "تجاوزت هذا الجزء بالاختبار ولم تدرسه. يمكنك دراسته متى شئت، ومكانك لا يتغيّر.",
+  openNote: "لم تصله بعد.",
+  study: "ادرس هذا الجزء",
+  goMine: "اذهب إلى موضعك",
 };
 
 export type RoadStrings = typeof AR;
 
 const EN: RoadStrings = {
   understand: (pct: string) => `You understand ${pct} of the words in our stories`,
-  boxLine: (from: number, to: number, words: number) =>
-    `Stages ${from}–${to} · ${words} words at this level`,
-  stageBanner: (n: number, title: string) => `Stage ${n} · ${title}`,
   stageMeta: "100 words · 20 sets",
-  skippedMeta: "Skipped: easy for you, not studied in detail",
   premium: "Premium",
   stationDone: "Done ✓",
-  stationKnow: (known: number, total: number) => `You know ${known} of ${total}`,
-  stationAfter: (set: number) => `After set ${set}`,
   stationTitle: (title: string) => `Station: ${title}`,
   stationSub: (total: number, stage: number) => `${total} words · beside stage ${stage}`,
   stationSubOther: (total: number) => `${total} words · a topic of this level`,
@@ -106,6 +113,25 @@ const EN: RoadStrings = {
   skippedHint:
     "You have not studied these stages, but your test showed you know most of their words. Open any stage, or check it with ten words.",
   stationSkipped: "Skipped",
+  stage: (n: number) => `Stage ${n}`,
+  stageOf: (n: number, total: number) => `Stage ${n} of ${total}`,
+  startFirst: "Start your first words",
+  allLearned: "You finished the whole road",
+  fromStage: (n: number) => `Stage ${n} and on`,
+  stageSkipped: "» Skipped by the test",
+  partSkipped: "» Skipped by the test",
+  partCount: (n: number) => `${n} parts`,
+  partDone: "Finished",
+  freeWords: "First 5 words free",
+  yourPlace: "Your place",
+  extraTopic: "Extra topic",
+  setSub: (part: string, stage: number) => `${part} · stage ${stage}`,
+  listSub: (words: number, stage: number) => `${words} words · stage ${stage}`,
+  skipNote:
+    "The test skipped this part and you have not studied it. Study it whenever you like; your place does not change.",
+  openNote: "You have not reached it yet.",
+  study: "Study this part",
+  goMine: "Go to your place",
 };
 
 export function roadStrings(locale: SupportLocale | null | undefined): RoadStrings {
