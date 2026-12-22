@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import { useKeys } from "@/components/level-test/use-keys";
@@ -14,15 +14,18 @@ import {
   OBJECTS,
   OBJECTS_SHOWN,
   OBJECT_NAMES,
+  OBJECT_WORDS,
   SHORT_LEVELS,
   VISIT,
   lettersFor,
   type FirstStory,
   type ObjectName,
 } from "@/lib/first-visit/content";
+import { GERMAN_SENTENCES, GERMAN_SHELVES, GERMAN_STORIES } from "@/lib/first-visit/german";
 import { writeSentences } from "@/lib/first-visit/saved";
 import {
   SENTENCES_ASKED,
+  SENTENCE_BANK,
   afterSentence,
   levelOf,
   nextSentence,
@@ -30,6 +33,7 @@ import {
   startChances,
   type SentenceAnswer,
 } from "@/lib/first-visit/sentences";
+import type { TargetLanguage } from "@/lib/learn-language";
 import { sentencesOfTier } from "@/lib/level-test/content";
 import { TIERS, type Tier } from "@/lib/level-test/engine";
 import { fiveLevel, isTier } from "@/lib/level-test/levels";
@@ -37,19 +41,23 @@ import { writeTier } from "@/lib/level-test/saved";
 import { LEVEL_TEXTS } from "@/lib/level-test/texts";
 import { PASSAGE_SERIES } from "@/lib/passages/series";
 import { SERIES_ART } from "@/lib/passages/series-art";
-import { OPENING_LESSON_ID } from "@/lib/progress/starting-level";
+import { openingLessonIdFor } from "@/lib/progress/starting-level";
 import { cn } from "@/lib/utils";
 
-import { LevelSteps, ObjectDrawing, Spark, SpeakerIcon } from "./drawings";
+import { LevelSteps, ObjectDrawing, Picture, Spark, SpeakerIcon } from "./drawings";
 import { Head, LetterKeys, Sheet, report, useFiveWords, useLive, useSpelling, wait } from "./parts";
 import { SavePlace } from "./save-place";
 import { badSound, goodSound, note, playClip, stopClip, wake, warm } from "./sound";
 import styles from "./first-visit.module.css";
 
+/** Everything heard, read and written here is in the language the visitor learns. */
+const Learn = createContext<TargetLanguage>("en");
+const useLearn = () => useContext(Learn);
+
 type Stage = "listen" | "level" | "sentences" | "story" | "remember" | "save";
 
 /** Everything of the first visit after its first screen; see first-visit.tsx. */
-export default function Steps({ fromDoor }: { fromDoor: boolean }) {
+export default function Steps({ fromDoor, learn }: { fromDoor: boolean; learn: TargetLanguage }) {
   const { setStartingLevel } = useProgress();
   const words = useFiveWords(fromDoor ? 1 : 2);
   const [stage, setStage] = useState<Stage>(fromDoor ? "listen" : "level");
@@ -64,14 +72,17 @@ export default function Steps({ fromDoor }: { fromDoor: boolean }) {
     setClaim(chosen);
     setTier(level);
     setStartingLevel(startingLevel);
-    writeTier(null, level);
-    writeSentences(window.localStorage, null, {
-      claim: chosen,
-      answers: answers.current,
-      at: Date.now(),
-    });
+    // Both are about someone's English: the words test starts from them, and it is an English one.
+    if (learn === "en") {
+      writeTier(null, level);
+      writeSentences(window.localStorage, null, {
+        claim: chosen,
+        answers: answers.current,
+        at: Date.now(),
+      });
+    }
     // This visit is the opening lesson of its level: Home goes straight to the lesson after it.
-    rememberSkippedOpener(OPENING_LESSON_ID[difficulty]);
+    rememberSkippedOpener(openingLessonIdFor(difficulty, learn));
     if (!counted.current) {
       counted.current = true;
       void trackOnboardingLevelAction(startingLevel, "journey").catch(() => undefined);
@@ -79,7 +90,7 @@ export default function Steps({ fromDoor }: { fromDoor: boolean }) {
     setStage("story");
   }
 
-  const story = FIRST_STORIES[tier];
+  const story = (learn === "de" ? GERMAN_STORIES : FIRST_STORIES)[tier];
   let screen: ReactNode;
   if (stage === "listen")
     screen = <Listen onLast={() => words.light(2)} onDone={() => setStage("level")} />;
@@ -122,7 +133,7 @@ export default function Steps({ fromDoor }: { fromDoor: boolean }) {
     screen = (
       <Remember story={story} onWritten={() => words.light(5)} onDone={() => setStage("save")} />
     );
-  else screen = <SavePlace story={story} tier={tier} />;
+  else screen = <SavePlace story={story} tier={tier} learn={learn} />;
 
   return (
     <div
@@ -135,8 +146,8 @@ export default function Steps({ fromDoor }: { fromDoor: boolean }) {
     >
       <LockBodyScroll />
       <div className={styles.app}>
-        <Head lit={words.lit} news={words.news} overArt={stage === "story"} />
-        {screen}
+        <Head learn={learn} lit={words.lit} news={words.news} overArt={stage === "story"} />
+        <Learn.Provider value={learn}>{screen}</Learn.Provider>
       </div>
     </div>
   );
@@ -145,6 +156,8 @@ export default function Steps({ fromDoor }: { fromDoor: boolean }) {
 /** Three words heard, three things opened. A wrong one says its own name, then the word comes again. */
 function Listen({ onLast, onDone }: { onLast: () => void; onDone: () => void }) {
   const live = useLive();
+  const learn = useLearn();
+  const things = OBJECT_WORDS[learn];
   const bars = useRef<(HTMLElement | null)[]>([]);
   const [found, setFound] = useState(0);
   const [ask, setAsk] = useState<string>(VISIT.listen.ask[0]);
@@ -153,10 +166,14 @@ function Listen({ onLast, onDone }: { onLast: () => void; onDone: () => void }) 
   const touch = useRef(0);
 
   const hear = (name: ObjectName) =>
-    playClip(name, name, (loudness) =>
-      bars.current.forEach((bar, i) => {
-        if (bar) bar.style.transform = `scaleY(${0.13 + 0.87 * loudness(i * 0.05)})`;
-      }),
+    playClip(
+      things[name].clip,
+      things[name].word,
+      (loudness) =>
+        bars.current.forEach((bar, i) => {
+          if (bar) bar.style.transform = `scaleY(${0.13 + 0.87 * loudness(i * 0.05)})`;
+        }),
+      learn,
     );
   const hearNow = () => {
     const name = OBJECTS[at.current];
@@ -181,7 +198,7 @@ function Listen({ onLast, onDone }: { onLast: () => void; onDone: () => void }) 
     const current = () => live() && mine === touch.current;
     if (name !== wanted) {
       setShake((last) => ({ name, n: (last?.n ?? 0) + 1 }));
-      setAsk(VISIT.listen.wrong(name));
+      setAsk(VISIT.listen.wrong(things[name].word));
       await hear(name);
       await wait(250);
       if (!current()) return;
@@ -240,7 +257,7 @@ function Listen({ onLast, onDone }: { onLast: () => void; onDone: () => void }) 
                 onClick={() => void pick(name)}
               >
                 <ObjectDrawing name={name} />
-                <em>{name}</em>
+                <em>{things[name].word}</em>
               </button>
             );
           })}
@@ -259,6 +276,7 @@ function Listen({ onLast, onDone }: { onLast: () => void; onDone: () => void }) 
 /** Five cards that say what someone at each level can do, and what waits for them there. */
 function Level({ onZero, onDone }: { onZero: () => void; onDone: (tier: Tier) => void }) {
   const live = useLive();
+  const german = useLearn() === "de";
   const content = useLevelContent();
   const [tier, setTier] = useState<Tier | null>(null);
   const [leaving, setLeaving] = useState(false);
@@ -298,32 +316,37 @@ function Level({ onZero, onDone }: { onZero: () => void; onDone: (tier: Tier) =>
     return tier !== null;
   });
 
+  const textsOf = (n: Tier) => (german && n === 1 ? VISIT.level.germanZero : LEVEL_TEXTS[n]);
   const inside = (n: Tier) => (
     <>
-      <small>{LEVEL_TEXTS[n].can}</small>
-      <span className={styles.posters}>
-        {fiveLevel(n).series.map((id) => (
-          <svg
-            key={id}
-            viewBox="0 0 200 300"
-            preserveAspectRatio="xMidYMid slice"
-            role="img"
-            aria-label={PASSAGE_SERIES.find((one) => one.id === id)?.title.ar ?? ""}
-            // A drawing of our own, from series-art.ts.
-            dangerouslySetInnerHTML={{ __html: SERIES_ART[id] ?? "" }}
-          />
-        ))}
-      </span>
+      <small>{textsOf(n).can}</small>
+      {german ? (
+        <GermanShelf tier={n} />
+      ) : (
+        <span className={styles.posters}>
+          {fiveLevel(n).series.map((id) => (
+            <svg
+              key={id}
+              viewBox="0 0 200 300"
+              preserveAspectRatio="xMidYMid slice"
+              role="img"
+              aria-label={PASSAGE_SERIES.find((one) => one.id === id)?.title.ar ?? ""}
+              // A drawing of our own, from series-art.ts.
+              dangerouslySetInnerHTML={{ __html: SERIES_ART[id] ?? "" }}
+            />
+          ))}
+        </span>
+      )}
       <small>
-        <b>{VISIT.level.more(sentencesOfTier(content, n))}</b>
-        {VISIT.level.grows}
+        <b>{german ? VISIT.level.germanMore : VISIT.level.more(sentencesOfTier(content, n))}</b>
+        {german ? VISIT.level.germanGrows : VISIT.level.grows}
       </small>
     </>
   );
   return (
     <div className={styles.screen}>
       <div className={styles.levels} ref={list}>
-        <p className={styles.ask}>{VISIT.level.ask}</p>
+        <p className={styles.ask}>{VISIT.level.ask[german ? "de" : "en"]}</p>
         <div className={styles.cards} role="radiogroup" aria-label={VISIT.level.group}>
           {TIERS.map((n) => (
             <button
@@ -336,7 +359,7 @@ function Level({ onZero, onDone }: { onZero: () => void; onDone: (tier: Tier) =>
             >
               <span className={styles.cardTop}>
                 <LevelSteps n={n} />
-                <b>{LEVEL_TEXTS[n].title}</b>
+                <b>{textsOf(n).title}</b>
               </span>
               <span className={styles.cardMore}>
                 <span>{inside(n)}</span>
@@ -347,7 +370,7 @@ function Level({ onZero, onDone }: { onZero: () => void; onDone: (tier: Tier) =>
         <div className={styles.beside}>
           {tier ? (
             <>
-              <h3>{LEVEL_TEXTS[tier].title}</h3>
+              <h3>{textsOf(tier).title}</h3>
               {inside(tier)}
             </>
           ) : (
@@ -366,6 +389,24 @@ function Level({ onZero, onDone }: { onZero: () => void; onDone: (tier: Tier) =>
         </button>
       </div>
     </div>
+  );
+}
+
+/** The covers of a level's German texts, or their names while they have no picture. */
+function GermanShelf({ tier }: { tier: Tier }) {
+  const shelf = GERMAN_SHELVES[tier];
+  return "covers" in shelf ? (
+    <span className={cn(styles.posters, styles.postersThree)}>
+      {shelf.covers.map(([file, title]) => (
+        <Picture key={file} file={file} title={title} />
+      ))}
+    </span>
+  ) : (
+    <span className={styles.names}>
+      {shelf.names.map((name) => (
+        <i key={name}>{name}</i>
+      ))}
+    </span>
   );
 }
 
@@ -389,11 +430,13 @@ function Sentences({
   onDone: (answers: SentenceAnswer[], tier: Tier) => void;
 }) {
   const live = useLive();
+  const learn = useLearn();
+  const bank = learn === "de" ? GERMAN_SENTENCES : SENTENCE_BANK;
   const [chances, setChances] = useState(() => startChances(claim));
   const [answers, setAnswers] = useState<SentenceAnswer[]>([]);
   const [question, setQuestion] = useState(() => {
     const k = nextSentence(chances, []);
-    const sentence = sentenceOf(k, []);
+    const sentence = sentenceOf(k, [], bank);
     return { k, sentence, options: shuffled([sentence.right, ...sentence.wrong]) };
   });
   const [picked, setPicked] = useState<string | null>(null);
@@ -402,9 +445,9 @@ function Sentences({
   const { k, sentence, options } = question;
 
   useEffect(() => {
-    void playClip(sentence.clip, sentence.en);
+    void playClip(sentence.clip, sentence.en, undefined, learn);
     return stopClip;
-  }, [sentence]);
+  }, [sentence, learn]);
 
   async function answer(option: string | null) {
     if (shut.current) return;
@@ -427,7 +470,7 @@ function Sentences({
     if (!live()) return;
     if (given.length < SENTENCES_ASKED) {
       const next = nextSentence(now, given);
-      const following = sentenceOf(next, given);
+      const following = sentenceOf(next, given, bank);
       setQuestion({
         k: next,
         sentence: following,
@@ -482,7 +525,7 @@ function Sentences({
               className={styles.quiet}
               onClick={() => {
                 wake();
-                void playClip(sentence.clip, sentence.en);
+                void playClip(sentence.clip, sentence.en, undefined, learn);
               }}
             >
               <SpeakerIcon />
@@ -532,31 +575,33 @@ function Story({
   onDone: () => void;
 }) {
   const live = useLive();
+  const learn = useLearn();
   const [second, setSecond] = useState(false);
   const [picking, setPicking] = useState(false);
   const lines = useRef<HTMLDivElement>(null);
   const [one, two] = story.lines;
   const moved = claim !== tier;
+  const scene = STORY_SCENES[story.picture];
   const [before, after] = two.en.split(new RegExp(`\\b${story.word}\\b`));
 
   useEffect(() => {
     void report("story");
     warm([one.clip, two.clip]);
     let on = true;
-    void playClip(one.clip, one.en)
+    void playClip(one.clip, one.en, undefined, learn)
       .then(() => wait(200))
       .then(() => on && setSecond(true));
     return () => {
       on = false;
       stopClip();
     };
-  }, [one, two]);
+  }, [one, two, learn]);
   useEffect(() => {
     if (!second) return;
     // On a small phone the two do not fit: the one to finish is the one to see.
     if (lines.current) lines.current.scrollTop = lines.current.scrollHeight;
-    void playClip(two.clip, two.en);
-  }, [second, two]);
+    void playClip(two.clip, two.en, undefined, learn);
+  }, [second, two, learn]);
 
   const spelling = useSpelling({
     word: story.word,
@@ -574,17 +619,21 @@ function Story({
   return (
     <div className={cn(styles.screen, styles.story)}>
       <div className={styles.picture}>
-        <svg
-          viewBox="0 0 200 200"
-          preserveAspectRatio="xMidYMid slice"
-          aria-hidden="true"
-          // A drawing of our own, from art.ts.
-          dangerouslySetInnerHTML={{ __html: STORY_SCENES[story.series] ?? "" }}
-        />
+        {scene ? (
+          <svg
+            viewBox="0 0 200 200"
+            preserveAspectRatio="xMidYMid slice"
+            aria-hidden="true"
+            // A drawing of our own, from art.ts.
+            dangerouslySetInnerHTML={{ __html: scene }}
+          />
+        ) : (
+          <Picture file={story.picture} />
+        )}
       </div>
       <div className={styles.told}>
         <div className={styles.storyTop}>
-          <span>{VISIT.story.of(story.name)}</span>
+          <span>{VISIT.story.of[learn](story.name)}</span>
           <button type="button" className={styles.chip} onClick={() => setPicking(true)}>
             {moved ? VISIT.story.fits : VISIT.story.yours}: {SHORT_LEVELS[tier]}
             <b>{VISIT.story.change}</b>
@@ -644,7 +693,7 @@ function Story({
                 className={styles.quiet}
                 onClick={() => {
                   wake();
-                  void playClip(two.clip, two.en);
+                  void playClip(two.clip, two.en, undefined, learn);
                 }}
               >
                 <SpeakerIcon />

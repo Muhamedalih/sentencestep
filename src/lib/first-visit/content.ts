@@ -1,4 +1,5 @@
 import type { SupportLocale } from "@/lib/i18n/locales";
+import type { TargetLanguage } from "@/lib/learn-language";
 import type { Tier } from "@/lib/level-test/engine";
 
 /**
@@ -7,14 +8,30 @@ import type { Tier } from "@/lib/level-test/engine";
  * speaks the other languages of the site: after it their visitors go on with the steps they had.
  */
 
-/** The five words the visit teaches by doing them; each lights a step of the staircase. */
-export const FIVE_WORDS = [
-  ["open", "يفتح"],
-  ["listen", "يستمع"],
-  ["step", "خطوة"],
-  ["write", "يكتب"],
-  ["remember", "يتذكّر"],
-] as const;
+/** One of the five words the visit teaches by doing them; each lights a step of the staircase. */
+export interface VisitWord {
+  word: string;
+  meaning: string;
+  clip: string;
+}
+
+export const FIVE_WORDS: Readonly<Record<TargetLanguage, readonly VisitWord[]>> = {
+  en: [
+    { word: "open", meaning: "يفتح", clip: "open" },
+    { word: "listen", meaning: "يستمع", clip: "listen" },
+    { word: "step", meaning: "خطوة", clip: "step" },
+    { word: "write", meaning: "يكتب", clip: "write" },
+    { word: "remember", meaning: "يتذكّر", clip: "remember" },
+  ],
+  de: [
+    { word: "offen", meaning: "مفتوح", clip: "de-open" },
+    { word: "hören", meaning: "يسمع", clip: "de-listen" },
+    { word: "Schritt", meaning: "خطوة", clip: "de-step" },
+    { word: "schreiben", meaning: "يكتب", clip: "de-write" },
+    // Not recorded by itself: this is a line of ours that says it.
+    { word: "erinnern", meaning: "يتذكّر", clip: "de-remember" },
+  ],
+};
 
 export interface OpeningTexts {
   hint: string;
@@ -22,12 +39,15 @@ export interface OpeningTexts {
   go: string;
   google: string;
   signIn: string;
-  means: string;
-  language: string;
+  /** What the word on the staircase means. */
+  means: Readonly<Record<TargetLanguage, string>>;
+  /** The two halves of the panel, and the question each one asks when it is touched. */
+  mine: string;
   learn: string;
-  english: string;
-  german: string;
-  done: string;
+  askMine: string;
+  askLearn: string;
+  names: Readonly<Record<TargetLanguage, string>>;
+  holds: Readonly<Record<TargetLanguage, string>>;
 }
 
 export const OPENING: Readonly<Record<SupportLocale, OpeningTexts>> = {
@@ -36,36 +56,39 @@ export const OPENING: Readonly<Record<SupportLocale, OpeningTexts>> = {
     go: "افتح الموقع مجاناً",
     google: "المتابعة عبر Google",
     signIn: "دخول",
-    means: "يفتح",
-    language: "لغة الموقع",
+    means: { en: "يفتح", de: "مفتوح" },
+    mine: "لغتي",
     learn: "أتعلّم",
-    english: "الإنجليزية",
-    german: "الألمانية",
-    done: "تم",
+    askMine: "ما لغتك؟",
+    askLearn: "ماذا تريد أن تتعلّم؟",
+    names: { en: "الإنجليزية", de: "الألمانية" },
+    holds: { en: "قصص ومسلسلات وفيديو", de: "قصص ونصوص وقواعد" },
   },
   es: {
     hint: "Toca la escalera para abrir",
     go: "Abrir gratis",
     google: "Continuar con Google",
     signIn: "Entrar",
-    means: "abrir",
-    language: "Idioma del sitio",
+    means: { en: "abrir", de: "abierto" },
+    mine: "Mi idioma",
     learn: "Aprendo",
-    english: "Inglés",
-    german: "Alemán",
-    done: "Listo",
+    askMine: "¿Cuál es tu idioma?",
+    askLearn: "¿Qué quieres aprender?",
+    names: { en: "Inglés", de: "Alemán" },
+    holds: { en: "Historias, series y vídeos", de: "Historias, textos y gramática" },
   },
   tr: {
     hint: "Açmak için merdivene dokun",
     go: "Ücretsiz aç",
     google: "Google ile devam et",
     signIn: "Giriş",
-    means: "açmak",
-    language: "Site dili",
+    means: { en: "açmak", de: "açık" },
+    mine: "Dilim",
     learn: "Öğreniyorum",
-    english: "İngilizce",
-    german: "Almanca",
-    done: "Tamam",
+    askMine: "Dilin hangisi?",
+    askLearn: "Ne öğrenmek istiyorsun?",
+    names: { en: "İngilizce", de: "Almanca" },
+    holds: { en: "Hikâye, dizi ve video", de: "Hikâye, metin ve dil bilgisi" },
   },
 };
 
@@ -79,10 +102,18 @@ export const VISIT = {
     hint: "المس الأعمدة لتسمع مرة ثانية",
   },
   level: {
-    ask: "كم تعرف من الإنجليزية؟",
+    ask: { en: "كم تعرف من الإنجليزية؟", de: "كم تعرف من الألمانية؟" },
     group: "المستوى",
     more: (n: number) => `أكثر من ${n} جملة`,
     grows: " بمستواك، وتزيد كل شهر",
+    /** The first of LEVEL_TEXTS names the language; the other four fit both. */
+    germanZero: {
+      title: "لا أعرف الألمانية بعد",
+      can: "أعرف كلمات قليلة مثل hallo، أو لا شيء",
+    },
+    /** All of it, 2,890 on 2026-12-22: too little yet to count by level. */
+    germanMore: "أكثر من 2800 جملة ألمانية",
+    germanGrows: " بترجمتها",
     empty: "اختر مستوى لترى ما ينتظرك فيه.",
     go: "هذا مكاني",
     sentence: ["جملة تؤكد مكانك", "جملة ثانية", "وآخر جملة"],
@@ -90,7 +121,7 @@ export const VISIT = {
     idk: "لا أعرف",
   },
   story: {
-    of: (series: string) => `${series}، الحلقة 1`,
+    of: { en: (name: string) => `${name}، الحلقة 1`, de: (name: string) => `${name}، نص قصير` },
     yours: "مستواك",
     fits: "أنسب لك",
     change: "غيّر",
@@ -131,10 +162,10 @@ export interface StoryLine {
   clip: string;
 }
 
-/** Two sentences of a series' first episode; in the second the visitor writes one word. */
+/** The first two sentences of a series or a text; in the second the visitor writes one word. */
 export interface FirstStory {
-  /** Id in PASSAGE_SERIES. */
-  series: string;
+  /** A drawing of STORY_SCENES (the series' id in PASSAGE_SERIES), or a picture file in public/first-visit. */
+  picture: string;
   name: string;
   title: string;
   lines: readonly [StoryLine, StoryLine];
@@ -143,7 +174,7 @@ export interface FirstStory {
 }
 
 const RED_BOOK: FirstStory = {
-  series: "red-book",
+  picture: "red-book",
   name: "الكتاب الأحمر",
   title: "Open on Your First Day",
   lines: [
@@ -168,7 +199,7 @@ export const FIRST_STORIES: Readonly<Record<Tier, FirstStory>> = {
   1: RED_BOOK,
   2: RED_BOOK,
   3: {
-    series: "painted-house",
+    picture: "painted-house",
     name: "البيت المرسوم",
     title: "The Light in the Window",
     lines: [
@@ -189,7 +220,7 @@ export const FIRST_STORIES: Readonly<Record<Tier, FirstStory>> = {
     meaning: "يلمس",
   },
   4: {
-    series: "seven-days-of-snow",
+    picture: "seven-days-of-snow",
     name: "سبعة أيام من الثلج",
     title: "The Road Is Closed",
     lines: [
@@ -210,7 +241,7 @@ export const FIRST_STORIES: Readonly<Record<Tier, FirstStory>> = {
     meaning: "يبدأ",
   },
   5: {
-    series: "the-seventh-lock",
+    picture: "the-seventh-lock",
     name: "القفل السابع",
     title: "Whoever Opens the Door",
     lines: [
@@ -235,6 +266,20 @@ export const FIRST_STORIES: Readonly<Record<Tier, FirstStory>> = {
 /** The objects of the listening game, in the order they are asked and the order they stand in. */
 export const OBJECTS = ["door", "book", "window"] as const;
 export type ObjectName = (typeof OBJECTS)[number];
+export const OBJECT_WORDS: Readonly<
+  Record<TargetLanguage, Readonly<Record<ObjectName, { word: string; clip: string }>>>
+> = {
+  en: {
+    door: { word: "door", clip: "door" },
+    book: { word: "book", clip: "book" },
+    window: { word: "window", clip: "window" },
+  },
+  de: {
+    door: { word: "Tür", clip: "de-door" },
+    book: { word: "Buch", clip: "de-book" },
+    window: { word: "Fenster", clip: "de-window" },
+  },
+};
 export const OBJECTS_SHOWN: readonly ObjectName[] = ["book", "door", "window"];
 export const OBJECT_NAMES: Readonly<Record<ObjectName, string>> = {
   book: "كتاب",

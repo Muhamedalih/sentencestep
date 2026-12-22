@@ -24,8 +24,10 @@ export interface BankSentence {
   wrong: readonly [string, string];
 }
 
+export type SentenceBank = Readonly<Record<SentenceLevel, readonly BankSentence[]>>;
+
 /** Real lines of our texts with their recordings, three to a step. */
-export const SENTENCE_BANK: Readonly<Record<SentenceLevel, readonly BankSentence[]>> = {
+export const SENTENCE_BANK: SentenceBank = {
   1: [
     {
       clip: "q11",
@@ -168,9 +170,13 @@ export function nextSentence(
 }
 
 /** The sentence itself: the first of the step not asked yet. */
-export function sentenceOf(k: SentenceLevel, asked: readonly SentenceAnswer[]): BankSentence {
+export function sentenceOf(
+  k: SentenceLevel,
+  asked: readonly SentenceAnswer[],
+  from: SentenceBank = SENTENCE_BANK,
+): BankSentence {
   const n = asked.filter((one) => one.k === k).length;
-  const bank = SENTENCE_BANK[k];
+  const bank = from[k];
   return bank[Math.min(n, bank.length - 1)]!;
 }
 

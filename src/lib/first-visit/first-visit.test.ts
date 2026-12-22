@@ -1,14 +1,17 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { test } from "node:test";
 
+import { SUPPORT_LOCALES } from "@/lib/i18n/locales";
+import { TARGET_LANGUAGES } from "@/lib/learn-language";
 import { TIERS } from "@/lib/level-test/engine";
 import { reportOf, startRun } from "@/lib/level-test/run";
 import { PASSAGE_SERIES } from "@/lib/passages/series";
 
 import { STORY_SCENES } from "./art";
 import { ACCOUNTS_BEFORE, VISITORS_BEFORE } from "./baseline";
-import { FIRST_STORIES, FIVE_WORDS, OBJECTS, lettersFor } from "./content";
+import { FIRST_STORIES, FIVE_WORDS, OBJECTS, OBJECT_WORDS, lettersFor } from "./content";
+import { GERMAN_SENTENCES, GERMAN_SHELVES, GERMAN_STORIES } from "./german";
 import {
   accountRows,
   addDays,
@@ -47,37 +50,60 @@ function storage() {
   };
 }
 
-test("every sentence, word and story of the visit has its recording and drawing", () => {
-  const clips = [
-    ...FIVE_WORDS.map(([word]) => word),
-    ...OBJECTS,
-    ...Object.values(SENTENCE_BANK).flatMap((step) => step.map((one) => one.clip)),
-    ...TIERS.flatMap((tier) => FIRST_STORIES[tier].lines.map((line) => line.clip)),
-  ];
-  for (const clip of clips)
-    assert.equal(existsSync(`public/first-visit/${clip}.mp3`), true, `${clip}.mp3`);
-  assert.equal(existsSync("public/first-visit/key.wav"), true);
-  for (const tier of TIERS) {
-    const { series } = FIRST_STORIES[tier];
-    assert.equal(
-      PASSAGE_SERIES.some((one) => one.id === series),
-      true,
-      series,
-    );
-    assert.equal(Boolean(STORY_SCENES[series]), true, series);
+const VISITS = [
+  { learn: "en", stories: FIRST_STORIES, bank: SENTENCE_BANK },
+  { learn: "de", stories: GERMAN_STORIES, bank: GERMAN_SENTENCES },
+] as const;
+const file = (name: string) =>
+  assert.equal(readdirSync("public/first-visit").includes(name), true, name);
+
+test("every sentence, word and story of the visit has its recording and picture", () => {
+  for (const { learn, stories, bank } of VISITS) {
+    const clips = [
+      ...FIVE_WORDS[learn].map((one) => one.clip),
+      ...OBJECTS.map((name) => OBJECT_WORDS[learn][name].clip),
+      ...Object.values(bank).flatMap((step) => step.map((one) => one.clip)),
+      ...TIERS.flatMap((tier) => stories[tier].lines.map((line) => line.clip)),
+    ];
+    for (const clip of clips) file(`${clip}.mp3`);
   }
+  file("key.wav");
+  for (const tier of TIERS) {
+    const { picture } = FIRST_STORIES[tier];
+    assert.equal(
+      PASSAGE_SERIES.some((one) => one.id === picture),
+      true,
+      picture,
+    );
+    assert.equal(Boolean(STORY_SCENES[picture]), true, picture);
+    file(GERMAN_STORIES[tier].picture);
+    const shelf = GERMAN_SHELVES[tier];
+    if ("covers" in shelf) for (const [cover] of shelf.covers) file(cover);
+  }
+  for (const id of [...SUPPORT_LOCALES, ...TARGET_LANGUAGES]) file(`flag-${id}.svg`);
 });
 
 test("the word to write is in the second sentence once, and its keys can write it", () => {
-  for (const tier of TIERS) {
-    const { word, lines } = FIRST_STORIES[tier];
-    assert.equal(lines[1].en.split(new RegExp(`\\b${word}\\b`)).length, 2, word);
-    for (const from of [0, 1]) {
-      const keys = lettersFor(word, from, 2);
-      assert.equal(new Set(keys).size, keys.length);
-      for (const letter of word.slice(from)) assert.equal(keys.includes(letter), true);
+  for (const { stories } of VISITS)
+    for (const tier of TIERS) {
+      const { word, lines } = stories[tier];
+      assert.equal(lines[1].en.split(new RegExp(`\\b${word}\\b`)).length, 2, word);
+      // The keys are plain letters: no capital, no ä ö ü ß.
+      assert.equal(/^[a-z]+$/.test(word), true, word);
+      for (const from of [0, 1]) {
+        const keys = lettersFor(word, from, 2);
+        assert.equal(new Set(keys).size, keys.length);
+        for (const letter of word.slice(from)) assert.equal(keys.includes(letter), true);
+      }
     }
-  }
+});
+
+test("each step has three different sentences, each with three different meanings", () => {
+  for (const { bank } of VISITS)
+    for (const step of Object.values(bank)) {
+      assert.equal(new Set(step.map((one) => one.clip)).size, 3);
+      for (const { right, wrong } of step) assert.equal(new Set([right, ...wrong]).size, 3, right);
+    }
 });
 
 test("three sentences move the level up or down from the one chosen", () => {
