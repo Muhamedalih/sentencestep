@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { queueWelcomeEmail } from "@/lib/email/welcome-trigger";
 import { track } from "@/lib/analytics/track";
 import { CONFIRMATION_FAILED_ERROR, OAUTH_FAILED_ERROR } from "@/lib/supabase/auth-errors";
-import { safeNextPath } from "@/lib/supabase/safe-redirect";
+import { newAccountPath, safeNextPath } from "@/lib/supabase/safe-redirect";
 import { getRequestOrigin } from "@/lib/request-origin";
 import { getLocale } from "@/lib/i18n/get-locale";
 
@@ -57,7 +57,7 @@ export async function GET(request: Request) {
           origin,
         );
       }
-      return NextResponse.redirect(`${origin}${next}`);
+      return NextResponse.redirect(`${origin}${isNewUser ? newAccountPath(next) : next}`);
     }
   }
 

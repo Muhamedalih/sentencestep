@@ -6,6 +6,7 @@ import { isSupabaseConfigured, SUPABASE_AUTH_COOKIE_NAME } from "@/lib/supabase/
 import { SUPABASE_AUTH_COOKIE_PATTERN } from "@/lib/supabase/auth-cookie-pattern";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE } from "@/lib/i18n/locale-cookie";
 import { isMarketingHomePath, isSupportLocale, SUPPORT_LOCALES } from "@/lib/i18n/locales";
+import { embeddedAppFrom } from "@/lib/in-app-strip/exit";
 import { isPublicPagePath } from "@/lib/public-pages/paths";
 
 /**
@@ -146,7 +147,12 @@ function isStaticMarketingPath(pathname: string): boolean {
   );
 }
 
-function buildCsp(nonce: string, isStaticRoute: boolean, withYouTube = false): string {
+function buildCsp(
+  nonce: string,
+  isStaticRoute: boolean,
+  withYouTube = false,
+  insideApp = false,
+): string {
   const isProd = process.env.NODE_ENV === "production";
   // A per-request nonce cannot work on a statically-generated page: the
   // HTML is rendered ONCE at build time with no request to attach a nonce
@@ -191,7 +197,7 @@ function buildCsp(nonce: string, isStaticRoute: boolean, withYouTube = false): s
     `img-src 'self' data: blob: https://*.supabase.co${SUPABASE_HTTP} https://*.clarity.ms https://*.googleusercontent.com${withYouTube ? " https://i.ytimg.com" : ""}`,
     `media-src 'self' blob: https://*.supabase.co${SUPABASE_HTTP}`,
     `connect-src 'self' https://*.supabase.co wss://*.supabase.co${SUPABASE_HTTP}${SUPABASE_WS} https://challenges.cloudflare.com https://*.clarity.ms${sentryConnectSrc()}`,
-    `frame-src https://challenges.cloudflare.com${withYouTube ? " https://www.youtube-nocookie.com" : ""}`,
+    `frame-src https://challenges.cloudflare.com${withYouTube ? " https://www.youtube-nocookie.com" : ""}${insideApp ? " intent:" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -637,7 +643,15 @@ export async function middleware(request: NextRequest) {
   // NextResponse.next({ request })" pattern that function already uses for
   // cookies.
   const nonce = generateNonce();
-  const csp = buildCsp(nonce, isStaticMarketingPath(request.nextUrl.pathname), WITH_YOUTUBE);
+  // Inside Instagram, Facebook or TikTok the first screen opens the visitor's own browser through a
+  // hidden frame (see lib/in-app-strip/exit.ts); no other browser is given that.
+  const insideApp = embeddedAppFrom(request.headers.get("user-agent")) !== null;
+  const csp = buildCsp(
+    nonce,
+    isStaticMarketingPath(request.nextUrl.pathname),
+    WITH_YOUTUBE,
+    insideApp,
+  );
   // Both set as REQUEST headers (not just the response header every branch
   // below adds via withCsp) — Next's own App Router build pipeline detects
   // this exact x-nonce/Content-Security-Policy request-header pair to

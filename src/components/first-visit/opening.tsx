@@ -4,16 +4,15 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 
 import { GoogleIcon } from "@/components/auth/google-icon";
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
-import { detectInAppBrowser } from "@/lib/analytics/attribution";
 import { FIVE_WORDS, OBJECTS, OBJECT_WORDS, OPENING } from "@/lib/first-visit/content";
 import { setPreferredLanguageAction } from "@/lib/i18n/locale-actions";
 import { LOCALE_META, SUPPORT_LOCALES, type SupportLocale } from "@/lib/i18n/locales";
 import { settleLearnLanguage } from "@/lib/learn-choice";
 import { TARGET_LANGUAGES, isTargetLanguage, type TargetLanguage } from "@/lib/learn-language";
-import { signInWithGoogle } from "@/lib/supabase/auth-actions";
 import { cn } from "@/lib/utils";
 
 import { Flag, LogoStairs, Wordmark } from "./drawings";
+import { useGoogleWay } from "./google-way";
 import { Head, Sheet, startClock, useFiveWords, useLive, wait } from "./parts";
 import { note, playClip, wake, warm } from "./sound";
 import styles from "./first-visit.module.css";
@@ -21,8 +20,9 @@ import styles from "./first-visit.module.css";
 /**
  * The first screen of the site for a new visitor (permission firstVisit): the logo's staircase cuts the
  * word «open» in two; a tap or a pull on it opens the site and says the word. It is in the page's own
- * HTML, so it shows before any script runs. Signing in stays one tap away. The panel over the button
- * holds the visitor's language and the one to learn, both already chosen: most visitors touch neither.
+ * HTML, so it shows before any script runs. Under it Google leads and starting without an account is a
+ * quiet line (option 2 of reports/google-first-2026-12-22). The panel over them holds the visitor's
+ * language and the one to learn, both already chosen: most visitors touch neither.
  * For a learner of German the word is «offen» (approved mock-up: reports/start-languages-2026-12-22).
  */
 export function Opening({
@@ -55,7 +55,6 @@ export function Opening({
   const [swapped, setSwapped] = useState(false);
   const first = FIVE_WORDS[learn][0]!;
   const [leaving, setLeaving] = useState(false);
-  const google = useRef<HTMLFormElement>(null);
   const start = useRef<{ x: number; y: number; far: number } | null>(null);
   const begun = useRef(false);
 
@@ -98,13 +97,13 @@ export function Opening({
     go();
   }
   const signIn = () => leaveFor(() => window.location.assign("/login"));
-  // Google refuses its page inside Facebook's and Instagram's browsers; the sign-up page there shows
-  // how to open the site outside them instead.
-  const withGoogle = () =>
-    leaveFor(() => {
-      if (detectInAppBrowser(navigator.userAgent)) window.location.assign("/register");
-      else google.current?.requestSubmit();
-    });
+  const google = useGoogleWay({
+    language,
+    learn,
+    // The address it goes to brings the language of the site along.
+    prepare: (go) => void settleLearnLanguage(learn).then(go),
+    onEmail: () => void leaveFor(() => window.location.assign("/register")),
+  });
 
   /** The word on the staircase changes to the language's own, and is heard. */
   function pickLearn(next: TargetLanguage) {
@@ -159,9 +158,6 @@ export function Opening({
       dir="ltr"
     >
       <LockBodyScroll />
-      <form ref={google} action={signInWithGoogle} hidden>
-        <input type="hidden" name="next" value="/learn" />
-      </form>
       <div className={styles.app}>
         <Head learn={learn} lit={words.lit} news={words.news} hidden={!headed} />
         <div className={styles.behind}>
@@ -235,24 +231,22 @@ export function Opening({
                 </button>
               ))}
             </div>
+            <p className={styles.gain}>{t.gain}</p>
             <button
               type="button"
-              className={cn(styles.button, styles.buttonDoor)}
-              onClick={() => void open()}
-            >
-              {t.go}
-            </button>
-            <button
-              type="button"
-              className={cn(styles.button, styles.buttonWhite)}
+              className={cn(styles.button, styles.buttonWhite, styles.buttonBig)}
               disabled={leaving}
-              onClick={withGoogle}
+              onClick={google.start}
             >
               <GoogleIcon className={styles.googleIcon} />
               {t.google}
             </button>
+            <button type="button" className={styles.startLink} onClick={() => void open()}>
+              {t.go}
+            </button>
           </div>
         </div>
+        {google.parts}
         {picking && (
           <Sheet
             title={picking === "mine" ? t.askMine : t.askLearn}

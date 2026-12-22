@@ -63,3 +63,19 @@ Reading it (no script yet): per day, `IN_APP_STRIP_SHOWN` rows by `bucket` below
 success is the sign-up rate of the visitors who reached the page, not clicks. A visitor in the comparison
 group who leaves the in-app browser by hand loses the number (a small bias in the strip's favour).
 Choose the read date before giving it to a share, and do not move it.
+
+## The first screen: out of the app by itself
+
+Since 2026-12-22 the first screen of the site (`src/components/first-visit/opening.tsx`) does not wait for
+the strip. `src/lib/in-app-strip/exit.ts` holds the addresses, `leaveApp` in `browser.ts` tries them:
+
+- **Android** (Instagram, Facebook, TikTok): the page tries to open itself in Chrome once per tab, through a
+  hidden frame, so an app that does not know such an address shows no error. The middleware allows the
+  `intent:` frame inside those three browsers only.
+- **A tap on Google**, on both systems: the visitor's own browser opens on `/auth/google`, which goes
+  straight on to Google with the languages (and the level, from the visit's last page) chosen in the app.
+- If the page is still on screen 1.5 seconds later, a sheet gives the steps by hand, the link and the email form.
+
+`APP_EXIT` { step: `tried` | `arrived`, app, platform, tapped } counts it: arrived over tried, per app and
+platform, is how often it works. The addresses for iPhone apps are not documented by Meta or TikTok and can
+stop working with any update of theirs.

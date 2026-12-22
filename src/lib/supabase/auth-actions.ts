@@ -12,7 +12,7 @@ import { trustedOrigin } from "@/lib/security/trusted-origin";
 import { allowRequest } from "@/lib/security/rate-limit";
 import { clientIpFrom } from "@/lib/security/client-ip";
 import { track } from "@/lib/analytics/track";
-import { safeNextPath } from "@/lib/supabase/safe-redirect";
+import { newAccountPath, safeNextPath } from "@/lib/supabase/safe-redirect";
 import { LOCALE_COOKIE } from "@/lib/i18n/locale-cookie";
 import { DEFAULT_LOCALE, isSupportLocale } from "@/lib/i18n/locales";
 import { getLocale } from "@/lib/i18n/get-locale";
@@ -201,7 +201,7 @@ export async function signUp(
       .update({ preferred_language: chosenLocale })
       .eq("id", data.session.user.id);
 
-    redirect(next);
+    redirect(newAccountPath(next));
   }
 
   return { success: t.auth.checkInboxBody };

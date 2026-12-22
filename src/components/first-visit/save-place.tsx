@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { GoogleIcon } from "@/components/auth/google-icon";
-import { detectInAppBrowser } from "@/lib/analytics/attribution";
 import { FIVE_WORDS, VISIT, type FirstStory } from "@/lib/first-visit/content";
 import { reminderChoices, writeReminder } from "@/lib/first-visit/saved";
 import { waitForLocaleCookie } from "@/lib/i18n/browser-locale";
@@ -11,31 +10,33 @@ import type { Tier } from "@/lib/level-test/engine";
 import { fiveLevel } from "@/lib/level-test/levels";
 import type { TargetLanguage } from "@/lib/learn-language";
 import { openingLessonIdFor } from "@/lib/progress/starting-level";
-import { signInWithGoogle } from "@/lib/supabase/auth-actions";
 import { cn } from "@/lib/utils";
 
 import { FiveStairs } from "./drawings";
+import { useGoogleWay } from "./google-way";
 import { report } from "./parts";
 import { keyTap, playClip, stopClip, wake } from "./sound";
 import styles from "./first-visit.module.css";
 
 /**
  * The end of the first visit: the five words, tomorrow's reminder (kept in this browser until there is an
- * account to put it on), and an account, or not now. Every way out opens the site as it always is.
+ * account to put it on), and an account, or not now. Whoever has one already is only shown the way on.
+ * Every way out opens the site as it always is.
  */
 export function SavePlace({
   story,
   tier,
   learn,
+  account,
 }: {
   story: FirstStory;
   tier: Tier;
   learn: TargetLanguage;
+  account: boolean;
 }) {
   const [choices] = useState(() => reminderChoices(new Date()));
   const [reminder, setReminder] = useState<"now" | "evening" | "no">("now");
   const [leaving, setLeaving] = useState(false);
-  const google = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     void report("save");
@@ -59,22 +60,22 @@ export function SavePlace({
     await waitForLocaleCookie();
     go();
   }
-  // Google refuses its page inside Facebook's and Instagram's browsers; the sign-up page there shows how
-  // to open the site outside them instead.
-  const withGoogle = () =>
-    void leave(() => {
-      if (detectInAppBrowser(navigator.userAgent)) window.location.assign("/register");
-      else google.current?.requestSubmit();
-    }, true);
   const byEmail = () => void leave(() => window.location.assign("/register"), true);
-  const later = () =>
+  const google = useGoogleWay({
+    language: "ar",
+    learn,
+    tier,
+    prepare: (go) => void leave(go, true),
+    onEmail: byEmail,
+  });
+  const enter = () =>
     void leave(() => {
       // Counted before the page goes, but never waited for long.
       void Promise.race([
         report("entered"),
         new Promise((resolve) => setTimeout(resolve, 800)),
       ]).then(() => window.location.assign("/learn"));
-    }, false);
+    }, account);
 
   const pick = (id: "now" | "evening" | "no") => {
     wake();
@@ -83,9 +84,7 @@ export function SavePlace({
   };
   return (
     <div className={cn(styles.screen, styles.save)}>
-      <form ref={google} action={signInWithGoogle} hidden>
-        <input type="hidden" name="next" value="/learn" />
-      </form>
+      {google.parts}
       <div className={styles.middle}>
         <FiveStairs n={5} big label={VISIT.steps(5)} />
         <h3>{VISIT.save.title}</h3>
@@ -106,7 +105,9 @@ export function SavePlace({
         </div>
       </div>
       <div className={styles.foot}>
-        <p className={styles.ask}>{VISIT.save.ask(story.name)}</p>
+        <p className={styles.ask}>
+          {account ? VISIT.save.kept(story.name) : VISIT.save.ask(story.name)}
+        </p>
         <div className={styles.remind} role="radiogroup" aria-label={VISIT.save.remindLabel}>
           <span>{VISIT.save.remind}</span>
           {[...choices, { id: "no" as const, label: VISIT.save.no }].map((one) => (
@@ -121,28 +122,36 @@ export function SavePlace({
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          className={cn(styles.button, styles.buttonWhite)}
-          disabled={leaving}
-          onClick={withGoogle}
-        >
-          <GoogleIcon className={styles.googleIcon} />
-          {VISIT.save.google}
-        </button>
-        <div className={styles.pair}>
-          <button
-            type="button"
-            className={cn(styles.button, styles.buttonSoft)}
-            disabled={leaving}
-            onClick={byEmail}
-          >
-            {VISIT.save.email}
+        {account ? (
+          <button type="button" className={styles.button} disabled={leaving} onClick={enter}>
+            {VISIT.save.go}
           </button>
-          <button type="button" className={styles.quiet} disabled={leaving} onClick={later}>
-            {VISIT.save.later}
-          </button>
-        </div>
+        ) : (
+          <>
+            <button
+              type="button"
+              className={cn(styles.button, styles.buttonWhite)}
+              disabled={leaving}
+              onClick={google.start}
+            >
+              <GoogleIcon className={styles.googleIcon} />
+              {VISIT.save.google}
+            </button>
+            <div className={styles.pair}>
+              <button
+                type="button"
+                className={cn(styles.button, styles.buttonSoft)}
+                disabled={leaving}
+                onClick={byEmail}
+              >
+                {VISIT.save.email}
+              </button>
+              <button type="button" className={styles.quiet} disabled={leaving} onClick={enter}>
+                {VISIT.save.later}
+              </button>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
