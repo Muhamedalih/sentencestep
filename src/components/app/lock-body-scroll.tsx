@@ -7,7 +7,7 @@ import { useEffect } from "react";
  * `overflow` value was there before on unmount — same pattern already used
  * by SavedSentenceFocusOverlay, just as a mountable child rather than an
  * inline effect, so each of the "get started" flow's six full-page
- * `fixed inset-0` steps (IntroLanding, FirstTimeLanguagePicker,
+ * `fixed inset-0` steps (Opening, FirstTimeLanguagePicker,
  * StartingLevelOnboarding, CountryOnboarding, TutorialOnboarding,
  * OnboardingIntroCard) can drop it into their own JSX without restating
  * their own (carefully-gated) visibility condition as a second boolean for

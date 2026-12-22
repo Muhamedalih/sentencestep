@@ -233,7 +233,7 @@ export function AccountSection({
             startingLevel in it, and root-html-shell.tsx's
             RETURNING_GUEST_REDIRECT_SCRIPT reads exactly that, before React
             even hydrates, to bounce a "returning guest" straight to /learn —
-            which would skip right past IntroLanding on the very next visit
+            which would skip right past Opening on the very next visit
             to "/", the same page signOut redirects to. */}
         <div className="border-border border-t pt-4 md:pt-5">
           <Button

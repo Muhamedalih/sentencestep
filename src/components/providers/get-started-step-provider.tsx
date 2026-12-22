@@ -56,7 +56,7 @@ function markActive() {
  * browser reopened, or just typing the URL back in after a while) can still
  * recover "how long has it actually been" retroactively. No recorded value
  * at all (a real first-ever visit) is treated as NOT stale — there's nothing
- * to forget yet, and IntroLanding already shows correctly on its own in that
+ * to forget yet, and Opening already shows correctly on its own in that
  * case (no `ss_locale` cookie either).
  */
 function wasAwayTooLong(): boolean {
@@ -74,7 +74,7 @@ function wasAwayTooLong(): boolean {
  * "/" — the shared action behind both the `visibilitychange`/`pageshow`
  * listeners in the main effect below and GetStartedMaskCleanup's own
  * stale-return check, so a browser that "left and came back" forgets
- * everything and restarts from IntroLanding regardless of which of those two
+ * everything and restarts from Opening regardless of which of those two
  * mechanisms is the one that actually noticed. Scoped to a signed-out
  * visitor only (hasSupabaseAuthCookieClient) so it never touches a signed-in
  * learner's real, server-backed preferred_language, and never fires while a
@@ -111,7 +111,7 @@ function forgetGuestChoices(marketingOnly: boolean) {
  * Also where a stale returning-guest gets caught before the mask ever comes
  * down: this mask is exactly what's covering the raw marketing homepage
  * underneath while `isLoaded` is still false, so this is the one place that
- * can check "should this visitor actually be sent back to IntroLanding"
+ * can check "should this visitor actually be sent back to Opening"
  * and, if so, keep the mask up through the reload that decides it — see
  * `wasAwayTooLong`'s own doc comment for why `visibilitychange`/`pageshow`
  * alone (GetStartedStepProvider's main effect, below) can't already cover
@@ -144,7 +144,7 @@ function GetStartedMaskCleanup() {
 
 /**
  * The state shared between the six steps of the homepage's "get started"
- * flow — IntroLanding, FirstTimeLanguagePicker, StartingLevelOnboarding,
+ * flow — Opening, FirstTimeLanguagePicker, StartingLevelOnboarding,
  * TutorialOnboarding, and OnboardingIntroCard (the country step was removed 2026-12-20) (see
  * root-html-shell.tsx, where all six mount side by side). Neither step's own persisted state (the
  * locale cookie, startingLevel) is ever touched by "going back":
@@ -157,11 +157,11 @@ function GetStartedMaskCleanup() {
  * step.
  *
  * introContinued is the analogous flag for the first step: it starts false,
- * so a genuinely first-time visitor sees IntroLanding before the language
+ * so a genuinely first-time visitor sees Opening before the language
  * picker, and flips true (in-memory only, never persisted) once they tap its
  * Continue button — at which point FirstTimeLanguagePicker's own `!locale`
- * gate is what takes over, exactly as if IntroLanding had never existed.
- * There's deliberately no way back into IntroLanding once continued (unlike
+ * gate is what takes over, exactly as if Opening had never existed.
+ * There's deliberately no way back into Opening once continued (unlike
  * forceLanguageStep/forceLevelStep for the steps after it): it's a one-time
  * introduction, not a step worth revisiting.
  *
@@ -185,11 +185,11 @@ function GetStartedMaskCleanup() {
  *
  * firstRunVariant says which first run this visitor gets (see
  * src/lib/first-run/variant.ts): "classic" is every step above, "short" is
- * IntroLanding, the level step, and then straight into the opening lesson —
+ * Opening, the level step, and then straight into the opening lesson —
  * the language comes from the browser, and the country, tutorial and start
  * card steps never show. Null until it has been resolved on the client (it
  * is stored per visitor, so it can't be known while this page is
- * pre-rendered), which is always before any step past IntroLanding is
+ * pre-rendered), which is always before any step past Opening is
  * reachable.
  */
 interface GetStartedStepContextValue {
@@ -244,10 +244,12 @@ export function GetStartedStepProvider({
   const [tutorialStepDone, setTutorialStepDone] = useState(false);
   const [firstRunVariant, setFirstRunVariant] = useState<FirstRunVariant | null>(null);
   const [undecided, setUndecided] = useState(localizedNavigation);
+  // Outside the marketing pages the first visit is for one more visitor: see `atAppHome` below.
+  const [offered, setOffered] = useState(localizedNavigation);
   const pathname = usePathname();
 
   // A visitor who already has a variant (stored, or pinned by ?first_run=) is known before the
-  // first paint that could show any step past IntroLanding (those all wait on useProgress()'s own
+  // first paint that could show any step past Opening (those all wait on useProgress()'s own
   // layout effect, which runs after this). A first-time visitor on a marketing page has none yet:
   // it is decided by the "First visit" and "Short first run" permissions, which takes one small cached
   // request, well inside the seconds the first screen is read. Until then the variant is null. So is
@@ -262,17 +264,29 @@ export function GetStartedStepProvider({
       setUndecided(false);
     };
     const signedIn = hasSupabaseAuthCookieClient();
-    const known = forcedFirstRunVariant() ?? readFirstRunVariantNow();
-    const atFirstScreen =
-      localizedNavigation &&
+    // Someone who opens the app's Home from a link, with no account and no language chosen yet, is as new
+    // as one at "/". (Any other page opens on what the link was for, after the first screen.)
+    const atAppHome =
+      !localizedNavigation &&
+      window.location.pathname === "/learn" &&
       !signedIn &&
-      !hasLocaleCookie() &&
-      readProgress().startingLevel === null;
+      !hasLocaleCookie();
+    const known = forcedFirstRunVariant() ?? readFirstRunVariantNow();
+    const progress = readProgress();
+    const atFirstScreen =
+      (localizedNavigation || atAppHome) &&
+      !signedIn &&
+      progress.startingLevel === null &&
+      progress.completions.length === 0;
+    if (atAppHome && atFirstScreen) {
+      setOffered(true);
+      setUndecided(true);
+    }
     if (known && (known === "journey" || !atFirstScreen || forcedFirstRunVariant())) {
       settle(known);
       return;
     }
-    if (!localizedNavigation || signedIn) {
+    if (!(localizedNavigation || atAppHome) || signedIn) {
       settle(null);
       return;
     }
@@ -287,7 +301,7 @@ export function GetStartedStepProvider({
 
   // introContinued is in-memory, so a soft navigation that keeps this
   // provider mounted (e.g. signOut's redirect("/") from /learn) would carry a
-  // stale `true` over and skip IntroLanding straight to the language picker.
+  // stale `true` over and skip Opening straight to the language picker.
   // Any route change means the visitor isn't mid-intro anymore — reset it.
   useEffect(() => {
     setIntroContinued(false);
@@ -317,13 +331,13 @@ export function GetStartedStepProvider({
   // focus blip the way `visibilitychange` is.
   //
   // But a visitor who'd already picked a language (or a starting level)
-  // before leaving wasn't landing back on IntroLanding either way, even
+  // before leaving wasn't landing back on Opening either way, even
   // with introContinued reset: that choice lives in the ss_locale cookie
   // and the guest-progress localStorage blob, both deliberately durable
   // (see LocaleProvider and progress/store.ts) so an ordinary returning
   // guest doesn't get re-asked every visit — but confirmed as explicitly
   // NOT wanted here: for a signed-out visitor specifically, every return to
-  // the marketing entry surface should restart from IntroLanding with
+  // the marketing entry surface should restart from Opening with
   // nothing remembered, same as the very first visit ever. Clearing both
   // and reloading (rather than just resetting local state) is what actually
   // gets there — a plain state reset would leave a stale locale cookie
@@ -377,7 +391,7 @@ export function GetStartedStepProvider({
     <GetStartedStepContext.Provider
       value={{
         firstRunVariant,
-        firstVisit: !localizedNavigation
+        firstVisit: !offered
           ? "no"
           : undecided
             ? "maybe"

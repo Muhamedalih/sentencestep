@@ -2,13 +2,13 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { useGetStartedStep } from "@/components/providers/get-started-step-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useOnboardingStepTracking } from "@/hooks/use-onboarding-step-tracking";
 import { useProgress } from "@/hooks/use-progress";
-import { hasLocaleCookie } from "@/lib/i18n/browser-locale";
+import { hasLocaleCookie, waitForLocaleCookie } from "@/lib/i18n/browser-locale";
 import { isMarketingHomePath, type SupportLocale } from "@/lib/i18n/locales";
 import { finishLearnStep, useLearnChoice } from "@/lib/learn-choice";
 
@@ -28,14 +28,19 @@ const Steps = dynamic(loadSteps, { ssr: false, loading: Cover });
  *
  * It stands in for the first-run steps it wraps, and hands over to them for everyone it is not written
  * for: another interface language, a learner of German, the share of visitors kept out of it. The first
- * screen is the same for all of them. A visitor who comes back half way starts at the level.
+ * screen is the same for all of them, and the only one the site has: it also stands before any other page
+ * opened with no language chosen (a shared link, the page after signing out), which then opens as it is.
+ * A visitor who comes back half way starts at the level.
  */
 export function FirstVisit({ children }: { children: ReactNode }) {
   const { locale, displayLocale, setDisplayLocale, setLocaleForOnboarding } = useLocale();
   const { firstVisit, introContinued, setIntroContinued } = useGetStartedStep();
   const { isLoaded, completions, startingLevel } = useProgress();
   const german = useLearnChoice() === "de";
-  const home = isMarketingHomePath(usePathname());
+  const router = useRouter();
+  const pathname = usePathname();
+  // "/learn" only ever is `open` for a new visitor who arrived there from a link (see GetStartedStepProvider).
+  const home = isMarketingHomePath(pathname) || pathname === "/learn";
   const [phase, setPhase] = useState<"shut" | "opening" | "inside">("shut");
   const [picked, setPicked] = useState<SupportLocale | null>(null);
 
@@ -44,7 +49,8 @@ export function FirstVisit({ children }: { children: ReactNode }) {
   const unfinished = isLoaded && completions.length === 0 && startingLevel === null;
   // Someone who came straight to /ar has a language from the address but has not been through the door.
   const cameToArabic = mine && unfinished && firstVisit === "yes" && !hasLocaleCookie();
-  const atDoor = open && phase === "shut" && ((!locale && !introContinued) || cameToArabic);
+  // The first screen is everyone's who has no language yet, on whatever page they arrived.
+  const atDoor = phase === "shut" && ((!locale && !introContinued) || cameToArabic);
 
   useOnboardingStepTracking("intro", atDoor);
   useEffect(() => {
@@ -69,7 +75,12 @@ export function FirstVisit({ children }: { children: ReactNode }) {
           if (language === "ar" || learn === "de") finishLearnStep(learn);
           setIntroContinued(true);
         }}
-        onOpened={() => setPhase("inside")}
+        onOpened={() => {
+          setPhase("inside");
+          // A page of the app was built before there was a language: once the choice is saved it is asked
+          // for again, so its translations come in that language.
+          if (firstVisit === "no") void waitForLocaleCookie().then(() => router.refresh());
+        }}
       />
     );
   }

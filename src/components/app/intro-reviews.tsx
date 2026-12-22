@@ -8,11 +8,11 @@ import { parseReviewsResponse, type ReviewItem } from "@/lib/feedback/reviews-di
 
 /**
  * The rotating box of approved learner ratings on the very first screen a new
- * visitor sees (IntroLanding). That screen is part of statically built pages, so
+ * visitor sees (Opening). That screen is part of statically built pages, so
  * the ratings are fetched from /api/reviews once it is on screen — which also
  * means the box simply fades in a moment later instead of delaying the screen.
  * Nothing at all is shown when there is nothing to show or the request fails.
- * Rendered only while IntroLanding itself is visible, so a returning visitor
+ * Rendered only while Opening itself is visible, so a returning visitor
  * never makes the request.
  */
 export function IntroReviews() {

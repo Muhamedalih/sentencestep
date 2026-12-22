@@ -17,6 +17,7 @@ import { LOCALE_COOKIE } from "@/lib/i18n/locale-cookie";
 import { DEFAULT_LOCALE, isSupportLocale } from "@/lib/i18n/locales";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { getDictionary, fallbackDictionary } from "@/lib/i18n/dictionary";
+import { SUPABASE_AUTH_COOKIE_PATTERN } from "@/lib/supabase/auth-cookie-pattern";
 import { friendlyAuthError } from "@/lib/supabase/friendly-auth-error";
 import { isLoginLockedOut, recordLoginAttempt } from "@/lib/supabase/login-rate-limit";
 import { isTurnstileConfigured, verifyTurnstileToken } from "@/lib/turnstile/verify";
@@ -212,7 +213,7 @@ export async function signUp(
  * session, so src/middleware.ts's redirectToLocalizedMarketingPath sends
  * them straight to the localized "/{locale}" marketing page (HomePageContent)
  * instead of the unprefixed "/", skipping the first-time "before we start"
- * welcome (IntroLanding) entirely. Signing out is meant to hand back a
+ * welcome (Opening) entirely. Signing out is meant to hand back a
  * clean, logged-out-visitor experience, matching what anyone else opening
  * this browser next would see, rather than resuming mid-onboarding.
  */
@@ -221,6 +222,10 @@ export async function signOut(): Promise<void> {
   await supabase.auth.signOut();
   const cookieStore = await cookies();
   cookieStore.delete(LOCALE_COOKIE);
+  // Supabase keeps its cookie when its server could not be reached. What it leaves would send the learner
+  // from "/" back into the app (see HomeGuestFallback), signed out of nothing they can see.
+  for (const { name } of cookieStore.getAll())
+    if (SUPABASE_AUTH_COOKIE_PATTERN.test(name)) cookieStore.delete(name);
   redirect("/");
 }
 
