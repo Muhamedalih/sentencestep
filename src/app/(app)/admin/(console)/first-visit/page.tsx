@@ -26,10 +26,9 @@ function change({ before, after, verdict }: Row): string {
   return verdict === "up" ? `أعلى بـ${points} نقطة` : `أقل بـ${points} نقطة`;
 }
 
-/** One question of the report: the share before and the share since, drawn to the same scale. */
+/** One question of the report: the share before and the share since, each bar drawn out of 100%. */
 function Compared({ row }: { row: Row }) {
-  const scale = Math.max(percent(row.before) ?? 0, percent(row.after) ?? 0, 1);
-  const bar = (share: Share) => `${((percent(share) ?? 0) / scale) * 100}%`;
+  const bar = (share: Share) => `${percent(share) ?? 0}%`;
   return (
     <li className="border-border grid gap-3 border-t py-4 first:border-t-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_10rem] md:items-center md:gap-6">
       <p className="text-[15px] font-medium">{row.label}</p>
