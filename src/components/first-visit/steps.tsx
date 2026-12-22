@@ -56,8 +56,17 @@ const useLearn = () => useContext(Learn);
 
 type Stage = "listen" | "level" | "sentences" | "story" | "remember" | "save";
 
-/** Everything of the first visit after its first screen; see first-visit.tsx. */
-export default function Steps({ fromDoor, learn }: { fromDoor: boolean; learn: TargetLanguage }) {
+/** Everything of the first visit after its first screen; see first-visit.tsx and account-visit.tsx. */
+export default function Steps({
+  fromDoor,
+  learn,
+  account = null,
+}: {
+  fromDoor: boolean;
+  learn: TargetLanguage;
+  /** The learner's id, when they made their account first: what they show here is kept as theirs. */
+  account?: string | null;
+}) {
   const { setStartingLevel } = useProgress();
   const words = useFiveWords(fromDoor ? 1 : 2);
   const [stage, setStage] = useState<Stage>(fromDoor ? "listen" : "level");
@@ -74,8 +83,8 @@ export default function Steps({ fromDoor, learn }: { fromDoor: boolean; learn: T
     setStartingLevel(startingLevel);
     // Both are about someone's English: the words test starts from them, and it is an English one.
     if (learn === "en") {
-      writeTier(null, level);
-      writeSentences(window.localStorage, null, {
+      writeTier(account, level);
+      writeSentences(window.localStorage, account, {
         claim: chosen,
         answers: answers.current,
         at: Date.now(),
@@ -93,7 +102,13 @@ export default function Steps({ fromDoor, learn }: { fromDoor: boolean; learn: T
   const story = (learn === "de" ? GERMAN_STORIES : FIRST_STORIES)[tier];
   let screen: ReactNode;
   if (stage === "listen")
-    screen = <Listen onLast={() => words.light(2)} onDone={() => setStage("level")} />;
+    screen = (
+      <Listen
+        quiet={account !== null}
+        onLast={() => words.light(2)}
+        onDone={() => setStage("level")}
+      />
+    );
   else if (stage === "level")
     screen = (
       <Level
@@ -133,7 +148,7 @@ export default function Steps({ fromDoor, learn }: { fromDoor: boolean; learn: T
     screen = (
       <Remember story={story} onWritten={() => words.light(5)} onDone={() => setStage("save")} />
     );
-  else screen = <SavePlace story={story} tier={tier} learn={learn} />;
+  else screen = <SavePlace story={story} tier={tier} learn={learn} account={account !== null} />;
 
   return (
     <div
@@ -154,13 +169,22 @@ export default function Steps({ fromDoor, learn }: { fromDoor: boolean; learn: T
 }
 
 /** Three words heard, three things opened. A wrong one says its own name, then the word comes again. */
-function Listen({ onLast, onDone }: { onLast: () => void; onDone: () => void }) {
+function Listen({
+  quiet,
+  onLast,
+  onDone,
+}: {
+  /** The page has just loaded, untouched: browsers keep it silent, so the first word waits for a touch. */
+  quiet: boolean;
+  onLast: () => void;
+  onDone: () => void;
+}) {
   const live = useLive();
   const learn = useLearn();
   const things = OBJECT_WORDS[learn];
   const bars = useRef<(HTMLElement | null)[]>([]);
   const [found, setFound] = useState(0);
-  const [ask, setAsk] = useState<string>(VISIT.listen.ask[0]);
+  const [ask, setAsk] = useState<string>(quiet ? VISIT.listen.first : VISIT.listen.ask[0]);
   const [shake, setShake] = useState<{ name: ObjectName; n: number } | null>(null);
   const at = useRef(0);
   const touch = useRef(0);
@@ -183,12 +207,12 @@ function Listen({ onLast, onDone }: { onLast: () => void; onDone: () => void }) 
 
   useEffect(() => {
     void report("listen");
-    const timer = setTimeout(first.current, 450);
+    const timer = quiet ? undefined : setTimeout(first.current, 450);
     return () => {
       clearTimeout(timer);
       stopClip();
     };
-  }, []);
+  }, [quiet]);
 
   async function pick(name: ObjectName) {
     wake();
@@ -230,6 +254,7 @@ function Listen({ onLast, onDone }: { onLast: () => void; onDone: () => void }) 
           aria-label={VISIT.listen.again}
           onClick={() => {
             wake();
+            setAsk((now) => (now === VISIT.listen.first ? VISIT.listen.ask[0] : now));
             hearNow();
           }}
         >
@@ -264,10 +289,12 @@ function Listen({ onLast, onDone }: { onLast: () => void; onDone: () => void }) 
         </div>
       </div>
       <div className={cn(styles.foot, styles.footSlim)}>
-        <p className={styles.hint}>
-          <SpeakerIcon />
-          {VISIT.listen.hint}
-        </p>
+        {ask !== VISIT.listen.first && (
+          <p className={styles.hint}>
+            <SpeakerIcon />
+            {VISIT.listen.hint}
+          </p>
+        )}
       </div>
     </div>
   );

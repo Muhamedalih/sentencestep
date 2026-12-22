@@ -199,7 +199,7 @@ export function Sheet({
     <>
       <div className={styles.veil} onClick={onClose} />
       <div ref={box} className={styles.sheet} role="dialog" aria-modal="true" aria-label={title}>
-        <b>{title}</b>
+        <b dir="auto">{title}</b>
         {children}
       </div>
     </>
