@@ -7,15 +7,16 @@ import type { LessonUnit } from "@/types/content";
 
 import {
   SECOND_LEVEL_START,
-  STORY_ORDER,
+  STORY_ORDERS,
   THIRD_LEVEL_START,
   keepsTodaysOrder,
   orderStories,
   storyStart,
 } from "./order";
 
+const STORY_ORDER = STORY_ORDERS[1];
 /** The free ones as they are live (2026-12-22). */
-const FREE = new Set(["story-81", "story-80", "story-79", "story-139"]);
+const FREE = new Set([81, 80, 79, 139, 99, 159, 119, 179].map((n) => `story-${n}`));
 /** Today's order: story-81 is 81, story-80 is 82, story-82 is 84 ... and story-79 is 500. */
 function todaysNumber(id: string): number {
   const n = Number(id.replace("story-", ""));
@@ -34,19 +35,25 @@ const story = (id: string, level: number, order: number, isFree: boolean) =>
     sentences: [],
   }) as unknown as LessonUnit;
 const STORIES: LessonUnit[] = [
-  ...[...STORY_ORDER].sort().map((id) => story(id, 1, todaysNumber(id), FREE.has(id))),
-  story("story-99", 2, 101, true),
+  ...Object.entries(STORY_ORDERS).flatMap(([level, ids]) =>
+    [...ids].sort().map((id) => story(id, Number(level), todaysNumber(id), FREE.has(id))),
+  ),
+  // A story published later, not in the order yet.
+  story("story-900", 2, 902, false),
   story("de-story-81", 1, 1081, true),
 ];
-const walk = (units: LessonUnit[], isPremium: boolean, count: number, done: string[] = []) => {
-  const finished = [...done];
-  for (let i = 0; i < count; i++) finished.push(pickStory(units, finished, isPremium, 1)!.id);
-  return finished.slice(done.length);
+const walk = (units: LessonUnit[], isPremium: boolean, count: number, level = 1) => {
+  const finished: string[] = [];
+  for (let i = 0; i < count; i++) finished.push(pickStory(units, finished, isPremium, level)!.id);
+  return finished;
 };
 
-test("the order holds 45 different stories", () => {
-  assert.equal(STORY_ORDER.length, 45);
-  assert.equal(new Set(STORY_ORDER).size, 45);
+test("each level holds its own stories, none twice", () => {
+  assert.deepEqual(
+    Object.values(STORY_ORDERS).map((ids) => ids.length),
+    [45, 45, 45, 10],
+  );
+  assert.equal(new Set(Object.values(STORY_ORDERS).flat()).size, 145);
 });
 
 test("only the numbers change hands: same list, same numbers, other stories untouched", () => {
@@ -58,7 +65,7 @@ test("only the numbers change hands: same list, same numbers, other stories unto
     );
     const numbers = (units: LessonUnit[]) => units.map((unit) => unit.order).sort((a, b) => a - b);
     assert.deepEqual(numbers(ordered), numbers(STORIES));
-    for (const id of ["story-99", "de-story-81"])
+    for (const id of ["story-900", "de-story-81"])
       assert.equal(
         ordered.find((unit) => unit.id === id),
         STORIES.find((unit) => unit.id === id),
@@ -79,8 +86,21 @@ test("the first level walks the whole order, then goes up a level", () => {
   assert.deepEqual(walk(orderStories(STORIES), true, 45), [...STORY_ORDER]);
   assert.equal(
     pickStory(orderStories(STORIES), [...STORY_ORDER, "de-story-81"], true, 1)?.id,
-    "story-99",
+    STORY_ORDERS[2][0],
   );
+});
+
+test("the other levels walk their own order from its first, wherever the Beginner one starts", () => {
+  for (const start of [1, THIRD_LEVEL_START]) {
+    const ordered = orderStories(STORIES, start);
+    // The story that is not in the order yet comes after the listed ones.
+    assert.deepEqual(walk(ordered, true, 46, 2), [...STORY_ORDERS[2], "story-900"]);
+    assert.deepEqual(walk(ordered, true, 45, 3), [...STORY_ORDERS[3]]);
+    assert.deepEqual(walk(ordered, true, 10, 4), [...STORY_ORDERS[4]]);
+  }
+  // On the free plan each level starts with the free story it starts with today.
+  assert.deepEqual(walk(orderStories(STORIES), false, 2, 2), ["story-99", "story-159"]);
+  assert.deepEqual(walk(orderStories(STORIES), false, 2, 3), ["story-119", "story-179"]);
 });
 
 test("the third level starts at the 21st and meets the easier ones after the last", () => {
@@ -132,7 +152,9 @@ test("who keeps today's order", () => {
     keepsTodaysOrder([{ ...after, firstCompletedAt: before.completedAt }], opened),
     true,
   );
-  assert.equal(keepsTodaysOrder([{ ...before, lessonId: "story-99" }], opened), false);
+  // A story of any level counts; a German one does not.
+  assert.equal(keepsTodaysOrder([{ ...before, lessonId: "story-99" }], opened), true);
+  assert.equal(keepsTodaysOrder([{ ...before, lessonId: "de-story-81" }], opened), false);
   // Not opened to learners yet: whoever has begun stays as they are.
   assert.equal(keepsTodaysOrder([after], null), true);
 });
