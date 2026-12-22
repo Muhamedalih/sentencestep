@@ -314,6 +314,160 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
     ],
   },
   {
+    id: "monday-again",
+    level: "A1",
+    title: {
+      en: "Monday Again",
+      ar: "الاثنين من جديد",
+      es: "Otra vez lunes",
+      tr: "Yine Pazartesi",
+    },
+    total: 7,
+    women: ["Ella", "Mrs. Lake"],
+    episodes: [
+      {
+        passageId: "a-very-bad-monday",
+        next: {
+          en: "Why is it Monday again?",
+          ar: "لماذا عاد الاثنين من جديد؟",
+          es: "¿Por qué es lunes otra vez?",
+          tr: "Neden yine pazartesi?",
+        },
+      },
+      {
+        passageId: "the-same-song",
+        next: {
+          en: "What can you do on a day with no tomorrow?",
+          ar: "ماذا يمكنك أن تفعل في يوم بلا غد؟",
+          es: "¿Qué puedes hacer en un día sin mañana?",
+          tr: "Yarını olmayan bir günde ne yapabilirsin?",
+        },
+      },
+      {
+        passageId: "no-tomorrow",
+        next: {
+          en: "Who is the woman with the cake?",
+          ar: "من المرأة صاحبة الكعكة؟",
+          es: "¿Quién es la mujer de la tarta?",
+          tr: "Pastalı kadın kim?",
+        },
+      },
+      {
+        passageId: "the-woman-with-the-cake",
+        next: {
+          en: "Who is Mrs. Lake's son?",
+          ar: "من ابن السيدة ليك؟",
+          es: "¿Quién es el hijo de la señora Lake?",
+          tr: "Bayan Lake'in oğlu kim?",
+        },
+      },
+      {
+        passageId: "the-boy-in-the-red-hat",
+        next: {
+          en: "Will Mr. Dunn go to his mother?",
+          ar: "هل سيذهب السيد دان إلى أمه؟",
+          es: "¿Irá el señor Dunn a ver a su madre?",
+          tr: "Bay Dunn annesine gidecek mi?",
+        },
+      },
+      {
+        passageId: "mr-dunns-mother",
+        next: {
+          en: "Will there be a Tuesday?",
+          ar: "هل سيأتي الثلاثاء؟",
+          es: "¿Habrá un martes?",
+          tr: "Salı gelecek mi?",
+        },
+      },
+      {
+        passageId: "good-morning-tuesday",
+        next: {
+          en: "It is Tuesday at last. Thank you for reading.",
+          ar: "جاء الثلاثاء أخيراً. شكراً لأنك قرأت.",
+          es: "Por fin es martes. Gracias por leer.",
+          tr: "Sonunda salı oldu. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
+    id: "restaurant-twelve",
+    level: "A1",
+    title: {
+      en: "Restaurant Twelve",
+      ar: "مطعم رقم 12",
+      es: "Restaurante doce",
+      tr: "On İki Numaralı Restoran",
+    },
+    total: 7,
+    women: ["Grace", "Penny"],
+    episodes: [
+      {
+        passageId: "the-old-shoes",
+        next: {
+          en: "What does Luis have in his bag?",
+          ar: "ماذا مع لويس في حقيبته؟",
+          es: "¿Qué lleva Luis en su bolsa?",
+          tr: "Luis'in çantasında ne var?",
+        },
+      },
+      {
+        passageId: "ten-burgers",
+        next: {
+          en: "What does Rick take from Penny?",
+          ar: "ماذا يأخذ ريك من بيني؟",
+          es: "¿Qué le quita Rick a Penny?",
+          tr: "Rick, Penny'den ne alıyor?",
+        },
+      },
+      {
+        passageId: "the-glass-jar",
+        next: {
+          en: "What is in Rick's office?",
+          ar: "ماذا يوجد في مكتب ريك؟",
+          es: "¿Qué hay en el despacho de Rick?",
+          tr: "Rick'in ofisinde ne var?",
+        },
+      },
+      {
+        passageId: "forty-letters",
+        next: {
+          en: "Who does Rick think Grace is?",
+          ar: "من يظن ريك أن غريس هي؟",
+          es: "¿Quién cree Rick que es Grace?",
+          tr: "Rick, Grace'in kim olduğunu sanıyor?",
+        },
+      },
+      {
+        passageId: "the-red-dots",
+        next: {
+          en: "Where do the police find the money?",
+          ar: "أين تجد الشرطة المال؟",
+          es: "¿Dónde encuentra la policía el dinero?",
+          tr: "Polis parayı nerede buluyor?",
+        },
+      },
+      {
+        passageId: "the-police-car",
+        next: {
+          en: "What does the owner ask Rick to open?",
+          ar: "ماذا تطلب المالكة من ريك أن يفتح؟",
+          es: "¿Qué le pide la dueña a Rick que abra?",
+          tr: "Restoranın sahibi Rick'ten neyi açmasını istiyor?",
+        },
+      },
+      {
+        passageId: "the-owner",
+        next: {
+          en: "Restaurant twelve is a good place now. Thank you for reading.",
+          ar: "المطعم رقم اثني عشر مكان جيد الآن. شكراً لأنك قرأت.",
+          es: "El restaurante doce ya es un buen lugar. Gracias por leer.",
+          tr: "On iki numaralı restoran artık güzel bir yer. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
     id: "painted-house",
     level: "A2",
     title: { en: "The Painted House", ar: "البيت المرسوم", es: "La casa pintada", tr: "Boyalı Ev" },
@@ -612,6 +766,160 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
     ],
   },
   {
+    id: "who-killed-the-cake",
+    level: "A2",
+    title: {
+      en: "Who Killed the Cake?",
+      ar: "من خرّب الكعكة؟",
+      es: "¿Quién mató la tarta?",
+      tr: "Pastayı Kim Öldürdü?",
+    },
+    total: 7,
+    women: ["Hazel", "Dolores", "Bianca"],
+    episodes: [
+      {
+        passageId: "salt",
+        next: {
+          en: "What will go wrong next?",
+          ar: "ما الذي سيسوء بعد ذلك؟",
+          es: "¿Qué saldrá mal después?",
+          tr: "Sırada ne ters gidecek?",
+        },
+      },
+      {
+        passageId: "the-cold-oven",
+        next: {
+          en: "Who wears white gloves in the tent?",
+          ar: "من يلبس قفازين أبيضين في الخيمة؟",
+          es: "¿Quién lleva guantes blancos en la carpa?",
+          tr: "Çadırda kim beyaz eldiven takıyor?",
+        },
+      },
+      {
+        passageId: "white-gloves",
+        next: {
+          en: "Who is the voice in the judge's ear?",
+          ar: "من صاحب الصوت في أذن الحكم؟",
+          es: "¿De quién es la voz en la oreja del juez?",
+          tr: "Jürinin kulağındaki ses kimin?",
+        },
+      },
+      {
+        passageId: "the-voice-in-his-ear",
+        next: {
+          en: "Who has very small feet and loves cream?",
+          ar: "من لديه أقدام صغيرة جداً ويحب الكريمة؟",
+          es: "¿Quién tiene los pies muy pequeños y adora la nata?",
+          tr: "Kimin çok küçük ayakları var ve kremayı çok seviyor?",
+        },
+      },
+      {
+        passageId: "small-feet",
+        next: {
+          en: "Why did Dolores put salt in her own cake?",
+          ar: "لماذا وضعت دولوريس ملحاً في كعكتها هي؟",
+          es: "¿Por qué puso Dolores sal en su propia tarta?",
+          tr: "Dolores neden kendi pastasına tuz koydu?",
+        },
+      },
+      {
+        passageId: "half-a-recipe",
+        next: {
+          en: "What has the judge kept for fifty years?",
+          ar: "ماذا احتفظ الحكم به خمسين عاماً؟",
+          es: "¿Qué ha guardado el juez durante cincuenta años?",
+          tr: "Jüri elli yıldır neyi saklıyor?",
+        },
+      },
+      {
+        passageId: "the-golden-spoon",
+        next: {
+          en: "The cakes are safe now. Thank you for reading.",
+          ar: "الكعك بأمان الآن. شكراً لأنك قرأت.",
+          es: "Las tartas ya están a salvo. Gracias por leer.",
+          tr: "Pastalar artık güvende. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
+    id: "grandson-for-rent",
+    level: "A2",
+    title: {
+      en: "Grandson for Rent",
+      ar: "حفيد للإيجار",
+      es: "Se alquila nieto",
+      tr: "Kiralık Torun",
+    },
+    total: 7,
+    women: ["Rose", "Vera", "Jo"],
+    episodes: [
+      {
+        passageId: "must-like-soup",
+        next: {
+          en: "How does Owen escape from the piano?",
+          ar: "كيف يهرب أوين من البيانو؟",
+          es: "¿Cómo se libra Owen del piano?",
+          tr: "Owen piyanodan nasıl kurtuluyor?",
+        },
+      },
+      {
+        passageId: "doctor-daniel",
+        next: {
+          en: "How does Owen get a scar in four minutes?",
+          ar: "كيف يحصل أوين على ندبة في أربع دقائق؟",
+          es: "¿Cómo consigue Owen una cicatriz en cuatro minutos?",
+          tr: "Owen dört dakikada nasıl yara izi yapıyor?",
+        },
+      },
+      {
+        passageId: "the-scar",
+        next: {
+          en: "What is at 9 Harbor Road?",
+          ar: "ماذا يوجد في 9 طريق الميناء؟",
+          es: "¿Qué hay en Harbor Road, 9?",
+          tr: "Harbor Road 9'da ne var?",
+        },
+      },
+      {
+        passageId: "return-to-sender",
+        next: {
+          en: "What is Vera hiding?",
+          ar: "ماذا تخفي فيرا؟",
+          es: "¿Qué esconde Vera?",
+          tr: "Vera ne saklıyor?",
+        },
+      },
+      {
+        passageId: "the-rented-coat",
+        next: {
+          en: "What name does Daniel give at the door?",
+          ar: "أي اسم يقوله دانيال عند الباب؟",
+          es: "¿Qué nombre da Daniel en la puerta?",
+          tr: "Daniel kapıda hangi adı söylüyor?",
+        },
+      },
+      {
+        passageId: "two-grandsons",
+        next: {
+          en: "Where is Vera?",
+          ar: "أين فيرا؟",
+          es: "¿Dónde está Vera?",
+          tr: "Vera nerede?",
+        },
+      },
+      {
+        passageId: "a-lamp-in-the-window",
+        next: {
+          en: "The lamp is still on. Thank you for reading.",
+          ar: "المصباح ما زال مضاءً. شكراً لأنك قرأت.",
+          es: "La lámpara sigue encendida. Gracias por leer.",
+          tr: "Lamba hâlâ yanıyor. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
     id: "seven-days-of-snow",
     level: "B1",
     title: {
@@ -900,6 +1208,160 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
           ar: "تبقى السلّة على الطاولة كل يوم أحد. شكراً لأنك قرأت.",
           es: "La cesta se queda en la mesa cada domingo. Gracias por leer.",
           tr: "Sepet her pazar masada kalıyor. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
+    id: "nobody-is-filming",
+    level: "B1",
+    title: {
+      en: "Nobody Is Filming",
+      ar: "لا أحد يصوّر",
+      es: "Nadie está grabando",
+      tr: "Kimse Çekmiyor",
+    },
+    total: 7,
+    women: ["Iris", "Priya", "Wendy"],
+    episodes: [
+      {
+        passageId: "day-nine",
+        next: {
+          en: "Whose photo is missing from the wall?",
+          ar: "صورة من المفقودة على الجدار؟",
+          es: "¿De quién es la foto que falta en la pared?",
+          tr: "Duvarda kimin fotoğrafı eksik?",
+        },
+      },
+      {
+        passageId: "the-sixth-photo",
+        next: {
+          en: "Why did the red light go out?",
+          ar: "لماذا انطفأ الضوء الأحمر؟",
+          es: "¿Por qué se apagó la luz roja?",
+          tr: "Kırmızı ışık neden söndü?",
+        },
+      },
+      {
+        passageId: "the-storm",
+        next: {
+          en: "What is waiting in the room with the yellow window?",
+          ar: "ما الذي ينتظر في الغرفة ذات النافذة الصفراء؟",
+          es: "¿Qué espera en la habitación de la ventana amarilla?",
+          tr: "Sarı pencereli odada ne bekliyor?",
+        },
+      },
+      {
+        passageId: "the-yellow-window",
+        next: {
+          en: "What was Finn's real job on the show?",
+          ar: "ما عمل فين الحقيقي في البرنامج؟",
+          es: "¿Cuál era el verdadero trabajo de Finn en el programa?",
+          tr: "Finn'in programdaki gerçek işi neydi?",
+        },
+      },
+      {
+        passageId: "the-insider",
+        next: {
+          en: "Where is the missing crew?",
+          ar: "أين الطاقم المفقود؟",
+          es: "¿Dónde está el equipo desaparecido?",
+          tr: "Kayıp ekip nerede?",
+        },
+      },
+      {
+        passageId: "the-raft",
+        next: {
+          en: "Who falls into the water?",
+          ar: "من يسقط في الماء؟",
+          es: "¿Quién se cae al agua?",
+          tr: "Suya kim düşüyor?",
+        },
+      },
+      {
+        passageId: "no-cameras",
+        next: {
+          en: "Nobody filmed it, but you were there. Thank you for reading.",
+          ar: "لم يصوّره أحد، لكنك كنتَ هناك. شكراً لأنك قرأت.",
+          es: "Nadie lo grabó, pero tú estuviste allí. Gracias por leer.",
+          tr: "Kimse çekmedi ama sen oradaydın. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
+    id: "notes-to-myself",
+    level: "B1",
+    title: {
+      en: "Notes to Myself",
+      ar: "ملاحظات إلى نفسي",
+      es: "Notas para mí misma",
+      tr: "Kendime Notlar",
+    },
+    total: 7,
+    women: ["Julia", "Pat", "Kim"],
+    episodes: [
+      {
+        passageId: "the-man-with-the-flowers",
+        next: {
+          en: "Where will Julia find the second note?",
+          ar: "أين ستجد جوليا الورقة الثانية؟",
+          es: "¿Dónde encontrará Julia la segunda nota?",
+          tr: "Julia ikinci notu nerede bulacak?",
+        },
+      },
+      {
+        passageId: "a-stranger-at-home",
+        next: {
+          en: "Who comes to visit Julia?",
+          ar: "من يأتي لزيارة جوليا؟",
+          es: "¿Quién viene a visitar a Julia?",
+          tr: "Julia'yı ziyarete kim geliyor?",
+        },
+      },
+      {
+        passageId: "the-editor",
+        next: {
+          en: "What does 4417 open?",
+          ar: "ماذا يفتح الرقم 4417؟",
+          es: "¿Qué abre el 4417?",
+          tr: "4417 neyi açıyor?",
+        },
+      },
+      {
+        passageId: "the-number",
+        next: {
+          en: "Whose voice is on the recorder?",
+          ar: "صوت من في جهاز التسجيل؟",
+          es: "¿De quién es la voz de la grabadora?",
+          tr: "Kayıt cihazındaki ses kimin?",
+        },
+      },
+      {
+        passageId: "my-own-voice",
+        next: {
+          en: "What else has Mr. Vance hidden?",
+          ar: "ماذا أخفى السيد فانس أيضاً؟",
+          es: "¿Qué más ha escondido el señor Vance?",
+          tr: "Bay Vance başka ne sakladı?",
+        },
+      },
+      {
+        passageId: "the-white-rose",
+        next: {
+          en: "What word does Julia answer with?",
+          ar: "بأي كلمة تجيب جوليا؟",
+          es: "¿Con qué palabra contesta Julia?",
+          tr: "Julia hangi kelimeyle cevap veriyor?",
+        },
+      },
+      {
+        passageId: "the-man-with-the-coffee",
+        next: {
+          en: "Some things are worth remembering. Thank you for reading.",
+          ar: "بعض الأشياء تستحق أن نتذكّرها. شكراً لأنك قرأت.",
+          es: "Hay cosas que merece la pena recordar. Gracias por leer.",
+          tr: "Bazı şeyler hatırlanmaya değer. Okuduğun için teşekkürler.",
         },
       },
     ],
@@ -1203,6 +1665,155 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
           ar: "رأيان، جنباً إلى جنب. شكراً لأنك قرأت.",
           es: "Dos opiniones, una al lado de la otra. Gracias por leer.",
           tr: "İki görüş, yan yana. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
+    id: "box-212",
+    level: "B2",
+    title: { en: "Box 212", ar: "الصندوق 212", es: "La caja 212", tr: "212 Numaralı Kasa" },
+    total: 7,
+    women: ["Helen", "Olivia", "Mrs. Whitlock"],
+    episodes: [
+      {
+        passageId: "ten-oh-four",
+        next: {
+          en: "How does the robber know the bank so well?",
+          ar: "كيف يعرف اللص البنك بهذا القدر؟",
+          es: "¿Cómo conoce tan bien el banco el atracador?",
+          tr: "Soyguncu bankayı nasıl bu kadar iyi biliyor?",
+        },
+      },
+      {
+        passageId: "four-minutes-slow",
+        next: {
+          en: "What does Arthur believe is in the box?",
+          ar: "ماذا يعتقد آرثر أن في الخزنة؟",
+          es: "¿Qué cree Arthur que hay en la caja?",
+          tr: "Arthur kasada ne olduğuna inanıyor?",
+        },
+      },
+      {
+        passageId: "thirty-years-of-interest",
+        next: {
+          en: "Who is Arthur's partner?",
+          ar: "من شريك آرثر؟",
+          es: "¿Quién es el cómplice de Arthur?",
+          tr: "Arthur'un ortağı kim?",
+        },
+      },
+      {
+        passageId: "the-eleventh-hostage",
+        next: {
+          en: "What is hidden inside the ball of wool?",
+          ar: "ما المخبّأ داخل كرة الصوف؟",
+          es: "¿Qué se esconde dentro del ovillo de lana?",
+          tr: "Yün yumağının içinde ne saklı?",
+        },
+      },
+      {
+        passageId: "the-key-in-the-wool",
+        next: {
+          en: "What do the hostages do in the dark?",
+          ar: "ماذا يفعل الرهائن في الظلام؟",
+          es: "¿Qué hacen los rehenes a oscuras?",
+          tr: "Rehineler karanlıkta ne yapıyor?",
+        },
+      },
+      {
+        passageId: "lights-out",
+        next: {
+          en: "Why is Mrs. Whitlock smiling at an empty box?",
+          ar: "لماذا تبتسم السيدة ويتلوك لخزنة فارغة؟",
+          es: "¿Por qué sonríe la señora Whitlock ante una caja vacía?",
+          tr: "Bayan Whitlock boş kasaya neden gülümsüyor?",
+        },
+      },
+      {
+        passageId: "nothing-was-stolen",
+        next: {
+          en: "The clock is right at last. Thank you for reading.",
+          ar: "صارت الساعة مضبوطة أخيراً. شكراً لأنك قرأت.",
+          es: "Por fin el reloj está en hora. Gracias por leer.",
+          tr: "Saat nihayet doğru. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
+    id: "the-man-from-velmora",
+    level: "B2",
+    title: {
+      en: "The Man from Velmora",
+      ar: "الرجل القادم من فيلمورا",
+      es: "El hombre de Velmora",
+      tr: "Velmora'dan Gelen Adam",
+    },
+    total: 7,
+    women: ["Quinn", "Finch", "Petra"],
+    episodes: [
+      {
+        passageId: "country-of-origin",
+        next: {
+          en: "Is his language real?",
+          ar: "هل لغته حقيقية؟",
+          es: "¿Es real su idioma?",
+          tr: "Dili gerçek mi?",
+        },
+      },
+      {
+        passageId: "forty-words-for-rain",
+        next: {
+          en: "Who was singing in the corridor?",
+          ar: "من كان يغنّي في الممر؟",
+          es: "¿Quién cantaba en el pasillo?",
+          tr: "Koridorda kim şarkı söylüyordu?",
+        },
+      },
+      {
+        passageId: "the-night-cleaner",
+        next: {
+          en: "What is under the lake?",
+          ar: "ماذا يوجد تحت البحيرة؟",
+          es: "¿Qué hay debajo del lago?",
+          tr: "Gölün altında ne var?",
+        },
+      },
+      {
+        passageId: "uninhabited",
+        next: {
+          en: "What does the deportation form refuse to accept?",
+          ar: "ما الذي ترفض استمارة الترحيل قبوله؟",
+          es: "¿Qué se niega a aceptar el formulario de deportación?",
+          tr: "Sınır dışı formu neyi kabul etmiyor?",
+        },
+      },
+      {
+        passageId: "deport-him-where",
+        next: {
+          en: "What did the newspaper's headline say?",
+          ar: "ماذا كان عنوان الجريدة يقول؟",
+          es: "¿Qué decía el titular del periódico?",
+          tr: "Gazetenin manşetinde ne yazıyordu?",
+        },
+      },
+      {
+        passageId: "arrivals",
+        next: {
+          en: "Who opens a second desk?",
+          ar: "من يفتح مكتباً ثانياً؟",
+          es: "¿Quién abre un segundo mostrador?",
+          tr: "İkinci masayı kim açıyor?",
+        },
+      },
+      {
+        passageId: "page-one",
+        next: {
+          en: "Velmora is on the map again. Thank you for reading.",
+          ar: "عادت فيلمورا إلى الخريطة. شكراً لأنك قرأت.",
+          es: "Velmora vuelve a estar en el mapa. Gracias por leer.",
+          tr: "Velmora yeniden haritada. Okuduğun için teşekkürler.",
         },
       },
     ],
