@@ -14,6 +14,8 @@
     box-shadow: none;
   }
   html[data-words-road] [data-swipe-tabs] {
+    /* said again here: [data-glide] (tab-glide) makes the same row relative */
+    position: sticky;
     top: var(--wr-bar, 0px);
     z-index: 31;
     transition:
