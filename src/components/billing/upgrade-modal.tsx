@@ -185,8 +185,11 @@ export function UpgradeModal({
   quietStart?: boolean;
 }) {
   const router = useRouter();
-  const { locale } = useLocale();
-  const s = upgradeModalStrings(locale);
+  const { locale, displayLocale } = useLocale();
+  // The redesigned subscribe pop-up speaks one language in both its steps, Turkish included.
+  const s = request.popup
+    ? upgradeModalStrings(locale ?? displayLocale, true)
+    : upgradeModalStrings(locale);
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<UpgradeModalData | null>(null);
@@ -589,7 +592,7 @@ function Content({
 
   if (step === "offer" && request.variant === "subscribeReminder") {
     // The same language as the rest of this pop-up (its own words follow locale ?? displayLocale).
-    const sr = subscribeReminderStrings(locale ?? displayLocale);
+    const sr = subscribeReminderStrings(locale ?? displayLocale, popup !== null);
     const small = cn(BIG_BUTTON, "h-[56px] rounded-[16px] text-[17px] sm:text-[18px]");
     const press = () =>
       void recordSubscribeReminderPress(selectedId, request.popup?.moment ?? null).catch(
@@ -813,7 +816,10 @@ function Content({
                 dir="auto"
                 className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-400"
               >
-                {giftChipText(locale, data.walletGift?.[selected.id] ?? 0)}
+                {giftChipText(
+                  popup ? (locale ?? displayLocale) : locale,
+                  data.walletGift?.[selected.id] ?? 0,
+                )}
               </span>
             )}
             {item.extra}
@@ -839,7 +845,7 @@ function Content({
     const bf =
       request.variant === "blackFriday"
         ? blackFridayStrings(locale)
-        : subscribeReminderStrings(locale ?? displayLocale);
+        : subscribeReminderStrings(locale ?? displayLocale, popup !== null);
     // The redesigned subscribe pop-up keeps the plan and the amount in front of the learner up to the last press.
     const v2 = popup ? subscribePopupV2Strings(locale ?? displayLocale) : null;
     const planName = t.premium[PLAN_NAME_KEYS[selected.id]];

@@ -3,8 +3,8 @@ import type { SupportLocale } from "@/lib/i18n/locales";
 
 /**
  * The words of the redesigned subscribe pop-up (permission subscribePopupV2), as in
- * reports/subscribe-popup-proposal-2026-12-22, in Arabic, English and Spanish (every other language
- * reads the English). The heading, the plans and the rating line keep subscribe-reminder-strings.
+ * reports/subscribe-popup-proposal-2026-12-22, in Arabic, Spanish, Turkish and English. The heading,
+ * the plans and the rating line keep subscribe-reminder-strings, step two's rows upgrade-modal-strings.
  */
 export interface SubscribePopupV2Strings {
   savedWords: (result: WordsResult) => string;
@@ -116,11 +116,44 @@ const es: SubscribePopupV2Strings = {
   payVia: "Paga {amount} con {method}",
   footer: "Pago seguro · Se activa justo después de pagar",
   egyptTitle: "Vodafone Cash está listo",
-  egyptNote: "{amount} desde tu billetera, lo eliges en el siguiente paso",
+  egyptNote: "{amount}, lo eliges en el siguiente paso",
+};
+
+/** «{plan}lık» joins the plan's name («6 ay»), as Turkish says a 6-month plan: «6 aylık». */
+const tr: SubscribePopupV2Strings = {
+  savedWords: ({ title, saved }) => `${title}: ${saved} kelime öğrendin`,
+  wordsLeft: (left) => `Konuyu bitirmene ${left} kelime kaldı`,
+  topicDone: (title) => `${title} konusunu bitirdin`,
+  wroteSentences: (sentences, days) =>
+    days === null ? `${sentences} cümle yazdın` : `${days} günde ${sentences} cümle yazdın`,
+  lessons: "ders ve hikâye",
+  words: "kelime konusu",
+  texts: "metin ve bölüm",
+  free: "Ücretsiz: {count}",
+  monthAndDay: "ayda {month} · günde {day}",
+  cta: "{plan}lık abone ol",
+  signInCta: "Giriş yap ve abone ol",
+  once: "Bir kez ödersin, otomatik yenileme yok",
+  summary: "{plan}lık abonelik",
+  summaryNote: "Tek ödeme, otomatik yenileme yok",
+  payByCard: "Kartla {amount} öde",
+  payVia: "{method} ile {amount} öde",
+  footer: "Güvenli ödeme · Ödemeden hemen sonra açılır",
+  egyptTitle: "Vodafone Cash ile ödeme hazır",
+  egyptNote: "{amount}, sonraki adımda seçersin",
 };
 
 export function subscribePopupV2Strings(
   locale: SupportLocale | null | undefined,
 ): SubscribePopupV2Strings {
-  return locale === "ar" ? ar : locale === "es" ? es : en;
+  switch (locale) {
+    case "ar":
+      return ar;
+    case "es":
+      return es;
+    case "tr":
+      return tr;
+    default:
+      return en;
+  }
 }

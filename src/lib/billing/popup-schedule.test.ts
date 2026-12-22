@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { wordsFinished } from "./words-result";
+import { subscribeReminderStrings } from "./subscribe-reminder-strings";
+import { upgradeModalStrings } from "./upgrade-modal-strings";
+import { topicName, wordsFinished } from "./words-result";
 import {
   FINISH_PAGE_MS,
   PLAIN_FINISH_MS,
@@ -203,15 +205,57 @@ test("the library's figures leave German out, and the words road out where it is
   assert.equal(libraryFor({ ...totals, texts: { all: 0, free: 0 } }, true), null);
 });
 
-test("the pop-up is in Spanish too, with the English placeholders", () => {
-  const texts = (language: "es" | null) =>
-    Object.entries(subscribePopupV2Strings(language)).filter(
-      (entry): entry is [string, string] => typeof entry[1] === "string",
+test("the pop-up is in Spanish and Turkish too, in both steps, with the English placeholders", () => {
+  // The reminder's `unlocks` is a list, so every value is compared as its JSON text.
+  const texts = (strings: object) =>
+    Object.fromEntries(
+      Object.entries(strings)
+        .filter(([, value]) => typeof value !== "function")
+        .map(([key, value]) => [key, JSON.stringify(value)]),
     );
-  const english = new Map(texts(null));
   const holes = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
-  for (const [key, spanish] of texts("es")) {
-    assert.notEqual(spanish, english.get(key), `${key} is still English`);
-    assert.deepEqual(holes(spanish), holes(english.get(key)!), key);
+  for (const [name, strings] of Object.entries({
+    popup: subscribePopupV2Strings,
+    reminder: (locale: "es" | "tr" | null) => subscribeReminderStrings(locale, true),
+    rows: (locale: "es" | "tr" | null) => upgradeModalStrings(locale, true),
+  })) {
+    const english = texts(strings(null));
+    for (const language of ["es", "tr"] as const) {
+      const translated = texts(strings(language));
+      for (const [key, text] of Object.entries(english)) {
+        const where = `${name}.${key} (${language})`;
+        assert.deepEqual(holes(translated[key]!), holes(text), where);
+        // The pound's code is the same word in all three.
+        if (key !== "egpUnit") assert.notEqual(translated[key], text, `${where} is still English`);
+      }
+    }
   }
+});
+
+test("the pop-up's first line in Turkish and Spanish", () => {
+  const travel = { title: "Seyahat", saved: 10, total: 40 };
+  const tr = subscribePopupV2Strings("tr");
+  assert.equal(tr.savedWords(travel), "Seyahat: 10 kelime öğrendin");
+  assert.equal(tr.wordsLeft(30), "Konuyu bitirmene 30 kelime kaldı");
+  assert.equal(tr.topicDone("Seyahat"), "Seyahat konusunu bitirdin");
+  assert.equal(tr.wroteSentences(127, 6), "6 günde 127 cümle yazdın");
+  assert.equal(tr.wroteSentences(30, null), "30 cümle yazdın");
+  assert.equal(tr.cta.replace("{plan}", "6 ay"), "6 aylık abone ol");
+  const es = subscribePopupV2Strings("es");
+  assert.equal(es.savedWords({ ...travel, title: "Viajes" }), "Ya sabes 10 palabras de Viajes");
+  assert.equal(es.wordsLeft(1), "Falta 1 palabra para terminar el tema");
+});
+
+test("the pop-ups everyone has keep their English for a Turkish reader", () => {
+  assert.deepEqual(subscribeReminderStrings("tr"), subscribeReminderStrings(null));
+  assert.deepEqual(upgradeModalStrings("tr"), upgradeModalStrings(null));
+});
+
+test("a topic without a translation keeps its Arabic name for Arabic readers only", () => {
+  const arabicOnly = { title: "Body", supportTitle: "الجسم" };
+  assert.equal(topicName(arabicOnly, "ar"), "الجسم");
+  assert.equal(topicName(arabicOnly, "tr"), "Body");
+  assert.equal(topicName(arabicOnly, "es"), "Body");
+  assert.equal(topicName({ title: "Kitchen", supportTitle: "Mutfak" }, "tr"), "Mutfak");
+  assert.equal(topicName({ title: "Kitchen" }, null), "Kitchen");
 });

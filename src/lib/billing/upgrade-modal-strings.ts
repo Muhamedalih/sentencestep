@@ -1,8 +1,8 @@
 import type { SupportLocale } from "@/lib/i18n/locales";
 
 /**
- * The words of the upgrade pop-up (permission upgradeModal), in Arabic, Spanish and English (every other
- * language reads the English). Kept here, not in the shared dictionaries, so nothing else that
+ * The words of the upgrade pop-up (permission upgradeModal), in Arabic, Spanish, English and, for the
+ * redesigned subscribe pop-up only, Turkish. Kept here, not in the shared dictionaries, so nothing else that
  * is being edited there is touched while admins try the pop-up. No figure about the library is
  * written in it on purpose: it says how big and how alive the library is in words, so no number
  * can go stale.
@@ -212,6 +212,63 @@ const es: UpgradeModalStrings = {
   loadError: "No se pudo abrir la ventana. Te llevamos a la página de planes.",
 };
 
-export function upgradeModalStrings(locale: SupportLocale | null): UpgradeModalStrings {
+const tr: UpgradeModalStrings = {
+  close: "Kapat",
+  back: "Geri",
+  loading: "Yükleniyor…",
+  contextLabel: "Dokunduğun:",
+  heading: "Tüm İngilizce kitaplığını aç",
+  subheading: "Cümleyi dinle, harf harf yaz, aklında kalsın",
+  ratingsLine: "{count}+ değerlendirme",
+  ratingAria: "Ortalama puan: 5 üzerinden {rating}",
+  progressBoth: "{days} günde {sentences} cümle yazdın. Gerisi seni bekliyor.",
+  progressSentences: "{sentences} cümle yazdın. Gerisi seni bekliyor.",
+  rowStoriesTitle: "Dev bir hikâye kitaplığı",
+  rowStoriesText: "Her seviye için, en kolaydan en zora",
+  rowLessonsTitle: "Tüm dersler, tam sırasıyla",
+  rowLessonsText: "Adım adım ilerlersin, önünde engel yok",
+  rowWordsTitle: "Bir kelime denizi",
+  rowWordsText: "Aklında kalana kadar yazıp dinlediğin geniş listeler",
+  rowPassagesTitle: "Gerçek hayattan metinler",
+  rowPassagesText: "Net bir sesle gerçek sahneler",
+  rowGrowingTitle: "Sürekli büyüyen bir kitaplık",
+  rowGrowingText: "Eklediğimiz her yenilik ücretsiz senin",
+  compareLine:
+    "Bilinen dil uygulamaları genelde ayda $7 ile $18 arasındadır. Burada ayda sadece {amount} ödersin.",
+  startFrom: "Ayda {amount} ile başla",
+  trustLine:
+    "Güvenli ödeme · Otomatik yenileme yok · Tek seferlik ödeme · Ödemeden hemen sonra açılır",
+  signInToUpgrade: "Yükseltmek için giriş yap",
+  chooseHeading: "Planını seç",
+  chooseSub: "Süreyi ve ödeme yöntemini seç",
+  methodHeading: "Ödeme yöntemi",
+  payOnce: "Bir kez {amount} ödersin",
+  perMonth: "/ ay",
+  egpPerMonth: "EGP / ay",
+  egpUnit: "EGP",
+  mostChosen: "En çok seçilen",
+  bestValue: "En avantajlı",
+  cardTitle: "Banka kartı",
+  cardDesc: "Dolarla öde",
+  binanceDesc: "USDT ile öde",
+  egyptDesc: "Cüzdanından, Mısır lirasıyla",
+  egyptNote: "Mısır'da mısın? Vodafone Cash ile Mısır lirası olarak öde",
+  egyptNoteFrom: "Ayda {amount} ile başlar, sonraki adımda seçersin",
+  autoPicked: "Ülkene göre seçtik, değiştirebilirsin",
+  pay: "{amount} öde",
+  payVia: "{method} ile {amount} öde",
+  redirecting: "Yönlendiriliyor…",
+  loadError: "Pencere açılamadı. Seni planlar sayfasına götürüyoruz.",
+};
+
+/**
+ * `turkish`: the redesigned subscribe pop-up (permission subscribePopupV2) speaks Turkish. The upgrade
+ * pop-up everyone has keeps its English for a Turkish reader until that is opened to everyone too.
+ */
+export function upgradeModalStrings(
+  locale: SupportLocale | null,
+  turkish = false,
+): UpgradeModalStrings {
+  if (turkish && locale === "tr") return tr;
   return locale === "ar" ? ar : locale === "es" ? es : en;
 }
