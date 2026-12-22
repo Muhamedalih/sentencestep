@@ -34,7 +34,8 @@ const topOf = (element: Element) => element.getBoundingClientRect().top + window
  * changes, until they touch the page. Also says what the pinned top should show while they scroll.
  */
 export function useRoadView(
-  root: RefObject<HTMLElement | null>,
+  /** The road's own element, null until it is in the page: a parent's ref is not set yet when these effects first run. */
+  root: HTMLElement | null,
   top: RefObject<HTMLElement | null>,
   /** Changes when the learner's place does. */
   placeKey: string,
@@ -44,7 +45,7 @@ export function useRoadView(
   const landedAt = useRef(0);
 
   const homeOf = useCallback((): number | null => {
-    const road = root.current;
+    const road = root;
     const pinned = top.current;
     if (!road || !pinned) return null;
     const now = road.querySelector(`[${NOW_ATTR}]`);
@@ -62,7 +63,7 @@ export function useRoadView(
   }, [root, top]);
 
   const read = useCallback(() => {
-    const road = root.current;
+    const road = root;
     if (!road || road.clientWidth === 0) return;
     const home = homeOf() ?? 0;
     const slim = window.scrollY > PAGE_TOP && Math.abs(window.scrollY - home) > SLIM_AFTER;
@@ -98,7 +99,7 @@ export function useRoadView(
   const measure = useCallback(() => {
     const page = document.documentElement;
     const bar = document.querySelector<HTMLElement>("[data-app-bar]")?.offsetHeight ?? 0;
-    const tabs = root.current
+    const tabs = root
       ?.closest('[role="tabpanel"]')
       ?.parentElement?.querySelector<HTMLElement>('[role="tablist"]');
     page.style.setProperty("--wr-bar", `${bar}px`);
@@ -106,7 +107,7 @@ export function useRoadView(
   }, [root]);
 
   useLayoutEffect(() => {
-    const road = root.current;
+    const road = root;
     if (!road) return;
     const page = document.documentElement;
     let shown = false;
@@ -166,7 +167,7 @@ export function useRoadView(
   useEffect(() => {
     if (placed.current === placeKey) return;
     placed.current = placeKey;
-    if (root.current && root.current.clientWidth > 0) land();
+    if (root && root.clientWidth > 0) land();
   }, [placeKey, land, root]);
 
   const toMine = useCallback(() => {
