@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { FreeStartEnd } from "@/components/core-1000/free-start";
 import { useAttemptLog } from "@/components/core-1000/use-attempt-log";
 import { useCorePassed } from "@/components/core-1000/use-core-progress";
+import { DESK_HREF, useWide } from "@/components/core-1000/use-words-home";
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
@@ -63,7 +64,13 @@ export function CoreSetRound({
   useEffect(() => {
     setToMap(rollouts.wordsOneRoad && window.matchMedia("(max-width: 767px)").matches);
   }, [rollouts.wordsOneRoad]);
-  const roadHref = toMap ? "/learn?map=words" : stageHref(stageNumber);
+  // On a laptop with the words page of its own (permission wordsDesk) it leads back there.
+  const wide = useWide();
+  const roadHref = toMap
+    ? "/learn?map=words"
+    : rollouts.wordsDesk && wide
+      ? DESK_HREF
+      : stageHref(stageNumber);
   const [mode, setMode] = useState<"round" | "exam">("round");
   const [runKey, setRunKey] = useState(0);
   // The round's first answers, kept for the jump offer (two easy rounds in a row).

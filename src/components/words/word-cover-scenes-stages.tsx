@@ -1342,17 +1342,26 @@ export function stagePartTones(stage: number, part: number): Palette {
 
 export const STAGE_PART_DRAWINGS = PARTS.length;
 
+/** The drawing itself, for an <svg> that sets its tones (stagePartVars) on a group around it. */
+export function stagePartScene(stage: number, part: number): ReactNode {
+  return partAt(stage, part).scene();
+}
+
+/** The tones of a part's drawing as the colours its shapes read. */
+export function stagePartVars(stage: number, part: number): CSSProperties {
+  return Object.fromEntries(
+    Object.entries(stagePartTones(stage, part)).map(([tone, colour]) => [`--wc-${tone}`, colour]),
+  ) as CSSProperties;
+}
+
 /** Fills its parent, which must be `relative` and clip its corners. */
 export function StagePartArt({ stage, part }: { stage: number; part: number }) {
   const tones = stagePartTones(stage, part);
-  const vars = Object.fromEntries(
-    Object.entries(tones).map(([tone, colour]) => [`--wc-${tone}`, colour]),
-  ) as CSSProperties;
   return (
     <span
       aria-hidden="true"
       className="absolute inset-0 block"
-      style={{ ...vars, background: tones.bg }}
+      style={{ ...stagePartVars(stage, part), background: tones.bg }}
     >
       <svg
         viewBox="0 0 400 300"

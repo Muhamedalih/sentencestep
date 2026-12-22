@@ -67,8 +67,10 @@ export async function loadReviewWords(args: {
   userId: string;
   todayISO: string;
   locale: SupportLocale | null;
+  /** The learner's rows when the caller has just read them (followReviewRows). */
+  rows?: ReviewRow[];
 }): Promise<LadderWord[]> {
-  const day = reviewDay(await followReviewRows(args.userId), args.todayISO);
+  const day = reviewDay(args.rows ?? (await followReviewRows(args.userId)), args.todayISO);
   const pool = day.due.slice(0, POOL);
   if (pool.length === 0) return [];
   const groupIds = [...new Set(pool.map((item) => item.groupId))];

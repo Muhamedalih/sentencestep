@@ -10,6 +10,7 @@ import { preparedNarratorAt, preparedVoiceIdOf } from "@/lib/daily-rule/prepared
 import { STOPS_1 } from "./content-1";
 import { STOPS_2 } from "./content-2";
 import { STOPS_3 } from "./content-3";
+import { stopKey } from "./local";
 import type { StopQuestion, WordStop } from "./types";
 
 /** A stop after every this many parts. */
@@ -48,6 +49,15 @@ export function mapStopsByTopic(topicIds: readonly string[]): Record<string, Map
     }));
   }
   return out;
+}
+
+/** Each stop's first example with its marks, by stop (stopKey): the laptop's guide shows it (permission wordsDesk). */
+export function stopExamplesByKey(topicIds: readonly string[]): Record<string, string> {
+  return Object.fromEntries(
+    topicIds.flatMap((id) =>
+      (WORD_STOPS[id] ?? []).map((stop, index) => [stopKey(id, index + 1), stop.examples[0].en]),
+    ),
+  );
 }
 
 /** A sentence as it is read aloud: without the marks of the part to look at and of the topic's words. */

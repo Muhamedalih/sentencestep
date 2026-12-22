@@ -553,6 +553,11 @@ export default async function LearnHomePage({
         episodeCorner={features.rollouts.episodeCorner}
         seriesTopStrip={features.rollouts.seriesTopStrip}
         learnerName={user?.displayName ?? null}
+        wordsDesk={
+          features.rollouts.wordsDesk
+            ? { isPremiumUser: wordsAccess ? wordsAccess.premium : isPremiumUser }
+            : null
+        }
       />
     );
     return (

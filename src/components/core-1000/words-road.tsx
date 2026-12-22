@@ -1,63 +1,29 @@
 "use client";
 
-import { jumpOffer as oneRoadEasy, markJumpOffered } from "@/lib/core-1000/easy-rounds";
-import {
-  Fragment,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  startTransition,
-} from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, startTransition } from "react";
 import Link from "next/link";
 
 import mapStyles from "@/components/home-maps/home-maps.module.css";
-import type { StopState } from "@/components/home-maps/path-items";
 import { PathSheet } from "@/components/home-maps/words-path";
 import path from "@/components/home-maps/words-path.module.css";
-import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
-import { LevelTestHost, useLevelTestOpen } from "@/components/level-test/level-test-host";
 import { TopicPicture } from "@/components/words/map/map-parts";
-import {
-  CORE,
-  CORE_WORDS,
-  coverageOf,
-  currentStage,
-  knownCoreWords,
-  knownInStage,
-  type CorePart,
-} from "@/lib/core-1000/model";
-import {
-  BOX_STAGES,
-  boxOfStage,
-  layoutRoad,
-  learnedOnRoad,
-  partPlaces,
-  placeNow,
-  roadStops,
-  stationCounts,
-  withCoreTwins,
-  type RoadPlace,
-} from "@/lib/core-1000/one-road";
+import { CORE, CORE_WORDS, knownInStage, type CorePart } from "@/lib/core-1000/model";
+import { learnedOnRoad, stationCounts, type RoadPlace } from "@/lib/core-1000/one-road";
 import { roadStrings } from "@/lib/core-1000/road-strings";
-import { coreStrings } from "@/lib/core-1000/strings";
 import { splitParts } from "@/lib/word-ladder/parts";
 import type { MapWordStops } from "@/lib/word-stops/load";
-import { readLocalStops, stopKey, type LocalStops } from "@/lib/word-stops/local";
 import type { WordGroupSummary } from "@/types/word-lists";
 
-import { CoreFinish } from "./core-finish";
-import { CorePlacement } from "./core-placement";
 import styles from "./core.module.css";
-import { FreeViewSwitch, useFreeStart } from "./free-start";
+import { FreeViewSwitch } from "./free-start";
 import { ReviewCardSlot } from "./review-card";
-import { RoadPart, type PartStop, type PartTopic } from "./road-part";
+import { RoadPart, type PartStop } from "./road-part";
 import { PartListSheet, SetSheet } from "./road-sheets";
 import { RoadTop } from "./road-top";
-import { useCoreProgress } from "./use-core-progress";
+import { useRoad } from "./use-road";
+import { useRoadTests } from "./use-road-tests";
 import road from "./words-road.module.css";
 
 /** The sheet a station opens: what of its topic is known, what comes later on the road, what is its own. */
@@ -160,6 +126,9 @@ function StationSheet({
   );
 }
 
+/** From 768px this map is on the page but not shown: the words page offers the test there. */
+const onPhone = () => window.matchMedia("(max-width: 767px)").matches;
+
 const CORE_TWIN_IDS: ReadonlySet<string> = new Set(CORE_WORDS.flatMap((word) => word.twins));
 
 /**
@@ -187,60 +156,19 @@ export function WordsRoad({
   freeView?: boolean | null;
 }) {
   const { locale } = useLocale();
-  const s = coreStrings(locale);
   const r = roadStrings(locale);
   const ar = locale === "ar";
   const dir = ar ? "rtl" : "ltr";
   const { rollouts } = useFeatures();
-  const userId = useAuthUserId();
-  const progress = useCoreProgress({ fromSession: true });
-  const { isLoaded, known, local, setLocal } = progress;
-  // Both ways: a core word known ticks its topic twins, and a topic word ticks the core word.
-  const completed = useMemo(
-    () => new Set(withCoreTwins([...progress.completed], local.passed)),
-    [progress.completed, local.passed],
-  );
-  const testOpen = useLevelTestOpen();
-  // What was really learned, with nothing counted by a test.
-  const studied = useMemo(() => knownCoreWords(progress.completed, 0), [progress.completed]);
-  const studiedTopics = useMemo(
-    () => new Set(withCoreTwins([...progress.completed], 0)),
-    [progress.completed],
-  );
-
-  const layout = useMemo(() => layoutRoad(groups), [groups]);
-  const byId = useMemo(() => new Map(groups.map((group) => [group.id, group])), [groups]);
-  const mine = useMemo(() => placeNow(known), [known]);
-  const mineN = mine?.stage ?? CORE.length + 1;
-  const { free, start: startFree } = useFreeStart({
-    isPremiumUser,
-    isLoaded,
-    stageN: mineN,
-    passed: local.passed,
-    known,
-    completed: progress.completed,
-  });
-
-  const [stops, setStops] = useState<LocalStops>({ done: [], skipped: [] });
-  useEffect(() => setStops(readLocalStops()), []);
-  const metRules = useMemo(() => new Set(wordStops?.met ?? []), [wordStops]);
+  const own = useRoad({ groups, isPremiumUser, wordStops });
+  const { progress, completed, studied, byId, mine, mineN, free, plan } = own;
+  const { isLoaded, local } = progress;
+  const tests = useRoadTests({ road: own, startingLevel, freeView, offerHere: onPhone });
 
   const [picked, setPicked] = useState<{ part: CorePart; place: RoadPlace } | null>(null);
   const [listed, setListed] = useState<CorePart | null>(null);
   const [stop, setStop] = useState<PartStop | null>(null);
   const [station, setStation] = useState<{ id: string; stage: number | null } | null>(null);
-  const [asking, setAsking] = useState(false);
-  const [placing, setPlacing] = useState(false);
-  const [testing, setTesting] = useState(false);
-  // A counted stage's quick check (option C): it stays counted, or comes back onto the road.
-  const [checking, setChecking] = useState<number | null>(null);
-  // The learner's own stage can be jumped (Step 2, «stay in level»): 9 of 10 counts it for them.
-  const [jumping, setJumping] = useState<number | null>(null);
-  // Two easy rounds in a row in a stage: its jump test is offered once, as a sheet.
-  const [easyOffer, setEasyOffer] = useState<number | null>(null);
-  const [finish, setFinish] = useState<{ stage: number; before: number; after: number } | null>(
-    null,
-  );
 
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const toMineRef = useRef<() => void>(() => undefined);
@@ -256,102 +184,9 @@ export function WordsRoad({
     if (isLoaded && !whole) startTransition(() => setWhole(true));
   }, [isLoaded, whole]);
 
-  // Once the progress is known: a stage finished and not celebrated yet opens its finish; a learner
-  // with no level check result (on the account, or in this browser for a guest) is offered the check,
-  // once, whatever they did before (they can skip it, which keeps stage 0 as their result).
-  const checked = useRef(false);
-  useEffect(() => {
-    if (!isLoaded || checked.current) return;
-    checked.current = true;
-    const fresh = CORE.filter(
-      (one) =>
-        knownInStage(one, known) === one.words.length &&
-        one.n > local.passed &&
-        !local.celebrated.includes(one.n) &&
-        one.words.some((word) => progress.completed.has(word.id)),
-    );
-    const last = fresh.at(-1);
-    if (last) {
-      const without = new Set(known);
-      for (const word of last.words) without.delete(word.id);
-      setFinish({ stage: last.n, before: coverageOf(without), after: coverageOf(known) });
-      setLocal({ celebrated: [...local.celebrated, ...fresh.map((one) => one.n)] });
-      return;
-    }
-    if (testOpen) {
-      // From 768px this map is on the page but not shown: the words page offers the test there.
-      const shown = window.matchMedia("(max-width: 767px)").matches;
-      if (shown && !local.offeredTest && currentStage(known)) {
-        setTesting(true);
-        return;
-      }
-      if (oneRoadEasy(userId)) setEasyOffer(oneRoadEasy(userId));
-    } else if (!local.offeredRoad) setAsking(true);
-    else if (oneRoadEasy(userId)) setEasyOffer(oneRoadEasy(userId));
-  }, [isLoaded, known, progress.completed, local, setLocal, userId, testOpen]);
-
-  if (!isLoaded) return <div className={mapStyles.band} aria-hidden="true" />;
+  if (!isLoaded || !plan) return <div className={mapStyles.band} aria-hidden="true" />;
 
   const lockedStage = (n: number) => !CORE[n - 1]!.free && !isPremiumUser;
-  const plan = CORE.map((stage) => {
-    const locked = lockedStage(stage.n);
-    const stations = layout.byStage.get(stage.n) ?? [];
-    const box = boxOfStage(stage.n);
-    // The topics that share no word with «الأساس» end their level's last stage.
-    const extras = BOX_STAGES[box].at(-1) === stage.n ? (layout.extras.get(box) ?? []) : [];
-    const ruleStops = wordStops
-      ? roadStops(stations, (id) => wordStops.byTopic[id]?.length ?? 0)
-      : [];
-    return {
-      stage,
-      parts: stage.parts.map((part) => {
-        const places = partPlaces(
-          part,
-          mine,
-          known,
-          studied,
-          locked,
-          locked && free?.stage === stage.n,
-        );
-        const partStops: PartStop[] = ruleStops
-          .filter((one) => one.part === part.n)
-          .map((one) => {
-            const key = stopKey(one.topicId, one.n);
-            const rule = wordStops!.byTopic[one.topicId]![one.n - 1]!;
-            const met = metRules.has(rule.ruleId) || stops.done.includes(key);
-            const reached = places.slice(0, one.after).every((place) => place.fresh.length === 0);
-            const state: StopState = met
-              ? "done"
-              : !reached || locked
-                ? "off"
-                : stops.skipped.includes(key)
-                  ? "skipped"
-                  : "ready";
-            return { ...one, title: rule.title, state };
-          });
-        const ids = [
-          ...stations
-            .filter((one) => Math.ceil(one.afterSet / 5) === part.n)
-            .map((one) => one.topicId),
-          ...(part.n === stage.parts.length ? extras : []),
-        ];
-        const topics: PartTopic[] = ids.flatMap((id) => {
-          const group = byId.get(id);
-          if (!group) return [];
-          const { known: knows, total } = stationCounts(group.wordIds, completed);
-          const learned = stationCounts(group.wordIds, studiedTopics).known;
-          return [
-            {
-              group,
-              title: ar ? group.titleAr || group.title : group.title,
-              state: knows < total ? "open" : learned < total ? "skipped" : "done",
-            },
-          ];
-        });
-        return { part, places, stops: partStops, topics };
-      }),
-    };
-  });
   const allParts = plan.flatMap((one) =>
     one.parts.map(({ part, places }) => ({ stage: part.stage, part: part.n, places })),
   );
@@ -360,17 +195,6 @@ export function WordsRoad({
     const group = byId.get(id);
     return group ? (ar ? group.titleAr || group.title : group.title) : null;
   };
-
-  const keepResult = (passed: number) => {
-    const celebrated = CORE.filter((one) => one.n <= passed).map((one) => one.n);
-    setLocal({
-      passed,
-      offered: true,
-      offeredRoad: true,
-      celebrated: [...new Set([...local.celebrated, ...celebrated])],
-    });
-  };
-  const testAgain = () => (testOpen ? setTesting(true) : setPlacing(true));
 
   return (
     <div className={styles.root} ref={setRoot}>
@@ -390,7 +214,7 @@ export function WordsRoad({
               data-line=""
               onClick={() => {
                 close();
-                testAgain();
+                tests.testAgain();
               }}
             >
               {r.placeAgain}
@@ -419,14 +243,14 @@ export function WordsRoad({
             {stage.n <= local.passed && knownInStage(stage, studied) < stage.words.length ? (
               <div className={road.ask} dir={dir}>
                 {r.stageSkipped}
-                <button type="button" onClick={() => setChecking(stage.n)}>
+                <button type="button" onClick={() => tests.check(stage.n)}>
                   {r.rowCheck}
                 </button>
               </div>
             ) : stage.n === mineN && !lockedStage(stage.n) ? (
               <div className={road.ask} dir={dir}>
                 {r.rowMine}
-                <button type="button" onClick={() => setJumping(stage.n)}>
+                <button type="button" onClick={() => tests.jump(stage.n)}>
                   {r.jump}
                 </button>
               </div>
@@ -453,7 +277,7 @@ export function WordsRoad({
           </Fragment>
         ))}
 
-      <button type="button" className={styles.again} onClick={testAgain}>
+      <button type="button" className={styles.again} onClick={tests.testAgain}>
         {r.placeAgain}
       </button>
 
@@ -503,144 +327,7 @@ export function WordsRoad({
         />
       )}
 
-      {testing && (
-        <LevelTestHost
-          startingLevel={startingLevel}
-          progress={progress}
-          // The road moves to the learner's new place by itself (use-road-view.ts).
-          onClose={() => setTesting(false)}
-        />
-      )}
-
-      {asking && !placing && (
-        <div className={styles.root}>
-          <div className={styles.veil} onClick={() => setAsking(false)} aria-hidden="true" />
-          <div className={styles.sheet} role="dialog" aria-modal="true" dir={dir}>
-            <div className={styles.grab} />
-            <div className={styles.ask}>
-              <h3>{s.placeAsk}</h3>
-              <p>{s.placeAskNote}</p>
-            </div>
-            <button
-              type="button"
-              className={styles.btn}
-              data-tone="p"
-              onClick={() => {
-                setLocal({ offered: true, offeredRoad: true });
-                setAsking(false);
-                setPlacing(true);
-              }}
-            >
-              {s.placeYes}
-            </button>
-            <button
-              type="button"
-              className={styles.btn}
-              data-tone="q"
-              onClick={() => {
-                // Skipping keeps what the learner has (stage 0 for a new one) as their result, on the account too.
-                setLocal({ offered: true, offeredRoad: true, passed: local.passed });
-                setAsking(false);
-              }}
-            >
-              {local.passed > 0 ? s.later : s.placeNo}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {placing && (
-        <CorePlacement
-          // An admin's view follows the latest check, so the check always offers the station there.
-          free={free && freeView ? { stage: null, done: false } : free}
-          onFreeStart={(passed) => {
-            keepResult(passed);
-            // The check stays on screen until the station opens; without one, the road comes back.
-            void startFree(passed).finally(() => setPlacing(false));
-          }}
-          onClose={() => setPlacing(false)}
-          onDone={(passed) => {
-            keepResult(passed);
-            setPlacing(false);
-          }}
-        />
-      )}
-
-      {checking !== null && (
-        <CorePlacement
-          stageCheck={checking}
-          onDone={() => undefined}
-          onClose={() => setChecking(null)}
-          onChecked={(kept) => {
-            // A stage not known after all: it and the stages after it come back onto the road.
-            if (!kept) setLocal({ passed: checking - 1 });
-            setChecking(null);
-          }}
-        />
-      )}
-
-      {easyOffer !== null && easyOffer > local.passed && (
-        <div className={styles.root}>
-          <div className={styles.veil} aria-hidden="true" />
-          <div className={styles.sheet} role="dialog" aria-modal="true" dir={dir}>
-            <div className={styles.grab} />
-            <div className={styles.ask}>
-              <h3>{r.easyTitle}</h3>
-              <p>{r.easyNote(easyOffer)}</p>
-            </div>
-            <button
-              type="button"
-              className={styles.btn}
-              data-tone="p"
-              onClick={() => {
-                markJumpOffered(userId, easyOffer);
-                setJumping(easyOffer);
-                setEasyOffer(null);
-              }}
-            >
-              {r.easyGo}
-            </button>
-            <button
-              type="button"
-              className={styles.btn}
-              data-tone="q"
-              onClick={() => {
-                markJumpOffered(userId, easyOffer);
-                setEasyOffer(null);
-              }}
-            >
-              {r.easyStay}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {jumping !== null && (
-        <CorePlacement
-          stageCheck={jumping}
-          jump
-          onDone={() => undefined}
-          onClose={() => setJumping(null)}
-          onChecked={(passed) => {
-            if (passed) {
-              setLocal({
-                passed: jumping,
-                celebrated: [...new Set([...local.celebrated, jumping])],
-              });
-            }
-            setJumping(null);
-          }}
-        />
-      )}
-
-      {finish && (
-        <CoreFinish
-          stage={finish.stage}
-          before={finish.before}
-          after={finish.after}
-          onClose={() => setFinish(null)}
-        />
-      )}
+      {tests.dialogs}
     </div>
   );
 }

@@ -57,6 +57,7 @@ export function WordsBanner({
   className,
   lively = false,
   startingLevel = null,
+  topics = null,
 }: {
   groups: WordGroupSummary[];
   isPremiumUser: boolean;
@@ -69,6 +70,18 @@ export function WordsBanner({
   lively?: boolean;
   /** The level the learner chose when they began: the first topic of a learner who has not begun is picked at or above it. */
   startingLevel?: number | null;
+  /**
+   * The topics tab of the laptop's words page (permission wordsDesk): the topics under way take the place of
+   * the learned words, which the page's head already counts, and the button names the topic it opens.
+   */
+  topics?: {
+    /** "Your topics", above the count. */
+    label: string;
+    /** "17 topics", or the sentence for none. */
+    count: (going: number) => string;
+    note: string;
+    goOn: string;
+  } | null;
 }) {
   const { locale } = useLocale();
   const s = wordsBannerStrings(locale);
@@ -92,11 +105,19 @@ export function WordsBanner({
   const topicHref = (id: string) =>
     rollouts.wordLadder ? `/learn/word-lists/${id}` : `/learn/word-lists/${id}/words`;
 
+  const nameOf = (id: string) => {
+    const group = groups.find((one) => one.id === id);
+    return group ? (locale === "ar" ? group.titleAr || group.title : group.title) : "";
+  };
   const cta =
     reviewCount > 0
       ? { label: s.review, href: reviewHref, badge: reviewCount }
       : summary.resumeId
-        ? { label: s.resume, href: topicHref(summary.resumeId), badge: 0 }
+        ? {
+            label: topics ? `${topics.goOn}: ${nameOf(summary.resumeId)}` : s.resume,
+            href: topicHref(summary.resumeId),
+            badge: 0,
+          }
         : summary.startId
           ? { label: s.start, href: topicHref(summary.startId), badge: 0 }
           : null;
@@ -111,21 +132,35 @@ export function WordsBanner({
       )}
     >
       <div className="grid shrink-0 justify-items-start gap-3.5">
-        <p className="flex items-baseline gap-3">
-          <CountUp
-            value={summary.learned}
-            durationMs={1000}
-            className="text-[60px] leading-none font-extrabold tracking-[-0.03em] xl:text-[76px]"
-          />
-          <span className="text-[17px] font-semibold" dir="auto">
-            {s.learned}
-          </span>
-        </p>
+        {topics ? (
+          <p className="grid gap-1.5">
+            <span className="text-[17px] font-semibold" dir="auto">
+              {topics.label}
+            </span>
+            <span
+              className="text-[34px] leading-[1.25] font-extrabold tracking-[-0.02em]"
+              dir="auto"
+            >
+              {topics.count(summary.going)}
+            </span>
+          </p>
+        ) : (
+          <p className="flex items-baseline gap-3">
+            <CountUp
+              value={summary.learned}
+              durationMs={1000}
+              className="text-[60px] leading-none font-extrabold tracking-[-0.03em] xl:text-[76px]"
+            />
+            <span className="text-[17px] font-semibold" dir="auto">
+              {s.learned}
+            </span>
+          </p>
+        )}
         <span
           className="rounded-lg bg-white/10 px-3 py-[5px] text-[13.5px] font-semibold text-[color:var(--th-band-sub,#c2e5d1)]"
           dir="auto"
         >
-          {s.going(summary.going)}
+          {topics ? topics.note : s.going(summary.going)}
         </span>
       </div>
 

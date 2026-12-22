@@ -23,6 +23,8 @@ import { ProgressRow } from "./progress-row";
 import { StatsPanel } from "./stats-panel";
 import type { BankCardData } from "@/lib/word-bank/shelves";
 
+import { HomeWordsSlot } from "@/components/core-1000/desk/home-words-slot";
+
 import { HomeWordsBanner } from "./home-words-banner";
 import type { WordGroupSummary } from "@/types/word-lists";
 
@@ -71,6 +73,7 @@ export function HomeCardsPage({
   episodeCorner = false,
   seriesTopStrip = false,
   learnerName = null,
+  wordsDesk = null,
 }: {
   engagement: HomeEngagementStream | null;
   /** «Up next». */
@@ -120,6 +123,11 @@ export function HomeCardsPage({
   seriesTopStrip?: boolean;
   /** The learner's display name, for the progress row's greeting (episode corner only). */
   learnerName?: string | null;
+  /**
+   * The words box of the laptop's Home (permission wordsDesk), in the banner's place from 768px up: the
+   * day's review answered in the box, then the next words of the road. Null: the banner stays.
+   */
+  wordsDesk?: { isPremiumUser: boolean } | null;
 }) {
   if (wordsFirst) {
     const corner = episodeCorner && engagement !== null;
@@ -187,12 +195,18 @@ export function HomeCardsPage({
             calm && !corner && "mt-5",
           )}
         >
+          {wordsDesk && (
+            <div className="hc-rise hidden min-w-0 md:block xl:h-[21.25rem]">
+              <HomeWordsSlot groups={wordsFirst} isPremiumUser={wordsDesk.isPremiumUser} />
+            </div>
+          )}
           <HomeWordsBanner
             groups={wordsFirst}
             isPremiumUser={isPremiumUser}
             reviewHref="/learn/word-lists/review"
             className={cn(
               "min-w-0 xl:min-h-0",
+              wordsDesk && "md:hidden",
               topStrip
                 ? // 340px from xl up; below xl the banner stacks (it needs about 380px) and sets the row's height.
                   "xl:h-[21.25rem]"
