@@ -1,8 +1,8 @@
 import type { SupportLocale } from "@/lib/i18n/locales";
 
 /**
- * The words of the upgrade pop-up (permission upgradeModal), in Arabic, Spanish, English and, for the
- * redesigned subscribe pop-up only, Turkish. Kept here, not in the shared dictionaries, so nothing else that
+ * The words of the upgrade pop-up (permission upgradeModal), in Arabic, Spanish, Turkish and
+ * English. Kept here, not in the shared dictionaries, so nothing else that
  * is being edited there is touched while admins try the pop-up. No figure about the library is
  * written in it on purpose: it says how big and how alive the library is in words, so no number
  * can go stale.
@@ -261,14 +261,15 @@ const tr: UpgradeModalStrings = {
   loadError: "Pencere açılamadı. Seni planlar sayfasına götürüyoruz.",
 };
 
-/**
- * `turkish`: the redesigned subscribe pop-up (permission subscribePopupV2) speaks Turkish. The upgrade
- * pop-up everyone has keeps its English for a Turkish reader until that is opened to everyone too.
- */
-export function upgradeModalStrings(
-  locale: SupportLocale | null,
-  turkish = false,
-): UpgradeModalStrings {
-  if (turkish && locale === "tr") return tr;
-  return locale === "ar" ? ar : locale === "es" ? es : en;
+export function upgradeModalStrings(locale: SupportLocale | null): UpgradeModalStrings {
+  switch (locale) {
+    case "ar":
+      return ar;
+    case "es":
+      return es;
+    case "tr":
+      return tr;
+    default:
+      return en;
+  }
 }

@@ -216,8 +216,8 @@ test("the pop-up is in Spanish and Turkish too, in both steps, with the English 
   const holes = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
   for (const [name, strings] of Object.entries({
     popup: subscribePopupV2Strings,
-    reminder: (locale: "es" | "tr" | null) => subscribeReminderStrings(locale, true),
-    rows: (locale: "es" | "tr" | null) => upgradeModalStrings(locale, true),
+    reminder: subscribeReminderStrings,
+    upgrade: upgradeModalStrings,
   })) {
     const english = texts(strings(null));
     for (const language of ["es", "tr"] as const) {
@@ -244,11 +244,6 @@ test("the pop-up's first line in Turkish and Spanish", () => {
   const es = subscribePopupV2Strings("es");
   assert.equal(es.savedWords({ ...travel, title: "Viajes" }), "Ya sabes 10 palabras de Viajes");
   assert.equal(es.wordsLeft(1), "Falta 1 palabra para terminar el tema");
-});
-
-test("the pop-ups everyone has keep their English for a Turkish reader", () => {
-  assert.deepEqual(subscribeReminderStrings("tr"), subscribeReminderStrings(null));
-  assert.deepEqual(upgradeModalStrings("tr"), upgradeModalStrings(null));
 });
 
 test("a topic without a translation keeps its Arabic name for Arabic readers only", () => {
