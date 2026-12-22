@@ -13,7 +13,8 @@ import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { Button } from "@/components/ui/button";
-import { fetchReturnHookAction } from "@/lib/return-loop/actions";
+import { takeReminder } from "@/lib/first-visit/saved";
+import { fetchReturnHookAction, setReturnReminderAction } from "@/lib/return-loop/actions";
 import { takeReturnMarker } from "@/lib/return-loop/marker";
 import { LESSON_MINUTES } from "@/lib/session-end/summary";
 
@@ -25,6 +26,10 @@ import { LESSON_MINUTES } from "@/lib/session-end/summary";
  * does not exist yet; this is the first moment it can, and nothing is added to Home itself. It
  * reads the note from this browser only (no request until it finds one), removes it, and is gone
  * after "Continue". Mounted for every /learn page; acts only on Home.
+ *
+ * Someone who asked for tomorrow's reminder on the last screen of the first visit (permission
+ * firstVisit) is not asked again: the reminder is put on the new account and Home opens as it is. Only
+ * when an email cannot reach them does this page show, because it can offer a notification instead.
  */
 export function ReturnWelcome() {
   const userId = useAuthUserId();
@@ -42,22 +47,34 @@ export function ReturnWelcome() {
 
   useEffect(() => {
     if (!enabled || pathname !== "/learn" || started.current) return;
+    let wanted = null;
     let marker = null;
     try {
+      wanted = takeReminder(window.localStorage, Date.now());
       marker = takeReturnMarker(window.localStorage, Date.now());
     } catch {
       marker = null;
     }
-    if (!marker) return;
-    started.current = true;
-    fetchReturnHookAction({ mode: marker.mode, lessonId: marker.lessonId })
-      .then((hook) => {
+    const ask = (mode: "normal" | "stories", lessonId: string) =>
+      fetchReturnHookAction({ mode, lessonId }).then((hook) => {
         if (!hook.enabled) return;
         setMinutes(hook.minutes);
         setData({ canEmail: hook.canEmail, vapidPublicKey: hook.vapidPublicKey, next: hook.next });
         setOpen(true);
-      })
-      .catch(() => {});
+      });
+    if (wanted) {
+      started.current = true;
+      const { remindAt, lessonId } = wanted;
+      setReturnReminderAction({ remindAt, channel: "email" })
+        .then((result) => {
+          if (!result.ok && result.reason === "unverified") return ask("normal", lessonId);
+        })
+        .catch(() => {});
+      return;
+    }
+    if (!marker) return;
+    started.current = true;
+    ask(marker.mode, marker.lessonId).catch(() => {});
   }, [enabled, pathname]);
 
   if (!open || !plan) return null;

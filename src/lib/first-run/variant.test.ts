@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 
 import {
   assignFirstRunVariant,
+  decideFirstRun,
   decideFirstRunVariant,
   isFirstRunVariant,
+  isShortRun,
   parseFirstRunCookie,
   sharePercentFromConfig,
   variantFromSearch,
@@ -76,10 +78,52 @@ test("variantFromSearch: reads ?first_run= and ignores anything else", () => {
   assert.equal(variantFromSearch(""), null);
 });
 
-test("parseFirstRunCookie and isFirstRunVariant: only the two known variants pass", () => {
+test("parseFirstRunCookie and isFirstRunVariant: only the known variants pass", () => {
+  assert.equal(parseFirstRunCookie("journey"), "journey");
+  assert.deepEqual(
+    [null, "classic", "short", "journey"].map((one) => isShortRun(one as never)),
+    [false, false, true, true],
+  );
   assert.equal(parseFirstRunCookie("short"), "short");
   assert.equal(parseFirstRunCookie("SHORT"), null);
   assert.equal(parseFirstRunCookie(undefined), null);
   assert.equal(isFirstRunVariant("classic"), true);
   assert.equal(isFirstRunVariant(7), false);
+});
+
+test("decideFirstRun: at 100% everyone still at the first screen gets the first visit", () => {
+  const base = { forced: null, shortShare: 100, random: 0.99, randomShort: 0 };
+  for (const stored of [null, "short", "classic", "journey"] as const)
+    assert.deepEqual(decideFirstRun({ ...base, stored, firstVisitShare: 100 }), {
+      variant: "journey",
+      remember: true,
+    });
+  assert.equal(
+    decideFirstRun({ ...base, forced: "short", stored: "journey", firstVisitShare: 100 }).variant,
+    "short",
+  );
+});
+
+test("decideFirstRun: a share draws only new visitors, and closed leaves the older test as it was", () => {
+  const base = { forced: null, shortShare: 100, randomShort: 0 };
+  const draw = (stored: "short" | null, firstVisitShare: number, random: number) =>
+    decideFirstRun({ ...base, stored, firstVisitShare, random }).variant;
+  assert.equal(draw(null, 50, 0.4), "journey");
+  assert.equal(draw(null, 50, 0.6), "short");
+  assert.equal(draw("short", 50, 0.1), "short");
+  assert.equal(draw(null, 0, 0), "short");
+});
+
+test("decideFirstRun: permissions that could not be read keep the screen already showing, unremembered", () => {
+  assert.deepEqual(
+    decideFirstRun({
+      forced: null,
+      stored: null,
+      firstVisitShare: null,
+      shortShare: 0,
+      random: 0,
+      randomShort: 0,
+    }),
+    { variant: "journey", remember: false },
+  );
 });

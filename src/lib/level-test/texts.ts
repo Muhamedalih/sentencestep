@@ -2,7 +2,7 @@ import type { Tier } from "./engine";
 
 /**
  * The words on the five levels, the three-month page, the level test and its report (permissions
- * fiveLevels and levelTest), in Modern Standard Arabic as in the approved mock-up
+ * firstVisit and levelTest), in Modern Standard Arabic as in the approved mock-up
  * (reports/level-test-mockup-2026-12-22/v4.html). Both features open only on the Arabic interface.
  */
 export interface LevelText {
@@ -15,7 +15,7 @@ export interface LevelText {
   test: string;
 }
 
-const FULL_TEST = "11 سؤالاً، نحو 4 دقائق";
+const FULL_TEST = "8 أسئلة، نحو 3 دقائق";
 
 export const LEVEL_TEXTS: Readonly<Record<Tier, LevelText>> = {
   1: {
@@ -64,24 +64,6 @@ export const CHOOSE = {
   back: "رجوع",
 } as const;
 
-export const PLAN = {
-  title: "هذا ما يمكنك إنجازه في 3 أشهر",
-  paceLabel: "كم كلمة في اليوم",
-  pace: (n: number) => `${n} كلمات في اليوم`,
-  words: (n: number) => `${n} كلمة جديدة`,
-  stages: (from: number, to: number) => `من المرحلة ${from} إلى المرحلة ${to}`,
-  finishes: "تُكمل بها أهم 1000 كلمة، ثم كلمات المواضيع",
-  sentences: (n: number) => `أكثر من ${n} جملة`,
-  sentencesNote: "تسمعها وتكتبها في مسلسلات وقصص، واحدة كل يوم",
-  habit: "عادة لا تنقطع",
-  habitNote: "تذكير يومي، وشعلة تكبر معك",
-  part: "هذا جزء فقط.",
-  whole: (sentences: number, words: number) =>
-    `في الموقع أكثر من ${sentences} جملة و${words} كلمة، ونضيف المزيد كل شهر.`,
-  tiny: "محسوبة على 5 أيام في الأسبوع. جزء من المحتوى للمشتركين.",
-  go: "هيا نبدأ",
-} as const;
-
 /** The parts of the test, over each question. */
 export const PART_NAMES = {
   meaning: "معاني الكلمات",
@@ -98,13 +80,10 @@ export const TEST = {
   close: "إغلاق",
   invite: "لنعرف من أين تبدأ",
   inviteShort: "لنرَ إن كنت تعرف بعض الكلمات",
-  about: (speaking: boolean) =>
-    speaking
-      ? "كلمات وقواعد واستماع، وجملتان تكتبهما، وجملة تنطقها إن شئت."
-      : "كلمات وقواعد واستماع، وجملتان تكتبهما.",
+  about: "كلمات وقواعد واستماع، وجملتان تكتبهما.",
+  /** For someone whose first visit asked three sentences. */
+  known: "لا نبدأ من الصفر، فقد عرفنا بعض ما تعرفه من أول زيارة.",
   aboutShort: "كلمات سهلة تختار معناها أو تسمعها، ثم تكتب أول جملة لك.",
-  /** Without the microphone question the test is one shorter. */
-  sizeNoMic: "10 أسئلة، نحو 4 دقائق",
   how: "كل إجابة تحدد السؤال التالي، وإن لم تعرف فاختر «لا أعرفها».",
   start: "ابدأ الاختبار",
   later: "لاحقاً، أبدأ من المرحلة 1",
@@ -139,9 +118,6 @@ export const TEST = {
   sayUnsupported: "متصفحك لا يسمح بالتسجيل. يمكنك تخطي هذا السؤال.",
   betweenMore: "تعرف أكثر مما قلت!",
   betweenMoreNote: (n: number) => `بقيت ${n} أسئلة أصعب قليلاً، حتى لا تبدأ من مكان سهل عليك.`,
-  between: "نقترب من مرحلتك",
-  betweenNote: (n: number) =>
-    `${n <= 1 ? "بقيت مرحلة واحدة محتملة" : n === 2 ? "بقيت مرحلتان محتملتان" : `بقيت ${n} مراحل محتملة`} من 10`,
 } as const;
 
 const GRAMMAR_FROM = [
@@ -161,16 +137,15 @@ export const REPORT = {
   reaches: (pace: number, stage: number, day: string) =>
     `بـ${pace} كلمات في اليوم تصل إلى المرحلة ${stage} في ${day}.`,
   finishes: (pace: number, day: string) =>
-    `بـ${pace} كلمات في اليوم تُكمل أهم 1000 كلمة قبل ${day}.`,
+    `بـ${pace} كلمات في اليوم تُكمل أهم 1000 كلمة نحو ${day}.`,
+  paceLabel: "كم كلمة في اليوم",
+  pace: (n: number) => `${n} كلمات في اليوم`,
   words: "الكلمات",
   wordsRange: (lo: number, hi: number) => `تعرف بين ${lo} و${hi} من أهم 1000 كلمة`,
   grammar: "القواعد",
   grammarFrom: (known: number, right: number, asked: number) =>
     `${GRAMMAR_FROM[known] ?? GRAMMAR_FROM[0]} (أصبت ${right} من ${asked})`,
   grammarNone: "نبدأها معك من A1",
-  listening: "الاستماع",
-  heard: "فهمت الكلمة المسموعة (سؤال واحد، مؤشر فقط)",
-  notHeard: "لم تلتقط الكلمة المسموعة (سؤال واحد، مؤشر فقط)",
   writing: "الكتابة",
   wrote: (n: number, of: number) => `كتبت ${n} من ${of} كلمات سمعتها بلا مساعدة`,
   wroteFirst: "كتبت أول جملة لك كاملة",

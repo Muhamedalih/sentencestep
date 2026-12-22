@@ -1,8 +1,9 @@
 /**
  * The level test's engine (permission levelTest): from the answers so far, how likely each kind of
  * learner is, which question to ask next, and where on the ten stages of the words road they start.
- * Pure and client-safe. The same numbers were run on 3,366 simulated learners before it was built
- * (reports/level-test-mockup-2026-12-22): 87% land on their stage or the one beside it.
+ * Pure and client-safe. The same numbers were run on 3,960 simulated learners before it was built
+ * (reports/one-journey-2026-12-22): with 8 questions and the first visit's three sentences 87% land on
+ * their stage or the one beside it, 95% after the first two stations.
  */
 
 export const TEST_STAGES = 10;
@@ -66,18 +67,23 @@ export function passedStages(who: { th: number; sl: number }): number {
   return n;
 }
 
+/** What someone answers to a question they know with chance `share`. */
+function outcomesOf(share: number, choices: number, loose: number, guesses: number): Chances {
+  const k = share * (1 - 2 * loose) + loose;
+  return {
+    right: k * 0.96 + (1 - k) * (guesses / choices),
+    wrong: k * 0.03 + (1 - k) * guesses * (1 - 1 / choices),
+    idk: k * 0.01 + (1 - k) * (1 - guesses),
+  };
+}
+
 function chancesOf(
   who: { th: number; sl: number; gu: number },
   kind: WordKind,
   stage: number,
 ): Chances {
   const { choices, hard, loose } = KIND[kind];
-  const k = knownShare(who, stage, hard) * (1 - 2 * loose) + loose;
-  return {
-    right: k * 0.96 + (1 - k) * (who.gu / choices),
-    wrong: k * 0.03 + (1 - k) * who.gu * (1 - 1 / choices),
-    idk: k * 0.01 + (1 - k) * (1 - who.gu),
-  };
+  return outcomesOf(knownShare(who, stage, hard), choices, loose, who.gu);
 }
 
 function buildLearners(): Learner[] {
@@ -129,6 +135,20 @@ export function startBelief(tier: Tier): Belief {
 
 export function answered(belief: Belief, kind: WordKind, stage: number, outcome: Outcome): Belief {
   return normalize(belief.map((p, i) => p * LEARNERS[i]!.chances[kind][stage]![outcome]));
+}
+
+/** Where on the road half the learners understand a sentence of each step of the first visit's bank. */
+const SENTENCE_AT: Readonly<Record<1 | 2 | 3 | 4, number>> = { 1: 1.7, 2: 3.7, 3: 6.1, 4: 8.7 };
+
+/** A sentence understood or not on the first visit (permission firstVisit): said of the same learners. */
+export function sentenceAnswered(belief: Belief, step: 1 | 2 | 3 | 4, outcome: Outcome): Belief {
+  return normalize(
+    belief.map((p, i) => {
+      const who = LEARNERS[i]!;
+      const share = sigmoid(1.4 * (who.th - SENTENCE_AT[step]));
+      return p * outcomesOf(share, 3, 0.1, who.gu)[outcome];
+    }),
+  );
 }
 
 /** The chance of each number of passed stages, 0 to 10. */

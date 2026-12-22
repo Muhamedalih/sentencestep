@@ -6,6 +6,7 @@ import {
   nextGrammar,
   nextStage,
   placed,
+  sentenceAnswered,
   startBelief,
   startGrammar,
   wordsKnown,
@@ -18,6 +19,7 @@ import {
   type Tier,
   type WordKind,
 } from "./engine";
+import type { SentenceAnswer } from "@/lib/first-visit/sentences";
 import { FIRST_SENTENCE, GRAMMAR_QUESTIONS, SPEAK_SENTENCES, STAGE_QUESTIONS } from "./questions";
 
 /**
@@ -27,15 +29,13 @@ import { FIRST_SENTENCE, GRAMMAR_QUESTIONS, SPEAK_SENTENCES, STAGE_QUESTIONS } f
 export type Part = "meaning" | "grammar" | "match" | "listen" | "fill" | "write" | "say";
 export type Parts = readonly (readonly [Part, number])[];
 
-/** 11 questions. */
+/** 8 questions. A sentence to complete and one to read aloud can be asked too, but are not. */
 export const FULL: Parts = [
-  ["meaning", 3],
+  ["meaning", 2],
   ["grammar", 2],
   ["match", 1],
   ["listen", 1],
-  ["fill", 1],
   ["write", 2],
-  ["say", 1],
 ];
 /** 6 easy ones, for a learner who says they know no English. */
 export const SHORT: Parts = [
@@ -46,10 +46,9 @@ export const SHORT: Parts = [
 ];
 /** What follows the first five of the short test for a learner who knows more than they said. */
 export const REST: Parts = [
+  ["meaning", 1],
   ["grammar", 2],
-  ["fill", 1],
   ["write", 2],
-  ["say", 1],
 ];
 /** Stages passed from which the short test goes on to the rest. */
 const KNOWS_MORE = 2;
@@ -76,8 +75,8 @@ export type Question =
   | { kind: "match"; pairs: { stage: number; word: string; meaning: string }[] }
   | { kind: "write"; stage: number; sentence: string; meaning: string; copy: boolean }
   | { kind: "say"; sentence: string }
-  /** The moment between two halves: the stages still possible. `more`: they know more than they said. */
-  | { kind: "between"; more: boolean };
+  /** The moment before the rest of the questions, for a beginner who knows more than they said. */
+  | { kind: "between" };
 
 /** What the learner did with a question. */
 export type Answer =
@@ -99,8 +98,6 @@ export interface TestRun {
   before: number;
   part: number;
   inPart: number;
-  /** The pause between two halves was shown. */
-  paused: boolean;
   belief: Belief;
   grammar: GrammarBelief;
   used: Asked;
@@ -122,7 +119,12 @@ function spoken(parts: Parts, speaking: boolean): Parts {
   return speaking ? parts : parts.filter(([part]) => part !== "say");
 }
 
-export function startRun(tier: Tier, speaking = true): TestRun {
+/** `sentences`: what the first visit already asked, which the test starts from, and the level said there. */
+export function startRun(
+  tier: Tier,
+  speaking = true,
+  sentences: { claim?: Tier; answers: readonly SentenceAnswer[] } = { answers: [] },
+): TestRun {
   return {
     tier,
     parts: tier === 1 ? SHORT : spoken(FULL, speaking),
@@ -131,8 +133,10 @@ export function startRun(tier: Tier, speaking = true): TestRun {
     before: 0,
     part: 0,
     inPart: 0,
-    paused: false,
-    belief: startBelief(tier),
+    belief: sentences.answers.reduce(
+      (belief, { k, out }) => sentenceAnswered(belief, k, out),
+      startBelief(sentences.claim ?? tier),
+    ),
     grammar: startGrammar(tier),
     used: {},
     grammarUsed: {},
@@ -187,11 +191,9 @@ export function nextQuestion(
 ): Question | null {
   const part = run.parts[run.part]?.[0];
   if (!part) return null;
-  // After the matching (question 6 of 11); in the short test, before its last question.
-  if (!run.paused && part === (run.short ? "write" : "listen")) {
-    if (!run.short) return { kind: "between", more: false };
-    if (placed(run.belief).passed >= KNOWS_MORE) return { kind: "between", more: true };
-  }
+  // Before the last question of the short test: their first sentence is not written over its letters, then.
+  if (run.short && part === "write" && placed(run.belief).passed >= KNOWS_MORE)
+    return { kind: "between" };
   const seen = new Set(run.seen);
   const recent = new Set(avoid);
   const take = <T extends readonly string[]>(list: readonly T[], key = 0): T => {
@@ -269,17 +271,14 @@ function step(run: TestRun): TestRun {
 /** The sitting after an answer. */
 export function answerQuestion(run: TestRun, question: Question, answer: Answer): TestRun {
   if (question.kind === "between") {
-    return question.more
-      ? {
-          ...run,
-          paused: true,
-          short: false,
-          parts: spoken(REST, run.speaking),
-          part: 0,
-          inPart: 0,
-          before: placeInTest(run).n - 1,
-        }
-      : { ...run, paused: true };
+    return {
+      ...run,
+      short: false,
+      parts: spoken(REST, run.speaking),
+      part: 0,
+      inPart: 0,
+      before: placeInTest(run).n - 1,
+    };
   }
   if (question.kind === "match" && answer.kind === "match") {
     let { belief, used } = run;
@@ -372,7 +371,7 @@ export function reportOf(run: TestRun): TestReport {
     heard: run.heard[0] ?? null,
     written: run.written,
     said: run.said,
-    speaking: run.speaking && !run.short,
+    speaking: run.parts.some(([part]) => part === "say"),
     missed: [...new Map(run.missed.map((one) => [one[0], one])).values()].slice(0, 5),
   };
 }

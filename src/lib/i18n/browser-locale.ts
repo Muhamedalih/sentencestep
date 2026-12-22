@@ -13,16 +13,22 @@ export function detectBrowserLocale(): SupportLocale {
   );
 }
 
+/** Whether this browser has a saved site language. False on the server. */
+export function hasLocaleCookie(): boolean {
+  return (
+    typeof document !== "undefined" &&
+    document.cookie.split("; ").some((cookie) => cookie.startsWith(`${LOCALE_COOKIE}=`))
+  );
+}
+
 /**
  * Resolves once the ss_locale cookie is in the browser (setPreferredLanguageAction writes it from
  * a request the first-run flow does not wait on), or after `timeoutMs` — whichever comes first. A
  * page the visitor is sent to without that cookie would show the language picker over itself.
  */
 export async function waitForLocaleCookie(timeoutMs = 2000): Promise<void> {
-  const hasCookie = () =>
-    document.cookie.split("; ").some((cookie) => cookie.startsWith(`${LOCALE_COOKIE}=`));
   const deadline = Date.now() + timeoutMs;
-  while (!hasCookie() && Date.now() < deadline) {
+  while (!hasLocaleCookie() && Date.now() < deadline) {
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
 }

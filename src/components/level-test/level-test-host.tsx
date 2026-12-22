@@ -9,6 +9,7 @@ import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useProgress } from "@/hooks/use-progress";
 import { CORE } from "@/lib/core-1000/model";
+import { readSentences, type SavedSentences } from "@/lib/first-visit/saved";
 import { saveTierAction } from "@/lib/level-test/actions";
 import type { Tier } from "@/lib/level-test/engine";
 import { agreedTier, fiveLevel } from "@/lib/level-test/levels";
@@ -49,7 +50,9 @@ export function LevelTestHost({
   const [placedBefore] = useState(local.passed > 0 || completed.size > 0);
   // Undefined until this browser's copy is read.
   const [tier, setTier] = useState<Tier | null | undefined>(undefined);
+  const [sentences, setSentences] = useState<SavedSentences | null>(null);
   useEffect(() => {
+    setSentences(readSentences(window.localStorage, userId, Date.now()));
     // Read once: moving the site's level from the report must not begin the test again.
     setTier((was) =>
       was === undefined ? agreedTier(account.tier ?? readTier(userId), startingLevel) : was,
@@ -88,6 +91,7 @@ export function LevelTestHost({
       placedBefore={placedBefore}
       // The same microphone check as the video lessons, for signed-in learners only.
       speaking={Boolean(userId) && rollouts.videoShadowing && rollouts.videoMic}
+      sentences={sentences}
       onLater={later}
       onResult={(report) => {
         const counted = CORE.filter((one) => one.n <= report.passed).map((one) => one.n);

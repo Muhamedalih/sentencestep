@@ -287,7 +287,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     wordsReview: false,
     wordsFreeStart: false,
     levelTest: false,
-    fiveLevels: false,
+    firstVisit: false,
     sceneWordsCalm: false,
     payPagesV2: false,
     payPagesSimple: false,

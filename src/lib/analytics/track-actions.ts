@@ -96,11 +96,20 @@ export async function trackGuestLessonCompletionAction(
  * move on. Both values arrive as client input, so each is re-validated against
  * the known ones here and the call silently no-ops otherwise.
  */
-export async function trackOnboardingStepAction(step: string, variant: string): Promise<void> {
+export async function trackOnboardingStepAction(
+  step: string,
+  variant: string,
+  seconds?: number,
+): Promise<void> {
   if (!isOnboardingStep(step) || !isFirstRunVariant(variant)) return;
+  const timed = typeof seconds === "number" && seconds >= 0 && seconds < 86_400;
   const user = await getCurrentUser();
   await track(
-    { name: "ONBOARDING_STEP_VIEWED", category: "ENGAGEMENT", properties: { step, variant } },
+    {
+      name: "ONBOARDING_STEP_VIEWED",
+      category: "ENGAGEMENT",
+      properties: { step, variant, ...(timed ? { seconds: Math.round(seconds) } : {}) },
+    },
     user?.id ?? null,
   );
 }

@@ -6,6 +6,7 @@ import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import { readAsked, rememberAsked } from "@/lib/core-1000/asked";
 import { logWordAttemptsAction } from "@/lib/core-1000/attempts";
 import { coreWordId } from "@/lib/core-1000/model";
+import type { SavedSentences } from "@/lib/first-visit/saved";
 import { placed, type Tier } from "@/lib/level-test/engine";
 import { fiveLevel } from "@/lib/level-test/levels";
 import {
@@ -41,7 +42,7 @@ import styles from "./level-test.module.css";
 const CLIPS_WAIT_MS = 4000;
 
 /**
- * The level test (permission levelTest): the invitation, 11 questions chosen one by one from the answers
+ * The level test (permission levelTest): the invitation, 8 questions chosen one by one from the answers
  * (src/lib/level-test/run.ts), and the report. `onResult` gets the result as soon as the last answer is
  * given, so closing the report loses nothing; `onRoad` leaves for the words road.
  */
@@ -49,6 +50,7 @@ export default function LevelTest({
   tier,
   placedBefore,
   speaking,
+  sentences,
   onLater,
   onResult,
   onMove,
@@ -60,6 +62,8 @@ export default function LevelTest({
   placedBefore: boolean;
   /** The microphone check can be used. */
   speaking: boolean;
+  /** What the first visit asked them, when it did. */
+  sentences: SavedSentences | null;
   onLater: () => void;
   onResult: (report: Report) => void;
   onMove: (tier: Tier) => Promise<boolean>;
@@ -87,7 +91,7 @@ export default function LevelTest({
     if (!starting) return;
     const begin = () => {
       setStarting(false);
-      ask(startRun(tier, speaking));
+      ask(startRun(tier, speaking, sentences ?? undefined));
     };
     if (ready) {
       begin();
@@ -95,7 +99,7 @@ export default function LevelTest({
     }
     const timer = window.setTimeout(begin, CLIPS_WAIT_MS);
     return () => window.clearTimeout(timer);
-  }, [starting, ready, tier, speaking]);
+  }, [starting, ready, tier, speaking, sentences]);
 
   function answer(given: Answer) {
     if (!run || !question) return;
@@ -142,7 +146,7 @@ export default function LevelTest({
         <TestReport report={report} tier={tier} onMove={onMove} onRoad={onRoad} />
       ) : run && question ? (
         question.kind === "between" ? (
-          <Between run={run} more={question.more} onGo={() => answer({ kind: "go" })} />
+          <Between run={run} onGo={() => answer({ kind: "go" })} />
         ) : (
           <>
             <TopBar
@@ -189,7 +193,7 @@ export default function LevelTest({
         <Invite
           tier={tier}
           placedBefore={placedBefore}
-          speaking={speaking}
+          known={(sentences?.answers.length ?? 0) > 0}
           starting={starting}
           onStart={() => setStarting(true)}
           onLater={onLater}
@@ -202,14 +206,14 @@ export default function LevelTest({
 function Invite({
   tier,
   placedBefore,
-  speaking,
+  known,
   starting,
   onStart,
   onLater,
 }: {
   tier: Tier;
   placedBefore: boolean;
-  speaking: boolean;
+  known: boolean;
   starting: boolean;
   onStart: () => void;
   onLater: () => void;
@@ -233,9 +237,9 @@ function Invite({
         <Stairs at={1} kinds={kinds} face="idle" waiting />
       </div>
       <div className={styles.text}>
-        <h3>{short || speaking ? LEVEL_TEXTS[tier].test : TEST.sizeNoMic}</h3>
+        <h3>{LEVEL_TEXTS[tier].test}</h3>
         <p>
-          {short ? TEST.aboutShort : TEST.about(speaking)} {TEST.how}
+          {short ? TEST.aboutShort : TEST.about} {known ? TEST.known : TEST.how}
         </p>
       </div>
       <div className={styles.end}>
@@ -250,8 +254,8 @@ function Invite({
   );
 }
 
-/** Halfway: the stages still possible, on the staircase. Goes on by itself; a tap or Enter is faster. */
-function Between({ run, more, onGo }: { run: TestRun; more: boolean; onGo: () => void }) {
+/** A beginner who knows more than they said: the stages still possible, on the staircase, before the rest. Goes on by itself; a tap or Enter is faster. */
+function Between({ run, onGo }: { run: TestRun; onGo: () => void }) {
   const { lo, hi } = placed(run.belief);
   const from = Math.min(10, lo + 1);
   const to = Math.min(10, hi + 1);
@@ -271,15 +275,14 @@ function Between({ run, more, onGo }: { run: TestRun; more: boolean; onGo: () =>
     onGo();
     return true;
   });
-  const left = questionsIn(REST) - (run.speaking ? 0 : 1);
   return (
     <div className={`${styles.screen} ${styles.between}`} onClick={onGo}>
       <div className={styles.big}>
         <Stairs at={1} mark="over" kinds={kinds} climb={{ from: 1, to: from, lit: 1 }} />
       </div>
       <div>
-        <h2>{more ? TEST.betweenMore : TEST.between}</h2>
-        <p>{more ? TEST.betweenMoreNote(left) : TEST.betweenNote(to - from + 1)}</p>
+        <h2>{TEST.betweenMore}</h2>
+        <p>{TEST.betweenMoreNote(questionsIn(REST))}</p>
       </div>
     </div>
   );

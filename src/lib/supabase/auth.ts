@@ -20,7 +20,7 @@ export interface CurrentUser {
   coreLevel?: number | null;
   /** The «الأساس» stage whose first set is free for them (permission wordsFreeStart); only the server writes it. */
   coreFree?: number | null;
-  /** The level chosen among the five (permissions fiveLevels, levelTest), kept on the account; null: not chosen. */
+  /** The level chosen among the five (permissions firstVisit, levelTest), kept on the account; null: not chosen. */
   fiveLevel?: Tier | null;
   /** The level test's result (permission levelTest); null: not taken. */
   levelTest?: SavedTest | null;

@@ -12,6 +12,7 @@ import { useGetStartedStep } from "@/components/providers/get-started-step-provi
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
+import { isShortRun } from "@/lib/first-run/variant";
 import { isMarketingHomePath } from "@/lib/i18n/locales";
 import { difficultyForStartingLevel } from "@/lib/progress/starting-level";
 import { cn } from "@/lib/utils";
@@ -56,7 +57,7 @@ export function TutorialOnboarding() {
   const pathname = usePathname();
   const [slide, setSlide] = useState(0);
   const isShown =
-    firstRunVariant !== "short" &&
+    !isShortRun(firstRunVariant) &&
     isMarketingHomePath(pathname) &&
     Boolean(locale) &&
     isLoaded &&
@@ -65,7 +66,7 @@ export function TutorialOnboarding() {
     !tutorialStepDone;
   useOnboardingStepTracking("tutorial", isShown);
 
-  if (firstRunVariant === "short") return null;
+  if (isShortRun(firstRunVariant)) return null;
   if (!isMarketingHomePath(pathname)) return null;
   if (!locale || !isLoaded || completions.length > 0) return null;
   if (difficulty === null || tutorialStepDone) return null;

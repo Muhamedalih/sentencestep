@@ -176,6 +176,12 @@ export default async function AdminConsoleLayout({ children }: { children: React
                     Black Friday
                   </Link>
                   <Link
+                    href="/admin/first-visit"
+                    className="text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Before and after
+                  </Link>
+                  <Link
                     href="/admin/subscribe-reminder"
                     className="text-muted-foreground hover:text-foreground transition-colors"
                   >
