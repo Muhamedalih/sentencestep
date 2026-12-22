@@ -14,9 +14,9 @@ import type { ReviewResult } from "@/lib/word-bank/review-types";
 import { daysUntil } from "@/lib/word-bank/shelves";
 import type { LadderWord } from "@/lib/word-ladder/types";
 
+import { useWordsHome } from "./use-words-home";
 import styles from "./core.module.css";
 
-const ROAD = "/learn?map=words";
 /** Words listed on the finish page; the rest are a count. */
 const SHOWN = 5;
 
@@ -27,10 +27,11 @@ export function ReviewRound({ words: given, todayISO }: { words: LadderWord[]; t
   const router = useRouter();
   const [words] = useState(given);
   const { note, flush } = useAttemptLog("review");
+  const road = useWordsHome();
 
   useEffect(() => {
-    if (words.length === 0) router.replace(ROAD);
-  }, [words, router]);
+    if (words.length === 0) router.replace(road);
+  }, [words, router, road]);
 
   const finish = useCallback(
     (remembered: ReadonlySet<string>) => (
@@ -56,7 +57,7 @@ export function ReviewRound({ words: given, todayISO }: { words: LadderWord[]; t
       next={null}
       onNext={() => undefined}
       onExam={() => undefined}
-      backHref={ROAD}
+      backHref={road}
       roundLabel={s.title}
       mixed
       reviewFinish={finish}
@@ -77,6 +78,7 @@ export function ReviewFinish({
 }) {
   const { locale } = useLocale();
   const s = reviewStrings(locale);
+  const road = useWordsHome();
   const router = useRouter();
   const [result, setResult] = useState<ReviewResult | null>(null);
   const [failed, setFailed] = useState(false);
@@ -127,7 +129,7 @@ export function ReviewFinish({
           </div>
         )}
       </div>
-      <Link href={ROAD} prefetch={false} className={styles.btn} data-tone="p">
+      <Link href={road} prefetch={false} className={styles.btn} data-tone="p">
         {s.road}
       </Link>
       {result?.more && (

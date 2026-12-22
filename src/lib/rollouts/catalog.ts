@@ -157,6 +157,7 @@ export const ROLLOUT_IDS = [
   "wordsOneRoad",
   "wordsReview",
   "wordsFreeStart",
+  "wordsDesk",
   "levelTest",
   "storiesOrder",
   "firstVisit",
@@ -2035,6 +2036,20 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Adds fsrs_ columns to learner_words (migration 20250369000000); the bank's fixed schedule keeps running beside it, so closing this permission goes back to it. Words a learner skipped by the level check are never asked.",
       "The number of words waiting is never shown, only the day's 10.",
       "Approved mock-up: reports/words-review-fsrs-mockup-2026-12-21/index.html.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  wordsDesk: {
+    id: "wordsDesk",
+    audience: "learner",
+    title: "Words on a laptop: the road with a guide beside it, and a words box on Home to answer in",
+    description:
+      "On a laptop the Words page opens on the learner's own place on the road, as on the phone: the ten stages of «الأساس» on one grey ground, three places in a row, each part with its emblem on a round badge. Beside it a guide says what today holds: review five words, learn the next five, then the grammar stop that follows them; one button starts the step whose turn it is, and any place chosen on the road shows its words or its topic there. The topics and the series words are two tabs of the same page. On Home the green words box asks the meaning of up to five words due for review, answered right there, then shows the next set of the road. «المفردات» comes second in the side menu. Phones are unchanged.",
+    notes: [
+      "Needs wordsPage, wordsOneRoad, core1000 and wordLadder open to the same people. With wordsReview closed the plan has no review and the Home box shows only the next set.",
+      "An answer in the Home box is saved like a review round's: a miss brings the word back tomorrow; a right meaning counts as remembered with help (the round also asks for the spelling), so the word comes back sooner than after a full round.",
+      "Nothing new is stored: today's steps are read from the learner's own words bank.",
+      "Approved mock-up: reports/site-visual-v4-2026-12-23.html.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

@@ -1,0 +1,125 @@
+import { CORE, type CoreSet } from "@/lib/core-1000/model";
+import type { ReviewCardWord } from "@/lib/word-bank/review-types";
+
+/**
+ * The day's plan of the laptop's words page (permission wordsDesk): review a few words, learn the next
+ * five, then the grammar stop that follows them (or five more). Nothing about it is stored: what is done
+ * today is read from the learner's own bank rows. Pure and client-safe.
+ */
+
+/** Words asked in a day's short review, on Home or from the plan. */
+export const DESK_REVIEW_SIZE = 5;
+
+/** What the server knows of the learner's day. */
+export interface DeskDay {
+  todayISO: string;
+  /** Null when there is nothing to review and nothing was reviewed today. */
+  review: { reviewed: number; words: ReviewCardWord[] } | null;
+  /** Words met for the first time today, lowercase. */
+  metToday: string[];
+}
+
+/** One question of the Home box: what a word means. */
+export interface HomeQuestion {
+  id: string;
+  word: string;
+  /** The meaning, one of `options`. */
+  term: string;
+  options: string[];
+  sentence: string;
+  topicId: string;
+  topicTitle: string;
+  audioUrl: string | null;
+}
+
+export interface HomeWords {
+  todayISO: string;
+  /** Words already reviewed today, up to the day's five. */
+  done: number;
+  questions: HomeQuestion[];
+}
+
+export type DeskStepKind = "review" | "words" | "rule" | "more" | "rest";
+
+export interface DeskStep<Stop> {
+  kind: DeskStepKind;
+  done: boolean;
+  /** The words of a "words" or "more" step. */
+  set?: CoreSet;
+  /** The grammar stop of a "rule" step. */
+  stop?: Stop;
+}
+
+export interface DeskPlan<Stop> {
+  steps: DeskStep<Stop>[];
+  /** The step whose turn it is; the number of steps once the day is done. */
+  at: number;
+}
+
+const ORDER: ReadonlyMap<CoreSet, number> = new Map(
+  CORE.flatMap((stage) => stage.parts.flatMap((part) => part.sets)).map((set, i) => [set, i]),
+);
+
+/** The sets learned today, in road order: every word learned, and at least two of them first met today. */
+export function setsLearnedToday(
+  metToday: readonly string[],
+  studied: ReadonlySet<string>,
+): CoreSet[] {
+  if (metToday.length < 2) return [];
+  const met = new Set(metToday);
+  return [...ORDER.keys()].filter(
+    (set) =>
+      set.words.filter((word) => met.has(word.word.toLowerCase())).length >= 2 &&
+      set.words.every((word) => studied.has(word.id)),
+  );
+}
+
+export function deskPlan<Stop extends { state: string }>({
+  day,
+  mine,
+  studied,
+  stopAfter,
+  locked,
+}: {
+  day: DeskDay | null;
+  /** The learner's place: the first set with a word still to learn. */
+  mine: CoreSet | null;
+  /** The core words really learned, with none counted by a test. */
+  studied: ReadonlySet<string>;
+  /** The grammar stop standing right after a set. */
+  stopAfter: (set: CoreSet) => Stop | null;
+  locked: (set: CoreSet) => boolean;
+}): DeskPlan<Stop> {
+  const steps: DeskStep<Stop>[] = [];
+  if (day?.review && (day.review.words.length > 0 || day.review.reviewed > 0))
+    steps.push({
+      kind: "review",
+      done: day.review.words.length === 0 || day.review.reviewed >= DESK_REVIEW_SIZE,
+    });
+
+  const learned = setsLearnedToday(day?.metToday ?? [], studied);
+  const last = learned.at(-1) ?? null;
+  const today = last ?? mine;
+  if (today && !last && locked(today)) steps.push({ kind: "rest", done: false });
+  else if (today) {
+    steps.push({ kind: "words", done: last !== null, set: today });
+    const stop = stopAfter(today);
+    // A stop the learner skipped is not asked for again.
+    if (stop && stop.state !== "skipped" && (last === null || stop.state !== "off"))
+      steps.push({ kind: "rule", done: stop.state === "done", stop });
+    else {
+      const next = last ? mine : after(today);
+      if (next && locked(next)) steps.push({ kind: "rest", done: false });
+      else if (last && learned.length > 1) steps.push({ kind: "more", done: true, set: last });
+      else if (next) steps.push({ kind: "more", done: false, set: next });
+    }
+  }
+  const at = steps.findIndex((step) => !step.done);
+  return { steps, at: at < 0 ? steps.length : at };
+}
+
+/** The set that follows on the road, or null at its end. */
+function after(set: CoreSet): CoreSet | null {
+  const at = ORDER.get(set);
+  return at === undefined ? null : ([...ORDER.keys()][at + 1] ?? null);
+}

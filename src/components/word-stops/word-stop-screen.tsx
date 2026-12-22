@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { useWordsHome } from "@/components/core-1000/use-words-home";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { recordWordStopAction } from "@/lib/word-stops/actions";
 import { markStopDone, markStopSkipped, stopKey } from "@/lib/word-stops/local";
@@ -45,8 +46,6 @@ export interface StopScreenProps {
   canReadMore: boolean;
   todayISO: string;
 }
-
-const MAP_HREF = "/learn?map=words";
 
 /** A sentence with its marks drawn: [the part the rule is about] underlined, {a word of the topic} in green. */
 function Marked({ text }: { text: string }) {
@@ -143,6 +142,7 @@ export function WordStopScreen(props: StopScreenProps) {
   const rtl = locale === "ar";
   const dir = rtl ? "rtl" : "ltr";
   const router = useRouter();
+  const road = useWordsHome();
   const [view, setView] = useState<"learn" | "quiz" | "done">("learn");
   const [at, setAt] = useState(0);
   const [answers, setAnswers] = useState<(boolean | undefined)[]>([]);
@@ -163,7 +163,7 @@ export function WordStopScreen(props: StopScreenProps) {
   const key = stopKey(props.topicId, props.n);
   const skip = () => {
     markStopSkipped(key);
-    router.push(MAP_HREF);
+    router.push(road);
   };
   const restart = () => {
     setView("learn");
@@ -193,7 +193,7 @@ export function WordStopScreen(props: StopScreenProps) {
 
   const top = (
     <div className={styles.top}>
-      <Link href={MAP_HREF} className={styles.close} aria-label={s.close}>
+      <Link href={road} className={styles.close} aria-label={s.close}>
         <CloseIcon />
       </Link>
       <div className={styles.dots} aria-hidden="true">
@@ -383,7 +383,7 @@ export function WordStopScreen(props: StopScreenProps) {
         </Link>
       </div>
       <div className={styles.grow} />
-      <Link href={props.nextPartHref ?? MAP_HREF} className={styles.big}>
+      <Link href={props.nextPartHref ?? road} className={styles.big}>
         {props.nextPartHref ? s.goOn(props.afterPart + 1) : s.backToMap}
       </Link>
       <button type="button" className={styles.ghost} onClick={restart}>

@@ -163,7 +163,7 @@ export function FreeStartEnd({
 }
 
 /** Admins only: look at the road as someone who has not paid, and stop. */
-export function FreeViewSwitch({ on, to }: { on: boolean; to: "words" | "core" }) {
+export function FreeViewSwitch({ on, to }: { on: boolean; to: "words" | "core" | "desk" }) {
   const { locale } = useLocale();
   const f = freeStrings(locale);
   return (

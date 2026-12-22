@@ -4,15 +4,18 @@ import { BookOpen } from "lucide-react";
 
 import { CoreWordsShelf } from "@/components/words/core-words-shelf";
 import { CoreCardSlot } from "@/components/core-1000/core-card-slot";
+import { DeskHeadSlot, WordsDeskSlot } from "@/components/core-1000/desk/desk-slot";
 import { LevelTestOffer } from "@/components/level-test/level-test-offer";
 import { WordsMapView } from "@/components/words/map/words-map-view";
 import { WordsHubHeader } from "@/components/words/words-hub-header";
+import { DeskTopicsBanner } from "@/components/core-1000/desk/desk-topics-banner";
 import { WordsBanner } from "@/components/words/words-banner";
 import { SeriesWordsTab } from "@/components/words/series-words-tab";
 import { WordsReviewStrip } from "@/components/words/words-review-strip";
 import { WordsTopicGrid } from "@/components/words/words-topic-grid";
 import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
+import { getWordsAccess } from "@/lib/core-1000/free-start";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { fallbackDictionary, getDictionary } from "@/lib/i18n/dictionary";
 import { getLocale } from "@/lib/i18n/get-locale";
@@ -27,7 +30,39 @@ import { viewerChosenLevel } from "@/lib/progress/chosen-level";
 import { getLearnerToday } from "@/lib/word-mastery/access";
 import { availableTabs, parseListsTab, showsTabs } from "@/lib/words-hub/tabs";
 import { getOwnStartingLevel } from "@/lib/level-test/own-level";
+import { stopExamplesByKey } from "@/lib/word-stops";
+import { loadMapWordStops } from "@/lib/word-stops/load";
 import { loadWordsMap } from "@/lib/words-map/load";
+import type { WordGroupSummary } from "@/types/word-lists";
+
+/**
+ * The laptop's words page (permission wordsDesk): the road and its guide. Its own component, so the page's
+ * other queries never wait for the learner's rules and access.
+ */
+async function WordsDeskPage({ groups, series }: { groups: WordGroupSummary[]; series: boolean }) {
+  const user = await getCurrentUser();
+  const ids = groups.map((group) => group.id);
+  const [features, access, startingLevel] = await Promise.all([
+    getEffectiveFeatures(),
+    getWordsAccess(),
+    user ? getOwnStartingLevel() : null,
+  ]);
+  const stops =
+    user && features.rollouts.wordStops && features.rollouts.dailyRule
+      ? await loadMapWordStops(user.id, ids)
+      : null;
+  return (
+    <WordsDeskSlot
+      groups={groups}
+      isPremiumUser={access.premium}
+      wordStops={stops}
+      stopExamples={stops ? stopExamplesByKey(ids) : {}}
+      freeView={access.adminView}
+      startingLevel={startingLevel}
+      series={series}
+    />
+  );
+}
 
 /**
  * The one Words page («الكلمات», the wordsPage permission) at `/learn/word-lists`: the title with its
@@ -64,6 +99,11 @@ export async function WordsHubPage({
   const [hasPremium, isAdminUser] = await Promise.all([hasPremiumAccess(), isAdmin()]);
   const premium = hasPremium || isAdminUser;
   const todayISO = bankOpen ? await getLearnerToday() : "";
+  // From md: up the page opens on the words road, and the topics have their own tab (permission wordsDesk).
+  // The phone keeps the page below as it is: its road is on Home.
+  const desk = features.rollouts.wordsDesk && (await getLearnLanguage()) !== "de";
+  const deskRoad = desk && tab === "groups" && tabParam !== "topics" && tabParam !== "core";
+  const deskGroups = desk ? await getWordGroupSummaries(locale ?? undefined) : [];
 
   let body;
   if (tab === "map" && user) {
@@ -110,31 +150,44 @@ export async function WordsHubPage({
     body = (
       <>
         {/* «الأساس: أهم 1000 كلمة» (permission core1000) stands first; the topics follow it as enrichment. */}
-        {features.rollouts.core1000 && !german && <CoreCardSlot className="mt-5" />}
+        {features.rollouts.core1000 && !german && (
+          <div className={desk ? "md:hidden" : undefined}>
+            <CoreCardSlot className="mt-5" />
+          </div>
+        )}
         {/* The level test (permission levelTest), offered once on the first visit to the words. */}
         {features.rollouts.levelTest && !german && user && (
-          <LevelTestOffer startingLevel={await getOwnStartingLevel()} />
+          <LevelTestOffer startingLevel={await getOwnStartingLevel()} phoneOnly={desk} />
         )}
-        {features.rollouts.wordsBanner
-          ? // The banner (permission wordsBanner) takes the review strip's place; its button goes where the strip's did.
-            groups.length > 0 && (
-              <WordsBanner
-                groups={groups}
-                isPremiumUser={premium}
-                reviewCount={overview?.today.length ?? 0}
-                reviewHref="/learn/words/review"
-                className="mt-5"
-              />
-            )
-          : overview && (
-              <WordsReviewStrip
-                overview={overview}
-                todayISO={todayISO}
-                locale={locale}
-                t={t}
-                s={bankStrings(locale)}
-              />
-            )}
+        {desk && !deskRoad && groups.length > 0 && (
+          <DeskTopicsBanner
+            groups={groups}
+            isPremiumUser={premium}
+            className="mb-5 max-md:hidden"
+          />
+        )}
+        <div className={desk ? "md:hidden" : undefined}>
+          {features.rollouts.wordsBanner
+            ? // The banner (permission wordsBanner) takes the review strip's place; its button goes where the strip's did.
+              groups.length > 0 && (
+                <WordsBanner
+                  groups={groups}
+                  isPremiumUser={premium}
+                  reviewCount={overview?.today.length ?? 0}
+                  reviewHref="/learn/words/review"
+                  className="mt-5"
+                />
+              )
+            : overview && (
+                <WordsReviewStrip
+                  overview={overview}
+                  todayISO={todayISO}
+                  locale={locale}
+                  t={t}
+                  s={bankStrings(locale)}
+                />
+              )}
+        </div>
         {groups.length === 0 && drafts.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-16 text-center">
             <div className="bg-brand-muted text-primary flex size-14 items-center justify-center rounded-full">
@@ -155,6 +208,33 @@ export async function WordsHubPage({
           />
         )}
       </>
+    );
+  }
+
+  if (desk) {
+    const head = <WordsHubHeader active={tab} tabs={tabs} locale={locale} />;
+    return deskRoad ? (
+      <div className="mx-auto w-full max-w-7xl px-4 pt-4 pb-10 md:px-6 md:pt-5 md:pb-4">
+        <div className="md:hidden">
+          {head}
+          {body}
+        </div>
+        <div className="hidden md:block">
+          <WordsDeskPage groups={deskGroups} series={available.series} />
+        </div>
+      </div>
+    ) : (
+      <div className="mx-auto w-full max-w-7xl px-4 pt-4 pb-10 md:px-6 md:pt-5">
+        <div className="md:hidden">{head}</div>
+        <div className="hidden md:block">
+          <DeskHeadSlot
+            active={tab === "series" ? "series" : tab === "groups" ? "groups" : null}
+            series={available.series}
+            groups={deskGroups}
+          />
+        </div>
+        {body}
+      </div>
     );
   }
 

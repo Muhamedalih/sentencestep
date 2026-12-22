@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 
 import { useAttemptLog } from "@/components/core-1000/use-attempt-log";
 import { useCorePassed } from "@/components/core-1000/use-core-progress";
+import { useWordsHome } from "@/components/core-1000/use-words-home";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { LadderRound } from "@/components/words/ladder/ladder-round";
 import { LadderTopic } from "@/components/words/ladder/ladder-topic";
@@ -58,6 +59,7 @@ export function LadderGroup({
 }) {
   const { locale } = useLocale();
   const { rollouts } = useFeatures();
+  const road = useWordsHome();
   // One road (permission wordsOneRoad): a word known in «الأساس» counts in its topics too.
   const oneRoad = rollouts.wordsOneRoad && rollouts.core1000;
   const corePassed = useCorePassed();
@@ -200,7 +202,7 @@ export function LadderGroup({
         onExam={exam}
         {...(partMode
           ? {
-              backHref: "/learn?map=words",
+              backHref: road,
               roundLabel: homeMapsStrings(locale).part(active.number),
             }
           : {})}

@@ -102,6 +102,7 @@ export function LearnSidebar({
   contactInstagram = false,
   wordBankEnabled = false,
   wordsHub = false,
+  wordsSecond = false,
   storiesFirst = false,
 }: {
   isAdminUser?: boolean;
@@ -131,6 +132,8 @@ export function LearnSidebar({
   wordBankEnabled?: boolean;
   /** The "wordsPage" permission, resolved for this visitor: «كلماتي» and Word Lists are ONE menu item, «الكلمات», and one row of the phone's More sheet; every page under /learn/words lights it up. */
   wordsHub?: boolean;
+  /** The "wordsDesk" permission: from md: up the words stand second, right after Home, as «المفردات». */
+  wordsSecond?: boolean;
   /** The "todayTidy" permission: on md: up, «Stories» opens General Stories, as the phone's tab does (Daily Lessons stays in its sub-menu). */
   storiesFirst?: boolean;
 }) {
@@ -211,7 +214,12 @@ export function LearnSidebar({
     {
       key: "word-lists",
       href: "/learn/word-lists",
-      label: wordsHub ? wordsHubStrings(locale).title : t.nav.wordLists,
+      label:
+        wordsSecond && locale === "ar"
+          ? "المفردات"
+          : wordsHub
+            ? wordsHubStrings(locale).title
+            : t.nav.wordLists,
       icon: ListChecks,
     },
     { key: "rules", href: "/learn/rules", label: ruleStrings(locale).myRules, icon: Lightbulb },
@@ -230,6 +238,10 @@ export function LearnSidebar({
       (item.key !== "rules" || rulesEnabled) &&
       (item.key !== "words" || (wordBankEnabled && !wordsHub)),
   );
+  if (wordsSecond) {
+    const at = NAV_ITEMS.findIndex((item) => item.key === "word-lists");
+    NAV_ITEMS.splice(1, 0, ...NAV_ITEMS.splice(at, 1));
+  }
 
   // The phone bar of the mobilePath permission: one tab per kind of content (Path, Passages, Stories and
   // the daily Lessons, named short here: the page it opens carries the full title) and «More», which

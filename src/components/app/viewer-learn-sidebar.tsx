@@ -38,6 +38,7 @@ export async function ViewerLearnSidebar() {
       contactInstagram={features.rollouts.contactInstagram}
       wordBankEnabled={Boolean(user) && (features.rollouts.wordBank || features.personalCards.page)}
       wordsHub={features.rollouts.wordsPage}
+      wordsSecond={features.rollouts.wordsDesk}
       storiesFirst={features.rollouts.todayTidy}
     />
   );
