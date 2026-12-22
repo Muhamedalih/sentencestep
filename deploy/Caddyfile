@@ -46,6 +46,19 @@ eu-staging.sentencestep.com {
 eu-api.sentencestep.com {
 	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin.key
 	header X-Robots-Tag "noindex, nofollow, noarchive"
+	# Signing in, signing up and typing codes happen only through the website, whose own server reaches
+	# this address from inside (no CF-Connecting-IP header). A request that came through Cloudflare is
+	# from outside: left open, it could try passwords and codes without limit and skip the sign-up
+	# robot check. Google sign-in and e-mailed links (GET authorize, callback, verify) are not touched,
+	# nor is a browser renewing a session it already holds (a refresh token cannot be guessed).
+	@auth_from_outside {
+		method POST
+		header CF-Connecting-IP *
+		not expression `{http.request.uri.path} == "/auth/v1/token" && {http.request.uri.query} == "grant_type=refresh_token" && {http.request.header.Content-Type}.startsWith("application/json")`
+		path /auth/v1/token* /auth/v1/signup* /auth/v1/recover* /auth/v1/otp* /auth/v1/magiclink* /auth/v1/resend* /auth/v1/verify* /auth/v1/factors*
+	}
+	respond @auth_from_outside "Sign in at https://sentencestep.com" 403
+
 	reverse_proxy supabase-envoy:8000
 }
 
