@@ -5,11 +5,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { UpgradeModal, startUpgradeModalLoad } from "@/components/billing/upgrade-modal";
 import type { UpgradeModalRequest } from "@/components/billing/upgrade-modal";
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
-import { readSkippedOpeners } from "@/hooks/use-skipped-openers";
+import { guestStillInIntro } from "@/lib/billing/guest-intro";
 import { LESSON_FINISHED_EVENT } from "@/lib/billing/lesson-finished";
 import { afterInstallInvite } from "@/lib/install-app/entry-hold";
 import type { UpgradeModalData } from "@/lib/billing/upgrade-modal-actions";
-import { readProgress } from "@/lib/progress/store";
 
 function read(key: string): boolean {
   try {
@@ -30,20 +29,6 @@ function write(key: string) {
 /** Another dialog is already on screen (the upgrade pop-up, a rating): do not stack on top of it. */
 function anotherDialogOpen(): boolean {
   return document.querySelector('[role="dialog"][aria-modal="true"]') !== null;
-}
-
-/**
- * A guest who has not yet finished (or skipped) their opening lesson is still in the get-started flow:
- * the pop-up must not open over it when the site opens. Read from this browser only (no request); the
- * pop-up then comes after the first finished lesson or on a later visit. A signed-in learner is past it.
- */
-function guestStillInIntro(): boolean {
-  try {
-    if (readSkippedOpeners().length > 0) return false;
-    return readProgress().completions.length === 0;
-  } catch {
-    return false;
-  }
 }
 
 /**

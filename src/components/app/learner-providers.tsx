@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { BlackFridayHost } from "@/components/billing/black-friday-host";
 import { EgyptViewChip } from "@/components/billing/egypt-view-chip";
+import { SubscribePopupV2Host } from "@/components/billing/subscribe-popup-v2-host";
 import { SubscribeReminderHost } from "@/components/billing/subscribe-reminder-host";
 import { UpgradeModalHost } from "@/components/billing/upgrade-modal-host";
 import { AuthUserProvider } from "@/components/providers/auth-user-provider";
@@ -82,12 +83,14 @@ export async function LearnerProviders({
   const upgradePopup = viewer !== null && upgradeModalForViewer(viewer.country, viewer.view);
   const blackFridayOn = features.rollouts.blackFriday && blackFridayRunning(new Date());
   // The subscribe reminder: not in Egypt (an admin's Egypt view counts as Egypt) and not while Black Friday runs.
+  // The redesigned one (permission subscribePopupV2) opens in Egypt too, with a row about Vodafone Cash.
   const subscribeReminder =
     viewer !== null &&
     subscribeReminderOpen(
       features.rollouts.subscribeReminder,
       viewer.view ? EGYPT_COUNTRY : viewer.country,
       blackFridayOn,
+      features.rollouts.subscribePopupV2,
     );
 
   return (
@@ -150,7 +153,12 @@ export async function LearnerProviders({
                     {/* Black Friday (permission blackFriday): the sale pop-up, only while the sale runs. */}
                     {!asGuest && blackFridayOn && <BlackFridayHost />}
                     {/* The subscribe reminder (permission subscribeReminder): the same pop-up at normal prices. */}
-                    {subscribeReminder && <SubscribeReminderHost />}
+                    {subscribeReminder &&
+                      (features.rollouts.subscribePopupV2 ? (
+                        <SubscribePopupV2Host />
+                      ) : (
+                        <SubscribeReminderHost />
+                      ))}
                     {viewer?.view && <EgyptViewChip view={viewer.view} />}
                     {/* The streak flame (permission streakFlame): today's first finish lights a step of the stairs. */}
                     {!asGuest && <StreakFlameGate />}

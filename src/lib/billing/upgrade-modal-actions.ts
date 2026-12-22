@@ -21,6 +21,7 @@ import {
   blackFridayRunning,
   tierDuringSale,
 } from "@/lib/billing/black-friday";
+import { parsePopupMoment } from "@/lib/billing/popup-schedule";
 import { subscribeReminderOpen } from "@/lib/billing/subscribe-reminder";
 import { buildPlanViews } from "@/lib/billing/plan-views";
 import type { PlanView } from "@/lib/billing/plan-views";
@@ -32,12 +33,26 @@ import type { PlanId } from "@/lib/billing/plans";
 import { WALLET_GIFT_DAYS } from "@/lib/billing/wallet-gift";
 import { formatCount } from "@/lib/i18n/format-count";
 import { getLocale } from "@/lib/i18n/get-locale";
+import { getLearnLanguage } from "@/lib/learn-language-server";
 import { decidePayStrip } from "@/lib/in-app-strip/strip";
 import type { StripDecision } from "@/lib/in-app-strip/strip";
 import { parseStripSource } from "@/lib/premium-strip/source";
 import type { GateProgress } from "@/lib/progress/honest-numbers";
+import { libraryFor } from "@/lib/stats/library-counts";
+import type { LibraryCounts } from "@/lib/stats/library-counts";
+import { getLibraryTotals } from "@/lib/stats/library-counts-queries";
 import { getCombinedRatingsProof } from "@/lib/stats/public-ratings";
 import { getCurrentUser } from "@/lib/supabase/auth";
+
+/** What the redesigned subscribe pop-up (permission subscribePopupV2) adds to the figures below. */
+export interface SubscribePopupV2Data {
+  /** How much there is and how much of it is free; null while it cannot be counted, or for a learner of German. */
+  counts: LibraryCounts | null;
+  /** What the learner has written so far; null for a visitor, a beginner, or when a word round's own result is shown. */
+  progress: GateProgress | null;
+  /** Only for someone in Egypt (or an admin's Egypt view), while Vodafone Cash is open: a row says it is there. */
+  egypt: boolean;
+}
 
 /** Everything the upgrade pop-up draws, prepared on the server for this visitor: the figures are already formatted. */
 export interface UpgradeModalData {
@@ -62,6 +77,8 @@ export interface UpgradeModalData {
   next: string | null;
   /** The Black Friday sale while it reaches this visitor: its percent and when it ends (ISO); null otherwise. */
   sale: { percent: number; endsAt: string } | null;
+  /** The redesigned subscribe reminder, for whoever its permission reaches; null draws the first one. */
+  popupV2: SubscribePopupV2Data | null;
 }
 
 function paramsOf(search: string): URLSearchParams {
@@ -112,6 +129,8 @@ export async function loadUpgradeModal(
    * "subscribeReminder": the subscribe reminder (permission subscribeReminder), at normal prices.
    */
   variant: "upgrade" | "blackFriday" | "subscribeReminder" = "upgrade",
+  /** Permission subscribePopupV2: what the pop-up opens after, and whether a word round's result is already in it. */
+  popup: { opened: string; ownResult: boolean } | null = null,
 ): Promise<UpgradeModalData | null> {
   const requestHeaders = await headers();
   const { country } = await resolveViewerCountry(requestHeaders);
@@ -129,6 +148,7 @@ export async function loadUpgradeModal(
     getCombinedRatingsProof(),
   ]);
   const discountPercent = blackFridayPercent(features.rollouts.blackFriday, new Date());
+  const v2 = variant === "subscribeReminder" && features.rollouts.subscribePopupV2;
   // The Black Friday pop-up opens this same window even where the upgrade pop-up is closed (Egypt).
   const open =
     variant === "blackFriday"
@@ -138,6 +158,7 @@ export async function loadUpgradeModal(
             features.rollouts.subscribeReminder,
             country,
             features.rollouts.blackFriday && blackFridayRunning(new Date()),
+            v2,
           )
         : features.rollouts.upgradeModal;
   if (!open) return null;
@@ -163,6 +184,22 @@ export async function loadUpgradeModal(
       })
     : null;
 
+  // The redesigned pop-up's own figures come with everything else, so nothing moves once it is on screen.
+  const [totals, learning, progress] = v2
+    ? await Promise.all([
+        getLibraryTotals(),
+        getLearnLanguage(),
+        user && !popup?.ownResult ? getGateProgress() : null,
+      ])
+    : [null, null, null];
+  const popupV2: SubscribePopupV2Data | null = v2
+    ? {
+        counts: totals && learning === "en" ? libraryFor(totals, features.rollouts.core1000) : null,
+        progress,
+        egypt: country === EGYPT_COUNTRY && egyptWalletOpen,
+      }
+    : null;
+
   const offer = isOfferActive(storedOffer, new Date()) ? storedOffer : null;
   const egpRatePerUsd = egyptWalletOpen ? await (earlyRate ?? readEgpRate()) : undefined;
   const plans = buildPlanViews(
@@ -174,6 +211,7 @@ export async function loadUpgradeModal(
     },
   );
 
+  const opened = parsePopupMoment(popup?.opened);
   // Counted like a view of the plans page, with `surface` telling the pop-up apart from the page;
   // written after the answer has been sent, so it never makes the pop-up wait.
   const properties = {
@@ -185,6 +223,8 @@ export async function loadUpgradeModal(
           : ("modal" as const),
     ...partialSource(params),
     ...parseStripSource(params.get("src") ?? undefined),
+    ...(v2 ? { look: "v2" as const } : {}),
+    ...(v2 && opened ? { opened } : {}),
   };
   after(() => track({ name: "UPGRADE_VIEWED", category: "PREMIUM", properties }, user?.id ?? null));
 
@@ -206,6 +246,7 @@ export async function loadUpgradeModal(
     payStrip,
     next,
     sale: discountPercent > 0 ? { percent: discountPercent, endsAt: BLACK_FRIDAY_ENDS_AT } : null,
+    popupV2,
   };
 }
 

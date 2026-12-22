@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useAnnounceLessonFinished } from "@/lib/billing/lesson-finished";
+import { wordsFinished } from "@/lib/billing/words-result";
 
 import { PAPER } from "@/components/home-cards/palette";
 import { useLocale } from "@/components/providers/locale-provider";
@@ -31,6 +32,7 @@ export function LadderFinish({
   done,
   total,
   title,
+  supportTitle,
   bankFeed,
   next,
   onNext,
@@ -45,6 +47,8 @@ export function LadderFinish({
   done: number;
   total: number;
   title: string;
+  /** The topic's name in the learner's language. */
+  supportTitle?: string;
   bankFeed: boolean;
   /** The round that follows, with its first word, or null when the topic is finished. */
   next: { number: number; firstWord: string } | null;
@@ -57,8 +61,6 @@ export function LadderFinish({
   /** A one-word round has nothing to test again: the exam button is left out. */
   hideExam?: boolean;
 }) {
-  // The Black Friday pop-up (permission blackFriday) opens a moment after a finished lesson.
-  useAnnounceLessonFinished();
   const { locale, dir } = useLocale();
   const s = ladderStrings(locale);
   const right = words.filter((word) => runs[word.id]?.typedRight);
@@ -68,6 +70,11 @@ export function LadderFinish({
   // A part of five words (permission phoneTwoMaps) sits two to a row on a phone, where five would not fit.
   const part = words.length > 4;
   const doneAfter = Math.min(total, done + right.length);
+  // The subscribe pop-up and the Black Friday one open a moment later; the first says this result.
+  useAnnounceLessonFinished(
+    true,
+    wordsFinished({ title: supportTitle ?? title, done: doneAfter, total, mixed }),
+  );
 
   return (
     <div className="flex w-full max-w-[800px] flex-col text-left">

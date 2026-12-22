@@ -691,6 +691,7 @@ export function LadderRound({
                     done={done}
                     total={total}
                     title={group.title}
+                    supportTitle={group.supportTitle}
                     bankFeed={bankFeed}
                     voiceId={voiceId}
                     next={next}
@@ -708,6 +709,7 @@ export function LadderRound({
                     done={done}
                     total={total}
                     title={group.title}
+                    supportTitle={group.supportTitle}
                     bankFeed={bankFeed}
                     voiceId={voiceId}
                     next={next}
@@ -724,6 +726,7 @@ export function LadderRound({
                     done={done}
                     total={total}
                     title={group.title}
+                    supportTitle={group.supportTitle}
                     bankFeed={bankFeed}
                     next={next}
                     onNext={onNext}
