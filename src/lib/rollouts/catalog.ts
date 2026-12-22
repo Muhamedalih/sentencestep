@@ -158,6 +158,7 @@ export const ROLLOUT_IDS = [
   "levelTest",
   "storiesOrder",
   "firstVisit",
+  "subscribePopupV2",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -1242,6 +1243,21 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Normal prices of the visitor's country: nothing is discounted. Never shown to a learner who already has Premium; a visitor who is not signed in is asked to sign in from the pop-up's button.",
       "Not shown in Egypt (the same rule as the upgrade pop-up), and not while the Black Friday sale runs.",
       "Admin > Subscribe reminder counts who saw it, pressed its button, pressed pay in it and paid.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  subscribePopupV2: {
+    id: "subscribePopupV2",
+    audience: "learner",
+    title: "Subscribe pop-up: the new design, when it opens, and the Vodafone Cash row for Egypt",
+    description:
+      "The subscribe reminder redrawn from the research of 22 December 2026. It starts with what the learner has just done («حفظت 10 كلمات من مجموعة السفر», with a bar and how many words are left) or has written so far; then how many lessons, word groups and texts there are beside how many are free, the three plans, the real rating, and a button with the plan and its whole price. The second step keeps the plan and the amount above the ways to pay, and its button says what is paid and how. It opens the first time the site is opened that day, after every word round, and once a day after a lesson, story, text or video: three times a day at most, never inside an open lesson. After a finish it comes over the finish page once that page's motion is over, and not at all if the learner has already gone on.",
+    notes: [
+      "Needs the Subscribe reminder permission open to the same people; for them it replaces the first design. Everyone else keeps the first design and its times.",
+      "It opens in Egypt too, where the first design does not. Only visitors in Egypt see the row «الدفع بفودافون كاش جاهز» with the price in pounds; an admin can see it with the Egypt view.",
+      "Never shown to a learner who already has Premium, so an admin with a plan does not see it. Prices, plans and the ways to pay are unchanged.",
+      "Admin > Subscribe reminder keeps counting; the new design's rows also say look v2 and what it opened after.",
+      "Approved mock-up: reports/subscribe-popup-proposal-2026-12-22.html.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

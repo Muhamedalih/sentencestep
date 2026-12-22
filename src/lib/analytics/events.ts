@@ -1,6 +1,7 @@
 import type { InAppBrowser } from "@/lib/analytics/attribution";
 import type { GateSource } from "@/lib/billing/gate-source";
 import type { PlanId, PricingTier } from "@/lib/billing/plans";
+import type { PopupMoment } from "@/lib/billing/popup-schedule";
 import type { FirstRunVariant, OnboardingStep } from "@/lib/first-run/variant";
 import type { HybridMoment } from "@/lib/hybrid/moments";
 import type { EmbeddedApp } from "@/lib/in-app-strip/exit";
@@ -94,8 +95,8 @@ export type AnalyticsEvent =
           } & Partial<GateSource>)
         /** The Black Friday pop-up (permission blackFriday) was shown; Admin > Black Friday counts these. */
         | { surface: "black_friday"; src?: string }
-        /** The subscribe reminder (permission subscribeReminder) was shown; Admin > Subscribe reminder counts these. */
-        | { surface: "subscribe_reminder"; src?: string };
+        /** The subscribe reminder (permission subscribeReminder) was shown; Admin > Subscribe reminder counts these. `look` is "v2" for the redesigned one (permission subscribePopupV2), and `opened` what it opened after. */
+        | { surface: "subscribe_reminder"; src?: string; look?: "v2"; opened?: PopupMoment };
     }
   /** The first page of a Premium series episode was shown at the end of the one before it (permission episodeLockSale); Admin > Episode lock counts these. */
   | { name: "EPISODE_LOCK_SHOWN"; category: "PREMIUM"; properties: { passageId: string } }
@@ -110,7 +111,8 @@ export type AnalyticsEvent =
   | {
       name: "GATE_MOMENT_CLICKED";
       category: "PREMIUM";
-      properties: { moment: string; plan?: PlanId };
+      /** `look` and `opened`: the redesigned subscribe pop-up (see UPGRADE_VIEWED). */
+      properties: { moment: string; plan?: PlanId; look?: "v2"; opened?: PopupMoment };
     }
   | { name: "GATE_MOMENT_DISMISSED"; category: "PREMIUM"; properties: { moment: string } }
   | {

@@ -8,6 +8,7 @@ import { usePronunciationSettings } from "@/components/providers/pronunciation-s
 import type { FinishRun } from "@/components/words/ladder/ladder-finish";
 import { useEnterToContinue } from "@/hooks/use-enter-to-continue";
 import { useAnnounceLessonFinished } from "@/lib/billing/lesson-finished";
+import { wordsFinished } from "@/lib/billing/words-result";
 import { ladderStrings } from "@/lib/word-ladder/strings";
 import type { LadderWord } from "@/lib/word-ladder/types";
 
@@ -80,6 +81,7 @@ export function LadderFinishFan({
   done,
   total,
   title,
+  supportTitle,
   bankFeed,
   voiceId,
   next,
@@ -94,6 +96,8 @@ export function LadderFinishFan({
   done: number;
   total: number;
   title: string;
+  /** The topic's name in the learner's language. */
+  supportTitle?: string;
   bankFeed: boolean;
   voiceId: string | null;
   next: { number: number; firstWord: string } | null;
@@ -102,12 +106,16 @@ export function LadderFinishFan({
   backHref?: string;
   mixed?: boolean;
 }) {
-  useAnnounceLessonFinished();
   const { locale, dir } = useLocale();
   const s = ladderStrings(locale);
   const right = words.filter((word) => runs[word.id]?.typedRight);
   const allRight = right.length === words.length;
   const doneAfter = Math.min(total, done + right.length);
+  // The subscribe pop-up and the Black Friday one open a moment later; the first says this result.
+  useAnnounceLessonFinished(
+    true,
+    wordsFinished({ title: supportTitle ?? title, done: doneAfter, total, mixed }),
+  );
   useEnterToContinue(next !== null, onNext);
 
   const n = words.length;

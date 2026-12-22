@@ -511,6 +511,7 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       levelTest: false,
       storiesOrder: false,
       firstVisit: false,
+      subscribePopupV2: false,
       sceneWordsCalm: false,
       payPagesV2: false,
       payPagesSimple: false,

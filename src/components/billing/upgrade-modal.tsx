@@ -22,6 +22,7 @@ import {
 
 import { PayStrip } from "@/components/auth/in-app-browser-strip";
 import { BlackFridayOffer } from "@/components/billing/black-friday-offer";
+import { PopupText, SubscribePopupV2Offer } from "@/components/billing/subscribe-popup-v2-offer";
 import { SubscribeReminderOffer } from "@/components/billing/subscribe-reminder-offer";
 import {
   BinanceTile,
@@ -33,6 +34,7 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { upgradeSignInHref } from "@/lib/billing/after-payment";
 import { startCheckout } from "@/lib/billing/checkout-actions";
 import type { CheckoutActionState } from "@/lib/billing/checkout-actions";
+import type { WordsResult } from "@/lib/billing/lesson-finished";
 import {
   BINANCE_PAY_METHOD,
   EGYPT_WALLET_METHOD,
@@ -40,11 +42,13 @@ import {
 } from "@/lib/billing/pay-methods";
 import type { PlanView } from "@/lib/billing/plan-views";
 import type { PlanId } from "@/lib/billing/plans";
+import type { PopupMoment } from "@/lib/billing/popup-schedule";
 import { loadUpgradeModal, loadUpgradeProgress } from "@/lib/billing/upgrade-modal-actions";
 import type { UpgradeModalData } from "@/lib/billing/upgrade-modal-actions";
 import { BLACK_FRIDAY_SOURCE } from "@/lib/billing/black-friday";
 import { recordBlackFridayPress } from "@/lib/billing/black-friday-actions";
 import { blackFridayStrings } from "@/lib/billing/black-friday-strings";
+import { subscribePopupV2Strings } from "@/lib/billing/subscribe-popup-v2-strings";
 import { SUBSCRIBE_REMINDER_SOURCE } from "@/lib/billing/subscribe-reminder";
 import { recordSubscribeReminderPress } from "@/lib/billing/subscribe-reminder-actions";
 import { subscribeReminderStrings } from "@/lib/billing/subscribe-reminder-strings";
@@ -73,6 +77,8 @@ export interface UpgradeModalRequest {
   /** Opened by the first page of a Premium series episode (permission episodeLockSale): the plans first, under this heading. */
   heading?: string | null;
   startAt?: "pay";
+  /** Permission subscribePopupV2: what the pop-up opened after, and the word round's own result when it was one. */
+  popup?: { moment: PopupMoment; result: WordsResult | null };
 }
 
 const initialState: CheckoutActionState = {};
@@ -152,7 +158,14 @@ function egpPerMonth(plan: PlanView): number {
 export function startUpgradeModalLoad(
   request: UpgradeModalRequest,
 ): Promise<UpgradeModalData | null> {
-  return loadUpgradeModal(request.search, request.next, request.variant ?? "upgrade");
+  return loadUpgradeModal(
+    request.search,
+    request.next,
+    request.variant ?? "upgrade",
+    request.popup
+      ? { opened: request.popup.moment, ownResult: request.popup.result !== null }
+      : null,
+  );
 }
 
 export function UpgradeModal({
@@ -213,6 +226,18 @@ export function UpgradeModal({
     if (data) panelRef.current?.focus();
   }, [data]);
 
+  // Over a finish page (permission subscribePopupV2), Enter must not press that page's «Next round»
+  // behind the pop-up: the page listens on the window, so the key stops here, after the pop-up's own button got it.
+  const overPage = request.popup !== undefined;
+  useEffect(() => {
+    if (!overPage) return;
+    const keepEnter = (event: KeyboardEvent) => {
+      if (event.key === "Enter") event.stopPropagation();
+    };
+    document.addEventListener("keydown", keepEnter);
+    return () => document.removeEventListener("keydown", keepEnter);
+  }, [overPage]);
+
   // Escape closes, Tab stays inside, the page behind does not scroll, and focus goes back where it was.
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
@@ -255,6 +280,8 @@ export function UpgradeModal({
         request.variant
           ? "items-center bg-black/65 p-4 backdrop-blur-md"
           : "items-end bg-black/70 backdrop-blur-sm sm:items-center sm:p-4",
+        // Above the finish page (GlowFinish, 90), under the ratings (100) and the day's flame (200).
+        request.popup && "z-[95]",
         !dimmed && !data && "opacity-0",
       )}
       onMouseDown={(event) => {
@@ -503,9 +530,12 @@ function Content({
     return () => window.removeEventListener("pageshow", onPageShow);
   }, []);
 
-  // The learner's own figures are asked once the pop-up is open (never waited for), and only for a signed-in learner.
+  // The learner's own figures are asked once the pop-up is open (never waited for), and only for a
+  // signed-in learner; the redesigned subscribe pop-up already has them.
+  const popup = request.variant === "subscribeReminder" ? data.popupV2 : null;
+  const hasFigures = popup !== null;
   useEffect(() => {
-    if (!data.signedIn) return;
+    if (!data.signedIn || hasFigures) return;
     let active = true;
     loadUpgradeProgress()
       .then((result) => {
@@ -515,7 +545,7 @@ function Content({
     return () => {
       active = false;
     };
-  }, [data.signedIn]);
+  }, [data.signedIn, hasFigures]);
 
   const startAmount = startsWithEgypt ? `${egpPerMonth(best)} ${s.egpUnit}` : best.perMonth;
 
@@ -561,48 +591,68 @@ function Content({
     // The same language as the rest of this pop-up (its own words follow locale ?? displayLocale).
     const sr = subscribeReminderStrings(locale ?? displayLocale);
     const small = cn(BIG_BUTTON, "h-[56px] rounded-[16px] text-[17px] sm:text-[18px]");
-    const press = () => void recordSubscribeReminderPress(selectedId).catch(() => undefined);
-    return (
+    const press = () =>
+      void recordSubscribeReminderPress(selectedId, request.popup?.moment ?? null).catch(
+        () => undefined,
+      );
+    const rating = data.rating && (
+      <div
+        className={cn(
+          "flex items-center justify-center gap-2 text-[12.5px] text-[#a9acc0]",
+          !popup && "mt-1.5",
+        )}
+      >
+        <span dir="auto">{sr.ratingsLine.replace("{count}", data.rating.count)}</span>
+        <span aria-hidden="true">·</span>
+        <b dir="ltr" className="text-sm font-medium text-white">
+          {data.rating.average}
+        </b>
+        <ShiningStars
+          value={Number(data.rating.average)}
+          label={sr.ratingAria.replace("{rating}", data.rating.average)}
+        />
+      </div>
+    );
+    const cta = (label: { signedIn: ReactNode; guest: string }) =>
+      data.signedIn ? (
+        <button
+          type="button"
+          autoFocus
+          onClick={() => {
+            press();
+            setStep("pay");
+          }}
+          className={small}
+        >
+          <span dir="auto">{label.signedIn}</span>
+        </button>
+      ) : (
+        <Link href={upgradeSignInHref(null)} onClick={press} className={small}>
+          <span dir="auto">{label.guest}</span>
+        </Link>
+      );
+    return popup ? (
+      <SubscribePopupV2Offer
+        plans={data.plans}
+        popup={popup}
+        result={request.popup?.result ?? null}
+        egpUnit={s.egpUnit}
+        titleId={titleId}
+        selectedId={selectedId}
+        onSelect={setSelectedId}
+        onLater={onClose}
+        rating={rating}
+        cta={cta}
+      />
+    ) : (
       <SubscribeReminderOffer
         plans={data.plans}
         titleId={titleId}
         selectedId={selectedId}
         onSelect={setSelectedId}
         onLater={onClose}
-        rating={
-          data.rating && (
-            <div className="mt-1.5 flex items-center justify-center gap-2 text-[12.5px] text-[#a9acc0]">
-              <span dir="auto">{sr.ratingsLine.replace("{count}", data.rating.count)}</span>
-              <span aria-hidden="true">·</span>
-              <b dir="ltr" className="text-sm font-medium text-white">
-                {data.rating.average}
-              </b>
-              <ShiningStars
-                value={Number(data.rating.average)}
-                label={sr.ratingAria.replace("{rating}", data.rating.average)}
-              />
-            </div>
-          )
-        }
-        cta={(label) =>
-          data.signedIn ? (
-            <button
-              type="button"
-              autoFocus
-              onClick={() => {
-                press();
-                setStep("pay");
-              }}
-              className={small}
-            >
-              <span dir="auto">{label.signedIn}</span>
-            </button>
-          ) : (
-            <Link href={upgradeSignInHref(null)} onClick={press} className={small}>
-              <span dir="auto">{label.guest}</span>
-            </Link>
-          )
-        }
+        rating={rating}
+        cta={cta}
       />
     );
   }
@@ -790,6 +840,9 @@ function Content({
       request.variant === "blackFriday"
         ? blackFridayStrings(locale)
         : subscribeReminderStrings(locale ?? displayLocale);
+    // The redesigned subscribe pop-up keeps the plan and the amount in front of the learner up to the last press.
+    const v2 = popup ? subscribePopupV2Strings(locale ?? displayLocale) : null;
+    const planName = t.premium[PLAN_NAME_KEYS[selected.id]];
     return (
       <form id={formId} action={formAction} className="flex flex-col">
         <input type="hidden" name="plan" value={selected.id} />
@@ -816,9 +869,29 @@ function Content({
         >
           {bf.methodTitle}
         </h2>
-        <p dir="auto" className="mb-4 text-center text-[13px] text-[#a3a3b3]">
-          {bf.methodSub.replace("{plan}", t.premium[PLAN_NAME_KEYS[selected.id]])}
-        </p>
+        {v2 ? (
+          <div
+            dir={(locale ?? displayLocale) === "ar" ? "rtl" : "ltr"}
+            data-popup-part="summary"
+            className="my-3.5 flex items-center gap-3 rounded-[14px] border border-[#2a2a36] bg-[#16161e] px-3.5 py-3"
+          >
+            <span className="min-w-0 flex-1 text-start">
+              <b className="block text-[15px] leading-[1.45] font-semibold">
+                <PopupText text={v2.summary} values={{ plan: planName }} />
+              </b>
+              <small className="block text-[12.5px] leading-normal text-[#a3a3b3]">
+                {v2.summaryNote}
+              </small>
+            </span>
+            <strong className="shrink-0 text-[26px] leading-none font-bold">
+              <bdi>{amount}</bdi>
+            </strong>
+          </div>
+        ) : (
+          <p dir="auto" className="mb-4 text-center text-[13px] text-[#a3a3b3]">
+            {bf.methodSub.replace("{plan}", planName)}
+          </p>
+        )}
         {methodRows}
         {paysByCard && data.payStrip && (
           <div className="text-foreground mb-3">
@@ -830,11 +903,23 @@ function Content({
           disabled={pending}
           className={cn(BIG_BUTTON, "h-[56px] rounded-[16px] text-[17px] sm:text-[18px]")}
         >
-          <span dir="auto">{pending ? s.redirecting : bf.continueCta}</span>
+          <span dir="auto">
+            {pending ? (
+              s.redirecting
+            ) : v2 ? (
+              <PopupText
+                text={paysByCard ? v2.payByCard : v2.payVia}
+                values={{ amount, method: methodName }}
+              />
+            ) : (
+              bf.continueCta
+            )}
+          </span>
         </button>
         {error}
         <p dir="auto" className="mt-3 text-center text-[11px] text-[#8a8da1]">
-          {bf.footer}
+          {/* The card opens the plan at once; a wallet's transfer is checked first. */}
+          {v2 && paysByCard ? v2.footer : bf.footer}
         </p>
       </form>
     );
