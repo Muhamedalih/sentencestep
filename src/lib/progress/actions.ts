@@ -76,6 +76,8 @@ function toCompletions(rows: Awaited<ReturnType<typeof fetchUserProgress>>): Les
       lessonId: row.lesson_id,
       mode: row.mode,
       completedAt: row.completed_at as string,
+      // Finishing a lesson again moves completed_at; the row's own date stays the first time.
+      ...(row.attempt_count > 1 ? { firstCompletedAt: row.created_at } : {}),
       accuracy: row.accuracy ?? 1,
     }));
 }

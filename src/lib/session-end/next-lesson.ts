@@ -6,6 +6,7 @@ import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { GERMAN_ID_PREFIX } from "@/lib/learn-language";
 import { findCurrentLesson } from "@/lib/progress/level";
+import { storiesForViewer } from "@/lib/stories/viewer-order";
 import { fetchProfileStartingLevel } from "@/lib/supabase/queries/profile";
 import { fetchUserProgress } from "@/lib/supabase/queries/progress";
 import type { LearningMode } from "@/types/content";
@@ -76,8 +77,12 @@ export async function resolveNextLesson(input: {
   }
 
   const finished = [...new Set([...completedIds, lessonId])];
+  const listed =
+    mode === "stories" && !german
+      ? await storiesForViewer(units, { isPremium: premium || admin })
+      : units;
   const next = findCurrentLesson(
-    german ? units : withOpeningLessonPlacement(units),
+    german ? listed : withOpeningLessonPlacement(listed),
     finished,
     premium || admin,
     // The placement is an English one: German starts from its first lesson.

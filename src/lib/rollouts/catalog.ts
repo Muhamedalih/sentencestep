@@ -158,6 +158,7 @@ export const ROLLOUT_IDS = [
   "wordsReview",
   "wordsFreeStart",
   "levelTest",
+  "storiesOrder",
   "firstVisit",
 ] as const;
 
@@ -2033,6 +2034,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Nothing new is stored in a table: the result (user_metadata.level_test, core_level) and the level chosen (five_level) stay on the account beside the display name; the answers go to word_attempts like the check's.",
       "On simulated learners 87% land on their own stage or the one beside it when they answered the three sentences first, 95% after the first two stations.",
       "Approved mock-up: reports/level-test-mockup-2026-12-22/v4.html.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  storiesOrder: {
+    id: "storiesOrder",
+    audience: "learner",
+    title: "Stories: the Beginner ones from the easiest to the hardest",
+    description:
+      "The 45 Beginner stories are met from the easiest to the hardest, by the words a beginner knows, the length of the sentences and the grammar in them. A learner who chose the first of the five levels starts at the first story, the second at the 6th (on the free plan at the first), the third at the 21st; the easier ones come after the last. The Stories page, Home, Today's story and the story offered at the end of another all follow it.",
+    notes: [
+      "Nothing is written to the stories themselves: closing this brings today's order back at once.",
+      "Before opening it to learners, the opening day must be written in the code (STORY_ORDER_OPENED_AT in src/lib/stories/order.ts): an account that finished a Beginner story before that day keeps today's order. Until it is written, everyone who has finished one keeps today's order; only admins always see the new one.",
+      "The site does not know what a visitor without an account has finished, so their next story can change.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

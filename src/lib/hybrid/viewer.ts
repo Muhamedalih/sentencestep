@@ -5,6 +5,7 @@ import { fetchPassageProgress, fetchPassageSummaries } from "@/lib/passages/quer
 import { fetchProgressCached } from "@/lib/progress/cached";
 import { TIMEZONE_COOKIE, localISODateInTimeZone } from "@/lib/features/learner-date";
 import { todayLocalISODate } from "@/lib/progress/streak";
+import { storiesForViewer } from "@/lib/stories/viewer-order";
 import type { SupportLocale } from "@/lib/i18n/locales";
 
 import { todayPicks } from "./picks";
@@ -32,12 +33,16 @@ export async function viewerTaste(input: {
   // The learner's own day, as Today counts it (their time zone is in a cookie, see TIMEZONE_COOKIE).
   const timeZone = (await cookies()).get(TIMEZONE_COOKIE)?.value;
   const todayISO = localISODateInTimeZone(timeZone) ?? todayLocalISODate();
-  const [progress, storiesUnits, summaries, passageProgress] = await Promise.all([
+  const [progress, catalogStories, summaries, passageProgress] = await Promise.all([
     fetchProgressCached(todayISO),
     input.withStories ? getLessonSummaries("stories", input.locale ?? undefined) : [],
     input.withPassages ? fetchPassageSummaries() : [],
     input.withPassages ? fetchPassageProgress(input.userId) : [],
   ]);
+  const storiesUnits = await storiesForViewer(catalogStories, {
+    isPremium: false,
+    history: progress,
+  });
   const picks = todayPicks({
     userId: input.userId,
     todayISO,

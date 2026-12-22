@@ -41,6 +41,7 @@ import { minutesForWords } from "@/lib/levels";
 import { OPENER_SKIP_COOKIE, parseSkippedOpeners } from "@/lib/opener/shared";
 import { startHomePassagesCard } from "@/lib/passages/home-card";
 import { getRolloutConfig } from "@/lib/rollouts/queries";
+import { storiesForViewer } from "@/lib/stories/viewer-order";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createPublicClient } from "@/lib/supabase/public-client";
@@ -250,7 +251,7 @@ export default async function LearnHomePage({
       : null,
   );
   const [
-    { units, storiesUnits, lessonStats },
+    { units, storiesUnits: catalogStories, lessonStats },
     access,
     isAdminUser,
     user,
@@ -316,6 +317,10 @@ export default async function LearnHomePage({
   }
 
   const isPremiumUser = access.isPremium || isAdminUser;
+  const storiesUnits = await storiesForViewer(catalogStories, {
+    isPremium: isPremiumUser,
+    history: initialProgress,
+  });
   // Only a real, dated paid period can end — the sitewide free-access promotion
   // and the dev override have no end date, so they never get the banner.
   const expiryEndsAt =
