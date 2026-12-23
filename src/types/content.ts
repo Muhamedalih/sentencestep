@@ -116,6 +116,8 @@ export interface Lesson extends LessonUnit {
 export type NextLessonRef = Pick<LessonUnit, "id" | "mode"> & {
   /** Present when the caller has it (the lesson page does): a story's finish page names the story it leads to. */
   title?: string;
+  /** Its level, for a story's own drawing on the finish page. */
+  level?: number;
 };
 
 /** A short English→Arabic/Spanish example pair, standalone (not tied to a lesson/activity) — used for the "Start Simple" level previews below. */

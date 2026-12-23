@@ -1,16 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 import { FreeViewSwitch } from "@/components/core-1000/free-start";
 import { useRoad } from "@/components/core-1000/use-road";
 import { useRoadTests } from "@/components/core-1000/use-road-tests";
 import { stopHref } from "@/components/home-maps/path-items";
 import { useLocale } from "@/components/providers/locale-provider";
-import { loadDeskDayAction } from "@/lib/core-1000/desk-actions";
-import { deskPlan, type DeskDay } from "@/lib/core-1000/desk-day";
 import { deskStrings } from "@/lib/core-1000/desk-strings";
-import { knownInStage, setHref, type CoreSet } from "@/lib/core-1000/model";
+import { knownInStage, setHref } from "@/lib/core-1000/model";
 import { roadStrings } from "@/lib/core-1000/road-strings";
 
 import { DeskGuide } from "./desk-guide";
@@ -18,6 +16,7 @@ import { DeskHead } from "./desk-head";
 import { DeskMap, type DeskBubble, type DeskMapHandle, type StageLook } from "./desk-map";
 import { buildDeskRoad, deskNode } from "./desk-road";
 import type { WordsDeskProps } from "./desk-slot";
+import { useDeskPlan } from "./use-desk-plan";
 import styles from "./desk.module.css";
 
 const HERE = () => true;
@@ -45,36 +44,7 @@ export function WordsDesk({
   const { isLoaded, known, local } = progress;
   const tests = useRoadTests({ road: own, startingLevel, freeView, offerHere: HERE });
 
-  // Undefined until the server answers; null for a learner with nothing to review (or a guest).
-  const [day, setDay] = useState<DeskDay | null | undefined>(undefined);
-  useEffect(() => {
-    let live = true;
-    void loadDeskDayAction()
-      .catch(() => null)
-      .then((found) => live && setDay(found));
-    return () => {
-      live = false;
-    };
-  }, []);
-
-  const isLocked = useCallback(
-    (set: CoreSet) =>
-      plan?.[set.stage - 1]?.parts[set.part - 1]?.places[set.n - 1]?.locked ?? false,
-    [plan],
-  );
-  const today = useMemo(
-    () =>
-      deskPlan({
-        day: day ?? null,
-        mine,
-        studied,
-        stopAfter: (set) =>
-          plan?.[set.stage - 1]?.parts[set.part - 1]?.stops.find((one) => one.after === set.n) ??
-          null,
-        locked: isLocked,
-      }),
-    [day, mine, studied, plan, isLocked],
-  );
+  const { day, today, isLocked } = useDeskPlan(own);
   const turn = today.steps[today.at] ?? null;
   const over = today.at >= today.steps.length;
   const rule = turn?.kind === "rule" ? turn.stop! : null;

@@ -1,0 +1,356 @@
+/* A lesson on a phone (permission phoneVisual), with the approved mock-up's values
+   (reports/site-visual-mobile-v2-2026-12-23.html): one line on top, the sentence, the tools above the keyboard. */
+.head {
+  display: grid;
+  /* the mock-up's 60px and the room «شرارة» needs above the line: here nothing stands over the page */
+  height: 66px;
+  flex: none;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px 0 8px;
+}
+.close {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--pv-ink);
+}
+.walk {
+  position: relative;
+}
+.segments {
+  display: flex;
+  gap: 4px;
+}
+.segments[data-many] {
+  gap: 2px;
+}
+.segments i {
+  position: relative;
+  height: 6px;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--pv-sf2);
+}
+.segments [data-s="done"] {
+  background: var(--pv-ok);
+}
+.segments [data-s="now"]::after {
+  position: absolute;
+  inset: 0;
+  background: var(--pv-gr);
+  content: "";
+  transform: scaleX(var(--share, 0));
+  transform-origin: 0 0;
+}
+.walker {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  left: 0;
+  transform: translateX(calc((var(--n) + var(--share, 0)) / var(--of) * 100%));
+  transition: transform 0.16s linear;
+  pointer-events: none;
+}
+.walker > span {
+  display: block;
+  width: 24px;
+  height: 31px;
+  margin-left: -12px;
+}
+.walker > [data-hop] {
+  animation: hop 0.46s cubic-bezier(0.45, 0.05, 0.4, 1);
+}
+.walker svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+.count {
+  display: flex;
+  align-items: center;
+  color: var(--pv-sub);
+  font-size: 14.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.count button {
+  display: grid;
+  width: 32px;
+  height: 44px;
+  place-items: center;
+}
+
+/* the sentence's part of the screen scrolls alone, between the line above and the tools below */
+@media (max-width: 767.98px) {
+  .scroll {
+    container-type: size;
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .column {
+    height: 100%;
+    padding: 0 20px;
+  }
+  .column > :not(.past) {
+    flex: none;
+  }
+}
+.past {
+  display: flex;
+  min-height: 0;
+  flex: 0 1 200px;
+  flex: 0 1 33cqh;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  overflow: hidden;
+  padding-bottom: 26px;
+  color: var(--pv-dim);
+  font:
+    600 17px/1.45 var(--font-quote),
+    Georgia,
+    serif;
+}
+.past button {
+  flex: none;
+  text-align: left;
+}
+.past button:not(:last-child) {
+  opacity: 0.55;
+}
+.title {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-sans);
+}
+.title > span {
+  position: relative;
+  width: 74px;
+  height: 56px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.title > span > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.title b {
+  display: block;
+  color: var(--pv-ink);
+  font-size: 16.5px;
+  font-weight: 750;
+}
+.title small {
+  display: block;
+  font-size: 14px;
+  text-align: left;
+}
+
+/* the tools */
+.tools {
+  position: relative;
+  display: flex;
+  height: 56px;
+  min-width: 0;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+}
+.tool,
+.toolIcon {
+  display: flex;
+  height: 44px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22px;
+  color: var(--pv-ink);
+}
+.tool {
+  gap: 7px;
+  padding: 0 13px;
+  background: var(--pv-sf);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.tool:disabled {
+  opacity: 0.6;
+}
+.toolIcon {
+  width: 44px;
+  color: var(--pv-sub);
+}
+.tools > :last-child {
+  margin-right: 0;
+}
+.gear {
+  margin-left: auto;
+}
+.tool s {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--pv-gn);
+  transition: background 0.2s;
+}
+:global(html:not(.dark)) .tool[aria-checked="false"] s {
+  background: #b4b9c4;
+}
+.tool s::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  content: "";
+  transition: transform 0.2s var(--pv-ease);
+}
+.tool[aria-checked="true"] s {
+  background: var(--pv-gr);
+}
+.tool[aria-checked="true"] s::after {
+  transform: translateX(14px);
+}
+@media (max-width: 379.98px) {
+  .tools {
+    gap: 2px;
+    padding: 0 6px;
+  }
+  .tool {
+    padding: 0 10px;
+  }
+}
+.close:focus-visible,
+.count button:focus-visible,
+.past button:focus-visible,
+.tool:focus-visible,
+.toolIcon:focus-visible {
+  outline: 2.5px solid var(--pv-iris);
+  outline-offset: 2px;
+}
+
+/* the sentence itself */
+@media (max-width: 767.98px) {
+  .cue {
+    height: 28px;
+    margin: 0;
+    white-space: nowrap;
+  }
+  .cue > div > div {
+    align-items: baseline;
+    gap: 9px;
+  }
+  .cue > div > div > span {
+    color: var(--pv-ink);
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+  .cue > div > div > span + span {
+    color: var(--pv-sub);
+    font-weight: 600;
+  }
+  .cue > div > span {
+    display: none;
+  }
+  .words {
+    --lesson-letter-pending: var(--pv-dim);
+    --lesson-letter-correct: var(--pv-ink);
+    --lesson-letter-wrong: var(--pv-bad);
+    margin-top: 8px;
+    font-size: 29px;
+    letter-spacing: -0.005em;
+    line-height: 1.55;
+  }
+  /* Dictation's blanks, in the same letters */
+  .hiddenWords {
+    margin-top: 8px;
+    font-size: 29px;
+    letter-spacing: -0.005em;
+    line-height: 1.55;
+  }
+  .words.serif,
+  .hiddenWords.serif {
+    font-family: var(--font-quote), Georgia, serif;
+  }
+  .words [data-word] {
+    box-shadow: inset 0 -2px 0 -1px var(--pv-gn);
+  }
+  :global(html:not(.dark)) .words [data-word] {
+    box-shadow: inset 0 -2px 0 -1px #c3c7d1;
+  }
+  .words [data-word]::after {
+    display: none;
+  }
+  .words [data-word][data-current-word] {
+    box-shadow: inset 0 -3px 0 -0.5px var(--pv-spark);
+  }
+  .words[data-done] [data-word] {
+    box-shadow: inset 0 -3px 0 -0.5px var(--pv-okt);
+    transition: box-shadow 0.12s;
+    transition-delay: calc(var(--k) * 30ms);
+  }
+  .words [data-current]::before {
+    position: absolute;
+    top: 0.24em;
+    bottom: 0.2em;
+    left: -2px;
+    width: 2.5px;
+    border-radius: 2px;
+    background: var(--pv-spark);
+    animation: blink 1.1s steps(1) infinite;
+    content: "";
+  }
+  /* the moving underlines of the other screens: here the word's own line and the caret say it */
+  .words ~ [data-typing-line] {
+    display: none;
+  }
+  .meaning {
+    margin-top: 12px;
+    color: var(--pv-sub);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.55;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .walker {
+    transition: none;
+  }
+  .walker > [data-hop],
+  .words [data-current]::before {
+    animation: none;
+  }
+}
+/* A laptop keeps its own parts. Written here, not as a `md:hidden` class: a module's `display` beats Tailwind's layer. */
+@media (min-width: 768px) {
+  .past,
+  .tools {
+    display: none;
+  }
+}

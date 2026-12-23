@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { PhoneVideos } from "@/components/phone-visual/sections/phone-videos";
 import { MarkVideoNewsSeen } from "@/components/video-dictation/mark-news-seen";
 import { VideoLibrary } from "@/components/video-dictation/video-library";
 import { VideoLevelLibrary } from "@/components/video-dictation/video-level-library";
@@ -42,26 +43,34 @@ export default async function VideoLibraryPage() {
   // Permission videoLevelLibrary: on a phone the library is ordered by level, in the reference look;
   // the same videos in the same order as the sections, nothing more is read.
   const levelLook = features.rollouts.videoLevelLibrary;
-  const levelCards = levelLook
-    ? applyLevelOrder(flattenSections(sections), saved?.levelOrder)
-        .map((id) => cards[id])
-        .filter((card) => card !== undefined)
-    : [];
+  const phoneLook = features.rollouts.phoneVisual;
+  const levelCards =
+    levelLook || phoneLook
+      ? applyLevelOrder(flattenSections(sections), saved?.levelOrder)
+          .map((id) => cards[id])
+          .filter((card) => card !== undefined)
+      : [];
 
   return (
     <>
       <MarkVideoNewsSeen />
-      {levelLook && (
+      {phoneLook ? (
         <div className="md:hidden">
-          <VideoLevelLibrary
-            cards={levelCards}
-            title={videoStrings(locale).navLabel}
-            locale={locale}
-            canArrange={admin}
-          />
+          <PhoneVideos cards={levelCards} locale={locale} canArrange={admin} />
         </div>
+      ) : (
+        levelLook && (
+          <div className="md:hidden">
+            <VideoLevelLibrary
+              cards={levelCards}
+              title={videoStrings(locale).navLabel}
+              locale={locale}
+              canArrange={admin}
+            />
+          </div>
+        )
       )}
-      <div className={levelLook ? "max-md:hidden" : "contents"}>
+      <div className={levelLook || phoneLook ? "max-md:hidden" : "contents"}>
         {admin ? (
           <VideoLibraryAdmin
             sections={sections}

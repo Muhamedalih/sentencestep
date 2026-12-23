@@ -30,6 +30,8 @@ export interface MapEpisode {
   passageId: string;
   /** In the learner's language where there is one, else in English. */
   title: string;
+  /** In English, always. */
+  titleEn?: string;
   isFree: boolean;
   done: boolean;
 }

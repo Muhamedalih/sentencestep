@@ -3,6 +3,8 @@ import { viewerHasSeriesSection } from "@/lib/passages/series-viewer";
 import { notFound } from "next/navigation";
 
 import { PassagesLibrary } from "@/components/passages/passages-library";
+import { PhonePage } from "@/components/phone-visual/phone-page";
+import { PhoneTexts } from "@/components/phone-visual/sections/phone-texts";
 import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
 import { getEffectiveFeatures } from "@/lib/features/queries";
@@ -70,9 +72,14 @@ export default async function PassagesPage() {
 
   const progressById = new Map(progress.map((entry) => [entry.passageId, entry]));
 
-  return (
+  const split = await viewerHasSeriesSection();
+  const lockedIds = passages
+    .filter((passage) => !canOpenPassage(passage, canOpenPremium, tasteId))
+    .map((passage) => passage.id);
+
+  const page = (
     <PassagesLibrary
-      split={await viewerHasSeriesSection()}
+      split={split}
       initialTier={tierOfChosenLevel(chosenLevel)}
       passages={passages}
       progress={progress}
@@ -80,9 +87,22 @@ export default async function PassagesPage() {
         openablePassages(passages, canOpenPremium, tasteId),
         progressById,
       )}
-      lockedIds={passages
-        .filter((passage) => !canOpenPassage(passage, canOpenPremium, tasteId))
-        .map((passage) => passage.id)}
+      lockedIds={lockedIds}
+    />
+  );
+  if (!features.rollouts.phoneVisual) return page;
+  return (
+    <PhonePage
+      phone={
+        <PhoneTexts
+          split={split}
+          passages={passages}
+          progress={progress}
+          lockedIds={lockedIds}
+          initialTier={tierOfChosenLevel(chosenLevel)}
+        />
+      }
+      wide={page}
     />
   );
 }

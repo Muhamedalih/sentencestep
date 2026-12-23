@@ -16,10 +16,15 @@ import { reviewDay } from "@/lib/word-bank/fsrs";
 import { followReviewRows, loadReviewWords, reviewLearner } from "@/lib/word-bank/review-load";
 import { getLearnerToday } from "@/lib/word-mastery/access";
 
-/** The signed-in learner the laptop's words page is open to, with their review; null otherwise. */
+/** Whether this visitor has the words page with a guide: the laptop's (wordsDesk) or the phone's (phoneVisual). */
+async function deskOpen(): Promise<boolean> {
+  const { rollouts } = await getEffectiveFeatures();
+  return rollouts.wordsDesk || rollouts.phoneVisual;
+}
+
+/** The signed-in learner that page is open to, with their review; null otherwise. */
 async function deskLearner(): Promise<string | null> {
-  const features = await getEffectiveFeatures();
-  return features.rollouts.wordsDesk ? reviewLearner() : null;
+  return (await deskOpen()) ? reviewLearner() : null;
 }
 
 /** The learner's day for the plan beside the road (permission wordsDesk). Quiet: null on any failure. */
@@ -58,7 +63,8 @@ export async function loadHomeWordsAction(): Promise<HomeWords | null> {
     const [todayISO, locale] = await Promise.all([getLearnerToday(), getLocale()]);
     const rows = await followReviewRows(userId);
     const done = Math.min(DESK_REVIEW_SIZE, reviewDay(rows, todayISO).reviewed);
-    if (done >= DESK_REVIEW_SIZE) return { todayISO, done, questions: [] };
+    const met = rows.filter((row) => row.firstSeenOn === todayISO).length;
+    if (done >= DESK_REVIEW_SIZE) return { todayISO, done, met, questions: [] };
     const words = (await loadReviewWords({ userId, todayISO, locale, rows }))
       .filter((word) => word.meaningOptions.length >= 3)
       .slice(0, DESK_REVIEW_SIZE - done);
@@ -78,7 +84,7 @@ export async function loadHomeWordsAction(): Promise<HomeWords | null> {
         audioUrl: word.audioUrl ?? clips[word.word] ?? null,
       };
     });
-    return { todayISO, done, questions };
+    return { todayISO, done, met, questions };
   } catch (error) {
     console.error("[words-desk] reading Home's words failed", error);
     return null;
@@ -104,7 +110,7 @@ async function readClips(words: readonly string[]): Promise<Record<string, strin
 /** The clips of the words listed beside the road: word -> url. */
 export async function loadDeskClipsAction(words: unknown): Promise<Record<string, string>> {
   try {
-    if (!Array.isArray(words) || !(await getEffectiveFeatures()).rollouts.wordsDesk) return {};
+    if (!Array.isArray(words) || !(await deskOpen())) return {};
     const asked = words
       .filter((word): word is string => typeof word === "string" && /^[a-z' -]{1,40}$/.test(word))
       .slice(0, DESK_REVIEW_SIZE);

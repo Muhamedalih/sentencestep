@@ -16,6 +16,8 @@ export interface SessionEndNextLesson {
   id: string;
   mode: LearningMode;
   title: string;
+  level: number;
+  illustrationUrl?: string | null;
 }
 
 export const MAX_GUEST_IDS = 500;
@@ -89,5 +91,13 @@ export async function resolveNextLesson(input: {
     german ? null : startingLevel,
     features.rollouts.levelFloor,
   );
-  return next ? { id: next.id, mode: next.mode, title: next.title } : null;
+  return next
+    ? {
+        id: next.id,
+        mode: next.mode,
+        title: next.title,
+        level: next.level,
+        illustrationUrl: next.illustrationUrl,
+      }
+    : null;
 }

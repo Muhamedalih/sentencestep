@@ -36,6 +36,8 @@ export interface HomeWords {
   todayISO: string;
   /** Words already reviewed today, up to the day's five. */
   done: number;
+  /** Words met for the first time today. */
+  met: number;
   questions: HomeQuestion[];
 }
 

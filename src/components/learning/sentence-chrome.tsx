@@ -26,6 +26,7 @@ export function StoryHeaderRow({
   storyTimeRemainingLabel,
   onGoBack,
   onGoForward,
+  className,
 }: {
   storyTitle?: string;
   sentenceNumber?: number;
@@ -33,11 +34,12 @@ export function StoryHeaderRow({
   storyTimeRemainingLabel?: string;
   onGoBack?: () => void;
   onGoForward?: () => void;
+  className?: string;
 }) {
   const { t } = useLocale();
 
   return (
-    <div className="land-kb-hide mb-3 flex items-center justify-between gap-3">
+    <div className={cn("land-kb-hide mb-3 flex items-center justify-between gap-3", className)}>
       <div className="flex min-w-0 items-center gap-2">
         <StoryProgressRing current={sentenceNumber} total={totalSentences} />
         <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold tracking-wide text-[var(--lesson-story-label)] uppercase">
@@ -81,7 +83,7 @@ export function StoryHeaderRow({
           </button>
         )}
         {storyTimeRemainingLabel && <span className="text-foreground/30">·</span>}
-        {storyTimeRemainingLabel && <span>{storyTimeRemainingLabel}</span>}
+        {storyTimeRemainingLabel && <span data-own-dir="">{storyTimeRemainingLabel}</span>}
       </div>
     </div>
   );

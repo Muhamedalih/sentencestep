@@ -12,6 +12,7 @@ import {
   Languages,
   Lightbulb,
   LogOut,
+  MessageCircle,
   Moon,
   Settings,
   SlidersHorizontal,
@@ -28,6 +29,7 @@ import { useFeatures } from "@/components/providers/feature-provider";
 import { profileV2Strings } from "@/components/settings/profile-v2/strings";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useTheme } from "@/hooks/use-theme";
+import { INSTAGRAM_DM_URL, contactStrings } from "@/lib/contact/instagram";
 import { clearProgress } from "@/lib/progress/store";
 import type { StreakState } from "@/lib/progress/types";
 import { signOut } from "@/lib/supabase/auth-actions";
@@ -455,6 +457,31 @@ export function PhoneTopBar({
                     />
                   </Group>
                 </>
+              )}
+              {/* Permission phoneVisual: the bar has no «More», so «Contact us» is here. */}
+              {rollouts.phoneVisual && rollouts.contactInstagram && (
+                <Group>
+                  <a
+                    href={INSTAGRAM_DM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={contactStrings(locale).linkLabel}
+                    onClick={close}
+                    className={rowClass}
+                  >
+                    <Glyph tile="pink">
+                      <MessageCircle />
+                    </Glyph>
+                    <span className="min-w-0 flex-1 truncate text-left" dir="auto">
+                      {contactStrings(locale).title}
+                    </span>
+                    <ChevronRight
+                      className="size-5 shrink-0"
+                      style={{ color: PHONE_BAR.mute }}
+                      aria-hidden
+                    />
+                  </a>
+                </Group>
               )}
               <Group>
                 <button

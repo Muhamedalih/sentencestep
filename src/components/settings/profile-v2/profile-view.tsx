@@ -38,11 +38,11 @@ import { LevelRow } from "./level-row";
 import { PHONE_CARDS, PROFILE_LOOK, profileV2Strings } from "./strings";
 
 /** The @handle under the name: the start of the learner's own email, as letters, digits, dots and underscores. */
-function handleOf(email: string): string {
+export function handleOf(email: string): string {
   return (email.split("@")[0] ?? "").toLowerCase().replace(/[^a-z0-9._]/g, "") || "learner";
 }
 
-function Picture({
+export function Picture({
   userId,
   displayName,
   email,
@@ -522,7 +522,7 @@ export function ProfileView(props: ProfileViewProps) {
   );
 }
 
-function EditSheet({
+export function EditSheet({
   initialName,
   initialBio,
   onClose,

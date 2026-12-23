@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 
 import { SeriesLibrary } from "@/components/passages/series-library";
+import { PhonePage } from "@/components/phone-visual/phone-page";
+import { PhoneSeries } from "@/components/phone-visual/sections/phone-series";
 import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
 import { getEffectiveFeatures } from "@/lib/features/queries";
@@ -47,34 +49,34 @@ export default async function SeriesPage() {
     fetchProgressCached(todayLocalISODate()).then((own) => own.startingLevel),
   ]);
 
-  return (
-    <SeriesLibrary
-      series={episodes.map((summary) => localizeSummary(summary, locale))}
-      startingLevel={startingLevel}
-      // The admin's quick try of «What happens next?».
-      seriesPreview={
-        user && ownAdmin && features.rollouts.seriesGuess
-          ? {
-              userId: user.id,
-              previews: seriesPreviews(
-                locale,
-                // The next episode's first page, as a learner without a subscription meets it.
-                features.rollouts.episodeLockSale
-                  ? {
-                      premium: new Set(
-                        episodes.filter((episode) => !episode.isFree).map((episode) => episode.id),
-                      ),
-                      price: await getFromMonthlyPrice(),
-                    }
-                  : null,
-              ),
-            }
-          : null
-      }
-      progress={progress}
-      opensAll={ownAdmin || premium}
-      // The first-visit explanation (permission seriesIntro).
-      intro={features.rollouts.seriesIntro}
-    />
-  );
+  const props = {
+    series: episodes.map((summary) => localizeSummary(summary, locale)),
+    startingLevel,
+    // The admin's quick try of «What happens next?».
+    seriesPreview:
+      user && ownAdmin && features.rollouts.seriesGuess
+        ? {
+            userId: user.id,
+            previews: seriesPreviews(
+              locale,
+              // The next episode's first page, as a learner without a subscription meets it.
+              features.rollouts.episodeLockSale
+                ? {
+                    premium: new Set(
+                      episodes.filter((episode) => !episode.isFree).map((episode) => episode.id),
+                    ),
+                    price: await getFromMonthlyPrice(),
+                  }
+                : null,
+            ),
+          }
+        : null,
+    progress,
+    opensAll: ownAdmin || premium,
+    // The first-visit explanation (permission seriesIntro).
+    intro: features.rollouts.seriesIntro,
+  };
+  const page = <SeriesLibrary {...props} />;
+  if (!features.rollouts.phoneVisual) return page;
+  return <PhonePage phone={<PhoneSeries {...props} />} wide={page} />;
 }

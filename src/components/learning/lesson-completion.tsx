@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import {
@@ -39,6 +40,7 @@ import { StoryFinish } from "@/components/learning/story-finish";
 import { GlowFinish, GlowSaveLine, type GlowWord } from "@/components/glow-finish/glow-finish";
 import { glowStrings } from "@/components/glow-finish/strings";
 import { useFeatures } from "@/components/providers/feature-provider";
+import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 import { HybridMomentCard } from "@/components/hybrid/hybrid-moment-card";
 import { StoryRatingRow } from "@/components/learning/story-rating-row";
 import { UpgradeMomentDialog } from "@/components/upgrade-moments/upgrade-moment-dialog";
@@ -56,6 +58,11 @@ const ON_ACCENT_TEXT = "#12141c";
 
 /** next/link's Link forwards its ref to the underlying <a>, same as any DOM element framer-motion wraps — created once at module scope (never per-render) for PrimaryActionButton/SecondaryActionButton's href branch below. */
 const MotionLink = motion.create(Link);
+
+/** The next story's drawing on its button (permission phoneVisual): the drawings are a file of their own. */
+const StoryCover = dynamic(() =>
+  import("@/components/phone-visual/story-cover").then((m) => m.StoryCover),
+);
 
 /** Shared spring for every action button's hover/tap feel on this screen — one consistent, snappy physics curve rather than each button picking its own. */
 const BUTTON_SPRING = calmSpring(
@@ -507,6 +514,22 @@ export function LessonCompletion({
           }))
         }
         primary={{ label: glowPrimary.label, href: glowPrimary.href, onClick: glowPrimary.onClick }}
+        next={
+          glowPrimary.id === "next" && nextLesson?.title
+            ? {
+                caption: glowPrimary.label,
+                title: nextLesson.title,
+                picture: isStory ? (
+                  <StoryCover title={nextLesson.title} level={nextLesson.level ?? 1} />
+                ) : undefined,
+              }
+            : null
+        }
+        home={
+          glowRetry && glowPrimary.id !== "home" && glowPrimary.id !== "retry"
+            ? { label: phoneVisualStrings(locale).finish.home, href: "/learn" }
+            : null
+        }
         side={
           glowRetry && glowPrimary.id !== "retry"
             ? { icon: "again", label: glowRetry.label, onClick: glowRetry.onClick }

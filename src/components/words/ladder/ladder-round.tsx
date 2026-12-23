@@ -35,6 +35,19 @@ import {
   type AnswerStreakHandle,
 } from "@/components/words/ladder/answer-streak-flame";
 import { MatchScreen } from "@/components/words/ladder/match-screen";
+import {
+  RoundBoard,
+  RoundCard,
+  RoundFoot,
+  RoundHead,
+  RoundListen,
+  RoundNext,
+  RoundOptions,
+  RoundSentence,
+  roundStyles,
+  usePhoneRound,
+  type PhoneScreen,
+} from "@/components/phone-visual/round/round";
 import { WordPosBadge } from "@/components/words/word-pos-badge";
 import { Button } from "@/components/ui/button";
 import { useEnterToContinue } from "@/hooks/use-enter-to-continue";
@@ -77,6 +90,7 @@ import {
   type LadderCardStep,
   type LadderPhase,
 } from "@/lib/word-ladder/sequence";
+import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 import { ladderStrings, type LadderStrings } from "@/lib/word-ladder/strings";
 import type { LadderWord } from "@/lib/word-ladder/types";
 import { formatIpa } from "@/lib/word-lists-ipa";
@@ -135,11 +149,15 @@ const CORRECT_DELAY_MS = 650;
 const WRONG_DELAY_MS = 1400;
 /** The bar of a one-word round: learning, then the typed test. */
 const SINGLE_PHASES: readonly LadderPhase[] = ["learn", "type"];
+const EXAM_PHASES: readonly LadderPhase[] = ["type"];
 /** The shake of a wrong choice. */
 const SHAKE = [0, -9, 9, -6, 6, -3, 3, 0];
 
 /** Rough width of one letter, in ems, of the big bold English word (tracking-tight). */
 const WORD_CHAR_EM = 0.58;
+/** The word's width in ems, for the phone card's own size (round.module.css). */
+const wordEms = (word: string) =>
+  ({ "--ems": (Math.max(word.length, 1) * WORD_CHAR_EM).toFixed(2) }) as CSSProperties;
 
 /**
  * A big English word at its usual size, shrunk only as far as it must be for the whole word to
@@ -216,6 +234,8 @@ export function LadderRound({
   const { locale } = useLocale();
   const s = ladderStrings(locale);
   const reducedMotion = useReducedMotion() ?? false;
+  // Permission phoneVisual: on a phone the round is one line, the word's card, and wide answers by the thumb.
+  const phone = usePhoneRound();
   // Permission wordsFinishFan: the finish page as the stack of cards.
   const finishFan = useFeatures().rollouts.wordsFinishFan;
   const finishGlow = useFeatures().rollouts.glowFinish;
@@ -569,6 +589,43 @@ export function LadderRound({
       ? stepLabel
       : `${stepLabel} · ${s.position(stepIndex, stepScreens.length)}`;
 
+  const phoneScreen: PhoneScreen | null =
+    phone && card
+      ? {
+          step: card.step,
+          position:
+            card.retry || card.step === "match" ? "" : s.position(stepIndex, stepScreens.length),
+          onBack: pos > 0 ? stepBack : null,
+          onForward: pos < reach ? stepForward : null,
+          last: pos + 1 >= queue.length,
+        }
+      : null;
+  const matchBoard = card?.step === "match" && (
+    <MatchScreen
+      key={`x${pos}`}
+      words={matchWords}
+      seed={seed}
+      voiceId={voiceId}
+      onPair={paired}
+      onDone={advance}
+    />
+  );
+  const phases = exam ? EXAM_PHASES : single || review ? SINGLE_PHASES : LADDER_PHASES;
+  const settings = word && (
+    <LessonSettings
+      ref={settingsRef}
+      text={word.word}
+      audioUrl={speakerIsOwn ? null : word.audioUrl}
+      autoPlay={audio && typedWrong === null}
+      resetKey={`${pos}:${word.id}:${card?.step}`}
+      inputRef={inputRef}
+      kokoroVoiceId={speaker}
+      contentType="word"
+      contentId={word.id}
+      compact={phone}
+    />
+  );
+
   return (
     <SharedInputProvider>
       <div
@@ -579,71 +636,71 @@ export function LadderRound({
       >
         <SharedInputHost />
         {!finished && audio && typedWrong === null && <ShiftReplayHint />}
-        <div className="shrink-0 px-6 pt-4 lg:px-16 lg:pt-5 [html[data-keyboard]_&]:pt-2">
-          {/* On a phone the bar takes two rows: in one it ran past the screen's edge. */}
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 max-md:grid-cols-[auto_1fr_auto] max-md:gap-x-3 max-md:gap-y-1">
-            <Link
-              href={backHref}
-              className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 justify-self-start text-sm font-medium pointer-coarse:min-h-11"
-            >
-              <ArrowLeft className="size-4" aria-hidden="true" />
-              {s.back}
-            </Link>
-            {finished ? (
-              <div />
-            ) : (
-              <LadderProgress
-                queue={queue}
-                pos={pos}
-                phases={exam ? ["type"] : single || review ? SINGLE_PHASES : LADDER_PHASES}
-                className="max-md:order-4 max-md:col-span-2 max-md:w-full"
-              />
-            )}
-            <div className="flex items-center gap-3 justify-self-end max-md:contents">
-              {!finished && (
-                <div className="flex items-center gap-0.5 max-md:order-5" dir="ltr">
-                  <StepArrow
-                    direction="back"
-                    label={s.previousScreen}
-                    disabled={pos <= 0}
-                    onClick={stepBack}
-                  />
-                  <span className="text-muted-foreground min-w-12 text-center text-sm font-medium tabular-nums">
-                    {pos + 1} / {queue.length}
-                  </span>
-                  <StepArrow
-                    direction="forward"
-                    label={s.nextScreen}
-                    disabled={pos >= reach}
-                    onClick={stepForward}
-                  />
-                  {wordsMatch && <AnswerStreakFlame ref={flameRef} />}
-                </div>
-              )}
-              {!finished && (
-                <span
-                  className="text-muted-foreground text-sm font-medium max-md:justify-self-center"
-                  dir="auto"
-                >
-                  {exam ? s.examTitle : (roundLabel ?? s.nextRound(number))}
-                </span>
-              )}
-              {!finished && word && (
-                <LessonSettings
-                  ref={settingsRef}
-                  text={word.word}
-                  audioUrl={speakerIsOwn ? null : word.audioUrl}
-                  autoPlay={audio && typedWrong === null}
-                  resetKey={`${pos}:${word.id}:${card?.step}`}
-                  inputRef={inputRef}
-                  kokoroVoiceId={speaker}
-                  contentType="word"
-                  contentId={word.id}
+        {phone && !finished ? (
+          <RoundHead
+            backHref={backHref}
+            backLabel={s.back}
+            segments={phases.map((phase) => phaseShare(queue, pos, phase))}
+            at={pos + 1}
+            of={queue.length}
+            flame={wordsMatch ? <AnswerStreakFlame ref={flameRef} /> : null}
+            settings={settings}
+          />
+        ) : (
+          <div className="shrink-0 px-6 pt-4 lg:px-16 lg:pt-5 [html[data-keyboard]_&]:pt-2">
+            {/* On a phone the bar takes two rows: in one it ran past the screen's edge. */}
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 max-md:grid-cols-[auto_1fr_auto] max-md:gap-x-3 max-md:gap-y-1">
+              <Link
+                href={backHref}
+                className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 justify-self-start text-sm font-medium pointer-coarse:min-h-11"
+              >
+                <ArrowLeft className="size-4" aria-hidden="true" />
+                {s.back}
+              </Link>
+              {finished ? (
+                <div />
+              ) : (
+                <LadderProgress
+                  queue={queue}
+                  pos={pos}
+                  phases={phases}
+                  className="max-md:order-4 max-md:col-span-2 max-md:w-full"
                 />
               )}
+              <div className="flex items-center gap-3 justify-self-end max-md:contents">
+                {!finished && (
+                  <div className="flex items-center gap-0.5 max-md:order-5" dir="ltr">
+                    <StepArrow
+                      direction="back"
+                      label={s.previousScreen}
+                      disabled={pos <= 0}
+                      onClick={stepBack}
+                    />
+                    <span className="text-muted-foreground min-w-12 text-center text-sm font-medium tabular-nums">
+                      {pos + 1} / {queue.length}
+                    </span>
+                    <StepArrow
+                      direction="forward"
+                      label={s.nextScreen}
+                      disabled={pos >= reach}
+                      onClick={stepForward}
+                    />
+                    {wordsMatch && <AnswerStreakFlame ref={flameRef} />}
+                  </div>
+                )}
+                {!finished && (
+                  <span
+                    className="text-muted-foreground text-sm font-medium max-md:justify-self-center"
+                    dir="auto"
+                  >
+                    {exam ? s.examTitle : (roundLabel ?? s.nextRound(number))}
+                  </span>
+                )}
+                {!finished && settings}
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* overflow-clip: a screen comes in 8px lower (y: 8) and this area touches the bottom of the window, so without it the page grew taller than the window for the 0.18s of the slide and a laptop drew a scroll bar (15px of width), squeezing everything sideways and back at every screen. Clipping here (not on the whole round) keeps a tall screen on a short window scrollable as before. */}
         <div className="flex flex-1 flex-col overflow-clip">
@@ -746,14 +803,20 @@ export function LadderRound({
                   animate={{ opacity: 1, y: 0 }}
                   exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
                   transition={{ duration: 0.18 }}
-                  className="@container flex w-full flex-1 flex-col items-center justify-center gap-6 px-6 py-6 text-center lg:px-16 [html[data-keyboard]_&]:gap-3 [html[data-keyboard]_&]:py-3"
+                  className={
+                    phone
+                      ? roundStyles.body
+                      : "@container flex w-full flex-1 flex-col items-center justify-center gap-6 px-6 py-6 text-center lg:px-16 [html[data-keyboard]_&]:gap-3 [html[data-keyboard]_&]:py-3"
+                  }
                 >
-                  <p
-                    className="text-muted-foreground text-[12.5px] font-semibold tracking-wide"
-                    dir="auto"
-                  >
-                    {caption}
-                  </p>
+                  {!phone && (
+                    <p
+                      className="text-muted-foreground text-[12.5px] font-semibold tracking-wide"
+                      dir="auto"
+                    >
+                      {caption}
+                    </p>
+                  )}
                   {card.step === "meet" && (
                     <MeetScreen
                       s={s}
@@ -761,6 +824,7 @@ export function LadderRound({
                       picture={wordPictures ? wordPictureUrl(word.word) : null}
                       onSpeak={replay}
                       onNext={advance}
+                      phone={phoneScreen}
                     />
                   )}
                   {card.step === "meaning" && (
@@ -772,18 +836,15 @@ export function LadderRound({
                       answer={word.term}
                       onAnswered={answered}
                       onSettled={settle}
+                      onSpeak={phone ? replay : undefined}
+                      listenLabel={s.listen}
+                      phone={phoneScreen}
                     />
                   )}
-                  {card.step === "match" && (
-                    <MatchScreen
-                      key={`x${pos}`}
-                      words={matchWords}
-                      seed={seed}
-                      voiceId={voiceId}
-                      onPair={paired}
-                      onDone={advance}
-                    />
+                  {card.step === "match" && phoneScreen && (
+                    <RoundBoard screen={phoneScreen}>{matchBoard}</RoundBoard>
                   )}
+                  {card.step === "match" && !phoneScreen && matchBoard}
                   {card.step === "letters" && (
                     <LettersScreen
                       key={`t${pos}`}
@@ -792,6 +853,7 @@ export function LadderRound({
                       seed={`${seed}:${card.wordId}:${card.tries}`}
                       onAnswered={answered}
                       onSettled={settle}
+                      phone={phoneScreen}
                     />
                   )}
                   {card.step === "listen" && (
@@ -805,6 +867,7 @@ export function LadderRound({
                       onSettled={settle}
                       onSpeak={replay}
                       listenLabel={s.listen}
+                      phone={phoneScreen}
                     />
                   )}
                   {card.step === "type" && (
@@ -819,6 +882,7 @@ export function LadderRound({
                       onResult={typed}
                       onContinue={advance}
                       willReturn={!exam && retryOf(card) !== null}
+                      phone={phoneScreen}
                     />
                   )}
                 </motion.div>
@@ -843,6 +907,15 @@ export function LadderRound({
   );
 }
 
+/** How much of one part of the round is done, from 0 to 1; the screens a miss adds are not counted. */
+function phaseShare(queue: readonly LadderCard[], pos: number, phase: LadderPhase): number {
+  const screens = queue
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => phaseOf(item.step) === phase && !item.retry);
+  if (screens.length === 0) return 1;
+  return screens.filter(({ index }) => index < pos).length / screens.length;
+}
+
 /** The bar at the top: learning (steps 1 to 3), then each test, a segment full once all its screens are done. */
 function LadderProgress({
   queue,
@@ -863,11 +936,7 @@ function LadderProgress({
     >
       {phases.map((phase) => {
         // The screens a miss adds are not counted: a segment never un-fills.
-        const screens = queue
-          .map((item, index) => ({ item, index }))
-          .filter(({ item }) => phaseOf(item.step) === phase && !item.retry);
-        const doneScreens = screens.filter(({ index }) => index < pos).length;
-        const width = screens.length === 0 ? 100 : (doneScreens / screens.length) * 100;
+        const width = phaseShare(queue, pos, phase) * 100;
         return (
           <span key={phase} className="bg-muted h-1.5 flex-1 overflow-hidden rounded-full">
             <span
@@ -888,6 +957,7 @@ function MeetScreen({
   picture,
   onSpeak,
   onNext,
+  phone,
 }: {
   s: LadderStrings;
   word: LadderWord;
@@ -895,10 +965,38 @@ function MeetScreen({
   picture: string | null;
   onSpeak: () => void;
   onNext: () => void;
+  phone: PhoneScreen | null;
 }) {
-  const { dir } = useLocale();
-  useEnterToContinue(true, onNext);
+  const { dir, locale } = useLocale();
+  useEnterToContinue(!phone, onNext);
   const ipa = formatIpa(word.ipa);
+  if (phone)
+    return (
+      <>
+        <RoundCard screen={phone}>
+          {picture && (
+            // eslint-disable-next-line @next/next/no-img-element -- the same static picture as below.
+            <img src={picture} alt="" draggable={false} className={roundStyles.picture} />
+          )}
+          <h1 style={wordEms(word.word)}>{word.word}</h1>
+          <div className={roundStyles.ipa}>
+            {ipa && <span>{ipa}</span>}
+            <RoundListen label={s.listen} onSpeak={onSpeak} />
+            <WordPosBadge pos={word.pos} className={roundStyles.pos} />
+          </div>
+          <p className={roundStyles.meaning} dir={dir}>
+            {word.term}
+          </p>
+          {word.definition && (
+            <p className={roundStyles.definition} dir={dir}>
+              {word.definition}
+            </p>
+          )}
+          <RoundSentence word={word} />
+        </RoundCard>
+        <RoundNext label={phoneVisualStrings(locale).round.gotIt} onClick={onNext} />
+      </>
+    );
   const parts = splitAroundWord(word.sentence, word.word);
   return (
     <>
@@ -990,6 +1088,7 @@ export function ChoiceScreen({
   onSpeak,
   listenLabel,
   context,
+  phone = null,
 }: {
   kind: "meaning" | "listen";
   word: LadderWord;
@@ -1003,6 +1102,8 @@ export function ChoiceScreen({
   listenLabel?: string;
   /** Drawn under the word, above the choices (the day's scene puts the word's own line there). */
   context?: ReactNode;
+  /** The phone's look of the round (permission phoneVisual): it goes on only when the learner taps. */
+  phone?: PhoneScreen | null;
 }) {
   const { dir } = useLocale();
   const reducedMotion = useReducedMotion() ?? false;
@@ -1013,18 +1114,20 @@ export function ChoiceScreen({
   const answeredRef = useRef(onAnswered);
   answeredRef.current = onAnswered;
 
+  const waits = phone !== null;
   const pick = useCallback(
     (index: number) => {
       if (chosen !== null || index < 0 || index >= options.length) return;
       setChosen(index);
       const right = options[index] === answer;
       answeredRef.current(right);
+      if (waits) return;
       timer.current = window.setTimeout(
         () => settled.current(right),
         right ? CORRECT_DELAY_MS : WRONG_DELAY_MS,
       );
     },
-    [answer, chosen, options],
+    [answer, chosen, options, waits],
   );
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -1040,6 +1143,37 @@ export function ChoiceScreen({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [pick]);
+
+  if (phone)
+    return (
+      <>
+        <RoundCard screen={phone}>
+          {kind === "meaning" ? (
+            <h1 style={wordEms(word.word)}>{word.word}</h1>
+          ) : (
+            chosen !== null && <h1 style={wordEms(word.word)}>{word.word}</h1>
+          )}
+          {onSpeak && (
+            <div className={kind === "listen" && chosen === null ? roundStyles.big : undefined}>
+              <RoundListen label={listenLabel ?? ""} onSpeak={onSpeak} />
+            </div>
+          )}
+          {context}
+          <RoundSentence word={word} hidden={chosen === null} />
+        </RoundCard>
+        <RoundOptions
+          options={options}
+          answer={answer}
+          chosen={chosen}
+          dir={kind === "meaning" ? dir : "ltr"}
+          onPick={pick}
+        />
+        <RoundFoot
+          screen={phone}
+          onGo={chosen === null ? null : () => settled.current(options[chosen] === answer)}
+        />
+      </>
+    );
 
   return (
     <>
@@ -1125,13 +1259,16 @@ export function LettersScreen({
   seed,
   onAnswered,
   onSettled,
+  phone = null,
 }: {
   s: LadderStrings;
   word: LadderWord;
   seed: string;
   onAnswered: (correct: boolean) => void;
   onSettled: (correct: boolean) => void;
+  phone?: PhoneScreen | null;
 }) {
+  const waits = phone !== null;
   const { dir } = useLocale();
   const reducedMotion = useReducedMotion() ?? false;
   const tiles = useMemo(() => scrambleLetters(word.word, seed), [word.word, seed]);
@@ -1160,12 +1297,13 @@ export function LettersScreen({
       resultRef.current = right ? "right" : "wrong";
       setResult(resultRef.current);
       answeredRef.current(right);
+      if (waits) return;
       timer.current = window.setTimeout(
         () => settled.current(right),
         right ? CORRECT_DELAY_MS : WRONG_DELAY_MS,
       );
     },
-    [tiles, update, word.word],
+    [tiles, update, waits, word.word],
   );
 
   const remove = useCallback(
@@ -1197,21 +1335,8 @@ export function LettersScreen({
     return () => window.removeEventListener("keydown", onKey);
   }, [place, remove, tiles]);
 
-  return (
+  const grids = (
     <>
-      <div className="flex max-w-2xl flex-col items-center gap-1.5">
-        <p
-          className="text-foreground text-[clamp(1.8rem,1.4rem+1.8vw,2.3rem)] leading-tight font-semibold text-balance"
-          dir={dir}
-        >
-          {word.term}
-        </p>
-        {word.definition && (
-          <p className="text-muted-foreground text-base" dir={dir}>
-            {word.definition}
-          </p>
-        )}
-      </div>
       <motion.div
         className={LETTER_GRID}
         style={letterGridVars(tiles.length)}
@@ -1259,6 +1384,50 @@ export function LettersScreen({
           </button>
         ))}
       </div>
+    </>
+  );
+  if (phone)
+    return (
+      <>
+        <RoundCard screen={phone}>
+          <p className={roundStyles.meaning} dir={dir}>
+            {word.term}
+          </p>
+          {word.definition && (
+            <p className={roundStyles.definition} dir={dir}>
+              {word.definition}
+            </p>
+          )}
+          {result !== null && (
+            <h1 className={roundStyles.answer} style={wordEms(word.word)} aria-live="polite">
+              {word.word}
+            </h1>
+          )}
+        </RoundCard>
+        <div className={roundStyles.under}>{grids}</div>
+        <RoundFoot
+          screen={phone}
+          onGo={result === null ? null : () => settled.current(result === "right")}
+        />
+      </>
+    );
+
+  return (
+    <>
+      <div className="flex max-w-2xl flex-col items-center gap-1.5">
+        <p
+          className="text-foreground text-[clamp(1.8rem,1.4rem+1.8vw,2.3rem)] leading-tight font-semibold text-balance"
+          dir={dir}
+        >
+          {word.term}
+        </p>
+        {word.definition && (
+          <p className="text-muted-foreground text-base" dir={dir}>
+            {word.definition}
+          </p>
+        )}
+      </div>
+      {grids}
       {result === "wrong" ? (
         <p className="text-success text-2xl font-bold tracking-tight" dir="ltr" aria-live="polite">
           {word.word}
@@ -1284,6 +1453,7 @@ function TypeScreen({
   onResult,
   onContinue,
   willReturn,
+  phone,
 }: {
   s: LadderStrings;
   word: LadderWord;
@@ -1296,10 +1466,39 @@ function TypeScreen({
   onContinue: () => void;
   /** The word will be asked again a few screens later (not in the exam, and not after the last try). */
   willReturn: boolean;
+  phone: PhoneScreen | null;
 }) {
-  const { dir } = useLocale();
-  useEnterToContinue(wrong !== null, onContinue);
+  const { dir, locale } = useLocale();
+  useEnterToContinue(wrong !== null && !phone, onContinue);
   const parts = splitAroundWord(word.sentence, word.word);
+
+  if (phone && wrong !== null) {
+    const r = phoneVisualStrings(locale).round;
+    return (
+      <>
+        <RoundCard screen={phone}>
+          {wrong && (
+            <p className={roundStyles.typed} dir="auto">
+              {r.youTyped} <bdi dir="ltr">{wrong}</bdi>
+            </p>
+          )}
+          <h1 className={roundStyles.answer} style={wordEms(word.word)} aria-live="polite">
+            {word.word}
+          </h1>
+          <p className={roundStyles.meaning} dir={dir}>
+            {word.term}
+          </p>
+          <RoundSentence word={word} />
+          {willReturn && (
+            <p className={roundStyles.definition}>
+              <bdi>{r.again}</bdi>
+            </p>
+          )}
+        </RoundCard>
+        <RoundNext label={r.next} onClick={onContinue} />
+      </>
+    );
+  }
 
   if (wrong !== null) {
     return (
@@ -1348,6 +1547,31 @@ function TypeScreen({
     );
   }
 
+  const line = (
+    <div className="flex w-full max-w-2xl flex-col items-center gap-2">
+      <VocabularySentence
+        key={`${word.id}:${retry ? "retry" : "first"}`}
+        sentence={BLANK_TOKEN}
+        targetWord={word.word}
+        onResult={(correct) => onResult(correct, inputRef.current?.value ?? "")}
+        inputRef={inputRef}
+        fontFamily={fontFamily}
+        enlarged
+      />
+    </div>
+  );
+  if (phone)
+    return (
+      <>
+        <RoundCard screen={phone}>
+          <div className={roundStyles.big}>
+            <RoundListen label={s.listen} onSpeak={onSpeak} />
+          </div>
+        </RoundCard>
+        <div className={roundStyles.under}>{line}</div>
+      </>
+    );
+
   return (
     <>
       <button
@@ -1359,17 +1583,7 @@ function TypeScreen({
       >
         <Volume2 className="size-9" aria-hidden="true" />
       </button>
-      <div className="flex w-full max-w-2xl flex-col items-center gap-2">
-        <VocabularySentence
-          key={`${word.id}:${retry ? "retry" : "first"}`}
-          sentence={BLANK_TOKEN}
-          targetWord={word.word}
-          onResult={(correct) => onResult(correct, inputRef.current?.value ?? "")}
-          inputRef={inputRef}
-          fontFamily={fontFamily}
-          enlarged
-        />
-      </div>
+      {line}
     </>
   );
 }

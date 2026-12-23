@@ -22,6 +22,7 @@ import {
 
 import { LinkPendingMarker } from "@/components/app/link-pending-marker";
 import { Logo } from "@/components/layout/logo";
+import { PhoneVisualBar, type PhoneBarTab } from "@/components/phone-visual/phone-bar";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useDeferredPrefetch } from "@/hooks/use-deferred-prefetch";
@@ -104,6 +105,7 @@ export function LearnSidebar({
   wordsHub = false,
   wordsSecond = false,
   storiesFirst = false,
+  phoneVisual = false,
 }: {
   isAdminUser?: boolean;
   /** Whether the Library's menu item exists for this visitor: admins, and subscribers once the "libraryGift" permission is open for them. Defaults to isAdminUser. */
@@ -136,6 +138,8 @@ export function LearnSidebar({
   wordsSecond?: boolean;
   /** The "todayTidy" permission: on md: up, «Stories» opens General Stories, as the phone's tab does (Daily Lessons stays in its sub-menu). */
   storiesFirst?: boolean;
+  /** The "phoneVisual" permission: below md: the bar is Home, Words, Texts, Stories and Video, with no «More» (see PhoneVisualBar). */
+  phoneVisual?: boolean;
 }) {
   const pathname = usePathname();
   const { t, dir, locale } = useLocale();
@@ -247,87 +251,90 @@ export function LearnSidebar({
   // the daily Lessons, named short here: the page it opens carries the full title) and «More», which
   // holds the sections that are not content tabs. Only drawn below md:, the desktop sidebar above keeps
   // its own items.
-  const PHONE_ITEMS: PhoneMoreItem[] | null = mobilePath
-    ? [
-        { key: "home", href: "/learn", label: t.mobilePath.navPath, icon: Home },
-        ...(passagesEnabled
-          ? [{ key: "passages", href: passagesHref, label: t.nav.passages, icon: Headphones }]
-          : []),
-        { key: "stories", href: "/learn/stories", label: t.nav.stories, icon: NotebookText },
-        ...(!storiesTab
-          ? [{ key: "path", href: "/learn/path", label: t.mobilePath.navLessons, icon: Route }]
-          : videoEnabled && !videoLocked
+  const PHONE_ITEMS: PhoneMoreItem[] | null = phoneVisual
+    ? []
+    : mobilePath
+      ? [
+          { key: "home", href: "/learn", label: t.mobilePath.navPath, icon: Home },
+          ...(passagesEnabled
+            ? [{ key: "passages", href: passagesHref, label: t.nav.passages, icon: Headphones }]
+            : []),
+          { key: "stories", href: "/learn/stories", label: t.nav.stories, icon: NotebookText },
+          ...(!storiesTab
+            ? [{ key: "path", href: "/learn/path", label: t.mobilePath.navLessons, icon: Route }]
+            : videoEnabled && !videoLocked
+              ? [
+                  {
+                    key: "video",
+                    href: "/learn/video",
+                    label: videoStrings(locale).navLabel,
+                    icon: Play,
+                  },
+                ]
+              : []),
+        ]
+      : null;
+
+  // What «More» holds, in this order: the rule library (a signed-in learner with dailyRule open), Words,
+  // the Library (admins, and subscribers once libraryGift is open) and Video dictation (while its
+  // permission is open). A visitor with only Words left (a guest) gets it as a plain tab instead.
+  const MORE_ITEMS: PhoneMoreItem[] =
+    mobilePath && !phoneVisual
+      ? [
+          ...(rulesEnabled
+            ? [
+                {
+                  key: "rules",
+                  href: "/learn/rules",
+                  label: ruleStrings(locale).myRules,
+                  icon: Lightbulb,
+                },
+              ]
+            : []),
+          ...(wordBankEnabled && !wordsHub
+            ? [{ key: "words", href: "/learn/words", label: t.myWords.title, icon: BookMarked }]
+            : []),
+          {
+            key: "word-lists",
+            href: "/learn/word-lists",
+            label: wordsHub ? wordsHubStrings(locale).title : t.mobilePath.navWords,
+            icon: ListChecks,
+            ...(wordsIsNew ? { tag: newLabel } : {}),
+          },
+          ...(showLibrary
+            ? [
+                {
+                  key: "library",
+                  href: "/learn/library",
+                  label: t.nav.library,
+                  icon: Library,
+                  tag: t.mobilePath.moreSubscribers,
+                },
+              ]
+            : []),
+          ...(wordDropEnabled
+            ? [
+                {
+                  key: "word-drop",
+                  href: "/learn/word-drop",
+                  label: wordDropStrings(locale).navLabel,
+                  icon: Keyboard,
+                },
+              ]
+            : []),
+          ...(videoEnabled && !videoLocked && !storiesTab
             ? [
                 {
                   key: "video",
                   href: "/learn/video",
                   label: videoStrings(locale).navLabel,
                   icon: Play,
+                  ...(videoIsNew ? { tag: newLabel } : {}),
                 },
               ]
             : []),
-      ]
-    : null;
-
-  // What «More» holds, in this order: the rule library (a signed-in learner with dailyRule open), Words,
-  // the Library (admins, and subscribers once libraryGift is open) and Video dictation (while its
-  // permission is open). A visitor with only Words left (a guest) gets it as a plain tab instead.
-  const MORE_ITEMS: PhoneMoreItem[] = mobilePath
-    ? [
-        ...(rulesEnabled
-          ? [
-              {
-                key: "rules",
-                href: "/learn/rules",
-                label: ruleStrings(locale).myRules,
-                icon: Lightbulb,
-              },
-            ]
-          : []),
-        ...(wordBankEnabled && !wordsHub
-          ? [{ key: "words", href: "/learn/words", label: t.myWords.title, icon: BookMarked }]
-          : []),
-        {
-          key: "word-lists",
-          href: "/learn/word-lists",
-          label: wordsHub ? wordsHubStrings(locale).title : t.mobilePath.navWords,
-          icon: ListChecks,
-          ...(wordsIsNew ? { tag: newLabel } : {}),
-        },
-        ...(showLibrary
-          ? [
-              {
-                key: "library",
-                href: "/learn/library",
-                label: t.nav.library,
-                icon: Library,
-                tag: t.mobilePath.moreSubscribers,
-              },
-            ]
-          : []),
-        ...(wordDropEnabled
-          ? [
-              {
-                key: "word-drop",
-                href: "/learn/word-drop",
-                label: wordDropStrings(locale).navLabel,
-                icon: Keyboard,
-              },
-            ]
-          : []),
-        ...(videoEnabled && !videoLocked && !storiesTab
-          ? [
-              {
-                key: "video",
-                href: "/learn/video",
-                label: videoStrings(locale).navLabel,
-                icon: Play,
-                ...(videoIsNew ? { tag: newLabel } : {}),
-              },
-            ]
-          : []),
-      ]
-    : [];
+        ]
+      : [];
   const showMore = MORE_ITEMS.length > 1;
   const phoneTabs = PHONE_ITEMS && !showMore ? [...PHONE_ITEMS, ...MORE_ITEMS] : PHONE_ITEMS;
 
@@ -356,6 +363,24 @@ export function LearnSidebar({
           : [];
   useDeferredPrefetch(subNavHrefs, 0);
   useDeferredPrefetch([...NAV_ITEMS, ...(PHONE_ITEMS ?? [])].map((item) => item.href));
+  // Permission phoneVisual: the rules and Word Drop are tabs of the words, so they light that tab.
+  const visualTabs: PhoneBarTab[] = [
+    { key: "home", href: "/learn" },
+    { key: "words", href: "/learn/word-lists" },
+    ...(passagesEnabled ? [{ key: "texts" as const, href: passagesHref }] : []),
+    { key: "stories", href: "/learn/stories" },
+    ...(videoEnabled && !videoLocked ? [{ key: "video" as const, href: "/learn/video" }] : []),
+  ];
+  const visualActive: PhoneBarTab["key"] | null =
+    active === "home" || active === "stories" || active === "video"
+      ? active
+      : active === "passages"
+        ? "texts"
+        : active === "path"
+          ? "stories"
+          : active !== null && ["word-lists", "words", "rules", "word-drop"].includes(active)
+            ? "words"
+            : null;
 
   return (
     <nav
@@ -371,8 +396,10 @@ export function LearnSidebar({
         className={cn(
           "group/bar flex items-stretch justify-around px-1 py-1.5",
           "md:h-full md:flex-col md:items-stretch md:justify-start md:gap-1 md:px-4 md:pt-6 md:pb-5",
+          phoneVisual && "max-md:p-0",
         )}
       >
+        {phoneVisual && <PhoneVisualBar tabs={visualTabs} active={visualActive} />}
         <Link
           href="/learn"
           aria-label={t.marketing.dashboardLinkAriaLabel}

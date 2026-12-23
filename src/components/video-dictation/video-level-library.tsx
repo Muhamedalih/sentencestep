@@ -15,8 +15,8 @@ import { DONE_STORAGE_PREFIX } from "@/lib/video-dictation/shadow";
 import { videoStrings } from "@/lib/video-dictation/strings";
 import { cn } from "@/lib/utils";
 
-const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
-type Level = (typeof LEVELS)[number];
+export const VIDEO_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
+type Level = (typeof VIDEO_LEVELS)[number];
 type Chip = "all" | Level;
 
 /** The level badge's colour, as on the owner's reference screen. */
@@ -81,11 +81,14 @@ export function VideoLevelLibrary({
 
   const byLevel = useMemo(() => {
     const map = new Map<Level, VideoCardData[]>();
-    for (const level of LEVELS) map.set(level, []);
+    for (const level of VIDEO_LEVELS) map.set(level, []);
     for (const card of cards) map.get(card.level as Level)?.push(card);
     return map;
   }, [cards]);
-  const ordered = useMemo(() => LEVELS.flatMap((level) => byLevel.get(level) ?? []), [byLevel]);
+  const ordered = useMemo(
+    () => VIDEO_LEVELS.flatMap((level) => byLevel.get(level) ?? []),
+    [byLevel],
+  );
 
   const stateOf = (id: string): State =>
     done.has(id) ? "done" : opened.includes(id) ? "started" : "new";
@@ -123,7 +126,7 @@ export function VideoLevelLibrary({
         role="tablist"
         className="mb-6 flex justify-between rounded-full bg-[color:var(--lu-pill,#232323)] p-1"
       >
-        {(["all", ...LEVELS] as const).map((value) => (
+        {(["all", ...VIDEO_LEVELS] as const).map((value) => (
           <button
             key={value}
             type="button"
@@ -163,7 +166,7 @@ export function VideoLevelLibrary({
         <ArrangeList
           cards={cards}
           order={order}
-          levels={chip === "all" ? LEVELS : [chip]}
+          levels={chip === "all" ? VIDEO_LEVELS : [chip]}
           onMove={(id, delta) => setOrder((current) => shiftInLevel(current, cards, id, delta))}
           levelNames={strings.levelNames}
           saveLabel={saving ? arrangeStrings.arrangeSaving : arrangeStrings.arrangeSave}
@@ -228,7 +231,7 @@ export function VideoLevelLibrary({
                   ))}
                 </div>
               )}
-              {LEVELS.map((level) => {
+              {VIDEO_LEVELS.map((level) => {
                 const list = byLevel.get(level) ?? [];
                 if (list.length === 0) return null;
                 return (
@@ -373,7 +376,7 @@ function BigCard({ card, rank }: { card: VideoCardData; rank: number }) {
 }
 
 /** The order with `id` one place up or down among the videos of its own level (the others keep their places). */
-function shiftInLevel(
+export function shiftInLevel(
   order: readonly string[],
   cards: readonly VideoCardData[],
   id: string,
@@ -390,7 +393,7 @@ function shiftInLevel(
 }
 
 /** The Admin's «ترتيب» mode: each level's videos as rows with up and down buttons, then Save or Cancel. */
-function ArrangeList({
+export function ArrangeList({
   cards,
   order,
   levels,

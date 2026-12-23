@@ -71,6 +71,10 @@ export interface GlowFinishProps {
   /** The language the browser voice reads the words in when a word has no clip. */
   wordsLang?: string;
   primary: GlowAction;
+  /** Permission phoneVisual, on a phone: the main button shows where it leads (its picture and name) instead of the label alone. */
+  next?: { caption: string; title: string; picture?: ReactNode } | null;
+  /** Permission phoneVisual, on a phone: a quiet way home as the last line. */
+  home?: GlowAction | null;
   /** A practice of the target words: a small glowing round button in the words box's header. */
   practice?: GlowAction | null;
   /** The word shown beside the pink button of `practice` (default «تدرّب»), e.g. «اختبر». */
@@ -246,6 +250,52 @@ const CSS = `
 .gf-sq:active{transform:translateY(3px);box-shadow:0 1px 0 #1c1c1e}
 .gf-foot{width:100%;margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:#8e8e93;text-align:center}
 .gf-foot a,.gf-foot button{color:#c7c7cc;text-decoration:underline;text-underline-offset:3px;background:none;border:0;font:inherit;cursor:pointer}
+/* Permission phoneVisual: the next story's picture and name in the main button, a way home. Phones only. */
+.gf-nx,.gf-hm{display:none}
+@media (max-width:767.98px){
+ .gf-pn{height:76px;border-radius:20px;padding:9px}
+ .gf-pn .gf-lb{display:none}
+ .gf-pn+.gf-sq{height:76px}
+ .gf-nx{display:grid;width:100%;grid-template-columns:minmax(0,1fr) 38px;gap:13px;align-items:center;text-align:left;padding-left:9px}
+ .gf-nx[data-pic]{grid-template-columns:76px minmax(0,1fr) 38px;padding-left:0}
+ .gf-np{position:relative;width:76px;height:58px;border-radius:13px;overflow:hidden}
+ .gf-np>svg{width:100%;height:100%;display:block}
+ .gf-nt{min-width:0}
+ .gf-nt small{display:block;font-size:13px;font-weight:650;line-height:1.35;text-align:left}
+ .gf-nt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:17px;font-weight:800;line-height:1.16}
+ .gf-nx>svg{width:17px;height:17px;fill:currentColor;justify-self:center}
+ .gf-hm{display:flex;flex:none;align-items:center;height:44px;padding:0 18px;font-size:14.5px;font-weight:650;color:#c7c7cc;text-decoration:none;background:none;border:0;cursor:pointer}
+}
+@media (max-width:379.98px){
+ .gf-nx[data-pic]{grid-template-columns:62px minmax(0,1fr) 30px;gap:10px}
+ .gf-np{width:62px;height:52px}
+ .gf-nt b{font-size:16px}
+}
+@media (max-width:767.98px){
+ .gf-ph .gf-h p{unicode-bidi:plaintext}
+ .gf-ph .gf-ex{padding:8px 16px 14px}
+ .gf-ph .gf-exh:has(.gf-pr){min-height:44px}
+ .gf-ph .gf-exh:has(.gf-pr)+.gf-chips{margin-top:4px}
+}
+@media (max-width:767.98px) and (max-height:820px){
+ .gf-ph .gf-hero{height:186px}
+ .gf-ph .gf-em{height:150px}
+}
+/* A short phone (a browser's bars take 100-150px): the same page, tighter, so the way on stays on the first screen. */
+@media (max-width:767.98px) and (max-height:700px){
+ .gf-ph .gf-hero{height:128px}
+ .gf-ph .gf-em{width:98px;height:104px}
+ .gf-ph .gf-glow{width:170px;height:170px;margin:-85px 0 0 -85px}
+ .gf-ph .gf-h h1{font-size:25px}
+ .gf-ph .gf-h p{margin-top:2px}
+ .gf-ph .gf-tiles{margin-top:12px}
+ .gf-ph .gf-tile{padding:9px 6px 10px;gap:4px}
+ .gf-ph .gf-ex{margin-top:10px;padding:4px 14px 12px}
+ .gf-ph .gf-chips{gap:6px}
+ .gf-ph .gf-chip{padding:6px 10px}
+ .gf-ph .gf-chip b{font-size:14px}
+ .gf-ph .gf-btns{padding-top:12px}
+}
 /* Phone: less room above the emblem and between it and the title, so a page fits one screen. */
 @media (max-width:1023px){
  .gf-in{padding-top:max(env(safe-area-inset-top),8px)}
@@ -387,6 +437,8 @@ export function GlowFinish({
   words = [],
   wordsLang = "en-US",
   primary,
+  next,
+  home,
   practice,
   practiceText,
   side,
@@ -394,7 +446,7 @@ export function GlowFinish({
   big = false,
 }: GlowFinishProps) {
   const uid = useId().replace(/:/g, "");
-  const spark = useFeatures().rollouts.sparkIdentity;
+  const { sparkIdentity: spark, phoneVisual } = useFeatures().rollouts;
   const { locale, dir } = useLocale();
   const s = glowStrings(locale);
   const reduced = useReducedMotion() ?? false;
@@ -549,7 +601,13 @@ export function GlowFinish({
 
   if (!host) return null;
   return createPortal(
-    <div className="gf" dir={dir} role="dialog" aria-modal="true" aria-label={title}>
+    <div
+      className={phoneVisual ? "gf gf-ph" : "gf"}
+      dir={dir}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
       <style>{CSS}</style>
       <div className="gf-in">
         <div className="gf-hero">
@@ -737,9 +795,25 @@ export function GlowFinish({
         ) : null}
 
         <div className={`gf-btns gf-rise ${btnsOn ? "gf-on" : ""}`}>
-          <ActionLink action={primary} className="gf-pri">
-            {primary.label}
-          </ActionLink>
+          {phoneVisual && next ? (
+            <ActionLink action={primary} className="gf-pri gf-pn">
+              <span className="gf-lb">{primary.label}</span>
+              <span className="gf-nx" data-pic={next.picture ? "" : undefined}>
+                {next.picture ? <span className="gf-np">{next.picture}</span> : null}
+                <span className="gf-nt">
+                  <small dir="auto">{next.caption}</small>
+                  <b dir="ltr">{next.title}</b>
+                </span>
+                <svg viewBox="0 0 24 24" aria-hidden>
+                  <path d="M6 4.2c0-1.2 1.3-1.9 2.3-1.3l12 7.8c.9.6.9 2 0 2.6l-12 7.8c-1 .6-2.3-.1-2.3-1.3z" />
+                </svg>
+              </span>
+            </ActionLink>
+          ) : (
+            <ActionLink action={primary} className="gf-pri">
+              {primary.label}
+            </ActionLink>
+          )}
           {side ? (
             <ActionLink
               action={
@@ -766,6 +840,11 @@ export function GlowFinish({
             ) : null}
             {footer}
           </div>
+        ) : null}
+        {phoneVisual && home ? (
+          <ActionLink action={home} className={`gf-hm gf-rise ${btnsOn ? "gf-on" : ""}`}>
+            {home.label}
+          </ActionLink>
         ) : null}
       </div>
     </div>,

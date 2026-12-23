@@ -53,6 +53,8 @@ import { fetchFinishedVideoCount } from "@/lib/supabase/queries/video-finishes";
 import { fetchWordCardHints } from "@/lib/supabase/queries/word-hints";
 import { GuestGate } from "@/components/home-maps/guest-gate";
 import { HomeMaps } from "@/components/home-maps/home-maps";
+import { PhoneHomeSlot } from "@/components/phone-visual/home/home-slot";
+import { nextStory } from "@/lib/phone-visual/next-story";
 import { guestGateEpisode } from "@/lib/home-maps/guest-episode";
 import { loadSeriesMap } from "@/lib/home-maps/load";
 import { loadMapWordStops } from "@/lib/word-stops/load";
@@ -443,22 +445,50 @@ export default async function LearnHomePage({
     // The phone's Home as two maps (permission phoneTwoMaps), below 768px only: the page under it is
     // the same as ever from there up. A browser's very first visit has no day yet (no time zone), so it
     // gets the usual page once. The map's own read streams in with the day.
+    const finishedStoryIds = (initialProgress?.completions ?? [])
+      .filter((completion) => completion.mode === "stories")
+      .map((completion) => completion.lessonId);
+    const learnerMap = (userId: string) =>
+      loadSeriesMap({
+        userId,
+        locale: locale ?? null,
+        startingLevel: initialProgress?.startingLevel ?? null,
+        stories: storiesUnits,
+        finishedStoryIds,
+        videosOpen: features.rollouts.videoDictation,
+        stopsOpen: features.rollouts.mapStops,
+      });
+    const storyAfterDay = nextStory(storiesUnits, {
+      level: initialProgress?.startingLevel ?? 1,
+      finished: new Set(finishedStoryIds),
+      opensAll: isPremiumUser,
+    });
+    // The phone's new Home (permission phoneVisual) instead of the two maps: the words have their own tab.
+    const phoneVisualHome =
+      features.rollouts.phoneVisual && user && engagement && wordsFirstGroups ? (
+        <div className="md:hidden">
+          <PhoneHomeSlot
+            stream={engagement}
+            map={learnerMap(user.id)}
+            groups={wordsFirstGroups}
+            isPremiumUser={wordsAccess ? wordsAccess.premium : isPremiumUser}
+            story={storyAfterDay ? { id: storyAfterDay.id, title: storyAfterDay.title } : null}
+            toWords={params.map === "words"}
+            banners={banners}
+            footer={footer}
+          />
+        </div>
+      ) : null;
     const twoMaps =
-      features.rollouts.phoneTwoMaps && user && engagement && wordsFirstGroups ? (
+      !phoneVisualHome &&
+      features.rollouts.phoneTwoMaps &&
+      user &&
+      engagement &&
+      wordsFirstGroups ? (
         <div className="md:hidden">
           <HomeMaps
             stream={engagement}
-            map={loadSeriesMap({
-              userId: user.id,
-              locale: locale ?? null,
-              startingLevel: initialProgress?.startingLevel ?? null,
-              stories: storiesUnits,
-              finishedStoryIds: (initialProgress?.completions ?? [])
-                .filter((completion) => completion.mode === "stories")
-                .map((completion) => completion.lessonId),
-              videosOpen: features.rollouts.videoDictation,
-              stopsOpen: features.rollouts.mapStops,
-            })}
+            map={learnerMap(user.id)}
             groups={wordsFirstGroups}
             isPremiumUser={wordsAccess ? wordsAccess.premium : isPremiumUser}
             freeView={wordsAccess?.adminView ?? null}
@@ -520,7 +550,7 @@ export default async function LearnHomePage({
         </div>
       );
     }
-    const phoneMaps = twoMaps ?? guestMaps;
+    const phoneMaps = phoneVisualHome ?? twoMaps ?? guestMaps;
     const page = (
       <HomeCardsPage
         engagement={engagement}

@@ -191,7 +191,12 @@ export default async function LessonPage({
   // size="compact" is what makes it safe to keep on mobile here, unlike
   // that default pill — see ReportProblemButton's own doc comment.
   const reportProblemButton = user?.email ? (
-    <ReportProblemButton variant="floating" size="compact" />
+    <ReportProblemButton
+      variant="floating"
+      size="compact"
+      // Permission phoneVisual: a phone's lesson has it in its row of tools instead.
+      className="max-md:[body:has([data-phone-lesson])_&]:hidden"
+    />
   ) : null;
 
   // Admins can open any lesson regardless of the normal subscription gate
@@ -458,6 +463,7 @@ export default async function LessonPage({
           speakerVoiceMap={speakerVoiceMap}
           firstSentenceWordAudio={firstSentenceWordAudio}
           wordQuiz={wordQuiz}
+          canReport={Boolean(user?.email)}
           openerVariant={opener ? (opener.sentences ? "short" : "classic") : undefined}
           openerSkip={opener?.skip === true || germanOpenerSkip}
           // Today's taste story: its completion offers the full plan at 90% or more (see lib/hybrid).

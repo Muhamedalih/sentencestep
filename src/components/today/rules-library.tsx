@@ -11,7 +11,7 @@ import type { SupportLocale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
 
 /** The lesson of the day's new rule, started from the library; it comes back to the library when it ends. */
-const START_NEXT_RULE_HREF = "/learn/today/rule?daily=1&back=rules";
+export const START_NEXT_RULE_HREF = "/learn/today/rule?daily=1&back=rules";
 
 /** The cards of a unit: one column on a phone, up to four on a wide screen (the Stories grid has fewer, narrower ones). */
 const TILE_GRID = "grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4";

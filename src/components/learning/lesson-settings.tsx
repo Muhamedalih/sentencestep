@@ -33,6 +33,9 @@ import {
   usePronunciationSettings,
 } from "@/components/providers/pronunciation-settings-provider";
 import { usePhoneToolsLead } from "@/components/learning/phone-tools-lead";
+import { PvIcon } from "@/components/phone-visual/icons";
+import { usePhoneLesson } from "@/components/phone-visual/lesson/context";
+import phoneRowStyles from "@/components/phone-visual/lesson/lesson.module.css";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useTypingSoundSettings } from "@/components/providers/typing-sound-settings-provider";
@@ -41,6 +44,7 @@ import { useKeySoundTone } from "@/hooks/use-key-sound-tone";
 import { useTypingSound } from "@/hooks/use-typing-sound";
 import { LEARNER_SOUND_TONES, isLearnerSoundTone } from "@/lib/typing-sound-packs";
 import type { LearnerSoundTone } from "@/lib/typing-sound-packs";
+import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 import { cn } from "@/lib/utils";
 
 const SPEED_ICONS = [Rabbit, Turtle, Snail];
@@ -89,6 +93,8 @@ export const LessonSettings = forwardRef<
     touchReplay?: boolean;
     /** Only a sound button, visible on every screen (the opening lesson's «مشهدك»): no speed, no settings. */
     minimal?: boolean;
+    /** Permission phoneVisual on a phone: the settings button alone. The speed moves into the panel, and the replay button is the screen's own. */
+    compact?: boolean;
     /**
      * Permission listenFromHere: a «من موضعي» button beside the others (plays the
      * sentence from the word being typed) and a settings row that turns the
@@ -97,10 +103,22 @@ export const LessonSettings = forwardRef<
     fromHere?: { onPress: () => void; autoResume: boolean; onToggleAutoResume: () => void };
   }
 >(function LessonSettings(
-  { inputRef, className, touchReplay = true, minimal = false, fromHere, ...pronunciation },
+  {
+    inputRef,
+    className,
+    touchReplay = true,
+    minimal = false,
+    compact: compactProp = false,
+    fromHere,
+    ...pronunciation
+  },
   ref,
 ) {
-  const { t, dir } = useLocale();
+  // Permission phoneVisual, in the lesson's row above a phone's keyboard: the replay as a pill, the
+  // settings button at the row's end, and the panel opening upwards.
+  const phoneRow = Boolean(usePhoneLesson()?.slot);
+  const compact = compactProp || phoneRow;
+  const { t, dir, locale } = useLocale();
   const reducedMotion = useReducedMotion() ?? false;
   const { isActive, speedIndex, setSpeed } = usePronunciationSettings();
   const soundSettings = useTypingSoundSettings();
@@ -229,7 +247,10 @@ export const LessonSettings = forwardRef<
     tone ?? (isLearnerSoundTone(soundSettings.soundPack) ? soundSettings.soundPack : null);
 
   return (
-    <div ref={rootRef} className={cn("relative flex shrink-0 items-center gap-2", className)}>
+    <div
+      ref={rootRef}
+      className={cn(phoneRow ? "contents" : "relative flex shrink-0 items-center gap-2", className)}
+    >
       <PronunciationButton
         {...pronunciation}
         ref={pronunciationRef}
@@ -238,10 +259,25 @@ export const LessonSettings = forwardRef<
         onStatusChange={setStatus}
       />
 
+      {phoneRow && showReplay && (
+        <button
+          type="button"
+          className={phoneRowStyles.tool}
+          onMouseDown={keepInputFocus}
+          onClick={handleReplay}
+          disabled={status.loading}
+        >
+          <PvIcon name="replay" size={18} width={2} />
+          <span dir={locale === "ar" ? "rtl" : "ltr"}>
+            {phoneVisualStrings(locale).lesson.replay}
+          </span>
+        </button>
+      )}
+
       {/* Touch devices have no Shift key, so the replay and speed controls live
           on the screen itself (one tap each) instead of behind the gear. Fine
           pointers keep the original gear-only layout. */}
-      {showReplay && (touchReplay || minimal) && (
+      {showReplay && !compact && (touchReplay || minimal) && (
         <button
           type="button"
           onMouseDown={keepInputFocus}
@@ -268,7 +304,7 @@ export const LessonSettings = forwardRef<
           )}
         </button>
       )}
-      {fromHere && showReplay && !minimal && (
+      {fromHere && showReplay && !minimal && !compact && (
         <button
           type="button"
           onMouseDown={keepInputFocus}
@@ -293,7 +329,7 @@ export const LessonSettings = forwardRef<
           </span>
         </button>
       )}
-      {showSpeed && (
+      {showSpeed && !compact && (
         <button
           type="button"
           onMouseDown={keepInputFocus}
@@ -311,7 +347,9 @@ export const LessonSettings = forwardRef<
         </button>
       )}
 
-      {phoneUx && phoneToolsLead && !minimal && <div className="md:hidden">{phoneToolsLead}</div>}
+      {phoneUx && phoneToolsLead && !minimal && !compact && (
+        <div className="md:hidden">{phoneToolsLead}</div>
+      )}
 
       {hasAnyRow && (
         <button
@@ -324,25 +362,31 @@ export const LessonSettings = forwardRef<
           aria-label={t.lessonSettings.buttonLabel}
           title={t.lessonSettings.buttonLabel}
           className={cn(
+            phoneRow && phoneRowStyles.gear,
             "border-border/60 bg-background/85 text-muted-foreground relative flex size-9 shrink-0 items-center justify-center rounded-lg border shadow-sm backdrop-blur-md pointer-coarse:size-12",
             phoneUx && "max-md:size-11 max-md:pointer-coarse:size-11",
-            !showKeySounds && !showAutoResume && "pointer-coarse:hidden",
+            !showKeySounds && !showAutoResume && !compact && "pointer-coarse:hidden",
+            compact && "border-0 bg-transparent shadow-none backdrop-blur-none",
             "transition-[transform,box-shadow,border-color,color] duration-200 ease-out",
             "hover:border-border hover:text-foreground hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.97]",
             "focus-visible:ring-ring focus-visible:ring-offset-background outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
             isOpen && "border-[var(--lesson-primary)]/60 text-[var(--lesson-icon)]",
           )}
         >
-          <Settings
-            className={cn(
-              "size-[18px] transition-transform duration-300 ease-out",
-              isOpen && "rotate-45",
-            )}
-            aria-hidden="true"
-          />
+          {phoneRow ? (
+            <PvIcon name="gear" size={22} />
+          ) : (
+            <Settings
+              className={cn(
+                "size-[18px] transition-transform duration-300 ease-out",
+                isOpen && "rotate-45",
+              )}
+              aria-hidden="true"
+            />
+          )}
           {/* The old speaker button's "something is playing" cue, kept as a
               small corner dot now that the speaker itself lives in the panel. */}
-          {audioBusy && (
+          {audioBusy && !phoneRow && (
             <span aria-hidden="true" className="absolute -end-1 -top-1 flex size-2.5">
               <span
                 className={cn(
@@ -370,7 +414,12 @@ export const LessonSettings = forwardRef<
             // A fixed width capped to the viewport; anchored to the button's
             // right edge and growing leftward, where there is always room
             // (the controls sit at the right end of the sentence column).
-            className="border-border bg-card text-card-foreground absolute top-full right-0 z-50 mt-2 w-[21rem] max-w-[calc(100vw-1.5rem)] origin-top-right rounded-2xl border p-1.5 shadow-2xl"
+            className={cn(
+              "border-border bg-card text-card-foreground absolute z-50 w-[21rem] max-w-[calc(100vw-1.5rem)] rounded-2xl border p-1.5 shadow-2xl",
+              phoneRow
+                ? "right-2 bottom-full mb-1 max-h-[calc(var(--app-h,100svh)-72px)] origin-bottom-right overflow-y-auto"
+                : "top-full right-0 mt-2 origin-top-right",
+            )}
           >
             <div dir={dir}>
               <p className="text-muted-foreground px-3 pt-2 pb-1 text-xs font-semibold tracking-wide uppercase">
@@ -380,7 +429,7 @@ export const LessonSettings = forwardRef<
               <div className="divide-border/60 flex flex-col divide-y">
                 {showSpeed && (
                   <SettingRow
-                    className="pointer-coarse:hidden"
+                    className={compact ? undefined : "pointer-coarse:hidden"}
                     icon={<SpeedIcon className="size-[18px]" aria-hidden="true" />}
                     title={t.lessonSettings.speedTitle}
                     description={t.lessonSettings.speedDescription}
