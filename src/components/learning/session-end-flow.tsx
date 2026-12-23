@@ -183,7 +183,11 @@ export function SessionEndFlow({
   const extra: SessionEndExtra | null = next
     ? { href: `/learn/${next.mode}/${next.id}`, locked: false }
     : data && nextLessonLocked && nextLesson
-      ? { href: `/learn/${nextLesson.mode}/${nextLesson.id}`, locked: true }
+      ? {
+          href: `/learn/${nextLesson.mode}/${nextLesson.id}`,
+          locked: true,
+          title: nextLesson.title,
+        }
       : null;
 
   // Permission glowFinish: «لحظة التوهّج», the one finish page of every section.
@@ -230,6 +234,7 @@ export function SessionEndFlow({
                   ? t.sessionEnd.extraLessonLocked
                   : (next?.title ?? t.sessionEnd.extraLessonLocked),
                 href: extra.href,
+                lockedTitle: extra.locked ? extra.title : undefined,
                 onClick: () => handleAction(extra.locked ? "locked_lesson" : "extra_lesson"),
               }
             : { label: t.sessionEnd.finish, href: "/learn", onClick: () => handleAction("finish") }

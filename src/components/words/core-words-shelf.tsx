@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check, Lock } from "lucide-react";
 
 import { useLocale } from "@/components/providers/locale-provider";
+import { lockedPress } from "@/lib/billing/locked-press";
 import { difficultyForLevel, tierLabel, tierSupportLabel } from "@/lib/levels";
 import { CORE_LEVELS, CORE_SET_SIZE } from "@/lib/word-bank/core-sets";
 import type { CoreLevel } from "@/lib/word-bank/core-sets";
@@ -125,6 +126,11 @@ export function CoreWordsShelf({
             <li key={set.n} className="min-w-0">
               <Link
                 href={`/learn/words/set/${set.n}`}
+                {...lockedPress(
+                  locked,
+                  `/learn/words/set/${set.n}`,
+                  s.setAria.replace("{n}", String(set.n)),
+                )}
                 prefetch={false}
                 aria-label={s.setAria.replace("{n}", String(set.n))}
                 className={cn(

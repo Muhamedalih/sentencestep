@@ -10,13 +10,14 @@ import { isAdmin } from "@/lib/admin/access";
 import { isGermanOpen } from "@/lib/learn-language-server";
 import { isGermanPassage } from "@/lib/passages/german-twin";
 import type { SeriesAsk } from "@/components/passages/series-stage-props";
-import { trackPaywallViewed } from "@/lib/analytics/paywall";
+import { LockedOffer } from "@/components/billing/locked-offer";
 import { track } from "@/lib/analytics/track";
 import { hasPremiumAccess } from "@/lib/billing/access";
 import { getFromMonthlyPrice } from "@/lib/billing/from-price";
 import { getGateLean } from "@/lib/billing/gate-lean-queries";
 import { getGatePay } from "@/lib/billing/gate-pay";
 import { getGateProgress } from "@/lib/billing/gate-progress";
+import { getLockOffer } from "@/lib/billing/lock-offer";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { isLearnerViewOn } from "@/lib/hybrid/learner-view";
 import { viewerTaste } from "@/lib/hybrid/viewer";
@@ -137,13 +138,31 @@ export default async function PassageReaderPage({
     : null;
   const tasteOpen = Boolean(taste?.picks.passageIsTaste && taste.picks.passage?.id === passage.id);
   if (!canOpenPassage(passage, canOpenPremium, tasteOpen ? passage.id : null)) {
+    // The same offer as the pop-up a press on the locked card opens (permission subscribePopupV2).
+    const offer = await getLockOffer(`/learn/passages/${passage.id}`, {
+      kind: "passage",
+      passageId: passage.id,
+    });
+    if (offer) {
+      return (
+        <div className="lesson-shell bg-background text-foreground min-h-svh w-full">
+          <div className="mx-auto flex min-h-svh max-w-5xl flex-col justify-center px-4 py-8 sm:px-6">
+            <LockedOffer
+              data={offer}
+              kind="passage"
+              title={passage.title}
+              backHref="/learn/passages"
+            />
+          </div>
+        </div>
+      );
+    }
     const [fromPrice, figures, pay, progress, lean] = await Promise.all([
       getFromMonthlyPrice(),
       getGateFigures(locale),
       getGatePay(),
       getGateProgress(),
       getGateLean(locale),
-      trackPaywallViewed({ kind: "passage", passageId: passage.id }),
     ]);
     return (
       <div className="lesson-shell bg-background text-foreground min-h-svh w-full">

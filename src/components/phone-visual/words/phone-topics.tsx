@@ -124,6 +124,7 @@ export function PhoneTopics({
             <PvCard
               key={group.id}
               href={hrefOf(group.id)}
+              upgradeTitle={locked ? group.title : undefined}
               picture={
                 <TopicPicture
                   topic={{

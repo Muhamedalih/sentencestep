@@ -8,6 +8,7 @@ import type { UpgradeModalRequest } from "@/components/billing/upgrade-modal";
 import { taskName } from "@/components/home-cards/episode-corner";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
+import { lockedPress } from "@/lib/billing/locked-press";
 import { EPISODE_LOCK_SOURCE } from "@/lib/premium-strip/source";
 import { taskCopy } from "@/components/today/task-copy";
 import type { DailyQuestsPayload } from "@/lib/features/quests";
@@ -169,6 +170,7 @@ function SeriesPath({
           <span key={stop.href}>
             <Link
               href={stop.href}
+              {...lockedPress(!opensAll && !stop.isFree, stop.href, stop.title)}
               prefetch={false}
               className={styles.stop}
               data-state={state}

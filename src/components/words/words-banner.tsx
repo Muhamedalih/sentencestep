@@ -8,6 +8,7 @@ import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { CountUp } from "@/components/words/count-up";
 import { useWordProgress } from "@/hooks/use-word-progress";
+import { lockedPress } from "@/lib/billing/locked-press";
 import { SPINE_TEXT, spineColor } from "@/lib/words-banner/colors";
 import { wordsBannerStrings } from "@/lib/words-banner/strings";
 import { summarizeBanner, type BannerTopic } from "@/lib/words-banner/summary";
@@ -104,6 +105,9 @@ export function WordsBanner({
 
   const topicHref = (id: string) =>
     rollouts.wordLadder ? `/learn/word-lists/${id}` : `/learn/word-lists/${id}/words`;
+
+  const lockedTopic = (id: string) =>
+    !isPremiumUser && groups.find((one) => one.id === id)?.isFree === false;
 
   const nameOf = (id: string) => {
     const group = groups.find((one) => one.id === id);
@@ -207,6 +211,7 @@ export function WordsBanner({
                 topic={topic}
                 lean={topic.id === summary.leanId}
                 href={topicHref(topic.id)}
+                locked={lockedTopic(topic.id)}
                 label={s.spineTitle(topic.supportTitle, topic.done, topic.total)}
                 reducedMotion={reducedMotion}
               />
@@ -230,6 +235,7 @@ function Book({
   lean = false,
   lively = false,
   href,
+  locked = false,
   label,
   reducedMotion,
 }: {
@@ -240,6 +246,8 @@ function Book({
   /** The German Home's taller, swaying book; a topic not begun is shown a shade darker. */
   lively?: boolean;
   href?: string;
+  /** Behind Premium for this learner: pressing the book opens the subscribe pop-up. */
+  locked?: boolean;
   label?: string;
   reducedMotion: boolean;
 }) {
@@ -287,6 +295,7 @@ function Book({
       {topic && href && (
         <Link
           href={href}
+          {...lockedPress(locked, `/learn/word-lists/${topic.id}`, topic.title)}
           prefetch={false}
           title={label}
           aria-label={label}

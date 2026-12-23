@@ -8,6 +8,7 @@ import { iconForGroup } from "@/components/app/word-group-card";
 import { MasteryRankBadge } from "@/components/words/mastery-rank-badge";
 import { MasteryRing } from "@/components/words/mastery-ring";
 import { useLocale } from "@/components/providers/locale-provider";
+import { lockedPress } from "@/lib/billing/locked-press";
 import { difficultyForLevel } from "@/lib/levels";
 import { fadeInUp } from "@/lib/motion";
 import { TIER_TEXT_CLASS } from "@/lib/tier-colors";
@@ -60,6 +61,7 @@ export function WordTopicCard({
     <motion.div variants={fadeInUp}>
       <Link
         href={href}
+        {...lockedPress(locked, href, group.title)}
         className={cn(
           "border-border/60 bg-card hover:border-primary/40 focus-visible:ring-ring focus-visible:ring-offset-background group flex items-center gap-4 rounded-2xl border p-4 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
           locked && "opacity-80",

@@ -18,7 +18,7 @@ import {
   watchFinish,
 } from "@/lib/billing/popup-schedule";
 import type { FinishWatch, PopupMoment } from "@/lib/billing/popup-schedule";
-import type { UpgradeModalData } from "@/lib/billing/upgrade-modal-actions";
+import type { UpgradeModalData } from "@/lib/billing/upgrade-modal-data";
 import { afterInstallInvite } from "@/lib/install-app/entry-hold";
 import { streakFlameOnScreen } from "@/lib/streak-flame/signal";
 

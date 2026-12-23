@@ -8,7 +8,7 @@ import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { guestStillInIntro } from "@/lib/billing/guest-intro";
 import { LESSON_FINISHED_EVENT } from "@/lib/billing/lesson-finished";
 import { afterInstallInvite } from "@/lib/install-app/entry-hold";
-import type { UpgradeModalData } from "@/lib/billing/upgrade-modal-actions";
+import type { UpgradeModalData } from "@/lib/billing/upgrade-modal-data";
 
 function read(key: string): boolean {
   try {

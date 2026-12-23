@@ -10,6 +10,7 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { useSharedProgress } from "@/components/providers/progress-provider";
 import { TopicPicture } from "@/components/words/map/map-parts";
 import { useWordProgress } from "@/hooks/use-word-progress";
+import { lockedPress } from "@/lib/billing/locked-press";
 import { MAP_LEVELS, mapLevel, type MapLevel } from "@/lib/home-maps/model";
 import { homeMapsStrings } from "@/lib/home-maps/strings";
 import { cefrLevelCode } from "@/lib/levels";
@@ -287,6 +288,7 @@ function Topic({
             <span key={part.number}>
               <Link
                 href={partHref(group.id, part.number)}
+                {...lockedPress(locked, `/learn/word-lists/${group.id}`, group.title)}
                 prefetch={false}
                 className={styles.node}
                 data-off={quiet ? "" : undefined}
