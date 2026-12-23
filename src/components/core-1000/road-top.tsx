@@ -10,14 +10,15 @@ import { LevelInfo, LevelTabs, WithLevels } from "@/components/road-jump/levels"
 import type { RoadJumps } from "@/components/road-jump/use-road-jumps";
 import { stagePartTones } from "@/components/words/word-cover-scenes-stages";
 import { CORE, type CoreSet } from "@/lib/core-1000/model";
-import { BOX_STAGES, boxOfStage, type RoadBox, type RoadPlace } from "@/lib/core-1000/one-road";
+import { boxOfStage, firstOfBox, type RoadBox, type RoadPlace } from "@/lib/core-1000/one-road";
 import { wordsPathStrings } from "@/lib/home-maps/path-strings";
 import { homeMapsStrings } from "@/lib/home-maps/strings";
-import { cefrLevelCode } from "@/lib/levels";
+import { roadLevelCode } from "@/lib/levels";
 import { stagesBefore } from "@/lib/road-jump/place";
 import { jumpStrings } from "@/lib/road-jump/strings";
 
 import { useRoadView } from "./use-road-view";
+import { useWordsRoad } from "./use-words-road";
 import { useRoadStrings } from "./use-road-strings";
 import "./words-road-pin.css";
 import styles from "./words-road.module.css";
@@ -56,7 +57,7 @@ export function RoadTop({
   parts: readonly TopPart[];
   /** Stages counted for the learner. */
   passed: number;
-  /** Permission wordsJumps: the three levels stand on top, and no menu opens. */
+  /** Permission wordsJumps: the levels stand on top, and no menu opens. */
   jumps: RoadJumps;
   /** The topic to go on with after the stages. */
   after: string | null;
@@ -66,6 +67,7 @@ export function RoadTop({
   registerToMine: (toMine: () => void) => void;
 }) {
   const { locale } = useLocale();
+  const wordsRoad = useWordsRoad();
   const s = homeMapsStrings(locale);
   const r = useRoadStrings();
   const p = wordsPathStrings(locale);
@@ -89,8 +91,8 @@ export function RoadTop({
     return () => document.removeEventListener("keydown", key);
   }, [menu]);
 
-  const stageN = mine?.stage ?? CORE.length;
-  const own = boxOfStage(stageN);
+  const stageN = mine?.stage ?? wordsRoad.last;
+  const own = boxOfStage(stageN, wordsRoad);
   const minePart = mine ? CORE[mine.stage - 1]!.parts[mine.part - 1]! : null;
   const partName = (stage: number, part: number) => {
     const one = CORE[stage - 1]!.parts[part - 1]!;
@@ -98,7 +100,7 @@ export function RoadTop({
   };
 
   // Jumped over inside the learner's own level: what they chose to start from is not a jump.
-  const jumped = jumps.open ? Math.max(0, passed - stagesBefore(own)) * 100 : 0;
+  const jumped = jumps.open ? Math.max(0, passed - stagesBefore(own, wordsRoad)) * 100 : 0;
 
   const books = parts
     .map((one) => ({
@@ -110,7 +112,7 @@ export function RoadTop({
 
   const seen =
     parts.find((one) => `${one.stage}-${one.part}` === seenKey) ??
-    parts.find((one) => !jumps.open || boxOfStage(one.stage) === jumps.view)!;
+    parts.find((one) => !jumps.open || boxOfStage(one.stage, wordsRoad) === jumps.view)!;
   const seenAfter = seenKey === "after";
   const known = seen.places.every((spot) => spot.state === "done" || spot.state === "skip");
   const seenState = known
@@ -126,7 +128,7 @@ export function RoadTop({
   const toLevel = (box: RoadBox) => {
     setMenu(false);
     if (box === own) return toMine();
-    const line = root?.querySelector(`[data-wr-stage="${BOX_STAGES[box][0]}"]`);
+    const line = root?.querySelector(`[data-wr-stage="${firstOfBox(box, wordsRoad)}"]`);
     if (!line) return;
     window.scrollTo({
       top: line.getBoundingClientRect().top + window.scrollY - 70,
@@ -136,17 +138,17 @@ export function RoadTop({
 
   const chip = (box: RoadBox) =>
     jumps.open ? (
-      <b className={`${mapStyles.duoChip} ${styles.level}`}>{cefrLevelCode(box)}</b>
+      <b className={`${mapStyles.duoChip} ${styles.level}`}>{roadLevelCode(box)}</b>
     ) : (
       <button
         type="button"
         className={mapStyles.duoChip}
         aria-haspopup="true"
         aria-expanded={menu}
-        aria-label={`${s.pickLevel}: ${cefrLevelCode(box)}`}
+        aria-label={`${s.pickLevel}: ${roadLevelCode(box)}`}
         onClick={() => setMenu((was) => !was)}
       >
-        {cefrLevelCode(box)}
+        {roadLevelCode(box)}
         <MapIcon name="down" size={12} />
       </button>
     );
@@ -189,9 +191,9 @@ export function RoadTop({
                     {!jumps.open && chip(own)}
                     <span>
                       {!jumps.open
-                        ? r.stageOf(stageN, CORE.length)
+                        ? r.stageOf(stageN, wordsRoad.last)
                         : mine
-                          ? `${r.stageOf(stageN, CORE.length)} · ${ar ? CORE[stageN - 1]!.titleAr : CORE[stageN - 1]!.title}`
+                          ? `${r.stageOf(stageN, wordsRoad.last)} · ${ar ? CORE[stageN - 1]!.titleAr : CORE[stageN - 1]!.title}`
                           : j.topics}
                     </span>
                   </div>
@@ -233,7 +235,7 @@ export function RoadTop({
           {jumps.notice}
         </div>
         <div className={styles.slim} dir={dir} aria-hidden={!slim}>
-          {chip(boxOfStage(seen.stage))}
+          {chip(boxOfStage(seen.stage, wordsRoad))}
           <span>
             {seenAfter
               ? j.afterTitle
@@ -245,15 +247,17 @@ export function RoadTop({
           <>
             <div className={styles.menuVeil} onClick={() => setMenu(false)} aria-hidden="true" />
             <div className={styles.menu} data-slim={slim ? "" : undefined} dir={dir}>
-              {([1, 2, 3] as const).map((box) => (
+              {wordsRoad.levels.map((box) => (
                 <button
                   key={box}
                   type="button"
                   aria-current={box === own ? "true" : undefined}
                   onClick={() => toLevel(box)}
                 >
-                  <bdi dir="ltr">{cefrLevelCode(box)}</bdi>
-                  <small>{box === own ? r.box.here : r.fromStage(BOX_STAGES[box][0]!)}</small>
+                  <bdi dir="ltr">{roadLevelCode(box)}</bdi>
+                  <small>
+                    {box === own ? r.box.here : r.fromStage(firstOfBox(box, wordsRoad))}
+                  </small>
                 </button>
               ))}
               {more(() => setMenu(false))}
@@ -269,7 +273,7 @@ export function RoadTop({
           data-back-to-mine=""
           onClick={() => jumps.setView(jumps.own)}
         >
-          <WithLevels text={j.backTo(cefrLevelCode(jumps.own))} />
+          <WithLevels text={j.backTo(roadLevelCode(jumps.own))} />
         </button>
       )}
       {mine && away && !elsewhere && (

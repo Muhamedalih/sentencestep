@@ -9,6 +9,9 @@ const few = (n: number, one: string, two: string, some: string, many: string) =>
 
 const AR = {
   levelNames: { 1: "المبتدئ", 2: "المتوسط", 3: "المتقدم" },
+  sources: "مصادر قوائم الكلمات",
+  /** Their names once C1 stands after B2 (permission wordsLongRoad). */
+  fourLevelNames: { 1: "المبتدئ", 2: "المتوسط", 3: "فوق المتوسط", 4: "المتقدم" },
   levels: "المستويات",
   youAreHere: "موضعك هنا",
   stage: (n: number) => `المرحلة ${n}`,
@@ -80,6 +83,8 @@ export type JumpStrings = typeof AR;
 
 const EN: JumpStrings = {
   levelNames: { 1: "Beginner", 2: "Intermediate", 3: "Advanced" },
+  sources: "Word list sources",
+  fourLevelNames: { 1: "Beginner", 2: "Intermediate", 3: "Upper intermediate", 4: "Advanced" },
   levels: "Levels",
   youAreHere: "you are here",
   stage: (n) => `Stage ${n}`,
@@ -132,6 +137,10 @@ const EN: JumpStrings = {
   premiumNote: "The first two stages of A1–A2 are free for everyone; Premium opens the rest.",
   paidStage: "This stage is for subscribers. Your free station is in another stage.",
 };
+
+/** A level's name on a road of three or four levels. */
+export const levelName = (j: JumpStrings, level: 1 | 2 | 3 | 4, levels: number): string =>
+  levels > 3 || level === 4 ? j.fourLevelNames[level] : j.levelNames[level];
 
 export function jumpStrings(locale: SupportLocale | null | undefined): JumpStrings {
   return locale === "ar" ? AR : EN;

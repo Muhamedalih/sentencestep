@@ -55,6 +55,7 @@ import { fetchWordProgress } from "@/lib/supabase/queries/word-progress";
 import { fetchLessonSentenceStats } from "@/lib/supabase/queries/content";
 import { knownCoreWords } from "@/lib/core-1000/model";
 import { learnedOnRoad } from "@/lib/core-1000/one-road";
+import { getWordsRoad } from "@/lib/core-1000/road-server";
 import { lessonTotals } from "@/lib/progress/honest-numbers";
 import { getWordGroupSummaries } from "@/lib/word-lists";
 import { getLocale } from "@/lib/i18n/get-locale";
@@ -268,7 +269,8 @@ export default async function SettingsPage({
       if (!rolloutAccess.phoneVisual) return wide;
       // Permission phoneVisual: a phone's profile has its own look. Its extra numbers are read only here,
       // and each is counted the way Home counts it, so the two never disagree.
-      const [progress, videos, topics] = await Promise.all([
+      const [road, progress, videos, topics] = await Promise.all([
+        getWordsRoad(),
         fetchUserProgress(user.id),
         fetchFinishedVideoCount(user.id),
         getWordGroupSummaries(locale ?? undefined).catch(() => []),
@@ -305,7 +307,7 @@ export default async function SettingsPage({
                       ),
                     ).sentences
                   : null,
-                words: learnedOnRoad(known, knownCoreWords(known, 0), topics),
+                words: learnedOnRoad(known, knownCoreWords(known, 0, road), topics, road),
               }}
               editExtras={editExtras}
             />

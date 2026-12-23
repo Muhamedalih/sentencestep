@@ -8,6 +8,7 @@ import { FreeStartEnd } from "@/components/core-1000/free-start";
 import { useAttemptLog } from "@/components/core-1000/use-attempt-log";
 import { useCorePassed } from "@/components/core-1000/use-core-progress";
 import { DESK_HREF, useWide } from "@/components/core-1000/use-words-home";
+import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { LadderRound } from "@/components/words/ladder/ladder-round";
@@ -59,6 +60,7 @@ export function CoreSetRound({
   const isLoaded = progress.isLoaded && passedOrNull !== null;
   // One road (permission wordsOneRoad): on a phone the round leads back to the words map, where the road is.
   const { rollouts } = useFeatures();
+  const wordsRoad = useWordsRoad();
   const [toMap, setToMap] = useState(false);
   useEffect(() => {
     setToMap(rollouts.wordsOneRoad && window.matchMedia("(max-width: 767px)").matches);
@@ -92,7 +94,7 @@ export function CoreSetRound({
   // The round's words, fixed once the progress is read.
   const fixed = useRef<LadderWord[] | null>(null);
   if (isLoaded && set && fixed.current === null) {
-    const known = knownCoreWords(new Set(completedWordIds), passed);
+    const known = knownCoreWords(new Set(completedWordIds), passed, wordsRoad);
     const ids = new Set(set.words.map((word) => word.id));
     const inSet = words.filter((word) => ids.has(word.id));
     const fresh = inSet.filter((word) => !known.has(word.id));
@@ -107,14 +109,14 @@ export function CoreSetRound({
 
   const next = useMemo(() => {
     if (!stage || !set) return null;
-    const known = knownCoreWords(completed, passed);
+    const known = knownCoreWords(completed, passed, wordsRoad);
     for (const word of roundWords ?? []) known.add(word.id);
     const views = stageSets(stage, completed, known, false);
     // A smaller round left words of this set: they come next, on this same set.
     const same = views.find((view) => view.set === set && view.fresh.length > 0);
     if (same) return same;
     return views.find((view) => view.fresh.length > 0 && view.set !== set) ?? null;
-  }, [stage, set, completed, roundWords, passed]);
+  }, [stage, set, completed, roundWords, passed, wordsRoad]);
 
   // A set that does not exist (a hand-made link) goes back to the road.
   useEffect(() => {
@@ -135,7 +137,7 @@ export function CoreSetRound({
 
   const inPart = stage.parts[part - 1]!.sets.flatMap((one) => one.words);
   const roundIds = new Set(roundWords.map((word) => word.id));
-  const knownNow = knownCoreWords(completed, passed);
+  const knownNow = knownCoreWords(completed, passed, wordsRoad);
   const knownAfter = new Set([...knownNow, ...roundIds]);
   const doneOutside = inPart.filter(
     (word) => !roundIds.has(word.id) && knownNow.has(word.id),

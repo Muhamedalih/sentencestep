@@ -1,3 +1,5 @@
+import { JUMP_BANK_NEXT } from "./bank-next";
+
 /**
  * The hand-checked questions of the road's jumps (permission wordsJumps), by stage of the words road. The
  * words themselves come from the road (questions.ts); here is what needs a person's eye: grammar with one
@@ -23,7 +25,7 @@ export interface JumpStageBank {
   write: readonly JumpWriteRow[];
 }
 
-/** Index 0 is stage 1. */
+/** Index 0 is stage 1. Stages 11 to 30 are in bank-next.ts. */
 export const JUMP_BANK: readonly JumpStageBank[] = [
   {
     grammar: [
@@ -1002,4 +1004,5 @@ export const JUMP_BANK: readonly JumpStageBank[] = [
       ["I told you we'd lose money.", "قلت لك إننا سنخسر مالاً."],
     ],
   },
+  ...JUMP_BANK_NEXT,
 ];

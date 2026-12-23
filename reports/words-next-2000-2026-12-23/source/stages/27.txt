@@ -1,0 +1,138 @@
+accountability|Voters want more ___ from their leaders.|مساءلة.|يريد الناخبون مزيداً من المساءلة لقادتهم.|Rendición de cuentas.|Hesap verebilirlik.
+autonomy|The region has its own parliament and wide ___.|حكم ذاتيّ، استقلاليّة.|للإقليم برلمانه الخاص وحكم ذاتي واسع.|Autonomía.|Özerklik.
+sovereignty|The island is a matter of national ___.|سيادة.|الجزيرة مسألة سيادة وطنية.|Soberanía.|Egemenlik.
+coalition|Two small parties joined the ___ government.|ائتلاف.|انضم حزبان صغيران إلى حكومة الائتلاف.|Coalición.|Koalisyon.
+dissent|The regime does not tolerate any ___.|معارضة في الرأي.|لا يتسامح النظام مع أي معارضة في الرأي.|Disidencia.|Muhalefet, görüş ayrılığı.
+diplomacy|The crisis was solved by ___, not by force.|دبلوماسيّة.|حُلّت الأزمة بالدبلوماسية لا بالقوة.|Diplomacia.|Diplomasi.
+ideology|The two leaders share the same political ___.|أيديولوجيا، عقيدة سياسيّة.|يتشارك الزعيمان العقيدة السياسية نفسها.|Ideología.|İdeoloji.
+bureaucratic|Getting a permit is a slow, ___ process.|بيروقراطيّ.|الحصول على تصريح عملية بيروقراطية بطيئة.|Burocrático.|Bürokratik.
+faction|One ___ of the party wants a new leader.|فصيل، جناح في حزب.|يريد أحد أجنحة الحزب زعيماً جديداً.|Facción.|Hizip.
+succession|The ___ to the throne passed to his nephew.|خلافة، تعاقب على منصب.|انتقلت خلافة العرش إلى ابن أخيه.|Sucesión.|Halefiyet, tahta geçme.
+oversee|She was hired to ___ the building of the stadium.|يشرف على مشروع كبير.|وُظّفت لتشرف على بناء الملعب.|Supervisar (una obra).|Nezaret etmek.
+upheaval|The country went through years of political ___.|اضطراب وتغيّر عنيف.|مرّت البلاد بسنوات من الاضطراب السياسي العنيف.|Agitación, convulsión.|Büyük çalkantı.
+turmoil|The markets were in ___ after the vote.|هيجان وفوضى.|عمّت الأسواق فوضى بعد التصويت.|Confusión, caos.|Kargaşa.
+predecessor|She is more popular than her ___.|سَلَف في منصب.|هي أكثر شعبية من سلفها في المنصب.|Predecesor.|Selef, önceki.
+domination|The people rose up against foreign ___.|هيمنة.|ثار الناس على الهيمنة الأجنبية.|Dominación.|Tahakküm.
+legacy|The old president left a ___ of peace.|إرث يتركه شخص.|ترك الرئيس السابق إرثاً من السلام.|Legado.|Miras (bırakılan).
+authoritative|This is the most ___ book on the subject.|مرجعيّ موثوق.|هذا أهم كتاب مرجعي موثوق في هذا الموضوع.|Autorizado, de referencia.|Güvenilir, otorite sayılan.
+conquest|The ___ of the city took three weeks.|فتح بالقوّة، استيلاء.|استغرق الاستيلاء على المدينة ثلاثة أسابيع.|Conquista.|Fetih.
+defy|Few people dared to ___ the king's orders.|يتحدّى سلطة أو أمراً.|قليلون تجرّؤوا على تحدي أوامر الملك.|Desafiar.|Karşı gelmek, meydan okumak.
+overthrow|The generals planned to ___ the government.|يُطيح بـ.|خطط الجنرالات للإطاحة بالحكومة.|Derrocar.|Devirmek.
+tyranny|They fled their homeland to escape ___.|طغيان.|فرّوا من وطنهم هرباً من الطغيان.|Tiranía.|Zorbalık, tiranlık.
+privileged|Only a ___ few could afford a university education.|صاحب امتيازات.|لم يكن يقدر على التعليم الجامعي إلا قلة من أصحاب الامتيازات.|Privilegiado.|Ayrıcalıklı.
+contested|The border between them is still ___.|متنازَع عليه.|لا تزال الحدود بينهما متنازعاً عليها.|Disputado.|İhtilaflı.
+demise|Bad management led to the ___ of the airline.|زوال، نهاية.|أدّت الإدارة السيئة إلى زوال شركة الطيران.|Desaparición, fin.|Son, çöküş.
+outrage|The judge's decision caused public ___.|سخط عارم.|أثار قرار القاضي سخطاً عارماً بين الناس.|Indignación.|Büyük öfke, infial.
+jurisdiction|This crime is outside the court's ___.|اختصاص قضائيّ.|تقع هذه الجريمة خارج الاختصاص القضائي للمحكمة.|Jurisdicción.|Yargı yetkisi.
+compliance|The factory was checked for ___ with safety rules.|امتثال للقواعد والأنظمة.|فُحص المصنع للتأكد من امتثاله لقواعد السلامة.|Cumplimiento.|Uygunluk, uyum.
+comply|Shops that don't ___ with the law will be fined.|يمتثل لأمر أو قانون.|ستُغرّم المتاجر التي لا تمتثل للقانون.|Cumplir (una norma).|(Kurala) uymak.
+implicate|The letters ___ two senators in the fraud.|يُثبت تورّط شخص.|تُثبت الرسائل تورط عضوين من مجلس الشيوخ في الاحتيال.|Implicar.|Karıştığını göstermek.
+convict|There was not enough evidence to ___ him.|يُدين في محكمة.|لم تكن الأدلة كافية لإدانته في المحكمة.|Condenar (declarar culpable).|Mahkûm etmek.
+verdict|The jury reached its ___ in two hours.|حكم هيئة المحكمة.|توصلت هيئة المحلفين إلى حكمها خلال ساعتين.|Veredicto.|Jüri kararı.
+testimony|Her ___ helped to free an innocent man.|شهادة أمام المحكمة.|ساعدت شهادتها أمام المحكمة على إطلاق سراح رجل بريء.|Testimonio.|Tanıklık, ifade.
+clause|Read every ___ before you sign the contract.|بند في عقد.|اقرأ كل بند قبل أن توقّع العقد.|Cláusula.|Madde, hüküm.
+liability|The hotel denied any ___ for the stolen jewels.|مسؤوليّة قانونيّة.|أنكر الفندق أي مسؤولية قانونية عن المجوهرات المسروقة.|Responsabilidad legal.|Hukuki sorumluluk.
+negligent|The court decided that the driver had been ___.|مقصّر قانوناً.|قررت المحكمة أن السائق كان مقصّراً.|Negligente.|İhmalkâr.
+injustice|She spent her life fighting ___.|ظُلم.|قضت حياتها في محاربة الظلم.|Injusticia.|Adaletsizlik.
+forfeit|If you cancel now, you will ___ your deposit.|يخسر حقّاً عقاباً له.|إذا ألغيت الآن فستخسر عربونك.|Perder (un derecho).|(Hakkını) kaybetmek.
+bribery|Three officials were charged with ___.|جريمة الرشوة.|وُجّهت إلى ثلاثة مسؤولين تهمة الرشوة.|Soborno (delito).|Rüşvetçilik.
+extortion|The gang made its money through ___ and theft.|ابتزاز.|كانت العصابة تجني مالها من الابتزاز والسرقة.|Extorsión.|Haraç alma, şantaj.
+juvenile|He was sent to a ___ prison at sixteen.|خاصّ بالأحداث (القاصرين).|أُرسل إلى سجن للأحداث وهو في السادسة عشرة.|Juvenil, de menores.|Çocuk (suçlulara ait).
+confinement|The prisoner spent a month in solitary ___.|حبس، احتجاز.|قضى السجين شهراً في الحبس الانفرادي.|Confinamiento.|Kapatılma, hapis.
+exploitation|The new law protects workers from ___.|استغلال.|يحمي القانون الجديد العمال من الاستغلال.|Explotación.|Sömürü.
+forensic|___ tests showed whose blood was on the knife.|جنائيّ (فحص).|أظهرت الفحوص الجنائية لمن الدم الذي على السكين.|Forense.|Adli (inceleme).
+harassment|She reported her boss for sexual ___.|تحرّش، مضايقة.|أبلغت عن مديرها بتهمة التحرش الجنسي.|Acoso.|Taciz.
+persecution|They left the country because of religious ___.|اضطهاد.|غادروا البلاد بسبب الاضطهاد الديني.|Persecución.|Zulüm.
+perpetuate|Such jokes ___ false ideas about women.|يُديم أمراً سيّئاً.|مثل هذه النكات تُديم أفكاراً خاطئة عن النساء.|Perpetuar.|Sürüp gitmesine yol açmak.
+allegation|He strongly denied the ___ of cheating.|زعم، ادّعاء غير مثبت.|أنكر بشدة الادعاء بأنه غشّ.|Alegación, acusación.|İddia (kanıtlanmamış).
+infringe|New security measures must not ___ on our freedom.|يمسّ حقّاً، يتعدّى على.|يجب ألا تمسّ الإجراءات الأمنية الجديدة حريتنا.|Infringir, vulnerar.|(Hakkı) çiğnemek.
+imprisonment|He was sentenced to ten years' ___.|عقوبة السجن.|حُكم عليه بالسجن عشر سنوات.|Encarcelamiento.|Hapis cezası.
+violation|Parking here is a ___ of the city's rules.|انتهاك.|الوقوف هنا انتهاك لقواعد المدينة.|Violación, infracción.|İhlal.
+revenue|Most of the club's ___ comes from ticket sales.|إيرادات.|تأتي معظم إيرادات النادي من بيع التذاكر.|Ingresos, recaudación.|Gelir, hasılat.
+deficit|The government borrowed money to cover the ___.|عجز ماليّ.|اقترضت الحكومة لتغطية العجز.|Déficit.|Açık (bütçe).
+subsidy|Without a state ___, bread would cost much more.|دعم حكوميّ ماليّ.|من دون دعم حكومي كان سعر الخبز سيرتفع كثيراً.|Subsidio.|Devlet desteği, sübvansiyon.
+asset|A good reputation is a company's greatest ___.|شيء ذو قيمة، أصل ماليّ.|السمعة الجيدة أثمن ما تملكه الشركة.|Activo, ventaja.|Varlık, değer.
+portfolio|He has a ___ of shares in twenty companies.|محفظة استثماريّة.|لديه محفظة استثمارية فيها أسهم عشرين شركة.|Cartera (de inversiones).|Portföy.
+inflation|With high ___, salaries buy less every month.|تضخّم.|مع التضخم المرتفع تشتري الرواتب أقل كل شهر.|Inflación.|Enflasyon.
+credibility|The scandal damaged the bank's ___.|مصداقيّة.|أضرّت الفضيحة بمصداقية البنك.|Credibilidad.|İnanılırlık.
+sponsorship|The race depends on ___ from a sports brand.|رعاية ماليّة.|يعتمد السباق على رعاية مالية من علامة رياضية.|Patrocinio.|Sponsorluk.
+essence|Trust is the ___ of a good business.|جوهر.|الثقة هي جوهر العمل التجاري الجيد.|Esencia.|Öz.
+invoice|Please pay the ___ within thirty days.|فاتورة بضاعة أو خدمة.|يرجى دفع الفاتورة خلال ثلاثين يوماً.|Factura.|Fatura (ticari).
+endorsement|The product became famous after a singer's ___.|تأييد علنيّ، ترويج من مشهور.|اشتهر المنتج بعد أن روّجت له مغنية.|Respaldo, promoción.|Onay, destek (ünlü).
+tycoon|The newspaper was bought by an oil ___.|قطب من أقطاب المال.|اشترى الصحيفة قطب من أقطاب النفط.|Magnate.|Kodaman, iş devi.
+lucrative|He left teaching for a more ___ career in law.|يدرّ ربحاً وفيراً.|ترك التعليم من أجل مهنة في المحاماة تدرّ ربحاً أوفر.|Lucrativo.|Çok kazançlı.
+plummet|Share prices began to ___ after the announcement.|يهوي بسرعة (سعر أو حرارة).|بدأت أسعار الأسهم تهوي بسرعة بعد الإعلان.|Caer en picado.|Hızla düşmek.
+surge|There was a ___ in demand for bicycles last year.|ارتفاع مفاجئ وكبير.|حدث ارتفاع مفاجئ في الطلب على الدراجات العام الماضي.|Aumento repentino.|Ani artış.
+squander|Don't ___ your savings on things you don't need.|يبدّد.|لا تبدّد مدخراتك على أشياء لا تحتاج إليها.|Derrochar.|Çarçur etmek.
+impoverished|The charity builds schools in ___ villages.|شديد الفقر.|تبني الجمعية الخيرية مدارس في القرى الشديدة الفقر.|Empobrecido.|Yoksullaşmış.
+extravagance|A gold bathtub is a foolish ___.|إسراف، بذخ.|حوض استحمام من ذهب بذخ أحمق.|Derroche, extravagancia.|Savurganlık.
+inheritance|The brothers fought over their father's ___.|ميراث.|تنازع الإخوة على ميراث أبيهم.|Herencia (bienes).|Miras (mal).
+bulk|We buy rice in ___ because it is cheaper.|كمّيّة كبيرة، بالجملة.|نشتري الأرز بالجملة لأنه أرخص.|Al por mayor, grandes cantidades.|Toptan, büyük miktar.
+audit|The yearly ___ found several missing payments.|تدقيق حسابات.|كشف التدقيق السنوي للحسابات عن عدة دفعات مفقودة.|Auditoría.|Denetim.
+outlet|The company opened its first ___ in Cairo.|منفذ بيع.|افتتحت الشركة أول منفذ بيع لها في القاهرة.|Punto de venta.|Satış noktası.
+frugal|My ___ grandparents never wasted a piece of bread.|مقتصد في معيشته.|لم يهدر جداي المقتصدان كسرة خبز قط.|Frugal, ahorrador.|Tutumlu.
+incur|You will ___ extra charges if you return the car late.|يتحمّل تكلفة أو دَيناً.|ستتحمل رسوماً إضافية إذا أعدت السيارة متأخراً.|Incurrir en.|(Masrafa) uğramak.
+deprivation|Sleep ___ can seriously damage your health.|حرمان.|قد يضرّ الحرمان من النوم بصحتك ضرراً بالغاً.|Privación.|Yoksunluk.
+demographic|The country faces a serious ___ change: fewer births.|سكّانيّ.|تواجه البلاد تغيراً سكانياً خطيراً: مواليد أقل.|Demográfico.|Demografik.
+norms|Every society has its own social ___.|أعراف، معايير اجتماعيّة.|لكل مجتمع أعرافه الاجتماعية الخاصة.|Normas (sociales).|Normlar.
+clan|The whole ___ gathered for the old man's funeral.|عشيرة.|اجتمعت العشيرة كلها في جنازة الرجل العجوز.|Clan.|Klan, sülale.
+peasant|A poor ___ worked this land for the lord.|فلّاح فقير.|كان فلاح فقير يعمل في هذه الأرض لدى السيد.|Campesino.|Köylü.
+exodus|The war caused an ___ of doctors and teachers.|نزوح جماعيّ.|تسببت الحرب في نزوح جماعي للأطباء والمعلمين.|Éxodo.|Toplu göç.
+descent|She is an American of Lebanese ___.|نَسَب، أصل عائليّ.|هي أمريكية من أصل لبناني.|Ascendencia, origen.|Soy, köken.
+mythology|In Greek ___, the sun is a god who drives a chariot.|أساطير شعب، ميثولوجيا.|في الأساطير اليونانية الشمس إله يقود عربة.|Mitología.|Mitoloji.
+anthropology|She studied ___ and lived with a tribe in Peru.|علم الإنسان.|درست علم الإنسان وعاشت مع قبيلة في بيرو.|Antropología.|Antropoloji.
+sanitation|Poor ___ spreads disease in crowded camps.|صرف صحّيّ ونظافة عامّة.|ينشر ضعف الصرف الصحي المرض في المخيمات المزدحمة.|Saneamiento.|Sanitasyon.
+inclusive|We want an ___ school where every child feels welcome.|شامل لا يستثني أحداً.|نريد مدرسة لا تستثني أحداً يشعر فيها كل طفل بالترحيب.|Inclusivo.|Kapsayıcı.
+ethical|Is it ___ to test medicine on animals?|متوافق مع الأخلاق.|هل تجربة الأدوية على الحيوانات أمر متوافق مع الأخلاق؟|Ético.|Etik.
+collaborate|The two artists decided to ___ on a new album.|يتعاون في عمل مشترك.|قرر الفنانان أن يتعاونا في ألبوم جديد.|Colaborar.|Ortak çalışmak.
+collaboration|The bridge was built in ___ with a Japanese firm.|تعاون في إنجاز عمل.|بُني الجسر بالتعاون مع شركة يابانية.|Colaboración.|Ortak çalışma.
+collaborative|Making a film is a ___ process.|تشاركيّ.|صناعة فيلم عملية تشاركية.|Colaborativo.|İş birliğine dayalı.
+unprecedented|The flood was ___; nothing like it had happened before.|غير مسبوق.|كان الفيضان غير مسبوق، ولم يحدث مثله من قبل.|Sin precedentes.|Eşi görülmemiş.
+customary|It is ___ to bring a gift when you visit.|متعارَف عليه.|من المتعارف عليه أن تحضر هدية عند الزيارة.|Habitual, acostumbrado.|Âdet olan.
+occupational|Back pain is an ___ risk for drivers.|مرتبط بالمهنة.|ألم الظهر خطر مرتبط بمهنة السائقين.|Laboral, ocupacional.|Mesleki.
+uniformity|The ___ of the houses makes the town look dull.|تماثل، تشابه تامّ.|تماثل البيوت يجعل البلدة تبدو مملة.|Uniformidad.|Tekdüzelik.
+morality|Religion and ___ are not always the same thing.|منظومة الأخلاق.|الدين والأخلاق ليسا دائماً شيئاً واحداً.|Moralidad.|Ahlak.
+upbringing|His strict ___ taught him to respect others.|تنشئة، تربية.|علّمته تنشئته الصارمة أن يحترم الآخرين.|Crianza.|Yetiştirilme.
+unconventional|She has an ___ way of teaching: no books at all.|خارج عن المألوف.|لها طريقة في التدريس خارجة عن المألوف: بلا كتب إطلاقاً.|Poco convencional.|Alışılmışın dışında.
+outsider|Even after ten years in the village, I feel like an ___.|غريب عن الجماعة.|حتى بعد عشر سنوات في القرية أشعر بأنني غريب.|Forastero, persona ajena.|Dışarıdan biri, yabancı.
+humane|All animals here receive ___ treatment.|إنسانيّ، رحيم.|تلقى كل الحيوانات هنا معاملة رحيمة.|Humano, compasivo.|İnsancıl.
+benevolent|A ___ old man paid for the orphans' education.|مُحسن، محبّ للخير.|دفع رجل عجوز محسن تكاليف تعليم الأيتام.|Benévolo.|Hayırsever.
+stigma|There is still a ___ attached to mental illness.|وصمة عار.|لا تزال هناك وصمة عار مرتبطة بالمرض النفسي.|Estigma.|Damga, leke.
+~ accountability liability jurisdiction
+~ autonomy sovereignty
+~ coalition faction
+~ dissent outrage
+~ upheaval turmoil
+~ predecessor succession legacy inheritance
+~ domination conquest tyranny
+~ defy overthrow
+~ compliance comply
+~ implicate convict
+~ verdict testimony
+~ negligent injustice
+~ bribery extortion
+~ confinement imprisonment
+~ exploitation harassment persecution
+~ infringe violation
+~ allegation testimony
+~ revenue asset portfolio
+~ deficit inflation deprivation
+~ subsidy sponsorship endorsement
+~ plummet surge
+~ squander extravagance incur forfeit
+~ lucrative privileged
+~ impoverished frugal
+~ audit invoice
+~ clan descent
+~ peasant outsider
+~ exodus descent
+~ mythology anthropology
+~ ethical humane benevolent
+~ norms customary morality
+~ collaborate collaboration collaborative
+~ unprecedented unconventional
+~ inclusive collaborative
+~ credibility accountability
+~ demise overthrow
+~ oversee audit
+! succession convict asset portfolio surge bulk outlet descent clause forfeit essence outrage contested norms faction incur juvenile demise

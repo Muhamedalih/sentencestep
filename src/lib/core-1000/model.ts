@@ -1,9 +1,11 @@
 import { CORE_BASE_TOKENS, CORE_TEXT_TOKENS } from "@/data/word-lists/core-1000-meta";
 import { CORE_MAP } from "@/data/word-lists/core-1000-map";
+import { CORE_NEXT_MAP } from "@/data/word-lists/core-next-map";
 
 /**
  * «الأساس: أهم 1000 كلمة» (permission core1000) as its screens see it: 10 stages, each of 4 parts (one
- * Word Lists topic each, id core-SS-P), each part 5 sets of 5 words. A set is played as one round of
+ * Word Lists topic each, id core-SS-P), each part 5 sets of 5 words. With permission wordsLongRoad the road
+ * goes on to stage 30 (3,000 words): what depends on where it ends takes a WordsRoad. A set is played as one round of
  * the ladder. Nothing about sets or stages is stored: what is done is worked out from the words the
  * learner finished (here or, for a word that is also in a topic, there) and from the placement check.
  * Pure and client-safe; the list itself is in src/data/word-lists/core-1000-map.ts.
@@ -11,9 +13,8 @@ import { CORE_MAP } from "@/data/word-lists/core-1000-map";
 
 export const CORE_SET_SIZE = 5;
 export const CORE_SETS_PER_PART = 5;
-/** Stages 1 and 2 are free for everyone; 3 to 10 are Premium. */
+/** Stages 1 and 2 are free for everyone; the rest are Premium. */
 export const CORE_FREE_STAGES = 2;
-export const CORE_STAGE_COUNT = CORE_MAP.length;
 
 export function coreGroupId(stage: number, part: number): string {
   return `core-${String(stage).padStart(2, "0")}-${part}`;
@@ -23,7 +24,7 @@ export function coreWordId(word: string): string {
   return `core-${word.toLowerCase()}`;
 }
 
-/** A part of «الأساس» (ids core-01-1 ... core-10-4): kept out of the topic lists. */
+/** A part of «الأساس» (ids core-01-1 ... core-30-4): kept out of the topic lists. */
 export function isCoreGroupId(id: string): boolean {
   return id.startsWith("core-");
 }
@@ -33,12 +34,13 @@ export function parseCoreGroupId(id: string): { stage: number; part: number } | 
   const match = /^core-(\d{2})-([1-4])$/.exec(id);
   if (!match) return null;
   const stage = Number(match[1]);
-  return stage >= 1 && stage <= CORE_STAGE_COUNT ? { stage, part: Number(match[2]) } : null;
+  return stage >= 1 && stage <= CORE.length ? { stage, part: Number(match[2]) } : null;
 }
 
 export interface CoreWord {
   id: string;
   word: string;
+  /** Empty past stage 10: see next-meanings.ts. */
   ar: string;
   /** Times the word comes in the site's own texts. */
   count: number;
@@ -78,7 +80,11 @@ export interface CoreStage {
   words: CoreWord[];
 }
 
-export const CORE: readonly CoreStage[] = CORE_MAP.map((stage) => {
+/**
+ * Every stage written, whoever it is open to: to look one up by its number. A list or a count of stages
+ * comes from a WordsRoad.
+ */
+export const CORE: readonly CoreStage[] = [...CORE_MAP, ...CORE_NEXT_MAP].map((stage) => {
   const parts: CorePart[] = stage.parts.map((part) => {
     const sets: CoreSet[] = [];
     part.words.forEach(([word, ar, count, twins], index) => {
@@ -124,7 +130,51 @@ export const CORE: readonly CoreStage[] = CORE_MAP.map((stage) => {
   };
 });
 
+/** Every word written: to look one up by its id. */
 export const CORE_WORDS: readonly CoreWord[] = CORE.flatMap((stage) => stage.words);
+
+/** A level box of the road: A1–A2, B1, B2, C1. */
+export type RoadBox = 1 | 2 | 3 | 4;
+
+/** The road as a learner has it. */
+export interface WordsRoad {
+  /** Its thirty stages (permission wordsLongRoad), not the first ten. */
+  long: boolean;
+  stages: readonly CoreStage[];
+  words: readonly CoreWord[];
+  /** The number of its last stage. */
+  last: number;
+  levels: readonly RoadBox[];
+  /** The stages each level box holds. */
+  boxes: Readonly<Partial<Record<RoadBox, readonly number[]>>>;
+}
+
+const range = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_unused, i) => from + i);
+
+function makeRoad(long: boolean, boxes: WordsRoad["boxes"]): WordsRoad {
+  const levels = Object.keys(boxes).map(Number) as RoadBox[];
+  const last = boxes[levels.at(-1)!]!.at(-1)!;
+  const stages = CORE.slice(0, last);
+  return { long, stages, words: stages.flatMap((stage) => stage.words), last, levels, boxes };
+}
+
+export const SHORT_ROAD: WordsRoad = makeRoad(false, {
+  1: range(1, 4),
+  2: range(5, 8),
+  3: range(9, 10),
+});
+/** Stages 9 and 10 are B1 words, so with stages enough for B2 they end the first half of B1. */
+export const LONG_ROAD: WordsRoad = makeRoad(true, {
+  1: range(1, 4),
+  2: range(5, 16),
+  3: range(17, 24),
+  4: range(25, 30),
+});
+
+/** The road these permissions open. */
+export const roadFor = (rollouts: { wordsLongRoad: boolean }): WordsRoad =>
+  rollouts.wordsLongRoad ? LONG_ROAD : SHORT_ROAD;
 
 export function coreStage(n: number): CoreStage | null {
   return CORE[n - 1] ?? null;
@@ -134,9 +184,13 @@ export function coreStage(n: number): CoreStage | null {
  * What the learner knows of «الأساس»: the core words finished, the ones finished in a topic (twins),
  * and every word of the stages the placement check counted for them.
  */
-export function knownCoreWords(completed: ReadonlySet<string>, passedStages: number): Set<string> {
+export function knownCoreWords(
+  completed: ReadonlySet<string>,
+  passedStages: number,
+  road: WordsRoad,
+): Set<string> {
   const known = new Set<string>();
-  for (const word of CORE_WORDS) {
+  for (const word of road.words) {
     if (
       word.stage <= passedStages ||
       completed.has(word.id) ||
@@ -215,8 +269,8 @@ export function knownInStage(stage: CoreStage, known: ReadonlySet<string>): numb
 }
 
 /** The first stage with a word still to learn (the learner's stage), or null when all are done. */
-export function currentStage(known: ReadonlySet<string>): CoreStage | null {
-  return CORE.find((stage) => knownInStage(stage, known) < stage.words.length) ?? null;
+export function currentStage(known: ReadonlySet<string>, road: WordsRoad): CoreStage | null {
+  return road.stages.find((stage) => knownInStage(stage, known) < stage.words.length) ?? null;
 }
 
 /** Where a set is played: its part's topic, that set only. */

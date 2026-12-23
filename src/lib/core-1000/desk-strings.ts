@@ -91,6 +91,8 @@ const AR = {
   allDoneNote: "عرفت كلمات «الأساس» كلها. تبقى المراجعة اليومية والمواضيع.",
   newTitle: "تبدأ من هنا",
   newNote: "طريق واحد من 1000 كلمة، خمس كلمات في كل مرة. اتبع «شرارة» ولن تضيع.",
+  /** On the road of thirty stages (permission wordsLongRoad). */
+  newNoteLong: "طريق واحد من 3000 كلمة، خمس كلمات في كل مرة. اتبع «شرارة» ولن تضيع.",
   newGo: "ابدأ أول 5 كلمات",
   newTest: "أعرف بعض الكلمات، اختبرني · 3 د",
   listen: (word: string) => `استمع: ${word}`,
@@ -220,6 +222,8 @@ const EN: DeskStrings = {
   allDoneNote: "You know every word of it. The daily review and the topics are still here.",
   newTitle: "You start here",
   newNote: "One road of 1,000 words, five at a time. Follow the flame and you will not get lost.",
+  newNoteLong:
+    "One road of 3,000 words, five at a time. Follow the flame and you will not get lost.",
   newGo: "Start your first 5 words",
   newTest: "I know some words, test me · 3 min",
   listen: (word) => `Listen: ${word}`,

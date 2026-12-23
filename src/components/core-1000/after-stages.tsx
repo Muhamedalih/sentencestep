@@ -9,12 +9,13 @@ import { JumpRoad, LevelLine } from "@/components/road-jump/levels";
 import levels from "@/components/road-jump/levels.module.css";
 import { TopicPicture } from "@/components/words/map/map-parts";
 import { stagePartTones } from "@/components/words/word-cover-scenes-stages";
-import { CORE_STAGE_COUNT } from "@/lib/core-1000/model";
 import { jumpStrings } from "@/lib/road-jump/strings";
 import { openPart, splitParts } from "@/lib/word-ladder/parts";
 import type { WordGroupSummary } from "@/types/word-lists";
 
+import { RoadSources } from "./road-sources";
 import road from "./words-road.module.css";
+import { useWordsRoad } from "./use-words-road";
 
 /** Topics drawn as a road; the others are a picture each. */
 const DRAWN = 6;
@@ -28,7 +29,7 @@ export function nextTopic(
 }
 
 /**
- * The end of the B2 list (permission wordsJumps): the road does not stop after its last stage, it goes on
+ * The end of the last level's list (permission wordsJumps): the road does not stop after its last stage, it goes on
  * with the topics, for the words the stages do not have. The next topics are drawn whole, the rest small.
  */
 export function AfterStages({
@@ -55,6 +56,7 @@ export function AfterStages({
   const j = jumpStrings(locale);
   const ar = locale === "ar";
   const [target, setTarget] = useState<PathTarget | null>(null);
+  const { last } = useWordsRoad();
   const next = nextTopic(topics, completed);
   const open = topics.filter((group) => openPart(group.wordIds, completed) !== null);
   const drawn = open.slice(0, DRAWN);
@@ -69,11 +71,7 @@ export function AfterStages({
         {j.after(words, topics.length)}
       </p>
       {onJump && (
-        <JumpRoad
-          tone={stagePartTones(CORE_STAGE_COUNT, 1).main}
-          label={j.jumpHere}
-          onJump={onJump}
-        />
+        <JumpRoad tone={stagePartTones(last, 1).main} label={j.jumpHere} onJump={onJump} />
       )}
       {drawn.map((group) => (
         <WindingTopic
@@ -105,6 +103,9 @@ export function AfterStages({
           <b dir={ar ? "rtl" : "ltr"}>{j.others(rest.length)}</b>
         </div>
       )}
+      <p className={levels.sources}>
+        <RoadSources />
+      </p>
       {target && <PathSheet target={target} mine={now} onClose={() => setTarget(null)} />}
     </div>
   );

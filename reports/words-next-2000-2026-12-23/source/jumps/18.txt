@@ -1,0 +1,15 @@
+g|By next May, we ___ the project.|will have finished|will finish|بحلول مايو القادم سنكون قد أنهينا المشروع.|by + موعد قادم: will have + التصريف الثالث.
+g|I had my car ___ last week.|repaired|repair|أصلحت سيارتي عند الميكانيكي الأسبوع الماضي.|have + شيء + التصريف الثالث: جعلت غيري يفعله.
+g|He is in charge ___ marketing.|of|for|هو المسؤول عن التسويق.|in charge of.
+g|The candidate ___ we interviewed got the job.|whom|which|المرشح الذي قابلناه حصل على الوظيفة.|للأشخاص who أو whom.
+g|It's time we ___ a decision.|made|will make|حان الوقت لنتخذ قراراً.|It's time + فاعل + الماضي.
+g|She objected to ___ on Fridays.|working|work|اعترضت على العمل أيام الجمعة.|object to + ing.
+g|The more we produce, the ___ it costs.|less|least|كلما أنتجنا أكثر قلّت التكلفة.|the more ... the less.
+g|We'll hire you ___ you pass the test.|provided|unless|سنوظفك بشرط أن تنجح في الاختبار.|provided: بشرط أن.
+t|The company was forced to close two factories.|أُجبرت الشركة على إغلاق مصنعين.|closing force
+t|He insisted on paying for lunch.|أصرّ على أن يدفع ثمن الغداء.|pay to
+t|Sales have risen by ten percent this year.|ارتفعت المبيعات عشرة بالمئة هذا العام.|rose has|this year sales have risen by ten percent
+t|They want someone with more experience.|يريدون شخصاً ذا خبرة أكبر.|many experienced
+w|We must cooperate with our competitors.|علينا أن نتعاون مع منافسينا.|cooperating ours
+w|My working hours are flexible.|ساعات عملي مرنة.|works is
+w|Everyone received a bonus this month.|حصل الجميع على علاوة هذا الشهر.|receive these|this month everyone received a bonus

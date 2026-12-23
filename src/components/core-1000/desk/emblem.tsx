@@ -6,7 +6,7 @@ import {
   stagePartVars,
 } from "@/components/words/word-cover-scenes-stages";
 
-/** A strip of ground as wide as the drawing (three of the forty have one): it ends where the badge ends. */
+/** A strip of ground as wide as the drawing (three of the first forty have one, none of the later ones): it ends where the badge ends. */
 const isGround = (node: ReactNode) =>
   isValidElement<{ x?: string; children?: ReactNode }>(node) &&
   node.type === "rect" &&

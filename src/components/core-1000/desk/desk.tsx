@@ -3,8 +3,10 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 
 import { FreeViewSwitch } from "@/components/core-1000/free-start";
+import { RoadSources } from "@/components/core-1000/road-sources";
 import { useRoad } from "@/components/core-1000/use-road";
 import { useRoadTests } from "@/components/core-1000/use-road-tests";
+import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { stopHref } from "@/components/home-maps/path-items";
 import { LevelInfo, LevelTabs } from "@/components/road-jump/levels";
 import { useRoadJumps } from "@/components/road-jump/use-road-jumps";
@@ -39,6 +41,7 @@ export function WordsDesk({
 }: WordsDeskProps) {
   const s = useDeskStrings();
   const r = useRoadStrings();
+  const wordsRoad = useWordsRoad();
   const own = useRoad({ groups, isPremiumUser, wordStops, startingLevel });
   const { progress, mine, mineN, free, plan, studied } = own;
   const { isLoaded, known, local } = progress;
@@ -61,9 +64,11 @@ export function WordsDesk({
   const rule = turn?.kind === "rule" ? turn.stop! : null;
 
   const road = useMemo(() => {
-    const shown = jumps.open ? plan?.filter((one) => boxOfStage(one.stage.n) === jumps.view) : plan;
+    const shown = jumps.open
+      ? plan?.filter((one) => boxOfStage(one.stage.n, wordsRoad) === jumps.view)
+      : plan;
     return shown ? buildDeskRoad(shown, { set: mine, stop: rule }) : null;
-  }, [plan, mine, rule, jumps.open, jumps.view]);
+  }, [plan, mine, rule, jumps.open, jumps.view, wordsRoad]);
   const elsewhere = jumps.open && jumps.view !== jumps.own;
   const [sel, setSel] = useState<string | null>(null);
   const [seen, setSeen] = useState<number | null>(null);
@@ -129,6 +134,7 @@ export function WordsDesk({
               </button>
             )}
             {freeView !== null && <FreeViewSwitch on={freeView} to="desk" />}
+            <RoadSources />
           </>
         )}
       />
@@ -200,7 +206,9 @@ export function WordsDesk({
                 if (elsewhere) jumps.setView(jumps.own);
                 else map.current?.toMine();
               }}
-              stages={CORE.filter((one) => !jumps.open || boxOfStage(one.n) === jumps.view)}
+              stages={wordsRoad.stages.filter(
+                (one) => !jumps.open || boxOfStage(one.n, wordsRoad) === jumps.view,
+              )}
               seen={seen}
               lookOf={lookOf}
               onStage={(n) => (n === mineN ? map.current?.toMine() : map.current?.toStage(n))}

@@ -24,6 +24,7 @@ const SPANISH_TITLES = {
   Stories: "Historias",
   Video: "Vídeo",
   "The Core: 1,000 words": "Lo esencial: 1000 palabras",
+  "Words road": "Camino de palabras",
   "Word Lists": "Listas de palabras",
   "My Words": "Mis palabras",
   "Saved words": "Palabras guardadas",
@@ -51,6 +52,7 @@ const SPANISH_TITLES = {
   Conversation: "Conversación",
   Privacy: "Privacidad",
   Terms: "Términos",
+  "Word list sources": "Fuentes de las listas de palabras",
 } as const satisfies Record<string, string>;
 
 export type PageTitle = keyof typeof SPANISH_TITLES;

@@ -292,6 +292,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     phoneVisual: false,
     levelTest: false,
     wordsJumps: false,
+    wordsLongRoad: false,
     storiesOrder: false,
     firstVisit: false,
     subscribePopupV2: false,
@@ -606,6 +607,19 @@ test("the jumps need the words road and its rounds: Admins only by default", () 
     assert.equal(withRolloutDependencies({ ...open, [closed]: false }).wordsJumps, false, closed);
   }
   assert.equal(evaluateRollouts(defaultRolloutConfig(), learner).wordsJumps, false);
+});
+
+test("the longer road needs the jumps: Admins only by default", () => {
+  const open = evaluateRollouts(defaultRolloutConfig(), admin);
+  assert.equal(withRolloutDependencies(open).wordsLongRoad, true);
+  for (const closed of ["wordsJumps", "wordsOneRoad", "core1000", "wordLadder"] as const) {
+    assert.equal(
+      withRolloutDependencies({ ...open, [closed]: false }).wordsLongRoad,
+      false,
+      closed,
+    );
+  }
+  assert.equal(evaluateRollouts(defaultRolloutConfig(), learner).wordsLongRoad, false);
 });
 
 test("the day's review needs the words road and the words bank: Admins only by default", () => {

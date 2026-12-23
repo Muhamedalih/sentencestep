@@ -1,0 +1,15 @@
+g|I've ___ finished dinner. The dishes are still warm.|just|yet|لقد أنهيت العشاء للتو. الأطباق لا تزال دافئة.|just تأتي في وسط الجملة، و yet في آخرها.
+g|She used ___ here when she was a girl.|to live|living|كانت تعيش هنا عندما كانت طفلة.|used to وبعدها الفعل في أصله.
+g|If it rains, we ___ at home.|will stay|would stay|إذا أمطرت فسنبقى في البيت.|if + مضارع، ثم will.
+g|This bag is ___ heavy for me to lift.|too|enough|هذه الحقيبة أثقل من أن أرفعها.|too قبل الصفة، و enough بعدها.
+g|He doesn't have ___ money for a taxi.|enough|too|ليس معه ما يكفي من المال لسيارة أجرة.|enough قبل الاسم.
+g|I'm looking forward to ___ you.|seeing|see|أتطلع إلى رؤيتك.|بعد looking forward to يأتي الفعل مع ing.
+g|The man ___ lives next door is a pilot.|who|which|الرجل الذي يسكن بجوارنا طيّار.|who للأشخاص.
+g|You don't ___ to wash the bowl. I'll do it.|have|must|لا داعي لأن تغسل الوعاء. سأغسله أنا.|don't have to: لا داعي.
+t|She was too tired to cook.|كانت متعبة جداً فلم تستطع أن تطبخ.|enough cooking
+t|I have never seen such a tiny car.|لم أرَ سيارة صغيرة كهذه قط.|saw so|never have I seen such a tiny car
+t|He asked me where I had parked.|سألني أين أوقفت سيارتي.|did parking
+t|The box was full of dust.|كان الصندوق مليئاً بالغبار.|with fill
+w|I forgot to lock the door.|نسيت أن أقفل الباب.|locking forget
+w|We need a bigger blanket.|نحتاج إلى بطانية أكبر.|big needs
+w|My phone is on the floor.|هاتفي على الأرض.|in are

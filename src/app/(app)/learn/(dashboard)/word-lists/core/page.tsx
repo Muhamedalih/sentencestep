@@ -2,12 +2,15 @@ import { notFound } from "next/navigation";
 
 import { CorePath } from "@/components/core-1000/core-path";
 import { getWordsAccess } from "@/lib/core-1000/free-start";
-import { CORE_STAGE_COUNT } from "@/lib/core-1000/model";
+import { roadFor } from "@/lib/core-1000/model";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
 import { getOwnStartingLevel } from "@/lib/level-test/own-level";
 
-export const generateMetadata = () => pageMetadata("The Core: 1,000 words");
+export async function generateMetadata() {
+  const { rollouts } = await getEffectiveFeatures();
+  return pageMetadata(rollouts.wordsLongRoad ? "Words road" : "The Core: 1,000 words");
+}
 
 /** Who may open a Premium stage can change at any time (a payment), so the page is never cached. */
 export const dynamic = "force-dynamic";
@@ -33,7 +36,7 @@ export default async function CorePathPage({
   return (
     <CorePath
       key={stage ?? "mine"}
-      initialStage={Number.isInteger(n) && n >= 1 && n <= CORE_STAGE_COUNT ? n : null}
+      initialStage={Number.isInteger(n) && n >= 1 && n <= roadFor(rollouts).last ? n : null}
       canPremium={access.premium}
       freeView={access.adminView}
       startingLevel={startingLevel}

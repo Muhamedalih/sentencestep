@@ -1,0 +1,139 @@
+curator|The ___ showed us paintings that are not on display.|أمين متحف.|أرانا أمين المتحف لوحات غير معروضة.|Conservador (de museo).|Küratör.
+ornate|The palace doors are ___, covered in gold flowers.|مزخرف بكثرة.|أبواب القصر مزخرفة بكثرة ومغطاة بزهور ذهبية.|Muy adornado.|Gösterişli, süslü.
+aesthetic|He chose the lamp for ___ reasons, not for its light.|جماليّ.|اختار المصباح لأسباب جمالية لا من أجل ضوئه.|Estético.|Estetik.
+repertoire|The singer added three folk songs to her ___.|مجموعة ما يتقنه فنّان.|أضافت المغنية ثلاث أغانٍ شعبية إلى مجموعة ما تؤديه.|Repertorio.|Repertuvar.
+screenplay|She spent two years writing the ___ for the film.|سيناريو فيلم.|قضت سنتين في كتابة سيناريو الفيلم.|Guion de cine.|Film senaryosu.
+protagonist|The ___ of the novel is a blind detective.|شخصيّة رئيسيّة.|الشخصية الرئيسية في الرواية محقق أعمى.|Protagonista.|Başkahraman.
+sequel|The ___ was not as good as the first film.|جزء ثانٍ.|لم يكن الجزء الثاني بجودة الفيلم الأول.|Secuela.|Devam filmi.
+debut|She made her ___ as an actress at the age of nine.|أوّل ظهور فنّيّ.|كان أول ظهور لها ممثلةً في التاسعة من عمرها.|Debut.|İlk çıkış.
+connoisseur|My uncle is a ___ of fine tea.|ذوّاقة خبير.|عمي ذوّاقة خبير بالشاي الفاخر.|Entendido, conocedor.|Uzman, erbap.
+portrayal|Critics praised his ___ of the old king.|تجسيد شخصيّة.|أشاد النقاد بتجسيده شخصية الملك العجوز.|Interpretación (de un personaje).|Canlandırma.
+depiction|The novel is a cruel ___ of life in the mines.|تصوير بالكلمات أو الرسم.|الرواية تصوير قاسٍ للحياة في المناجم.|Representación.|Betimleme.
+perspective|Living abroad gave me a new ___ on my country.|منظور.|منحني العيش في الخارج منظوراً جديداً إلى بلدي.|Perspectiva (visión).|Perspektif.
+silhouette|I saw the ___ of a man against the light.|ظلّ جانبيّ، خيال شخص.|رأيت خيال رجل أمام الضوء.|Silueta.|Siluet.
+stylistic|The two books have clear ___ differences.|أسلوبيّ.|بين الكتابين اختلافات أسلوبية واضحة.|Estilístico.|Üslupla ilgili.
+immortalize|The poet wanted to ___ his beloved in verse.|يخلّد.|أراد الشاعر أن يخلّد محبوبته في شعره.|Inmortalizar.|Ölümsüzleştirmek.
+blockbuster|The summer's biggest ___ made a billion dollars.|فيلم ذو نجاح تجاريّ ضخم.|حقق أنجح أفلام الصيف مليار دولار.|Superproducción, éxito de taquilla.|Gişe rekortmeni.
+flashback|The story of his childhood is told in a ___.|عودة إلى الماضي في السرد.|تُروى قصة طفولته في عودة إلى الماضي.|Escena retrospectiva.|Geriye dönüş (sahne).
+climax|The film reaches its ___ when the two brothers meet.|ذروة القصّة.|يبلغ الفيلم ذروته عندما يلتقي الأخوان.|Clímax.|Doruk noktası.
+synopsis|Read the ___ before you buy a ticket.|موجز قصّة.|اقرأ موجز القصة قبل أن تشتري تذكرة.|Sinopsis.|Özet (film, kitap).
+dramatist|Shakespeare is the most famous ___ in history.|كاتب مسرحيّ.|شكسبير أشهر كاتب مسرحي في التاريخ.|Dramaturgo.|Oyun yazarı.
+renown|She is a surgeon of international ___.|صيت ذائع.|هي جراحة ذات صيت عالمي ذائع.|Renombre.|Ün, nam.
+artistry|You can see the ___ of the carpet makers in every line.|براعة فنّيّة.|ترى براعة صانعي السجاد الفنية في كل خط.|Maestría artística.|Sanatkârlık.
+symbolic|The gift was small, but its value was ___.|رمزيّ.|كانت الهدية صغيرة، لكن قيمتها رمزية.|Simbólico.|Sembolik.
+satire|His ___ about lazy politicians made the whole country laugh.|أدب ساخر، نقد هازل.|أضحك نقده الساخر للسياسيين الكسالى البلاد كلها.|Sátira.|Hiciv.
+improvise|The actor forgot his lines and had to ___.|يرتجل.|نسي الممثل كلامه فاضطر إلى أن يرتجل.|Improvisar.|Doğaçlama yapmak.
+coverage|The channel gave the election full ___.|تغطية إعلاميّة.|قدّمت القناة تغطية كاملة للانتخابات.|Cobertura.|Haber takibi, kapsama.
+citation|Every ___ must include the author's name.|استشهاد بمرجع.|يجب أن يتضمن كل استشهاد اسم المؤلف.|Cita bibliográfica.|Kaynakça alıntısı.
+editorial|The newspaper's ___ attacked the new tax.|افتتاحيّة صحيفة.|هاجمت افتتاحية الصحيفة الضريبة الجديدة.|Editorial.|Başyazı.
+articulate|She is so ___ that everyone understands her at once.|فصيح.|هي فصيحة حتى إن الجميع يفهمونها فوراً.|Que se expresa con claridad.|Kendini iyi ifade eden.
+eloquent|He gave an ___ speech that moved everyone to tears.|بليغ.|ألقى خطاباً بليغاً أبكى الجميع.|Elocuente.|Belagatli, etkileyici.
+convey|No words can ___ how grateful I am.|ينقل معنى أو شعوراً.|لا تستطيع الكلمات أن تنقل مقدار امتناني.|Transmitir.|İletmek, aktarmak (duygu).
+retrieve|The police managed to ___ the stolen files.|يسترجع.|تمكنت الشرطة من استرجاع الملفات المسروقة.|Recuperar.|Geri almak.
+transcript|You can read the full ___ of the interview online.|نصّ مكتوب لكلام مسموع.|يمكنك أن تقرأ النص الكامل المكتوب للمقابلة على الإنترنت.|Transcripción.|Yazıya dökülmüş metin.
+revelation|The ___ that he had a twin shocked his wife.|كشف مفاجئ لأمر مخفيّ.|صدم زوجته الكشف عن أن له توأماً.|Revelación.|İfşa, açığa çıkma.
+provocative|The article had a ___ title to attract readers.|استفزازيّ.|كان للمقال عنوان استفزازي لجذب القراء.|Provocador.|Kışkırtıcı.
+scathing|The critic wrote a ___ review of the play.|لاذع.|كتب الناقد مقالاً لاذعاً عن المسرحية.|Mordaz.|Sert, yerici.
+readable|It is a science book, but it is very ___.|سهل القراءة وممتع.|إنه كتاب علمي لكنه سهل القراءة جداً.|Ameno, legible.|Kolay okunur.
+testament|The bridge is a ___ to the skill of its builders.|شاهد على، برهان.|الجسر شاهد على مهارة من بنوه.|Testimonio, prueba.|Kanıt, gösterge.
+contextual|Use ___ clues to guess the meaning of new words.|متعلّق بالسياق.|استعن بدلائل السياق لتخمّن معاني الكلمات الجديدة.|Contextual.|Bağlamsal.
+correspondence|Their ___ lasted for forty years, one letter every week.|مراسلات.|استمرت المراسلات بينهما أربعين سنة، رسالة كل أسبوع.|Correspondencia.|Yazışma.
+verbal|A ___ promise is hard to prove in court.|شفهيّ، لفظيّ.|يصعب إثبات الوعد الشفهي في المحكمة.|Verbal.|Sözlü.
+imagery|The ___ in this poem makes you feel the cold.|صور بيانيّة.|تجعلك الصور البيانية في هذه القصيدة تشعر بالبرد.|Imágenes literarias.|İmgeler.
+unconvincing|His excuse was weak and ___.|غير مقنع.|كان عذره ضعيفاً وغير مقنع.|Poco convincente.|İnandırıcı olmayan.
+persuasive|A good salesman has a ___ voice.|مؤثّر قادر على الإقناع.|للبائع الجيد صوت قادر على الإقناع.|Persuasivo.|İkna edici.
+descriptive|Her letters are so ___ that I can smell the sea.|وصفيّ حيّ.|رسائلها غنية بالوصف حتى إنني أشمّ رائحة البحر.|Descriptivo.|Betimleyici.
+emphatically|"No," she said ___, and closed the door.|بشدّة وتأكيد.|قالت بشدة وتأكيد: «لا»، وأغلقت الباب.|Rotundamente.|Üstüne basa basa.
+publicize|They used posters to ___ the concert.|يروّج، يعرّف الناس بـ.|استعملوا الملصقات ليروّجوا للحفلة.|Dar publicidad a.|Duyurmak, tanıtmak.
+critically|You should read the news ___, not believe everything.|بعين ناقدة.|عليك أن تقرأ الأخبار بعين ناقدة لا أن تصدق كل شيء.|Con espíritu crítico.|Eleştirel gözle.
+anecdote|He opened his talk with a funny ___ about his cat.|طُرفة، حكاية قصيرة واقعيّة.|افتتح حديثه بطرفة مضحكة عن قطته.|Anécdota.|Anekdot.
+paraphrase|Don't copy the text. ___ it in your own words.|يعيد الصياغة.|لا تنسخ النص. أعد صياغته بكلماتك الخاصة.|Parafrasear.|Başka sözcüklerle anlatmak.
+itinerary|Our ___ includes three days in Rome.|برنامج رحلة.|يتضمن برنامج رحلتنا ثلاثة أيام في روما.|Itinerario.|Gezi programı.
+transit|The package was damaged in ___.|أثناء النقل، عبور.|تضرر الطرد أثناء النقل.|Tránsito.|Nakil, transit.
+transatlantic|The first ___ flight took more than thirty hours.|عابر للمحيط الأطلسيّ.|استغرقت أول رحلة عابرة للمحيط الأطلسي أكثر من ثلاثين ساعة.|Transatlántico.|Atlantik ötesi.
+embark|After school, he plans to ___ on a career in law.|يشرع في أمر جديد.|بعد المدرسة يخطط لأن يشرع في مسيرة مهنية في المحاماة.|Embarcarse, emprender.|Girişmek, koyulmak.
+prohibitive|The cost of living in the center is ___.|باهظ إلى حدّ المنع.|تكلفة العيش في وسط المدينة باهظة إلى حد المنع.|Prohibitivo.|Aşırı pahalı, caydırıcı.
+spacious|The apartment is ___, with high ceilings and big windows.|رحب.|الشقة رحبة ذات سقوف عالية ونوافذ كبيرة.|Espacioso.|Ferah, geniş.
+impervious|She seems ___ to criticism; nothing hurts her.|لا يتأثّر بـ، منيع.|تبدو منيعة أمام النقد، فلا شيء يجرحها.|Impermeable, inmune.|Etkilenmeyen, geçirmez.
+advantageous|The deal was ___ for both countries.|نافع، يمنح ميزة.|كانت الصفقة نافعة للبلدين.|Ventajoso.|Avantajlı.
+gourmet|They opened a ___ restaurant next to the opera.|خاصّ بالطعام الراقي.|افتتحوا مطعماً للطعام الراقي بجانب دار الأوبرا.|Gastronómico, gourmet.|Gurme.
+refreshing|A cold lemonade is so ___ on a hot day.|مُنعش.|الليمونادة الباردة منعشة جداً في يوم حار.|Refrescante.|Ferahlatıcı.
+indispensable|A good dictionary is ___ for a translator.|لا غنى عنه.|القاموس الجيد لا غنى عنه للمترجم.|Indispensable.|Vazgeçilmez.
+formidable|The team faces a ___ opponent on Sunday.|يُحسب له حساب، مهيب القوّة.|يواجه الفريق يوم الأحد خصماً يُحسب له حساب.|Formidable, temible.|Çetin, ürkütücü.
+occupant|The only ___ of the car escaped without injury.|شاغل مكان، من بداخله.|نجا الشخص الوحيد الذي كان داخل السيارة دون إصابة.|Ocupante.|İçinde bulunan kişi.
+premises|Dogs are not allowed on the ___.|مبنى مؤسّسة وما حوله.|لا يُسمح بدخول الكلاب إلى المبنى وما حوله.|Local, instalaciones.|Tesis, bina ve çevresi.
+sprawl|The city is famous for its urban ___.|تمدّد عمرانيّ عشوائيّ.|تشتهر المدينة بتمددها العمراني العشوائي.|Expansión descontrolada.|Plansız yayılma.
+stately|The ambassador lives in a ___ house with tall columns.|فخم مهيب.|يعيش السفير في بيت فخم مهيب ذي أعمدة عالية.|Señorial, majestuoso.|Heybetli, görkemli.
+quarry|The white stone comes from a ___ near the village.|محجر حجارة.|يأتي الحجر الأبيض من محجر قرب القرية.|Cantera.|Taş ocağı.
+panorama|From the roof you can enjoy a ___ of the whole bay.|منظر شامل واسع.|من السطح يمكنك أن تستمتع بمنظر شامل للخليج كله.|Panorama.|Panorama, geniş manzara.
+pinnacle|Winning the gold medal was the ___ of her career.|أوج.|كان الفوز بالميدالية الذهبية أوج مسيرتها.|Cumbre, apogeo.|Zirve (kariyer).
+recognizable|His voice is instantly ___.|يُعرف بسهولة.|صوته يُعرف في الحال بسهولة.|Reconocible.|Tanınabilir.
+exterior|The ___ of the house is plain, but inside it is beautiful.|المظهر الخارجيّ.|المظهر الخارجي للبيت بسيط، لكنه من الداخل جميل.|Exterior.|Dış cephe.
+unforeseen|The trip was cancelled due to ___ problems.|غير متوقَّع.|أُلغيت الرحلة بسبب مشكلات غير متوقعة.|Imprevisto.|Beklenmedik.
+breathtaking|The view of the valley at sunrise is ___.|يحبس الأنفاس.|منظر الوادي عند شروق الشمس يحبس الأنفاس.|Impresionante.|Nefes kesen.
+secluded|We swam at a ___ beach with no one around.|منعزل عن الناس.|سبحنا في شاطئ منعزل لا أحد فيه.|Apartado.|Tenha, gözden uzak.
+cosmopolitan|Dubai is a ___ city with people from everywhere.|متعدّد الجنسيّات والثقافات.|دبي مدينة متعددة الجنسيات فيها ناس من كل مكان.|Cosmopolita.|Kozmopolit.
+stuffy|Open a window. It's ___ in here.|خانق، سيّئ التهوية.|افتح نافذة. الجو خانق هنا.|Cargado, sofocante.|Havasız.
+daydream|He looked out the window, lost in a ___.|حلم يقظة.|نظر من النافذة غارقاً في حلم يقظة.|Ensueño.|Hayallere dalma.
+conceivable|We tried every ___ way to open the safe.|يمكن تصوّره.|جرّبنا كل طريقة يمكن تصورها لفتح الخزنة.|Concebible.|Akla gelebilecek.
+taut|Pull the rope until it is ___.|مشدود.|شدّ الحبل حتى يصير مشدوداً.|Tenso, tirante.|Gergin.
+slack|The rope was too ___ to hold the tent.|مُرتخٍ.|كان الحبل مرتخياً فلم يستطع أن يثبّت الخيمة.|Flojo.|Gevşek, sarkık.
+crude|The first map was a ___ drawing on a wall.|بدائيّ الصنع، غير متقن.|كانت أول خريطة رسماً بدائياً على جدار.|Tosco, rudimentario.|Kaba, ilkel.
+coarse|The ___ wool scratched my neck.|خشن الملمس.|خدش الصوف الخشن رقبتي.|Áspero, basto.|Kaba (dokulu).
+immense|The project requires an ___ amount of work.|لا حدّ لضخامته.|يتطلب المشروع قدراً هائلاً لا حد له من العمل.|Inmenso.|Uçsuz, muazzam.
+staggering|The house was sold for a ___ thirty million dollars.|مذهل المقدار.|بيع البيت بمبلغ مذهل: ثلاثين مليون دولار.|Asombroso (cifra).|Şaşkınlık verici (miktar).
+ludicrous|It is ___ to charge money for tap water!|يدعو إلى السخرية.|مما يدعو إلى السخرية أن يُؤخذ مال مقابل ماء الصنبور!|Ridículo, absurdo.|Gülünç, akıl dışı.
+gruesome|The book describes a ___ murder in detail.|بشع يقشعرّ له البدن.|يصف الكتاب بالتفصيل جريمة قتل بشعة.|Espeluznante.|Tüyler ürpertici.
+clutter|I can't work with all this ___ on my desk.|أشياء مكدّسة بلا ترتيب.|لا أستطيع العمل وكل هذه الأشياء مكدسة على مكتبي.|Desorden, trastos.|Ivır zıvır, karmaşa.
+effortless|She made the difficult dance look ___.|يبدو بلا مجهود.|جعلت الرقصة الصعبة تبدو بلا مجهود.|Sin esfuerzo.|Zahmetsiz.
+elusive|The snow leopard is an ___ animal that few have seen.|صعب المنال، مراوغ.|نمر الثلوج حيوان صعب المنال لم يره إلا القليلون.|Esquivo, difícil de encontrar.|Ele geçmez, bulunması zor.
+exquisite|She wore an ___ necklace made by hand.|بالغ الرقّة والإتقان.|لبست عقداً بالغ الرقة والإتقان صُنع يدوياً.|Exquisito.|Zarif, ince işlenmiş.
+fanciful|He told us a ___ story about talking trees.|من نسج الخيال.|حكى لنا قصة من نسج الخيال عن أشجار تتكلم.|Fantasioso.|Hayal ürünü.
+quirky|I love this ___ little café with chairs on the walls.|طريف غير مألوف.|أحب هذا المقهى الصغير الطريف ذا الكراسي المعلقة على الجدران.|Peculiar, original.|Kendine özgü, sıra dışı.
+irresistible|The smell of fresh bread is ___.|لا يُقاوَم.|رائحة الخبز الطازج لا تُقاوَم.|Irresistible.|Karşı konulmaz.
+ingenious|She found an ___ solution with only a coat hanger.|بارع مبتكِر.|وجدت حلاً بارعاً باستعمال علّاقة ملابس فقط.|Ingenioso, brillante.|Dâhice, ustaca.
+convoluted|The plot is so ___ that I got lost.|ملتوٍ شديد التعقيد.|الحبكة ملتوية شديدة التعقيد حتى إنني تهت.|Enrevesado.|Dolambaçlı.
+methodical|He is ___ and solves problems step by step.|منظّم يعمل خطوة خطوة.|هو منظم يحل المشكلات خطوة خطوة.|Metódico.|Yöntemli, düzenli çalışan.
+flawless|Her French is ___; she sounds like a Parisian.|بلا عيب.|لغتها الفرنسية بلا عيب، تبدو كأنها باريسية.|Impecable.|Kusursuz.
+succulent|The lamb was tender and ___.|غضّ كثير العصارة.|كان لحم الخروف طرياً كثير العصارة.|Suculento.|Sulu ve lezzetli.
+intricate|The box is covered with ___ patterns.|دقيق متشابك التفاصيل.|يغطي الصندوق نقوش دقيقة متشابكة.|Intrincado.|Girift, ince ayrıntılı.
+conspicuous|He felt ___ in his red suit among the black coats.|لافت للأنظار، بارز.|شعر بأنه لافت للأنظار ببدلته الحمراء بين المعاطف السوداء.|Llamativo, visible.|Göze batan.
+~ curator connoisseur dramatist
+~ ornate exquisite intricate
+~ screenplay synopsis sequel
+~ portrayal depiction
+~ blockbuster debut
+~ flashback climax
+~ renown artistry
+~ stylistic aesthetic symbolic
+~ satire anecdote
+~ citation testament
+~ articulate eloquent persuasive
+~ convey publicize paraphrase
+~ provocative scathing
+~ descriptive readable
+~ transcript correspondence editorial
+~ verbal imagery
+~ coverage revelation
+~ perspective panorama
+~ itinerary transit transatlantic
+~ prohibitive advantageous
+~ indispensable formidable
+~ impervious secluded
+~ stately spacious
+~ pinnacle climax
+~ breathtaking exquisite
+~ occupant premises
+~ exterior panorama
+~ taut slack
+~ crude coarse
+~ immense staggering
+~ ludicrous gruesome quirky fanciful
+~ elusive conceivable
+~ effortless flawless
+~ ingenious methodical
+~ convoluted intricate
+~ sprawl clutter
+~ recognizable conspicuous
+~ unforeseen elusive
+! coverage editorial transit articulate quarry slack crude stately succulent sprawl testament debut premises verbal gourmet exterior embark coarse

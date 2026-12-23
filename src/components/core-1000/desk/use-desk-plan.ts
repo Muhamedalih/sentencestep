@@ -17,7 +17,7 @@ export interface DeskPlanNow {
 }
 
 /** The day's plan over the learner's road, for the laptop's guide (wordsDesk) and the phone's (phoneVisual). */
-export function useDeskPlan({ plan, mine, studied }: Road): DeskPlanNow {
+export function useDeskPlan({ plan, mine, studied, wordsRoad }: Road): DeskPlanNow {
   const [day, setDay] = useState<DeskDay | null | undefined>(undefined);
   useEffect(() => {
     let live = true;
@@ -44,8 +44,9 @@ export function useDeskPlan({ plan, mine, studied }: Road): DeskPlanNow {
           plan?.[set.stage - 1]?.parts[set.part - 1]?.stops.find((one) => one.after === set.n) ??
           null,
         locked: isLocked,
+        road: wordsRoad,
       }),
-    [day, mine, studied, plan, isLocked],
+    [day, mine, studied, plan, isLocked, wordsRoad],
   );
   return { day, today, isLocked };
 }

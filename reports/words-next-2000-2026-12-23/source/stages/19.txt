@@ -1,0 +1,133 @@
+minister|The health ___ visited the new hospital.|وزير.|زار وزير الصحة المستشفى الجديد.|Ministro.|Bakan.
+presidential|The next ___ election is in two years.|رئاسيّ.|الانتخابات الرئاسية القادمة بعد سنتين.|Presidencial.|Başkanlık (ile ilgili).
+federal|The ___ government helped the states after the storm.|اتّحاديّ.|ساعدت الحكومة الاتحادية الولايات بعد العاصفة.|Federal.|Federal.
+republic|The country became a ___ after the king left.|جمهوريّة.|صارت البلاد جمهورية بعد رحيل الملك.|República.|Cumhuriyet.
+administration|The new ___ promised to lower taxes.|حكومة رئيس.|وعدت حكومة الرئيس الجديد بخفض الضرائب.|Administración, gobierno.|Yönetim, hükûmet.
+authority|Only the judge has the ___ to free him.|سُلطة رسميّة.|القاضي وحده لديه السلطة لإطلاق سراحه.|Autoridad.|Yetki, otorite.
+province|They live in a cold ___ in the north of Canada.|مقاطعة، محافظة.|يعيشون في مقاطعة باردة في شمال كندا.|Provincia.|İl, eyalet.
+territory|The lion protects its ___ from other lions.|أرض يسيطر عليها أحد.|يحمي الأسد أرضه من الأسود الأخرى.|Territorio.|Bölge, topraklar.
+treaty|The two countries signed a peace ___.|معاهدة.|وقّع البلدان معاهدة سلام.|Tratado.|Antlaşma.
+constitution|The ___ gives every adult the right to vote.|دستور.|يمنح الدستور كل بالغ حق التصويت.|Constitución.|Anayasa.
+ambassador|The French ___ met the president yesterday.|سفير.|التقى السفير الفرنسي الرئيس أمس.|Embajador.|Büyükelçi.
+embassy|I lost my passport, so I went to the ___.|سفارة.|أضعت جواز سفري فذهبت إلى السفارة.|Embajada.|Büyükelçilik.
+senator|The ___ spoke for an hour against the new law.|عضو مجلس الشيوخ.|تحدّث عضو مجلس الشيوخ ساعة ضد القانون الجديد.|Senador.|Senatör.
+citizenship|After ten years in Canada, he got ___.|جنسيّة مكتسبة، مواطنة.|بعد عشر سنوات في كندا حصل على الجنسية.|Ciudadanía.|Vatandaşlık.
+voter|Every ___ must show an identity card.|ناخب.|على كل ناخب أن يُبرز بطاقة الهوية.|Votante.|Seçmen.
+ballot|She put her ___ in the box and went home.|ورقة اقتراع.|وضعت ورقة الاقتراع في الصندوق وعادت إلى البيت.|Papeleta.|Oy pusulası.
+nominee|The party's ___ for president is a woman.|شخص مرشَّح لمنصب أو جائزة.|مرشّحة الحزب للرئاسة امرأة.|Candidato propuesto.|Aday gösterilen kişi.
+nomination|The film got a ___ for best picture.|ترشيح.|حصل الفيلم على ترشيح لجائزة أفضل فيلم.|Nominación.|Aday gösterilme.
+diplomat|As a ___, he has lived in seven countries.|دبلوماسيّ.|عاش في سبع دول لأنه دبلوماسي.|Diplomático.|Diplomat.
+ally|France was an important ___ in the war.|حليف.|كانت فرنسا حليفاً مهماً في الحرب.|Aliado.|Müttefik.
+alliance|The three parties formed an ___ before the election.|تحالف.|شكّلت الأحزاب الثلاثة تحالفاً قبل الانتخابات.|Alianza.|İttifak.
+unite|The danger helped to ___ the people of the city.|يوحّد.|ساعد الخطر على توحيد أهل المدينة.|Unir.|Birleştirmek.
+nationalist|The ___ party wants to close the borders.|قوميّ.|يريد الحزب القومي إغلاق الحدود.|Nacionalista.|Milliyetçi.
+liberal|She has ___ views and supports personal freedom.|متحرّر، ليبراليّ.|آراؤها ليبرالية وتؤيد الحرية الشخصية.|Liberal.|Liberal.
+radical|The company needs a ___ change to survive.|جذريّ.|تحتاج الشركة إلى تغيير جذري لتبقى.|Radical.|Köklü, radikal.
+investigation|The police ___ took three years.|تحقيق.|استغرق تحقيق الشرطة ثلاث سنوات.|Investigación.|Soruşturma.
+accusation|He said the ___ against him was a lie.|تهمة.|قال إن التهمة الموجهة إليه كذبة.|Acusación.|Suçlama.
+prosecute|The state decided to ___ the company for selling bad meat.|يلاحق قضائيّاً.|قررت الدولة أن تلاحق الشركة قضائياً لبيعها لحماً فاسداً.|Procesar, enjuiciar.|Kovuşturmak.
+sue|She wants to ___ the newspaper for telling lies.|يرفع دعوى على.|تريد أن ترفع دعوى على الصحيفة لنشرها الأكاذيب.|Demandar.|Dava açmak.
+burglar|A ___ came in through the kitchen window.|لصّ منازل.|دخل لص منازل من نافذة المطبخ.|Ladrón (de casas).|Ev hırsızı.
+theft|He called the police to report the ___ of his bike.|سرقة.|اتصل بالشرطة ليبلّغ عن سرقة دراجته.|Robo, hurto.|Hırsızlık.
+thief|The ___ ran away with her handbag.|لصّ.|هرب اللص بحقيبة يدها.|Ladrón.|Hırsız.
+robbery|Three men with guns took part in the bank ___.|سطو مسلّح.|شارك ثلاثة مسلحين في السطو على البنك.|Atraco.|Soygun.
+murderer|The ___ was sent to prison for life.|قاتل.|حُكم على القاتل بالسجن مدى الحياة.|Asesino.|Katil.
+detective|The ___ asked everyone where they had been.|محقّق.|سأل المحقق الجميع أين كانوا.|Detective.|Dedektif.
+gang|A ___ of thieves robbed four shops in one night.|عصابة.|سرقت عصابة لصوص أربعة متاجر في ليلة واحدة.|Banda.|Çete.
+imprison|The king used to ___ anyone who spoke against him.|يسجن.|كان الملك يسجن كل من تكلم ضده.|Encarcelar.|Hapsetmek.
+punishment|His ___ was to clean the school for a week.|عقوبة.|كانت عقوبته أن ينظف المدرسة أسبوعاً.|Castigo.|Ceza.
+violate|If you ___ the rules, you will lose your license.|ينتهك، يخالف.|إذا خالفت القواعد فستفقد رخصتك.|Violar, infringir.|İhlal etmek.
+assault|He went to prison for ___ after the fight.|اعتداء جسديّ.|دخل السجن بتهمة الاعتداء بعد الشجار.|Agresión.|Saldırı, darp.
+offense|Driving drunk is a serious ___.|مخالفة، جُرم.|القيادة في حالة سُكر جُرم خطير.|Delito, infracción.|Suç, kabahat.
+prohibit|Many hotels ___ smoking in the rooms.|يحظر.|تحظر فنادق كثيرة التدخين في الغرف.|Prohibir.|Yasaklamak.
+restrict|The new law will ___ the sale of knives.|يقيّد.|سيقيّد القانون الجديد بيع السكاكين.|Restringir.|Kısıtlamak.
+restriction|There is a weight ___ of 20 kilos per bag.|قَيد.|هناك قيد على الوزن: عشرون كيلوغراماً لكل حقيبة.|Restricción.|Kısıtlama.
+terrorism|World leaders met to discuss the fight against ___.|إرهاب.|اجتمع قادة العالم لمناقشة مكافحة الإرهاب.|Terrorismo.|Terörizm.
+impose|The city will ___ a tax on plastic bags.|يفرض.|ستفرض المدينة ضريبة على الأكياس البلاستيكية.|Imponer.|Dayatmak, koymak (vergi).
+trace|The police could not ___ the phone call.|يتعقّب، يتتبّع.|لم تستطع الشرطة أن تتعقب المكالمة.|Rastrear.|İzini sürmek.
+offend|I didn't mean to ___ you with that joke.|يجرح مشاعر، يُسيء إلى.|لم أقصد أن أسيء إليك بتلك النكتة.|Ofender.|Gücendirmek.
+dominate|Two big companies ___ the phone market.|يهيمن على.|تهيمن شركتان كبيرتان على سوق الهواتف.|Dominar.|Hâkim olmak.
+enforce|The police are here to ___ the law.|يفرض احترام القانون.|الشرطة هنا لتفرض احترام القانون.|Hacer cumplir.|Uygulamak (yasa).
+conflict|The ___ between the two families lasted for years.|صراع.|استمر الصراع بين العائلتين سنوات.|Conflicto.|Çatışma.
+violence|There is too much ___ in this film for children.|عنف.|في هذا الفيلم عنف أكثر مما يناسب الأطفال.|Violencia.|Şiddet.
+violent|The ___ storm broke hundreds of trees.|عنيف.|كسرت العاصفة العنيفة مئات الأشجار.|Violento.|Şiddetli, sert.
+tension|You could feel the ___ in the room.|توتّر.|كان يمكنك أن تشعر بالتوتر في الغرفة.|Tensión.|Gerginlik.
+revolution|The ___ ended the rule of the king.|ثورة.|أنهت الثورة حكم الملك.|Revolución.|Devrim.
+rebel|A ___ hid in the mountains for two years.|متمرّد.|اختبأ متمرد في الجبال سنتين.|Rebelde.|İsyancı.
+invasion|The ___ began at night with hundreds of ships.|غزو.|بدأ الغزو ليلاً بمئات السفن.|Invasión.|İstila.
+invade|The army planned to ___ from the sea.|يغزو.|خطط الجيش لأن يغزو من البحر.|Invadir.|İstila etmek.
+troop|A ___ of soldiers marched past our house.|فرقة جنود.|مرّت فرقة من الجنود أمام بيتنا.|Tropa.|Birlik (asker).
+conquer|Alexander wanted to ___ the whole world.|يفتح بلاداً بالقوّة.|أراد الإسكندر أن يفتح العالم كله.|Conquistar.|Fethetmek.
+refugee|The ___ left her home because of the war.|لاجئ.|تركت اللاجئة بيتها بسبب الحرب.|Refugiado.|Mülteci.
+exile|The writer spent twenty years in ___.|منفى.|قضى الكاتب عشرين سنة في المنفى.|Exilio.|Sürgün.
+surrender|The soldiers had no food, so they had to ___.|يستسلم.|لم يكن لدى الجنود طعام فاضطروا إلى الاستسلام.|Rendirse.|Teslim olmak.
+retreat|The general ordered his men to ___ to the river.|ينسحب من معركة.|أمر القائد رجاله بأن ينسحبوا إلى النهر.|Retirarse, replegarse.|Geri çekilmek (ordu).
+outbreak|The doctors stopped the ___ of the disease quickly.|تفشٍّ مفاجئ.|أوقف الأطباء تفشّي المرض بسرعة.|Brote.|Salgın, patlak verme.
+unrest|High bread prices led to ___ in the capital.|اضطرابات.|أدّت أسعار الخبز المرتفعة إلى اضطرابات في العاصمة.|Disturbios.|Huzursuzluk.
+explode|The gas bottle could ___ if it gets too hot.|ينفجر.|قد تنفجر أسطوانة الغاز إذا سخنت كثيراً.|Explotar.|Patlamak (bomba).
+explosion|The ___ was heard ten kilometers away.|انفجار.|سُمع الانفجار على بعد عشرة كيلومترات.|Explosión.|Patlama.
+bomb|They found an old ___ under the school.|قنبلة.|وجدوا قنبلة قديمة تحت المدرسة.|Bomba.|Bomba.
+liberate|The army fought to ___ the city.|يحرّر.|قاتل الجيش ليحرر المدينة.|Liberar.|Kurtarmak, özgürleştirmek.
+peaceful|The lake is a ___ place in the early morning.|هادئ يعمّه السلام.|البحيرة مكان يعمّه السلام في الصباح الباكر.|Pacífico, tranquilo.|Huzurlu.
+withdraw|I need to ___ some money from the bank.|يسحب مالاً أو قوّات.|أحتاج إلى أن أسحب بعض المال من البنك.|Retirar.|Çekmek (para).
+withdrawal|The ___ of the soldiers took six weeks.|انسحاب.|استغرق انسحاب الجنود ستة أسابيع.|Retirada.|Geri çekilme.
+stability|After years of war, the country needs ___.|استقرار.|بعد سنوات من الحرب تحتاج البلاد إلى الاستقرار.|Estabilidad.|İstikrar.
+abolish|They voted to ___ the old tax.|يُلغي نظاماً أو قانوناً.|صوّتوا لإلغاء الضريبة القديمة.|Abolir.|Kaldırmak (yasa).
+immigrant|My grandfather came here as a poor ___.|مهاجر.|جاء جدي إلى هنا مهاجراً فقيراً.|Inmigrante.|Göçmen.
+migration|Every autumn we watch the ___ of the birds.|هجرة.|نشاهد كل خريف هجرة الطيور.|Migración.|Göç.
+ethnic|Many ___ groups live together in this city.|عِرقيّ.|تعيش مجموعات عرقية كثيرة معاً في هذه المدينة.|Étnico.|Etnik.
+racism|The team wore shirts that said "No to ___."|عنصريّة.|لبس الفريق قمصاناً كُتب عليها «لا للعنصرية».|Racismo.|Irkçılık.
+discrimination|She fought against ___ at work all her life.|تمييز ضدّ فئة.|حاربت التمييز في العمل طوال حياتها.|Discriminación.|Ayrımcılık.
+equality|They asked for ___ between men and women.|مساواة.|طالبوا بالمساواة بين الرجال والنساء.|Igualdad.|Eşitlik.
+prejudice|Travel is the best cure for ___.|حكم مسبق.|السفر أفضل علاج للأحكام المسبقة.|Prejuicio.|Ön yargı.
+stereotype|It is a ___ that all scientists are bad at sports.|صورة نمطيّة.|القول إن كل العلماء ضعفاء في الرياضة صورة نمطية.|Estereotipo.|Kalıp yargı.
+tolerant|People here are ___ of other religions.|متسامح.|الناس هنا متسامحون مع الأديان الأخرى.|Tolerante.|Hoşgörülü.
+welfare|The school cares about the ___ of every child.|رعاية ورفاه.|تهتم المدرسة برعاية كل طفل ورفاهه.|Bienestar.|Refah, esenlik.
+homeless|After the earthquake, thousands of people were ___.|بلا مأوى.|بعد الزلزال صار آلاف الناس بلا مأوى.|Sin hogar.|Evsiz.
+disability|His ___ did not stop him from climbing the mountain.|إعاقة.|لم تمنعه إعاقته من تسلّق الجبل.|Discapacidad.|Engellilik.
+privilege|It was a ___ to work with such a great doctor.|امتياز، شرف.|كان العمل مع طبيب عظيم كهذا شرفاً لي.|Privilegio.|Ayrıcalık.
+household|Every ___ on our street has at least one car.|أهل بيت واحد.|لدى أهل كل بيت في شارعنا سيارة واحدة على الأقل.|Hogar, familia.|Hane.
+resident|Each ___ of the building has a parking space.|ساكن، مقيم.|لكل ساكن في المبنى مكان لسيارته.|Residente.|Sakin, oturan.
+inhabitant|The oldest ___ of the island is 104 years old.|واحد من السكّان الأصليّين لمكان.|أكبر سكان الجزيرة سنّاً عمره 104 سنوات.|Habitante.|Yerli halktan biri.
+civilization|The ancient ___ of Egypt still amazes us.|حضارة.|لا تزال حضارة مصر القديمة تدهشنا.|Civilización.|Uygarlık.
+heritage|These old songs are part of our ___.|تراث.|هذه الأغاني القديمة جزء من تراثنا.|Patrimonio, herencia.|Miras (kültürel).
+custom|It is a ___ here to take off your shoes at the door.|عادة شعب.|من العادات هنا أن تخلع حذاءك عند الباب.|Costumbre.|Âdet, gelenek.
+ritual|Pouring the tea slowly is part of the ___.|طقس، شعيرة.|صبّ الشاي ببطء جزء من الطقس.|Ritual.|Ritüel.
+tribe|The ___ moves with its animals every spring.|قبيلة.|تنتقل القبيلة مع حيواناتها كل ربيع.|Tribu.|Kabile, aşiret.
+nationality|Write your ___ and passport number here.|جنسيّة بلد.|اكتب جنسيتك ورقم جواز سفرك هنا.|Nacionalidad.|Uyruk.
+rural|Life is slower in ___ areas.|ريفيّ.|الحياة أبطأ في المناطق الريفية.|Rural.|Kırsal.
+urban|More trees would help cool ___ streets.|حضريّ، خاصّ بالمدن.|المزيد من الأشجار سيساعد على تبريد شوارع المدن.|Urbano.|Kentsel.
+suburb|They moved from the city center to a quiet ___.|ضاحية.|انتقلوا من وسط المدينة إلى ضاحية هادئة.|Suburbio, afueras.|Banliyö.
+~ minister senator ambassador diplomat nominee
+~ presidential federal
+~ administration authority republic
+~ province territory suburb
+~ treaty alliance constitution
+~ citizenship nationality
+~ voter ballot nomination
+~ liberal radical nationalist
+~ investigation accusation
+~ prosecute sue
+~ burglar thief gang murderer
+~ theft robbery assault offense
+~ punishment offense
+~ violate offend
+~ prohibit restrict restriction
+~ impose enforce dominate
+~ conflict violence tension unrest revolution
+~ invade conquer dominate
+~ troop gang
+~ refugee immigrant exile homeless
+~ surrender retreat withdraw withdrawal
+~ outbreak unrest
+~ explode explosion bomb
+~ liberate abolish
+~ peaceful tolerant
+~ racism discrimination prejudice stereotype
+~ equality welfare
+~ household resident inhabitant
+~ heritage custom ritual civilization
+~ rural urban suburb
+~ tribe ethnic nationality household
+~ privilege authority
+! administration trace withdraw offense custom liberal exile rebel territory privilege retreat radical

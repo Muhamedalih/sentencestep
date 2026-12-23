@@ -1,0 +1,15 @@
+g|I wish I ___ so careless yesterday.|hadn't been|wasn't being|ليتني لم أكن مهملاً هكذا أمس.|ندم على الماضي: wish + had.
+g|___ hurt by his words, she said nothing.|Deeply|Deep|جرحتها كلماته جرحاً عميقاً، لكنها لم تقل شيئاً.|لوصف hurt نستعمل الحال: Deeply.
+g|She is not as stubborn ___ her sister.|as|than|هي ليست عنيدة مثل أختها.|as + صفة + as.
+g|He apologized for ___ late.|being|be|اعتذر عن تأخره.|بعد حرف الجر يأتي الفعل مع ing.
+g|You should have ___ her the truth.|told|tell|كان عليك أن تقول لها الحقيقة.|should have + التصريف الثالث.
+g|I can't help ___ about him.|worrying|to worry|لا أستطيع أن أمنع نفسي من القلق عليه.|can't help + ing.
+g|Never before ___ felt so ashamed.|had he|he had|لم يشعر قط بخزي كهذا من قبل.|بعد Never before: الفعل المساعد قبل الفاعل.
+g|He would rather die ___ apologize.|than|to|يفضّل الموت على الاعتذار.|would rather ... than.
+t|It was thoughtful of you to call.|كان لطفاً منك أن تتصل.|calling for
+t|She was too shy to look at me.|كانت أخجل من أن تنظر إليّ.|looking enough
+t|He blamed himself for the whole disaster.|لام نفسه على الكارثة كلها.|him to|for the whole disaster he blamed himself
+t|The nightmare kept coming back.|ظل الكابوس يعود.|come keeps
+w|I owe you an apology.|أنا مدين لك باعتذار.|a owes
+w|His loyalty was never in doubt.|لم يكن ولاؤه موضع شك قط.|loyal doubted
+w|The whole village was in panic.|كانت القرية كلها في هلع.|were all

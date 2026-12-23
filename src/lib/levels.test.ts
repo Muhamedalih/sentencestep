@@ -5,6 +5,7 @@ import {
   cefrLevelCode,
   cefrTierCode,
   difficultyForLevel,
+  roadLevelCode,
   splitLevelTitle,
   tierSupportLabel,
 } from "./levels";
@@ -20,6 +21,10 @@ test("cefrLevels codes: A1–A2 / B1 / B2, the Stories' level 4 B2+, never C1", 
   ]);
   assert.equal(cefrTierCode("intermediate"), "B1");
   assert.equal(cefrTierCode("expert"), "B2+");
+});
+
+test("the words road: the same codes, and its fourth level is C1", () => {
+  assert.deepEqual([1, 2, 3, 4].map(roadLevelCode), ["A1–A2", "B1", "B2", "C1"]);
 });
 
 // --- difficultyForLevel: Stories level 4 is the Expert tier above Advanced ---

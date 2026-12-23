@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { MapIcon } from "@/components/home-maps/icons";
 import { useLocale } from "@/components/providers/locale-provider";
 import { WithLevels } from "@/components/road-jump/levels";
-import { knownInStage, type CoreStage } from "@/lib/core-1000/model";
+import { knownInStage, type CoreStage, type WordsRoad } from "@/lib/core-1000/model";
 import { boxOfStage, type RoadBox } from "@/lib/core-1000/one-road";
 
 import { useRoadStrings } from "./use-road-strings";
@@ -34,10 +34,11 @@ export function boxNote(
   stages: readonly CoreStage[],
   mineN: number,
   studied: ReadonlySet<string>,
+  road: WordsRoad,
 ): "here" | "later" | "done" | "skipped" {
-  const own = boxOfStage(Math.min(10, mineN));
+  const own = boxOfStage(mineN, road);
   if (box > own) return "later";
-  if (box === own && mineN <= 10) return "here";
+  if (box === own && mineN <= road.last) return "here";
   return stages.every((stage) => stageRowState(stage, mineN, studied) === "done")
     ? "done"
     : "skipped";

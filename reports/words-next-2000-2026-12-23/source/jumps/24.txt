@@ -1,0 +1,15 @@
+g|___ you change your mind, call me.|Should|Would|إن غيّرت رأيك فاتصل بي.|Should you change تساوي If you should change.
+g|The shop is closed ___ to a lack of staff.|due|because|المتجر مغلق بسبب نقص الموظفين.|due to، أما because فبعدها of.
+g|Only then ___ how risky it was.|did I realize|I realized|عندها فقط أدركت كم كان الأمر خطيراً.|بعد Only then: الفعل المساعد قبل الفاعل.
+g|He succeeded ___ all the obstacles.|despite|although|نجح رغم كل العقبات.|بعدها اسم: despite.
+g|This time tomorrow, we ___ over the ocean.|will be flying|will have flown|في مثل هذا الوقت غداً سنكون محلّقين فوق المحيط.|حدث جارٍ في وقت قادم: will be + ing.
+g|The changes are likely ___ costs.|to minimize|minimizing|من المرجح أن تقلل التغييرات التكاليف.|likely to + الفعل.
+g|She is said to be ___ determined person.|a very|very a|يُقال إنها شخص شديد التصميم.|a قبل very لا بعدها.
+g|Prices rose ___ ten percent in a year.|by|with|ارتفعت الأسعار بنسبة عشرة بالمئة في سنة.|rise by للمقدار.
+t|His health improved gradually.|تحسنت صحته تدريجياً.|gradual improve|his health gradually improved;gradually his health improved
+t|There is no evidence that it works.|لا يوجد دليل على أنه ينجح.|working any
+t|The project turned out to be a disaster.|تبيّن أن المشروع كارثة.|turning being
+t|We met by pure coincidence.|التقينا بمحض المصادفة.|meeting purely|by pure coincidence we met
+w|Never lose sight of your ambition.|لا تنسَ طموحك أبداً.|losing ambitious
+w|The difference is barely visible.|الفرق لا يكاد يُرى.|different see
+w|I have been very busy lately.|كنت مشغولاً جداً في الآونة الأخيرة.|late was

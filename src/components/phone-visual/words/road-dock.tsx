@@ -301,7 +301,7 @@ function Picked({
     );
   }
   const { group, title } = item.topic;
-  const counts = stationCounts(group.wordIds, road.completed);
+  const counts = stationCounts(group.wordIds, road.completed, road.wordsRoad);
   const locked = !group.isFree && !road.premium;
   const all = counts.known >= counts.total;
   return (

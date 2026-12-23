@@ -1,0 +1,133 @@
+corporation|She is a lawyer for a large oil ___.|شركة كبرى.|هي محامية في شركة نفط كبرى.|Corporación.|Büyük şirket.
+enterprise|The family bakery grew into a successful ___.|مشروع تجاريّ.|نما مخبز العائلة وصار مشروعاً تجارياً ناجحاً.|Empresa, negocio.|İşletme, girişim.
+entrepreneur|The young ___ started his company in a garage.|رائد أعمال.|بدأ رائد الأعمال الشاب شركته في مرآب.|Emprendedor.|Girişimci.
+merger|After the ___, the two banks shared one name.|اندماج شركتين.|بعد الاندماج صار للبنكين اسم واحد.|Fusión.|Birleşme.
+supplier|Our coffee ___ raised his prices again.|مورّد.|رفع مورّد القهوة أسعاره مرة أخرى.|Proveedor.|Tedarikçi.
+manufacturer|Send the broken phone back to the ___.|شركة مصنّعة.|أعد الهاتف المعطّل إلى الشركة المصنّعة.|Fabricante.|Üretici firma.
+manufacture|These factories ___ parts for airplanes.|يصنّع بكمّيّات.|تصنّع هذه المصانع قطعاً للطائرات.|Fabricar.|İmal etmek.
+retailer|The ___ buys shoes cheaply and sells them for more.|بائع بالتجزئة.|يشتري بائع التجزئة الأحذية بسعر رخيص ويبيعها بأكثر.|Minorista.|Perakendeci.
+competitor|Our main ___ opened a shop across the street.|منافس.|فتح منافسنا الرئيسي متجراً في الجهة المقابلة من الشارع.|Competidor.|Rakip.
+partnership|The two schools formed a ___ to share teachers.|شراكة.|أقامت المدرستان شراكة لتبادل المعلمين.|Asociación, alianza.|Ortaklık.
+investor|A rich ___ put a million dollars into the project.|مستثمر.|وضع مستثمر غني مليون دولار في المشروع.|Inversor.|Yatırımcı.
+executive|A top ___ earns more than the workers under him.|مدير تنفيذيّ.|يكسب المدير التنفيذي الكبير أكثر من العمال تحته.|Ejecutivo.|Üst düzey yönetici.
+headquarters|The company moved its ___ to Dubai.|مقرّ رئيسيّ.|نقلت الشركة مقرها الرئيسي إلى دبي.|Sede central.|Genel merkez.
+sector|Most jobs here are in the public ___.|قطاع اقتصاديّ.|معظم الوظائف هنا في القطاع العام.|Sector.|Sektör.
+conference|Doctors from forty countries came to the ___.|مؤتمر.|جاء أطباء من أربعين دولة إلى المؤتمر.|Congreso, conferencia.|Konferans.
+commerce|The city became rich through ___ with its neighbors.|التجارة، البيع والشراء.|اغتنت المدينة من التجارة مع جيرانها.|Comercio.|Ticaret.
+merchandise|All the ___ in the window is half price.|بضائع.|كل البضائع في الواجهة بنصف السعر.|Mercancía.|Mal, ticari ürün.
+commission|She gets a small salary and a ___ on each sale.|عمولة.|تتقاضى راتباً صغيراً وعمولة على كل عملية بيع.|Comisión.|Komisyon.
+corporate|He got tired of ___ life and opened a farm.|خاصّ بالشركات.|ملّ حياة الشركات فافتتح مزرعة.|Empresarial, corporativo.|Kurumsal.
+venture|His latest ___ is an online shop for old books.|مشروع فيه مخاطرة.|أحدث مشاريعه متجر إلكتروني للكتب القديمة.|Proyecto arriesgado.|Riskli girişim.
+consultant|They paid a ___ to improve their website.|مستشار.|دفعوا لمستشار كي يحسّن موقعهم.|Consultor.|Danışman.
+sponsor|A sports company agreed to ___ our team.|يرعى بالمال.|وافقت شركة رياضية على رعاية فريقنا.|Patrocinar.|Sponsor olmak.
+publicity|The scandal gave the book a lot of free ___.|شهرة إعلاميّة.|منحت الفضيحة الكتاب شهرة إعلامية مجانية.|Publicidad, notoriedad.|Tanıtım, reklam.
+marketing|Good ___ can sell even a bad product.|تسويق.|التسويق الجيد يستطيع أن يبيع حتى المنتج السيئ.|Marketing.|Pazarlama.
+publisher|The ___ printed ten thousand copies of her novel.|دار نشر.|طبعت دار النشر عشرة آلاف نسخة من روايتها.|Editorial.|Yayınevi.
+recruit|The army wants to ___ five thousand young people.|يجنّد، يوظّف جدداً.|يريد الجيش أن يجنّد خمسة آلاف شاب.|Reclutar.|İşe almak, askere almak.
+candidate|We interviewed one ___ from Egypt and two from Jordan.|مرشّح.|أجرينا مقابلة مع مرشح من مصر واثنين من الأردن.|Candidato.|Aday.
+applicant|Each ___ must fill in this form.|متقدّم بطلب.|على كل متقدم أن يملأ هذه الاستمارة.|Solicitante.|Başvuran.
+qualification|A driving license is the only ___ you need.|مؤهّل.|رخصة القيادة هي المؤهل الوحيد الذي تحتاج إليه.|Titulación, requisito.|Nitelik, yeterlilik.
+competent|You need a ___ lawyer, not a cheap one.|كفء.|تحتاج إلى محامٍ كفء لا إلى محامٍ رخيص.|Competente.|Yetkin, işinin ehli.
+employer|My ___ pays for my English lessons.|صاحب عمل.|يدفع صاحب عملي ثمن دروسي في الإنجليزية.|Empleador.|İşveren.
+employ|The new factory will ___ three hundred people.|يشغّل عمّالاً.|سيوظف المصنع الجديد ثلاثمئة شخص.|Emplear.|İstihdam etmek.
+employment|He came to the city to look for ___.|عمل، توظيف.|جاء إلى المدينة بحثاً عن عمل.|Empleo.|İstihdam.
+retirement|After his ___, my father learned to paint.|تقاعد.|بعد تقاعده تعلّم أبي الرسم.|Jubilación.|Emeklilik.
+trainee|The ___ is learning how to use the machines.|متدرّب.|يتعلم المتدرب كيف يستعمل الآلات.|Aprendiz.|Stajyer.
+supervisor|Ask your ___ before you leave early.|مشرف.|استأذن مشرفك قبل أن تغادر مبكراً.|Supervisor.|Amir, gözetmen.
+supervise|A nurse will ___ the children in the pool.|يشرف على.|ستشرف ممرضة على الأطفال في المسبح.|Supervisar.|Gözetmek, denetlemek.
+labor|The ___ cost more than the materials.|أيدٍ عاملة، جهد بدنيّ.|كلّفت الأيدي العاملة أكثر من المواد.|Mano de obra.|İş gücü, emek.
+wage|The lowest ___ in the factory is nine dollars an hour.|أجر بالساعة أو اليوم.|أدنى أجر في المصنع تسعة دولارات في الساعة.|Salario, jornal.|Ücret, yevmiye.
+pension|My grandmother lives on a small ___.|معاش تقاعديّ.|تعيش جدتي على معاش تقاعدي صغير.|Pensión.|Emekli maaşı.
+bonus|Everyone got a ___ at the end of the year.|علاوة.|حصل الجميع على علاوة في نهاية العام.|Bonificación.|İkramiye, prim.
+incentive|Lower taxes are an ___ to start a business.|حافز.|الضرائب المنخفضة حافز لبدء مشروع.|Incentivo.|Teşvik.
+personnel|Only hospital ___ may use this elevator.|موظّفو المؤسّسة.|لا يستعمل هذا المصعد إلا موظفو المستشفى.|Personal.|Personel.
+assign|The teacher will ___ a different topic to each group.|يكلّف، يخصّص.|سيخصص المعلم موضوعاً مختلفاً لكل مجموعة.|Asignar.|Görev vermek, atamak.
+dedicate|I want to ___ this song to my mother.|يُهدي، يكرّس.|أريد أن أهدي هذه الأغنية إلى أمي.|Dedicar.|Adamak, ithaf etmek.
+dedication|Her ___ to her students is amazing.|تفانٍ.|تفانيها من أجل طلابها مدهش.|Dedicación.|Özveri, adanmışlık.
+productive|I am most ___ early in the morning.|غزير الإنتاج.|أكون في أكثر أوقاتي إنتاجاً في الصباح الباكر.|Productivo.|Üretken, verimli.
+efficiency|New software improved the ___ of the office.|كفاءة.|حسّن البرنامج الجديد كفاءة المكتب.|Eficiencia.|Verimlilik.
+delegate|A good manager knows how to ___ work to others.|يفوّض.|المدير الجيد يعرف كيف يفوّض العمل إلى غيره.|Delegar.|Yetki devretmek.
+undertake|She agreed to ___ the difficult task.|يتولّى مهمّة.|وافقت على أن تتولى المهمة الصعبة.|Emprender, asumir.|Üstlenmek.
+purchase|You can ___ tickets online or at the station.|يشتري (رسميّ).|يمكنك شراء التذاكر عبر الإنترنت أو في المحطة.|Comprar, adquirir.|Satın almak.
+payment|The first ___ is due on the tenth of May.|دفعة ماليّة.|تستحق الدفعة الأولى في العاشر من مايو.|Pago.|Ödeme.
+bankrupt|The airline went ___ and stopped all its flights.|مفلس.|أفلست شركة الطيران وأوقفت كل رحلاتها.|En bancarrota.|İflas etmiş.
+recession|Many shops closed during the ___.|ركود اقتصاديّ.|أُغلقت متاجر كثيرة أثناء الركود الاقتصادي.|Recesión.|Ekonomik durgunluk.
+import|We ___ most of our cars from Japan.|يستورد.|نستورد معظم سياراتنا من اليابان.|Importar.|İthal etmek.
+export|Farmers here ___ flowers to Europe.|يصدّر.|يصدّر المزارعون هنا الزهور إلى أوروبا.|Exportar.|İhraç etmek.
+compensation|The airline paid us ___ for the lost bags.|تعويض.|دفعت لنا شركة الطيران تعويضاً عن الحقائب المفقودة.|Indemnización.|Tazminat.
+allowance|The company gives me a travel ___ of fifty dollars.|بدل ماليّ.|تعطيني الشركة بدل سفر قدره خمسون دولاراً.|Asignación, dieta.|Ödenek, harçlık.
+affordable|The city needs more ___ homes for young families.|ميسور التكلفة.|تحتاج المدينة إلى مزيد من البيوت الميسورة للعائلات الشابة.|Asequible.|Uygun fiyatlı.
+costly|It was a small but ___ mistake.|باهظ، مُكلف.|كان خطأ صغيراً لكنه مكلف.|Costoso.|Pahalıya mal olan.
+wealthy|A ___ family bought the old palace.|ثريّ.|اشترت عائلة ثرية القصر القديم.|Adinerado.|Varlıklı.
+prosperity|Oil brought ___ to the small country.|ازدهار.|جلب النفط الازدهار إلى البلد الصغير.|Prosperidad.|Refah.
+economical|This small car is very ___. It uses little fuel.|موفّر، غير مُسرف.|هذه السيارة الصغيرة موفّرة جداً. تستهلك وقوداً قليلاً.|Económico, que ahorra.|Tutumlu, ekonomik.
+bargain|At only twenty dollars, this jacket is a ___.|صفقة رابحة.|هذه السترة صفقة رابحة بعشرين دولاراً فقط.|Ganga.|Kelepir.
+capital|You need some ___ to start a business.|رأس مال.|تحتاج إلى بعض رأس المال لبدء مشروع.|Capital (dinero).|Sermaye.
+profitable|The shop became ___ in its second year.|مُربح.|صار المتجر مربحاً في سنته الثانية.|Rentable.|Kârlı.
+resource|Clean water is the country's most important ___.|مورد طبيعيّ أو ماليّ.|الماء النظيف أهم مورد في البلاد.|Recurso.|Kaynak.
+estate|He left his whole ___ to his daughter.|تركة، أملاك.|ترك كل أملاكه لابنته.|Patrimonio, herencia.|Mal varlığı, tereke.
+earnings|She saves half of her ___ every month.|ما يكسبه الشخص.|تدّخر نصف ما تكسبه كل شهر.|Ingresos.|Kazanç.
+margin|They won the election by a small ___.|فارق، هامش.|فازوا في الانتخابات بفارق صغير.|Margen.|Fark, marj.
+stock|We have twenty of these chairs in ___.|مخزون.|لدينا عشرون من هذه الكراسي في المخزون.|Existencias.|Stok.
+transfer|I want to ___ money to my brother's account.|يحوّل من مكان إلى آخر.|أريد أن أحوّل مالاً إلى حساب أخي.|Transferir.|Havale etmek, aktarmak.
+negotiate|You can ___ the price before you buy the car.|يفاوض.|يمكنك أن تفاوض على السعر قبل شراء السيارة.|Negociar.|Pazarlık etmek.
+negotiation|After a long ___, both sides signed the agreement.|مفاوضة.|بعد مفاوضة طويلة وقّع الطرفان الاتفاق.|Negociación.|Müzakere.
+rental|The ___ of the hall costs two hundred dollars a day.|استئجار.|يكلف استئجار القاعة مئتي دولار في اليوم.|Alquiler.|Kiralama.
+implement|The school will ___ the new rules in September.|يطبّق، ينفّذ خطّة.|ستطبق المدرسة القواعد الجديدة في سبتمبر.|Implementar.|Yürürlüğe koymak.
+execute|The pilot had to ___ a difficult landing.|ينفّذ عملاً دقيقاً.|كان على الطيار أن ينفّذ هبوطاً صعباً.|Ejecutar.|İcra etmek.
+facilitate|A map will ___ your search for the house.|يسهّل.|ستسهّل الخريطة بحثك عن البيت.|Facilitar.|Kolaylaştırmak.
+cooperate|If we ___, we can finish by noon.|يتعاون.|إذا تعاونّا نستطيع أن ننتهي عند الظهر.|Cooperar.|İş birliği yapmak.
+initiative|She took the ___ and called the manager herself.|مبادرة.|أخذت المبادرة واتصلت بالمدير بنفسها.|Iniciativa.|İnisiyatif, girişim.
+procedure|The ___ for getting a visa is long.|إجراء.|إجراءات الحصول على التأشيرة طويلة.|Procedimiento, trámite.|Prosedür.
+strategic|The island is in a ___ place between two seas.|استراتيجيّ.|تقع الجزيرة في مكان استراتيجي بين بحرين.|Estratégico.|Stratejik.
+flexible|My working hours are ___, so I can come at any time.|مرن.|ساعات عملي مرنة، لذلك أستطيع أن آتي في أي وقت.|Flexible.|Esnek.
+flexibility|This job gives me the ___ to work from home.|مرونة.|تمنحني هذه الوظيفة المرونة للعمل من البيت.|Flexibilidad.|Esneklik.
+cope|How do you ___ with three small children?|يتدبّر أمراً صعباً.|كيف تتدبّرين الأمر مع ثلاثة أطفال صغار؟|Arreglárselas.|Başa çıkmak.
+tackle|The government must ___ the water problem now.|يتصدّى لمشكلة.|على الحكومة أن تتصدى لمشكلة الماء الآن.|Abordar.|Ele almak, üstüne gitmek.
+fulfill|He worked hard to ___ his promise to her.|يفي بـ، يحقّق.|عمل بجد ليفي بوعده لها.|Cumplir.|Yerine getirmek.
+integrate|Sports help new students ___ into the school.|يندمج.|تساعد الرياضة الطلاب الجدد على الاندماج في المدرسة.|Integrarse.|Bütünleşmek.
+merge|The two small villages will ___ into one town.|يتّحد في كيان واحد.|ستتحد القريتان الصغيرتان في بلدة واحدة.|Fusionarse.|Birleşmek.
+assemble|You can ___ this table in ten minutes.|يركّب القطع.|يمكنك أن تركّب هذه الطاولة في عشر دقائق.|Montar, ensamblar.|Monte etmek.
+install|A man is coming to ___ the new air conditioner.|يركّب جهازاً أو برنامجاً.|سيأتي رجل ليركّب المكيّف الجديد.|Instalar.|Kurmak, takmak.
+equip|They want to ___ every classroom with a computer.|يجهّز بمعدّات.|يريدون أن يجهّزوا كل صف بحاسوب.|Equipar.|Donatmak.
+modify|We had to ___ the car for his wheelchair.|يُدخل تعديلاً على.|اضطررنا إلى تعديل السيارة لتناسب كرسيه المتحرك.|Modificar.|Değişiklik yapmak.
+adjustment|With one small ___, the door closed perfectly.|تعديل بسيط.|بتعديل بسيط واحد أُغلق الباب تماماً.|Ajuste.|Ayarlama.
+reform|People are asking for a ___ of the tax system.|إصلاح نظام.|يطالب الناس بإصلاح نظام الضرائب.|Reforma.|Reform.
+utilize|We should ___ the sun's energy more.|يستغلّ، يستفيد من.|علينا أن نستغل طاقة الشمس أكثر.|Utilizar, aprovechar.|Faydalanmak.
+monitor|Nurses ___ his heart day and night.|يراقب باستمرار.|تراقب الممرضات قلبه ليلاً ونهاراً.|Monitorear, controlar.|İzlemek.
+scheme|The city has a new ___ to help people buy bikes.|برنامج حكوميّ أو رسميّ.|لدى المدينة برنامج جديد لمساعدة الناس على شراء الدراجات.|Plan, programa.|Plan, program.
+guideline|The first ___ says: always wash your hands.|توجيه إرشاديّ.|يقول التوجيه الأول: اغسل يديك دائماً.|Directriz, pauta.|Yönerge, kılavuz.
+requirement|A visa is a ___ for this trip.|شرط مطلوب.|التأشيرة شرط لهذه الرحلة.|Requisito.|Gereklilik, şart.
+~ corporation enterprise venture partnership
+~ entrepreneur executive investor
+~ supplier manufacturer retailer publisher
+~ commerce merchandise marketing
+~ publicity marketing
+~ recruit employ assign
+~ candidate applicant trainee
+~ qualification requirement
+~ employer supervisor
+~ supervise monitor
+~ labor employment personnel
+~ wage pension bonus allowance payment earnings compensation commission
+~ incentive bonus
+~ competent productive
+~ dedicate assign delegate undertake
+~ purchase import
+~ recession bankrupt
+~ affordable economical profitable
+~ costly wealthy
+~ capital resource estate stock earnings
+~ negotiate cooperate
+~ rental purchase
+~ implement execute undertake fulfill utilize
+~ integrate merge cooperate
+~ assemble install equip
+~ modify adjustment reform
+~ cope tackle
+~ procedure guideline scheme initiative
+~ merger partnership
+~ efficiency flexibility
+~ strategic flexible
+~ dedication initiative
+! commission sponsor stock capital execute tackle estate margin bargain labor allowance scheme dedicate recruit assemble transfer merchandise venture

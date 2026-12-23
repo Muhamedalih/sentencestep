@@ -1,0 +1,15 @@
+g|It is imperative that he ___ the truth.|be told|is telling|لا بد من أن تُقال له الحقيقة.|بعد It is imperative that يأتي الفعل في أصله.
+g|Little ___ that the premise was false.|did they know|they knew|لم يكونوا يعلمون أبداً أن المقدمة خاطئة.|بعد Little: الفعل المساعد قبل الفاعل.
+g|___ the evidence, the judge postponed the case.|Having examined|Having examine|بعد أن فحص القاضي الأدلة أجّل القضية.|Having + التصريف الثالث: بعد أن فعل.
+g|What the critics overlooked ___ the irony of the title.|was|were|ما أغفله النقاد هو سخرية العنوان.|جملة What بمعنى الشيء: فعلها للمفرد.
+g|Plausible ___ it sounds, the theory is wrong.|as|so|مع أن النظرية تبدو معقولة، فهي خاطئة.|صفة + as + فاعل: مع أنّ.
+g|Were it not for her insight, we ___ still be guessing.|would|will|لولا بصيرتها لكنا ما زلنا نخمّن.|Were it not for: لولا، ثم would.
+g|The criteria ___ clearly stated in the document.|are|is|المعايير مذكورة بوضوح في المستند.|criteria جمع، ومفردها criterion.
+g|There is no denying ___ the argument is compelling.|that|what|لا يمكن إنكار أن الحجة مقنعة.|There is no denying that.
+t|His conclusion is based on a misconception.|استنتاجه مبني على تصور خاطئ.|bases for
+t|The evidence points to a different conclusion.|تشير الأدلة إلى استنتاج مختلف.|point at
+t|She made no attempt to conceal her bias.|لم تحاول إطلاقاً أن تخفي تحيزها.|concealing any
+t|The article cites sources that do not exist.|يستشهد المقال بمصادر لا وجود لها.|does existing
+w|I would not underestimate their influence.|ما كنت لأستهين بتأثيرهم.|influential don't
+w|The wording is deliberately ambiguous.|الصياغة ملتبسة عن قصد.|deliberate ambiguity
+w|We have yet to reach a consensus.|لم نتوصل بعد إلى توافق.|reaching not

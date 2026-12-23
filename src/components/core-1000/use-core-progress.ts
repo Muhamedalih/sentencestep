@@ -17,11 +17,13 @@ import {
   writeCoreLocal,
   type CoreLocal,
 } from "@/lib/core-1000/local";
-import { knownCoreWords } from "@/lib/core-1000/model";
+import { knownCoreWords, type WordsRoad } from "@/lib/core-1000/model";
 import type { SavedTest } from "@/lib/level-test/saved";
 import { readProgress } from "@/lib/progress/store";
 import { finishedStage, placeOf, studiedByStage, type SavedRoad } from "@/lib/road-jump/place";
 import { roadSeenAction, settleRoadAction } from "@/lib/road-jump/settle-action";
+
+import { useWordsRoad } from "./use-words-road";
 
 const localOf = (userId: string | null, accountLevel: number | null) =>
   userId ? claimCoreLocal(userId, accountLevel) : readCoreLocal(null);
@@ -48,8 +50,13 @@ function askPlace(userId: string, level: number | null, here: CoreLocal) {
 }
 
 /** Finishes shown for stages that are back on the road are shown again when they are really finished. */
-function celebratedAt(passed: number, was: readonly number[], completed: ReadonlySet<string>) {
-  const counted = knownCoreWords(completed, passed);
+function celebratedAt(
+  passed: number,
+  was: readonly number[],
+  completed: ReadonlySet<string>,
+  wordsRoad: WordsRoad,
+) {
+  const counted = knownCoreWords(completed, passed, wordsRoad);
   const stages = Array.from({ length: passed }, (_, i) => i + 1);
   return [
     ...new Set([
@@ -92,6 +99,7 @@ export function useCoreProgress({
   const tested = useAccountLevel().test !== null;
   // Permission wordsJumps: the place is worked out once from the level they chose (lib/road-jump/place.ts).
   const jumps = useFeatures().rollouts.wordsJumps;
+  const wordsRoad = useWordsRoad();
   const accountRoad = useAccountRoad();
   const [road, setRoad] = useState<SavedRoad | null>(null);
   const [placed, setPlaced] = useState(false);
@@ -123,7 +131,10 @@ export function useCoreProgress({
   );
   const completed = useMemo(() => new Set(completedWordIds), [completedWordIds]);
   const passed = local?.passed ?? 0;
-  const known = useMemo(() => knownCoreWords(completed, passed), [completed, passed]);
+  const known = useMemo(
+    () => knownCoreWords(completed, passed, wordsRoad),
+    [completed, passed, wordsRoad],
+  );
   const setLocal = useCallback(
     /** `test`: the level test the change came from, kept on the account beside the result. */
     (change: Partial<CoreLocal>, test?: SavedTest) => {
@@ -149,13 +160,14 @@ export function useCoreProgress({
         studied: studiedByStage(completed),
         proven: [],
         saved: stored.road,
+        road: wordsRoad,
       });
-      if (stored.road?.level !== chosen)
+      if (stored.road?.level !== chosen || stored.road.long !== wordsRoad.long)
         setLocalState(
           writeCoreLocal(null, {
             passed: place.passed,
             road: place.road,
-            celebrated: celebratedAt(place.passed, stored.celebrated, completed),
+            celebrated: celebratedAt(place.passed, stored.celebrated, completed, wordsRoad),
           }),
         );
       setRoad(place.road);
@@ -163,7 +175,7 @@ export function useCoreProgress({
       return;
     }
     const kept = roadHere.get(userId) ?? accountRoad;
-    if (kept && (level === null || kept.level === level)) {
+    if (kept && kept.long === wordsRoad.long && (level === null || kept.level === level)) {
       setRoad(kept);
       setPlaced(true);
       return;
@@ -181,7 +193,7 @@ export function useCoreProgress({
             passed: place.passed,
             offered: true,
             offeredRoad: true,
-            celebrated: celebratedAt(place.passed, stored.celebrated, completed),
+            celebrated: celebratedAt(place.passed, stored.celebrated, completed, wordsRoad),
           }),
         );
         setSavedNow(place.passed);
@@ -192,7 +204,7 @@ export function useCoreProgress({
     return () => {
       live = false;
     };
-  }, [jumps, isLoaded, stored, placed, userId, accountRoad, level, completed]);
+  }, [jumps, isLoaded, stored, placed, userId, accountRoad, level, completed, wordsRoad]);
 
   /** The message about the new road was read, or the notice about jumping was seen: never again. */
   const seenOnRoad = useCallback(

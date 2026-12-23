@@ -1,0 +1,15 @@
+g|The stolen painting was ___ in an old house.|found|find|عُثر على اللوحة المسروقة في بيت قديم.|was + التصريف الثالث للمبني للمجهول.
+g|I'm not used to ___ up so early.|getting|get|لست معتاداً على الاستيقاظ مبكراً هكذا.|be used to وبعدها الفعل مع ing.
+g|If I had more time, I ___ to swim.|would learn|will learn|لو كان لدي وقت أكثر لتعلمت السباحة.|if + ماضٍ، ثم would.
+g|He has been a champion ___ three years.|for|since|هو بطل منذ ثلاث سنوات.|for مع المدة، و since مع نقطة البداية.
+g|She has worked here ___ 2020.|since|for|تعمل هنا منذ عام 2020.|since مع نقطة البداية.
+g|There is ___ ice left. Can you buy some?|hardly any|hardly no|لم يبقَ تقريباً أي ثلج. هل يمكنك أن تشتري بعضه؟|hardly فيها معنى النفي، فبعدها any.
+g|Would you mind ___ the radio off?|turning|to turn|هل تمانع في إطفاء المذياع؟|بعد mind يأتي الفعل مع ing.
+g|This is the house ___ I spent my childhood.|where|which|هذا هو البيت الذي قضيت فيه طفولتي.|where للمكان الذي حدث فيه الشيء.
+t|He reminded me to feed the cat.|ذكّرني بأن أطعم القطة.|feeding remember
+t|There were no empty seats on the train.|لم تكن في القطار مقاعد فارغة.|was any|on the train there were no empty seats
+t|Her friendship means a lot to me.|تعني لي صداقتها الكثير.|mean many
+t|The race had already started.|كان السباق قد بدأ بالفعل.|start has
+w|It was not your fault.|لم يكن الخطأ خطأك.|you did
+w|He made a good first impression.|ترك انطباعاً أول جيداً.|does impress
+w|I like the taste of raw onion.|أحب طعم البصل النيء.|likes tastes

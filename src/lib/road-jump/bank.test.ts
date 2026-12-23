@@ -9,7 +9,7 @@ const each = (look: (stage: number, bank: (typeof JUMP_BANK)[number]) => void) =
   JUMP_BANK.forEach((bank, at) => look(at + 1, bank));
 
 test("every stage has questions for a jump taken again", () => {
-  assert.equal(JUMP_BANK.length, 10);
+  assert.equal(JUMP_BANK.length, 30);
   each((stage, bank) => {
     // A jump asks 3 of grammar, 3 of tiles, 2 to write and 1 to read aloud.
     assert.ok(bank.grammar.length >= 7, `grammar ${stage}`);

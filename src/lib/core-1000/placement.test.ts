@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { CONFUSABLE, confusableWith } from "./confusable";
 import { MANY_MEANINGS, hasManyMeanings } from "./many-meanings";
 import { CORE } from "./model";
+import { stageWords } from "./next-meanings";
 import {
   PLACEMENT_START,
   PLACEMENT_TOTAL,
@@ -127,11 +128,12 @@ test("a meaning that could pass for the right one is never offered as a wrong on
     for (const word of lines.join(" ").split(" ")) assert.ok(words.has(word), `${stage}: ${word}`);
   }
   CORE.forEach((one, index) => {
-    for (const word of one.words) {
+    const words = stageWords(one.n);
+    for (const word of words) {
       const close = confusableWith(word.word, index + 1);
-      const bad = one.words.filter((other) => other !== word && close.has(other.word));
+      const bad = words.filter((other) => other !== word && close.has(other.word));
       for (const seed of [word.id, `c:${word.id}`]) {
-        const choices = meaningsFor(word, index + 1, seed);
+        const choices = meaningsFor(word, index + 1, seed, null, words);
         assert.equal(choices.length, 3);
         for (const other of bad)
           assert.ok(!choices.includes(other.ar), `${word.word}: ${other.ar}`);

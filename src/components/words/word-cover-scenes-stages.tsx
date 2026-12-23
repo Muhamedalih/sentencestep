@@ -1,9 +1,11 @@
+import dynamic from "next/dynamic";
 import type { CSSProperties, ReactNode } from "react";
 
 import { fill, palette, stroke, type Palette } from "@/components/words/word-cover-kit";
 
 /**
- * The drawings of the 40 parts of «الأساس» (10 stages of 4 parts), for the phone's words road: the round
+ * The drawings of the 120 parts of «الأساس» (30 stages of 4 parts; those of stages 11 to 30 are written in
+ * word-cover-scenes-next.tsx), for the phone's words road: the round
  * picture on a part's banner and in the learner's place. Same rules as the topics' drawings
  * (word-cover-art.tsx): flat shapes in a 400 x 300 box, painted only with the cover's seven tones, nothing
  * yellow, the main shape inside the middle circle, where a round picture shows it.
@@ -21,7 +23,7 @@ const PALETTES: readonly Palette[] = [
   palette(["#dde4f6", "#c5d0ee", "#222c52", "#4c63c4", "#e2684f", "#fafbff", "#349a86"]),
 ];
 
-const PARTS: readonly { tones: number; scene: () => ReactNode }[] = [
+const FIRST: readonly { tones: number; scene: () => ReactNode }[] = [
   // 1.1
   {
     tones: 0,
@@ -1333,14 +1335,32 @@ const PARTS: readonly { tones: number; scene: () => ReactNode }[] = [
   },
 ];
 
-const partAt = (stage: number, part: number) => PARTS[(stage - 1) * 4 + part - 1] ?? PARTS[0]!;
+/** The drawings of stages 11 to 30, read only where one of them is shown. */
+const NextScene = dynamic(() => import("./word-cover-scenes-next"));
+const NEXT_PARTS = 80;
 
-/** The tones of a part (1 to 4) of a stage (1 to 10): its banner and its book take the main one. */
+function partAt(stage: number, part: number): (typeof FIRST)[number] {
+  const index = (stage - 1) * 4 + part - 1;
+  const next = index - FIRST.length;
+  if (next < 0 || next >= NEXT_PARTS) return FIRST[index] ?? FIRST[0]!;
+  return {
+    // Neighbours never share their colours, the last of the first forty included.
+    tones: (next + 4) % PALETTES.length,
+    // In a fragment like the others: the badge goes over the shapes inside (desk/emblem.tsx).
+    scene: () => (
+      <>
+        <NextScene index={next} />
+      </>
+    ),
+  };
+}
+
+/** The tones of a part (1 to 4) of a stage (1 to 30): its banner and its book take the main one. */
 export function stagePartTones(stage: number, part: number): Palette {
   return PALETTES[partAt(stage, part).tones]!;
 }
 
-export const STAGE_PART_DRAWINGS = PARTS.length;
+export const STAGE_PART_DRAWINGS = FIRST.length + NEXT_PARTS;
 
 /** The drawing itself, for an <svg> that sets its tones (stagePartVars) on a group around it. */
 export function stagePartScene(stage: number, part: number): ReactNode {

@@ -7,6 +7,7 @@ import { say } from "@/components/core-1000/core-sheet";
 import { useAttemptLog } from "@/components/core-1000/use-attempt-log";
 import { useCoreProgress } from "@/components/core-1000/use-core-progress";
 import { DESK_HREF } from "@/components/core-1000/use-words-home";
+import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { MapIcon } from "@/components/home-maps/icons";
 import { useAccountCoreFree } from "@/components/providers/auth-user-provider";
 import { loadHomeWordsAction } from "@/lib/core-1000/desk-actions";
@@ -41,9 +42,10 @@ export function HomeWordsBox({
 }) {
   const s = useDeskStrings();
   const { isLoaded, known, completed } = useCoreProgress({ fromSession: true });
+  const road = useWordsRoad();
   const learned = useMemo(
-    () => learnedOnRoad(completed, knownCoreWords(completed, 0), groups),
-    [completed, groups],
+    () => learnedOnRoad(completed, knownCoreWords(completed, 0, road), groups, road),
+    [completed, groups, road],
   );
   // Undefined until the server answers; null when this learner has no review.
   const [day, setDay] = useState<HomeWords | null | undefined>(undefined);
@@ -87,7 +89,7 @@ export function HomeWordsBox({
         </>
       ) : (
         <Next
-          mine={placeNow(known)}
+          mine={placeNow(known, road)}
           kept={day ? day.done + day.questions.length : 0}
           learned={learned}
           isPremiumUser={isPremiumUser}

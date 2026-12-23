@@ -1,6 +1,6 @@
 import { confusableWith } from "@/lib/core-1000/confusable";
 import { hasManyMeanings } from "@/lib/core-1000/many-meanings";
-import { CORE, CORE_STAGE_COUNT, type CoreWord } from "@/lib/core-1000/model";
+import { CORE, SHORT_ROAD, type CoreWord } from "@/lib/core-1000/model";
 import { seededShuffle } from "@/lib/word-ladder/random";
 
 /**
@@ -75,14 +75,14 @@ export function meaningsFor(
   stage: number,
   seed: string,
   meanings?: CheckOptions["meanings"],
+  /** The stage's words with their Arabic, for one past stage 10. */
+  words: readonly CoreWord[] = CORE[stage - 1]!.words,
 ): string[] {
   const shown = (one: { id: string; ar: string }) => meanings?.[one.id] ?? one.ar;
   // A meaning that could be right for this word too is never one of the wrong ones.
   const close = confusableWith(word.word ?? "", stage);
   const pool = seededShuffle(
-    CORE[stage - 1]!.words.filter(
-      (other) => other.id !== word.id && other.ar !== word.ar && !close.has(other.word),
-    ),
+    words.filter((other) => other.id !== word.id && other.ar !== word.ar && !close.has(other.word)),
     `place2:others:${seed}`,
   );
   const kind = meaningKind(word.ar);
@@ -129,6 +129,9 @@ function realQuestion(
   };
 }
 
+/** The check places a learner in the first ten stages; what is after them is reached by jumps. */
+const PLACED_STAGES = SHORT_ROAD.last;
+
 /** How likely a learner who knows the stages up to `level` is to know a word of `stage`. */
 function knows(stage: number, level: number): number {
   return stage <= level ? 0.95 : stage === level + 1 ? 0.5 : stage === level + 2 ? 0.25 : 0.08;
@@ -147,7 +150,7 @@ function luckOf(answers: readonly PlacementAnswer[]): number {
 /** How likely each level (0 to 10 stages known) is, from the answers so far; they add up to 1. */
 function levelChances(answers: readonly PlacementAnswer[]): number[] {
   const luck = luckOf(answers);
-  const fit = Array.from({ length: CORE_STAGE_COUNT + 1 }, (_unused, level) =>
+  const fit = Array.from({ length: PLACED_STAGES + 1 }, (_unused, level) =>
     answers.reduce((sum, { question, ok }) => {
       const known = knows(question.stage, level);
       const p = known + (1 - known) * luck;
@@ -169,7 +172,7 @@ export function nextStage(answers: readonly PlacementAnswer[]): number {
   const chances = levelChances(answers);
   const luck = luckOf(answers);
   const highest = Math.max(0, ...answers.filter((a) => a.ok).map((a) => a.question.stage));
-  const cap = Math.min(CORE_STAGE_COUNT, highest + CLIMB);
+  const cap = Math.min(PLACED_STAGES, highest + CLIMB);
   let best = 1;
   let least = Infinity;
   for (let stage = 1; stage <= cap; stage += 1) {
@@ -217,7 +220,7 @@ const tooHighCost = (luck: number) => 2 + luck * 6;
  * stand on an answer: one right at it or above. What is above is the learner's to take with the jump test.
  */
 export function placementOutcome(answers: readonly PlacementAnswer[]): PlacementOutcome {
-  const byStage = CORE.map(() => ({ right: 0, asked: 0 }));
+  const byStage = SHORT_ROAD.stages.map(() => ({ right: 0, asked: 0 }));
   for (const answer of answers) {
     const one = byStage[answer.question.stage - 1]!;
     one.asked += 1;

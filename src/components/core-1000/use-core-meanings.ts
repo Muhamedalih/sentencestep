@@ -3,35 +3,43 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { useLocale } from "@/components/providers/locale-provider";
+import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { loadCoreMeaningsAction } from "@/lib/core-1000/meanings-action";
 import type { SupportLocale } from "@/lib/i18n/locales";
 
 /** Read once in a tab for each language. */
-const kept = new Map<SupportLocale, Record<string, string>>();
+const kept = new Map<SupportLocale, Readonly<Record<string, string>>>();
 
 /**
  * The meaning of a «الأساس» word in the learner's own language. The list in the code holds the Arabic;
  * Spanish and Turkish are read once from the words' translations. `ready` is false while they are on
- * their way; if they cannot be read, the Arabic stands in.
+ * their way; if they cannot be read, the Arabic stands in. The Arabic past stage 10 is read once too, by the
+ * learners whose road goes that far.
  */
 export function useCoreMeanings(): {
   ready: boolean;
-  /** Word id -> meaning, or null for the Arabic of the list. */
-  meanings: Record<string, string> | null;
+  /** Word id -> meaning; one it does not have, or null: the Arabic of the list. */
+  meanings: Readonly<Record<string, string>> | null;
   meaningOf: (word: { id: string; ar: string }) => string;
   dir: "rtl" | "ltr";
 } {
   const { locale } = useLocale();
-  const other = locale && locale !== "ar" ? locale : null;
+  const { long } = useWordsRoad();
+  const own = !locale || locale === "ar";
+  const other: SupportLocale | null = !own ? locale : long ? "ar" : null;
   const [read, setRead] = useState<{
     locale: SupportLocale;
-    meanings: Record<string, string> | null;
+    meanings: Readonly<Record<string, string>> | null;
   } | null>(null);
 
   useEffect(() => {
     if (!other || kept.has(other)) return;
     let live = true;
-    void loadCoreMeaningsAction(other)
+    void (
+      other === "ar"
+        ? import("@/lib/core-1000/next-meanings").then((next) => next.NEXT_MEANINGS)
+        : loadCoreMeaningsAction(other)
+    )
       .catch(() => null)
       .then((meanings) => {
         if (meanings) kept.set(other, meanings);
@@ -49,8 +57,8 @@ export function useCoreMeanings(): {
       ready,
       meanings,
       meaningOf: (word) => meanings?.[word.id] ?? word.ar,
-      dir: meanings ? "ltr" : "rtl",
+      dir: meanings && !own ? "ltr" : "rtl",
     }),
-    [ready, meanings],
+    [ready, meanings, own],
   );
 }

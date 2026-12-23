@@ -4,14 +4,15 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation";
 
 import { CorePlacement } from "@/components/core-1000/core-placement";
+import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
-import { CORE_STAGE_COUNT, setHref, type CoreSet } from "@/lib/core-1000/model";
-import type { RoadBox } from "@/lib/core-1000/one-road";
+import { setHref, type CoreSet } from "@/lib/core-1000/model";
+import { boxOfStage, type RoadBox } from "@/lib/core-1000/one-road";
 import {
   isLastOfLevel,
   jumpTarget,
-  levelOfStage,
+  levelAfter,
   passProven,
   type JumpTarget,
 } from "@/lib/road-jump/place";
@@ -83,19 +84,20 @@ export function useRoadJumps({
   const ar = locale === "ar";
   const j = jumpStrings(locale);
   const router = useRouter();
+  const wordsRoad = useWordsRoad();
   const open = useFeatures().rollouts.wordsJumps;
   const { isLoaded, completed, local, setLocal, road, seenOnRoad } = progress;
 
-  const stage = mine?.stage ?? CORE_STAGE_COUNT + 1;
-  const finished = stage > CORE_STAGE_COUNT;
-  const own = levelOfStage(stage);
+  const stage = mine?.stage ?? wordsRoad.last + 1;
+  const finished = stage > wordsRoad.last;
+  const own = boxOfStage(stage, wordsRoad);
   const [picked, setPicked] = useState<RoadBox | null>(null);
   const view = picked ?? own;
 
   const [asked, setAsked] = useState<JumpTarget | null>(null);
   // The other languages keep the short jump: ten words of the stage, nine of them right.
   const [short, setShort] = useState<number | null>(null);
-  const [levelDone, setLevelDone] = useState<1 | 2 | null>(null);
+  const [levelDone, setLevelDone] = useState<RoadBox | null>(null);
   const [toast, setToast] = useState(false);
   const [leaping, setLeaping] = useState(false);
 
@@ -136,13 +138,10 @@ export function useRoadJumps({
     if (!open || finishedNow === null || ended.current === finishedNow) return;
     ended.current = finishedNow;
     setPicked(null);
-    if (
-      isLastOfLevel(finishedNow) &&
-      finishedNow < CORE_STAGE_COUNT &&
-      own > levelOfStage(finishedNow)
-    )
-      setLevelDone(levelOfStage(finishedNow) as 1 | 2);
-  }, [open, finishedNow, own]);
+    const level = boxOfStage(finishedNow, wordsRoad);
+    if (isLastOfLevel(finishedNow, wordsRoad) && finishedNow < wordsRoad.last && own > level)
+      setLevelDone(level);
+  }, [open, finishedNow, own, wordsRoad]);
 
   const proven = road?.proven;
   // A stage they proved before is not asked again once they stand on it.
@@ -157,10 +156,10 @@ export function useRoadJumps({
       if (finished) return;
       setNotice(false);
       setMessage(false);
-      if (ar) setAsked(jumpTarget(stage, whole));
+      if (ar) setAsked(jumpTarget(stage, whole, wordsRoad));
       else setShort(stage);
     },
-    [ar, finished, stage],
+    [ar, finished, stage, wordsRoad],
   );
   const pass = (to: number) => {
     const passed = passProven(to, proven ?? []);
@@ -188,7 +187,7 @@ export function useRoadJumps({
     };
   }, [leaping, root]);
 
-  const oneStageLeft = !finished && isLastOfLevel(stage);
+  const oneStageLeft = !finished && isLastOfLevel(stage, wordsRoad);
   const words = completed.size;
   const closeMessage = useCallback(() => {
     setMessage(false);
@@ -240,7 +239,7 @@ export function useRoadJumps({
                 ? undefined
                 : () => {
                     closeMessage();
-                    ask(ar && own < 3);
+                    ask(ar && levelAfter(own, wordsRoad) !== null);
                   }
             }
           />
@@ -269,7 +268,7 @@ export function useRoadJumps({
     oneStageLeft,
     jumpStage: () => ask(false),
     jumpLevel: ar || oneStageLeft ? () => ask(ar) : undefined,
-    jumpEnd: stage === CORE_STAGE_COUNT ? () => ask(false) : undefined,
+    jumpEnd: stage === wordsRoad.last ? () => ask(false) : undefined,
     notice:
       open && notice && view === own && !finished ? (
         <JumpNotice

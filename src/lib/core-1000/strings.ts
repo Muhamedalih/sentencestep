@@ -3,6 +3,8 @@ import type { SupportLocale } from "@/lib/i18n/locales";
 /** The words of «الأساس» (permission core1000): Arabic, else English. */
 const AR = {
   title: "الأساس: أهم 1000 كلمة",
+  /** On the road of thirty stages (permission wordsLongRoad). */
+  titleLong: "الأساس: أهم 3000 كلمة",
   short: "الأساس",
   understand: (pct: string) => `تفهم الآن ${pct} من كلمات قصصنا. كل مرحلة تزيدها.`,
   stageOf: (n: number, total: number) => `المرحلة ${n} من ${total}`,
@@ -10,6 +12,7 @@ const AR = {
   start: "ابدأ المرحلة 1",
   goOn: (n: number) => `أكمل المرحلة ${n}`,
   allDone: "أتممت الكلمات الألف كلها",
+  allDoneLong: "أتممت كلمات الطريق كلها",
   topics: "المواضيع",
   topicsNote: "للإثراء بعد الأساس",
   stageTab: (n: number) => `المرحلة ${n}`,
@@ -101,6 +104,7 @@ export type CoreStrings = typeof AR;
 
 const EN: CoreStrings = {
   title: "The Core: the 1,000 most useful words",
+  titleLong: "The Core: the 3,000 most useful words",
   short: "The Core",
   understand: (pct: string) =>
     `You now understand ${pct} of the words in our stories. Every stage adds more.`,
@@ -109,6 +113,7 @@ const EN: CoreStrings = {
   start: "Start stage 1",
   goOn: (n: number) => `Continue stage ${n}`,
   allDone: "You know all 1,000 words",
+  allDoneLong: "You know all 3,000 words",
   topics: "Topics",
   topicsNote: "to go further after the core",
   stageTab: (n: number) => `Stage ${n}`,

@@ -1,0 +1,135 @@
+mechanism|The ___ inside this watch is two hundred years old.|آليّة.|عمر الآلية داخل هذه الساعة مئتا سنة.|Mecanismo.|Mekanizma.
+spectrum|A rainbow shows the full ___ of colors.|طيف.|يُظهر قوس قزح طيف الألوان كاملاً.|Espectro.|Tayf, yelpaze.
+variable|Temperature was the only ___ in the experiment.|عامل متغيّر.|كانت الحرارة المتغير الوحيد في التجربة.|Variable.|Değişken.
+velocity|The rocket reached a ___ of ten kilometers per second.|سرعة في اتّجاه (علميّاً).|بلغت سرعة الصاروخ عشرة كيلومترات في الثانية.|Velocidad (física).|Hız (fizik).
+algorithm|The app uses an ___ to choose your next song.|خوارزميّة.|يستعمل التطبيق خوارزمية ليختار أغنيتك التالية.|Algoritmo.|Algoritma.
+synthetic|This jacket is made of ___ fur, not real fur.|مُصنَّع كيميائيّاً.|هذه السترة من فرو مصنّع لا من فرو حقيقي.|Sintético.|Sentetik.
+fusion|The restaurant is known for its ___ of Thai and French food.|دمج، انصهار.|يشتهر المطعم بدمجه بين الطعام التايلندي والفرنسي.|Fusión, mezcla.|Kaynaşma, füzyon.
+genome|Scientists read the complete ___ of the wheat plant.|المادّة الوراثيّة الكاملة، جينوم.|قرأ العلماء الجينوم الكامل لنبتة القمح.|Genoma.|Genom.
+specimen|The museum has a rare ___ of this butterfly.|عيّنة من كائن أو مادّة للدراسة.|لدى المتحف عينة نادرة من هذه الفراشة.|Espécimen.|Numune, tür örneği.
+fossil|A farmer found a ___ of a giant fish in his field.|أحفورة.|وجد مزارع أحفورة سمكة عملاقة في حقله.|Fósil.|Fosil.
+geological|A ___ map shows the types of rock under us.|جيولوجيّ.|تُظهر الخريطة الجيولوجية أنواع الصخور تحتنا.|Geológico.|Jeolojik.
+continuity|A change of doctor breaks the ___ of care.|استمراريّة.|تغيير الطبيب يكسر استمرارية الرعاية.|Continuidad.|Süreklilik.
+precision|The surgeon cut with great ___.|إحكام ودقّة.|شقّ الجراح بإحكام ودقة كبيرين.|Precisión.|Hassasiyet, kesinlik.
+dissect|In biology class we had to ___ a frog.|يشرّح جسماً لدراسته.|كان علينا في درس الأحياء أن نشرّح ضفدعاً.|Diseccionar.|Teşrih etmek, kesip incelemek.
+diverge|At this point the two roads ___.|يتشعّب، يفترق.|عند هذه النقطة يتشعب الطريقان.|Divergir, separarse.|Ayrılmak, uzaklaşmak.
+proliferate|Fake news sites ___ before every election.|يتكاثر وينتشر بسرعة.|تتكاثر مواقع الأخبار الكاذبة قبل كل انتخابات.|Proliferar.|Hızla çoğalmak.
+duration|Please stay in your seats for the ___ of the flight.|مدّة حدث.|يرجى البقاء في مقاعدكم طوال مدة الرحلة.|Duración.|Süre.
+circulation|Regular walks improve your blood ___.|دورة دمويّة، تداول.|المشي المنتظم يحسّن دورتك الدموية.|Circulación.|Dolaşım.
+fraction|He paid only a ___ of the real price.|جزء ضئيل، كسر.|لم يدفع إلا جزءاً ضئيلاً من السعر الحقيقي.|Fracción.|Küçük bir kısım, kesir.
+vertical|The climber faced a ___ wall of ice.|عموديّ.|واجه المتسلق جداراً عمودياً من الجليد.|Vertical.|Dikey.
+elastic|The skin becomes less ___ as we get older.|قابل للتمدّد.|تصبح البشرة أقل قابلية للتمدد كلما تقدمنا في العمر.|Elástico.|Elastik.
+acoustic|He plays an ___ guitar, not an electric one.|صوتيّ، بلا مكبّر كهربائيّ.|يعزف على غيتار عادي بلا مكبّر كهربائي.|Acústico.|Akustik.
+suspension|His ___ from school lasted two weeks.|إيقاف مؤقّت.|استمر إيقافه عن المدرسة أسبوعين.|Suspensión.|Uzaklaştırma, askıya alma.
+parasite|The ___ lives inside the fish and feeds on it.|طُفيليّ.|يعيش الطفيلي داخل السمكة ويتغذى عليها.|Parásito.|Parazit.
+empirical|There is no ___ evidence that the method works.|تجريبيّ، قائم على الملاحظة.|لا يوجد دليل تجريبي على أن الطريقة تنجح.|Empírico.|Deneysel, ampirik.
+chronic|My father suffers from ___ back pain.|مُزمن.|يعاني أبي من ألم مزمن في الظهر.|Crónico.|Kronik.
+diagnosis|The ___ was wrong: it was only a cold.|تشخيص.|كان التشخيص خاطئاً: لم يكن إلا زكاماً.|Diagnóstico.|Teşhis.
+immune|Once you have had the disease, you are ___ to it.|ذو مناعة.|إذا أُصبت بالمرض مرة صارت لديك مناعة ضده.|Inmune.|Bağışık.
+cognitive|Learning a language slows ___ decline in old age.|إدراكيّ.|يبطئ تعلم لغة التراجع الإدراكي في الشيخوخة.|Cognitivo.|Bilişsel.
+clinical|The drug is still in ___ tests.|سريريّ.|لا يزال الدواء في الاختبارات السريرية.|Clínico.|Klinik.
+psychiatric|He spent a month in a ___ hospital.|خاصّ بالطبّ النفسيّ.|قضى شهراً في مستشفى للطب النفسي.|Psiquiátrico.|Psikiyatrik.
+psychiatrist|A ___ is a doctor who can give you medicine.|طبيب نفسيّ.|الطبيب النفسي طبيب يستطيع أن يصف لك الدواء.|Psiquiatra.|Psikiyatrist.
+acute|She was taken to hospital with ___ stomach pain.|حادّ مفاجئ (مرض أو ألم).|نُقلت إلى المستشفى بألم حاد مفاجئ في المعدة.|Agudo.|Akut.
+relapse|He was better for a month and then had a ___.|انتكاس بعد تحسّن.|تحسّن شهراً ثم انتكس.|Recaída.|Nüksetme.
+posture|Sitting with bad ___ hurts your back.|وضعيّة الجسم.|الجلوس بوضعية سيئة يؤذي ظهرك.|Postura.|Duruş.
+pandemic|Schools closed for months during the ___.|جائحة.|أُغلقت المدارس أشهراً أثناء الجائحة.|Pandemia.|Pandemi.
+inflammation|Ice helps to reduce the ___ in your knee.|التهاب.|يساعد الثلج على تخفيف الالتهاب في ركبتك.|Inflamación.|İltihap.
+benign|The tumor was ___, so there was no danger.|حميد (ورم).|كان الورم حميداً، فلم يكن هناك خطر.|Benigno.|İyi huylu (tümör).
+alleviate|This cream will ___ the pain.|يخفّف ألماً أو معاناة.|سيخفف هذا المرهم الألم.|Aliviar.|Hafifletmek.
+fatigue|After the long march, the soldiers were weak with ___.|إعياء.|بعد المسير الطويل كان الجنود ضعفاء من الإعياء.|Fatiga.|Yorgunluk, bitkinlik.
+fatality|The crash caused one ___ and ten injuries.|حالة وفاة في حادث.|تسبب الاصطدام في حالة وفاة واحدة وعشر إصابات.|Víctima mortal.|Can kaybı.
+impair|Alcohol can ___ your ability to drive.|يُضعف قدرة أو حاسّة.|قد يُضعف الكحول قدرتك على القيادة.|Mermar, deteriorar.|Bozmak, zayıflatmak (yeti).
+maternal|She felt a ___ love for the orphan.|أموميّ.|شعرت بحب أمومي نحو اليتيم.|Maternal.|Annelik (duygusu).
+cavity|The dentist found a ___ in my back tooth.|تجويف، تسوّس سنّ.|وجد طبيب الأسنان تسوساً في ضرسي الخلفي.|Caries, cavidad.|Oyuk, diş çürüğü.
+sentient|Animals are ___ beings that can feel fear.|ذو إحساس، قادر على الشعور.|الحيوانات كائنات ذات إحساس تستطيع أن تشعر بالخوف.|Sintiente.|Duyarlı, hissedebilen.
+physique|Swimming gave him a strong ___.|بنية جسديّة.|منحته السباحة بنية جسدية قوية.|Físico, complexión.|Fizik, vücut yapısı.
+calorie|I count every ___ when I'm on a diet.|سعرة حراريّة.|أحسب كل سعرة حرارية عندما أتبع حمية.|Caloría.|Kalori.
+remedial|Weak readers get ___ lessons after school.|علاجيّ للتقوية.|يتلقى الضعفاء في القراءة دروس تقوية بعد المدرسة.|De refuerzo, correctivo.|Telafi edici.
+paralysis|The snake's poison causes ___ within minutes.|شلل.|يسبب سمّ الأفعى الشلل خلال دقائق.|Parálisis.|Felç.
+epidemic|The city closed its schools to stop the flu ___.|وباء في منطقة.|أغلقت المدينة مدارسها لوقف وباء الإنفلونزا.|Epidemia.|Salgın (bölgesel).
+interface|The program has a simple ___ with three buttons.|واجهة استخدام.|للبرنامج واجهة بسيطة فيها ثلاثة أزرار.|Interfaz.|Arayüz.
+integration|The ___ of the two systems took a year.|تكامل، دمج في منظومة واحدة.|استغرق دمج النظامين سنة.|Integración.|Entegrasyon.
+protocol|The guards must follow the safety ___ exactly.|بروتوكول.|على الحراس أن يتبعوا بروتوكول السلامة بدقة.|Protocolo.|Protokol.
+obsolete|Smartphones made pocket cameras almost ___.|عتيق بطل استعماله.|جعلت الهواتف الذكية كاميرات الجيب شبه منتهية.|Obsoleto.|Modası geçmiş, kullanılmayan.
+catalyst|The strike was a ___ for major change.|مُحفّز يسرّع التغيير.|كان الإضراب محفزاً لتغيير كبير.|Catalizador.|Katalizör, tetikleyici.
+gadget|He loves every new ___ for the kitchen.|أداة صغيرة ذكيّة.|يحب كل أداة صغيرة جديدة للمطبخ.|Aparato, artilugio.|Küçük alet.
+portable|I take this ___ speaker to the beach.|محمول، سهل الحمل.|آخذ مكبّر الصوت المحمول هذا إلى الشاطئ.|Portátil.|Taşınabilir.
+malfunction|A computer ___ delayed all the trains.|خلل في جهاز.|أخّر خلل في الحاسوب كل القطارات.|Fallo, mal funcionamiento.|Arıza.
+adjustable|This chair has an ___ back.|قابل للضبط.|لهذا الكرسي ظهر قابل للضبط.|Ajustable.|Ayarlanabilir.
+durable|Leather boots are more ___ than cloth shoes.|متين يعيش طويلاً.|الأحذية الجلدية أمتن وأطول عمراً من الأحذية القماشية.|Duradero.|Dayanıklı.
+appliance|The oven is the oldest ___ in our kitchen.|جهاز منزليّ.|الفرن أقدم جهاز منزلي في مطبخنا.|Electrodoméstico.|Ev aleti.
+utensil|A wooden spoon is my favorite kitchen ___.|أداة مطبخ.|الملعقة الخشبية أداة المطبخ المفضلة لدي.|Utensilio.|Mutfak gereci.
+radiator|She dried her wet gloves on the ___.|مدفأة جداريّة.|جففت قفازيها المبللين على المدفأة الجدارية.|Radiador.|Radyatör.
+plumbing|The ___ in this old house is terrible.|شبكة أنابيب المياه.|شبكة أنابيب المياه في هذا البيت القديم سيئة جداً.|Fontanería.|Su tesisatı.
+consciousness|She lost ___ for a few seconds after the fall.|وَعي.|فقدت الوعي بضع ثوانٍ بعد السقوط.|Conciencia, conocimiento.|Bilinç.
+buffer|Trees act as a ___ between the road and the houses.|حاجز واقٍ.|تعمل الأشجار حاجزاً واقياً بين الطريق والبيوت.|Barrera protectora.|Tampon.
+recharge|I need to ___ my phone before we go out.|يعيد الشحن.|أحتاج إلى إعادة شحن هاتفي قبل أن نخرج.|Recargar.|Yeniden şarj etmek.
+perception|Drugs can change your ___ of time.|إدراك حسّيّ.|قد تغيّر المخدرات إدراكك للوقت.|Percepción.|Algı.
+fuse|The lights went out because a ___ had blown.|صمّام كهربائيّ.|انطفأت الأنوار لأن صماماً كهربائياً احترق.|Fusible.|Sigorta (elektrik).
+ventilation|The kitchen has no window and poor ___.|تهوية.|المطبخ بلا نافذة وتهويته ضعيفة.|Ventilación.|Havalandırma.
+demolition|The ___ of the old stadium took one day.|هدم.|استغرق هدم الملعب القديم يوماً واحداً.|Demolición.|Yıkım.
+subconscious|A ___ fear stops him from flying.|لا واعٍ، في العقل الباطن.|يمنعه خوف في العقل الباطن من السفر بالطائرة.|Subconsciente.|Bilinçaltı.
+bulky|The box is not heavy, but it is ___.|كبير الحجم يصعب حمله.|الصندوق ليس ثقيلاً، لكنه كبير الحجم يصعب حمله.|Voluminoso.|Hacimli, havaleli.
+personalize|You can ___ the phone with your own photos.|يخصّص حسب ذوقه.|يمكنك أن تخصّص الهاتف بصورك حسب ذوقك.|Personalizar.|Kişiselleştirmek.
+infrastructure|The country needs better roads and other ___.|بنية تحتيّة.|تحتاج البلاد إلى طرق أفضل وبنية تحتية أخرى.|Infraestructura.|Altyapı.
+sustainable|We must find a ___ way to use the forest.|مُستدام.|علينا أن نجد طريقة مستدامة لاستخدام الغابة.|Sostenible.|Sürdürülebilir.
+emission|The new filter cuts the ___ of harmful gases.|انبعاث.|يقلل المرشّح الجديد انبعاث الغازات الضارة.|Emisión.|Salım, emisyon.
+magnetic|The door of the fridge has a ___ strip.|مغناطيسيّ.|لباب الثلاجة شريط مغناطيسي.|Magnético.|Manyetik.
+sprout|The seeds will ___ after three days in wet soil.|يُنبت، يبدأ بالنموّ.|ستنبت البذور بعد ثلاثة أيام في تربة رطبة.|Brotar.|Filizlenmek.
+terrain|The jeep crossed the rocky ___ with ease.|تضاريس.|عبرت سيارة الجيب التضاريس الصخرية بسهولة.|Terreno (relieve).|Arazi.
+vegetation|There is almost no ___ in this part of the desert.|غطاء نباتيّ.|لا يكاد يوجد غطاء نباتي في هذا الجزء من الصحراء.|Vegetación.|Bitki örtüsü.
+detrimental|Lack of light is ___ to plants.|مُضرّ، ذو أثر مؤذٍ.|قلة الضوء مضرة بالنباتات.|Perjudicial.|Zararlı (etkili).
+peninsula|The hotel stands at the tip of the ___.|شبه جزيرة.|يقع الفندق عند طرف شبه الجزيرة.|Península.|Yarımada.
+conserve|Turn off the tap to ___ water.|يقتصد في مورد ليبقى.|أغلق الصنبور لتقتصد في الماء.|Conservar, ahorrar.|İdareli kullanmak.
+flourish|Roses ___ in this warm garden.|يزدهر.|تزدهر الورود في هذه الحديقة الدافئة.|Florecer, prosperar.|Gelişip serpilmek.
+ferocious|A ___ tiger attacked the village at night.|ضارٍ، مفترس.|هاجم نمر ضارٍ القرية ليلاً.|Feroz.|Yırtıcı, azgın.
+nocturnal|Owls are ___ birds that hunt in the dark.|ليليّ النشاط.|البوم طيور ليلية النشاط تصطاد في الظلام.|Nocturno.|Gececil.
+orchard|We picked apples in my uncle's ___.|بستان أشجار مثمرة.|قطفنا التفاح في بستان عمي.|Huerto (de frutales).|Meyve bahçesi.
+limitless|The energy of the sun is almost ___.|بلا حدود.|طاقة الشمس تكاد تكون بلا حدود.|Ilimitado.|Sınırsız.
+reap|Work hard now, and you will ___ the benefits later.|يجني ثمرة عمله.|اجتهد الآن وستجني الثمار لاحقاً.|Cosechar.|Biçmek, meyvesini toplamak.
+elevation|The village lies at an ___ of two thousand meters.|ارتفاع عن سطح البحر.|تقع القرية على ارتفاع ألفي متر عن سطح البحر.|Altitud.|Rakım.
+complementary|Bees and flowers play ___ roles in nature.|مكمّل للآخر.|يؤدي النحل والزهور في الطبيعة أدواراً يكمّل بعضها بعضاً.|Complementario.|Tamamlayıcı.
+offspring|A lioness protects her ___ from danger.|نسل، صغار الحيوان.|تحمي اللبؤة صغارها من الخطر.|Cría, descendencia.|Yavru, döl.
+inexhaustible|The ocean seemed an ___ source of fish.|لا ينضب.|بدا المحيط مصدراً لا ينضب للسمك.|Inagotable.|Tükenmez.
+unsustainable|Cutting trees at this speed is ___.|لا يمكن أن يستمرّ طويلاً.|قطع الأشجار بهذه السرعة لا يمكن أن يستمر طويلاً.|Insostenible.|Sürdürülemez.
+heighten|Music can ___ the tension in a film.|يزيد الحدّة.|تستطيع الموسيقى أن تزيد حدة التوتر في الفيلم.|Intensificar.|Yükseltmek, artırmak (duygu).
+thrive|Some plants ___ in poor soil.|ينمو بقوّة ونجاح.|بعض النباتات ينمو بقوة في التربة الفقيرة.|Prosperar.|Gelişmek, iyi büyümek.
+biodiversity|The rainforest is famous for its ___.|تنوّع حيويّ.|تشتهر الغابة المطيرة بتنوعها الحيوي.|Biodiversidad.|Biyoçeşitlilik.
+erode|Waves slowly ___ the base of the cliff.|ينحت ويُتلف تدريجيّاً، يتآكل.|تنحت الأمواج قاعدة الجرف ببطء.|Erosionar.|Aşındırmak.
+depletion|The ___ of fish in this lake worries scientists.|استنزاف.|يقلق استنزاف الأسماك في هذه البحيرة العلماء.|Agotamiento.|Tükenme.
+~ mechanism algorithm
+~ spectrum fraction
+~ velocity duration
+~ synthetic fusion
+~ specimen fossil genome
+~ continuity duration
+~ dissect diverge
+~ empirical variable
+~ chronic acute clinical
+~ psychiatric cognitive clinical
+~ relapse inflammation paralysis
+~ pandemic epidemic
+~ alleviate impair
+~ fatigue paralysis
+~ posture physique
+~ benign immune
+~ interface protocol
+~ integration fusion
+~ gadget appliance utensil
+~ portable adjustable durable bulky
+~ consciousness perception subconscious
+~ radiator plumbing ventilation fuse
+~ malfunction demolition
+~ emission depletion
+~ sustainable durable
+~ sustainable unsustainable
+~ terrain vegetation orchard peninsula elevation
+~ flourish thrive sprout proliferate
+~ detrimental ferocious
+~ limitless inexhaustible
+~ erode heighten
+~ conserve reap
+~ buffer catalyst
+~ complementary integration
+! acoustic suspension variable circulation fraction fusion acute cavity buffer fuse flourish recharge protocol elastic reap elevation spectrum interface

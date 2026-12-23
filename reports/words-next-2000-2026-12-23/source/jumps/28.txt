@@ -1,0 +1,15 @@
+g|The virus is believed ___ from animals.|to have spread|having spread|يُعتقد أن الفيروس انتقل من الحيوانات.|is believed to have + التصريف الثالث.
+g|Only by testing it ___ prove the theory.|can we|we can|لا نستطيع إثبات النظرية إلا بتجربتها.|بعد Only by: الفعل المساعد قبل الفاعل.
+g|The data ___ over a period of ten years.|were collected|was collecting|جُمعت البيانات على مدى عشر سنوات.|البيانات جُمعت: المبني للمجهول.
+g|If the reserves ___ to run out, prices would soar.|were|are|لو نفدت الاحتياطيات لارتفعت الأسعار بشدة.|if + were to، ثم would.
+g|The device, once ___, lasts for a week.|charged|charging|يعمل الجهاز أسبوعاً بعد شحنه.|الجهاز يُشحن: التصريف الثالث.
+g|The more biodiversity we lose, the ___ stable nature becomes.|less|least|كلما فقدنا من التنوع الحيوي قلّ استقرار الطبيعة.|the more ... the less.
+g|The drug is ___ of slowing the disease.|capable|able|الدواء قادر على إبطاء المرض.|capable of + ing، أما able فبعدها to.
+g|This species is on the verge ___ extinction.|of|to|هذا النوع على حافة الانقراض.|on the verge of.
+t|The diagnosis came too late to help him.|جاء التشخيص متأخراً فلم يفده.|enough helping
+t|The new material is lighter but more durable.|المادة الجديدة أخف لكنها أمتن.|light most|the new material is more durable but lighter
+t|Bats rely on sound rather than sight.|تعتمد الخفافيش على الصوت لا على البصر.|then relies
+t|The device malfunctioned for no apparent reason.|تعطل الجهاز بلا سبب ظاهر.|apparently any|for no apparent reason the device malfunctioned
+w|The tumor turned out to be benign.|تبيّن أن الورم حميد.|turning being
+w|The infrastructure is badly outdated.|البنية التحتية قديمة جداً.|bad outdate
+w|Coral reefs are slowly eroding.|تتآكل الشعاب المرجانية ببطء.|slow erodes

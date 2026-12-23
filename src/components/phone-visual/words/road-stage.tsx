@@ -12,6 +12,7 @@ import { deskStrings } from "@/lib/core-1000/desk-strings";
 import { PvIcon } from "../icons";
 import { HEAD_HEIGHT, type PhoneNode, type PhonePart, type PhoneStage } from "./road-layout";
 import { usePhoneRoadStrings, useStageNumber } from "@/components/core-1000/use-road-strings";
+import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import styles from "./road.module.css";
 
 export type StageLook = "done" | "skip" | "now" | "premium" | "later";
@@ -63,6 +64,7 @@ export const FoldedStage = memo(function FoldedStage({
   const ar = locale === "ar";
   const s = usePhoneRoadStrings();
   const number = useStageNumber();
+  const { last } = useWordsRoad();
   const note =
     look === "skip"
       ? s.skipped
@@ -77,7 +79,7 @@ export const FoldedStage = memo(function FoldedStage({
       className={styles.fold}
       data-stage={stage.n}
       data-look={look}
-      data-end={stage.n === 1 ? "first" : stage.n === 10 ? "last" : undefined}
+      data-end={stage.n === 1 ? "first" : stage.n === last ? "last" : undefined}
       aria-expanded={false}
       style={{ "--c": spineOf(look) } as CSSProperties}
       onClick={onOpen}

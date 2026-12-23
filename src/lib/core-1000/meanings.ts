@@ -8,13 +8,13 @@ import { termOf } from "@/lib/word-ladder/options";
 /**
  * The meanings of the «الأساس» words in a language other than Arabic (the list in the code holds the
  * Arabic): word id -> meaning, from the approved translations of the words. The same for everyone, so it
- * is kept for an hour; an empty answer is a failed read and is not kept.
+ * is kept for an hour; an empty answer is a failed read and is not kept. `last`: the road's last stage.
  */
 export const readCoreMeanings = unstable_cache(
-  async (locale: SupportLocale): Promise<Record<string, string>> => {
+  async (locale: SupportLocale, last: number): Promise<Record<string, string>> => {
     const hints = await getContentTranslations(
       "vocabulary_word",
-      CORE_WORDS.map((word) => word.id),
+      CORE_WORDS.filter((word) => word.stage <= last).map((word) => word.id),
       locale,
     );
     const meanings: Record<string, string> = {};

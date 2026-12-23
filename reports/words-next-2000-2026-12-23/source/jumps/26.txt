@@ -1,0 +1,15 @@
+g|So tactful ___ that nobody took offense.|was he|he was|كان لبقاً جداً حتى إن أحداً لم يستأ.|بعد So + صفة: الفعل قبل الفاعل.
+g|She resented ___ like a child.|being treated|to be treated|كانت تستاء من أن تُعامل كطفلة.|بعد resent يأتي ing، وللمجهول being + التصريف الثالث.
+g|He is not so much timid ___ cautious.|as|but|هو حذر أكثر مما هو خجول.|not so much ... as.
+g|Not until she left ___ how lonely I was.|did I realize|I realized|لم أدرك كم كنت وحيداً إلا بعد رحيلها.|بعد Not until: الفعل المساعد في الجملة الثانية قبل الفاعل.
+g|They demanded that the chairman ___.|apologize|apologizes|طالبوا بأن يعتذر الرئيس.|بعد demand that يأتي الفعل في أصله.
+g|If only he ___ so impulsive last night!|had not been|has not been|ليته لم يكن متهوراً هكذا ليلة أمس!|If only + had: ندم على الماضي.
+g|I am not accustomed to ___ in public.|speaking|speak|لست معتاداً على الكلام أمام الناس.|accustomed to + ing.
+g|Hard ___ it may be, try to forgive him.|though|despite|مع أن الأمر قد يكون صعباً، حاول أن تسامحه.|صفة + though + فاعل: مع أنّ.
+t|He showed no sign of remorse.|لم تبدُ عليه أي علامة ندم.|showing any
+t|She has a remarkable rapport with her patients.|لديها أُلفة مميزة مع مرضاها.|remarkably have
+t|His sarcasm hides a deep insecurity.|يخفي تهكمه شعوراً عميقاً بعدم الثقة.|hide deeply
+t|I found his indifference deeply unsettling.|وجدت لامبالاته مقلقة جداً.|indifferent deep
+w|Do not let them intimidate you.|لا تدعهم يرهبونك.|to intimidating
+w|She was praised for her integrity.|أُثني عليها لنزاهتها.|praising to
+w|His silence spoke volumes.|كان صمته أبلغ من الكلام.|silent speaking

@@ -1,0 +1,15 @@
+g|I was ___ by the film. I couldn't sleep.|frightened|frightening|أخافني الفيلم. لم أستطع النوم.|من يشعر بالخوف: frightened.
+g|He is one of the ___ actors in the country.|best|better|هو من أفضل الممثلين في البلاد.|one of the وبعدها صيغة التفضيل العليا.
+g|She told me ___ about the money.|not to worry|don't worry|قالت لي ألا أقلق بشأن المال.|بعد tell someone: not to + الفعل.
+g|I wish I ___ a better singer.|were|am|ليتني كنت مغنياً أفضل.|بعد I wish نستعمل الماضي.
+g|It was ___ a lovely day that we ate outside.|such|so|كان يوماً جميلاً جداً حتى إننا أكلنا في الخارج.|such قبل a + صفة + اسم.
+g|The hero was ___ kind that everyone loved him.|so|such|كان البطل طيباً جداً حتى أحبه الجميع.|so قبل الصفة وحدها.
+g|They ___ dinner when they heard the crash.|were having|have had|كانوا يتعشّون عندما سمعوا صوت الاصطدام.|حدث طويل قطعه حدث قصير: were + ing.
+g|You met the king, ___ you?|didn't|haven't|لقد التقيت الملك، أليس كذلك؟|met فعل ماضٍ، فالسؤال didn't you.
+t|He could not hide his joy.|لم يستطع أن يخفي فرحه.|hides him
+t|The victim was taken to the hospital.|نُقلت الضحية إلى المستشفى.|took is
+t|I would never tell her secret.|لن أبوح بسرّها أبداً.|telling told
+t|The speech was longer than the film.|كان الخطاب أطول من الفيلم.|long then
+w|Everyone was proud of the winner.|كان الجميع فخورين بالفائز.|were pride
+w|I do not regret my decision.|لا أندم على قراري.|am regretting
+w|She gave me a good suggestion.|قدّمت لي اقتراحاً جيداً.|gives suggest

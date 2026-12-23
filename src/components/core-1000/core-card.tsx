@@ -4,7 +4,6 @@ import Link from "next/link";
 
 import { useLocale } from "@/components/providers/locale-provider";
 import {
-  CORE_STAGE_COUNT,
   CORE_WORDS,
   coverageOf,
   currentStage,
@@ -16,6 +15,7 @@ import { pctText } from "@/lib/core-1000/strings";
 import styles from "./core.module.css";
 import { useCoreProgress } from "./use-core-progress";
 import { useCoreStrings } from "./use-road-strings";
+import { useWordsRoad } from "./use-words-road";
 
 const R = 36;
 const LENGTH = 2 * Math.PI * R;
@@ -60,7 +60,8 @@ export function CoreCard({
   const dir = locale === "ar" ? "rtl" : "ltr";
   const { isLoaded, known } = useCoreProgress({ fromSession });
   const coverage = coverageOf(known);
-  const stage = currentStage(known);
+  const road = useWordsRoad();
+  const stage = currentStage(known, road);
   const inStage = stage ? knownInStage(stage, known) : 0;
   const total = stage?.words.length ?? 100;
   const started = CORE_WORDS.some((word) => known.has(word.id));
@@ -79,14 +80,14 @@ export function CoreCard({
         </div>
       </div>
       <div className={styles.meta2}>
-        <span>{stage ? s.stageOf(stage.n, CORE_STAGE_COUNT) : s.allDone}</span>
+        <span>{stage ? s.stageOf(stage.n, road.last) : s.allDone}</span>
         {stage && <span>{s.wordsOf(inStage, total)}</span>}
       </div>
       <div className={styles.pb} dir={dir}>
         <i style={{ width: `${stage ? (inStage / total) * 100 : 100}%` }} />
       </div>
       <Link
-        href={stageHref(stage?.n ?? CORE_STAGE_COUNT)}
+        href={stageHref(stage?.n ?? road.last)}
         prefetch={false}
         className={styles.btn}
         data-tone="p"

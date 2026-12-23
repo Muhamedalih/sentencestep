@@ -7,12 +7,13 @@ import { buzz, tone } from "@/components/level-test/sounds";
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
 import type { SparkFace, SparkShape } from "@/components/spark/geometry";
+import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { StagePartArt } from "@/components/words/word-cover-scenes-stages";
 import { readAsked } from "@/lib/core-1000/asked";
 import { logWordAttemptsAction } from "@/lib/core-1000/attempts";
-import { CORE_FREE_STAGES, CORE_STAGE_COUNT } from "@/lib/core-1000/model";
+import { CORE_FREE_STAGES } from "@/lib/core-1000/model";
 import { boxOfStage } from "@/lib/core-1000/one-road";
-import { cefrLevelCode } from "@/lib/levels";
+import { roadLevelCode } from "@/lib/levels";
 import { loadJumpAction, type LoadedJump } from "@/lib/road-jump/load-action";
 import { stageInLevel, stagesBefore, type JumpTarget } from "@/lib/road-jump/place";
 import { kindsOf, type JumpKind } from "@/lib/road-jump/plan";
@@ -24,7 +25,7 @@ import { JumpRun, type Answered } from "./jump-run";
 import { burst, note } from "./motion";
 import styles from "./jump.module.css";
 
-const Level = ({ box }: { box: number }) => <bdi dir="ltr">{cefrLevelCode(box)}</bdi>;
+const Level = ({ box }: { box: number }) => <bdi dir="ltr">{roadLevelCode(box)}</bdi>;
 
 /** The microphone may be asked for: the learner is signed in, it is open to them, and the browser has it. */
 function useMicrophone(): boolean {
@@ -60,11 +61,12 @@ function First({
   onLesson: () => void;
   onClose: () => void;
 }) {
+  const wordsRoad = useWordsRoad();
   const { from, to, size, opens } = target;
   const kinds = kindsOf(size, speech);
   const count = (...some: JumpKind[]) => kinds.filter((kind) => some.includes(kind)).length;
-  const box = boxOfStage(from);
-  const end = to >= CORE_STAGE_COUNT;
+  const box = boxOfStage(from, wordsRoad);
+  const end = to >= wordsRoad.last;
   const paid = !premium && !end && to + 1 > CORE_FREE_STAGES;
   return (
     <div className={styles.end}>
@@ -96,7 +98,7 @@ function First({
         ) : end ? (
           QUIZ.toEnd
         ) : (
-          QUIZ.toStage(stageInLevel(to + 1))
+          QUIZ.toStage(stageInLevel(to + 1, wordsRoad))
         )}
       </h2>
       {lessonFirst ? (
@@ -104,10 +106,10 @@ function First({
       ) : (
         <p>
           {to === from
-            ? QUIZ.ofStage(stageInLevel(from))
-            : from === stagesBefore(box) + 1
-              ? QUIZ.ofLevel(cefrLevelCode(box))
-              : QUIZ.ofRest(cefrLevelCode(box))}{" "}
+            ? QUIZ.ofStage(stageInLevel(from, wordsRoad))
+            : from === stagesBefore(box, wordsRoad) + 1
+              ? QUIZ.ofLevel(roadLevelCode(box))
+              : QUIZ.ofRest(roadLevelCode(box))}{" "}
           {QUIZ.how}
           {paid && (
             <>
@@ -220,6 +222,7 @@ function Result({
   const { right, of } = jumpScore(marks);
   const missed = answered.filter((one) => one.mark === "wrong");
   const reached = marks.length;
+  const wordsRoad = useWordsRoad();
   const climb = useRef<ClimbHandle>(null);
   const [lit, setLit] = useState(1);
   const [look, setLook] = useState<{ face: SparkFace; shape: SparkShape }>({
@@ -268,10 +271,10 @@ function Result({
           <>
             قفزت إلى <Level box={target.opens} />
           </>
-        ) : target.to >= CORE_STAGE_COUNT ? (
+        ) : target.to >= wordsRoad.last ? (
           QUIZ.passedEnd
         ) : (
-          QUIZ.passedStage(stageInLevel(target.to + 1))
+          QUIZ.passedStage(stageInLevel(target.to + 1, wordsRoad))
         )}
       </h2>
       <p>

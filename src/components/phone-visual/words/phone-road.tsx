@@ -15,9 +15,11 @@ import { Flame } from "@/components/core-1000/desk/flame";
 import { useDeskPlan } from "@/components/core-1000/desk/use-desk-plan";
 import { FreeViewSwitch } from "@/components/core-1000/free-start";
 import { PartListSheet } from "@/components/core-1000/road-sheets";
+import { RoadSources } from "@/components/core-1000/road-sources";
 import { useRoad } from "@/components/core-1000/use-road";
 import { usePhoneRoadStrings, useRoadStrings } from "@/components/core-1000/use-road-strings";
 import { useRoadTests } from "@/components/core-1000/use-road-tests";
+import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { useLocale } from "@/components/providers/locale-provider";
 import { LevelInfo, LevelTabs } from "@/components/road-jump/levels";
 import { useRoadJumps } from "@/components/road-jump/use-road-jumps";
@@ -59,6 +61,7 @@ export function PhoneWordsRoad({
   const ar = locale === "ar";
   const s = usePhoneRoadStrings();
   const r = useRoadStrings();
+  const wordsRoad = useWordsRoad();
   const own = useRoad({ groups, isPremiumUser, wordStops, startingLevel });
   const { progress, mine, mineN, plan, studied, free } = own;
   const { isLoaded, known, local } = progress;
@@ -274,8 +277,8 @@ export function PhoneWordsRoad({
 
   useHop(world, ready && day !== undefined ? nowKey : null);
 
-  const learned = learnedOnRoad(progress.completed, studied, groups);
-  const line = seen ?? Math.min(CORE.length, mineN);
+  const learned = learnedOnRoad(progress.completed, studied, groups, wordsRoad);
+  const line = seen ?? Math.min(wordsRoad.last, mineN);
   const freeHere = Boolean(
     turn?.set && free && !free.done && free.stage === turn.set.stage && !isLocked(turn.set),
   );
@@ -327,7 +330,7 @@ export function PhoneWordsRoad({
           stages?.map((view, index) => {
             const stage = plan[index]!;
             const n = stage.stage.n;
-            if (jumps.open && boxOfStage(n) !== jumps.view) return null;
+            if (jumps.open && boxOfStage(n, wordsRoad) !== jumps.view) return null;
             const look = lookOf(n);
             const before = n > 1 ? lookOf(n - 1) : null;
             return view ? (
@@ -404,6 +407,7 @@ export function PhoneWordsRoad({
               </button>
             )}
             {freeView !== null && <FreeViewSwitch on={freeView} to="desk" />}
+            <RoadSources className={styles.sources} />
           </div>
         )}
       </div>

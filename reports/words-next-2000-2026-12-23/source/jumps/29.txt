@@ -1,0 +1,15 @@
+g|Seldom ___ such an eloquent speech.|have I heard|I have heard|نادراً ما سمعت خطاباً بليغاً كهذا.|بعد Seldom: الفعل المساعد قبل الفاعل.
+g|The novel, ___ I read twice, is exquisite.|which|that|الرواية، التي قرأتها مرتين، بديعة.|بعد الفاصلة نستعمل which لا that.
+g|It was not the plot but the imagery ___ moved me.|that|what|لم تكن الحبكة بل الصور البيانية هي التي أثّرت فيّ.|It was ... that للتأكيد.
+g|___ from the hill, the city looks tiny.|Seen|Seeing|تبدو المدينة من التل صغيرة جداً.|المدينة تُرى: التصريف الثالث.
+g|His work is reminiscent ___ early Picasso.|of|from|تذكّر أعماله بأعمال بيكاسو الأولى.|reminiscent of.
+g|She would sooner improvise ___ read a script.|than|as|تفضّل أن ترتجل على أن تقرأ نصاً.|would sooner ... than.
+g|The painting is said to be ___ price.|beyond|above of|يُقال إن اللوحة لا تُقدّر بثمن.|beyond price: لا يُقدّر بثمن.
+g|There being no seats left, we ___ stand.|had to|have|لأنه لم تبقَ مقاعد اضطررنا إلى الوقوف.|There being: لأنه لم يكن هناك.
+t|The view from the terrace is breathtaking.|المنظر من الشرفة يحبس الأنفاس.|breath are
+t|Words alone cannot convey my gratitude.|الكلمات وحدها لا تستطيع أن تنقل امتناني.|lonely grateful
+t|His handwriting is barely readable.|خطه لا يكاد يُقرأ.|reading bare
+t|The sequel failed to live up to expectations.|لم يكن الجزء الثاني بمستوى التوقعات.|expected living
+w|The protagonist is far from flawless.|البطل بعيد عن الكمال.|are flaw
+w|She has an irresistible sense of humor.|لديها حس فكاهة لا يُقاوم.|humorous resist
+w|The apartment is spacious but stuffy.|الشقة رحبة لكنها سيئة التهوية.|space stuff

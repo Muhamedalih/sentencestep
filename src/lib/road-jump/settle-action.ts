@@ -1,5 +1,6 @@
 "use server";
 
+import { roadFor } from "@/lib/core-1000/model";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { unpackTest } from "@/lib/level-test/saved";
 import { coreLevelOf, getCurrentUser } from "@/lib/supabase/auth";
@@ -18,6 +19,7 @@ import { packRoad, placeOf, provenStages, studiedByStage, unpackRoad, type Place
 export async function settleRoadAction(here: number, hereTested: boolean): Promise<Place | null> {
   const [user, features] = await Promise.all([getCurrentUser(), getEffectiveFeatures()]);
   if (!user || !features.rollouts.wordsJumps) return null;
+  const road = roadFor(features.rollouts);
   try {
     const supabase = await createClient();
     // The token may be older than the account: the account decides.
@@ -30,7 +32,7 @@ export async function settleRoadAction(here: number, hereTested: boolean): Promi
     const level = chosen === 1 || chosen === 2 || chosen === 3 ? chosen : 0;
     const own = coreLevelOf(kept.core_level);
     const passed = own ?? coreLevelOf(here) ?? 0;
-    if (saved && saved.level === level) return { passed, road: saved };
+    if (saved && saved.level === level && saved.long === road.long) return { passed, road: saved };
 
     const tested =
       unpackTest(kept.level_test)?.passed ?? (own === null && hereTested === true ? passed : null);
@@ -54,6 +56,7 @@ export async function settleRoadAction(here: number, hereTested: boolean): Promi
       studied: studiedByStage(new Set(await fetchWordProgress(user.id))),
       proven: provenStages(answers),
       saved,
+      road,
     });
     const { error: failed } = await supabase.auth.updateUser({
       data: { core_level: place.passed, words_road: packRoad(place.road) },

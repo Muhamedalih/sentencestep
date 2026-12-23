@@ -1,18 +1,19 @@
 "use server";
 
 import { giveFreeStart } from "@/lib/core-1000/free-start";
+import { CORE } from "@/lib/core-1000/model";
 import { packTest, unpackTest, type SavedTest } from "@/lib/level-test/saved";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Keeps the words level check result (the «الأساس» stages it counted, 0 to 10) on the signed-in
+ * Keeps the words level check result (the stages of the road it counted, 0 to 30) on the signed-in
  * learner's account, beside their name, so it is the same on every device. No table: the account's
  * own data, which every page already reads in its sign-in token. A guest's result stays in the browser.
  * `test`: the level test it came from (permission levelTest), kept beside it.
  */
 export async function saveCoreLevelAction(passed: number, test?: SavedTest): Promise<boolean> {
-  if (!Number.isInteger(passed) || passed < 0 || passed > 10) return false;
+  if (!Number.isInteger(passed) || passed < 0 || passed > CORE.length) return false;
   const user = await getCurrentUser();
   if (!user) return false;
   // Read back through the same check as a saved one: nothing malformed reaches the account.

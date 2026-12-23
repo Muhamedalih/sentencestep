@@ -1,0 +1,134 @@
+ambitious|She is ___ and wants to run the company one day.|طموح.|هي طموحة وتريد أن تدير الشركة يوماً ما.|Ambicioso.|Hırslı.
+stubborn|My grandfather is too ___ to see a doctor.|عنيد.|جدي أعند من أن يذهب إلى طبيب.|Terco.|İnatçı.
+generous|It was ___ of you to pay for everyone.|كريم.|كان كرماً منك أن تدفع عن الجميع.|Generoso.|Cömert.
+arrogant|He is so ___ that he never says sorry.|متكبّر.|هو متكبر إلى درجة أنه لا يعتذر أبداً.|Arrogante.|Kibirli.
+modest|She is very ___ about her success.|لا يتباهى بنفسه.|هي لا تتباهى بنجاحها أبداً.|Modesto.|Alçak gönüllü.
+humble|He became famous but stayed a ___ man.|متواضع.|صار مشهوراً لكنه بقي رجلاً متواضعاً.|Humilde.|Mütevazı.
+selfish|Don't be ___. Share the cake with your brother.|أنانيّ.|لا تكن أنانياً. اقسم الكعكة مع أخيك.|Egoísta.|Bencil.
+cruel|It is ___ to keep a big dog in a small cage.|قاسٍ بلا رحمة.|من القسوة أن تحبس كلباً كبيراً في قفص صغير.|Cruel.|Acımasız.
+greedy|The ___ man wanted all the gold for himself.|جشع.|أراد الرجل الجشع الذهب كله لنفسه.|Codicioso.|Açgözlü.
+impatient|The children were ___ to open their presents.|نافد الصبر.|كان الأطفال ينتظرون فتح هداياهم بصبر نافد.|Impaciente.|Sabırsız.
+shy|He was too ___ to ask her name.|خجول.|كان أخجل من أن يسألها عن اسمها.|Tímido.|Utangaç.
+sociable|She is ___ and makes friends everywhere.|اجتماعيّ يحبّ الناس.|هي اجتماعية وتكسب الأصدقاء في كل مكان.|Sociable.|Sosyal, girişken.
+bold|Quitting her job was a ___ decision.|جريء.|كان ترك عملها قراراً جريئاً.|Audaz.|Cesur, atılgan.
+cautious|Be ___ when you buy a used car.|حذِر جداً، متأنٍّ.|كن حذراً عندما تشتري سيارة مستعملة.|Cauteloso.|Temkinli.
+careless|A ___ driver hit our gate last night.|مهمِل.|صدم سائق مهمل بوابتنا ليلة أمس.|Descuidado.|Dikkatsiz.
+sensitive|His skin is very ___ to the sun.|حسّاس.|بشرته حساسة جداً للشمس.|Sensible.|Hassas.
+mature|She is only fifteen but very ___ for her age.|ناضج.|عمرها خمس عشرة سنة فقط لكنها ناضجة جداً.|Maduro.|Olgun.
+talented|This school is for ___ young musicians.|موهوب.|هذه المدرسة للموسيقيين الشباب الموهوبين.|Talentoso.|Yetenekli.
+courage|It takes ___ to speak in front of a crowd.|شجاعة.|يحتاج الكلام أمام الناس إلى شجاعة.|Valor, coraje.|Cesaret.
+coward|He ran away and left us. What a ___!|جبان.|هرب وتركنا. يا له من جبان!|Cobarde.|Korkak.
+witty|His ___ answers always make us laugh.|سريع البديهة ومرح.|أجوبته الذكية المرحة تضحكنا دائماً.|Ingenioso.|Nükteli, hazırcevap.
+eager|The new students are ___ to learn.|متلهّف.|الطلاب الجدد متلهفون للتعلم.|Ansioso, entusiasta.|İstekli, hevesli.
+thoughtful|How ___ of you to remember my birthday!|يراعي مشاعر غيره.|كم أنت لطيف ومراعٍ لأنك تذكرت عيد ميلادي!|Considerado, atento.|Düşünceli.
+stingy|He is so ___ that he counts the sugar cubes.|بخيل.|هو بخيل إلى درجة أنه يعدّ مكعبات السكر.|Tacaño.|Cimri.
+mysterious|A ___ light appeared over the lake.|غامض مثير للفضول.|ظهر ضوء غامض فوق البحيرة.|Misterioso.|Gizemli.
+anger|His face turned red with ___.|غضب.|احمرّ وجهه من الغضب.|Ira, enojo.|Öfke.
+rage|He threw his phone at the wall in a ___.|غضب جارف.|رمى هاتفه على الحائط في نوبة غضب جارف.|Furia.|Hiddet.
+furious|My boss was ___ when I lost the contract.|غاضب جداً.|كان مديري غاضباً جداً عندما أضعت العقد.|Furioso.|Çok öfkeli.
+grief|She never spoke of her ___ after her son's death.|حزن على فقيد.|لم تتحدث أبداً عن حزنها بعد وفاة ابنها.|Dolor (por una pérdida).|Yas, keder.
+sorrow|The old song is full of ___ and hope.|أسى.|الأغنية القديمة مليئة بالأسى والأمل.|Pena, tristeza.|Hüzün.
+misery|The war brought only ___ to the people.|بؤس.|لم تجلب الحرب للناس إلا البؤس.|Miseria.|Sefalet.
+despair|In ___, he called every hospital in the city.|يأس.|في يأسه اتصل بكل مستشفيات المدينة.|Desesperación.|Umutsuzluk.
+desperate|They were ___ for water after two days in the desert.|يائس، في أمسّ الحاجة.|كانوا في أمسّ الحاجة إلى الماء بعد يومين في الصحراء.|Desesperado.|Çaresiz.
+shame|He felt deep ___ for lying to his friends.|عار، خزي.|شعر بخزي عميق لأنه كذب على أصدقائه.|Vergüenza.|Utanç.
+guilt|The ___ of leaving them never went away.|شعور بالذنب.|لم يفارقه أبداً الشعور بالذنب لأنه تركهم.|Culpa, remordimiento.|Suçluluk duygusu.
+envy|She looked at her sister's new car with ___.|حسد.|نظرت إلى سيارة أختها الجديدة بحسد.|Envidia.|Haset, imrenme.
+affection|He shows his ___ with small gifts.|مودّة، حنان.|يُظهر مودته بهدايا صغيرة.|Afecto, cariño.|Şefkat, sevgi.
+admiration|I have great ___ for nurses.|إعجاب وتقدير.|لديّ إعجاب كبير بالممرضات.|Admiración.|Hayranlık.
+adore|The children ___ their grandmother.|يحبّ حبّاً شديداً.|يحب الأطفال جدتهم حباً شديداً.|Adorar.|Çok sevmek, tapmak.
+disgusting|There was a ___ smell in the kitchen.|مقزّز.|كانت في المطبخ رائحة مقززة.|Asqueroso.|İğrenç.
+astonish|Her answer will ___ you.|يُذهل.|سيذهلك جوابها.|Asombrar.|Hayrete düşürmek.
+amaze|Magic tricks still ___ me at my age.|يُدهش.|لا تزال خدع السحر تدهشني في هذا العمر.|Sorprender, maravillar.|Şaşırtmak.
+annoy|Does the noise from the street ___ you?|يضايق.|هل يضايقك الضجيج القادم من الشارع؟|Molestar, fastidiar.|Sinirlendirmek.
+delighted|We were ___ to hear about your new baby.|مسرور جداً.|سُررنا جداً عندما سمعنا بخبر مولودكم الجديد.|Encantado.|Çok memnun.
+depressed|He felt ___ for months after he lost his job.|مكتئب.|ظل مكتئباً شهوراً بعد أن فقد عمله.|Deprimido.|Bunalımda, depresif.
+horror|She watched in ___ as the boat went down.|رعب.|شاهدت برعب القارب وهو يغرق.|Horror.|Dehşet.
+panic|Don't ___! The door is open now.|يهلع.|لا تهلع! الباب مفتوح الآن.|Entrar en pánico.|Paniğe kapılmak.
+hatred|There was no ___ in his heart, only sadness.|كراهية.|لم تكن في قلبه كراهية، بل حزن فقط.|Odio.|Nefret.
+frustration|He hit the table in ___ when the computer stopped again.|إحباط.|ضرب الطاولة من الإحباط عندما توقف الحاسوب مرة أخرى.|Frustración.|Hüsran.
+relief|What a ___! The test results are good.|ارتياح بعد قلق.|يا له من ارتياح! نتائج الفحص جيدة.|Alivio.|Rahatlama.
+conscious|He was hurt but still ___ when help came.|واعٍ، غير فاقد للوعي.|كان مصاباً لكنه واعٍ عندما وصلت المساعدة.|Consciente.|Bilinçli.
+conscience|I can sleep because my ___ is clear.|ضمير.|أستطيع أن أنام لأن ضميري مرتاح.|Conciencia (moral).|Vicdan.
+ponder|He took a long walk to ___ the question.|يتفكّر في.|مشى طويلاً ليتفكر في السؤال.|Reflexionar sobre.|Etraflıca düşünmek.
+meditate|She likes to ___ for ten minutes every morning.|يمارس التأمّل.|تحب أن تمارس التأمل عشر دقائق كل صباح.|Meditar.|Meditasyon yapmak.
+obsession|Football is not just a hobby for him. It's an ___.|هوس.|كرة القدم ليست مجرد هواية عنده. إنها هوس.|Obsesión.|Saplantı.
+tempt|You can't ___ me with chocolate. I'm on a diet.|يُغري.|لا يمكنك أن تغريني بالشوكولاتة. أنا أتبع حمية.|Tentar.|Ayartmak.
+temptation|I couldn't resist the ___ to open the letter.|إغراء.|لم أستطع أن أقاوم إغراء فتح الرسالة.|Tentación.|Ayartma, cazibe.
+fantasy|His dream of being a king was pure ___.|وهم، خيال بعيد.|كان حلمه بأن يصير ملكاً محض خيال بعيد.|Fantasía.|Fantezi.
+fascinate|Old maps ___ me. I can look at them for hours.|يفتن، يسحر.|تفتنني الخرائط القديمة. أستطيع أن أتأملها ساعات.|Fascinar.|Büyülemek.
+curiosity|The cat looked into the box out of ___.|فضول.|نظرت القطة داخل الصندوق بدافع الفضول.|Curiosidad.|Merak.
+inspiration|The sea is his greatest ___ as a painter.|إلهام.|البحر أعظم إلهام له بوصفه رسّاماً.|Inspiración.|İlham.
+intellectual|Chess is an ___ game.|فكريّ.|الشطرنج لعبة فكرية.|Intelectual.|Entelektüel, zihinsel.
+intelligence|Dogs show their ___ when they solve problems.|ذكاء.|تُظهر الكلاب ذكاءها عندما تحل المشكلات.|Inteligencia.|Zekâ.
+intelligent|Dolphins are very ___ animals.|ذكيّ بالفطرة.|الدلافين حيوانات ذكية جداً.|Inteligente.|Zeki.
+genius|Everyone called the young inventor a ___.|عبقريّ.|سمّى الجميع المخترع الشاب عبقرياً.|Genio.|Dâhi.
+wise|My grandmother gave me ___ advice about money.|حكيم.|أعطتني جدتي نصيحة حكيمة عن المال.|Sabio.|Bilge.
+foolish|It was ___ to leave the keys in the car.|أحمق.|كان من الحمق أن تترك المفاتيح في السيارة.|Tonto, imprudente.|Akılsızca, budala.
+insane|People thought he was ___, but his machine worked.|مختلّ العقل.|ظنه الناس مختل العقل، لكن آلته نجحت.|Loco, demente.|Aklını yitirmiş.
+distract|Please don't ___ the driver.|يشتّت الانتباه.|من فضلك لا تشتّت انتباه السائق.|Distraer.|Dikkatini dağıtmak.
+distraction|I turn off my phone because it is a big ___.|ما يشتّت الانتباه.|أطفئ هاتفي لأنه يشتّت انتباهي كثيراً.|Distracción.|Dikkat dağıtıcı şey.
+optimistic|The doctors are ___ that he will walk again.|متفائل.|الأطباء متفائلون بأنه سيمشي من جديد.|Optimista.|İyimser.
+pessimistic|Don't be so ___. We can still win.|متشائم.|لا تكن متشائماً هكذا. لا يزال بإمكاننا أن نفوز.|Pesimista.|Karamsar.
+realistic|Be ___: you can't learn a language in a week.|واقعيّ.|كن واقعياً: لا يمكنك أن تتعلم لغة في أسبوع.|Realista.|Gerçekçi.
+memorable|Our wedding day was truly ___.|لا يُنسى.|كان يوم زفافنا يوماً لا يُنسى حقاً.|Memorable.|Unutulmaz.
+nightmare|The baby woke up crying from a ___.|كابوس.|استيقظ الطفل باكياً من كابوس.|Pesadilla.|Kâbus.
+acquaintance|He is not a close friend, just an ___.|شخص تعرفه معرفة بسيطة.|ليس صديقاً مقرباً، بل مجرد شخص أعرفه.|Conocido.|Tanıdık.
+sympathy|Everyone showed ___ for the family after the fire.|تعاطف.|أبدى الجميع تعاطفهم مع العائلة بعد الحريق.|Compasión, simpatía.|Sempati, acıma.
+sympathetic|The nurse was ___ and listened to all my fears.|متعاطف.|كانت الممرضة متعاطفة واستمعت إلى كل مخاوفي.|Compasivo, comprensivo.|Halden anlayan.
+compassion|The doctor treats the poor with ___.|شفقة.|يعامل الطبيب الفقراء بشفقة.|Compasión.|Merhamet, şefkat.
+intimate|They had an ___ dinner with a few close friends.|حميم.|تناولوا عشاءً حميماً مع بضعة أصدقاء مقربين.|Íntimo.|Samimi, yakın.
+farewell|We gave her a ___ party on her last day.|وداع.|أقمنا لها حفلة وداع في يومها الأخير.|Despedida.|Veda.
+quarrel|The neighbors had a ___ about the garden wall.|شجار كلاميّ.|تشاجر الجيران بسبب سور الحديقة.|Riña.|Ağız kavgası.
+insult|Calling someone lazy is an ___.|إهانة.|أن تصف شخصاً بالكسول إهانة.|Insulto.|Hakaret.
+tease|My brothers ___ me about my big ears.|يغيظ مازحاً.|يغيظني إخوتي مازحين بسبب أذنيّ الكبيرتين.|Tomar el pelo.|Takılmak, dalga geçmek.
+mock|It is wrong to ___ the way someone speaks.|يسخر من.|من الخطأ أن تسخر من طريقة كلام شخص.|Burlarse de.|Alay etmek.
+humiliate|He tried to ___ her in front of the whole class.|يُذلّ.|حاول أن يذلّها أمام الصف كله.|Humillar.|Küçük düşürmek.
+embarrass|Please don't ___ me in front of my friends, Mom.|يُحرج.|من فضلك لا تحرجيني أمام أصدقائي يا أمي.|Avergonzar.|Utandırmak.
+embarrassment|His face went red with ___.|حرج.|احمرّ وجهه من الحرج.|Vergüenza, bochorno.|Mahcubiyet.
+deceive|He tried to ___ us with a false name.|يخدع.|حاول أن يخدعنا باسم مزيف.|Engañar.|Aldatmak.
+mislead|That map can ___ you. It is very old.|يضلّل.|قد تضللك تلك الخريطة. إنها قديمة جداً.|Inducir a error.|Yanıltmak.
+loyalty|The company rewards the ___ of its customers.|ولاء.|تكافئ الشركة ولاء زبائنها.|Lealtad.|Sadakat.
+gratitude|She wrote a letter to show her ___ to the doctor.|امتنان.|كتبت رسالة لتُظهر امتنانها للطبيب.|Gratitud.|Minnettarlık.
+courtesy|He stood up out of ___ when she came in.|لباقة، أدب.|وقف من باب اللباقة عندما دخلت.|Cortesía.|Nezaket.
+compliment|She smiled at the ___ about her cooking.|مجاملة، إطراء.|ابتسمت للإطراء على طبخها.|Cumplido.|İltifat.
+cherish|I ___ the letters my father wrote to me.|يعتزّ بـ.|أعتزّ بالرسائل التي كتبها لي أبي.|Atesorar.|Üzerine titremek, el üstünde tutmak.
+devote|She wants to ___ more time to her children.|يكرّس.|تريد أن تكرّس وقتاً أكثر لأطفالها.|Dedicar, consagrar.|Vakfetmek.
+dignity|She lost everything except her ___.|كرامة.|خسرت كل شيء إلا كرامتها.|Dignidad.|Onur, haysiyet.
+revenge|He wanted ___ on the men who had robbed him.|انتقام.|أراد الانتقام من الرجال الذين سرقوه.|Venganza.|İntikam.
+mercy|The prisoner asked the king for ___.|رحمة.|طلب السجين الرحمة من الملك.|Misericordia, piedad.|Merhamet.
+apology|I owe you an ___ for what I said.|اعتذار.|أنا مدين لك باعتذار عما قلته.|Disculpa.|Özür.
+~ modest humble shy
+~ selfish greedy stingy arrogant
+~ generous thoughtful
+~ bold courage eager ambitious
+~ cautious careless sensitive
+~ mature wise intelligent talented genius
+~ witty intelligent
+~ anger rage furious hatred
+~ grief sorrow misery despair depressed
+~ desperate despair impatient
+~ shame guilt embarrassment
+~ affection admiration adore
+~ astonish amaze fascinate
+~ annoy tease mock
+~ horror panic nightmare
+~ frustration despair
+~ conscious conscience
+~ ponder meditate
+~ obsession fantasy
+~ tempt temptation
+~ foolish insane careless
+~ distract distraction
+~ intellectual intelligence intelligent
+~ sympathy compassion mercy sympathetic
+~ quarrel insult
+~ mock humiliate embarrass insult
+~ deceive mislead
+~ loyalty gratitude courtesy dignity
+~ cherish devote adore
+~ compliment courtesy apology
+~ curiosity inspiration
+~ memorable mysterious
+~ impatient eager
+! modest bold conscious fantasy genius intimate relief mock sensitive rage mature intelligence intellectual

@@ -1,0 +1,15 @@
+g|The wound needs ___ twice a day.|cleaning|clean|يحتاج الجرح إلى تنظيف مرتين في اليوم.|need + ing: يحتاج إلى أن يُفعل به شيء.
+g|Had they known the risk, they ___ the area.|would have left|will leave|لو علموا بالخطر لغادروا المنطقة.|Had they known تساوي If they had known.
+g|The cave, ___ was hidden by trees, is huge.|which|that|الكهف، الذي كانت تخفيه الأشجار، ضخم.|بعد الفاصلة نستعمل which لا that.
+g|Water ___ at one hundred degrees.|boils|is boiling|يغلي الماء عند مئة درجة.|الحقائق العلمية: المضارع البسيط.
+g|The larger the dose, the ___ the effect.|stronger|strongest|كلما كبرت الجرعة قوي الأثر.|the larger ... the stronger.
+g|She is allergic ___ this medication.|to|from|لديها حساسية من هذا الدواء.|allergic to.
+g|The patient ___ to rest for a week.|was told|told|قيل للمريض أن يرتاح أسبوعاً.|المريض هو من قيل له: was told.
+g|There is a great ___ of interest in this invention.|deal|number|هناك اهتمام كبير بهذا الاختراع.|a great deal of لما لا يُعدّ.
+t|The earthquake left thousands without homes.|ترك الزلزال الآلاف بلا بيوت.|leaving any
+t|The machine is capable of detecting tiny cracks.|الآلة قادرة على كشف الشقوق الدقيقة.|detect to
+t|The disease spreads faster than we expected.|ينتشر المرض أسرع مما توقعنا.|then fastest
+t|The pipe burst because the water had frozen.|انفجر الأنبوب لأن الماء كان قد تجمد.|froze has|because the water had frozen the pipe burst
+w|The surgeon saved her life.|أنقذ الجراح حياتها.|saving live
+w|We must not pollute the river.|يجب ألا نلوّث النهر.|don't polluted
+w|The ice is melting quickly.|يذوب الجليد بسرعة.|quick melt

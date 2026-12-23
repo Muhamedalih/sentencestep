@@ -1,0 +1,128 @@
+guy|Do you know that ___ in the blue shirt?|رجل، شابّ.|هل تعرف ذلك الشاب ذا القميص الأزرق؟|Tipo, chico.|Adam.
+lady|An old ___ asked me for help with her bags.|سيّدة.|طلبت مني سيّدة مسنّة أن أساعدها في حمل حقائبها.|Señora.|Hanımefendi.
+dad|My ___ taught me how to ride a bike.|بابا، أب.|علّمني أبي ركوب الدراجة.|Papá.|Baba.
+mom|Call your ___ and tell her you are safe.|ماما، أم.|اتصل بأمك وأخبرها أنك بخير.|Mamá.|Anne.
+king|The ___ lives in a palace with a hundred rooms.|ملك.|يعيش الملك في قصر فيه مئة غرفة.|Rey.|Kral.
+farmer|The ___ gets up at four to feed his cows.|مزارع.|يستيقظ المزارع في الرابعة ليطعم أبقاره.|Granjero.|Çiftçi.
+actor|The ___ forgot his words in the middle of the play.|ممثّل.|نسي الممثل كلماته في وسط المسرحية.|Actor.|Aktör, oyuncu.
+writer|The ___ of this book was only twenty years old.|كاتب.|كان كاتب هذا الكتاب في العشرين من عمره فقط.|Escritor.|Yazar.
+scientist|A ___ asks questions and tests the answers.|عالِم في العلوم.|العالِم يطرح الأسئلة ويختبر الأجوبة.|Científico.|Bilim insanı.
+engineer|The ___ showed us the plan of the bridge.|مهندس.|أرانا المهندس مخطط الجسر.|Ingeniero.|Mühendis.
+officer|A police ___ stopped our car on the highway.|ضابط.|أوقف ضابط شرطة سيارتنا على الطريق السريع.|Oficial, agente.|Memur, subay.
+soldier|The young ___ wrote a letter to his family.|جندي.|كتب الجندي الشاب رسالة إلى عائلته.|Soldado.|Asker.
+visitor|Every ___ must sign the book at the front desk.|زائر.|على كل زائر أن يوقّع في السجل عند الاستقبال.|Visitante.|Ziyaretçi.
+reporter|A ___ from the newspaper asked him ten questions.|مراسل صحفي.|طرح عليه مراسل من الصحيفة عشرة أسئلة.|Reportero.|Muhabir.
+secretary|The ___ answers the phone and writes the letters.|سكرتير.|السكرتيرة ترد على الهاتف وتكتب الرسائل.|Secretario.|Sekreter.
+teenager|When I was a ___, I listened to loud music.|مراهق.|عندما كنت مراهقاً كنت أسمع الموسيقى الصاخبة.|Adolescente.|Ergen, genç.
+winner|The ___ of the race got a gold medal.|فائز.|حصل الفائز في السباق على ميدالية ذهبية.|Ganador.|Kazanan.
+musician|The ___ played the piano for two hours.|موسيقيّ.|عزف الموسيقي على البيانو ساعتين.|Músico.|Müzisyen.
+fan|I am a big ___ of this football team.|مشجّع، معجَب.|أنا مشجّع كبير لهذا الفريق.|Aficionado, fan.|Hayran, taraftar.
+expert|Ask Omar. He is an ___ in old cars.|خبير.|اسأل عمر. هو خبير في السيارات القديمة.|Experto.|Uzman.
+lawyer|You should talk to a ___ before you sign that contract.|محامٍ.|عليك أن تتحدث إلى محامٍ قبل أن توقّع ذلك العقد.|Abogado.|Avukat.
+artist|The ___ painted the sea in twenty different blues.|فنّان.|رسم الفنان البحر بعشرين درجة من الأزرق.|Artista.|Sanatçı.
+hero|He saved two children from the fire. He is a ___.|بطل.|أنقذ طفلين من الحريق. إنه بطل.|Héroe.|Kahraman.
+politician|The ___ promised to build new schools.|رجل سياسة.|وعد السياسي ببناء مدارس جديدة.|Político.|Politikacı.
+specialist|My doctor sent me to a heart ___.|اختصاصي.|أرسلني طبيبي إلى اختصاصي قلب.|Especialista.|Uzman hekim.
+dream|I had a strange ___ last night. I could fly!|حلم.|رأيت حلماً غريباً ليلة أمس. كنت أستطيع الطيران!|Sueño.|Rüya.
+pleasure|Reading is his greatest ___ in life.|متعة.|القراءة أكبر متعة في حياته.|Placer.|Zevk, keyif.
+joy|She cried with ___ when she saw her son again.|فرح.|بكت من الفرح عندما رأت ابنها من جديد.|Alegría.|Sevinç.
+happiness|Money can't buy ___.|سعادة.|المال لا يشتري السعادة.|Felicidad.|Mutluluk.
+pride|He looked at his daughter with ___ on her graduation day.|فخر.|نظر إلى ابنته بفخر يوم تخرّجها.|Orgullo.|Gurur.
+shock|The bad news was a ___ to all of us.|صدمة.|كان الخبر السيئ صدمة لنا جميعاً.|Conmoción, golpe.|Şok.
+doubt|There is no ___ that he is telling the truth.|شكّ.|لا شكّ في أنه يقول الحقيقة.|Duda.|Şüphe.
+regret|You will ___ it if you don't try.|يندم.|ستندم إذا لم تحاول.|Arrepentirse, lamentar.|Pişman olmak.
+appreciate|I really ___ your help. Thank you!|يقدّر.|أقدّر مساعدتك حقاً. شكراً لك!|Apreciar, agradecer.|Takdir etmek.
+upset|She was ___ because nobody called her.|منزعج، متضايق.|كانت متضايقة لأن أحداً لم يتصل بها.|Disgustado, triste.|Üzgün, kırgın.
+crazy|You want to swim in this cold? Are you ___?|مجنون.|تريد أن تسبح في هذا البرد؟ هل أنت مجنون؟|Loco.|Deli, çılgın.
+frighten|Don't shout. You will ___ the baby.|يُخيف.|لا تصرخ. ستُخيف الرضيع.|Asustar.|Korkutmak.
+scare|He jumped out from behind the door to ___ his sister.|يُفزع.|قفز من خلف الباب ليُفزع أخته.|Asustar, dar un susto.|Ödünü koparmak.
+scream|I heard a ___ and ran to the window.|صرخة.|سمعت صرخة فركضت إلى النافذة.|Grito.|Çığlık.
+bother|Sorry to ___ you, but I have a question.|يُزعج.|آسف لأنني أزعجك، لكن لدي سؤال.|Molestar.|Rahatsız etmek.
+disturb|Please don't ___ me while I'm working.|يقاطع راحة أحد.|من فضلك لا تقاطعني وأنا أعمل.|Interrumpir, molestar.|Rahatını bozmak.
+impress|He wore his best suit to ___ his new boss.|يثير الإعجاب.|لبس أفضل بدلاته ليثير إعجاب مديره الجديد.|Impresionar.|Etkilemek.
+confuse|These two signs ___ all the drivers.|يُربك.|هاتان اللافتتان تُربكان كل السائقين.|Confundir.|Kafasını karıştırmak.
+silly|I made a ___ mistake: I wrote the wrong year.|سخيف.|ارتكبت خطأ سخيفاً: كتبت السنة الخطأ.|Tonto.|Saçma, aptalca.
+awful|The coffee tastes ___. I can't drink it.|كريه، سيئ جداً.|طعم القهوة سيئ جداً. لا أستطيع شربها.|Horrible.|Berbat.
+terrible|There was a ___ storm, and many houses fell.|فظيع.|هبّت عاصفة فظيعة وسقطت بيوت كثيرة.|Terrible.|Korkunç.
+fantastic|We had a ___ time at the beach. I want to go back!|خياليّ الروعة.|قضينا وقتاً خيالياً على الشاطئ. أريد أن أعود!|Fantástico.|Şahane.
+lovely|Thank you for the flowers. They are ___.|جميل ولطيف.|شكراً على الزهور. إنها جميلة.|Encantador, precioso.|Çok hoş.
+wonderful|It is ___ to see you after so many years!|بديع.|ما أبدع أن أراك بعد كل هذه السنين!|Maravilloso.|Harika.
+excellent|Your English is ___. Where did you learn it?|ممتاز.|لغتك الإنجليزية ممتازة. أين تعلّمتها؟|Excelente.|Mükemmel.
+topic|The ___ of today's lesson is food.|موضوع.|موضوع درس اليوم هو الطعام.|Tema.|Konu.
+speech|The president gave a ___ on TV last night.|خطاب.|ألقى الرئيس خطاباً على التلفاز ليلة أمس.|Discurso.|Konuşma.
+discussion|We had a long ___ about where to live.|نقاش.|دار بيننا نقاش طويل حول مكان السكن.|Conversación, discusión.|Tartışma, görüşme.
+debate|The two candidates had a ___ about health care.|مناظرة.|أجرى المرشحان مناظرة حول الرعاية الصحية.|Debate.|Münazara.
+statement|He read a short ___ to the reporters and left.|بيان، تصريح.|قرأ بياناً قصيراً على الصحفيين ثم غادر.|Declaración.|Açıklama, beyan.
+response|I wrote to them a week ago, but there was no ___.|ردّ.|كتبت إليهم قبل أسبوع، لكن لم يأتِ ردّ.|Respuesta.|Yanıt.
+request|She made a ___ for a room with a view.|طلب.|قدّمت طلباً للحصول على غرفة مطلّة.|Petición, solicitud.|Talep, rica.
+suggestion|That's a good ___. Let's do it!|اقتراح.|هذا اقتراح جيد. هيا نفعله!|Sugerencia.|Öneri.
+explanation|The teacher's ___ was simple and clear.|شرح، تفسير.|كان شرح المعلم بسيطاً وواضحاً.|Explicación.|Açıklama, izah.
+description|She gave the police a ___ of the man.|وصف.|أعطت الشرطة وصفاً للرجل.|Descripción.|Tarif, betimleme.
+expression|The ___ on his face told me everything.|تعبير.|تعبير وجهه أخبرني بكل شيء.|Expresión.|İfade.
+contact|You can ___ us by phone or email.|يتواصل مع.|يمكنك أن تتواصل معنا بالهاتف أو البريد الإلكتروني.|Contactar.|İletişime geçmek.
+express|It is hard for him to ___ his feelings.|يعبّر عن.|يصعب عليه أن يعبّر عن مشاعره.|Expresar.|İfade etmek.
+refer|Please ___ to page ten for more information.|يرجع إلى.|يرجى الرجوع إلى الصفحة العاشرة لمزيد من المعلومات.|Consultar, remitirse.|Başvurmak, bakmak.
+suppose|I ___ you are right, but I'm not sure.|يظنّ.|أظنّ أنك على حق، لكنني لست متأكداً.|Suponer.|Sanmak, varsaymak.
+inform|We are sorry to ___ you that the flight is late.|يُبلغ، يُعلِم.|يؤسفنا أن نبلغكم بأن الرحلة متأخرة.|Informar.|Bilgilendirmek.
+announce|They will ___ the winner tomorrow evening.|يُعلن.|سيعلنون اسم الفائز مساء الغد.|Anunciar.|Duyurmak.
+propose|I ___ that we meet again next week.|يقترح رسمياً.|أقترح أن نلتقي مرة أخرى الأسبوع القادم.|Proponer.|Teklif etmek.
+complaint|The hotel got a ___ about the noise.|شكوى.|تلقّى الفندق شكوى بشأن الضوضاء.|Queja.|Şikâyet.
+advertisement|I saw an ___ for a cheap flight to Cairo.|إعلان تجاري.|رأيت إعلاناً عن رحلة رخيصة إلى القاهرة.|Anuncio.|Reklam, ilan.
+survey|In our ___, most people said they walk to work.|استطلاع رأي.|في استطلاعنا قال معظم الناس إنهم يمشون إلى العمل.|Encuesta.|Anket.
+tone|I don't like your ___. Please speak politely.|نبرة.|لا تعجبني نبرتك. تكلّم بأدب من فضلك.|Tono.|Ses tonu.
+greet|In my country we ___ guests at the door.|يرحّب بـ.|في بلدي نرحّب بالضيوف عند الباب.|Saludar, recibir.|Selamlamak, karşılamak.
+praise|Teachers should ___ children for good work.|يمدح.|على المعلمين أن يمدحوا الأطفال على العمل الجيد.|Elogiar.|Övmek.
+criticize|It is easy to ___ and hard to help.|ينتقد.|من السهل أن تنتقد ومن الصعب أن تساعد.|Criticar.|Eleştirmek.
+competition|Three hundred students entered the singing ___.|مسابقة.|شارك ثلاثمئة طالب في مسابقة الغناء.|Competición, concurso.|Yarışma.
+contest|She won first place in a cooking ___.|مباراة تنافس.|فازت بالمركز الأول في مباراة للطبخ.|Concurso.|Müsabaka.
+prize|The first ___ is a new car.|جائزة (تُربح).|الجائزة الأولى سيارة جديدة.|Premio.|Ödül.
+award|The film got an ___ for best music.|جائزة تقدير.|نال الفيلم جائزة أفضل موسيقى.|Galardón.|Ödül (takdir).
+tour|The guide took us on a ___ of the old city.|جولة.|أخذنا المرشد في جولة في المدينة القديمة.|Recorrido, visita.|Tur, gezi.
+adventure|Our trip through the desert was a real ___.|مغامرة.|كانت رحلتنا عبر الصحراء مغامرة حقيقية.|Aventura.|Macera.
+camp|We made our ___ next to the river and slept there.|مخيّم.|أقمنا مخيّمنا بجانب النهر ونمنا هناك.|Campamento.|Kamp.
+celebration|The whole village came to the wedding ___.|احتفال.|جاءت القرية كلها إلى احتفال الزفاف.|Celebración.|Kutlama.
+ceremony|The opening ___ of the games lasted three hours.|مراسم.|استمرت مراسم افتتاح الألعاب ثلاث ساعات.|Ceremonia.|Tören.
+occasion|She only wears this dress on a special ___.|مناسبة.|لا تلبس هذا الفستان إلا في مناسبة خاصة.|Ocasión.|Özel gün, vesile.
+entertainment|There was no TV, so music was our only ___.|ترفيه.|لم يكن هناك تلفاز، فكانت الموسيقى ترفيهنا الوحيد.|Entretenimiento.|Eğlence.
+comedy|We watched a ___ and laughed for two hours.|عمل كوميدي.|شاهدنا فيلماً كوميدياً وضحكنا ساعتين.|Comedia.|Komedi.
+drama|This TV ___ is about a family with many secrets.|عمل درامي.|هذا المسلسل الدرامي عن عائلة لديها أسرار كثيرة.|Drama.|Dram, dizi.
+magic|The children believe that the old ring has ___.|سحر.|يعتقد الأطفال أن في الخاتم القديم سحراً.|Magia.|Sihir, büyü.
+trick|He showed us a ___ with three cards.|خدعة.|عرض علينا خدعة بثلاث أوراق.|Truco.|Numara, hile.
+danger|The red sign means ___. Don't go in!|خطر.|اللافتة الحمراء تعني الخطر. لا تدخل!|Peligro.|Tehlike.
+crash|Nobody was hurt in the car ___.|حادث اصطدام.|لم يُصب أحد في حادث الاصطدام.|Choque, accidente.|Çarpışma, kaza.
+rescue|A helicopter came to ___ the men from the sea.|يُنقذ.|جاءت مروحية لتنقذ الرجال من البحر.|Rescatar.|Kurtarmak.
+survive|Fish can't ___ long without water.|يبقى حيّاً.|لا تستطيع السمكة أن تبقى حيّة طويلاً بلا ماء.|Sobrevivir.|Hayatta kalmak.
+trap|The mouse saw the cheese but not the ___.|فخّ.|رأى الفأر الجبن ولم يرَ الفخ.|Trampa.|Tuzak, kapan.
+victim|The ___ of the attack is in the hospital now.|ضحية.|ضحية الهجوم في المستشفى الآن.|Víctima.|Kurban, mağdur.
+incident|The police wrote a report about the ___.|واقعة.|كتبت الشرطة تقريراً عن الواقعة.|Incidente.|Olay.
+disaster|The flood was a ___ for the farmers.|كارثة.|كان الفيضان كارثة على المزارعين.|Desastre.|Felaket.
+battle|Thousands of men died in that ___.|معركة.|مات آلاف الرجال في تلك المعركة.|Batalla.|Savaş, muharebe.
+murder|The detective found out who did the ___.|جريمة قتل.|اكتشف المحقق من ارتكب جريمة القتل.|Asesinato.|Cinayet.
+~ guy lady dad mom teenager
+~ expert specialist scientist
+~ officer soldier
+~ reporter writer
+~ actor artist musician
+~ dream magic
+~ pleasure joy happiness entertainment celebration
+~ frighten scare
+~ bother disturb
+~ upset awful terrible
+~ fantastic lovely wonderful excellent
+~ silly crazy
+~ topic
+~ speech statement discussion debate
+~ explanation description expression statement
+~ response request
+~ suggestion request
+~ contact inform announce
+~ express inform announce
+~ suppose propose
+~ competition contest debate battle
+~ prize award
+~ celebration ceremony occasion
+~ comedy drama entertainment
+~ trick trap magic
+~ crash incident disaster danger
+~ murder victim
+! guy fan pride express refer suppose award tone camp speech lady secretary

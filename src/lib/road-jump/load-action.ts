@@ -2,7 +2,7 @@
 
 import { unstable_cache } from "next/cache";
 
-import { CORE } from "@/lib/core-1000/model";
+import { CORE, roadFor } from "@/lib/core-1000/model";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { sentenceClips } from "@/lib/level-test/sentence-clips";
 import { CORE_FEMALE_VOICE_ID } from "@/lib/voice/german-voice-pair";
@@ -43,9 +43,11 @@ export async function loadJumpAction(request: {
   avoid: string[];
 }): Promise<LoadedJump | null> {
   const { from, to, speech, avoid } = request;
-  if (![from, to].every((n) => Number.isInteger(n) && n >= 1 && n <= CORE.length) || to < from)
+  const { rollouts } = await getEffectiveFeatures();
+  if (!rollouts.wordsJumps) return null;
+  const road = roadFor(rollouts);
+  if (![from, to].every((n) => Number.isInteger(n) && n >= 1 && n <= road.last) || to < from)
     return null;
-  if (!(await getEffectiveFeatures()).rollouts.wordsJumps) return null;
   const made = makeJump({
     from,
     to,

@@ -1,0 +1,15 @@
+g|I heard someone ___ behind the door.|giggling|to giggle|سمعت أحداً يضحك ضحكاً خافتاً خلف الباب.|بعد hear someone يأتي الفعل مع ing.
+g|She sat with her arms ___.|folded|folding|جلست مكتوفة الذراعين.|الذراعان مطويّتان: folded.
+g|You'd better ___ that stain before it dries.|wipe|to wipe|من الأفضل أن تمسح تلك البقعة قبل أن تجف.|بعد had better الفعل بلا to.
+g|The soup smells ___. What's in it?|delicious|deliciously|رائحة الحساء شهية. ماذا فيه؟|بعد smell تأتي الصفة.
+g|He was seen ___ out of the house.|sneaking|sneak|شوهد وهو يتسلل خارج البيت.|was seen + ing.
+g|If you had tidied up, we ___ in this mess now.|wouldn't be|won't be|لو أنك رتّبت المكان لما كنا الآن في هذه الفوضى.|شرط ماضٍ ونتيجة الآن: would be.
+g|I need to get the ceiling ___.|painted|painting|أحتاج إلى من يطلي لي السقف.|get + شيء + التصريف الثالث.
+g|He had ___ sat down when the phone rang.|hardly|hard|ما كاد يجلس حتى رنّ الهاتف.|hardly: ما كاد، و hard: بجدّ.
+t|Do not let the children near the candle.|لا تدع الأطفال يقتربون من الشمعة.|to nearly
+t|She caught a glimpse of the thief.|لمحت اللص لمحة خاطفة.|catch for
+t|The bread is still too hot to slice.|لا يزال الخبز أسخن من أن يُقطّع.|enough slicing
+t|He slipped and nearly fell down the stairs.|انزلق وكاد يسقط على الدرج.|near fallen
+w|The plumber fixed the pipe.|أصلح السباك الأنبوب.|fixing pipes
+w|These bananas are not ripe yet.|هذا الموز ليس ناضجاً بعد.|this is
+w|I spilled coffee on the carpet.|سكبت القهوة على السجادة.|spilling in

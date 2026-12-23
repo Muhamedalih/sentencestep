@@ -1,0 +1,132 @@
+standard|The food here is always of a high ___.|مستوى جودة.|الطعام هنا دائماً على مستوى عالٍ من الجودة.|Nivel, estándar.|Standart, düzey.
+performance|The students gave a great ___ on stage.|أداء، عرض.|قدّم الطلاب عرضاً رائعاً على المسرح.|Actuación.|Performans, gösteri.
+image|The ___ on my screen is not clear.|صورة على شاشة.|الصورة على شاشتي غير واضحة.|Imagen.|Görüntü.
+target|Our ___ is to save fifty dollars a month.|هدف محدّد.|هدفنا أن ندّخر خمسين دولاراً في الشهر.|Objetivo, meta.|Hedef.
+unit|The course book has ten chapters, and each ___ has a test.|وحدة.|في كتاب الدورة عشرة فصول، ولكل وحدة اختبار.|Unidad.|Ünite, birim.
+style|I like the ___ of this old house.|طراز، أسلوب.|يعجبني طراز هذا البيت القديم.|Estilo.|Tarz, üslup.
+figure|The last ___ in the phone number is seven.|رقم، خانة عددية.|الرقم الأخير في رقم الهاتف هو سبعة.|Cifra.|Rakam.
+material|What ___ is this shirt made of? Cotton?|مادّة، خامة.|من أي خامة صُنع هذا القميص؟ من القطن؟|Material, tela.|Malzeme, kumaş.
+status|You can check the ___ of your order online.|حالة، وضع.|يمكنك أن تتابع حالة طلبك على الإنترنت.|Estado.|Durum.
+facility|The city built a new sports ___ near the park.|منشأة، مرفق.|بنت المدينة منشأة رياضية جديدة قرب الحديقة.|Instalación.|Tesis.
+variety|The market sells a wide ___ of fruit.|تشكيلة متنوّعة.|يبيع السوق تشكيلة واسعة من الفاكهة.|Variedad.|Çeşit, çeşitlilik.
+object|There was a strange ___ under the table.|جسم، شيء مادي.|كان تحت الطاولة جسم غريب.|Objeto.|Nesne, cisim.
+fashion|She reads magazines about clothes and ___.|موضة.|تقرأ مجلات عن الملابس والموضة.|Moda.|Moda.
+taste|I don't like the ___ of this medicine.|طعم، مذاق.|لا يعجبني طعم هذا الدواء.|Sabor.|Tat.
+speed|The train travels at a ___ of 300 kilometers an hour.|سرعة.|يسير القطار بسرعة 300 كيلومتر في الساعة.|Velocidad.|Hız.
+ice|Would you like some ___ in your water?|جليد، ثلج.|هل تريد بعض الثلج في مائك؟|Hielo.|Buz.
+mail|Is there any ___ for me today?|بريد.|هل وصلني بريد اليوم؟|Correo.|Posta.
+radio|My grandfather listens to the news on the ___.|راديو، مذياع.|يستمع جدي إلى الأخبار من المذياع.|Radio.|Radyo.
+seat|Excuse me, is this ___ free?|مقعد.|عفواً، هل هذا المقعد شاغر؟|Asiento.|Koltuk, oturacak yer.
+mark|There is a dirty ___ on your white shirt.|علامة، أثر.|على قميصك الأبيض أثر متسخ.|Marca, mancha.|İz, leke.
+race|Ten runners started the ___, and only six finished.|سباق.|بدأ السباق عشرة عدّائين، ولم يكمله إلا ستة.|Carrera.|Yarış.
+scene|The last ___ of the film made me cry.|مشهد.|أبكاني المشهد الأخير من الفيلم.|Escena.|Sahne.
+code|Type the four-number ___ to open the gate.|رمز سرّي.|اكتب الرمز المكوّن من أربعة أرقام لفتح البوابة.|Código.|Kod, şifre.
+pause|There was a long ___ before he answered.|توقّف قصير.|ساد توقف طويل قبل أن يجيب.|Pausa.|Duraklama.
+proof|You need some ___ of your age, such as a passport.|إثبات.|تحتاج إلى إثبات لعمرك، مثل جواز السفر.|Prueba.|Kanıt, belge.
+seek|Many young people ___ work in the capital.|يسعى إلى، يطلب.|كثير من الشباب يسعون إلى العمل في العاصمة.|Buscar.|Aramak.
+strike|The ball can ___ the window, so play over there.|يضرب، يصيب.|قد تضرب الكرة النافذة، فالعبوا هناك.|Golpear.|Vurmak, çarpmak.
+display|The shops ___ their best clothes in the window.|يعرض للناظرين.|تعرض المتاجر أفضل ملابسها في الواجهة.|Mostrar, exhibir.|Sergilemek.
+reveal|I promised never to ___ her secret.|يكشف.|وعدت ألا أكشف سرّها أبداً.|Revelar.|Açığa vurmak.
+attract|Bright flowers ___ bees.|يجذب.|تجذب الزهور الزاهية النحل.|Atraer.|Çekmek, cezbetmek.
+attach|Don't forget to ___ the photo to your email.|يُرفق.|لا تنسَ أن ترفق الصورة ببريدك الإلكتروني.|Adjuntar.|Eklemek, iliştirmek.
+remind|Please ___ me to call the bank tomorrow.|يذكّر غيره بشيء.|ذكّرني من فضلك بأن أتصل بالبنك غداً.|Recordar (a alguien).|Hatırlatmak.
+register|You must ___ your name before the course starts.|يسجّل.|عليك أن تسجّل اسمك قبل بدء الدورة.|Registrar, inscribirse.|Kaydettirmek.
+distribute|They ___ free meals to poor families.|يوزّع.|يوزّعون وجبات مجانية على العائلات الفقيرة.|Distribuir.|Dağıtmak.
+preserve|Salt helps to ___ meat for a long time.|يحفظ من التلف.|يساعد الملح على حفظ اللحم مدة طويلة.|Conservar.|Korumak, muhafaza etmek.
+entertain|He told funny stories to ___ the children.|يسلّي.|روى قصصاً مضحكة ليسلّي الأطفال.|Entretener.|Eğlendirmek.
+approve|Did your father ___ of the marriage?|يوافق على، يرضى.|هل رضي والدك عن الزواج؟|Aprobar.|Onaylamak.
+satisfy|One small sandwich won't ___ a hungry man.|يُرضي، يُشبع.|شطيرة صغيرة واحدة لن تُشبع رجلاً جائعاً.|Satisfacer.|Tatmin etmek.
+invest|They want to ___ their money in a new company.|يستثمر.|يريدون أن يستثمروا مالهم في شركة جديدة.|Invertir.|Yatırım yapmak.
+locate|The police are trying to ___ the lost boy.|يحدّد مكان.|تحاول الشرطة أن تحدّد مكان الولد المفقود.|Localizar.|Yerini bulmak.
+acquire|It takes years to ___ a new language.|يكتسب.|اكتساب لغة جديدة يحتاج إلى سنوات.|Adquirir.|Edinmek.
+injure|Be careful with that knife. You could ___ yourself.|يجرح، يصيب بأذى.|انتبه من تلك السكين. قد تجرح نفسك.|Herir, lesionar.|Yaralamak.
+bury|Dogs often ___ bones in the garden.|يدفن.|كثيراً ما تدفن الكلاب العظام في الحديقة.|Enterrar.|Gömmek.
+swim|Can you ___ across the river?|يسبح.|هل تستطيع أن تسبح إلى الضفة الأخرى من النهر؟|Nadar.|Yüzmek.
+ride|She learned to ___ a horse when she was six.|يركب.|تعلّمت أن تركب الخيل وهي في السادسة.|Montar.|Binmek.
+hang|You can ___ your coat behind the door.|يعلّق.|يمكنك أن تعلّق معطفك خلف الباب.|Colgar.|Asmak.
+feed|We ___ the cat twice a day.|يُطعم.|نُطعم القطة مرتين في اليوم.|Alimentar, dar de comer.|Beslemek.
+draw|My son likes to ___ cars and planes.|يرسم.|يحب ابني أن يرسم السيارات والطائرات.|Dibujar.|Çizmek.
+expose|Don't ___ your skin to the sun for too long.|يعرّض لخطر أو ضوء.|لا تعرّض بشرتك للشمس مدة طويلة.|Exponer.|Maruz bırakmak.
+tear|Open the letter carefully. Don't ___ it.|يمزّق.|افتح الرسالة بعناية. لا تمزّقها.|Romper, rasgar.|Yırtmak.
+individual|Each student gets ___ help from the teacher.|فردي.|يحصل كل طالب على مساعدة فردية من المعلم.|Individual.|Bireysel.
+additional|Breakfast is an ___ ten dollars.|إضافي، زائد.|الفطور بعشرة دولارات إضافية.|Adicional.|Ek, ilave.
+regular|He makes ___ visits to his grandmother, every Friday.|منتظم.|يزور جدته زيارات منتظمة، كل جمعة.|Regular.|Düzenli.
+entire|I read the ___ book in one night.|بأكمله.|قرأت الكتاب كاملاً في ليلة واحدة.|Entero.|Tüm, bütün.
+brief|The meeting was ___. It took five minutes.|موجز.|كان الاجتماع موجزاً. استغرق خمس دقائق.|Breve.|Kısa, özlü.
+quick|I'll take a ___ shower and come down.|سريع وقصير.|سآخذ حماماً سريعاً ثم أنزل.|Rápido.|Hızlı, çabuk.
+senior|She has a ___ position in the bank.|رفيع المنصب.|لديها منصب رفيع في البنك.|De alto rango.|Kıdemli, üst düzey.
+active|My grandmother is eighty but still very ___.|نشيط.|جدتي في الثمانين لكنها لا تزال نشيطة جداً.|Activo.|Aktif, hareketli.
+attractive|The new office has an ___ garden in front.|جذّاب.|للمكتب الجديد حديقة جذابة في الأمام.|Atractivo.|Çekici.
+absolute|I need ___ silence when I study.|مُطلق.|أحتاج إلى هدوء مطلق عندما أدرس.|Absoluto.|Mutlak.
+silent|The whole class was ___ during the exam.|صامت.|كان الصف كله صامتاً أثناء الامتحان.|Silencioso.|Sessiz.
+romantic|They had a ___ dinner by the sea.|رومانسي.|تناولا عشاءً رومانسياً على شاطئ البحر.|Romántico.|Romantik.
+golden|The fields are ___ just before the harvest.|ذهبيّ.|تكون الحقول ذهبية قبل الحصاد بقليل.|Dorado.|Altın renkli.
+pale|You look ___. Are you feeling sick?|شاحب.|تبدو شاحباً. هل تشعر بالمرض؟|Pálido.|Solgun.
+raw|Some people eat ___ fish with rice.|نيء.|بعض الناس يأكلون السمك النيء مع الأرز.|Crudo.|Çiğ.
+royal|The ___ family lives in that palace.|ملكيّ.|تعيش العائلة الملكية في ذلك القصر.|Real (de la realeza).|Kraliyet.
+mutual|Good friends have ___ respect.|متبادل.|بين الأصدقاء الجيدين احترام متبادل.|Mutuo.|Karşılıklı.
+frequent|There are ___ buses to the airport, one every ten minutes.|متكرّر.|توجد حافلات متكررة إلى المطار، واحدة كل عشر دقائق.|Frecuente.|Sık.
+unknown|The letter came from an ___ person.|مجهول.|جاءت الرسالة من شخص مجهول.|Desconocido.|Bilinmeyen.
+unusual|It is ___ to see snow here in April.|غير معتاد.|من غير المعتاد أن نرى الثلج هنا في أبريل.|Inusual.|Alışılmadık.
+acceptable|Is it ___ to wear jeans in your office?|مقبول.|هل ارتداء الجينز مقبول في مكتبكم؟|Aceptable.|Kabul edilebilir.
+rough|His hands are ___ because he works with stone.|خشن.|يداه خشنتان لأنه يعمل بالحجارة.|Áspero.|Pürüzlü, sert.
+false|Is this sentence true or ___?|خاطئ، غير صحيح.|هل هذه الجملة صحيحة أم خاطئة؟|Falso.|Yanlış.
+pure|This ring is made of ___ gold.|خالص، نقيّ.|هذا الخاتم مصنوع من الذهب الخالص.|Puro.|Saf.
+alive|Both of my grandfathers are still ___.|على قيد الحياة.|كلا جدَّيَّ لا يزالان على قيد الحياة.|Vivo.|Hayatta, canlı.
+friendship|Their ___ began at school thirty years ago.|صداقة.|بدأت صداقتهما في المدرسة قبل ثلاثين سنة.|Amistad.|Arkadaşlık.
+beauty|People come from far away to see the ___ of these mountains.|جمال.|يأتي الناس من بعيد ليروا جمال هذه الجبال.|Belleza.|Güzellik.
+silence|After the noise of the city, I love the ___ here.|صمت.|بعد ضوضاء المدينة أحب الصمت هنا.|Silencio.|Sessizlik.
+childhood|I spent my ___ in a small village.|طفولة.|قضيت طفولتي في قرية صغيرة.|Infancia.|Çocukluk.
+laughter|The room was full of music and ___.|ضحك.|كانت الغرفة مليئة بالموسيقى والضحك.|Risa.|Kahkaha.
+fault|It's my ___ that we are late. I'm sorry.|خطأ، ذنب.|أنا المذنب في تأخرنا. آسف.|Culpa.|Hata, kabahat.
+mystery|Nobody knows who built it. It is a ___.|لغز.|لا أحد يعرف من بناه. إنه لغز.|Misterio.|Gizem.
+excitement|The children couldn't sleep because of the ___.|حماس.|لم يستطع الأطفال النوم من شدة الحماس.|Emoción.|Heyecan.
+impression|Try to make a good ___ on your first day.|انطباع.|حاول أن تترك انطباعاً جيداً في يومك الأول.|Impresión.|İzlenim.
+presence|I didn't notice her ___ until she spoke.|حضور، وجود.|لم أنتبه إلى حضورها حتى تكلّمت.|Presencia.|Varlık, bulunma.
+absence|Who did your work during your ___?|غياب.|من قام بعملك أثناء غيابك؟|Ausencia.|Yokluk, devamsızlık.
+leadership|The team won many games under his ___.|قيادة.|فاز الفريق بمباريات كثيرة تحت قيادته.|Liderazgo.|Liderlik.
+profession|Teaching is a difficult but beautiful ___.|مهنة تحتاج إلى دراسة.|التعليم مهنة صعبة لكنها جميلة.|Profesión.|Meslek.
+possession|This old watch is his most valuable ___.|شيء مملوك.|هذه الساعة القديمة أثمن ما يملك.|Posesión.|Sahip olunan şey.
+arrangement|We made an ___ to share the cost.|ترتيب، اتفاق.|توصّلنا إلى ترتيب لتقاسم التكلفة.|Acuerdo, arreglo.|Düzenleme, anlaşma.
+protection|Wear a hat for ___ from the sun.|حماية.|البس قبعة للحماية من الشمس.|Protección.|Koruma.
+contribution|Every small ___ helps us build the school.|مساهمة.|كل مساهمة صغيرة تساعدنا على بناء المدرسة.|Contribución.|Katkı.
+presentation|I have to give a ___ to my class on Monday.|عرض تقديمي.|عليّ أن أقدّم عرضاً أمام صفّي يوم الاثنين.|Presentación.|Sunum.
+participant|Each ___ in the race gets a number.|مشارك.|يحصل كل مشارك في السباق على رقم.|Participante.|Katılımcı.
+researcher|The ___ studied the sleep of two hundred people.|باحث.|درس الباحث نوم مئتي شخص.|Investigador.|Araştırmacı.
+designer|A famous ___ made her wedding dress.|مصمّم.|صنع فستان زفافها مصمم مشهور.|Diseñador.|Tasarımcı.
+supporter|He is a loyal ___ of the green party.|مؤيّد.|هو مؤيد مخلص لحزب الخضر.|Partidario, seguidor.|Destekçi.
+champion|She became the world ___ in swimming.|بطل رياضي.|أصبحت بطلة العالم في السباحة.|Campeón.|Şampiyon.
+pupil|The youngest ___ in this school is five.|تلميذ.|أصغر تلميذ في هذه المدرسة عمره خمس سنوات.|Alumno.|Öğrenci (ilkokul).
+gentleman|A kind ___ gave me his place on the bus.|رجل مهذّب.|أعطاني رجل مهذب مكانه في الحافلة.|Caballero.|Beyefendi.
+~ image scene
+~ standard status unit
+~ style fashion
+~ figure code
+~ material object
+~ status facility
+~ performance presentation scene
+~ speed race
+~ seek locate
+~ display reveal expose
+~ attach register hang
+~ satisfy entertain approve
+~ strike injure tear
+~ acquire invest
+~ regular frequent quick
+~ brief quick
+~ entire absolute pure
+~ active alive
+~ unknown unusual
+~ silent pale
+~ silence absence
+~ presence possession
+~ laughter excitement
+~ friendship arrangement
+~ protection contribution leadership
+~ participant supporter
+~ champion gentleman supporter
+~ profession leadership
+~ attractive romantic
+~ mystery code
+~ mark proof
+! figure object mark race strike material draw register tear unit standard senior individual raw code display fault pupil hang expose seat

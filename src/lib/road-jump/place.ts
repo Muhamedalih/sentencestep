@@ -1,5 +1,12 @@
-import { CORE, CORE_WORDS, knownInStage } from "@/lib/core-1000/model";
-import { BOX_STAGES, boxOfStage, type RoadBox } from "@/lib/core-1000/one-road";
+import {
+  CORE,
+  CORE_WORDS,
+  knownInStage,
+  LONG_ROAD,
+  type RoadBox,
+  type WordsRoad,
+} from "@/lib/core-1000/model";
+import { boxOfStage, firstOfBox } from "@/lib/core-1000/one-road";
 
 /**
  * Where a learner stands on the words road with permission wordsJumps: they start at the first stage of the
@@ -9,13 +16,17 @@ import { BOX_STAGES, boxOfStage, type RoadBox } from "@/lib/core-1000/one-road";
  * Learners the level test of 2026-12-22 placed (8 questions could count up to ten stages) go back to the
  * start of the level they chose, unless they have been studying where it put them. Their words stay, a stage
  * they proved by themselves is not asked again, and their old place is kept, so this can be undone.
+ *
+ * On the longer road (permission wordsLongRoad) B2 starts at stage 17, not 9. Whoever chose B2 is moved
+ * forward to its new start, once, unless they have been studying in what was B2; nobody is moved back. The
+ * place they had is kept, and they return to it if the longer road is closed again.
  */
 
 /** As it is written in the account's data: short, because the sign-in token carries it. */
 export interface PackedRoad {
   /** The level it was worked out for: 1 A1–A2, 2 B1, 3 B2, 0 none chosen. */
   l: number;
-  /** Stages counted before, when this took any back. */
+  /** Stages counted before, when this moved them. */
   o?: number;
   /** The message about it is still to be shown. */
   m?: 1;
@@ -23,6 +34,8 @@ export interface PackedRoad {
   k?: number[];
   /** The notice about jumping was shown: once only, on every device. */
   n?: 1;
+  /** Worked out on the longer road. */
+  g?: 1;
 }
 
 export interface SavedRoad {
@@ -31,6 +44,7 @@ export interface SavedRoad {
   message: boolean;
   proven: readonly number[];
   noticed: boolean;
+  long: boolean;
 }
 
 const isStage = (value: unknown): value is number =>
@@ -38,7 +52,7 @@ const isStage = (value: unknown): value is number =>
 
 export function unpackRoad(value: unknown): SavedRoad | null {
   if (typeof value !== "object" || value === null) return null;
-  const { l, o, m, k, n } = value as Partial<PackedRoad>;
+  const { l, o, m, k, n, g } = value as Partial<PackedRoad>;
   if (l !== 0 && l !== 1 && l !== 2 && l !== 3) return null;
   return {
     level: l,
@@ -46,22 +60,24 @@ export function unpackRoad(value: unknown): SavedRoad | null {
     message: m === 1,
     proven: Array.isArray(k) ? k.filter(isStage) : [],
     noticed: n === 1,
+    long: g === 1,
   };
 }
 
-export function packRoad({ level, before, message, proven, noticed }: SavedRoad): PackedRoad {
+export function packRoad({ level, before, message, proven, noticed, long }: SavedRoad): PackedRoad {
   return {
     l: level,
     ...(before !== null ? { o: before } : {}),
     ...(message ? { m: 1 as const } : {}),
     ...(proven.length > 0 ? { k: [...proven] } : {}),
     ...(noticed ? { n: 1 as const } : {}),
+    ...(long ? { g: 1 as const } : {}),
   };
 }
 
 /** Stages behind the first one of a level. */
-export const stagesBefore = (level: number): number =>
-  level === 2 || level === 3 ? BOX_STAGES[level][0]! - 1 : 0;
+export const stagesBefore = (level: number, road: WordsRoad): number =>
+  road.levels.includes(level as RoadBox) ? firstOfBox(level as RoadBox, road) - 1 : 0;
 
 /** This many words studied in a place make it the learner's own. */
 export const OWN_PLACE_WORDS = 6;
@@ -86,6 +102,8 @@ export interface PlaceFacts {
   proven: readonly number[];
   /** What was worked out before, if anything. */
   saved: SavedRoad | null;
+  /** The road that is open to them. */
+  road: WordsRoad;
 }
 
 export interface Place {
@@ -95,20 +113,39 @@ export interface Place {
 
 const sum = (list: readonly number[]) => list.reduce((a, b) => a + b, 0);
 
-export function placeOf({ level, passed, tested, studied, proven, saved }: PlaceFacts): Place {
-  const start = stagesBefore(level);
+export function placeOf(facts: PlaceFacts): Place {
+  const { level, tested, studied, proven, saved, road } = facts;
+  const start = stagesBefore(level, road);
+  let { passed } = facts;
+  // The longer road was closed again: whoever only started past the end of this one has the place they had.
+  if (passed > road.last)
+    passed =
+      stagesBefore(level, LONG_ROAD) > road.last
+        ? Math.min(road.last, saved?.before ?? start)
+        : road.last;
   const same: SavedRoad = {
     level,
     before: saved?.before ?? null,
     message: saved?.message ?? false,
     proven: saved?.proven ?? [],
     noticed: saved?.noticed ?? false,
+    long: road.long,
   };
 
   if (saved) {
-    // Worked out already: only another level chosen since moves them, to its first stage.
-    if (saved.level === level) return { passed, road: same };
-    const was = stagesBefore(saved.level);
+    if (saved.level === level) {
+      // Worked out already, and the longer road is new to them: their level starts later on it.
+      if (
+        road.long &&
+        !saved.long &&
+        passed < start &&
+        sum(studied.slice(passed)) < OWN_PLACE_WORDS
+      )
+        return { passed: start, road: { ...same, before: passed } };
+      return { passed, road: same };
+    }
+    // Another level chosen since moves them, to its first stage.
+    const was = stagesBefore(saved.level, road);
     if (start === was) return { passed, road: same };
     return { passed: start > was ? Math.max(passed, start) : Math.min(passed, start), road: same };
   }
@@ -126,6 +163,7 @@ export function placeOf({ level, passed, tested, studied, proven, saved }: Place
           message: true,
           proven: proven.filter((n) => n > back + 1 && n <= passed).sort((a, b) => a - b),
           noticed: false,
+          long: road.long,
         },
       };
     return { passed, road: same };
@@ -175,16 +213,18 @@ export function provenStages(
   return [...proven].sort((a, b) => a - b);
 }
 
-/* ---------- the three levels ---------- */
+/* ---------- the levels ---------- */
 
-export const LEVELS: readonly RoadBox[] = [1, 2, 3];
-/** The learner's level: the last one once every stage is known. */
-export const levelOfStage = (stage: number): RoadBox => boxOfStage(Math.min(stage, CORE.length));
 /** A stage's number inside its level. */
-export const stageInLevel = (stage: number): number => stage - stagesBefore(boxOfStage(stage));
-export const stagesInLevel = (level: RoadBox): number => BOX_STAGES[level].length;
-export const isLastOfLevel = (stage: number): boolean =>
-  BOX_STAGES[boxOfStage(stage)].at(-1) === stage;
+export const stageInLevel = (stage: number, road: WordsRoad): number =>
+  stage - stagesBefore(boxOfStage(stage, road), road);
+export const stagesInLevel = (level: RoadBox, road: WordsRoad): number => road.boxes[level]!.length;
+const lastOfBox = (box: RoadBox, road: WordsRoad): number => road.boxes[box]!.at(-1)!;
+export const isLastOfLevel = (stage: number, road: WordsRoad): boolean =>
+  lastOfBox(boxOfStage(stage, road), road) === stage;
+/** The level after this one, or null at the last. */
+export const levelAfter = (level: RoadBox, road: WordsRoad): RoadBox | null =>
+  road.levels[road.levels.indexOf(level) + 1] ?? null;
 
 export interface JumpTarget {
   /** The stages asked about. */
@@ -196,15 +236,15 @@ export interface JumpTarget {
 }
 
 /** The jump from the learner's own stage: over that stage, or over what is left of their level. */
-export function jumpTarget(stage: number, wholeLevel: boolean): JumpTarget {
-  const level = boxOfStage(stage);
-  const last = BOX_STAGES[level].at(-1)!;
+export function jumpTarget(stage: number, wholeLevel: boolean, road: WordsRoad): JumpTarget {
+  const level = boxOfStage(stage, road);
+  const last = lastOfBox(level, road);
   const to = wholeLevel ? last : stage;
   return {
     from: stage,
     to,
     size: to > stage ? 20 : 15,
-    opens: to === last && level < 3 ? ((level + 1) as RoadBox) : null,
+    opens: to === last ? levelAfter(level, road) : null,
   };
 }
 

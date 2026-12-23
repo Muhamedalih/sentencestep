@@ -3,7 +3,7 @@
 
 .lv {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--levels, 3), minmax(0, 1fr));
   gap: 7px;
   margin: 0 0 9px;
 }
@@ -234,6 +234,19 @@
   text-align: center;
   font-size: 13.5px;
   color: var(--muted-foreground);
+}
+.sources:empty {
+  display: none;
+}
+.sources {
+  margin: 22px 0 6px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+.sources a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* the one notice, under the learner's box */

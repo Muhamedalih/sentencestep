@@ -8,6 +8,7 @@ import {
   type HomeWords,
 } from "@/lib/core-1000/desk-day";
 import { isCoreGroupId } from "@/lib/core-1000/model";
+import { getWordsRoad } from "@/lib/core-1000/road-server";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { CORE_FEMALE_VOICE_ID } from "@/lib/voice/german-voice-pair";
@@ -34,7 +35,7 @@ export async function loadDeskDayAction(): Promise<DeskDay | null> {
     if (!userId) return null;
     const todayISO = await getLearnerToday();
     const rows = await followReviewRows(userId);
-    const day = reviewDay(rows, todayISO);
+    const day = reviewDay(rows, todayISO, await getWordsRoad());
     const words = day.due.slice(0, DESK_REVIEW_SIZE).map((item) => ({
       word: item.word,
       lastOn: item.state.lastOn,
@@ -62,7 +63,10 @@ export async function loadHomeWordsAction(): Promise<HomeWords | null> {
     if (!userId) return null;
     const [todayISO, locale] = await Promise.all([getLearnerToday(), getLocale()]);
     const rows = await followReviewRows(userId);
-    const done = Math.min(DESK_REVIEW_SIZE, reviewDay(rows, todayISO).reviewed);
+    const done = Math.min(
+      DESK_REVIEW_SIZE,
+      reviewDay(rows, todayISO, await getWordsRoad()).reviewed,
+    );
     const met = rows.filter((row) => row.firstSeenOn === todayISO).length;
     if (done >= DESK_REVIEW_SIZE) return { todayISO, done, met, questions: [] };
     const words = (await loadReviewWords({ userId, todayISO, locale, rows }))

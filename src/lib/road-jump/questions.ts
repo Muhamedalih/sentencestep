@@ -1,7 +1,8 @@
-import { CORE_STAGES } from "@/data/word-lists/core-1000";
+import { CORE_ALL_STAGES } from "@/data/word-lists/core-next";
 import { confusableWith } from "@/lib/core-1000/confusable";
 import { hasManyMeanings } from "@/lib/core-1000/many-meanings";
-import { CORE, type CoreWord } from "@/lib/core-1000/model";
+import { type CoreWord } from "@/lib/core-1000/model";
+import { stageWords } from "@/lib/core-1000/next-meanings";
 import { meaningKind, meaningsFor } from "@/lib/core-1000/placement";
 import { seededShuffle } from "@/lib/word-ladder/random";
 
@@ -32,7 +33,12 @@ export const HOMOPHONES: ReadonlySet<string> = new Set(
     "which witch war wore warn worn ate air heir aisle ad add affect effect accept except advice advise " +
     "ceiling sealing complement compliment desert dessert die dye due do dew fourth forth guest guessed " +
     "led lead lesson lessen missed mist patients patience presence presents prince prints rain reign ring wring rise " +
-    "rice seam seem soul sole tide tied toe tow vary very waive wave weather whether"
+    "rice seam seem soul sole tide tied toe tow vary very waive wave weather whether " +
+    // stages 11 to 30
+    "alter bite bold bruise bury capital cellar cite clause collar correspondence council descent dissent " +
+    "elusive fate feat flee formerly gaze guilt hall holy insight intense leak lean load mayor metal muscle " +
+    "pale pause peak peel praise pride prize raw row seek seize session sue surge sweet symbol tact taut " +
+    "tear wise writer"
   ).split(" "),
 );
 
@@ -41,16 +47,16 @@ const NO_GAP: ReadonlySet<string> = new Set(["forgive", "honest"]);
 
 /** The sentence with a gap of every core word, by id. */
 const SENTENCES: ReadonlyMap<string, string> = new Map(
-  CORE_STAGES.flatMap((stage) =>
+  CORE_ALL_STAGES.flatMap((stage) =>
     stage.parts.flatMap((part) =>
       part.words.map(([word, sentence]) => [`core-${word.toLowerCase()}`, sentence] as const),
     ),
   ),
 );
 
-/** Words of a stage a question may be about. */
+/** Words of a stage a question may be about, with their Arabic. */
 export function askable(stage: number): CoreWord[] {
-  return CORE[stage - 1]!.words.filter((one) => !hasManyMeanings(one.word));
+  return stageWords(stage).filter((one) => !hasManyMeanings(one.word));
 }
 
 /** Its first letter is given, so a word of three letters or less would leave nothing to know. */
@@ -216,7 +222,12 @@ export function makeJump(request: JumpRequest): JumpSet {
     }
     if (kind === "translate")
       return { kind, ...base, right: word.word, choices: wordsFor(word, mix) };
-    return { kind, ...base, right: word.ar, choices: meaningsFor(word, stage, mix) };
+    return {
+      kind,
+      ...base,
+      right: word.ar,
+      choices: meaningsFor(word, stage, mix, null, stageWords(stage)),
+    };
   };
 
   const questions = kindsOf(size, speech).map((kind, at) =>

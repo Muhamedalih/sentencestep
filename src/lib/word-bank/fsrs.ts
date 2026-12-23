@@ -1,6 +1,6 @@
 import { Rating, State, createEmptyCard, fsrs, type Card, type Grade } from "ts-fsrs";
 
-import { CORE_WORDS, coreGroupId } from "@/lib/core-1000/model";
+import { CORE_WORDS, coreGroupId, type WordsRoad } from "@/lib/core-1000/model";
 import { languageOfContentId } from "@/lib/learn-language";
 import { addDaysISO } from "@/lib/word-mastery/schedule";
 import type { WordOutcome } from "@/lib/word-mastery/schedule";
@@ -133,18 +133,20 @@ export function recallChance(state: FsrsState, todayISO: string): number {
   return scheduler.get_retrievability(toCard(state), noon(todayISO), false);
 }
 
-const CORE_GROUP = new Map(
-  CORE_WORDS.map((word) => [word.word.toLowerCase(), coreGroupId(word.stage, word.part)]),
-);
+const CORE_BY_SPELLING = new Map(CORE_WORDS.map((word) => [word.word.toLowerCase(), word]));
 
 /**
  * The Word Lists group a word can be asked from: the topic (or part of «الأساس») it was learned in, else
- * the part of «الأساس» that holds it. Null for a word only stories or passages know, and for German.
+ * the part of the learner's road that holds it. Null for a word only stories or passages know, and for German.
  */
-export function groupOfRow(row: Pick<ReviewRow, "word" | "lessonId">): string | null {
+export function groupOfRow(
+  row: Pick<ReviewRow, "word" | "lessonId">,
+  road: WordsRoad,
+): string | null {
   const topic = row.lessonId?.startsWith("wordlist:") ? row.lessonId.slice(9) : null;
   if (topic) return languageOfContentId(topic) === "en" ? topic : null;
-  return CORE_GROUP.get(row.word) ?? null;
+  const word = CORE_BY_SPELLING.get(row.word);
+  return word && word.stage <= road.last ? coreGroupId(word.stage, word.part) : null;
 }
 
 export interface ReviewItem {
@@ -164,12 +166,16 @@ export interface ReviewDay {
 }
 
 /** Today's review over rows whose FSRS state is up to date (see followRow). */
-export function reviewDay(rows: readonly ReviewRow[], todayISO: string): ReviewDay {
+export function reviewDay(
+  rows: readonly ReviewRow[],
+  todayISO: string,
+  road: WordsRoad,
+): ReviewDay {
   const due: (ReviewItem & { chance: number })[] = [];
   let reviewed = 0;
   let nextOn: string | null = null;
   for (const row of rows) {
-    const groupId = groupOfRow(row);
+    const groupId = groupOfRow(row, road);
     if (!groupId || !row.fsrs) continue;
     if (row.lastReviewedOn === todayISO && row.firstSeenOn < todayISO) reviewed += 1;
     if (row.fsrs.dueOn <= todayISO) {

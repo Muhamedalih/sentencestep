@@ -1,0 +1,15 @@
+g|If she ___ harder, she would have won.|had tried|tried|لو حاولت بجد أكبر لفازت.|شرط في الماضي: if + had، ثم would have.
+g|He must ___ late. The office is dark.|have left|left|لا بد أنه غادر متأخراً. المكتب مظلم.|استنتاج عن الماضي: must have + التصريف الثالث.
+g|She succeeded ___ overcoming her fear.|in|to|نجحت في التغلب على خوفها.|succeed in.
+g|We prefer walking ___ driving.|to|than|نفضّل المشي على القيادة.|prefer ... to.
+g|___ is important to respect the elderly.|It|There|من المهم أن نحترم كبار السن.|It is + صفة + to.
+g|They made us ___ for two hours.|wait|to wait|جعلونا ننتظر ساعتين.|بعد make someone يأتي الفعل بلا to.
+g|The mayor, ___ is from my town, opened the park.|who|that|افتتح رئيس البلدية، وهو من بلدتي، الحديقة.|بعد الفاصلة نستعمل who لا that.
+g|I'd rather you ___ here tonight.|stayed|stay|أفضّل أن تبقى هنا الليلة.|would rather + شخص، ثم الماضي.
+t|He denied having any connection with them.|أنكر أن تكون له أي صلة بهم.|have some
+t|The majority of voters opposed the plan.|عارضت أغلبية الناخبين الخطة.|opposing voting
+t|She is the kind of person you trust.|هي من نوع الأشخاص الذين تثق بهم.|people which
+t|There is no reason to hesitate.|لا يوجد سبب للتردد.|not hesitating
+w|You deserve a second chance.|أنت تستحق فرصة ثانية.|deserves two
+w|His dream became a reality.|صار حلمه حقيقة.|become real
+w|I can rely on my friends.|أستطيع أن أعتمد على أصدقائي.|in relying

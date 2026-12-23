@@ -1,0 +1,15 @@
+g|The minister denied ___ the money.|taking|to take|أنكر الوزير أخذ المال.|بعد deny يأتي الفعل مع ing.
+g|Two men are said ___ the bank.|to have robbed|robbing|يُقال إن رجلين سطوا على البنك.|are said to have + التصريف الثالث.
+g|Not only ___ the law, but he also lied.|did he break|he broke|لم يخالف القانون فحسب، بل كذب أيضاً.|بعد Not only: الفعل المساعد قبل الفاعل.
+g|If they hadn't surrendered, the war ___ longer.|would have lasted|will last|لو لم يستسلموا لطالت الحرب أكثر.|if + had، ثم would have.
+g|The number of refugees ___ growing.|is|are|عدد اللاجئين في ازدياد.|the number of وبعدها فعل للمفرد.
+g|A number of streets ___ closed.|were|was|أُغلق عدد من الشوارع.|a number of وبعدها فعل للجمع.
+g|People ___ homes were destroyed got help.|whose|who|الناس الذين دُمّرت بيوتهم تلقّوا المساعدة.|whose للملكية.
+g|He was prevented ___ leaving the country.|from|to|مُنع من مغادرة البلاد.|prevent from + ing.
+t|The rebels refused to give up their weapons.|رفض المتمردون أن يتخلوا عن أسلحتهم.|giving there|the rebels refused to give their weapons up
+t|The thief must have come through the window.|لا بد أن اللص دخل من النافذة.|came has
+t|Everyone is equal before the law.|الجميع متساوون أمام القانون.|are equally|before the law everyone is equal
+t|He was sentenced to five years in prison.|حُكم عليه بالسجن خمس سنوات.|for sentence
+w|The two countries signed a treaty.|وقّع البلدان معاهدة.|country sign
+w|Most of the residents are immigrants.|معظم السكان مهاجرون.|is almost
+w|The police closed the investigation.|أغلقت الشرطة التحقيق.|closing investigate

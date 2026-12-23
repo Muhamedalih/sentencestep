@@ -1,0 +1,136 @@
+obstacle|Fear is the biggest ___ to learning a language.|عائق.|الخوف أكبر عائق أمام تعلّم اللغة.|Obstáculo.|Engel.
+hardship|The family faced great ___ during the war.|شظف العيش، مشقّة.|واجهت العائلة مشقة كبيرة أثناء الحرب.|Penuria, dificultad.|Sıkıntı, zorluk.
+setback|Losing the first match was only a small ___.|انتكاسة.|كانت خسارة المباراة الأولى مجرد انتكاسة صغيرة.|Contratiempo.|Aksilik, gerileme.
+persist|If the pains ___, call your doctor.|يستمرّ ولا يزول.|إذا استمرت الآلام فاتصل بطبيبك.|Persistir.|Sürmek, devam etmek.
+persistent|He was ___ and called us every single day.|مثابر، لا يكفّ.|كان مثابراً يتصل بنا كل يوم.|Persistente.|Israrcı.
+endure|I can't ___ this heat any longer.|يتحمّل.|لا أستطيع أن أتحمل هذا الحر أكثر من ذلك.|Soportar.|Dayanmak, katlanmak.
+strive|We ___ to give every guest the best service.|يسعى جاهداً.|نسعى جاهدين لنقدّم لكل ضيف أفضل خدمة.|Esforzarse.|Çabalamak.
+excel|She didn't just pass the exam. She wanted to ___.|يتفوّق.|لم تكتفِ بالنجاح في الامتحان، بل أرادت أن تتفوق.|Sobresalir.|Üstün başarı göstermek.
+triumph|Winning the cup was a ___ for the small club.|انتصار باهر.|كان الفوز بالكأس انتصاراً باهراً للنادي الصغير.|Triunfo.|Zafer.
+discourage|Don't let one bad grade ___ you.|يثبّط العزيمة.|لا تدع درجة سيئة واحدة تثبّط عزيمتك.|Desanimar.|Cesaretini kırmak.
+determined|She was ___ to finish the race, even in the rain.|مصمّم على هدف.|كانت مصممة على إنهاء السباق حتى تحت المطر.|Decidido, resuelto.|Kararlı.
+attain|He worked for years to ___ his goal.|يبلغ هدفاً.|عمل سنوات ليبلغ هدفه.|Alcanzar, lograr.|Ulaşmak, erişmek.
+perseverance|Talent helps, but ___ is what wins.|مثابرة.|الموهبة تساعد، لكن المثابرة هي التي تفوز.|Perseverancia.|Sebat, azim.
+ambition|Her ___ is to become a pilot.|طموح (اسم).|طموحها أن تصير طيّارة.|Ambición.|Hırs, amaç.
+aspire|Many young players ___ to join this club.|يطمح إلى.|يطمح كثير من اللاعبين الشباب إلى الانضمام إلى هذا النادي.|Aspirar a.|Arzulamak, hedeflemek.
+breakdown|We had a ___ on the highway and waited two hours.|عُطل مفاجئ، انهيار.|تعطلت سيارتنا على الطريق السريع وانتظرنا ساعتين.|Avería.|Arıza, çöküş.
+burden|I don't want to be a ___ to my children.|عبء.|لا أريد أن أكون عبئاً على أولادي.|Carga.|Yük.
+threaten|High winds ___ the small boats in the port.|يهدّد.|تهدد الرياح القوية القوارب الصغيرة في الميناء.|Amenazar.|Tehdit etmek.
+risky|It is ___ to carry so much cash.|محفوف بالمخاطر.|من المخاطرة أن تحمل هذا القدر من النقود.|Arriesgado.|Riskli.
+hazard|Ice on the road is a ___ for drivers.|مصدر خطر.|الجليد على الطريق مصدر خطر على السائقين.|Peligro, riesgo.|Tehlike kaynağı.
+caution|Drive with ___ near the school.|احتراس.|قد سيارتك باحتراس قرب المدرسة.|Precaución.|İhtiyat, dikkat.
+catastrophe|A fire in the library would be a ___.|كارثة كبرى.|سيكون نشوب حريق في المكتبة كارثة كبرى.|Catástrofe.|Büyük felaket.
+devastate|A strong storm could ___ the whole coast.|يدمّر تدميراً شاملاً.|قد تدمّر عاصفة قوية الساحل كله.|Devastar.|Yerle bir etmek.
+disastrous|The trip was ___: we lost our bags and got sick.|كارثيّ.|كانت الرحلة كارثية: أضعنا حقائبنا ومرضنا.|Desastroso.|Felaket (gibi).
+misfortune|It was his ___ to be in the wrong place.|سوء حظّ.|كان من سوء حظه أن يكون في المكان الخطأ.|Desgracia, infortunio.|Talihsizlik.
+evolve|Languages ___ slowly over hundreds of years.|يتطوّر تدريجيّاً.|تتطور اللغات ببطء على مدى مئات السنين.|Evolucionar.|Evrilmek, gelişmek.
+transition|The ___ from school to work is not easy.|انتقال من حال إلى حال.|الانتقال من المدرسة إلى العمل ليس سهلاً.|Transición.|Geçiş.
+convert|They want to ___ the old factory into apartments.|يحوّل إلى شيء آخر.|يريدون أن يحوّلوا المصنع القديم إلى شقق.|Convertir.|Dönüştürmek.
+alter|Nothing can ___ the past.|يغيّر جزئيّاً.|لا شيء يستطيع أن يغيّر الماضي.|Alterar, cambiar.|Değiştirmek.
+worsen|His cough may ___ if he keeps smoking.|يسوء، يتفاقم.|قد يسوء سعاله إذا استمر في التدخين.|Empeorar.|Kötüleşmek.
+strengthen|These exercises ___ your back.|يقوّي.|تقوّي هذه التمارين ظهرك.|Fortalecer.|Güçlendirmek.
+weaken|A long illness can ___ the heart.|يُضعف.|قد يُضعف المرض الطويل القلب.|Debilitar.|Zayıflatmak.
+broaden|Travel can ___ your view of the world.|يوسّع (الأفق).|يستطيع السفر أن يوسّع نظرتك إلى العالم.|Ampliar.|Genişletmek.
+multiply|If you ___ five by six, you get thirty.|يضرب رقماً في رقم، يتضاعف.|إذا ضربت خمسة في ستة تحصل على ثلاثين.|Multiplicar.|Çarpmak, çoğalmak.
+accumulate|Dust and old papers ___ quickly in this room.|يتراكم.|يتراكم الغبار والأوراق القديمة بسرعة في هذه الغرفة.|Acumularse.|Birikmek.
+generate|The wind can ___ enough power for the village.|يولّد طاقة أو فكرة.|تستطيع الرياح أن تولّد طاقة تكفي القرية.|Generar.|Üretmek (enerji).
+stimulate|Bright colors ___ a baby's brain.|ينشّط، ينبّه.|تنشّط الألوان الزاهية دماغ الرضيع.|Estimular.|Uyarmak, canlandırmak.
+boost|A short walk can ___ your energy.|يعزّز، يرفع.|يستطيع المشي القصير أن يرفع طاقتك.|Impulsar, aumentar.|Artırmak, yükseltmek.
+enhance|A little lemon will ___ the taste of the fish.|يحسّن ويُبرز.|قليل من الليمون سيحسّن طعم السمك.|Realzar, mejorar.|Geliştirmek, güzelleştirmek.
+sustain|The runner could not ___ the same speed for long.|يحافظ على استمرار شيء.|لم يستطع العدّاء أن يحافظ على السرعة نفسها طويلاً.|Mantener, sostener.|Sürdürmek.
+suspend|The school had to ___ all classes because of the snow.|يعلّق مؤقّتاً، يوقف.|اضطرت المدرسة إلى تعليق كل الدروس بسبب الثلج.|Suspender.|Askıya almak.
+cease|The two sides agreed to ___ fire at midnight.|يكفّ عن.|اتفق الطرفان على وقف إطلاق النار عند منتصف الليل.|Cesar.|Durdurmak, kesmek.
+reverse|You can't ___ time.|يعكس، يُرجع إلى الوراء.|لا يمكنك أن تُرجع الزمن إلى الوراء.|Invertir, dar marcha atrás.|Tersine çevirmek.
+disrupt|Heavy snow will ___ train services tomorrow.|يعطّل سير شيء.|سيعطّل الثلج الكثيف حركة القطارات غداً.|Interrumpir, perturbar.|Aksatmak.
+fade|The colors will ___ if you leave it in the sun.|يبهت.|ستبهت الألوان إذا تركته في الشمس.|Desteñirse, desvanecerse.|Solmak.
+shrink|This sweater will ___ in hot water.|ينكمش.|ستنكمش هذه الكنزة في الماء الساخن.|Encogerse.|Çekmek, küçülmek.
+minimize|Close the windows to ___ the noise.|يقلّل إلى أدنى حدّ.|أغلق النوافذ لتقلل الضجيج إلى أدنى حد.|Minimizar.|En aza indirmek.
+expansion|The ___ of the airport will take three years.|توسعة.|ستستغرق توسعة المطار ثلاث سنوات.|Ampliación, expansión.|Genişleme.
+reinforce|They used steel to ___ the old bridge.|يدعّم البناء أو الفكرة.|استعملوا الفولاذ لتدعيم الجسر القديم.|Reforzar.|Pekiştirmek, sağlamlaştırmak.
+revive|The doctors managed to ___ him after two minutes.|يُنعش، يعيد إلى الحياة.|تمكن الأطباء من إنعاشه بعد دقيقتين.|Revivir, reanimar.|Yeniden canlandırmak.
+enormous|An ___ wave turned the boat over.|بالغ الضخامة.|قلبت موجة بالغة الضخامة القارب.|Enorme.|Muazzam.
+tremendous|She has a ___ amount of energy.|كبير إلى حدّ مدهش.|لديها قدر مدهش من الطاقة.|Tremendo.|Müthiş.
+intense|The heat in the desert was ___.|بالغ الشدّة.|كانت الحرارة في الصحراء بالغة الشدة.|Intenso.|Yoğun, şiddetli.
+intensive|She took an ___ English course for four weeks.|مكثّف.|التحقت بدورة إنجليزية مكثفة لأربعة أسابيع.|Intensivo.|Yoğun (kurs).
+extensive|The fire caused ___ damage to the roof.|واسع النطاق.|ألحق الحريق أضراراً واسعة النطاق بالسقف.|Extenso, amplio.|Kapsamlı, geniş çaplı.
+excessive|___ sugar is bad for your teeth.|مفرط.|السكر المفرط مضرّ بأسنانك.|Excesivo.|Aşırı fazla.
+abundant|Fish are ___ in this river.|وفير.|السمك وفير في هذا النهر.|Abundante.|Bol.
+ultimate|Peace is our ___ goal.|نهائيّ، أسمى.|السلام هو هدفنا الأسمى.|Final, supremo.|Nihai.
+overwhelming|The support from our neighbors was ___.|غامر، يفوق الاحتمال.|كان الدعم من جيراننا غامراً.|Abrumador.|Bunaltıcı, ezici.
+striking|There is a ___ likeness between the two sisters.|يخطف النظر.|بين الأختين شبه يخطف النظر.|Llamativo.|Göze çarpan.
+exceptional|He is an ___ student, the best I have taught.|استثنائيّ.|هو طالب استثنائي، أفضل من درّست.|Excepcional.|İstisnai.
+incredible|He told us an ___ story about sharks.|لا يكاد يُصدَّق.|روى لنا قصة لا تكاد تُصدق عن أسماك القرش.|Increíble.|İnanılmaz.
+unbelievable|The price of this house is ___!|غير معقول.|سعر هذا البيت غير معقول!|Increíble, inconcebible.|Akıl almaz.
+noticeable|There is a ___ smell of gas in here.|تسهل ملاحظته.|هناك رائحة غاز ملحوظة هنا.|Perceptible.|Fark edilir.
+evident|It was ___ from her face that she was angry.|جليّ.|كان جلياً من وجهها أنها غاضبة.|Evidente.|Aşikâr.
+apparent|He left for no ___ reason.|ظاهر.|غادر بلا سبب ظاهر.|Aparente.|Görünürdeki.
+visible|The tower is ___ from every part of the city.|مرئيّ.|البرج مرئي من كل أنحاء المدينة.|Visible.|Görünür.
+invisible|Air is ___, but you can feel the wind.|غير مرئيّ.|الهواء غير مرئي، لكنك تشعر بالريح.|Invisible.|Görünmez.
+external|The ___ walls of the building need paint.|خارجيّ.|تحتاج الجدران الخارجية للمبنى إلى طلاء.|Externo.|Dış.
+internal|The company did an ___ check of its accounts.|داخليّ (ضمن مؤسّسة أو جسم).|أجرت الشركة فحصاً داخلياً لحساباتها.|Interno.|Dahilî, iç.
+comprehensive|The report gives a ___ picture of the problem.|شامل.|يعطي التقرير صورة شاملة عن المشكلة.|Exhaustivo, completo.|Kapsamlı.
+universal|Music is a ___ language.|عالميّ، يشمل الجميع.|الموسيقى لغة عالمية.|Universal.|Evrensel.
+diverse|New York is a very ___ city.|متنوّع الأصول أو الأنواع.|نيويورك مدينة متنوعة جداً.|Diverso.|Çeşitli, farklı.
+widespread|The belief is ___, but it is wrong.|واسع الانتشار.|هذا الاعتقاد واسع الانتشار، لكنه خاطئ.|Generalizado, extendido.|Yaygın.
+subtle|There is a ___ difference between the two colors.|خفيّ يصعب تمييزه.|هناك فرق خفي بين اللونين.|Sutil.|İnce, zor fark edilen.
+destiny|She believed it was her ___ to be a singer.|مصير مكتوب.|كانت تؤمن بأن مصيرها أن تصير مغنية.|Destino.|Yazgı.
+fate|Nobody knows the ___ of the lost ship.|مآل، ما يؤول إليه الأمر.|لا أحد يعرف ما آلت إليه السفينة المفقودة.|Suerte, destino.|Akıbet, kader.
+coincidence|What a ___! We were born on the same day.|مصادفة.|يا لها من مصادفة! وُلدنا في اليوم نفسه.|Coincidencia.|Tesadüf.
+eternal|He promised her ___ love.|أبديّ.|وعدها بحب أبدي.|Eterno.|Ebedî.
+endless|The road through the desert seemed ___.|لا نهاية له.|بدا الطريق عبر الصحراء بلا نهاية.|Interminable.|Sonsuz, bitmez.
+annual|The village holds its ___ festival in May.|سنويّ.|تقيم القرية مهرجانها السنوي في مايو.|Anual.|Yıllık.
+occasional|We get ___ visits from our cousins.|يحدث بين حين وآخر.|يزورنا أبناء عمنا بين حين وآخر.|Ocasional.|Ara sıra olan.
+seasonal|Picking fruit is ___ work.|موسميّ.|قطف الفاكهة عمل موسمي.|Estacional, de temporada.|Mevsimlik.
+overnight|Leave the beans in water ___.|طوال الليل، بين ليلة وضحاها.|اترك البقول في الماء طوال الليل.|Durante la noche.|Gece boyunca.
+punctual|The trains here are always ___.|دقيق في مواعيده.|القطارات هنا دقيقة دائماً في مواعيدها.|Puntual.|Dakik.
+instantly|He recognized her voice ___.|في الحال.|عرف صوتها في الحال.|Al instante.|Anında.
+shortly|Dinner will be ready ___.|بعد قليل.|سيكون العشاء جاهزاً بعد قليل.|En breve.|Birazdan.
+simultaneously|Two phones rang ___.|في الوقت نفسه.|رنّ هاتفان في الوقت نفسه.|Simultáneamente.|Aynı anda.
+repeatedly|I told him ___ not to touch the oven.|مرّة بعد مرّة.|قلت له مرة بعد مرة ألا يلمس الفرن.|Repetidamente.|Tekrar tekrar.
+continuous|There was ___ rain for three days.|متواصل.|هطل مطر متواصل ثلاثة أيام.|Continuo.|Aralıksız.
+hasty|Don't make a ___ decision. Sleep on it.|متسرّع.|لا تتخذ قراراً متسرعاً. فكّر فيه حتى الغد.|Precipitado.|Aceleyle yapılan.
+timely|Her ___ call saved his life.|في الوقت المناسب.|أنقذ اتصالها في الوقت المناسب حياته.|Oportuno.|Zamanında yapılan.
+temporarily|The bridge is ___ closed for repairs.|مؤقّتاً.|الجسر مغلق مؤقتاً للإصلاح.|Temporalmente.|Geçici olarak.
+permanently|After the accident, his leg was ___ damaged.|بصورة دائمة.|بعد الحادث تضررت ساقه بصورة دائمة.|Permanentemente.|Kalıcı olarak.
+formerly|This hotel was ___ a hospital.|فيما مضى.|كان هذا الفندق فيما مضى مستشفى.|Antiguamente.|Eskiden.
+lately|I haven't slept well ___.|في الآونة الأخيرة.|لم أنم جيداً في الآونة الأخيرة.|Últimamente.|Son zamanlarda.
+interval|There is a ten-minute ___ between the two films.|فاصل زمنيّ.|بين الفيلمين فاصل مدته عشر دقائق.|Intervalo.|Ara, aralık.
+anniversary|My parents celebrated their thirtieth wedding ___.|ذكرى سنويّة.|احتفل والداي بالذكرى الثلاثين لزواجهما.|Aniversario.|Yıl dönümü.
+lifetime|You see such a thing once in a ___.|عُمر بأكمله.|لا ترى شيئاً كهذا إلا مرة في العمر.|Toda una vida.|Ömür.
+legendary|The team's coach is ___ in this city.|أسطوريّ.|مدرّب الفريق أسطوري في هذه المدينة.|Legendario.|Efsanevi.
+~ obstacle hardship setback burden misfortune
+~ persist endure strive
+~ persistent determined
+~ excel triumph attain
+~ ambition aspire perseverance
+~ risky hazard caution
+~ catastrophe disastrous devastate misfortune
+~ discourage threaten
+~ breakdown setback
+~ evolve transition convert alter
+~ worsen weaken shrink fade
+~ strengthen reinforce boost enhance
+~ broaden expansion multiply accumulate
+~ generate stimulate revive
+~ suspend cease disrupt
+~ minimize shrink
+~ sustain persist endure
+~ enormous tremendous intense overwhelming
+~ intensive extensive comprehensive widespread
+~ excessive abundant
+~ striking noticeable
+~ exceptional incredible unbelievable striking
+~ evident apparent visible noticeable
+~ external internal
+~ universal widespread diverse
+~ subtle invisible
+~ destiny fate coincidence
+~ eternal endless continuous permanently
+~ annual occasional seasonal anniversary
+~ punctual timely
+~ instantly shortly
+~ simultaneously repeatedly
+~ temporarily permanently
+~ formerly lately
+~ interval lifetime
+! multiply suspend sustain reverse overwhelming ultimate striking interval convert generate breakdown apparent overnight

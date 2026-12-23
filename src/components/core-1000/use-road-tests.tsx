@@ -7,13 +7,14 @@ import { LevelTestHost, useLevelTestOpen } from "@/components/level-test/level-t
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { jumpOffer as oneRoadEasy, markJumpOffered } from "@/lib/core-1000/easy-rounds";
-import { CORE, coverageOf, currentStage, knownInStage } from "@/lib/core-1000/model";
+import { coverageOf, currentStage, knownInStage } from "@/lib/core-1000/model";
 
 import { CoreFinish } from "./core-finish";
 import { CorePlacement } from "./core-placement";
 import styles from "./core.module.css";
 import type { Road } from "./use-road";
 import { useCoreStrings, useRoadStrings } from "./use-road-strings";
+import { useWordsRoad } from "./use-words-road";
 
 /**
  * What opens over the words road by itself or from its buttons: the level test, a stage's quick check, the
@@ -57,6 +58,7 @@ export function useRoadTests({
   const { isLoaded, known, local, setLocal } = progress;
 
   const [asking, setAsking] = useState(false);
+  const wordsRoad = useWordsRoad();
   const [placing, setPlacing] = useState(false);
   const [testing, setTesting] = useState(false);
   // A counted stage's quick check (option C): it stays counted, or comes back onto the road.
@@ -77,7 +79,7 @@ export function useRoadTests({
   useEffect(() => {
     if (!isLoaded || checked.current) return;
     checked.current = true;
-    const fresh = CORE.filter(
+    const fresh = wordsRoad.stages.filter(
       (one) =>
         knownInStage(one, known) === one.words.length &&
         one.n > local.passed &&
@@ -94,17 +96,28 @@ export function useRoadTests({
     }
     if (jumps) return;
     if (testOpen) {
-      if (offerHere() && !local.offeredTest && currentStage(known)) {
+      if (offerHere() && !local.offeredTest && currentStage(known, wordsRoad)) {
         setTesting(true);
         return;
       }
       if (oneRoadEasy(userId)) setEasyOffer(oneRoadEasy(userId));
     } else if (!local.offeredRoad) setAsking(true);
     else if (oneRoadEasy(userId)) setEasyOffer(oneRoadEasy(userId));
-  }, [isLoaded, known, progress.completed, local, setLocal, userId, jumps, testOpen, offerHere]);
+  }, [
+    isLoaded,
+    known,
+    progress.completed,
+    local,
+    setLocal,
+    userId,
+    jumps,
+    testOpen,
+    offerHere,
+    wordsRoad,
+  ]);
 
   const keepResult = (passed: number) => {
-    const celebrated = CORE.filter((one) => one.n <= passed).map((one) => one.n);
+    const celebrated = wordsRoad.stages.filter((one) => one.n <= passed).map((one) => one.n);
     setLocal({
       passed,
       offered: true,

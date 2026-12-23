@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useAttemptLog } from "@/components/core-1000/use-attempt-log";
 import { useCorePassed } from "@/components/core-1000/use-core-progress";
 import { useWordsHome } from "@/components/core-1000/use-words-home";
+import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { LadderRound } from "@/components/words/ladder/ladder-round";
 import { LadderTopic } from "@/components/words/ladder/ladder-topic";
@@ -63,15 +64,16 @@ export function LadderGroup({
   // One road (permission wordsOneRoad): a word known in «الأساس» counts in its topics too.
   const oneRoad = rollouts.wordsOneRoad && rollouts.core1000;
   const corePassed = useCorePassed();
+  const wordsRoad = useWordsRoad();
   const progress = useWordProgress();
   const markWordComplete = progress.markWordComplete;
   const isLoaded = progress.isLoaded && (!oneRoad || corePassed !== null);
   const completedWordIds = useMemo(
     () =>
       oneRoad
-        ? withCoreTwins(progress.completedWordIds, corePassed ?? 0)
+        ? withCoreTwins(progress.completedWordIds, corePassed ?? 0, wordsRoad)
         : progress.completedWordIds,
-    [oneRoad, progress.completedWordIds, corePassed],
+    [oneRoad, progress.completedWordIds, corePassed, wordsRoad],
   );
   // A station's words are fixed when the visit starts: the ones not known then.
   const [stationWords, setStationWords] = useState<LadderWord[] | null>(null);

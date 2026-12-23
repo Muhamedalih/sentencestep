@@ -64,9 +64,9 @@ export interface CurrentUser {
  * for functions that take some. Purely a per-request memoization: it can
  * never serve one request's identity to another.
  */
-/** The saved level check result (0 to 10), or null when there is none. */
+/** The stages of the words road counted for the learner (0 to 30), or null when none were saved. */
 export function coreLevelOf(value: unknown): number | null {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 10
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 30
     ? value
     : null;
 }
