@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { LinkFinisher } from "@/components/admin/link-finisher";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -50,7 +51,10 @@ export function PaginationControls({
           </Button>
         ) : (
           <Button asChild variant="outline" size="sm">
-            <Link href={hrefForPage(page - 1)}>Previous</Link>
+            <Link href={hrefForPage(page - 1)}>
+              Previous
+              <LinkFinisher />
+            </Link>
           </Button>
         )}
         {page >= totalPages ? (
@@ -59,7 +63,10 @@ export function PaginationControls({
           </Button>
         ) : (
           <Button asChild variant="outline" size="sm">
-            <Link href={hrefForPage(page + 1)}>Next</Link>
+            <Link href={hrefForPage(page + 1)}>
+              Next
+              <LinkFinisher />
+            </Link>
           </Button>
         )}
       </div>

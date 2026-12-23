@@ -1,8 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Link, { useLinkStatus } from "next/link";
+import Link from "next/link";
 
+import { useLinkPending } from "@/hooks/use-link-pending";
 import { cn } from "@/lib/utils";
 
 /**
@@ -26,9 +27,9 @@ export function FilterChip({
   );
 }
 
-/** Its own component because useLinkStatus only reports for the Link it is rendered inside. */
+/** Its own component because useLinkPending only reports for the Link it is rendered inside. */
 function ChipFace({ active, children }: { active: boolean; children: ReactNode }) {
-  const { pending } = useLinkStatus();
+  const pending = useLinkPending();
   return (
     <span
       aria-busy={pending || undefined}
