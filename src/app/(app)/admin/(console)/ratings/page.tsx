@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
-import Link from "next/link";
 import { Star } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { FilterChip } from "@/components/admin/filter-chip";
 import { NotConfiguredNotice } from "@/components/admin/not-configured-notice";
 import { PaginationControls } from "@/components/admin/pagination-controls";
 import { RatingDisplaySeconds } from "@/components/admin/rating-display-seconds";
@@ -62,21 +61,6 @@ function hrefWith(filter: RatingsFilter, change: Record<string, string | undefin
   }
   const qs = query.toString();
   return qs ? `/admin/ratings?${qs}` : "/admin/ratings";
-}
-
-function Chip({ href, active, children }: { href: string; active: boolean; children: ReactNode }) {
-  return (
-    <Link
-      href={href}
-      aria-current={active ? "true" : undefined}
-      className={cn(
-        "rounded-md px-3 py-1.5 text-sm font-medium",
-        active ? "bg-muted" : "text-muted-foreground hover:text-foreground",
-      )}
-    >
-      {children}
-    </Link>
-  );
 }
 
 function Stars({ value }: { value: number }) {
@@ -162,16 +146,19 @@ export default async function AdminRatingsPage({
       </div>
 
       <div className="flex flex-wrap gap-1">
-        <Chip href={hrefWith(filter, { source: undefined, section: undefined })} active={wholeApp}>
+        <FilterChip
+          href={hrefWith(filter, { source: undefined, section: undefined })}
+          active={wholeApp}
+        >
           App (all)
           {newBySource.app > 0 && (
             <Badge variant="secondary" className="ms-2">
               {newBySource.app} new
             </Badge>
           )}
-        </Chip>
+        </FilterChip>
         {RATINGS_SECTIONS.filter((section) => section !== "all").map((section) => (
-          <Chip
+          <FilterChip
             key={section}
             href={hrefWith(filter, { source: undefined, section })}
             active={filter.source === "app" && filter.section === section}
@@ -180,9 +167,9 @@ export default async function AdminRatingsPage({
             <span className="text-muted-foreground ms-1.5 text-xs tabular-nums">
               {sectionCounts[section]}
             </span>
-          </Chip>
+          </FilterChip>
         ))}
-        <Chip
+        <FilterChip
           href={hrefWith(filter, { source: "passages", section: undefined })}
           active={filter.source === "passages"}
         >
@@ -192,39 +179,51 @@ export default async function AdminRatingsPage({
               {newBySource.passages} new
             </Badge>
           )}
-        </Chip>
-        <Chip href={hrefWith(filter, { source: "series", section: undefined })} active={forSeries}>
+        </FilterChip>
+        <FilterChip
+          href={hrefWith(filter, { source: "series", section: undefined })}
+          active={forSeries}
+        >
           Series
           {newBySource.series > 0 && (
             <Badge variant="secondary" className="ms-2">
               {newBySource.series} new
             </Badge>
           )}
-        </Chip>
-        <Chip href={hrefWith(filter, { source: "video", section: undefined })} active={forVideo}>
+        </FilterChip>
+        <FilterChip
+          href={hrefWith(filter, { source: "video", section: undefined })}
+          active={forVideo}
+        >
           Video
           {newBySource.video > 0 && (
             <Badge variant="secondary" className="ms-2">
               {newBySource.video} new
             </Badge>
           )}
-        </Chip>
-        <Chip href={hrefWith(filter, { source: "words", section: undefined })} active={forWords}>
+        </FilterChip>
+        <FilterChip
+          href={hrefWith(filter, { source: "words", section: undefined })}
+          active={forWords}
+        >
           Words
           {newBySource.words > 0 && (
             <Badge variant="secondary" className="ms-2">
               {newBySource.words} new
             </Badge>
           )}
-        </Chip>
-        <Chip href={hrefWith(filter, { source: "rounds", section: undefined })} active={forRounds}>
+        </FilterChip>
+        <FilterChip
+          href={hrefWith(filter, { source: "rounds", section: undefined })}
+          active={forRounds}
+        >
           Word rounds
           {newBySource.rounds > 0 && (
             <Badge variant="secondary" className="ms-2">
               {newBySource.rounds} new
             </Badge>
           )}
-        </Chip>
+        </FilterChip>
       </div>
 
       {wholeApp && filter.language === null && (
@@ -281,60 +280,81 @@ export default async function AdminRatingsPage({
 
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-1">
-          <Chip href={hrefWith(filter, { view: undefined })} active={filter.view === "active"}>
+          <FilterChip
+            href={hrefWith(filter, { view: undefined })}
+            active={filter.view === "active"}
+          >
             Ratings
-          </Chip>
-          <Chip href={hrefWith(filter, { view: "public" })} active={filter.view === "public"}>
+          </FilterChip>
+          <FilterChip href={hrefWith(filter, { view: "public" })} active={filter.view === "public"}>
             On site
-          </Chip>
-          <Chip href={hrefWith(filter, { view: "archived" })} active={filter.view === "archived"}>
+          </FilterChip>
+          <FilterChip
+            href={hrefWith(filter, { view: "archived" })}
+            active={filter.view === "archived"}
+          >
             Archived
-          </Chip>
+          </FilterChip>
         </div>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <div className="flex flex-wrap items-center gap-1">
-            <Chip href={hrefWith(filter, { stars: undefined })} active={filter.stars === null}>
+            <FilterChip
+              href={hrefWith(filter, { stars: undefined })}
+              active={filter.stars === null}
+            >
               All stars
-            </Chip>
+            </FilterChip>
             {[...STARS].reverse().map((star) => (
-              <Chip
+              <FilterChip
                 key={star}
                 href={hrefWith(filter, { stars: String(star) })}
                 active={filter.stars === star}
               >
                 {star} ★
-              </Chip>
+              </FilterChip>
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-1">
             <span className="text-muted-foreground me-1 text-xs font-medium">Language</span>
-            <Chip href={hrefWith(filter, { lang: undefined })} active={filter.language === null}>
+            <FilterChip
+              href={hrefWith(filter, { lang: undefined })}
+              active={filter.language === null}
+            >
               English + German
-            </Chip>
-            <Chip href={hrefWith(filter, { lang: "en" })} active={filter.language === "en"}>
+            </FilterChip>
+            <FilterChip href={hrefWith(filter, { lang: "en" })} active={filter.language === "en"}>
               English
-            </Chip>
-            <Chip href={hrefWith(filter, { lang: "de" })} active={filter.language === "de"}>
+            </FilterChip>
+            <FilterChip href={hrefWith(filter, { lang: "de" })} active={filter.language === "de"}>
               German
-            </Chip>
+            </FilterChip>
           </div>
           <div className="flex flex-wrap items-center gap-1">
-            <Chip href={hrefWith(filter, { type: undefined })} active={filter.userType === null}>
+            <FilterChip
+              href={hrefWith(filter, { type: undefined })}
+              active={filter.userType === null}
+            >
               Everyone
-            </Chip>
-            <Chip href={hrefWith(filter, { type: "member" })} active={filter.userType === "member"}>
+            </FilterChip>
+            <FilterChip
+              href={hrefWith(filter, { type: "member" })}
+              active={filter.userType === "member"}
+            >
               Members
-            </Chip>
-            <Chip href={hrefWith(filter, { type: "guest" })} active={filter.userType === "guest"}>
+            </FilterChip>
+            <FilterChip
+              href={hrefWith(filter, { type: "guest" })}
+              active={filter.userType === "guest"}
+            >
               Guests
-            </Chip>
+            </FilterChip>
           </div>
-          <Chip
+          <FilterChip
             href={hrefWith(filter, { comments: filter.commentOnly ? undefined : "1" })}
             active={filter.commentOnly}
           >
             With a comment
-          </Chip>
+          </FilterChip>
         </div>
       </div>
 
