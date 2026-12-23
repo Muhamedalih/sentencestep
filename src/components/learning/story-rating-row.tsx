@@ -6,12 +6,43 @@ import { Star } from "lucide-react";
 
 import { useFacesStrings } from "@/components/feedback/faces-rating-card";
 import { RatingModal } from "@/components/learning/rating-modal";
+import { useWide } from "@/components/core-1000/use-words-home";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { RatingFace, type FaceLevel } from "@/components/words/ladder/ladder-faces";
 import { faceLabel } from "@/lib/feedback/faces-strings";
 import { cn } from "@/lib/utils";
 import type { LearningMode } from "@/types/content";
+
+const MOUTHS = [
+  "M8 16.2q4-3.6 8 0",
+  "M8.5 15.7q3.5-1.6 7 0",
+  "M8.5 15.2h7",
+  "M8.3 14.3q3.7 2.8 7.4 0",
+  "M7.8 13.6q4.2 4.8 8.4 0",
+];
+
+/** A face drawn as an icon of the phone look: one line, one colour. */
+function LineFace({ level, on }: { level: number; on: boolean }) {
+  return (
+    <svg
+      width="28"
+      height="28"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      style={{ color: on ? "#ff6f92" : "#9a9aa0" }}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d={MOUTHS[level - 1]} />
+      <path d="M9 9.8h.01M15 9.8h.01" strokeWidth="2.6" />
+    </svg>
+  );
+}
 
 /**
  * The quiet row of five stars at the foot of a story's finish page ("How was the story?"), in
@@ -42,7 +73,10 @@ export function StoryRatingRow({
   question?: string;
 }) {
   const { t } = useLocale();
-  const faces = useFeatures().rollouts.faceRatings;
+  const { faceRatings, phoneVisual } = useFeatures().rollouts;
+  // Permission phoneVisual, on a phone: five line faces in the page's own colour, each a full finger's size.
+  const lines = !useWide() && phoneVisual;
+  const faces = faceRatings || lines;
   const faceNames = useFacesStrings();
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
@@ -56,11 +90,14 @@ export function StoryRatingRow({
     <>
       <div
         style={{ color }}
-        className="flex flex-wrap items-center justify-center gap-x-2 text-[11px]"
+        className={cn(
+          "flex flex-wrap items-center justify-center gap-x-2 text-[11px]",
+          lines && "gap-x-1 text-[12.5px] min-[380px]:gap-x-2.5 min-[380px]:text-[13.5px]",
+        )}
       >
         <span dir="auto">{question ?? t.lesson.storyEnd.ratingQuestion}</span>
         <span
-          className={cn("flex", faces && "items-center gap-1")}
+          className={cn("flex", faces && !lines && "items-center gap-1")}
           // The faces keep the card's order whatever the page's direction: the hated one on the left, the loved one on the right.
           dir={faces ? "ltr" : undefined}
           onMouseLeave={() => setHover(0)}
@@ -85,14 +122,19 @@ export function StoryRatingRow({
               onMouseEnter={() => setHover(n)}
               onFocus={() => setHover(n)}
               onBlur={() => setHover(0)}
+              aria-pressed={lines ? lit === n : undefined}
               className={cn(
                 "flex items-center justify-center rounded-full",
-                faces
-                  ? "size-9 pointer-coarse:size-11"
-                  : "size-8 transition-transform enabled:hover:scale-110 pointer-coarse:size-10",
+                lines
+                  ? "size-11"
+                  : faces
+                    ? "size-9 pointer-coarse:size-11"
+                    : "size-8 transition-transform enabled:hover:scale-110 pointer-coarse:size-10",
               )}
             >
-              {faces ? (
+              {lines ? (
+                <LineFace level={n} on={sent === n || (!sent && hover === n)} />
+              ) : faces ? (
                 <RatingFace
                   level={n as FaceLevel}
                   className={cn(

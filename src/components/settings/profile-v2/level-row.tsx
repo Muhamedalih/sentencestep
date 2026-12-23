@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { Check, ChevronRight, X } from "lucide-react";
 
@@ -26,11 +26,14 @@ const LevelChooser = dynamic(() => import("@/components/level-test/level-chooser
 export function LevelRow({
   startingLevel,
   learning,
+  trigger,
 }: {
   /** profiles.starting_level: null or 0 = not chosen, 1–3 = Beginner, Intermediate, Advanced. */
   startingLevel: number | null;
   /** The language being learned, in the interface language ("الإنجليزية"). */
   learning: string;
+  /** Draws its own row in place of the button (the phone page of permission phoneVisual); it is handed what opens the choice, and the level's name and code. */
+  trigger?: (open: () => void, value: string) => ReactNode;
 }) {
   const { locale } = useLocale();
   const s = profileV2Strings(locale);
@@ -70,49 +73,58 @@ export function LevelRow({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="-mx-2 -my-1 flex cursor-pointer items-center gap-3 rounded-[10px] px-2 py-1 text-left transition-colors hover:bg-[color:var(--lu-press,rgba(255,255,255,0.05))] focus-visible:ring-2 focus-visible:ring-[#4f8ef7] focus-visible:outline-none"
-      >
-        {tier ? (
-          <>
-            <span className="text-[15px] font-bold" style={{ color: PROFILE_LOOK.green }}>
-              {nameOf(tier.difficulty)}
+      {trigger ? (
+        trigger(
+          () => setOpen(true),
+          tier
+            ? `${nameOf(tier.difficulty)} · ${ownLevel ? ownLevel.cefr : cefrTierCode(tier.difficulty)}`
+            : s.levelChoose,
+        )
+      ) : (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="-mx-2 -my-1 flex cursor-pointer items-center gap-3 rounded-[10px] px-2 py-1 text-left transition-colors hover:bg-[color:var(--lu-press,rgba(255,255,255,0.05))] focus-visible:ring-2 focus-visible:ring-[#4f8ef7] focus-visible:outline-none"
+        >
+          {tier ? (
+            <>
+              <span className="text-[15px] font-bold" style={{ color: PROFILE_LOOK.green }}>
+                {nameOf(tier.difficulty)}
+              </span>
+              <span
+                className="text-[13.5px] font-semibold opacity-80"
+                style={{ color: PROFILE_LOOK.green }}
+                dir="ltr"
+              >
+                {ownLevel ? ownLevel.cefr : cefrTierCode(tier.difficulty)}
+              </span>
+              <span className="flex items-center gap-[3px]" aria-hidden="true">
+                {(ownLevel ? FIVE_LEVELS.map((item) => item.n) : [1, 2, 3]).map((n) => (
+                  <span
+                    key={n}
+                    className="h-[7px] w-[11px] rounded-full"
+                    style={{
+                      background:
+                        n <= (ownLevel ? ownLevel.n : tier.level)
+                          ? PROFILE_LOOK.green
+                          : PROFILE_LOOK.dotOff,
+                    }}
+                  />
+                ))}
+              </span>
+            </>
+          ) : (
+            <span className="text-[15px] font-bold" style={{ color: PROFILE_LOOK.blue }} dir="auto">
+              {s.levelChoose}
             </span>
-            <span
-              className="text-[13.5px] font-semibold opacity-80"
-              style={{ color: PROFILE_LOOK.green }}
-              dir="ltr"
-            >
-              {ownLevel ? ownLevel.cefr : cefrTierCode(tier.difficulty)}
-            </span>
-            <span className="flex items-center gap-[3px]" aria-hidden="true">
-              {(ownLevel ? FIVE_LEVELS.map((item) => item.n) : [1, 2, 3]).map((n) => (
-                <span
-                  key={n}
-                  className="h-[7px] w-[11px] rounded-full"
-                  style={{
-                    background:
-                      n <= (ownLevel ? ownLevel.n : tier.level)
-                        ? PROFILE_LOOK.green
-                        : PROFILE_LOOK.dotOff,
-                  }}
-                />
-              ))}
-            </span>
-          </>
-        ) : (
-          <span className="text-[15px] font-bold" style={{ color: PROFILE_LOOK.blue }} dir="auto">
-            {s.levelChoose}
-          </span>
-        )}
-        <ChevronRight
-          className="size-4 shrink-0"
-          style={{ color: PROFILE_LOOK.mute }}
-          aria-hidden="true"
-        />
-      </button>
+          )}
+          <ChevronRight
+            className="size-4 shrink-0"
+            style={{ color: PROFILE_LOOK.mute }}
+            aria-hidden="true"
+          />
+        </button>
+      )}
 
       {five && own.failed && (
         <p role="alert" className="text-[13px] text-[#f05252]" dir="auto">

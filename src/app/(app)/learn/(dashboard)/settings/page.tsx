@@ -21,6 +21,8 @@ import { getRolloutAccess } from "@/lib/rollouts/queries";
 import { TwoFactorSettings } from "@/components/settings/two-factor-settings";
 import { ProfileView } from "@/components/settings/profile-v2/profile-view";
 import { LaptopProfileMenu } from "@/components/settings/profile-v2/laptop-menu";
+import { PhonePage } from "@/components/phone-visual/phone-page";
+import { PhoneProfile } from "@/components/phone-visual/profile/phone-profile";
 import { SettingsHub } from "@/components/settings/profile-v2/settings-hub";
 import { PHONE_CARDS, profileV2Strings } from "@/components/settings/profile-v2/strings";
 import { SuggestFeatureForm } from "@/components/settings/profile-v2/suggest-feature-form";
@@ -42,8 +44,16 @@ import {
   fetchProfileDailyGoal,
   fetchProfileStartingLevel,
 } from "@/lib/supabase/queries/profile";
-import { fetchAttemptCount, fetchStreak, fetchXp } from "@/lib/supabase/queries/progress";
+import {
+  fetchAttemptCount,
+  fetchStreak,
+  fetchUserProgress,
+  fetchXp,
+} from "@/lib/supabase/queries/progress";
+import { fetchFinishedVideoCount } from "@/lib/supabase/queries/video-finishes";
 import { fetchWordProgress } from "@/lib/supabase/queries/word-progress";
+import { learnedOf } from "@/lib/core-1000/one-road";
+import { fetchBadgeMetrics } from "@/lib/features/badge-queries";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { getDictionary, fallbackDictionary } from "@/lib/i18n/dictionary";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
@@ -228,7 +238,13 @@ export default async function SettingsPage({
       // A learner of English picks the level from the Profile's level row (its own sheet), so the Edit
       // sheet no longer repeats it; German keeps the form there and the XP level in the row.
       const levelInRow = learnLanguage === "en";
-      return frame(
+      const editExtras = (
+        <>
+          {!levelInRow && <StartingLevelForm startingLevel={startingLevel} />}
+          <DailyGoalForm dailyGoal={dailyGoal} />
+        </>
+      );
+      const wide = frame(
         <div className="w-full px-[26px] pt-1 pb-16 md:px-0 md:pt-2">
           <ProfileView
             userId={user.id}
@@ -242,14 +258,42 @@ export default async function SettingsPage({
             isPremium={access.isPremium}
             wide={laptop}
             account={laptop ? { memberSince: createdAt, country } : undefined}
-            editExtras={
-              <>
-                {!levelInRow && <StartingLevelForm startingLevel={startingLevel} />}
-                <DailyGoalForm dailyGoal={dailyGoal} />
-              </>
-            }
+            editExtras={editExtras}
           />
         </div>,
+      );
+      if (!rolloutAccess.phoneVisual) return wide;
+      // Permission phoneVisual: a phone's profile has its own look. Its two extra numbers are read only here.
+      const [finished, videos, metrics] = await Promise.all([
+        fetchUserProgress(user.id),
+        fetchFinishedVideoCount(user.id),
+        fetchBadgeMetrics().catch(() => null),
+      ]);
+      return (
+        <PhonePage
+          phone={
+            <PhoneProfile
+              userId={user.id}
+              email={user.email}
+              displayName={user.displayName}
+              avatarUrl={user.avatarUrl}
+              bio={user.bio ?? null}
+              isPremium={access.isPremium}
+              chosenLevel={levelInRow ? startingLevel : undefined}
+              learnLanguage={learnLanguage}
+              streak={streak}
+              counts={{
+                stories: finished.filter((row) => row.mode === "stories" && row.completed_at)
+                  .length,
+                videos,
+                sentences: metrics?.totalSentences ?? null,
+                words: learnedOf(wordsLearned),
+              }}
+              editExtras={editExtras}
+            />
+          }
+          wide={wide}
+        />
       );
     }
     const pages: Record<string, { label: string; content: ReactNode; wide?: string }> = {

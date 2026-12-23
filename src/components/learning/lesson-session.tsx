@@ -38,6 +38,7 @@ import {
   lessonStyles,
   type PhoneLessonHeadHandle,
 } from "@/components/phone-visual/lesson/lesson";
+import { useWide } from "@/components/core-1000/use-words-home";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { usePronunciationSettings } from "@/components/providers/pronunciation-settings-provider";
@@ -294,6 +295,7 @@ export function LessonSession({
   // sentence.
   const [tapped, setTapped] = useState(startTapped);
   const isMobileViewport = useIsMobileViewport();
+  const wide = useWide();
   // Below lg the box stacks above the sentence (phones and tablets alike), so it starts collapsed there.
   const stacksAboveSentence = useMediaQuery("(max-width: 1023px)");
   const storyPanelCollapsed = storyPanelPref ?? stacksAboveSentence;
@@ -1028,14 +1030,14 @@ export function LessonSession({
     () =>
       phoneLook
         ? {
-            slot: isMobileViewport ? phoneToolsSlot : null,
+            slot: wide ? null : phoneToolsSlot,
             onShare: (share: number) => {
               phoneHeadRef.current?.setShare(share);
               keepWordInView(phoneScrollRef.current);
             },
           }
         : null,
-    [phoneLook, isMobileViewport, phoneToolsSlot],
+    [phoneLook, wide, phoneToolsSlot],
   );
   // The keyboard opening or closing changes the sentence's part of the screen: the word stays in view.
   useEffect(() => {

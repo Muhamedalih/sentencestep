@@ -235,21 +235,33 @@ const AR = {
   finish: {
     nextStory: "القصة التالية",
     nextLesson: "الدرس التالي",
+    home: "عد إلى الرئيسية",
   },
   profile: {
-    week: "أسبوعك",
-    today: "درس اليوم",
-    todayDone: "أنجزت درس اليوم",
-    go: "ابدأ درس اليوم",
-    days: (n: number) =>
-      n > 0 ? `${arCount(n, "يوم واحد", "يومان", "أيام", "يوماً")} متواصلة` : "ابدأ سلسلتك اليوم",
+    level: "مستوى الإنجليزية",
+    language: "لغة الشرح",
+    saved: "المحفوظات",
+    reminder: "التذكير اليومي",
+    look: "المظهر",
+    dark: "داكن",
+    light: "فاتح",
+    plan: "اشتراكك",
+    week: "أيام هذا الأسبوع",
+    dayDone: "تمرّنت",
+    days: (n: number): string =>
+      n === 0
+        ? "يومك الأول يبدأ اليوم"
+        : n === 1
+          ? "يوم واحد. عُد غداً"
+          : n === 2
+            ? "يومان متواصلان"
+            : n % 100 >= 3 && n % 100 <= 10
+              ? "أيام متواصلة"
+              : "يوماً متواصلاً",
+    stories: "قصة",
+    videos: "فيديو",
+    sentences: "جملة",
     words: "كلمة تعلّمتها",
-    stories: "قصة كتبتها",
-    texts: "نصاً سمعته",
-    sentences: "جملة كتبتها",
-    subscribed: (date: string) => (date ? `مشترك حتى ${date}` : "مشترك"),
-    contact: "تواصل معنا",
-    report: "أبلغ عن مشكلة",
   },
 };
 
@@ -467,20 +479,32 @@ const EN: PhoneVisualStrings = {
     replay: "Replay",
     previous: "What you wrote",
   },
-  finish: { nextStory: "The next story", nextLesson: "The next lesson" },
+  finish: {
+    nextStory: "The next story",
+    nextLesson: "The next lesson",
+    home: "Back to Home",
+  },
   profile: {
-    week: "Your week",
-    today: "Today's lesson",
-    todayDone: "Today's lesson is done",
-    go: "Start today's lesson",
-    days: (n) => (n > 0 ? `${plural(n, "day")} in a row` : "Start your streak today"),
+    level: "Your English level",
+    language: "Language of the site",
+    saved: "Saved",
+    reminder: "Daily reminder",
+    look: "Appearance",
+    dark: "Dark",
+    light: "Light",
+    plan: "Your plan",
+    week: "This week",
+    dayDone: "practised",
+    days: (n) =>
+      n === 0
+        ? "Your first day starts today"
+        : n === 1
+          ? "One day. Come back tomorrow"
+          : "days in a row",
+    stories: "stories",
+    videos: "videos",
+    sentences: "sentences",
     words: "words learned",
-    stories: "stories written",
-    texts: "texts heard",
-    sentences: "sentences written",
-    subscribed: (date) => (date ? `Subscribed until ${date}` : "Subscribed"),
-    contact: "Contact us",
-    report: "Report a problem",
   },
 };
 

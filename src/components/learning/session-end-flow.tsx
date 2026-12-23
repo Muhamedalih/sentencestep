@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FromMemorySession } from "@/components/learning/from-memory-session";
 import { GlowFinish, GlowSaveLine, type GlowWord } from "@/components/glow-finish/glow-finish";
 import { glowStrings } from "@/components/glow-finish/strings";
+import { LessonIllustration } from "@/components/learning/lesson-illustration";
 import { SessionEnd } from "@/components/learning/session-end";
 import { SessionFinish, type SessionFinishStats } from "@/components/learning/session-finish";
 import { useReturnPlan } from "@/components/learning/use-return-plan";
@@ -15,6 +16,7 @@ import { useLocale } from "@/components/providers/locale-provider";
 import type { CompletionSaveStatus } from "@/hooks/use-progress";
 import type { FromMemoryItem } from "@/lib/features/from-memory";
 import type { LessonCompletion } from "@/lib/progress/types";
+import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 import { fetchSessionEndAction } from "@/lib/session-end/actions";
 import type { SessionEndAction } from "@/lib/session-end/action-names";
 import { pickRecallItems } from "@/lib/session-end/recall";
@@ -231,6 +233,25 @@ export function SessionEndFlow({
                 onClick: () => handleAction(extra.locked ? "locked_lesson" : "extra_lesson"),
               }
             : { label: t.sessionEnd.finish, href: "/learn", onClick: () => handleAction("finish") }
+        }
+        next={
+          extra && (next?.title ?? nextLesson?.title)
+            ? {
+                caption: extra.locked
+                  ? t.sessionEnd.extraLessonLocked
+                  : phoneVisualStrings(locale).finish.nextLesson,
+                title: next?.title ?? nextLesson?.title ?? "",
+                picture: next ? (
+                  <LessonIllustration
+                    mode={next.mode}
+                    lessonId={next.id}
+                    title={next.title}
+                    illustrationUrl={next.illustrationUrl}
+                    className="absolute inset-0 size-full rounded-none border-0 shadow-none"
+                  />
+                ) : undefined,
+              }
+            : null
         }
         side={extra ? { icon: "home", label: t.sessionEnd.finish, href: "/learn" } : null}
         footer={
