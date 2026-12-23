@@ -52,8 +52,11 @@ import {
 } from "@/lib/supabase/queries/progress";
 import { fetchFinishedVideoCount } from "@/lib/supabase/queries/video-finishes";
 import { fetchWordProgress } from "@/lib/supabase/queries/word-progress";
-import { learnedOf } from "@/lib/core-1000/one-road";
-import { fetchBadgeMetrics } from "@/lib/features/badge-queries";
+import { fetchLessonSentenceStats } from "@/lib/supabase/queries/content";
+import { knownCoreWords } from "@/lib/core-1000/model";
+import { learnedOnRoad } from "@/lib/core-1000/one-road";
+import { lessonTotals } from "@/lib/progress/honest-numbers";
+import { getWordGroupSummaries } from "@/lib/word-lists";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { getDictionary, fallbackDictionary } from "@/lib/i18n/dictionary";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
@@ -263,12 +266,18 @@ export default async function SettingsPage({
         </div>,
       );
       if (!rolloutAccess.phoneVisual) return wide;
-      // Permission phoneVisual: a phone's profile has its own look. Its two extra numbers are read only here.
-      const [finished, videos, metrics] = await Promise.all([
+      // Permission phoneVisual: a phone's profile has its own look. Its extra numbers are read only here,
+      // and each is counted the way Home counts it, so the two never disagree.
+      const [progress, videos, topics] = await Promise.all([
         fetchUserProgress(user.id),
         fetchFinishedVideoCount(user.id),
-        fetchBadgeMetrics().catch(() => null),
+        getWordGroupSummaries(locale ?? undefined).catch(() => []),
       ]);
+      const finished = progress.filter((row) => row.completed_at);
+      const stats = await fetchLessonSentenceStats([
+        ...new Set(finished.map((row) => row.lesson_id)),
+      ]).catch(() => null);
+      const known = new Set(wordsLearned);
       return (
         <PhonePage
           phone={
@@ -283,11 +292,20 @@ export default async function SettingsPage({
               learnLanguage={learnLanguage}
               streak={streak}
               counts={{
-                stories: finished.filter((row) => row.mode === "stories" && row.completed_at)
-                  .length,
+                stories: finished.filter((row) => row.mode === "stories").length,
                 videos,
-                sentences: metrics?.totalSentences ?? null,
-                words: learnedOf(wordsLearned),
+                sentences: stats
+                  ? lessonTotals(
+                      finished.map((row) => ({ mode: row.mode, lessonId: row.lesson_id })),
+                      Object.fromEntries(
+                        finished.map((row) => [
+                          `${row.mode}:${row.lesson_id}`,
+                          stats.get(row.lesson_id),
+                        ]),
+                      ),
+                    ).sentences
+                  : null,
+                words: learnedOnRoad(known, knownCoreWords(known, 0), topics),
               }}
               editExtras={editExtras}
             />

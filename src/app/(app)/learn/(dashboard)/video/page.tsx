@@ -14,6 +14,8 @@ import { arrangeVideoLessons, videoCard } from "@/lib/video-dictation/content";
 import { getLibraryLessons } from "@/lib/video-dictation/factory-store";
 import { videoStrings } from "@/lib/video-dictation/strings";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
+import { getCurrentUser } from "@/lib/supabase/auth";
+import { fetchFinishedVideoIds } from "@/lib/supabase/queries/video-finishes";
 
 export const generateMetadata = () => pageMetadata("Video");
 
@@ -50,13 +52,21 @@ export default async function VideoLibraryPage() {
           .map((id) => cards[id])
           .filter((card) => card !== undefined)
       : [];
+  // The new phone page counts what is finished at every level, so it asks the account, not this browser alone.
+  const viewer = phoneLook ? await getCurrentUser() : null;
+  const finished = viewer ? await fetchFinishedVideoIds(viewer.id) : null;
 
   return (
     <>
       <MarkVideoNewsSeen />
       {phoneLook ? (
         <div className="md:hidden">
-          <PhoneVideos cards={levelCards} locale={locale} canArrange={admin} />
+          <PhoneVideos
+            cards={levelCards}
+            finished={finished ?? []}
+            locale={locale}
+            canArrange={admin}
+          />
         </div>
       ) : (
         levelLook && (
