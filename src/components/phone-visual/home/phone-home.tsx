@@ -24,7 +24,6 @@ import {
 } from "@/lib/home-maps/model";
 import { stopsEditorStrings } from "@/lib/home-maps/strings";
 import { cefrLevelCode } from "@/lib/levels";
-import { SERIES_ART } from "@/lib/passages/series-art";
 import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 import { EPISODE_LOCK_SOURCE } from "@/lib/premium-strip/source";
 import { holdUntilTasksDone } from "@/lib/today/episode";
@@ -33,23 +32,12 @@ import { requiredQuests } from "@/lib/today/quests";
 import type { WordGroupSummary } from "@/types/word-lists";
 
 import { LevelTiles } from "../levels";
+import { Poster } from "../poster";
 import { Bars, pv } from "../ui";
 import styles from "./home.module.css";
 import { SeasonRoad } from "./season";
 import { TodayStage } from "./stage";
 import { PhoneWordsBox } from "./words-box";
-
-/** A series' cover inside its rounded frame. */
-export function Poster({ seriesId }: { seriesId: string }) {
-  return (
-    <svg
-      viewBox="0 25 200 250"
-      preserveAspectRatio="xMidYMid slice"
-      aria-hidden="true"
-      dangerouslySetInnerHTML={{ __html: SERIES_ART[seriesId] ?? "" }}
-    />
-  );
-}
 
 const finishedCount = (series: MapSeries) => series.episodes.filter((one) => one.done).length;
 

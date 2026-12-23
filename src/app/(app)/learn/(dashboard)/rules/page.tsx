@@ -1,7 +1,10 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { RulesLibrary } from "@/components/today/rules-library";
+import { PhonePage } from "@/components/phone-visual/phone-page";
+import { PhoneRules } from "@/components/phone-visual/sections/phone-rules";
+import { RulesLibrary, START_NEXT_RULE_HREF } from "@/components/today/rules-library";
+import { ruleCards } from "@/lib/phone-visual/rule-cards";
 import { isAdmin } from "@/lib/admin/access";
 import { buildLibrary } from "@/lib/daily-rule/library";
 import { TIMEZONE_COOKIE, localISODateInTimeZone } from "@/lib/features/learner-date";
@@ -48,23 +51,35 @@ export default async function RulesPage() {
     isAdmin().catch(() => false),
   ]);
 
-  return (
+  const library = buildLibrary({
+    states,
+    today: todayISO,
+    // The German course starts at A1 for everyone: the starting level is an English one.
+    level:
+      language === "de"
+        ? 1
+        : rulesLevel(features.rollouts.levelTest, user.levelTest, progress?.startingLevel),
+    locale,
+    preview: admin,
+    language,
+  });
+  const page = (
     <RulesLibrary
-      library={buildLibrary({
-        states,
-        today: todayISO,
-        // The German course starts at A1 for everyone: the starting level is an English one.
-        level:
-          language === "de"
-            ? 1
-            : rulesLevel(features.rollouts.levelTest, user.levelTest, progress?.startingLevel),
-        locale,
-        preview: admin,
-        language,
-      })}
+      library={library}
       locale={locale}
       preview={admin}
       wall={features.rollouts.rulesWall}
+    />
+  );
+  if (!features.rollouts.phoneVisual) return page;
+  return (
+    <PhonePage
+      phone={
+        <PhoneRules
+          {...ruleCards(library, { locale, preview: admin, nextHref: START_NEXT_RULE_HREF })}
+        />
+      }
+      wide={page}
     />
   );
 }

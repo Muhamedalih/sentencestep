@@ -6,6 +6,8 @@ import Link from "next/link";
 import { Check, Snowflake, Volume2, VolumeX, X } from "lucide-react";
 
 import { LineInput } from "@/components/learning/line-input";
+import { DESK_HREF, useWide } from "@/components/core-1000/use-words-home";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { recordBankWordAction } from "@/lib/word-bank/actions";
@@ -279,6 +281,10 @@ export function WordDropGame({
 }: WordDropGameProps) {
   const { locale } = useLocale();
   const strings = wordDropStrings(locale);
+  // Permission phoneVisual: on a phone the game is a tab of the words, so leaving it goes back to them.
+  const { rollouts } = useFeatures();
+  const wide = useWide();
+  const exitHref = rollouts.phoneVisual && !wide ? DESK_HREF : "/learn";
 
   const [screen, setScreen] = useState<"start" | "play" | "end">("start");
   const [mode, setMode] = useState<WordDropMode>(seed ? seed.mode : "easy");
@@ -984,7 +990,7 @@ export function WordDropGame({
         {screen === "start" && (
           <div className="flex min-h-0 flex-1 flex-col">
             <div className="wd-top">
-              <Link href="/learn" aria-label={strings.exit} className="wd-xbtn">
+              <Link href={exitHref} aria-label={strings.exit} className="wd-xbtn">
                 <X className="size-4" aria-hidden="true" />
               </Link>
               {!seed && (
@@ -1194,7 +1200,7 @@ export function WordDropGame({
                     <VolumeX className="size-4" aria-hidden="true" />
                   )}
                 </button>
-                <Link href="/learn" aria-label={strings.exit} className="wd-xbtn">
+                <Link href={exitHref} aria-label={strings.exit} className="wd-xbtn">
                   <X className="size-4" aria-hidden="true" />
                 </Link>
               </div>
@@ -1552,7 +1558,7 @@ export function WordDropGame({
                 <button type="button" onClick={() => setScreen("start")} className="wd-btn main">
                   {strings.again}
                 </button>
-                <Link href="/learn" className="wd-btn">
+                <Link href={exitHref} className="wd-btn">
                   {strings.back}
                 </Link>
               </div>

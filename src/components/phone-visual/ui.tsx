@@ -54,12 +54,13 @@ export function NextHero({
   button,
   href,
   label,
+  upgradeTitle,
 }: {
   kind?: "side" | "text" | "wide";
   background: string;
   eye: ReactNode;
   quote?: string | null;
-  title: string;
+  title: ReactNode;
   sub?: ReactNode;
   bars?: ReactNode;
   picture?: ReactNode;
@@ -67,6 +68,8 @@ export function NextHero({
   href: string;
   /** What this box is, for a screen reader. */
   label: string;
+  /** Set when it is behind Premium: the plans open over the page, naming it (see upgrade-modal-host). */
+  upgradeTitle?: string;
 }) {
   return (
     <section
@@ -82,7 +85,14 @@ export function NextHero({
         <h2 dir="ltr">{title}</h2>
         {sub && <p className={`${styles.sub} ${styles.ar}`}>{sub}</p>}
         {bars ?? <div className={styles.gap} />}
-        <Link href={href} prefetch={false} className={styles.btn} data-small="">
+        <Link
+          href={href}
+          prefetch={false}
+          className={styles.btn}
+          data-small=""
+          data-upgrade-next={upgradeTitle ? href : undefined}
+          data-upgrade-title={upgradeTitle}
+        >
           <PlayIcon />
           <span dir="auto">{button}</span>
         </Link>
@@ -105,6 +115,7 @@ export function PvCard({
   doneLabel,
   lockedLabel,
   below,
+  upgradeTitle,
 }: {
   href: string;
   picture: ReactNode;
@@ -117,12 +128,15 @@ export function PvCard({
   doneLabel: string;
   lockedLabel: string;
   below?: ReactNode;
+  upgradeTitle?: string;
 }) {
   return (
     <Link
       href={href}
       prefetch={false}
       className={styles.card}
+      data-upgrade-next={upgradeTitle ? href : undefined}
+      data-upgrade-title={upgradeTitle}
       style={{ "--r": ratio } as CSSProperties}
     >
       <span className={styles.pic}>

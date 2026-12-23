@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 
 import { PathView } from "@/components/path/path-view";
+import { PhonePage } from "@/components/phone-visual/phone-page";
+import { PhoneLessons } from "@/components/phone-visual/sections/phone-lessons";
 import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
 import { getHomeLessons, getLevelNames } from "@/lib/content";
@@ -35,13 +37,27 @@ export default async function LearnPathPage() {
     viewerChosenLevel(),
   ]);
 
-  return (
+  const page = (
     <PathView
       units={withOpeningLessonPlacement(units)}
       lessonStats={lessonStats}
       levelNames={levelNames}
       isPremiumUser={hasPremium || admin}
       initialLevel={chosenLevel}
+    />
+  );
+  if (!features.rollouts.phoneVisual) return page;
+  return (
+    <PhonePage
+      phone={
+        <PhoneLessons
+          units={withOpeningLessonPlacement(units)}
+          lessonStats={lessonStats}
+          isPremiumUser={hasPremium || admin}
+          initialLevel={chosenLevel}
+        />
+      }
+      wide={page}
     />
   );
 }

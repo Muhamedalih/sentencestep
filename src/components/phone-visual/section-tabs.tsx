@@ -76,3 +76,12 @@ export function SectionTabs({ active }: { active: SectionTab }) {
     </div>
   );
 }
+
+/** The head of a section that has only one page (the videos): its name, in the same place. */
+export function SectionName({ children }: { children: ReactNode }) {
+  return (
+    <h1 className={`${styles.name} md:hidden`}>
+      <bdi>{children}</bdi>
+    </h1>
+  );
+}

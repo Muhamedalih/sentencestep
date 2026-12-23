@@ -1,5 +1,7 @@
 import { getLearnLanguage } from "@/lib/learn-language-server";
 
+import { PhonePage } from "@/components/phone-visual/phone-page";
+import { PhoneStories } from "@/components/phone-visual/sections/phone-stories";
 import { ReportProblemButton } from "@/components/app/report-problem-button";
 import { StoriesLibrary } from "@/components/app/stories-library";
 import { StoriesLessonsTabs } from "@/components/app/stories-lessons-tabs";
@@ -101,7 +103,7 @@ export default async function StoriesLibraryPage() {
           .catch(() => ({}))
       : {};
 
-  return (
+  const page = (
     <div
       className={cn(
         "mx-auto max-w-7xl px-6 py-8 sm:py-10",
@@ -130,5 +132,20 @@ export default async function StoriesLibraryPage() {
         </div>
       )}
     </div>
+  );
+  if (!phoneRollouts.phoneVisual) return page;
+  return (
+    <PhonePage
+      phone={
+        <PhoneStories
+          lessons={listedLessons}
+          isPremiumUser={isPremiumUser}
+          openTodayId={openTodayId}
+          coverTitles={coverTitles}
+          initialTier={difficultyForLevel(chosenLevel)}
+        />
+      }
+      wide={page}
+    />
   );
 }
