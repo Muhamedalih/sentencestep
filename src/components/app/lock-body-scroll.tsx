@@ -2,10 +2,12 @@
 
 import { useEffect } from "react";
 
+import { lockBodyScroll } from "@/lib/ui/scroll-lock";
+
 /**
- * Locks page scroll for as long as this is mounted, restoring whatever
- * `overflow` value was there before on unmount — same pattern already used
- * by SavedSentenceFocusOverlay, just as a mountable child rather than an
+ * Locks page scroll for as long as this is mounted (lockBodyScroll, shared
+ * with every other sheet and pop-up, so they can close in any order), as a
+ * mountable child rather than an
  * inline effect, so each of the "get started" flow's six full-page
  * `fixed inset-0` steps (Opening, FirstTimeLanguagePicker,
  * StartingLevelOnboarding, CountryOnboarding, TutorialOnboarding,
@@ -19,12 +21,6 @@ import { useEffect } from "react";
  * during the scroll.
  */
 export function LockBodyScroll() {
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, []);
+  useEffect(() => lockBodyScroll(), []);
   return null;
 }

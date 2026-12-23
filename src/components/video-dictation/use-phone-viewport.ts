@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { lockBodyScroll } from "@/lib/ui/scroll-lock";
+
 export interface PhoneViewport {
   /** True below laptop width (the phone layout of the "videoPlayerV2" permission applies). */
   phone: boolean;
@@ -72,12 +74,11 @@ export function usePhoneViewport(enabled: boolean): PhoneViewport {
     if (!enabled || !state.phone) return;
     const root = document.documentElement;
     const previous = root.style.overflow;
-    const previousBody = document.body.style.overflow;
+    const unlock = lockBodyScroll();
     root.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
     return () => {
       root.style.overflow = previous;
-      document.body.style.overflow = previousBody;
+      unlock();
     };
   }, [enabled, state.phone]);
 

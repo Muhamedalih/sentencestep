@@ -54,9 +54,16 @@ import { recordSubscribeReminderPress } from "@/lib/billing/subscribe-reminder-a
 import { subscribeReminderStrings } from "@/lib/billing/subscribe-reminder-strings";
 import { upgradeModalStrings } from "@/lib/billing/upgrade-modal-strings";
 import type { UpgradeModalStrings } from "@/lib/billing/upgrade-modal-strings";
+import {
+  swapSheetOpen,
+  upgradeClosed,
+  upgradeLoading,
+  upgradeOpened,
+} from "@/lib/billing/upgrade-swap";
 import { isSupportLocale } from "@/lib/i18n/locales";
 import { giftChipText } from "@/lib/billing/wallet-gift";
 import type { GateProgress } from "@/lib/progress/honest-numbers";
+import { lockBodyScroll } from "@/lib/ui/scroll-lock";
 import { cn } from "@/lib/utils";
 
 /** What opened the pop-up: the address of a plans link, or a locked card's own lesson page. */
@@ -193,6 +200,21 @@ export function UpgradeModal({
   const [data, setData] = useState<UpgradeModalData | null>(null);
   const [slow, setSlow] = useState(false);
   const [dimmed, setDimmed] = useState(!quietStart);
+  // Pressed on a sheet (a word set's): the sheet stays, its button waiting, until the pop-up is drawn.
+  // Then the sheet shrinks away while the pop-up grows in its place (useUpgradeSwap).
+  const [fromSheet] = useState(swapSheetOpen);
+  const pressed = !request.variant && !request.popup;
+  const closeNow = useRef(onClose);
+  useEffect(() => {
+    closeNow.current = onClose;
+  });
+  useEffect(() => {
+    if (pressed) upgradeLoading(() => closeNow.current());
+    return upgradeClosed;
+  }, [pressed]);
+  useEffect(() => {
+    if (data) upgradeOpened();
+  }, [data]);
 
   // The pop-up appears whole, once its figures are here (the dimmed page answers the press at once
   // and a small spinner shows only if that takes a while): never a window with a missing button. If
@@ -242,8 +264,7 @@ export function UpgradeModal({
   // Escape closes, Tab stays inside, the page behind does not scroll, and focus goes back where it was.
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockBodyScroll();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         onClose();
@@ -268,7 +289,7 @@ export function UpgradeModal({
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflow;
+      unlock();
       if (before && document.contains(before)) before.focus();
     };
   }, [onClose]);
@@ -284,6 +305,7 @@ export function UpgradeModal({
         // Above the finish page (GlowFinish, 90), under the ratings (100) and the day's flame (200).
         request.popup && "z-[95]",
         !dimmed && !data && "opacity-0",
+        fromSheet && (data ? "animate-in fade-in duration-200" : "pointer-events-none opacity-0"),
       )}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -301,6 +323,7 @@ export function UpgradeModal({
             request.variant
               ? "zoom-in-95 slide-in-from-bottom-2 max-w-[400px] rounded-[24px] border-[#2a2a36] bg-[#0d0d12] px-4 pt-6 pb-4 sm:px-5"
               : "max-w-[470px]",
+            fromSheet && "upgrade-grow",
           )}
         >
           <button

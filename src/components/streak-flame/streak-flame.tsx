@@ -9,6 +9,7 @@ import { useFeatures } from "@/components/providers/feature-provider";
 import { SPARK_BODY, SPARK_DEEP, SPARK_SOFT } from "@/components/spark/geometry";
 import { SparkPaths } from "@/components/spark/spark-shape";
 import { stairSteps, type StepState } from "@/lib/streak-flame/signal";
+import { lockBodyScroll } from "@/lib/ui/scroll-lock";
 
 import { streakFlameStrings, streakFlameSubline } from "./strings";
 
@@ -132,10 +133,9 @@ export function StreakFlame({
 
   useEffect(() => {
     const t = timers.current;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockBodyScroll();
     return () => {
-      document.body.style.overflow = prevOverflow;
+      unlock();
       t.forEach((id) => window.clearTimeout(id));
     };
   }, []);

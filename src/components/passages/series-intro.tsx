@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { useLocale } from "@/components/providers/locale-provider";
 import { SERIES_ART } from "@/lib/passages/series-art";
 import { seriesIntroStrings } from "@/lib/passages/series-intro-strings";
+import { lockBodyScroll } from "@/lib/ui/scroll-lock";
 import { cn } from "@/lib/utils";
 
 import styles from "./series-intro.module.css";
@@ -53,8 +54,7 @@ export function SeriesIntro({
   useEffect(() => {
     if (!open) return;
     const before = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockBodyScroll();
     dialog.current?.focus();
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") setOpen(false);
@@ -76,7 +76,7 @@ export function SeriesIntro({
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflow;
+      unlock();
       before?.focus();
     };
   }, [open]);

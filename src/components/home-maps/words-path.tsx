@@ -4,8 +4,10 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import Link from "next/link";
 
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
+import { useUpgradeSwap } from "@/components/billing/use-upgrade-swap";
 import { useLocale } from "@/components/providers/locale-provider";
 import { TopicPicture } from "@/components/words/map/map-parts";
+import { upgradePhase } from "@/lib/billing/upgrade-swap";
 import { loadPartWordsAction, type PartWord } from "@/lib/home-maps/part-words-action";
 import { wordsPathStrings, type WordsPathStrings } from "@/lib/home-maps/path-strings";
 import { partProgress, splitParts, type PartProgress } from "@/lib/word-ladder/parts";
@@ -422,6 +424,7 @@ export function PathSheet({
   const s = wordsPathStrings(locale);
   const dir = locale === "ar" ? "rtl" : "ltr";
   const close = useRef<HTMLButtonElement>(null);
+  const swap = useUpgradeSwap(onClose);
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
@@ -430,7 +433,8 @@ export function PathSheet({
     document.addEventListener("keydown", key);
     return () => {
       document.removeEventListener("keydown", key);
-      before?.focus?.({ preventScroll: true });
+      // The upgrade pop-up took this sheet's place: the focus is its own now.
+      if (upgradePhase() !== "open") before?.focus?.({ preventScroll: true });
     };
     // A sheet is opened afresh for every place, so this runs once per opening.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -527,7 +531,7 @@ export function PathSheet({
           <p className={styles.why} data-tone="violet">
             {s.premiumNote}
           </p>
-          <Link href="/upgrade" prefetch={false} className={styles.btn} data-tone="violet">
+          <Link href="/upgrade" prefetch={false} className={styles.btn} data-tone="blue">
             {s.learnPremium}
           </Link>
           <button type="button" className={styles.quiet} onClick={onClose}>
@@ -638,9 +642,10 @@ export function PathSheet({
   return (
     <>
       <LockBodyScroll />
-      <div className={styles.veil} onClick={onClose} />
+      <div className={styles.veil} data-swap={swap} onClick={onClose} />
       <div
         className={styles.sheet}
+        data-swap={swap}
         role="dialog"
         aria-modal="true"
         aria-label={typeof head.title === "string" ? head.title : group.title}

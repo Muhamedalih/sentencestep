@@ -5,6 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useReducedMotion } from "framer-motion";
 
 import { useLocale } from "@/components/providers/locale-provider";
+import { lockBodyScroll } from "@/lib/ui/scroll-lock";
 
 import { streakCardStrings, streakGoal, weekDots, type WeekDot } from "./streak-card-strings";
 
@@ -142,10 +143,9 @@ export function StreakCard({
 
   useEffect(() => {
     const t = timers.current;
-    const prevOverflow = document.body.style.overflow;
-    if (!isInline) document.body.style.overflow = "hidden";
+    const unlock = isInline ? null : lockBodyScroll();
     return () => {
-      if (!isInline) document.body.style.overflow = prevOverflow;
+      unlock?.();
       t.forEach((id) => window.clearTimeout(id));
     };
   }, [isInline]);
