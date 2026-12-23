@@ -558,3 +558,13 @@
 .waiting {
   background: var(--pv-sf);
 }
+/* The narrowest phones: a step's name fits its stair. */
+@media (max-width: 379.98px) {
+  .stairs li > a,
+  .stairs li > span {
+    padding: 7px 7px 0;
+  }
+  .stairs b {
+    font-size: 13px;
+  }
+}

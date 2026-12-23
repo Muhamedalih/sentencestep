@@ -78,7 +78,8 @@ const tokens = (colors: Record<string, string>) =>
 const css = [
   `[data-own-dir]{unicode-bidi:plaintext;text-align:left}`,
   `@media (max-width:767.98px){`,
-  `html{--font-sans:var(--font-inter),${cairo.style.fontFamily},ui-sans-serif,system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",sans-serif;`,
+  // `html:root`, because globals.css sets both on `:root`, which a plain `html` does not beat.
+  `html:root{--font-sans:var(--font-inter),${cairo.style.fontFamily},ui-sans-serif,system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",sans-serif;`,
   `--font-arabic:var(--font-inter),${cairo.style.fontFamily},"Noto Sans Arabic","Segoe UI",ui-sans-serif,system-ui,Tahoma,Arial,sans-serif}`,
   // One background for every page of the phone, the lesson included.
   `html.dark,html.dark [data-soft-page],html.dark .lesson-shell{--background:${DARK.bg}}`,
