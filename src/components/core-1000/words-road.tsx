@@ -3,6 +3,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState, startTransition } from "react";
 import Link from "next/link";
 
+import { useUpgradeSwap } from "@/components/billing/use-upgrade-swap";
 import mapStyles from "@/components/home-maps/home-maps.module.css";
 import { PathSheet } from "@/components/home-maps/words-path";
 import path from "@/components/home-maps/words-path.module.css";
@@ -71,6 +72,7 @@ function StationSheet({
   ];
   const twin = new Set(group.wordIds.filter((id) => !completed.has(id) && byTwin.has(id)));
   const share = (n: number) => `${(n / Math.max(1, counts.total)) * 100}%`;
+  const swap = useUpgradeSwap(onClose);
 
   useEffect(() => {
     const key = (event: KeyboardEvent) => event.key === "Escape" && onClose();
@@ -80,8 +82,14 @@ function StationSheet({
 
   return (
     <div className={styles.root}>
-      <div className={styles.veil} onClick={onClose} aria-hidden="true" />
-      <div className={styles.sheet} role="dialog" aria-modal="true" dir={ar ? "rtl" : "ltr"}>
+      <div className={styles.veil} data-swap={swap} onClick={onClose} aria-hidden="true" />
+      <div
+        className={styles.sheet}
+        data-swap={swap}
+        role="dialog"
+        aria-modal="true"
+        dir={ar ? "rtl" : "ltr"}
+      >
         <div className={styles.grab} />
         <div className={styles.sh}>
           <span className={path.sheetCover}>

@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 
 import { useLocale } from "@/components/providers/locale-provider";
+import { lockBodyScroll } from "@/lib/ui/scroll-lock";
 
 /**
  * The corner "expand" control's destination (see SavedSentenceCard) — blows
@@ -31,11 +32,10 @@ export function SavedSentenceFocusOverlay({
       if (event.key === "Escape") onClose();
     }
     window.addEventListener("keydown", handleKeyDown);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockBodyScroll();
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousOverflow;
+      unlock();
     };
   }, [onClose]);
 

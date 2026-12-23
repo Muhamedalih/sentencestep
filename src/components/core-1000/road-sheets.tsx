@@ -4,11 +4,13 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
+import { useUpgradeSwap } from "@/components/billing/use-upgrade-swap";
 import { MapIcon } from "@/components/home-maps/icons";
 import path from "@/components/home-maps/words-path.module.css";
 import { useLocale } from "@/components/providers/locale-provider";
 import { StagePartArt } from "@/components/words/word-cover-scenes-stages";
 import { loadCoreWordClipsAction } from "@/lib/core-1000/audio-action";
+import { upgradePhase } from "@/lib/billing/upgrade-swap";
 import { freeStrings } from "@/lib/core-1000/free-strings";
 import { setHref, type CorePart, type CoreWord } from "@/lib/core-1000/model";
 import type { RoadPlace } from "@/lib/core-1000/one-road";
@@ -36,6 +38,7 @@ function Sheet({
   const { locale } = useLocale();
   const s = wordsPathStrings(locale);
   const close = useRef<HTMLButtonElement>(null);
+  const swap = useUpgradeSwap(onClose);
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
@@ -44,7 +47,8 @@ function Sheet({
     document.addEventListener("keydown", key);
     return () => {
       document.removeEventListener("keydown", key);
-      before?.focus?.({ preventScroll: true });
+      // The upgrade pop-up took this sheet's place: the focus is its own now.
+      if (upgradePhase() !== "open") before?.focus?.({ preventScroll: true });
     };
     // Opened afresh for every place.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -53,9 +57,10 @@ function Sheet({
   return (
     <>
       <LockBodyScroll />
-      <div className={path.veil} onClick={onClose} aria-hidden="true" />
+      <div className={path.veil} data-swap={swap} onClick={onClose} aria-hidden="true" />
       <div
         className={path.sheet}
+        data-swap={swap}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -171,7 +176,7 @@ export function SetSheet({
         : free.stage === set.stage
           ? f.whyOpen(free.stage)
           : f.used(set.stage, free.stage);
-    buttons = link("/upgrade", "violet", f.unlock);
+    buttons = link("/upgrade", "blue", f.unlock);
   } else if (state === "skip") {
     note = r.skipNote;
     buttons = link(setHref(set), "blue", r.study);
@@ -251,7 +256,7 @@ export function PartListSheet({
         <SheetWords words={words} ticked={studied} />
       </div>
       {locked && (
-        <Link href="/upgrade" prefetch={false} className={path.btn} data-tone="violet">
+        <Link href="/upgrade" prefetch={false} className={path.btn} data-tone="blue">
           {freeStrings(locale).unlock}
         </Link>
       )}

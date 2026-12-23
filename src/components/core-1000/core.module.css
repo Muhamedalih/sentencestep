@@ -468,6 +468,42 @@
   max-height: 92svh;
   overflow-y: auto;
 }
+/* The Premium button was pressed (useUpgradeSwap): it stays down until the upgrade pop-up is ready, then
+   the sheet shrinks away in the same moment the pop-up grows (.upgrade-grow). */
+.sheet[data-swap="wait"] .btn[href^="/upgrade"] {
+  transform: translateY(2px);
+  opacity: 0.75;
+}
+.sheet[data-swap="leave"] {
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  animation: shrink 0.2s cubic-bezier(0.4, 0, 0.9, 0.6) forwards;
+}
+.veil[data-swap="leave"] {
+  pointer-events: none;
+  animation: clear 0.24s ease-in forwards;
+}
+@keyframes shrink {
+  75%,
+  to {
+    opacity: 0;
+  }
+  to {
+    transform: translateY(10%) scale(0.6);
+  }
+}
+@keyframes clear {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .veil[data-swap="leave"],
+  .sheet[data-swap="leave"] {
+    animation: none;
+    opacity: 0;
+  }
+}
 .grab {
   width: 40px;
   height: 5px;

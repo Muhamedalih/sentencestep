@@ -35,6 +35,7 @@ import {
   reminderTimeAt,
   suggestedReminders,
 } from "@/lib/session-end/reminder";
+import { lockBodyScroll } from "@/lib/ui/scroll-lock";
 import { cn } from "@/lib/utils";
 
 /**
@@ -116,11 +117,7 @@ function Overlay({
   );
   useEffect(() => {
     setMounted(true);
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = overflow;
-    };
+    return lockBodyScroll();
   }, []);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

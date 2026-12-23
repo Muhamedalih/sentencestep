@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
+import { useUpgradeSwap } from "@/components/billing/use-upgrade-swap";
 import { useLocale } from "@/components/providers/locale-provider";
 import { CORE_TWIN_TOPICS } from "@/data/word-lists/core-1000-map";
+import { upgradePhase } from "@/lib/billing/upgrade-swap";
 import { loadCoreWordClipsAction } from "@/lib/core-1000/audio-action";
 import {
   fromTopic,
@@ -57,6 +59,7 @@ export function CoreSheet({
   const ar = locale === "ar";
   const { ready, meaningOf, dir } = useCoreMeanings();
   const close = useRef<HTMLButtonElement>(null);
+  const swap = useUpgradeSwap(onClose);
   const [clips, setClips] = useState<Record<string, string>>({});
   const { set, state, fresh } = view;
 
@@ -77,7 +80,8 @@ export function CoreSheet({
     document.addEventListener("keydown", key);
     return () => {
       document.removeEventListener("keydown", key);
-      before?.focus?.({ preventScroll: true });
+      // The upgrade pop-up took this sheet's place: the focus is its own now.
+      if (upgradePhase() !== "open") before?.focus?.({ preventScroll: true });
     };
     // Opened afresh for every set.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -112,9 +116,10 @@ export function CoreSheet({
   return (
     <div className={styles.root}>
       <LockBodyScroll />
-      <div className={styles.veil} onClick={onClose} aria-hidden="true" />
+      <div className={styles.veil} data-swap={swap} onClick={onClose} aria-hidden="true" />
       <div
         className={styles.sheet}
+        data-swap={swap}
         role="dialog"
         aria-modal="true"
         aria-label={s.sheetTitle(set.stage, set.part, set.n)}

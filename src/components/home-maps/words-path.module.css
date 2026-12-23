@@ -423,6 +423,55 @@
     transform: translateY(100%);
   }
 }
+/* The Premium button was pressed (useUpgradeSwap): it stays down with a small ring while the upgrade
+   pop-up is read, then the sheet shrinks away in the same moment the pop-up grows (.upgrade-grow). */
+.sheet[data-swap="wait"] .btn[href^="/upgrade"] {
+  position: relative;
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.sheet[data-swap="wait"] .btn[href^="/upgrade"]::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 18px;
+  top: calc(50% - 9px);
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation:
+    fade 0.2s 0.2s ease-out backwards,
+    turn 0.7s linear infinite;
+}
+.sheet[data-swap="leave"] {
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  animation: shrink 0.2s cubic-bezier(0.4, 0, 0.9, 0.6) forwards;
+}
+.veil[data-swap="leave"] {
+  pointer-events: none;
+  animation: clear 0.24s ease-in forwards;
+}
+@keyframes shrink {
+  75%,
+  to {
+    opacity: 0;
+  }
+  to {
+    transform: translateY(10%) scale(0.6);
+  }
+}
+@keyframes clear {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
 .grab {
   display: block;
   width: 40px;
@@ -632,11 +681,6 @@
   color: #fff;
   box-shadow: 0 4px 0 #23703c;
 }
-.btn[data-tone="violet"] {
-  background: #a596ff;
-  color: #1a1530;
-  box-shadow: 0 4px 0 #6a5cc0;
-}
 .btn[data-tone="outline"] {
   border: 2px solid var(--lu-dim, #33363e);
   font-weight: 700;
@@ -662,6 +706,11 @@
   .sheet,
   .words [data-wait] {
     animation: none;
+  }
+  .veil[data-swap="leave"],
+  .sheet[data-swap="leave"] {
+    animation: none;
+    opacity: 0;
   }
   .node {
     transition: none;
