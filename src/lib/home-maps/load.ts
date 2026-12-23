@@ -98,6 +98,7 @@ export async function loadSeriesMap(args: {
             number: index + 1,
             passageId,
             title: args.locale === "ar" ? card.titleAr : card.title,
+            titleEn: card.title,
             isFree: card.isFree,
             done: finished.has(passageId),
           },

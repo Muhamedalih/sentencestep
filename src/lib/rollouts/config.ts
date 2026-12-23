@@ -229,6 +229,15 @@ export function withRolloutDependencies(
       access.wordsOneRoad &&
       access.core1000 &&
       access.wordLadder,
+    phoneVisual:
+      access.phoneVisual &&
+      access.mobilePath &&
+      access.phoneTwoMaps &&
+      access.phoneStoriesTab &&
+      access.wordsPage &&
+      access.wordsOneRoad &&
+      access.core1000 &&
+      access.wordLadder,
     levelTest: access.levelTest && access.wordsOneRoad && access.core1000 && access.wordLadder,
     wordsReview:
       access.wordsReview &&

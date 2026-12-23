@@ -81,7 +81,7 @@ export function StoryHeaderRow({
           </button>
         )}
         {storyTimeRemainingLabel && <span className="text-foreground/30">·</span>}
-        {storyTimeRemainingLabel && <span>{storyTimeRemainingLabel}</span>}
+        {storyTimeRemainingLabel && <span data-own-dir="">{storyTimeRemainingLabel}</span>}
       </div>
     </div>
   );

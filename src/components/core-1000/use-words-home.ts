@@ -24,9 +24,12 @@ export function useWide(): boolean {
 
 export const DESK_HREF = "/learn/word-lists";
 
-/** Where a round leads back to: the road on the phone's Home or, on a laptop that has one, the words page. */
+/**
+ * Where a round leads back to: the road on the phone's Home or, on a laptop that has one (wordsDesk) and
+ * on a phone whose words have their own tab (phoneVisual), the words page.
+ */
 export function useWordsHome(): string {
   const { rollouts } = useFeatures();
   const wide = useWide();
-  return rollouts.wordsDesk && wide ? DESK_HREF : "/learn?map=words";
+  return (wide ? rollouts.wordsDesk : rollouts.phoneVisual) ? DESK_HREF : "/learn?map=words";
 }

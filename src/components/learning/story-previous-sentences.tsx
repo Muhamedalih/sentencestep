@@ -309,6 +309,7 @@ export function StoryPreviousSentences({
                     </div>
                     <span
                       className="text-foreground/45 line-clamp-2 pl-6 text-sm leading-snug"
+                      data-own-dir=""
                       dir={dir}
                     >
                       {sentence.translation}

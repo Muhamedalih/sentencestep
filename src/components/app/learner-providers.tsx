@@ -15,6 +15,7 @@ import { GoldStarsStyle } from "@/components/layout/gold-stars-style";
 import { IrisStyle } from "@/components/layout/iris-style";
 import { LightUiStyle } from "@/components/layout/light-ui-style";
 import { SparkStyle } from "@/components/layout/spark-style";
+import { PhoneVisualStyle } from "@/components/phone-visual/style";
 import { AppleFeelStyle } from "@/components/layout/apple-feel-style";
 import { MicroMotionStyle } from "@/components/layout/micro-motion-style";
 import { TabGlide } from "@/components/app/tab-glide";
@@ -132,6 +133,8 @@ export async function LearnerProviders({
       {features.rollouts.goldStars && <GoldStarsStyle />}
       {/* After GoldStarsStyle: the spark identity's pink accent and logo. */}
       {features.rollouts.sparkIdentity && <SparkStyle />}
+      {/* The phone look of the 2026-12-23 mock-up: Cairo for Arabic text, and two text-direction fixes. */}
+      {features.rollouts.phoneVisual && <PhoneVisualStyle />}
       <AuthUserProvider
         userId={user?.id ?? null}
         coreLevel={user?.coreLevel ?? null}

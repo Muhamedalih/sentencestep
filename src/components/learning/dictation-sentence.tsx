@@ -934,6 +934,7 @@ export function DictationSentence({
 
       <p
         className="border-border/60 rounded-xl border border-dashed px-4 py-3 text-lg text-[var(--lesson-subtitle)] select-none"
+        data-own-dir=""
         dir={dir}
       >
         {supportText}
@@ -1001,6 +1002,7 @@ export function DictationSentence({
 
       <p
         className="border-border/60 rounded-xl border border-dashed px-4 py-3 text-lg text-[var(--lesson-subtitle)] select-none"
+        data-own-dir=""
         dir={dir}
       >
         {supportText}

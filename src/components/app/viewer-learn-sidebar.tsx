@@ -40,6 +40,7 @@ export async function ViewerLearnSidebar() {
       wordsHub={features.rollouts.wordsPage}
       wordsSecond={features.rollouts.wordsDesk}
       storiesFirst={features.rollouts.todayTidy}
+      phoneVisual={features.rollouts.phoneVisual}
     />
   );
 }

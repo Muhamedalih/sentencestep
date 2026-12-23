@@ -67,7 +67,9 @@ export function CoreSetRound({
   // On a laptop with the words page of its own (permission wordsDesk) it leads back there.
   const wide = useWide();
   const roadHref = toMap
-    ? "/learn?map=words"
+    ? rollouts.phoneVisual
+      ? DESK_HREF
+      : "/learn?map=words"
     : rollouts.wordsDesk && wide
       ? DESK_HREF
       : stageHref(stageNumber);

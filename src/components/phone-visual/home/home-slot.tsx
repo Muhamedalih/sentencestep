@@ -1,0 +1,81 @@
+import { Suspense, type ReactNode } from "react";
+
+import { TasksBox } from "@/components/home-cards/tasks-box";
+import type { HomeEngagementStream } from "@/lib/features/home-engagement";
+import type { SeriesMapData } from "@/lib/home-maps/load";
+import type { WordGroupSummary } from "@/types/word-lists";
+
+import styles from "./home.module.css";
+import { PhoneHome } from "./phone-home";
+
+async function Loaded({
+  stream,
+  map,
+  groups,
+  isPremiumUser,
+  story,
+  toWords,
+}: {
+  stream: HomeEngagementStream;
+  map: Promise<SeriesMapData>;
+  groups: WordGroupSummary[];
+  isPremiumUser: boolean;
+  story: { id: string; title: string } | null;
+  toWords: boolean;
+}) {
+  const [quests, streak, data] = await Promise.all([stream.quests, stream.streak, map]);
+  const hasDay = Boolean(quests?.quests.some((quest) => quest.today));
+  return (
+    <>
+      {/* A day without Today's tasks keeps the usual tasks box, so the day is never missing. */}
+      {!hasDay && (
+        <div className="px-3.5">
+          <TasksBox today={stream.todayISO} quests={quests} streak={streak} />
+        </div>
+      )}
+      <PhoneHome
+        quests={hasDay ? quests : null}
+        data={data}
+        groups={groups}
+        isPremiumUser={isPremiumUser}
+        story={story}
+        dayKey={stream.todayISO}
+        toWords={toWords}
+      />
+    </>
+  );
+}
+
+/** The server half of the phone's Home (permission phoneVisual); below 768px only. */
+export function PhoneHomeSlot({
+  banners,
+  footer,
+  ...rest
+}: {
+  stream: HomeEngagementStream;
+  map: Promise<SeriesMapData>;
+  groups: WordGroupSummary[];
+  isPremiumUser: boolean;
+  story: { id: string; title: string } | null;
+  /** The address asked for the words map (?map=words), which has its own tab now. */
+  toWords: boolean;
+  banners?: ReactNode;
+  footer?: ReactNode;
+}) {
+  return (
+    <>
+      <div className="px-3.5">{banners}</div>
+      <Suspense
+        fallback={
+          <div aria-hidden="true">
+            <div className={`${styles.today} ${styles.waiting}`} />
+            <div className={styles.box} />
+          </div>
+        }
+      >
+        <Loaded {...rest} />
+      </Suspense>
+      <div className="px-3.5 pb-6">{footer}</div>
+    </>
+  );
+}

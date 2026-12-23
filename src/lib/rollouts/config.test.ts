@@ -287,6 +287,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     wordsReview: false,
     wordsFreeStart: false,
     wordsDesk: false,
+    phoneVisual: false,
     levelTest: false,
     storiesOrder: false,
     firstVisit: false,
@@ -567,6 +568,23 @@ test("the laptop's words page needs the words page and the road: Admins only by 
     assert.equal(withRolloutDependencies({ ...open, [closed]: false }).wordsDesk, false, closed);
   }
   assert.equal(evaluateRollouts(defaultRolloutConfig(), learner).wordsDesk, false);
+});
+
+test("the phone's new look needs the phone bar, the two maps and the words road: Admins only by default", () => {
+  const open = evaluateRollouts(defaultRolloutConfig(), admin);
+  assert.equal(withRolloutDependencies(open).phoneVisual, true);
+  for (const closed of [
+    "mobilePath",
+    "phoneTwoMaps",
+    "phoneStoriesTab",
+    "wordsPage",
+    "wordsOneRoad",
+    "core1000",
+    "wordLadder",
+  ] as const) {
+    assert.equal(withRolloutDependencies({ ...open, [closed]: false }).phoneVisual, false, closed);
+  }
+  assert.equal(evaluateRollouts(defaultRolloutConfig(), learner).phoneVisual, false);
 });
 
 test("the level test needs the words road and its rounds: Admins only by default", () => {

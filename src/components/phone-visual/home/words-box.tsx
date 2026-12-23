@@ -1,0 +1,338 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+
+import { say } from "@/components/core-1000/core-sheet";
+import { Emblem } from "@/components/core-1000/desk/emblem";
+import { PlayIcon } from "@/components/core-1000/desk/icons";
+import { useAttemptLog } from "@/components/core-1000/use-attempt-log";
+import { useCoreProgress } from "@/components/core-1000/use-core-progress";
+import { DESK_HREF } from "@/components/core-1000/use-words-home";
+import { useAccountCoreFree } from "@/components/providers/auth-user-provider";
+import { useLocale } from "@/components/providers/locale-provider";
+import { loadHomeWordsAction } from "@/lib/core-1000/desk-actions";
+import type { HomeQuestion, HomeWords } from "@/lib/core-1000/desk-day";
+import { CORE, CORE_SET_SIZE, knownCoreWords, setHref, type CoreSet } from "@/lib/core-1000/model";
+import { learnedOnRoad, placeNow } from "@/lib/core-1000/one-road";
+import { phoneVisualStrings, type PhoneVisualStrings } from "@/lib/phone-visual/strings";
+import { recordBankWordAction } from "@/lib/word-bank/actions";
+import type { WordGroupSummary } from "@/types/word-lists";
+
+import { PvIcon } from "../icons";
+import { pv } from "../ui";
+import styles from "./home.module.css";
+
+/** How long a right answer stays before the next card; a wrong one stays until the learner says so. */
+const RIGHT_MS = 560;
+const WRONG_MS = 420;
+const LEAVE_MS = 200;
+
+/** The word inside its sentence, marked; the sentence alone when it stands there in another form. */
+function Marked({ sentence, word }: { sentence: string; word: string }) {
+  const at = sentence.toLowerCase().search(new RegExp(`\\b${word.toLowerCase()}`));
+  if (at < 0) return <>{sentence}</>;
+  const end = at + (sentence.slice(at).match(/^[\p{L}'-]+/u)?.[0].length ?? word.length);
+  return (
+    <>
+      {sentence.slice(0, at)}
+      <mark>{sentence.slice(at, end)}</mark>
+      {sentence.slice(end)}
+    </>
+  );
+}
+
+/**
+ * The words box of the phone's Home (permission phoneVisual): the words due for review are asked right
+ * there. A right answer brings the next card; after a wrong one the right meaning and a sentence stay
+ * until the learner taps. Then it shows the next five words of the road, quietly until the day's own
+ * tasks are done (`lead`). Answers are saved as in the laptop's box (HomeWordsBox).
+ */
+export function PhoneWordsBox({
+  groups,
+  isPremiumUser,
+  lead,
+  onReady,
+}: {
+  groups: readonly WordGroupSummary[];
+  isPremiumUser: boolean;
+  /** The day's tasks are done: this box's button is the page's bright one. */
+  lead: boolean;
+  /** Called once this box has a step of its own waiting (nothing left to review, no new words yet today). */
+  onReady: () => void;
+}) {
+  const { locale } = useLocale();
+  const s = phoneVisualStrings(locale).box;
+  const { isLoaded, known, completed } = useCoreProgress({ fromSession: true });
+  const learned = useMemo(
+    () => learnedOnRoad(completed, knownCoreWords(completed, 0), groups),
+    [completed, groups],
+  );
+  // Undefined until the server answers; null when this learner has no review.
+  const [day, setDay] = useState<HomeWords | null | undefined>(undefined);
+  const [at, setAt] = useState(0);
+  useEffect(() => {
+    let live = true;
+    void loadHomeWordsAction()
+      .catch(() => null)
+      .then((found) => live && setDay(found));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const loaded = isLoaded && day !== undefined;
+  const question = day?.questions[at] ?? null;
+  const mine = placeNow(known);
+  // Today's five new words are learned: the box only shows the way, and is not the page's next thing.
+  const learnedToday = (day?.met ?? 0) >= CORE_SET_SIZE;
+  const waiting = loaded && !question && mine !== null && !learnedToday;
+  useEffect(() => {
+    if (waiting) onReady();
+  }, [waiting, onReady]);
+
+  if (!loaded) return <section className={styles.box} aria-label={s.label} aria-busy="true" />;
+  return (
+    <section className={styles.box} aria-label={s.label}>
+      {question && day ? (
+        <>
+          <Head title={s.ask} learned={learned} s={s} />
+          <Question
+            key={question.id}
+            question={question}
+            todayISO={day.todayISO}
+            onNext={() => setAt((was) => was + 1)}
+            s={s}
+          />
+          <div
+            className={styles.dots}
+            role="img"
+            aria-label={s.progress(day.done + at, day.done + day.questions.length)}
+          >
+            {Array.from({ length: day.done + day.questions.length }, (_, index) => (
+              <i key={index} data-on={index < day.done + at ? "" : undefined} />
+            ))}
+          </div>
+        </>
+      ) : (
+        <Next
+          mine={mine}
+          kept={day && !learnedToday ? day.done + day.questions.length : 0}
+          learned={learned}
+          isPremiumUser={isPremiumUser}
+          lead={lead && waiting}
+          onlyRoad={learnedToday}
+          s={s}
+        />
+      )}
+    </section>
+  );
+}
+
+function Head({
+  title,
+  learned,
+  s,
+}: {
+  title: string;
+  learned: number;
+  s: PhoneVisualStrings["box"];
+}) {
+  return (
+    <div className={styles.head}>
+      <b dir="auto">{title}</b>
+      <Link href={DESK_HREF} prefetch={false}>
+        <span dir="auto">{s.count(learned)}</span>
+        <PvIcon name="right" size={16} width={2.4} />
+      </Link>
+    </div>
+  );
+}
+
+function Question({
+  question,
+  todayISO,
+  onNext,
+  s,
+}: {
+  question: HomeQuestion;
+  todayISO: string;
+  onNext: () => void;
+  s: PhoneVisualStrings["box"];
+}) {
+  const { note } = useAttemptLog("review");
+  const [answer, setAnswer] = useState<string | null>(null);
+  /** After a wrong answer: the word with its sentence, and «Got it». */
+  const [shown, setShown] = useState(false);
+  const [gone, setGone] = useState(false);
+  const timers = useRef<number[]>([]);
+  useEffect(() => {
+    const pending = timers.current;
+    return () => pending.forEach((timer) => window.clearTimeout(timer));
+  }, []);
+  const right = answer === question.term;
+
+  const leave = () => {
+    if (gone) return;
+    setGone(true);
+    timers.current.push(window.setTimeout(onNext, LEAVE_MS));
+  };
+  const pick = (option: string) => {
+    if (answer !== null) return;
+    const ok = option === question.term;
+    setAnswer(option);
+    note(ok, question.id, "meaning");
+    // Only the meaning is asked here, not the spelling, so a right answer counts as a helped one.
+    void recordBankWordAction({
+      word: question.word,
+      outcome: ok ? "assisted" : "missed",
+      todayISO,
+      source: "lesson",
+      lessonId: `wordlist:${question.topicId}`,
+      lessonTitle: question.topicTitle,
+      ar: question.term || undefined,
+      homeSentence: question.sentence,
+    }).catch(() => undefined);
+    timers.current.push(
+      window.setTimeout(ok ? leave : () => setShown(true), ok ? RIGHT_MS : WRONG_MS),
+    );
+  };
+
+  return (
+    <>
+      <div
+        className={styles.card}
+        data-gone={gone ? "" : undefined}
+        data-sentence={shown ? "" : undefined}
+        dir="ltr"
+      >
+        <div>
+          <b data-long={question.word.length > 11 ? "" : undefined}>{question.word}</b>
+          {shown && question.sentence && (
+            <p>
+              <Marked sentence={question.sentence} word={question.word} />
+            </p>
+          )}
+        </div>
+        <button
+          type="button"
+          aria-label={s.listen(question.word)}
+          onClick={() => say(question.word, question.audioUrl ?? undefined)}
+        >
+          <PvIcon name="sound" size={21} width={1.9} />
+        </button>
+      </div>
+      {shown ? (
+        <div className={styles.answers} data-two="">
+          <span data-r="right" data-long={question.term.length > 12 ? "" : undefined}>
+            <PvIcon name="tick" size={18} width={3.2} />
+            <bdi>{question.term}</bdi>
+          </span>
+          <button type="button" onClick={leave}>
+            <span dir="auto">{s.gotIt}</span>
+          </button>
+        </div>
+      ) : (
+        <div className={styles.answers}>
+          {question.options.map((option, index) => (
+            <button
+              key={index}
+              type="button"
+              dir="auto"
+              aria-disabled={answer !== null}
+              data-long={option.length > 10 ? "" : undefined}
+              data-r={
+                answer === null
+                  ? undefined
+                  : option === question.term
+                    ? "right"
+                    : option === answer
+                      ? "wrong"
+                      : undefined
+              }
+              onClick={() => pick(option)}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
+      )}
+      <span className="sr-only" role="status">
+        {answer === null ? "" : right ? s.right : s.wrong(question.term)}
+      </span>
+    </>
+  );
+}
+
+/** After the review: the next five words of the road, with their part's drawing. */
+function Next({
+  mine,
+  kept,
+  learned,
+  isPremiumUser,
+  lead,
+  onlyRoad,
+  s,
+}: {
+  mine: CoreSet | null;
+  kept: number;
+  learned: number;
+  isPremiumUser: boolean;
+  lead: boolean;
+  /** The day's new words are learned: the button opens the road instead of five more. */
+  onlyRoad: boolean;
+  s: PhoneVisualStrings["box"];
+}) {
+  const { locale } = useLocale();
+  const accountFree = useAccountCoreFree();
+  const quiet = lead ? undefined : "";
+  if (!mine)
+    return (
+      <>
+        <Head title={s.allDone} learned={learned} s={s} />
+        <div className={styles.next} style={{ gridTemplateColumns: "1fr" }}>
+          <p className={pv.ar}>{s.allDoneNote}</p>
+        </div>
+        <Link
+          href={DESK_HREF}
+          prefetch={false}
+          className={`${pv.btn} ${styles.go}`}
+          data-wide=""
+          data-quiet={quiet}
+        >
+          <span dir="auto">{s.open}</span>
+        </Link>
+      </>
+    );
+  const stage = CORE[mine.stage - 1]!;
+  const part = stage.parts[mine.part - 1]!;
+  const premium = !stage.free && !isPremiumUser;
+  const free = premium && accountFree === mine.stage && mine.part === 1 && mine.n === 1;
+  const locked = premium && !free;
+  const toRoad = locked || onlyRoad;
+  const fresh = learned === 0 && mine.stage === 1 && mine.part === 1 && mine.n === 1;
+  return (
+    <>
+      <Head title={kept > 0 ? s.kept(kept) : fresh ? s.first : s.next} learned={learned} s={s} />
+      <div className={styles.next}>
+        <div>
+          <h3 dir="ltr">{part.title}</h3>
+          <p className={pv.ar}>{s.sub(locale === "ar" ? part.titleAr : "", mine.words.length)}</p>
+        </div>
+        <svg viewBox="32 -10 336 336" aria-hidden="true">
+          <Emblem stage={mine.stage} part={mine.part} transform="" />
+        </svg>
+      </div>
+      <Link
+        href={toRoad ? DESK_HREF : setHref(mine)}
+        prefetch={false}
+        className={`${pv.btn} ${styles.go}`}
+        data-wide=""
+        data-quiet={quiet}
+      >
+        {!toRoad && <PlayIcon />}
+        <span dir="auto">{toRoad ? s.open : fresh ? s.goFirst : free ? s.goFree : s.goNew}</span>
+      </Link>
+    </>
+  );
+}

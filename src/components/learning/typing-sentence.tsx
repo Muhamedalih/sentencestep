@@ -467,7 +467,11 @@ export function TypingSentence({
             />
           </div>
         </div>
-        <p className="mt-4 text-lg text-[var(--lesson-subtitle)] select-none" dir={dir}>
+        <p
+          data-own-dir=""
+          className="mt-4 text-lg text-[var(--lesson-subtitle)] select-none"
+          dir={dir}
+        >
           {supportText}
         </p>
       </ConversationBubble>
@@ -571,6 +575,7 @@ export function TypingSentence({
             true,
           )}
           <p
+            data-own-dir=""
             className="mt-6 text-xl text-[var(--lesson-subtitle)] select-none sm:text-2xl"
             dir={dir}
           >
@@ -651,7 +656,11 @@ export function TypingSentence({
           ),
           true,
         )}
-        <p className="mt-6 text-lg text-[var(--lesson-subtitle)] select-none" dir={dir}>
+        <p
+          data-own-dir=""
+          className="mt-6 text-lg text-[var(--lesson-subtitle)] select-none"
+          dir={dir}
+        >
           {supportText}
         </p>
         {belowTranslation}
