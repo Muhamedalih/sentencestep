@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useId } from "react";
+import { useEffect, useId, type CSSProperties } from "react";
 
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import core from "@/components/core-1000/core.module.css";
+import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { MapIcon } from "@/components/home-maps/icons";
 import { useLocale } from "@/components/providers/locale-provider";
 import { SPARK_DEEP, SPARK_PINK, SPARK_SOFT } from "@/components/spark/geometry";
 import type { RoadBox } from "@/lib/core-1000/one-road";
-import { cefrLevelCode } from "@/lib/levels";
-import { LEVELS } from "@/lib/road-jump/place";
-import { jumpStrings } from "@/lib/road-jump/strings";
+import { roadLevelCode } from "@/lib/levels";
+import { levelAfter } from "@/lib/road-jump/place";
+import { jumpStrings, levelName } from "@/lib/road-jump/strings";
 
 import { Spark, SparkAlone, SparkFill } from "./climb";
 import jump from "./jump.module.css";
@@ -37,14 +38,19 @@ export function NewRoadSheet({
   const { locale } = useLocale();
   const j = jumpStrings(locale);
   const id = `nr${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const code = cefrLevelCode(level);
+  const code = roadLevelCode(level);
   const title = j.backSheetTitle(code);
   useEffect(() => {
     const key = (event: KeyboardEvent) => event.key === "Escape" && onStart();
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
   }, [onStart]);
-  const heights = [84, 56, 28];
+  const wordsRoad = useWordsRoad();
+  const { levels } = wordsRoad;
+  const above = levelAfter(level, wordsRoad);
+  // The steps fill the same picture, however many the levels are.
+  const wide = 300 / levels.length;
+  const heights = levels.map((_level, i) => 84 - (56 * i) / (levels.length - 1));
   const z = 0.65;
   return (
     <div className={core.root} data-new-road="">
@@ -67,28 +73,28 @@ export function NewRoadSheet({
               <stop offset="1" stopColor={SPARK_SOFT} />
             </linearGradient>
           </defs>
-          {LEVELS.map((box, i) => {
+          {levels.map((box, i) => {
             const y = heights[i]!;
             const on = box === level;
             return (
               <g key={box} data-on={on ? "" : undefined}>
                 <rect
-                  x={6 + i * 98}
+                  x={3 + i * wide}
                   y={y}
-                  width={92}
+                  width={wide - 6}
                   height={126 - y}
                   rx={12}
                   style={on ? { fill: `url(#${id}p)` } : undefined}
                 />
-                <text x={52 + i * 98} y={118}>
-                  {cefrLevelCode(box)}
+                <text x={wide / 2 + i * wide} y={118}>
+                  {roadLevelCode(box)}
                 </text>
               </g>
             );
           })}
           <g className={styles.wait}>
             <g
-              transform={`translate(${52 + (level - 1) * 98 - 60 * z} ${heights[level - 1]! - 108 * z}) scale(${z})`}
+              transform={`translate(${wide / 2 + (level - 1) * wide - 60 * z} ${heights[level - 1]! - 108 * z}) scale(${z})`}
             >
               <Spark fill={`url(#${id})`} face="idle" shape="front" />
             </g>
@@ -116,11 +122,7 @@ export function NewRoadSheet({
         {onJump && (
           <button type="button" className={core.btn} data-tone="q" data-jump="" onClick={onJump}>
             <span>
-              <WithLevels
-                text={
-                  level < 3 ? j.mastered(cefrLevelCode((level + 1) as RoadBox)) : j.masteredLast
-                }
-              />
+              <WithLevels text={above ? j.mastered(roadLevelCode(above)) : j.masteredLast} />
             </span>
           </button>
         )}
@@ -130,10 +132,11 @@ export function NewRoadSheet({
 }
 
 /** A level is finished: from now on the words open on the next one. */
-export function LevelDone({ level, onClose }: { level: 1 | 2; onClose: () => void }) {
+export function LevelDone({ level, onClose }: { level: RoadBox; onClose: () => void }) {
   const { locale } = useLocale();
   const j = jumpStrings(locale);
-  const [done, next] = [cefrLevelCode(level), cefrLevelCode((level + 1) as RoadBox)];
+  const { levels } = useWordsRoad();
+  const [done, next] = [roadLevelCode(level), roadLevelCode((level + 1) as RoadBox)];
   useEffect(() => {
     const key = (event: KeyboardEvent) => event.key === "Escape" && onClose();
     document.addEventListener("keydown", key);
@@ -160,14 +163,14 @@ export function LevelDone({ level, onClose }: { level: 1 | 2; onClose: () => voi
           <p>
             <WithLevels text={j.levelDoneNote(next, done)} />
           </p>
-          <div className={jump.three}>
-            {LEVELS.map((box) => (
+          <div className={jump.three} style={{ "--levels": levels.length } as CSSProperties}>
+            {levels.map((box) => (
               <span
                 key={box}
                 data-s={box <= level ? "done" : box === level + 1 ? "now" : undefined}
               >
-                <b>{cefrLevelCode(box)}</b>
-                {j.levelNames[box]}
+                <b>{roadLevelCode(box)}</b>
+                {levelName(j, box, levels.length)}
               </span>
             ))}
           </div>

@@ -1,4 +1,4 @@
-import { CORE, type CoreSet } from "@/lib/core-1000/model";
+import type { CoreSet, WordsRoad } from "@/lib/core-1000/model";
 import type { ReviewCardWord } from "@/lib/word-bank/review-types";
 
 /**
@@ -58,18 +58,19 @@ export interface DeskPlan<Stop> {
   at: number;
 }
 
-const ORDER: ReadonlyMap<CoreSet, number> = new Map(
-  CORE.flatMap((stage) => stage.parts.flatMap((part) => part.sets)).map((set, i) => [set, i]),
-);
+/** Every set of a road, in order. */
+const setsOf = (road: WordsRoad): CoreSet[] =>
+  road.stages.flatMap((stage) => stage.parts.flatMap((part) => part.sets));
 
 /** The sets learned today, in road order: every word learned, and at least two of them first met today. */
 export function setsLearnedToday(
   metToday: readonly string[],
   studied: ReadonlySet<string>,
+  road: WordsRoad,
 ): CoreSet[] {
   if (metToday.length < 2) return [];
   const met = new Set(metToday);
-  return [...ORDER.keys()].filter(
+  return setsOf(road).filter(
     (set) =>
       set.words.filter((word) => met.has(word.word.toLowerCase())).length >= 2 &&
       set.words.every((word) => studied.has(word.id)),
@@ -82,6 +83,7 @@ export function deskPlan<Stop extends { state: string }>({
   studied,
   stopAfter,
   locked,
+  road,
 }: {
   day: DeskDay | null;
   /** The learner's place: the first set with a word still to learn. */
@@ -91,6 +93,8 @@ export function deskPlan<Stop extends { state: string }>({
   /** The grammar stop standing right after a set. */
   stopAfter: (set: CoreSet) => Stop | null;
   locked: (set: CoreSet) => boolean;
+  /** The road this learner is on: nothing after its last set is planned. */
+  road: WordsRoad;
 }): DeskPlan<Stop> {
   const steps: DeskStep<Stop>[] = [];
   if (day?.review && (day.review.words.length > 0 || day.review.reviewed > 0))
@@ -99,7 +103,7 @@ export function deskPlan<Stop extends { state: string }>({
       done: day.review.words.length === 0 || day.review.reviewed >= DESK_REVIEW_SIZE,
     });
 
-  const learned = setsLearnedToday(day?.metToday ?? [], studied);
+  const learned = setsLearnedToday(day?.metToday ?? [], studied, road);
   const last = learned.at(-1) ?? null;
   const today = last ?? mine;
   if (today && !last && locked(today)) steps.push({ kind: "rest", done: false });
@@ -110,7 +114,7 @@ export function deskPlan<Stop extends { state: string }>({
     if (stop && stop.state !== "skipped" && (last === null || stop.state !== "off"))
       steps.push({ kind: "rule", done: stop.state === "done", stop });
     else {
-      const next = last ? mine : after(today);
+      const next = last ? mine : after(today, road);
       if (next && locked(next)) steps.push({ kind: "rest", done: false });
       else if (last && learned.length > 1) steps.push({ kind: "more", done: true, set: last });
       else if (next) steps.push({ kind: "more", done: false, set: next });
@@ -121,7 +125,8 @@ export function deskPlan<Stop extends { state: string }>({
 }
 
 /** The set that follows on the road, or null at its end. */
-function after(set: CoreSet): CoreSet | null {
-  const at = ORDER.get(set);
-  return at === undefined ? null : ([...ORDER.keys()][at + 1] ?? null);
+function after(set: CoreSet, road: WordsRoad): CoreSet | null {
+  const sets = setsOf(road);
+  const at = sets.indexOf(set);
+  return at < 0 ? null : (sets[at + 1] ?? null);
 }

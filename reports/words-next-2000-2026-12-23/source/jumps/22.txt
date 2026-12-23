@@ -1,0 +1,15 @@
+g|The statue is thought ___ in the third century.|to have been carved|to carve|يُعتقد أن التمثال نُحت في القرن الثالث.|is thought to have been + التصريف الثالث.
+g|It was the narrator ___ surprised me most.|who|which|كان الراوي هو من فاجأني أكثر.|It was + شخص + who.
+g|___ in 1890, the palace is now a museum.|Built|Building|القصر الذي بُني عام 1890 متحف الآن.|القصر مبنيّ لا بانٍ: Built.
+g|No sooner had the play begun ___ the lights went out.|than|when|ما إن بدأت المسرحية حتى انطفأت الأنوار.|No sooner ... than.
+g|She speaks French as ___ as a native.|fluently|fluent|تتحدث الفرنسية بطلاقة كأهلها.|لوصف speaks نستعمل الحال: fluently.
+g|The scandal made him ___ his fame.|lose|to lose|أفقدته الفضيحة شهرته.|بعد make someone يأتي الفعل بلا to.
+g|I'd sooner read the novel ___ watch the film.|than|to|أفضّل قراءة الرواية على مشاهدة الفيلم.|would sooner ... than.
+g|She is a poet ___ work is taught in schools.|whose|which|هي شاعرة تُدرَّس أعمالها في المدارس.|whose للملكية.
+t|The film is based on a true story.|الفيلم مبني على قصة حقيقية.|bases truth
+t|He inherited the house from his grandmother.|ورث البيت عن جدته.|inherit by
+t|The painting is worth more than the palace.|اللوحة أغلى من القصر.|worthy then
+t|She has a gift for telling stories.|لديها موهبة في رواية القصص.|tell to
+w|The critics praised the documentary.|أشاد النقاد بالفيلم الوثائقي.|criticize praising
+w|Every language has its own proverbs.|لكل لغة أمثالها الخاصة.|have it
+w|The rehearsal starts at seven.|يبدأ التدريب في السابعة.|start on

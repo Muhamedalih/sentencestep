@@ -11,6 +11,7 @@ import {
   reviewDay,
   type ReviewRow,
 } from "@/lib/word-bank/fsrs";
+import { LONG_ROAD, SHORT_ROAD } from "@/lib/core-1000/model";
 import { daysUntil } from "@/lib/word-bank/shelves";
 
 const DAY = "2026-12-01";
@@ -76,10 +77,13 @@ test("a word stable on the old schedule comes back instead of never", () => {
 });
 
 test("words are asked from their topic or from «الأساس»; story-only and German words are not", () => {
-  assert.equal(groupOfRow({ word: "week", lessonId: "wordlist:time" }), "time");
-  assert.equal(groupOfRow({ word: "keep", lessonId: "some-story" }), "core-01-1");
-  assert.equal(groupOfRow({ word: "zzyzx", lessonId: "some-story" }), null);
-  assert.equal(groupOfRow({ word: "hand", lessonId: "wordlist:de-body" }), null);
+  assert.equal(groupOfRow({ word: "week", lessonId: "wordlist:time" }, SHORT_ROAD), "time");
+  assert.equal(groupOfRow({ word: "keep", lessonId: "some-story" }, SHORT_ROAD), "core-01-1");
+  assert.equal(groupOfRow({ word: "zzyzx", lessonId: "some-story" }, SHORT_ROAD), null);
+  assert.equal(groupOfRow({ word: "hand", lessonId: "wordlist:de-body" }, SHORT_ROAD), null);
+  // A word of the new stages only where the longer road is open.
+  assert.equal(groupOfRow({ word: "resilient", lessonId: "some-story" }, SHORT_ROAD), null);
+  assert.equal(groupOfRow({ word: "resilient", lessonId: "some-story" }, LONG_ROAD), "core-26-1");
 });
 
 test("the day: due words weakest first, what was reviewed today, and the next day", () => {
@@ -101,6 +105,7 @@ test("the day: due words weakest first, what was reviewed today, and the next da
       make("call", { lastReviewedOn: today, firstSeenOn: today }),
     ],
     today,
+    SHORT_ROAD,
   );
   assert.deepEqual(
     day.due.map((item) => item.word),

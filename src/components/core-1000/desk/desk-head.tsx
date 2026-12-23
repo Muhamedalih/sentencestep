@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useCoreProgress } from "@/components/core-1000/use-core-progress";
+import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { deskStrings } from "@/lib/core-1000/desk-strings";
-import { CORE_STAGE_COUNT, currentStage, knownCoreWords } from "@/lib/core-1000/model";
+import { currentStage, knownCoreWords } from "@/lib/core-1000/model";
 import { learnedOnRoad } from "@/lib/core-1000/one-road";
 import type { WordGroupSummary } from "@/types/word-lists";
 
@@ -31,20 +32,21 @@ export function DeskHead({
 }) {
   const { locale } = useLocale();
   const s = deskStrings(locale);
+  const wordsRoad = useWordsRoad();
   const jumping = useFeatures().rollouts.wordsJumps;
   const { isLoaded, known, completed } = useCoreProgress({ fromSession: true });
   const { stage, going, learned } = useMemo(() => {
     const done = (group: WordGroupSummary) =>
       group.wordIds.reduce((n, id) => n + (completed.has(id) ? 1 : 0), 0);
     return {
-      stage: currentStage(known)?.n ?? CORE_STAGE_COUNT,
+      stage: currentStage(known, wordsRoad)?.n ?? wordsRoad.last,
       going: groups.filter((group) => {
         const n = done(group);
         return n > 0 && n < group.wordIds.length;
       }).length,
-      learned: learnedOnRoad(completed, knownCoreWords(completed, 0), groups),
+      learned: learnedOnRoad(completed, knownCoreWords(completed, 0, wordsRoad), groups, wordsRoad),
     };
-  }, [known, completed, groups]);
+  }, [known, completed, groups, wordsRoad]);
 
   return (
     <DeskHeadFrame
@@ -55,7 +57,7 @@ export function DeskHead({
         isLoaded
           ? {
               // Permission wordsJumps: the levels under it say where the learner is.
-              road: jumping ? undefined : `${stage}/${CORE_STAGE_COUNT}`,
+              road: jumping ? undefined : `${stage}/${wordsRoad.last}`,
               groups: going > 0 ? s.going(going) : undefined,
             }
           : undefined

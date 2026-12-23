@@ -5,15 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import type { StopState } from "@/components/home-maps/path-items";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
+import { knownCoreWords, type CorePart, type CoreStage } from "@/lib/core-1000/model";
 import {
-  CORE,
-  CORE_WORDS,
-  knownCoreWords,
-  type CorePart,
-  type CoreStage,
-} from "@/lib/core-1000/model";
-import {
-  BOX_STAGES,
   boxOfStage,
   layoutRoad,
   partPlaces,
@@ -21,8 +14,10 @@ import {
   roadStops,
   stationCounts,
   withCoreTwins,
+  wordsByTwin,
   type RoadPlace,
 } from "@/lib/core-1000/one-road";
+import { isLastOfLevel } from "@/lib/road-jump/place";
 import type { MapWordStops } from "@/lib/word-stops/load";
 import { readLocalStops, stopKey, type LocalStops } from "@/lib/word-stops/local";
 import type { WordGroupSummary } from "@/types/word-lists";
@@ -30,6 +25,7 @@ import type { WordGroupSummary } from "@/types/word-lists";
 import { useFreeStart } from "./free-start";
 import type { PartStop, PartTopic } from "./road-part";
 import { useCoreProgress } from "./use-core-progress";
+import { useWordsRoad } from "./use-words-road";
 
 export interface RoadPartPlan {
   part: CorePart;
@@ -43,8 +39,6 @@ export interface RoadStagePlan {
   parts: RoadPartPlan[];
 }
 
-const TWINS: ReadonlySet<string> = new Set(CORE_WORDS.flatMap((word) => word.twins));
-const SPELT: ReadonlySet<string> = new Set(CORE_WORDS.map((word) => word.word.toLowerCase()));
 /** A topic word's spelling, from its id («food-apple»). */
 const spelling = (group: WordGroupSummary, id: string) =>
   (id.startsWith(`${group.id}-`) ? id.slice(group.id.length + 1) : id).replace(/-/g, " ");
@@ -67,39 +61,45 @@ export function useRoad({
 }) {
   const { locale } = useLocale();
   const ar = locale === "ar";
+  const wordsRoad = useWordsRoad();
   const progress = useCoreProgress({ fromSession: true, level: startingLevel });
   const { isLoaded, known, local } = progress;
   // Both ways: a core word known ticks its topic twins, and a topic word ticks the core word.
   const completed = useMemo(
-    () => new Set(withCoreTwins([...progress.completed], local.passed)),
-    [progress.completed, local.passed],
+    () => new Set(withCoreTwins([...progress.completed], local.passed, wordsRoad)),
+    [progress.completed, local.passed, wordsRoad],
   );
   // What was really learned, with nothing counted by a test.
-  const studied = useMemo(() => knownCoreWords(progress.completed, 0), [progress.completed]);
+  const studied = useMemo(
+    () => knownCoreWords(progress.completed, 0, wordsRoad),
+    [progress.completed, wordsRoad],
+  );
   const studiedTopics = useMemo(
-    () => new Set(withCoreTwins([...progress.completed], 0)),
-    [progress.completed],
+    () => new Set(withCoreTwins([...progress.completed], 0, wordsRoad)),
+    [progress.completed, wordsRoad],
   );
 
-  const layout = useMemo(() => layoutRoad(groups), [groups]);
+  const layout = useMemo(() => layoutRoad(groups, wordsRoad), [groups, wordsRoad]);
   // Permission wordsJumps: after the last stage the road goes on, with the topics' own words.
   const jumps = useFeatures().rollouts.wordsJumps;
   const after = useMemo(() => {
     // Each word once, whatever the number of topics it is in, and none of the stages' own.
     const words = new Set<string>();
+    const twins = wordsByTwin(wordsRoad);
+    const spelt = new Set(wordsRoad.words.map((word) => word.word.toLowerCase()));
     const topics = groups.filter((group) => {
       const own = group.wordIds.filter(
-        (id) => !TWINS.has(id) && !SPELT.has(spelling(group, id).toLowerCase()),
+        (id) => !twins.has(id) && !spelt.has(spelling(group, id).toLowerCase()),
       );
       for (const id of own) words.add(spelling(group, id));
       return own.length > 0;
     });
     topics.sort((a, b) => a.level - b.level || a.order - b.order);
     return { topics, words: words.size };
-  }, [groups]);
+  }, [groups, wordsRoad]);
   const byId = useMemo(() => new Map(groups.map((group) => [group.id, group])), [groups]);
-  const mine = useMemo(() => placeNow(known), [known]);
-  const mineN = mine?.stage ?? CORE.length + 1;
+  const mine = useMemo(() => placeNow(known, wordsRoad), [known, wordsRoad]);
+  const mineN = mine?.stage ?? wordsRoad.last + 1;
   const { free, start: startFree } = useFreeStart({
     isPremiumUser,
     isLoaded,
@@ -116,13 +116,13 @@ export function useRoad({
 
   const plan = useMemo<RoadStagePlan[] | null>(() => {
     if (!isLoaded) return null;
-    return CORE.map((stage) => {
+    return wordsRoad.stages.map((stage) => {
       const locked = !stage.free && !isPremiumUser;
       const stations = layout.byStage.get(stage.n) ?? [];
-      const box = boxOfStage(stage.n);
+      const box = boxOfStage(stage.n, wordsRoad);
       // The topics that share no word with «الأساس» end their level's last stage.
       const extras =
-        BOX_STAGES[box].at(-1) === stage.n && !(jumps && box === 3)
+        isLastOfLevel(stage.n, wordsRoad) && !(jumps && stage.n === wordsRoad.last)
           ? (layout.extras.get(box) ?? [])
           : [];
       const ruleStops = wordStops
@@ -164,8 +164,8 @@ export function useRoad({
           const topics: PartTopic[] = ids.flatMap((id) => {
             const group = byId.get(id);
             if (!group) return [];
-            const { known: knows, total } = stationCounts(group.wordIds, completed);
-            const learned = stationCounts(group.wordIds, studiedTopics).known;
+            const { known: knows, total } = stationCounts(group.wordIds, completed, wordsRoad);
+            const learned = stationCounts(group.wordIds, studiedTopics, wordsRoad).known;
             return [
               {
                 group,
@@ -181,6 +181,7 @@ export function useRoad({
   }, [
     isLoaded,
     isPremiumUser,
+    wordsRoad,
     layout,
     jumps,
     wordStops,
@@ -197,6 +198,7 @@ export function useRoad({
   ]);
 
   return {
+    wordsRoad,
     progress,
     completed,
     studied,

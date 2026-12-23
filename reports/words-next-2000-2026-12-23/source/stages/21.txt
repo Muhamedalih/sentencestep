@@ -1,0 +1,131 @@
+statistics|The ___ show that more people are riding bikes.|إحصاءات.|تُظهر الإحصاءات أن عدداً أكبر من الناس يركبون الدراجات.|Estadísticas.|İstatistik.
+percentage|A large ___ of the students speak two languages.|نسبة مئويّة.|نسبة كبيرة من الطلاب يتحدثون لغتين.|Porcentaje.|Yüzde.
+accuracy|The ___ of this scale is not good. It adds two kilos.|دقّة القياس.|دقة هذا الميزان ليست جيدة. إنه يزيد كيلوغرامين.|Precisión, exactitud.|Doğruluk.
+calculation|By my ___, we will arrive at noon.|عمليّة حسابيّة.|بحسب حسابي سنصل عند الظهر.|Cálculo.|Hesaplama.
+measurement|Take the ___ of the window before you buy the curtain.|قياس.|خذ قياس النافذة قبل أن تشتري الستارة.|Medida.|Ölçü.
+quantity|They ordered a large ___ of paper.|مقدار يُعدّ أو يُوزن.|طلبوا كمية كبيرة من الورق.|Cantidad.|Miktar.
+approximately|The bridge is ___ two hundred meters long.|تقريباً (بالأرقام).|يبلغ طول الجسر مئتي متر تقريباً.|Aproximadamente.|Yaklaşık olarak.
+proportion|A high ___ of the food goes to waste.|حصّة من الكلّ.|تضيع حصة كبيرة من الطعام هدراً.|Proporción.|Oran, pay.
+systematic|We need a ___ way to check every room.|منهجيّ.|نحتاج إلى طريقة منهجية لفحص كل غرفة.|Sistemático.|Sistemli.
+innovation|The electric car was an important ___.|ابتكار.|كانت السيارة الكهربائية ابتكاراً مهماً.|Innovación.|Yenilik.
+innovative|Her ___ design saves half the water.|مبتكَر.|يوفّر تصميمها المبتكر نصف الماء.|Innovador.|Yenilikçi.
+invention|The wheel was a great ___.|اختراع.|كانت العجلة اختراعاً عظيماً.|Invento.|İcat.
+inventor|The ___ tested his machine a thousand times.|مخترع.|جرّب المخترع آلته ألف مرة.|Inventor.|Mucit.
+breakthrough|Scientists announced a ___ in the treatment of malaria.|إنجاز علميّ كبير.|أعلن العلماء إنجازاً كبيراً في علاج الملاريا.|Gran avance.|Çığır açan buluş.
+technical|The flight was late because of a ___ problem.|تقنيّ، فنّيّ.|تأخرت الرحلة بسبب مشكلة فنية.|Técnico.|Teknik (sorun).
+technological|We live in an age of ___ change.|خاصّ بالتكنولوجيا.|نعيش في عصر من التغير التكنولوجي.|Tecnológico.|Teknolojik.
+genetic|Eye color is ___. You get it from your parents.|وراثيّ.|لون العينين وراثي. تأخذه من والديك.|Genético.|Genetik.
+artificial|These flowers are ___, but they look real.|صناعيّ، غير طبيعيّ.|هذه الزهور صناعية، لكنها تبدو حقيقية.|Artificial.|Yapay.
+digital|He prefers paper books to ___ ones.|رقميّ.|يفضّل الكتب الورقية على الرقمية.|Digital.|Dijital.
+database|The library keeps all its books in a ___.|قاعدة بيانات.|تحفظ المكتبة كل كتبها في قاعدة بيانات.|Base de datos.|Veri tabanı.
+manual|I can't drive a ___ car, only an automatic.|يدويّ.|لا أستطيع قيادة سيارة يدوية، بل أوتوماتيكية فقط.|Manual.|Manuel, el ile.
+mechanical|The plane had a ___ problem with one wheel.|ميكانيكيّ.|كانت في الطائرة مشكلة ميكانيكية في إحدى العجلات.|Mecánico.|Mekanik.
+manipulate|Some people ___ others to get what they want.|يتلاعب بـ.|بعض الناس يتلاعبون بغيرهم للحصول على ما يريدون.|Manipular.|Manipüle etmek.
+radiation|Sunglasses protect your eyes from the sun's ___.|إشعاع.|تحمي النظارات الشمسية عينيك من إشعاع الشمس.|Radiación.|Radyasyon, ışınım.
+detect|This machine can ___ metal under the ground.|يكشف وجود شيء خفيّ.|تستطيع هذه الآلة أن تكشف المعادن تحت الأرض.|Detectar.|Tespit etmek.
+physician|The ___ wrote down everything the patient told her.|طبيب (رسميّ).|دوّنت الطبيبة كل ما أخبرها به المريض.|Médico.|Hekim.
+surgeon|The ___ operated on his knee for four hours.|جرّاح.|أجرى الجراح عملية في ركبته استغرقت أربع ساعات.|Cirujano.|Cerrah.
+psychologist|The ___ helps children who are afraid of school.|عالِم نفس.|تساعد عالمة النفس الأطفال الذين يخافون المدرسة.|Psicólogo.|Psikolog.
+therapist|Talking to a ___ helped her sleep again.|معالج.|ساعدها الحديث مع معالج على النوم من جديد.|Terapeuta.|Terapist.
+medication|Are you taking any ___ at the moment?|علاج دوائيّ.|هل تتناول أي علاج دوائي حالياً؟|Medicación.|İlaç tedavisi.
+dose|Take one ___ in the morning and one at night.|جرعة.|خذ جرعة في الصباح وجرعة في الليل.|Dosis.|Doz.
+bandage|The nurse put a clean ___ on my hand.|ضمادة.|وضعت الممرضة ضمادة نظيفة على يدي.|Venda.|Bandaj.
+wound|Wash the ___ with clean water first.|جرح.|اغسل الجرح أولاً بماء نظيف.|Herida.|Yara.
+bruise|He has a blue ___ on his arm from the fall.|كدمة.|على ذراعه كدمة زرقاء من السقوط.|Moretón.|Morluk, çürük.
+bleed|If you ___ for more than ten minutes, see a doctor.|ينزف.|إذا نزفت أكثر من عشر دقائق فاذهب إلى طبيب.|Sangrar.|Kanamak.
+infect|One sick child can ___ the whole class.|ينقل العدوى إلى.|يستطيع طفل مريض واحد أن ينقل العدوى إلى الصف كله.|Infectar, contagiar.|Bulaştırmak.
+infectious|Wear a mask, because the disease is highly ___.|مُعدٍ.|البس كمامة لأن المرض معدٍ جداً.|Contagioso.|Bulaşıcı.
+disorder|She has a sleep ___ and is always tired.|اضطراب صحّيّ.|لديها اضطراب في النوم وهي متعبة دائماً.|Trastorno.|Bozukluk.
+tumor|The doctors removed the ___ from his brain.|ورم.|أزال الأطباء الورم من دماغه.|Tumor.|Tümör.
+cure|Scientists are looking for a ___ for this disease.|علاج شافٍ.|يبحث العلماء عن علاج شافٍ لهذا المرض.|Cura.|Çare, tedavi.
+digest|Your stomach needs time to ___ meat.|يهضم.|تحتاج معدتك إلى وقت لتهضم اللحم.|Digerir.|Sindirmek.
+vitamin|Oranges are full of ___ C.|فيتامين.|البرتقال غني بفيتامين سي.|Vitamina.|Vitamin.
+addict|He was a drug ___, but he is well now.|مُدمن.|كان مدمن مخدرات، لكنه بخير الآن.|Adicto.|Bağımlı (kişi).
+addiction|His ___ to video games is hurting his grades.|إدمان.|إدمانه ألعاب الفيديو يضرّ بدرجاته.|Adicción.|Bağımlılık.
+lung|Smoking gave him ___ cancer.|رئة.|أصابه التدخين بسرطان الرئة.|Pulmón.|Akciğer.
+liver|Too much alcohol can damage your ___.|كبد.|الإكثار من الكحول قد يضرّ بكبدك.|Hígado.|Karaciğer.
+nerve|The dentist touched a ___, and I jumped.|عصب.|لمس طبيب الأسنان عصباً فقفزت.|Nervio.|Sinir.
+throat|I have a sore ___ and can't talk.|حلق.|حلقي يؤلمني ولا أستطيع الكلام.|Garganta.|Boğaz.
+unconscious|He hit his head and was ___ for an hour.|فاقد الوعي.|ضُرب رأسه وظل فاقد الوعي ساعة.|Inconsciente.|Baygın.
+hygiene|Good ___ starts with clean hands.|نظافة صحّيّة.|تبدأ النظافة الصحية بيدين نظيفتين.|Higiene.|Hijyen.
+earthquake|The ___ shook the city for thirty seconds.|زلزال.|هزّ الزلزال المدينة ثلاثين ثانية.|Terremoto.|Deprem.
+volcano|Smoke is rising from the top of the ___.|بركان.|يتصاعد الدخان من قمة البركان.|Volcán.|Yanardağ.
+landslide|After days of rain, a ___ buried the road.|انهيار أرضيّ.|بعد أيام من المطر دفن انهيار أرضي الطريق.|Deslizamiento de tierra.|Toprak kayması.
+tropical|Bananas grow in hot, ___ countries.|استوائيّ.|ينمو الموز في البلاد الاستوائية الحارة.|Tropical.|Tropikal.
+rainforest|Thousands of kinds of birds live in the ___.|غابة مطيرة.|تعيش آلاف الأنواع من الطيور في الغابة المطيرة.|Selva tropical.|Yağmur ormanı.
+wilderness|They walked for days through the ___ without seeing a house.|برّيّة.|ساروا أياماً في البرية دون أن يروا بيتاً.|Tierra salvaje.|Yaban, el değmemiş doğa.
+endangered|The tiger is an ___ animal.|مهدَّد بالانقراض.|النمر حيوان مهدد بالانقراض.|En peligro de extinción.|Nesli tehlikede.
+extinction|Hunting brought these birds close to ___.|انقراض.|أوصل الصيد هذه الطيور إلى حافة الانقراض.|Extinción.|Nesli tükenme.
+pollute|Factories must not ___ the river.|يلوّث.|يجب ألا تلوّث المصانع النهر.|Contaminar.|Kirletmek.
+marine|Plastic kills a lot of ___ life every year.|بحريّ.|يقتل البلاستيك كثيراً من الكائنات البحرية كل عام.|Marino.|Denizle ilgili.
+moisture|The leaves lose their ___ in the hot wind.|رطوبة.|تفقد الأوراق رطوبتها في الريح الحارة.|Humedad.|Nem.
+harvest|The whole family helps with the olive ___.|حصاد، قطاف.|تساعد العائلة كلها في قطاف الزيتون.|Cosecha.|Hasat.
+cultivate|They ___ rice on the side of the mountain.|يفلح الأرض ويزرعها.|يزرعون الأرز على سفح الجبل.|Cultivar.|Ekip biçmek.
+mineral|Salt is a ___ that our bodies need.|معدن طبيعيّ (كالملح).|الملح معدن تحتاج إليه أجسامنا.|Mineral.|Mineral.
+ecological|The oil in the sea was an ___ disaster.|بيئيّ.|كان النفط في البحر كارثة بيئية.|Ecológico.|Ekolojik.
+cliff|Don't stand so close to the edge of the ___.|جُرف.|لا تقف قريباً هكذا من حافة الجرف.|Acantilado.|Uçurum.
+cave|Bats sleep in the ___ all day.|كهف.|تنام الخفافيش في الكهف طوال النهار.|Cueva.|Mağara.
+canal|Ships pass through the ___ to save time.|قناة مائيّة.|تمر السفن عبر القناة لتوفّر الوقت.|Canal.|Kanal.
+waterfall|We could hear the ___ long before we saw it.|شلّال.|سمعنا صوت الشلال قبل أن نراه بوقت طويل.|Cascada.|Şelale.
+arctic|Polar bears live in the cold ___ regions.|قطبيّ شماليّ.|تعيش الدببة القطبية في المناطق القطبية الباردة.|Ártico.|Kuzey kutbu (ile ilgili).
+breed|Pandas rarely ___ in zoos.|يتكاثر.|نادراً ما تتكاثر حيوانات الباندا في حدائق الحيوان.|Criar, reproducirse.|Üremek.
+peak|There is snow on the ___ even in summer.|قمّة جبل.|الثلج على القمة حتى في الصيف.|Cima.|Zirve.
+grain|The farmers keep the ___ in a dry place.|حبوب.|يحفظ المزارعون الحبوب في مكان جاف.|Grano.|Tahıl.
+shallow|The children can play here. The water is ___.|ضحل.|يستطيع الأطفال اللعب هنا. الماء ضحل.|Poco profundo.|Sığ.
+steep|The road up the hill is very ___.|شديد الانحدار.|الطريق إلى أعلى التل شديد الانحدار.|Empinado.|Dik.
+fabric|This ___ is soft and easy to wash.|قماش.|هذا القماش ناعم وسهل الغسل.|Tela.|Kumaş.
+fiber|Eat more fruit and beans to get enough ___.|ألياف.|كُل مزيداً من الفاكهة والبقول لتحصل على ما يكفي من الألياف.|Fibra.|Lif.
+copper|These electric wires are made of ___.|نحاس.|هذه الأسلاك الكهربائية مصنوعة من النحاس.|Cobre.|Bakır.
+leather|His brown shoes are real ___.|جلد مدبوغ.|حذاؤه البني من الجلد الطبيعي.|Cuero.|Deri.
+rubber|Car tires are made of ___.|مطّاط.|تُصنع إطارات السيارات من المطاط.|Goma, caucho.|Kauçuk.
+powder|Mix the milk ___ with warm water.|مسحوق.|اخلط مسحوق الحليب بماء دافئ.|Polvo.|Toz.
+fluid|Drink plenty of ___ when you have a fever.|سوائل.|اشرب الكثير من السوائل عندما تصاب بالحمى.|Líquido.|Sıvı.
+gas|We cook with ___, not electricity.|غاز.|نطبخ بالغاز لا بالكهرباء.|Gas.|Gaz.
+flame|The ___ of the candle moved in the wind.|لهب.|تحركت شعلة الشمعة مع الريح.|Llama.|Alev.
+spark|One ___ can start a forest fire.|شرارة.|شرارة واحدة قد تُشعل حريق غابة.|Chispa.|Kıvılcım.
+component|Every ___ of the engine must be clean.|جزء مكوِّن.|يجب أن يكون كل جزء من مكوّنات المحرك نظيفاً.|Componente.|Bileşen, parça.
+transparent|Put the food in a ___ box so you can see it.|شفّاف.|ضع الطعام في علبة شفافة لتتمكن من رؤيته.|Transparente.|Saydam.
+hollow|The tree is ___, and an owl lives inside.|أجوف.|الشجرة جوفاء، وتعيش بومة في داخلها.|Hueco.|İçi boş.
+dense|We got lost in the ___ fog.|كثيف.|تهنا في الضباب الكثيف.|Denso.|Yoğun.
+stiff|My neck is ___ after the long drive.|متصلّب.|رقبتي متصلبة بعد القيادة الطويلة.|Rígido.|Sert, tutulmuş.
+crack|There is a ___ in the glass, so don't use it.|شقّ، صدع.|في الكأس شقّ، فلا تستعملها.|Grieta.|Çatlak.
+leak|Water is coming from a ___ in the roof.|تسرّب.|يأتي الماء من تسرب في السقف.|Fuga, gotera.|Sızıntı.
+melt|The ice cream will ___ if you don't eat it now.|يذوب بالحرارة.|ستذوب المثلجات إذا لم تأكلها الآن.|Derretirse.|Erimek.
+freeze|Water will ___ at zero degrees.|يتجمّد.|يتجمد الماء عند درجة الصفر.|Congelarse.|Donmak.
+blend|___ the fruit and milk for one minute.|يمزج.|امزج الفاكهة والحليب لدقيقة واحدة.|Mezclar, licuar.|Karıştırmak, harmanlamak.
+stir|___ the soup slowly with a wooden spoon.|يحرّك بملعقة.|حرّك الحساء ببطء بملعقة خشبية.|Remover.|Karıştırmak (kaşıkla).
+absorb|Dry bread will ___ all the soup.|يمتصّ.|سيمتص الخبز الجاف كل الحساء.|Absorber.|Emmek.
+pipe|A broken ___ filled the kitchen with water.|أنبوب ماء أو غاز.|ملأ أنبوب مكسور المطبخ بالماء.|Tubería.|Boru.
+cable|The internet ___ runs under the street.|كابل.|يمرّ كابل الإنترنت تحت الشارع.|Cable.|Kablo.
+tube|Squeeze the ___ of toothpaste from the bottom.|أنبوبة.|اضغط أنبوبة معجون الأسنان من أسفلها.|Tubo.|Tüp.
+~ statistics percentage proportion quantity
+~ accuracy measurement calculation
+~ innovation invention breakthrough innovative
+~ technical technological mechanical digital
+~ artificial manual
+~ manipulate detect
+~ physician surgeon therapist psychologist
+~ medication dose cure vitamin
+~ wound bruise tumor
+~ infect infectious
+~ disorder addiction
+~ lung liver nerve throat
+~ earthquake volcano landslide
+~ rainforest wilderness tropical
+~ endangered extinction
+~ marine arctic ecological
+~ harvest cultivate grain
+~ cliff cave peak
+~ canal waterfall
+~ fabric fiber leather
+~ flame spark
+~ powder grain
+~ fluid gas moisture
+~ hollow transparent
+~ dense stiff
+~ crack leak
+~ blend stir
+~ pipe cable tube
+~ mineral copper
+~ melt freeze
+! manual cure peak grain gas leak crack digest breed blend stir stiff component spark dense proportion nerve wound

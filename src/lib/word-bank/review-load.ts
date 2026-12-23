@@ -1,6 +1,7 @@
 import { getDefaultPronunciationVoiceId } from "@/lib/admin/voices-queries";
 import { getWordsAccess, isFreeStartSet } from "@/lib/core-1000/free-start";
 import { coreStage, isCoreGroupId, parseCoreGroupId } from "@/lib/core-1000/model";
+import { getWordsRoad } from "@/lib/core-1000/road-server";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { normalizeMistakeWord } from "@/lib/mistakes/normalize";
@@ -70,7 +71,11 @@ export async function loadReviewWords(args: {
   /** The learner's rows when the caller has just read them (followReviewRows). */
   rows?: ReviewRow[];
 }): Promise<LadderWord[]> {
-  const day = reviewDay(args.rows ?? (await followReviewRows(args.userId)), args.todayISO);
+  const day = reviewDay(
+    args.rows ?? (await followReviewRows(args.userId)),
+    args.todayISO,
+    await getWordsRoad(),
+  );
   const pool = day.due.slice(0, POOL);
   if (pool.length === 0) return [];
   const groupIds = [...new Set(pool.map((item) => item.groupId))];

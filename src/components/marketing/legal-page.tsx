@@ -42,11 +42,14 @@ export function LegalPage({
   document: legal,
   language,
   homeHref,
+  children,
 }: {
   document: LegalDocument;
   language: LegalLanguage;
   /** Where Back goes when the page was opened directly (see legalHomeHref). */
   homeHref: string;
+  /** What a page adds after its sections (the word lists of /credits). */
+  children?: ReactNode;
 }) {
   return (
     <div className="bg-background min-h-svh px-3 py-4 sm:px-6 sm:py-10">
@@ -82,6 +85,7 @@ export function LegalPage({
               )}
             </section>
           ))}
+          {children}
         </article>
       </main>
     </div>

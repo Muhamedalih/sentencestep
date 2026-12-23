@@ -1,40 +1,40 @@
 import {
   CORE,
-  CORE_WORDS,
   type CorePart,
   type CoreSet,
   type CoreStage,
   type CoreWord,
+  type RoadBox,
+  type WordsRoad,
 } from "@/lib/core-1000/model";
 
 /**
  * «الأساس» and the topics as one road (permission wordsOneRoad), after
  * reports/words-link-mockup-2026-12-20/map.html: the phone's words map shows the stages of «الأساس» as its
- * road, one level box at a time (A1–A2: stages 1–4, B1: 5–8, B2: 9–10), and every topic stands beside
+ * road, one level box at a time (WordsRoad.boxes), and every topic stands beside
  * the set of the stage it shares the most words with, as a station. A word learned in one place counts
  * in the other (both ways). Pure and client-safe; nothing is stored.
  */
 
-export type RoadBox = 1 | 2 | 3;
+export type { RoadBox };
 
-/** The stages each level box holds. */
-export const BOX_STAGES: Readonly<Record<RoadBox, readonly number[]>> = {
-  1: [1, 2, 3, 4],
-  2: [5, 6, 7, 8],
-  3: [9, 10],
-};
-
-export function boxOfStage(stage: number): RoadBox {
-  return stage <= 4 ? 1 : stage <= 8 ? 2 : 3;
+/** The level a stage is in; past the last stage, the last level. */
+export function boxOfStage(stage: number, road: WordsRoad): RoadBox {
+  return road.levels.find((box) => stage <= road.boxes[box]!.at(-1)!) ?? road.levels.at(-1)!;
 }
 
-/** Core words by the topic word ids that are the same word (their twins). */
-const CORE_BY_TWIN: ReadonlyMap<string, CoreWord> = new Map(
-  CORE_WORDS.flatMap((word) => word.twins.map((twin) => [twin, word] as const)),
-);
+/** The first stage of a level. */
+export const firstOfBox = (box: RoadBox, road: WordsRoad): number => road.boxes[box]![0]!;
 
-export function coreWordOfTwin(twinId: string): CoreWord | undefined {
-  return CORE_BY_TWIN.get(twinId);
+/** The road's words by the topic word ids that are the same word (their twins): worked out once a road. */
+const twinMaps = new WeakMap<WordsRoad, ReadonlyMap<string, CoreWord>>();
+export function wordsByTwin(road: WordsRoad): ReadonlyMap<string, CoreWord> {
+  let map = twinMaps.get(road);
+  if (!map) {
+    map = new Map(road.words.flatMap((word) => word.twins.map((twin) => [twin, word] as const)));
+    twinMaps.set(road, map);
+  }
+  return map;
 }
 
 /**
@@ -42,10 +42,14 @@ export function coreWordOfTwin(twinId: string): CoreWord | undefined {
  * from the stages the level check counted) ticks the same word in its topics, and a topic word finished
  * ticks the core word. Returns the same array when nothing is added.
  */
-export function withCoreTwins(ids: readonly string[], passedStages: number): readonly string[] {
+export function withCoreTwins(
+  ids: readonly string[],
+  passedStages: number,
+  road: WordsRoad,
+): readonly string[] {
   const all = new Set(ids);
   const before = all.size;
-  for (const word of CORE_WORDS) {
+  for (const word of road.words) {
     const known =
       word.stage <= passedStages || all.has(word.id) || word.twins.some((twin) => all.has(twin));
     if (!known) continue;
@@ -84,7 +88,8 @@ export interface RoadLayout {
  * at the set of that stage holding most of them (ties: the later set, so the station comes once its
  * words were met). A topic that shares none goes at the end of its own level's box.
  */
-export function layoutRoad(topics: readonly StationTopic[]): RoadLayout {
+export function layoutRoad(topics: readonly StationTopic[], road: WordsRoad): RoadLayout {
+  const byTwin = wordsByTwin(road);
   const byStage = new Map<number, Station[]>();
   const extras = new Map<RoadBox, string[]>();
   const ordered = [...topics].sort((a, b) => a.level - b.level || a.order - b.order);
@@ -92,7 +97,7 @@ export function layoutRoad(topics: readonly StationTopic[]): RoadLayout {
     const perStage = new Map<number, Map<number, number>>();
     let shared = 0;
     for (const id of topic.wordIds) {
-      const word = CORE_BY_TWIN.get(id);
+      const word = byTwin.get(id);
       if (!word) continue;
       shared += 1;
       const stage = CORE[word.stage - 1]!;
@@ -102,7 +107,7 @@ export function layoutRoad(topics: readonly StationTopic[]): RoadLayout {
       perStage.set(word.stage, sets);
     }
     if (shared === 0) {
-      const box = Math.min(3, Math.max(1, topic.level)) as RoadBox;
+      const box = Math.min(road.levels.length, Math.max(1, topic.level)) as RoadBox;
       extras.set(box, [...(extras.get(box) ?? []), topic.id]);
       continue;
     }
@@ -150,13 +155,15 @@ export interface StationCounts {
 export function stationCounts(
   wordIds: readonly string[],
   completed: ReadonlySet<string>,
+  road: WordsRoad,
 ): StationCounts {
+  const byTwin = wordsByTwin(road);
   let known = 0;
   let later = 0;
   let own = 0;
   for (const id of wordIds) {
     if (completed.has(id)) known += 1;
-    else if (CORE_BY_TWIN.has(id)) later += 1;
+    else if (byTwin.has(id)) later += 1;
     else own += 1;
   }
   return { known, later, own, total: wordIds.length };
@@ -209,8 +216,8 @@ export interface RoadPlace {
 }
 
 /** The learner's place: the first set, in road order, with a word still to learn. Null when all are known. */
-export function placeNow(known: ReadonlySet<string>): CoreSet | null {
-  for (const stage of CORE)
+export function placeNow(known: ReadonlySet<string>, road: WordsRoad): CoreSet | null {
+  for (const stage of road.stages)
     for (const part of stage.parts)
       for (const set of part.sets) if (set.words.some((word) => !known.has(word.id))) return set;
   return null;
@@ -248,9 +255,11 @@ export function learnedOnRoad(
   completed: ReadonlySet<string>,
   studied: ReadonlySet<string>,
   topics: readonly { wordIds: readonly string[] }[],
+  road: WordsRoad,
 ): number {
+  const byTwin = wordsByTwin(road);
   const own = new Set<string>();
   for (const topic of topics)
-    for (const id of topic.wordIds) if (completed.has(id) && !CORE_BY_TWIN.has(id)) own.add(id);
+    for (const id of topic.wordIds) if (completed.has(id) && !byTwin.has(id)) own.add(id);
   return studied.size + own.size;
 }

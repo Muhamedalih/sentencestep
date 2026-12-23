@@ -1,3 +1,4 @@
+import { CORE } from "@/lib/core-1000/model";
 import { packRoad, unpackRoad, type SavedRoad } from "@/lib/road-jump/place";
 
 /**
@@ -50,7 +51,9 @@ export function readCoreLocal(owner: string | null): CoreLocal {
     const value = JSON.parse(raw) as Partial<Omit<CoreLocal, "road"> & { road: unknown }>;
     const { stage, words } = value.failed ?? {};
     return {
-      passed: Number.isInteger(value.passed) ? Math.max(0, Math.min(10, value.passed!)) : 0,
+      passed: Number.isInteger(value.passed)
+        ? Math.max(0, Math.min(CORE.length, value.passed!))
+        : 0,
       offered: value.offered === true,
       offeredRoad: value.offeredRoad === true,
       offeredTest: value.offeredTest === true,

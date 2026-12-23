@@ -1,0 +1,15 @@
+g|Try ___ he might, he could not open it.|as|so|مهما حاول لم يستطع أن يفتحه.|Try as he might: مهما حاول.
+g|No sooner had we embarked ___ the engine failed.|than|then|ما إن انطلقنا حتى تعطل المحرك.|No sooner ... than.
+g|He acted as though nothing ___.|had happened|has happen|تصرّف كأن شيئاً لم يحدث.|as though + had + التصريف الثالث.
+g|She is widely regarded ___ a pioneer in her field.|as|like|تُعدّ على نطاق واسع رائدة في مجالها.|regarded as.
+g|In retrospect, we ___ the warning seriously.|should have taken|should take|بالنظر إلى الماضي، كان علينا أن نأخذ التحذير على محمل الجد.|ندم على الماضي: should have + التصريف الثالث.
+g|The board recommended that the project ___.|be suspended|is suspending|أوصى المجلس بتعليق المشروع.|بعد recommend that يأتي الفعل في أصله.
+g|At no point ___ that he had doubts.|did he admit|he admitted|لم يعترف في أي لحظة بأن لديه شكوكاً.|بعد At no point: الفعل المساعد قبل الفاعل.
+g|Were she ___ now, the team would fall apart.|to resign|resigning|لو استقالت الآن لتفكك الفريق.|Were she to تساوي If she were to.
+t|Her expertise makes her indispensable to us.|خبرتها تجعلها ضرورية لنا.|expert hers
+t|He refused to relinquish control of the company.|رفض أن يتخلى عن السيطرة على الشركة.|relinquishing controls
+t|The drawbacks far outweigh the benefits.|العيوب تفوق الفوائد بكثير.|outweighs drawback
+t|They kept the plan secret from everyone.|أبقوا الخطة سراً عن الجميع.|keep secretly
+w|Patience is a rare virtue.|الصبر فضيلة نادرة.|patient rarely
+w|Common sense will prevail in the end.|سينتصر المنطق السليم في النهاية.|prevails on
+w|Nothing could have hindered their progress.|لم يكن شيء ليعيق تقدمهم.|hinder has

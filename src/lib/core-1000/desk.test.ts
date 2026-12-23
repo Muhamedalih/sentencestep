@@ -11,7 +11,7 @@ import {
   layoutDeskStage,
   type DeskPartShape,
 } from "./desk-layout";
-import { CORE, type CoreSet } from "./model";
+import { CORE, LONG_ROAD, SHORT_ROAD, type CoreSet } from "./model";
 
 const SETS: CoreSet[] = CORE.flatMap((stage) => stage.parts.flatMap((part) => part.sets));
 const shape = (items: number, now: number | null = null, topicLast = false): DeskPartShape => ({
@@ -36,6 +36,7 @@ function plan(over: {
   studied?: ReadonlySet<string>;
   stops?: Map<CoreSet, string>;
   locked?: (set: CoreSet) => boolean;
+  road?: typeof SHORT_ROAD;
 }) {
   return deskPlan<{ state: string }>({
     day: over.day === undefined ? day() : over.day,
@@ -46,6 +47,7 @@ function plan(over: {
       return state ? { state } : null;
     },
     locked: over.locked ?? (() => false),
+    road: over.road ?? SHORT_ROAD,
   });
 }
 const kinds = (p: ReturnType<typeof plan>) => p.steps.map((s) => s.kind + (s.done ? "+" : ""));
@@ -107,10 +109,10 @@ test("the window opens on the learner's place, never above the top", () => {
 
 test("a set counts as learned today only when all of it is learned and it was met today", () => {
   const [one, two] = SETS as [CoreSet, CoreSet];
-  assert.deepEqual(setsLearnedToday(met(one), ids(one)), [one]);
-  assert.deepEqual(setsLearnedToday(met(one), new Set([one.words[0]!.id])), []);
-  assert.deepEqual(setsLearnedToday(met(one).slice(0, 1), ids(one)), []);
-  assert.deepEqual(setsLearnedToday(met(two), ids(one, two)), [two]);
+  assert.deepEqual(setsLearnedToday(met(one), ids(one), SHORT_ROAD), [one]);
+  assert.deepEqual(setsLearnedToday(met(one), new Set([one.words[0]!.id]), SHORT_ROAD), []);
+  assert.deepEqual(setsLearnedToday(met(one).slice(0, 1), ids(one), SHORT_ROAD), []);
+  assert.deepEqual(setsLearnedToday(met(two), ids(one, two), SHORT_ROAD), [two]);
 });
 
 test("a new learner starts with words, not with a review", () => {
@@ -180,4 +182,15 @@ test("the end of the road leaves nothing to learn", () => {
   assert.deepEqual(kinds(plan({ mine: null })), []);
   assert.deepEqual(kinds(plan({ mine: SETS.at(-1)! })), ["words"]);
   assert.deepEqual(kinds(plan({ day: null })), ["words", "more"]);
+});
+
+test("the day never plans past the end of the learner's road", () => {
+  const last = SETS[199]!;
+  assert.deepEqual([last.stage, SETS[200]!.stage], [10, 11]);
+  assert.deepEqual(kinds(plan({ mine: last })), ["words"]);
+  const on = plan({ mine: last, road: LONG_ROAD });
+  assert.equal(on.steps[1]!.set, SETS[200]);
+  const learned = SETS[200]!;
+  assert.deepEqual(setsLearnedToday(met(learned), ids(learned), SHORT_ROAD), []);
+  assert.deepEqual(setsLearnedToday(met(learned), ids(learned), LONG_ROAD), [learned]);
 });

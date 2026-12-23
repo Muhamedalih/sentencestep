@@ -448,6 +448,14 @@
   font-weight: 700;
 }
 
+.end .sources {
+  padding: 6px 12px;
+  color: var(--pv-sub);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 /* the guide: in thumb's reach, above the bar */
 .dock {
   position: fixed;

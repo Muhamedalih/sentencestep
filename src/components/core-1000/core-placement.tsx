@@ -11,7 +11,7 @@ import { useTypingSoundSettings } from "@/components/providers/typing-sound-sett
 import { useTypingSound } from "@/hooks/use-typing-sound";
 import { resolveSectionSentenceCompleteSound } from "@/lib/admin/typing-sound-settings";
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
-import { CORE_FREE_STAGES, CORE_STAGE_COUNT, coverageAfterStage } from "@/lib/core-1000/model";
+import { CORE_FREE_STAGES, SHORT_ROAD, coverageAfterStage } from "@/lib/core-1000/model";
 import {
   PLACEMENT_TOTAL,
   STAGE_CHECK_PASS,
@@ -207,7 +207,7 @@ export function CorePlacement({
             {s.dontKnow}
           </button>
           <div className={styles.stg} dir="ltr" aria-hidden="true">
-            {Array.from({ length: CORE_STAGE_COUNT }, (_unused, index) => (
+            {Array.from({ length: SHORT_ROAD.last }, (_unused, index) => (
               <div
                 key={index}
                 className={styles.stgCell}
@@ -297,8 +297,8 @@ export function CorePlacement({
 
   const outcome = placementOutcome(answers);
   const passed = outcome.passed;
-  const allDone = passed >= CORE_STAGE_COUNT;
-  const startAt = Math.min(CORE_STAGE_COUNT, passed + 1);
+  const allDone = passed >= SHORT_ROAD.last;
+  const startAt = Math.min(SHORT_ROAD.last, passed + 1);
   const missed = answers.filter((one) => !one.ok);
   // Placed in a Premium stage without having paid: its first station is free, once per account.
   const paid = Boolean(free) && !allDone && startAt > CORE_FREE_STAGES;

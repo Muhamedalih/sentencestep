@@ -1,0 +1,15 @@
+g|Under no circumstances ___ sign this contract.|should you|you should|يجب ألا توقّع هذا العقد تحت أي ظرف.|بعد Under no circumstances: الفعل المساعد قبل الفاعل.
+g|The minister is alleged ___ bribes for years.|to have taken|having taken|يُزعم أن الوزير تلقى الرشاوى سنوات.|is alleged to have + التصريف الثالث.
+g|The court ruled that he ___ a fine of ten thousand dollars.|pay|paying|قضت المحكمة بأن يدفع غرامة قدرها عشرة آلاف دولار.|بعد ruled that يأتي الفعل في أصله.
+g|Had it not been for the subsidy, the factory ___.|would have closed|will have closed|لولا الدعم الحكومي لأُغلق المصنع.|Had it not been for: لولا، ثم would have.
+g|The company, ___ of whose assets were frozen, collapsed.|most|almost|انهارت الشركة التي جُمّدت معظم أصولها.|most of: معظم.
+g|He was convicted ___ fraud.|of|for|أُدين بالاحتيال.|convicted of.
+g|The two sides are ___ a new treaty next week.|to sign|signed|من المقرر أن يوقّع الطرفان معاهدة جديدة الأسبوع القادم.|are to + الفعل: مقرَّر رسمياً.
+g|Inflation is ___ to blame for the crisis.|largely|large|التضخم هو السبب إلى حد كبير في الأزمة.|نحتاج هنا إلى حال: largely.
+t|We are equal in the eyes of the law.|نحن متساوون في نظر القانون.|equally is|in the eyes of the law we are equal
+t|The coalition collapsed after only two months.|انهار الائتلاف بعد شهرين فقط.|collapse month|after only two months the coalition collapsed
+t|They failed to comply with the regulations.|لم يلتزموا بالأنظمة.|complying for
+t|The verdict came as no surprise.|لم يكن الحكم مفاجئاً.|surprised any
+w|The company denied any liability.|أنكرت الشركة أي مسؤولية قانونية.|denying liable
+w|Inflation is eating into our savings.|يأكل التضخم مدخراتنا.|eats saving
+w|They fled to escape persecution.|فرّوا هرباً من الاضطهاد.|escaping flee

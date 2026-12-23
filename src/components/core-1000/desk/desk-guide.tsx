@@ -39,6 +39,7 @@ import { Flame } from "./flame";
 import { BackIcon, PlayIcon, SoundIcon, TickIcon } from "./icons";
 import { useClips } from "./use-clips";
 import { useDeskStrings, useStageNumber } from "../use-road-strings";
+import { useWordsRoad } from "../use-words-road";
 import styles from "./desk.module.css";
 
 export const RECALL_HREF = `/learn/word-lists/recall?n=${DESK_REVIEW_SIZE}`;
@@ -78,7 +79,7 @@ export interface DeskGuideProps {
   isLocked: (set: CoreSet) => boolean;
 }
 
-/** The panel beside the road: what today holds, or the place chosen on the road, and the ten stages. */
+/** The panel beside the road: what today holds, or the place chosen on the road, and the stages. */
 export function DeskGuide(props: DeskGuideProps) {
   const { locale } = useLocale();
   const s = useDeskStrings();
@@ -312,7 +313,7 @@ function Over({
   isLocked,
   s,
 }: Pick<DeskGuideProps, "road" | "day" | "plan" | "isLocked"> & { s: DeskStrings }) {
-  const learned = setsLearnedToday(day?.metToday ?? [], road.studied).reduce(
+  const learned = setsLearnedToday(day?.metToday ?? [], road.studied, road.wordsRoad).reduce(
     (sum, set) => sum + set.words.length,
     0,
   );
@@ -456,7 +457,7 @@ function Picked({
     );
   } else {
     const { group, title } = item.topic;
-    const counts = stationCounts(group.wordIds, road.completed);
+    const counts = stationCounts(group.wordIds, road.completed, road.wordsRoad);
     const locked = !group.isFree && !road.premium;
     const all = counts.known >= counts.total;
     const rows: [number, string, string][] = [
@@ -602,10 +603,13 @@ function ReviewRows({ day, s }: { day: DeskDay; s: DeskStrings }) {
   );
 }
 
-/** The ten stages as a staircase: where the learner is, and what each one gives. */
+/** A step's share of the tallest one, from the first (0) to the last (1). */
+const stepHeight = (at: number) => (10 + at * 33.3) / 43.3;
+
+/** The stages as a staircase: where the learner is, and what each one gives. */
 function Stages({ road, seen, stages, lookOf, onStage, s }: DeskGuideProps & { s: DeskStrings }) {
   const { locale } = useLocale();
-  const mine = Math.min(CORE.length, road.mineN);
+  const mine = Math.min(useWordsRoad().last, road.mineN);
   const n = seen ?? (stages.some((one) => one.n === mine) ? mine : stages[0]!.n);
   const number = useStageNumber();
   const stage = CORE[n - 1]!;
@@ -613,7 +617,7 @@ function Stages({ road, seen, stages, lookOf, onStage, s }: DeskGuideProps & { s
   return (
     <div className={styles.ten}>
       <ol dir="ltr">
-        {stages.map((one) => {
+        {stages.map((one, at) => {
           const look = lookOf(one.n);
           return (
             <li
@@ -626,7 +630,11 @@ function Stages({ road, seen, stages, lookOf, onStage, s }: DeskGuideProps & { s
                 aria-label={s.tenTitle(one.n, locale === "ar" ? one.titleAr : one.title)}
                 onClick={() => onStage(one.n)}
               >
-                <i style={{ height: `calc((100% - 17px) * ${(10 + (one.n - 1) * 3.7) / 43.3})` }} />
+                <i
+                  style={{
+                    height: `calc((100% - 17px) * ${stepHeight(stages.length > 10 ? at / (stages.length - 1) : (one.n - 1) / 9)})`,
+                  }}
+                />
                 {number(one.n)}
               </button>
             </li>

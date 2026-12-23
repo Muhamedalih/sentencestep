@@ -12,18 +12,18 @@ import { NextLevel } from "@/components/road-jump/levels";
 import { useRoadJumps } from "@/components/road-jump/use-road-jumps";
 import { TopicPicture } from "@/components/words/map/map-parts";
 import { stagePartTones } from "@/components/words/word-cover-scenes-stages";
-import { CORE, CORE_WORDS, knownInStage, type CorePart } from "@/lib/core-1000/model";
+import { CORE, knownInStage, type CorePart } from "@/lib/core-1000/model";
 import {
-  BOX_STAGES,
   boxOfStage,
+  firstOfBox,
   learnedOnRoad,
   stationCounts,
-  type RoadBox,
+  wordsByTwin,
   type RoadPlace,
 } from "@/lib/core-1000/one-road";
-import { stageInLevel } from "@/lib/road-jump/place";
+import { levelAfter, stageInLevel } from "@/lib/road-jump/place";
 import { jumpStrings } from "@/lib/road-jump/strings";
-import { cefrLevelCode } from "@/lib/levels";
+import { roadLevelCode } from "@/lib/levels";
 import { splitParts } from "@/lib/word-ladder/parts";
 import type { MapWordStops } from "@/lib/word-stops/load";
 import type { WordGroupSummary } from "@/types/word-lists";
@@ -38,6 +38,7 @@ import { RoadTop } from "./road-top";
 import { useRoad } from "./use-road";
 import { useRoadTests } from "./use-road-tests";
 import { useRoadStrings } from "./use-road-strings";
+import { useWordsRoad } from "./use-words-road";
 import road from "./words-road.module.css";
 
 /** The sheet a station opens: what of its topic is known, what comes later on the road, what is its own. */
@@ -57,7 +58,9 @@ function StationSheet({
   const { locale } = useLocale();
   const r = useRoadStrings();
   const ar = locale === "ar";
-  const counts = stationCounts(group.wordIds, completed);
+  const wordsRoad = useWordsRoad();
+  const byTwin = wordsByTwin(wordsRoad);
+  const counts = stationCounts(group.wordIds, completed, wordsRoad);
   const fresh = counts.total - counts.known;
   const groups = splitParts(Array.from({ length: fresh })).length;
   const prefix = `${group.id}-`;
@@ -66,7 +69,7 @@ function StationSheet({
     ...group.wordIds.filter((id) => completed.has(id)),
     ...group.wordIds.filter((id) => !completed.has(id)),
   ];
-  const twin = new Set(group.wordIds.filter((id) => !completed.has(id) && CORE_TWIN_IDS.has(id)));
+  const twin = new Set(group.wordIds.filter((id) => !completed.has(id) && byTwin.has(id)));
   const share = (n: number) => `${(n / Math.max(1, counts.total)) * 100}%`;
 
   useEffect(() => {
@@ -143,11 +146,9 @@ function StationSheet({
 /** From 768px this map is on the page but not shown: the words page offers the test there. */
 const onPhone = () => window.matchMedia("(max-width: 767px)").matches;
 
-const CORE_TWIN_IDS: ReadonlySet<string> = new Set(CORE_WORDS.flatMap((word) => word.twins));
-
 /**
  * The words tab of the phone's Home as one road (permission wordsOneRoad, with core1000), after
- * reports/words-map-mockup-2026-12-22: the ten stages of «الأساس» on one winding road in the look of the
+ * reports/words-map-mockup-2026-12-22: the stages of «الأساس» on one winding road in the look of the
  * older words path, each stage four parts of five sets of five words. It always opens on the learner's
  * own set. What came before stays whole above it: green where they studied, iris with two arrows where the
  * level test counted it. Every topic is a small picture at the end of the part it shares the most words
@@ -175,6 +176,7 @@ export function WordsRoad({
   const ar = locale === "ar";
   const dir = ar ? "rtl" : "ltr";
   const { rollouts } = useFeatures();
+  const wordsRoad = useWordsRoad();
   const own = useRoad({ groups, isPremiumUser, wordStops, startingLevel });
   const { progress, completed, studied, byId, mine, mineN, free, plan } = own;
   const { isLoaded, local } = progress;
@@ -186,7 +188,7 @@ export function WordsRoad({
   const [station, setStation] = useState<{ id: string; stage: number | null } | null>(null);
 
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
-  const lockedStage = (n: number) => n <= CORE.length && !CORE[n - 1]!.free && !isPremiumUser;
+  const lockedStage = (n: number) => n <= wordsRoad.last && !CORE[n - 1]!.free && !isPremiumUser;
   const jumps = useRoadJumps({
     progress,
     mine,
@@ -233,7 +235,7 @@ export function WordsRoad({
         : "skip";
     return {
       state,
-      title: j.cup(stageInLevel(n)),
+      title: j.cup(stageInLevel(n, wordsRoad)),
       note: state === "open" ? j.cupWords : state === "done" ? j.cupDone : j.cupSkipped,
     };
   };
@@ -242,18 +244,18 @@ export function WordsRoad({
     if (!jumps.open || jumps.finished) return undefined;
     if (jumps.view === jumps.own && n === jumps.nextStage)
       return { label: j.jumpHere, onJump: jumps.jumpStage };
-    if (jumps.view === jumps.own + 1 && n === BOX_STAGES[jumps.view][0] && jumps.jumpLevel)
-      return { label: j.jumpToLevelAsk(cefrLevelCode(jumps.view)), onJump: jumps.jumpLevel };
+    if (jumps.view === jumps.own + 1 && n === firstOfBox(jumps.view, wordsRoad) && jumps.jumpLevel)
+      return { label: j.jumpToLevelAsk(roadLevelCode(jumps.view)), onJump: jumps.jumpLevel };
     return undefined;
   };
-  const nextLevel = jumps.open && jumps.view < 3 ? ((jumps.view + 1) as RoadBox) : null;
+  const nextLevel = jumps.open ? levelAfter(jumps.view, wordsRoad) : null;
 
   return (
     <div className={styles.root} ref={setRoot}>
       <RoadTop
         root={root}
         mine={mine}
-        learned={learnedOnRoad(progress.completed, studied, groups)}
+        learned={learnedOnRoad(progress.completed, studied, groups, wordsRoad)}
         setsDone={allParts.reduce(
           (n, one) => n + one.places.filter((place) => place.state === "done").length,
           0,
@@ -286,7 +288,7 @@ export function WordsRoad({
       />
 
       {plan
-        .filter((one) => !jumps.open || boxOfStage(one.stage.n) === jumps.view)
+        .filter((one) => !jumps.open || boxOfStage(one.stage.n, wordsRoad) === jumps.view)
         .filter((one) => whole || one.stage.n <= Math.max(mineN, 1))
         .map(({ stage, parts }) => (
           <Fragment key={stage.n}>
@@ -339,11 +341,11 @@ export function WordsRoad({
       {nextLevel && (
         <NextLevel
           level={nextLevel}
-          tone={stagePartTones(BOX_STAGES[nextLevel][0]!, 1).main}
+          tone={stagePartTones(firstOfBox(nextLevel, wordsRoad), 1).main}
           onJump={jumps.view === jumps.own ? jumps.jumpLevel : undefined}
         />
       )}
-      {jumps.open && jumps.view === 3 && (
+      {jumps.open && nextLevel === null && (
         <AfterStages
           topics={own.after.topics}
           words={own.after.words}

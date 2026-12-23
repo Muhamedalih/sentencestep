@@ -11,7 +11,6 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { giveFreeStartAction } from "@/lib/core-1000/actions";
 import {
   CORE_FREE_STAGES,
-  CORE_STAGE_COUNT,
   coreStage,
   knownCoreWords,
   setHref,
@@ -20,6 +19,7 @@ import {
 
 import { useCoreMeanings } from "./use-core-meanings";
 import { useFreeStrings } from "./use-road-strings";
+import { useWordsRoad } from "./use-words-road";
 import styles from "./core.module.css";
 
 export interface FreeStart {
@@ -52,6 +52,7 @@ export function useFreeStart({
   completed: ReadonlySet<string>;
 }): { free: FreeStart | undefined; start: (passed: number) => Promise<void> } {
   const { rollouts } = useFeatures();
+  const wordsRoad = useWordsRoad();
   const open = rollouts.wordsFreeStart && !isPremiumUser;
   /** Permissions levelTest and wordsJumps: the station moves with a newer result until its words are learned. */
   const follows = rollouts.levelTest || rollouts.wordsJumps;
@@ -65,32 +66,32 @@ export function useFreeStart({
   const words = stage === null ? [] : (coreStage(stage)?.parts[0]?.sets[0]?.words ?? []);
   // A stage the test counted later is not a station that was learned.
   const learned = useMemo(
-    () => (follows ? knownCoreWords(completed, 0) : known),
-    [follows, completed, known],
+    () => (follows ? knownCoreWords(completed, 0, wordsRoad) : known),
+    [follows, completed, known, wordsRoad],
   );
   const done = words.length > 0 && words.every((word) => learned.has(word.id));
   const settled = stage !== null && (!follows || done || stage === stageN);
 
   useEffect(() => {
     if (!open || !signedIn || !isLoaded || settled) return;
-    if (stageN <= CORE_FREE_STAGES || stageN > CORE_STAGE_COUNT) return;
+    if (stageN <= CORE_FREE_STAGES || stageN > wordsRoad.last) return;
     if (askedFor.current === stageN) return;
     askedFor.current = stageN;
     void giveFreeStartAction(passed)
       .then((n) => n !== null && setGiven(n))
       .catch(() => undefined);
-  }, [open, signedIn, isLoaded, settled, stageN, passed]);
+  }, [open, signedIn, isLoaded, settled, stageN, passed, wordsRoad]);
 
   /** Straight from the level check into the free station. */
   const start = useCallback(
     async (nowPassed: number) => {
-      askedFor.current = Math.min(CORE_STAGE_COUNT, nowPassed + 1);
+      askedFor.current = Math.min(wordsRoad.last, nowPassed + 1);
       const n = await giveFreeStartAction(nowPassed).catch(() => null);
       if (n === null) return;
       setGiven(n);
       router.push(setHref({ stage: n, part: 1, n: 1 }));
     },
-    [router],
+    [router, wordsRoad],
   );
 
   if (!open) return { free: undefined, start };

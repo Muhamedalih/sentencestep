@@ -512,6 +512,7 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       phoneVisual: false,
       levelTest: false,
       wordsJumps: false,
+      wordsLongRoad: false,
       storiesOrder: false,
       firstVisit: false,
       subscribePopupV2: false,

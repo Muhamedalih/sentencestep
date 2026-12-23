@@ -1,0 +1,138 @@
+assert|He continued to ___ that he had done nothing wrong.|يؤكّد بحزم.|ظل يؤكد بحزم أنه لم يرتكب أي خطأ.|Afirmar con firmeza.|Kesin bir dille savunmak.
+allege|The workers ___ that the company never paid them.|يزعم بلا دليل بعد.|يزعم العمال أن الشركة لم تدفع لهم قط.|Alegar.|İddia etmek (kanıtsız).
+contemplate|She began to ___ a life without him.|يفكّر مليّاً في.|بدأت تفكر ملياً في حياة من دونه.|Contemplar, considerar.|Enine boyuna düşünmek.
+formulate|It took the team months to ___ a clear policy.|يصوغ.|احتاج الفريق إلى أشهر ليصوغ سياسة واضحة.|Formular.|Formüle etmek.
+speculate|I don't want to ___ about why she resigned.|يخمّن بلا معلومات كافية.|لا أريد أن أخمّن سبب استقالتها.|Especular.|Tahmin yürütmek.
+scrutinize|Tax officers will ___ every line of the accounts.|يدقّق في.|سيدقق موظفو الضرائب في كل سطر من الحسابات.|Examinar minuciosamente.|İnceden inceye incelemek.
+elaborate|Your idea is interesting. Could you ___ on it?|يفصّل الكلام في.|فكرتك مثيرة للاهتمام. هل يمكنك أن تفصّل الكلام فيها؟|Dar más detalles.|Ayrıntıya girmek.
+cite|You must ___ your sources at the end of the essay.|يستشهد بمصدر.|عليك أن تستشهد بمصادرك في نهاية المقال.|Citar (una fuente).|Kaynak göstermek.
+comprise|The collection will ___ forty paintings and six statues.|يضمّ، يتألّف من.|ستضم المجموعة أربعين لوحة وستة تماثيل.|Comprender, constar de.|İçermek, -den oluşmak.
+constitute|Women ___ sixty percent of our staff.|يشكّل نسبة أو جزءاً.|تشكّل النساء ستين بالمئة من موظفينا.|Constituir.|Oluşturmak, teşkil etmek.
+infer|What can we ___ from her silence?|يستدلّ على.|علامَ يمكننا أن نستدل من صمتها؟|Inferir.|Çıkarımda bulunmak.
+envisage|Do you ___ any difficulties with the schedule?|يتوقّع ويتصوّر مسبقاً.|هل تتصور مسبقاً أي صعوبات في الجدول؟|Prever, imaginar.|Öngörmek, gözünde canlandırmak.
+isolate|Doctors had to ___ the patient from the others.|يعزل.|اضطر الأطباء إلى عزل المريض عن الآخرين.|Aislar.|İzole etmek, yalıtmak.
+characterize|Critics ___ his early work as cold and distant.|يصف طابع شيء.|يصف النقاد أعماله الأولى بأنها باردة وبعيدة.|Caracterizar.|Nitelendirmek.
+depict|These paintings ___ daily life in old Baghdad.|يصوّر في رسم أو نصّ.|تصوّر هذه اللوحات الحياة اليومية في بغداد القديمة.|Representar, retratar.|Tasvir etmek.
+portray|The film does not ___ the king as a hero.|يُظهر شخصاً بصورة معيّنة.|لا يُظهر الفيلم الملك بصورة بطل.|Retratar, presentar como.|Canlandırmak, göstermek.
+evoke|Old songs ___ memories of my childhood.|يستثير ذكرى أو شعوراً.|تستثير الأغاني القديمة ذكريات طفولتي.|Evocar.|Uyandırmak, çağrıştırmak.
+resonate|His words still ___ with young readers today.|يلقى صدى في النفس.|لا تزال كلماته تلقى صدى عند القراء الشباب اليوم.|Resonar, tener eco.|Yankı uyandırmak.
+reconcile|It is hard to ___ these two different stories.|يوفّق بين.|يصعب التوفيق بين هاتين الروايتين المختلفتين.|Reconciliar, conciliar.|Uzlaştırmak, bağdaştırmak.
+invoke|The lawyer decided to ___ an old law from 1920.|يحتجّ بقانون أو مبدأ.|قرر المحامي أن يحتج بقانون قديم من عام 1920.|Invocar.|Başvurmak, dayanmak (yasaya).
+overlook|It is easy to ___ a small mistake like this.|يغفل عن.|من السهل أن تغفل عن خطأ صغير كهذا.|Pasar por alto.|Gözden kaçırmak.
+underestimate|Never ___ how much a child understands.|يستهين بـ.|لا تستهن أبداً بمقدار ما يفهمه الطفل.|Subestimar.|Hafife almak.
+undermine|Constant criticism can ___ a person's confidence.|يقوّض.|قد يقوّض النقد المستمر ثقة الإنسان بنفسه.|Socavar.|Zayıflatmak, baltalamak.
+advocate|Many teachers ___ smaller classes.|يدعو إلى، يناصر.|يدعو كثير من المعلمين إلى صفوف أصغر.|Abogar por.|Savunmak, desteklemek.
+refute|No one has been able to ___ her theory.|يفنّد.|لم يستطع أحد أن يفنّد نظريتها.|Refutar.|Çürütmek.
+assertion|He offered no evidence for his ___.|قول جازم.|لم يقدّم أي دليل على قوله الجازم.|Afirmación.|İddialı söz.
+speculation|There is a lot of ___ about the next leader.|تكهّن.|هناك تكهنات كثيرة بشأن الزعيم القادم.|Especulación.|Spekülasyon.
+premise|The whole argument rests on a false ___.|مقدّمة منطقيّة تُبنى عليها حجّة.|تقوم الحجة كلها على مقدمة خاطئة.|Premisa.|Öncül.
+criteria|What ___ do you use to choose the winner?|معايير.|ما المعايير التي تستعملونها لاختيار الفائز؟|Criterios.|Ölçütler, kriterler.
+inference|That is an ___, not a fact.|استدلال.|هذا استدلال وليس حقيقة.|Inferencia.|Çıkarım.
+discourse|Social media has changed public ___.|خطاب عامّ، حديث فكريّ.|غيّرت وسائل التواصل الخطاب العام.|Discurso (público).|Söylem.
+scrutiny|The minister's spending came under close ___.|تدقيق شديد.|خضع إنفاق الوزير لتدقيق شديد.|Escrutinio.|Sıkı inceleme.
+bias|The newspaper was accused of political ___.|تحيّز.|اتُّهمت الصحيفة بالتحيز السياسي.|Sesgo, parcialidad.|Ön yargı, taraflılık.
+hypothesis|The experiment did not support her ___.|فرضيّة علميّة.|لم تدعم التجربة فرضيتها.|Hipótesis.|Hipotez.
+likelihood|There is little ___ of snow in October.|درجة الاحتمال.|احتمال نزول الثلج في أكتوبر ضعيف.|Probabilidad.|İhtimal.
+inclusion|Her ___ in the team surprised everyone.|إدراج، ضمّ.|فاجأ ضمّها إلى الفريق الجميع.|Inclusión.|Dahil edilme.
+specification|The engine was built to an exact ___.|مواصفة دقيقة.|صُنع المحرك وفق مواصفة دقيقة.|Especificación.|Teknik şartname.
+generalization|"All cats hate water" is a ___.|تعميم.|«كل القطط تكره الماء» تعميم.|Generalización.|Genelleme.
+abstraction|Freedom is an ___ until you lose it.|فكرة مجرّدة.|الحرية فكرة مجردة إلى أن تفقدها.|Abstracción.|Soyutlama.
+intuition|Her ___ told her that he was lying.|حدس.|أخبرها حدسها أنه يكذب.|Intuición.|Sezgi.
+conviction|It is my firm ___ that people can change.|قناعة راسخة.|قناعتي الراسخة أن الناس يستطيعون أن يتغيروا.|Convicción.|Kesin inanç.
+consensus|After hours of talks, they finally reached a ___.|إجماع، توافق.|بعد ساعات من المحادثات توصلوا أخيراً إلى توافق.|Consenso.|Fikir birliği.
+irony|The ___ is that the fire station burned down.|مفارقة ساخرة.|المفارقة الساخرة أن محطة الإطفاء احترقت.|Ironía.|İroni.
+ambiguity|The contract must be free of any ___.|التباس في المعنى.|يجب أن يخلو العقد من أي التباس في المعنى.|Ambigüedad.|Belirsizlik (anlamda).
+misconception|It is a common ___ that bulls hate the color red.|تصوّر خاطئ شائع.|من التصورات الخاطئة الشائعة أن الثيران تكره اللون الأحمر.|Idea equivocada.|Yanlış kanı.
+conception|His ___ of success is very different from mine.|تصوّر، مفهوم شخصيّ.|تصوّره للنجاح مختلف جداً عن تصوّري.|Concepción, idea.|Anlayış, tasavvur.
+paradox|It is a ___: the more choices we have, the less happy we are.|مفارقة منطقيّة.|إنها مفارقة: كلما زادت خياراتنا قلّت سعادتنا.|Paradoja.|Paradoks.
+scenario|In the worst ___, we lose all our money.|سيناريو، احتمال متخيَّل.|في أسوأ سيناريو نخسر كل مالنا.|Escenario, supuesto.|Senaryo (olasılık).
+nuance|A translator must catch every ___ of the text.|فرق دقيق في المعنى.|على المترجم أن يلتقط كل فرق دقيق في معنى النص.|Matiz.|İnce ayrım, nüans.
+rhetoric|Voters are tired of empty ___.|كلام منمّق، بلاغة.|ملّ الناخبون الكلام المنمق الفارغ.|Retórica.|Retorik, süslü söz.
+plausible|Her story sounded ___, so nobody asked questions.|معقول قابل للتصديق.|بدت قصتها قابلة للتصديق فلم يسأل أحد شيئاً.|Plausible.|Akla yatkın.
+credible|We need a ___ witness, not a liar.|موثوق به.|نحتاج إلى شاهد موثوق به لا إلى كاذب.|Creíble.|İnanılır, güvenilir.
+pertinent|She asked several ___ questions about the budget.|ذو صلة بالموضوع.|طرحت عدة أسئلة ذات صلة بموضوع الميزانية.|Pertinente.|Konuyla ilgili.
+inherent|There are risks ___ in every operation.|ملازم، متأصّل.|هناك مخاطر ملازمة لكل عملية.|Inherente.|Doğasında olan.
+ambiguous|The last line of the poem is deliberately ___.|يحتمل أكثر من معنى.|يحتمل السطر الأخير من القصيدة أكثر من معنى عن قصد.|Ambiguo.|Çok anlamlı, muğlak.
+profound|Her death had a ___ effect on him.|عميق الأثر.|كان لموتها أثر عميق فيه.|Profundo.|Derin (etki).
+superficial|He has only a ___ knowledge of the subject.|سطحيّ.|معرفته بالموضوع سطحية فقط.|Superficial.|Yüzeysel.
+robust|You need a ___ argument to convince these experts.|متين.|تحتاج إلى حجة متينة لإقناع هؤلاء الخبراء.|Robusto, sólido.|Sağlam.
+negligible|The difference in price is ___.|ضئيل لا يُذكر.|الفرق في السعر ضئيل لا يُذكر.|Insignificante.|Yok denecek kadar az.
+marginal|The new drug brought only a ___ improvement.|طفيف، هامشيّ.|لم يحقق الدواء الجديد إلا تحسناً طفيفاً.|Marginal, mínimo.|Çok az, marjinal.
+conditional|The offer is ___ on a medical check.|مشروط.|العرض مشروط بفحص طبي.|Condicional.|Koşullu.
+contradictory|The two witnesses gave ___ accounts of the crash.|متناقض.|أعطى الشاهدان روايتين متناقضتين عن الحادث.|Contradictorio.|Çelişkili.
+indefinite|The museum is closed for an ___ period.|غير محدّد المدّة.|المتحف مغلق إلى أجل غير محدد.|Indefinido.|Süresiz.
+notable|The city is ___ for its wooden bridges.|جدير بالذكر.|تشتهر المدينة بجسورها الخشبية الجديرة بالذكر.|Destacado.|Kayda değer.
+insightful|Thank you for your ___ comments on my essay.|ينمّ عن فهم عميق.|شكراً لك على تعليقاتك العميقة على مقالي.|Perspicaz, revelador.|Derin kavrayışlı.
+perceptive|She is ___ and noticed at once that I was sad.|شديد الملاحظة.|هي شديدة الملاحظة، وانتبهت فوراً إلى أنني حزين.|Perceptivo.|Sezgileri güçlü, anlayışlı.
+imperative|It is ___ that you take this medicine every day.|لا بدّ منه، مُلِحّ.|لا بد من أن تتناول هذا الدواء كل يوم.|Imperativo, imprescindible.|Zorunlu, şart.
+intuitive|The new menu is ___; you don't need instructions.|سهل الفهم تلقائيّاً.|القائمة الجديدة سهلة الفهم تلقائياً، ولا تحتاج إلى تعليمات.|Intuitivo.|Sezgisel.
+obscure|He collects books by ___ poets.|مغمور، غير معروف.|يجمع كتباً لشعراء مغمورين.|Poco conocido, oscuro.|Az bilinen.
+integral|Music is an ___ part of every wedding here.|لا يتجزّأ من الكلّ.|الموسيقى جزء لا يتجزأ من كل زفاف هنا.|Integral, esencial.|Ayrılmaz (parça).
+legitimate|You have a ___ reason to complain.|مشروع، له ما يبرّره.|لديك سبب مشروع للشكوى.|Legítimo.|Meşru, haklı.
+adverse|The drug had no ___ effects on the patients.|سلبيّ، غير مُواتٍ.|لم تكن للدواء آثار سلبية في المرضى.|Adverso.|Olumsuz.
+compelling|There is ___ evidence that sleep improves memory.|مُقنع بقوّة.|هناك أدلة مقنعة بقوة على أن النوم يحسّن الذاكرة.|Convincente.|İkna edici, güçlü.
+tentative|We have a ___ plan, but nothing is certain yet.|مبدئيّ قابل للتغيير.|لدينا خطة مبدئية، لكن لا شيء مؤكد بعد.|Provisional.|Geçici, kesinleşmemiş.
+arbitrary|The choice of date was completely ___.|اعتباطيّ.|كان اختيار التاريخ اعتباطياً تماماً.|Arbitrario.|Keyfî, rastgele.
+hence|The roof is old, ___ the high price of insurance.|ومن هنا، ولهذا السبب.|السقف قديم، ومن هنا ارتفاع سعر التأمين.|De ahí.|Bu nedenle, dolayısıyla.
+thereby|He sold the house, ___ paying all his debts.|وبذلك.|باع البيت، وبذلك سدّد كل ديونه.|De ese modo.|Böylelikle.
+notwithstanding|___ the bad weather, the ship left on time.|بالرغم من (رسميّ).|بالرغم من سوء الطقس غادرت السفينة في موعدها.|A pesar de.|-e rağmen (resmî).
+beforehand|Call the restaurant ___ to get a good table.|سلفاً.|اتصل بالمطعم سلفاً لتحصل على طاولة جيدة.|De antemano.|Önceden.
+ethically|The company promises to buy its coffee ___.|بطريقة أخلاقيّة.|تعد الشركة بأن تشتري قهوتها بطريقة أخلاقية.|Éticamente.|Etik biçimde.
+inherently|Flying is not ___ dangerous.|بطبيعته.|الطيران ليس خطيراً بطبيعته.|Intrínsecamente.|Doğası gereği.
+substantially|The new model is ___ cheaper than the old one.|بقدر كبير.|الطراز الجديد أرخص من القديم بقدر كبير.|Sustancialmente.|Büyük ölçüde, epeyce.
+profoundly|The war ___ changed the way people lived.|بعمق.|غيّرت الحرب طريقة عيش الناس بعمق.|Profundamente.|Derinden.
+adversely|Lack of sleep can ___ affect your work.|بصورة سلبيّة.|قلة النوم قد تؤثر في عملك بصورة سلبية.|Negativamente.|Olumsuz yönde.
+conversely|Some people gain weight under stress; ___, others lose it.|وعلى العكس.|بعض الناس يزداد وزنهم مع التوتر، وعلى العكس يفقد غيرهم الوزن.|A la inversa.|Tersine, aksine.
+admittedly|___, the room is small, but the view is wonderful.|لا أنكر أنّ.|لا أنكر أن الغرفة صغيرة، لكن المنظر بديع.|Hay que reconocer que.|Kabul etmek gerekir ki.
+undoubtedly|She is ___ the best player in the team.|بلا أدنى شكّ.|هي بلا أدنى شك أفضل لاعبة في الفريق.|Indudablemente.|Kuşkusuz.
+evidently|He had ___ forgotten about our meeting.|كما هو واضح.|كان قد نسي اجتماعنا كما هو واضح.|Evidentemente.|Belli ki.
+invariably|The train is ___ late on Mondays.|دائماً بلا استثناء.|يتأخر القطار أيام الاثنين دائماً بلا استثناء.|Invariablemente.|Her zaman, değişmez biçimde.
+deliberately|He ___ left the door open so that I could hear.|عن قصد.|ترك الباب مفتوحاً عن قصد كي أسمع.|A propósito.|Kasten.
+voluntarily|She left her job ___; nobody forced her.|طَوعاً.|تركت عملها طوعاً، ولم يجبرها أحد.|Voluntariamente.|Gönüllü olarak.
+mutually|The two sides agreed on a ___ acceptable price.|لدى الطرفين معاً.|اتفق الطرفان على سعر مقبول لديهما معاً.|Mutuamente.|Karşılıklı olarak.
+ironically|___, the swimming teacher was afraid of the sea.|ومن المفارقة أنّ.|ومن المفارقة أن معلمة السباحة كانت تخاف البحر.|Irónicamente.|İronik biçimde.
+exclusively|This entrance is ___ for staff.|حصراً.|هذا المدخل مخصص للموظفين حصراً.|Exclusivamente.|Yalnızca, münhasıran.
+reluctantly|He ___ agreed to sell his father's watch.|على مضض.|وافق على مضض على بيع ساعة أبيه.|A regañadientes.|İsteksizce.
+amid|The president resigned ___ growing protests.|وسط، في خضمّ.|استقال الرئيس وسط احتجاجات متزايدة.|En medio de.|Ortasında, arasında.
+independently|Two scientists made the same discovery ___.|كلّ على حدة، باستقلال.|توصل عالمان إلى الاكتشاف نفسه كل على حدة.|Independientemente.|Bağımsız olarak.
+thereafter|He retired in May and died shortly ___.|من بعدها.|تقاعد في مايو ومات من بعدها بقليل.|A partir de entonces.|Ondan sonra.
+indefinitely|The match was postponed ___.|إلى أجل غير مسمّى.|أُجّلت المباراة إلى أجل غير مسمى.|Indefinidamente.|Belirsiz bir süre için.
+justly|She is ___ proud of what her students have done.|بحقّ، بإنصاف.|هي فخورة بحق بما أنجزه طلابها.|Con razón, justamente.|Haklı olarak.
+~ assert allege advocate
+~ contemplate speculate envisage
+~ formulate elaborate
+~ infer speculate envisage
+~ scrutinize cite
+~ comprise constitute
+~ depict portray characterize evoke
+~ evoke resonate invoke
+~ overlook underestimate undermine refute
+~ assertion speculation inference
+~ premise hypothesis inference assertion
+~ likelihood speculation scenario
+~ conviction intuition conception
+~ misconception conception generalization abstraction
+~ irony paradox ambiguity
+~ rhetoric discourse
+~ criteria specification
+~ nuance ambiguity
+~ plausible credible compelling legitimate robust
+~ inherent integral
+~ ambiguous contradictory obscure
+~ profound insightful perceptive intuitive
+~ superficial negligible marginal
+~ conditional tentative indefinite
+~ imperative integral
+~ notable compelling
+~ hence thereby
+~ thereafter beforehand
+~ substantially profoundly
+~ inherently invariably
+~ undoubtedly evidently admittedly
+~ deliberately voluntarily
+~ mutually exclusively independently
+~ conversely ironically notwithstanding
+~ adversely reluctantly
+~ justly ethically
+~ consensus reconcile
+! elaborate advocate conviction contemplate isolate obscure integral premise discourse constitute bias overlook invoke imperative compelling cite intuitive

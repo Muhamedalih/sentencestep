@@ -1,0 +1,134 @@
+define|Can you ___ the word "honest" in your own words?|يعرّف، يحدّد المعنى.|هل يمكنك أن تعرّف كلمة «صادق» بكلماتك الخاصة؟|Definir.|Tanımlamak.
+calculate|Use your phone to ___ the total price.|يحسب.|استعمل هاتفك لتحسب السعر الإجمالي.|Calcular.|Hesaplamak.
+analyze|The doctors will ___ your blood and call you.|يحلّل.|سيحلل الأطباء دمك ويتصلون بك.|Analizar.|Analiz etmek.
+summarize|Please ___ the story in three sentences.|يلخّص.|من فضلك لخّص القصة في ثلاث جمل.|Resumir.|Özetlemek.
+distinguish|I can't ___ between the two brothers.|يميّز.|لا أستطيع أن أميّز بين الأخوين.|Distinguir.|Ayırt etmek.
+highlight|I use a green pen to ___ new words.|يبرز بلون أو علامة.|أستعمل قلماً أخضر لأبرز الكلمات الجديدة.|Resaltar.|Vurgulamak.
+outline|Before you write, make a short ___ of your ideas.|مخطّط أفكار.|قبل أن تكتب، ضع مخططاً قصيراً لأفكارك.|Esquema.|Taslak.
+demonstrate|Let me ___ how the new oven works.|يُري عملياً.|دعني أريك عملياً كيف يعمل الفرن الجديد.|Demostrar, mostrar.|Uygulamalı göstermek.
+convince|I tried to ___ him, but he did not believe me.|يُقنع بفكرة.|حاولت أن أقنعه، لكنه لم يصدقني.|Convencer.|İnandırmak, ikna etmek.
+persuade|She managed to ___ her father to stop smoking.|يُقنع بفعل شيء.|نجحت في إقناع والدها بترك التدخين.|Persuadir.|Razı etmek.
+educate|Books and travel both ___ young people.|يثقّف، يعلّم.|الكتب والسفر كلاهما يثقّف الشباب.|Educar.|Eğitmek.
+adjust|You can ___ the height of this chair.|يضبط، يعدّل.|يمكنك أن تضبط ارتفاع هذا الكرسي.|Ajustar.|Ayarlamak.
+confirm|Please call us to ___ your visit.|يؤكّد حجزاً أو خبراً.|يرجى الاتصال بنا لتأكيد زيارتك.|Confirmar.|Onaylamak, teyit etmek.
+estimate|I ___ that the work will take two weeks.|يقدّر رقماً.|أقدّر أن العمل سيستغرق أسبوعين.|Calcular aproximadamente.|Tahmin etmek (miktar).
+predict|Nobody can ___ the future.|يتنبّأ.|لا أحد يستطيع أن يتنبأ بالمستقبل.|Predecir.|Öngörmek.
+recall|I know his face, but I can't ___ his name.|يستحضر في ذهنه.|أعرف وجهه، لكنني لا أستطيع أن أستحضر اسمه.|Recordar.|Hatırlamak.
+concentrate|I can't ___ with the TV on.|يركّز ذهنه.|لا أستطيع أن أركّز والتلفاز يعمل.|Concentrarse.|Yoğunlaşmak.
+specialize|After medical school, she wants to ___ in children's health.|يتخصّص.|بعد كلية الطب تريد أن تتخصص في صحة الأطفال.|Especializarse.|Uzmanlaşmak.
+participate|All the students must ___ in one sport.|يشارك في نشاط.|على كل الطلاب أن يشاركوا في رياضة واحدة.|Participar.|Katılmak.
+explore|We want to ___ the old part of the city on foot.|يستكشف.|نريد أن نستكشف الجزء القديم من المدينة سيراً على الأقدام.|Explorar.|Keşfetmek, gezmek.
+publish|The newspaper will ___ his letter tomorrow.|ينشر كتاباً أو خبراً.|ستنشر الصحيفة رسالته غداً.|Publicar.|Yayımlamak.
+revise|I have to ___ my report before I send it.|يراجع وينقّح.|عليّ أن أراجع تقريري وأنقّحه قبل إرساله.|Revisar, corregir.|Gözden geçirmek.
+classify|We ___ these books by subject.|يصنّف.|نصنّف هذه الكتب حسب الموضوع.|Clasificar.|Sınıflandırmak.
+simplify|This app can ___ your daily work.|يبسّط.|يستطيع هذا التطبيق أن يبسّط عملك اليومي.|Simplificar.|Basitleştirmek.
+rewrite|The teacher asked me to ___ the last paragraph.|يعيد الكتابة.|طلب مني المعلم أن أعيد كتابة الفقرة الأخيرة.|Reescribir.|Yeniden yazmak.
+document|Please sign the last page of this ___.|مستند، وثيقة.|من فضلك وقّع الصفحة الأخيرة من هذا المستند.|Documento.|Belge.
+chart|This ___ shows how many books we sold each month.|رسم بياني.|يوضح هذا الرسم البياني عدد الكتب التي بعناها كل شهر.|Gráfico.|Grafik, tablo.
+diagram|The ___ explains how water moves through the house.|رسم توضيحي.|يشرح الرسم التوضيحي كيف يجري الماء في البيت.|Diagrama.|Şema.
+phrase|"See you later" is a useful ___.|عبارة.|«أراك لاحقاً» عبارة مفيدة.|Frase, expresión.|İfade, söz öbeği.
+paragraph|Write one ___ about your family.|فقرة.|اكتب فقرة واحدة عن عائلتك.|Párrafo.|Paragraf.
+grammar|Good ___ helps people understand you.|قواعد اللغة.|القواعد الجيدة تساعد الناس على فهمك.|Gramática.|Dil bilgisi.
+vocabulary|Reading every day will improve your ___.|مفردات.|القراءة كل يوم ستحسّن مفرداتك.|Vocabulario.|Kelime bilgisi.
+format|Please send the photo in a different ___.|صيغة.|من فضلك أرسل الصورة بصيغة مختلفة.|Formato.|Biçim, format.
+sample|The nurse took a ___ of my blood.|عيّنة.|أخذت الممرضة عيّنة من دمي.|Muestra.|Örnek, numune.
+category|This film won first prize in its ___.|فئة.|فاز هذا الفيلم بالجائزة الأولى في فئته.|Categoría.|Kategori.
+section|The library has a large ___ for children.|قسم من مكان أو كتاب.|في المكتبة قسم كبير للأطفال.|Sección.|Bölüm.
+summary|Read the ___ on the back of the book first.|ملخّص.|اقرأ أولاً الملخص على ظهر الكتاب.|Resumen.|Özet.
+introduction|The ___ tells you what the book is about.|مقدّمة.|تخبرك المقدمة بموضوع الكتاب.|Introducción.|Giriş, önsöz.
+conclusion|We came to the ___ that we need more time.|استنتاج.|وصلنا إلى استنتاج أننا نحتاج إلى وقت أكثر.|Conclusión.|Sonuç, kanı.
+definition|Look up the ___ of this word in the dictionary.|تعريف.|ابحث عن تعريف هذه الكلمة في القاموس.|Definición.|Tanım.
+symbol|The white bird is a ___ of peace.|رمز يدلّ على معنى.|الطائر الأبيض رمز للسلام.|Símbolo.|Sembol, simge.
+comparison|In ___ with last year, prices are higher.|مقارنة.|بالمقارنة مع العام الماضي، الأسعار أعلى.|Comparación.|Karşılaştırma.
+clue|The police found a ___ near the broken window.|خيط يقود إلى الحلّ.|وجدت الشرطة خيطاً مهماً قرب النافذة المكسورة.|Pista.|İpucu.
+copy|Keep a ___ of the contract at home.|نسخة.|احتفظ بنسخة من العقد في البيت.|Copia.|Kopya, nüsha.
+examination|The doctor did a full ___ and found nothing wrong.|فحص دقيق.|أجرى الطبيب فحصاً كاملاً ولم يجد أي مشكلة.|Examen, reconocimiento.|Muayene.
+essay|We have to write an ___ about our town.|مقال مدرسيّ.|علينا أن نكتب مقالاً عن بلدتنا.|Ensayo, redacción.|Deneme, kompozisyon.
+literature|She teaches English ___ at the university.|أدب.|تدرّس الأدب الإنجليزي في الجامعة.|Literatura.|Edebiyat.
+mathematics|He loves numbers, so he studies ___.|رياضيات.|يحب الأرقام، لذلك يدرس الرياضيات.|Matemáticas.|Matematik.
+logic|I don't understand the ___ of your plan.|منطق.|لا أفهم منطق خطتك.|Lógica.|Mantık.
+philosophy|He reads ___ to find answers about life.|فلسفة.|يقرأ الفلسفة ليجد أجوبة عن الحياة.|Filosofía.|Felsefe.
+scientific|There is no ___ proof that this tea helps you sleep.|علميّ.|لا يوجد دليل علمي على أن هذا الشاي يساعدك على النوم.|Científico.|Bilimsel.
+cell|You can see a blood ___ only with a microscope.|خليّة.|لا يمكنك أن ترى خلية الدم إلا بالمجهر.|Célula.|Hücre.
+disease|This ___ passes from animals to people.|مرض معروف باسمه.|ينتقل هذا المرض من الحيوانات إلى البشر.|Enfermedad.|Hastalık.
+brain|Your ___ works even when you sleep.|دماغ.|يعمل دماغك حتى وأنت نائم.|Cerebro.|Beyin.
+muscle|I pulled a ___ in my leg at the gym.|عضلة.|شددت عضلة في ساقي في النادي الرياضي.|Músculo.|Kas.
+breath|Take a deep ___ before you speak.|نَفَس.|خذ نفساً عميقاً قبل أن تتكلم.|Respiración, aliento.|Nefes.
+cancer|Doctors found the ___ early, so they could treat it.|سرطان.|اكتشف الأطباء السرطان مبكراً فاستطاعوا علاجه.|Cáncer.|Kanser.
+rock|We sat on a big ___ and looked at the sea.|صخرة.|جلسنا على صخرة كبيرة ونظرنا إلى البحر.|Roca.|Kaya.
+valley|A small river runs through the green ___.|وادٍ.|يجري نهر صغير عبر الوادي الأخضر.|Valle.|Vadi.
+desert|It almost never rains in the ___.|صحراء.|لا يكاد المطر ينزل في الصحراء.|Desierto.|Çöl.
+insect|A bee is an ___ that makes honey.|حشرة.|النحلة حشرة تصنع العسل.|Insecto.|Böcek.
+creature|A strange ___ came out of the water.|مخلوق.|خرج مخلوق غريب من الماء.|Criatura.|Yaratık.
+crop|Rice is the most important ___ in this area.|محصول.|الأرز أهم محصول في هذه المنطقة.|Cultivo, cosecha.|Ürün, ekin.
+coal|In the past, trains burned ___.|فحم.|كانت القطارات في الماضي تحرق الفحم.|Carbón.|Kömür.
+heat|The ___ from the fire warmed the whole room.|حرارة.|دفّأت حرارة النار الغرفة كلها.|Calor.|Isı, sıcaklık.
+discovery|The ___ of this medicine saved millions of people.|اكتشاف.|أنقذ اكتشاف هذا الدواء ملايين الناس.|Descubrimiento.|Keşif, buluş.
+technique|The swimmer learned a new breathing ___.|تقنية، طريقة عمل.|تعلّم السبّاح تقنية جديدة للتنفس.|Técnica.|Teknik.
+robot|A small ___ cleans our floor every morning.|روبوت، آليّ.|ينظف روبوت صغير أرضيتنا كل صباح.|Robot.|Robot.
+nuclear|The country has two ___ power stations.|نوويّ.|لدى البلاد محطتان للطاقة النووية.|Nuclear.|Nükleer.
+electric|My neighbor drives an ___ car.|كهربائيّ.|يقود جاري سيارة كهربائية.|Eléctrico.|Elektrikli.
+electronic|Please turn off all ___ devices during the flight.|إلكترونيّ.|يرجى إطفاء كل الأجهزة الإلكترونية أثناء الرحلة.|Electrónico.|Elektronik.
+chemistry|We mix liquids in our ___ class.|كيمياء.|نخلط السوائل في درس الكيمياء.|Química.|Kimya.
+physics|In ___ we learn why things fall.|فيزياء.|نتعلم في الفيزياء لماذا تسقط الأشياء.|Física.|Fizik.
+biology|She studies ___ because she loves plants and animals.|علم الأحياء.|تدرس علم الأحياء لأنها تحب النباتات والحيوانات.|Biología.|Biyoloji.
+agriculture|Most people in this region work in ___.|زراعة.|يعمل معظم سكان هذه المنطقة في الزراعة.|Agricultura.|Tarım.
+development|Good food is important for a child's ___.|نموّ، تطوّر.|الطعام الجيد مهم لنمو الطفل.|Desarrollo.|Gelişim.
+reduction|The shop offers a big ___ on winter coats.|تخفيض.|يقدّم المتجر تخفيضاً كبيراً على معاطف الشتاء.|Reducción.|Azalma, indirim.
+loss|The ___ of his job was hard for the family.|خسارة، فقدان.|كان فقدان عمله صعباً على العائلة.|Pérdida.|Kayıp.
+gain|You can ___ a lot of experience in this job.|يكسب، يستفيد.|يمكنك أن تكسب خبرة كبيرة في هذه الوظيفة.|Ganar, obtener.|Elde etmek.
+trend|There is a new ___ to work from home.|اتجاه سائد.|هناك اتجاه جديد نحو العمل من البيت.|Tendencia.|Eğilim, akım.
+extend|Can I ___ my visa for one more month?|يمدّد.|هل يمكنني أن أمدّد تأشيرتي شهراً آخر؟|Prolongar, extender.|Uzatmak.
+adopt|They want to ___ a little girl from the hospital.|يتبنّى.|يريدان أن يتبنّيا طفلة صغيرة من المستشفى.|Adoptar.|Evlat edinmek, benimsemek.
+switch|I want to ___ to a cheaper phone company.|يتحوّل من شيء إلى آخر.|أريد أن أتحوّل إلى شركة هاتف أرخص.|Cambiar(se).|Geçiş yapmak.
+decrease|The number of accidents will ___ with better roads.|يقلّ، ينخفض.|سيقلّ عدد الحوادث مع طرق أفضل.|Disminuir.|Azalmak.
+advance|There has been a great ___ in medicine.|تقدّم علميّ.|حدث تقدم عظيم في الطب.|Avance.|İlerleme.
+balance|He lost his ___ and fell off the bike.|توازن.|فقد توازنه وسقط عن الدراجة.|Equilibrio.|Denge.
+cycle|The washing machine finishes its ___ in forty minutes.|دورة متكرّرة.|تنهي الغسالة دورتها في أربعين دقيقة.|Ciclo.|Döngü.
+recovery|The doctor was happy with her quick ___.|تعافٍ.|كان الطبيب سعيداً بتعافيها السريع.|Recuperación.|İyileşme.
+movement|I saw a small ___ behind the tree.|حركة.|رأيت حركة صغيرة خلف الشجرة.|Movimiento.|Hareket.
+collapse|The old bridge may ___ at any moment.|ينهار.|قد ينهار الجسر القديم في أي لحظة.|Derrumbarse.|Çökmek.
+burst|Don't fill the balloon too much, or it will ___.|ينفجر من الضغط.|لا تملأ البالون كثيراً وإلا انفجر.|Reventar.|Patlamak.
+stable|After two bad days, the patient is now ___.|مستقرّ.|بعد يومين صعبين، حالة المريض الآن مستقرة.|Estable.|İstikrarlı, dengeli.
+extreme|Few plants can live in this ___ cold.|شديد للغاية.|قليل من النباتات يعيش في هذا البرد الشديد.|Extremo.|Aşırı.
+rapidly|The city is growing ___.|بسرعة كبيرة.|تنمو المدينة بسرعة كبيرة.|Rápidamente.|Hızla.
+constantly|My little brother is ___ asking questions.|باستمرار.|أخي الصغير يطرح الأسئلة باستمرار.|Constantemente.|Sürekli.
+frequently|This bus is ___ late in the morning.|مراراً.|تتأخر هذه الحافلة مراراً في الصباح.|Frecuentemente.|Sık sık.
+largely|The people here are ___ farmers.|في معظمه.|الناس هنا في معظمهم مزارعون.|En gran parte.|Büyük ölçüde.
+entirely|I agree with you ___.|تماماً، بلا استثناء.|أتفق معك كلّياً.|Enteramente.|Bütünüyle.
+relatively|The test was ___ easy, compared with last year's.|نسبيّاً.|كان الاختبار سهلاً نسبياً مقارنة باختبار العام الماضي.|Relativamente.|Nispeten.
+mess|Your room is a ___! Clean it now.|فوضى.|غرفتك في فوضى! نظفها الآن.|Desorden.|Dağınıklık.
+~ calculate estimate predict
+~ analyze summarize classify outline
+~ distinguish define classify
+~ highlight demonstrate outline
+~ convince persuade
+~ adjust revise rewrite simplify
+~ recall concentrate
+~ chart diagram outline
+~ phrase paragraph section
+~ grammar vocabulary
+~ summary introduction conclusion definition outline
+~ sample copy category format
+~ clue symbol
+~ examination essay
+~ document essay
+~ logic philosophy mathematics
+~ insect creature
+~ electric electronic nuclear
+~ chemistry physics biology
+~ disease cancer
+~ valley desert rock
+~ technique format discovery
+~ crop agriculture
+~ development advance movement trend
+~ reduction loss decrease
+~ collapse burst
+~ extend gain
+~ adopt switch
+~ constantly frequently
+~ largely entirely relatively
+~ rapidly constantly
+~ stable balance
+~ recovery development
+! cell chart crop phrase outline section cycle advance recall gain highlight stable extreme estimate revise burst switch conclusion copy

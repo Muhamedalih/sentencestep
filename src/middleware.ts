@@ -129,7 +129,7 @@ const CLARITY_SCRIPT_HASH = "sha256-7JNj9S49KK1i24bKN7OMCz4StI+SOY2k8zKGm6ZfCsU=
 const WITH_YOUTUBE = true;
 
 /**
- * True for "/", "/privacy", "/terms" and every one of their locale-prefixed
+ * True for "/", "/privacy", "/terms", "/credits" and every one of their locale-prefixed
  * static siblings ("/ar", "/es/privacy", "/tr/terms", ...), and for the public
  * pages ("/ar/grammar", "/ar/grammar/for-since", "/ar/about": see
  * src/lib/public-pages/paths.ts) — see buildCsp's `isStaticRoute` param for why
@@ -143,7 +143,8 @@ function isStaticMarketingPath(pathname: string): boolean {
     (locale) =>
       pathname === `/${locale}` ||
       pathname === `/${locale}/privacy` ||
-      pathname === `/${locale}/terms`,
+      pathname === `/${locale}/terms` ||
+      pathname === `/${locale}/credits`,
   );
 }
 
@@ -580,12 +581,12 @@ function handleRootRoute(
 }
 
 /**
- * The three routes statically pre-rendered per src/app/(default)/layout.tsx
+ * The four routes statically pre-rendered per src/app/(default)/layout.tsx
  * (unprefixed) and src/app/[locale]/layout.tsx (locale-prefixed) — see
  * redirectToLocalizedMarketingPath below for what actually happens on this
  * set.
  */
-const MARKETING_STATIC_PATHS = new Set(["/", "/privacy", "/terms"]);
+const MARKETING_STATIC_PATHS = new Set(["/", "/privacy", "/terms", "/credits"]);
 
 /**
  * Sends a visitor who already has a ss_locale cookie straight to the

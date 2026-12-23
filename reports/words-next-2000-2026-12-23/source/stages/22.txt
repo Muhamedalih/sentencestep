@@ -1,0 +1,134 @@
+publication|She writes for a monthly science ___.|مطبوعة دوريّة.|تكتب لمطبوعة علمية شهرية.|Publicación.|Yayın.
+correspondent|Our ___ in Paris sent this report.|مراسل صحيفة أو قناة في الخارج.|أرسل مراسلنا في باريس هذا التقرير.|Corresponsal.|Muhabir (yurt dışı).
+documentary|We watched a ___ about life under the sea.|فيلم وثائقيّ.|شاهدنا فيلماً وثائقياً عن الحياة تحت البحر.|Documental.|Belgesel.
+subtitle|The ___ disappears before I finish reading it.|ترجمة مكتوبة على الشاشة.|تختفي الترجمة المكتوبة قبل أن أنتهي من قراءتها.|Subtítulo.|Altyazı.
+script|The actor read the ___ and accepted the part.|نصّ فيلم أو مسرحيّة.|قرأ الممثل النص وقبل الدور.|Guion.|Senaryo.
+slogan|The company's ___ is short and easy to remember.|شعار دعائيّ.|شعار الشركة قصير وسهل الحفظ.|Eslogan.|Slogan.
+animation|Children love this ___ about a lost fish.|رسوم متحرّكة.|يحب الأطفال هذه الرسوم المتحركة عن سمكة ضائعة.|Animación.|Animasyon.
+celebrity|A ___ came to our café, and everyone took photos.|شخص مشهور.|جاء شخص مشهور إلى مقهانا فالتقط الجميع الصور.|Famoso, celebridad.|Ünlü kişi.
+spectator|One ___ ran onto the field during the game.|متفرّج في ملعب.|ركض متفرج إلى الملعب أثناء المباراة.|Espectador.|Seyirci.
+viewer|The program asks each ___ to vote by phone.|مُشاهِد تلفاز.|يطلب البرنامج من كل مشاهد أن يصوّت بالهاتف.|Telespectador.|İzleyici.
+host|The ___ of the show asked funny questions.|مقدّم برنامج، مضيف.|طرح مقدّم البرنامج أسئلة مضحكة.|Presentador, anfitrión.|Sunucu, ev sahibi.
+fame|He wanted money, not ___.|شهرة.|كان يريد المال لا الشهرة.|Fama.|Şöhret.
+scandal|The minister left his job after the ___.|فضيحة.|ترك الوزير منصبه بعد الفضيحة.|Escándalo.|Skandal.
+critic|The film ___ hated it, but the public loved it.|ناقد.|كره الناقد السينمائي الفيلم، لكن الجمهور أحبه.|Crítico.|Eleştirmen.
+review|The restaurant got a good ___ in the newspaper.|مقال نقديّ، تقييم منشور.|نال المطعم تقييماً جيداً في الصحيفة.|Reseña.|Eleştiri yazısı, inceleme.
+edit|I need to ___ the video before I share it.|يحرّر، يعدّل نصّاً أو فيديو.|أحتاج إلى تعديل الفيديو قبل أن أشاركه.|Editar.|Düzenlemek (metin, video).
+brochure|The hotel ___ has beautiful photos of the pool.|كتيّب دعائيّ.|في كتيّب الفندق صور جميلة للمسبح.|Folleto.|Broşür.
+leaflet|A man gave me a ___ about the new gym.|منشور ورقيّ.|أعطاني رجل منشوراً عن النادي الرياضي الجديد.|Panfleto, volante.|El ilanı.
+studio|The band recorded the song in a small ___.|استوديو.|سجّلت الفرقة الأغنية في استوديو صغير.|Estudio (de grabación).|Stüdyo.
+version|I prefer the old ___ of this song.|إصدار، نسخة مختلفة.|أفضّل النسخة القديمة من هذه الأغنية.|Versión.|Sürüm, versiyon.
+photographer|The wedding ___ took over a thousand pictures.|مصوّر.|التقط مصوّر الزفاف أكثر من ألف صورة.|Fotógrafo.|Fotoğrafçı.
+photography|He bought a camera and started learning ___.|فنّ التصوير.|اشترى كاميرا وبدأ يتعلم التصوير.|Fotografía.|Fotoğrafçılık.
+audition|She was nervous before her ___ for the play.|اختبار أداء.|كانت متوترة قبل اختبار الأداء للمسرحية.|Audición.|Oyuncu seçmesi.
+applaud|Everyone stood up to ___ the singer.|يصفّق إعجاباً.|وقف الجميع ليصفقوا للمغني.|Aplaudir.|Alkışlamak (beğeniyle).
+rehearsal|The last ___ is tonight, and the show is tomorrow.|تدريب قبل العرض.|التدريب الأخير الليلة والعرض غداً.|Ensayo (de teatro).|Prova.
+poet|The ___ wrote about love and the sea.|شاعر.|كتب الشاعر عن الحب والبحر.|Poeta.|Şair.
+poetry|She reads ___ aloud to her children.|شِعر (أدب).|تقرأ الشعر لأطفالها بصوت عالٍ.|Poesía.|Şiir (sanatı).
+narrative|The ___ jumps between the past and the present.|سرد.|ينتقل السرد بين الماضي والحاضر.|Narración.|Anlatı.
+narrator|The ___ of the story is a ten-year-old boy.|راوٍ.|راوي القصة صبي في العاشرة.|Narrador.|Anlatıcı.
+plot|The ___ is simple: a man looks for his lost dog.|حبكة.|الحبكة بسيطة: رجل يبحث عن كلبه الضائع.|Trama, argumento.|Olay örgüsü.
+tale|Grandma told us a ___ about a clever fox.|حكاية.|روت لنا جدتي حكاية عن ثعلب ماكر.|Cuento.|Masal, hikâye.
+legend|According to ___, a giant sleeps under this mountain.|أسطورة شعبيّة.|تقول الأسطورة إن عملاقاً ينام تحت هذا الجبل.|Leyenda.|Efsane.
+myth|It is a ___ that we use only ten percent of the brain.|خرافة شائعة.|القول إننا نستعمل عشرة بالمئة فقط من الدماغ خرافة.|Mito.|Mit, uydurma inanç.
+proverb|My favorite ___ is "Better late than never."|مَثَل.|مَثَلي المفضل هو «أن تأتي متأخراً خير من ألا تأتي».|Proverbio.|Atasözü.
+metaphor|"Time is money" is a well-known ___.|استعارة.|«الوقت مال» استعارة معروفة.|Metáfora.|Metafor, eğretileme.
+tragedy|The play is a ___. Everyone dies at the end.|مأساة.|المسرحية مأساة. يموت الجميع في النهاية.|Tragedia.|Trajedi.
+tragic|His ___ death shocked the whole country.|مأساويّ.|صدم موته المأساوي البلاد كلها.|Trágico.|Trajik.
+rhyme|The words "night" and "light" ___.|يتّفق في القافية.|كلمتا «night» و«light» تتفقان في القافية.|Rimar.|Kafiyeli olmak.
+translation|I read the novel in ___, not in Russian.|ترجمة.|قرأت الرواية مترجمة لا بالروسية.|Traducción.|Çeviri.
+translator|A good ___ knows both cultures well.|مترجم.|المترجم الجيد يعرف الثقافتين جيداً.|Traductor.|Çevirmen.
+interpreter|The ___ stood between the two presidents and spoke for both.|مترجم فوريّ.|وقف المترجم الفوري بين الرئيسين وتكلم عنهما.|Intérprete.|Tercüman (sözlü).
+fluent|After two years in Spain, he was ___ in Spanish.|طليق في لغة.|بعد سنتين في إسبانيا صار طليقاً في الإسبانية.|Que habla con fluidez.|Akıcı konuşan.
+accent|She speaks English with a French ___.|لكنة.|تتحدث الإنجليزية بلكنة فرنسية.|Acento.|Aksan.
+slang|My son uses so much ___ that I can't follow him.|لغة الشارع.|يستعمل ابني كثيراً من لغة الشارع حتى إنني لا أفهمه.|Jerga.|Argo.
+bilingual|Their children are ___. They speak Arabic and German.|يتكلّم لغتين.|أطفالهم يتكلمون لغتين: العربية والألمانية.|Bilingüe.|İki dilli.
+handwriting|I can't read the doctor's ___.|خطّ اليد.|لا أستطيع أن أقرأ خط الطبيب.|Letra, caligrafía.|El yazısı.
+spelling|English ___ is harder than English grammar.|تهجئة، إملاء.|الإملاء الإنجليزي أصعب من القواعد الإنجليزية.|Ortografía.|Yazım, imla.
+synonym|"Quick" is a ___ of "fast."|مرادف.|كلمة «سريع» مرادف لكلمة «عاجل».|Sinónimo.|Eş anlamlı.
+dialogue|The ___ between the two characters is very funny.|حوار.|الحوار بين الشخصيتين مضحك جداً.|Diálogo.|Diyalog.
+storyteller|The old ___ sat by the fire, and the children listened.|حكواتيّ.|جلس الحكواتي العجوز قرب النار واستمع الأطفال.|Cuentacuentos.|Masalcı.
+ancestor|My ___ came to this land four hundred years ago.|سَلَف، جدّ قديم.|جاء جدي القديم إلى هذه الأرض قبل أربعمئة سنة.|Antepasado.|Ata.
+dynasty|The Ming ___ ruled China for almost three hundred years.|سلالة حاكمة.|حكمت سلالة مينغ الصين نحو ثلاثمئة سنة.|Dinastía.|Hanedan.
+era|The invention of the internet started a new ___.|عصر، حقبة.|بدأ اختراع الإنترنت عصراً جديداً.|Era.|Çağ, devir.
+pilgrim|Each ___ walks around the holy place seven times.|حاجّ.|يطوف كل حاج حول المكان المقدس سبع مرات.|Peregrino.|Hacı.
+mosque|The ___ is full every Friday at noon.|مسجد.|يمتلئ المسجد كل يوم جمعة عند الظهر.|Mezquita.|Cami.
+temple|The Greeks built this ___ for one of their gods.|معبد.|بنى اليونانيون هذا المعبد لأحد آلهتهم.|Templo.|Tapınak.
+prayer|He said a short ___ before the operation.|دعاء، صلاة.|دعا دعاءً قصيراً قبل العملية.|Oración.|Dua.
+worship|People come here to ___ and to find peace.|يتعبّد.|يأتي الناس إلى هنا ليتعبدوا ويجدوا السكينة.|Rendir culto.|İbadet etmek.
+sacred|Cows are ___ animals in India.|مقدَّس في دين.|الأبقار حيوانات مقدسة في الهند.|Sagrado.|Kutsal sayılan.
+spiritual|The desert was a ___ experience for him.|روحيّ.|كانت الصحراء تجربة روحية له.|Espiritual.|Manevi.
+holy|Jerusalem is a ___ city for three religions.|مبارَك، مقدَّس.|القدس مدينة مقدسة لثلاثة أديان.|Santo.|Kutsal.
+tomb|They found gold inside the king's ___.|ضريح، قبر.|وجدوا ذهباً داخل قبر الملك.|Tumba.|Mezar, türbe.
+ruin|Only a ___ of the old castle remains on the hill.|خراب، بقايا مبنى.|لم يبقَ من القلعة القديمة على التل إلا خراب.|Ruina.|Harabe, kalıntı.
+monument|The city built a ___ to the dead soldiers.|نصب تذكاريّ.|بنت المدينة نصباً تذكارياً للجنود القتلى.|Monumento.|Anıt.
+palace|The queen opened her ___ to visitors.|قصر.|فتحت الملكة قصرها للزوار.|Palacio.|Saray.
+treasure|The old map leads to a hidden ___.|كنز.|تقود الخريطة القديمة إلى كنز مخفي.|Tesoro.|Hazine.
+archaeologist|The ___ found a cup that is five thousand years old.|عالِم آثار.|وجد عالم الآثار كأساً عمرها خمسة آلاف سنة.|Arqueólogo.|Arkeolog.
+medieval|The town still has its ___ walls.|من العصور الوسطى.|لا تزال للبلدة أسوارها من العصور الوسطى.|Medieval.|Orta Çağ'dan kalma.
+prehistoric|___ people painted animals on cave walls.|ما قبل التاريخ.|رسم إنسان ما قبل التاريخ الحيوانات على جدران الكهوف.|Prehistórico.|Tarih öncesi.
+statue|A stone ___ of a lion stands at the gate.|تمثال.|يقف تمثال أسد من الحجر عند البوابة.|Estatua.|Heykel.
+carve|He uses a small knife to ___ birds from wood.|ينحت.|يستعمل سكيناً صغيرة لينحت طيوراً من الخشب.|Tallar.|Oymak.
+exhibit|The new ___ at the museum is about ancient ships.|معروضات متحف.|المعروضات الجديدة في المتحف عن السفن القديمة.|Exposición, pieza expuesta.|Sergi, sergilenen eser.
+historian|The ___ spent ten years writing about the war.|مؤرّخ.|قضى المؤرخ عشر سنوات يكتب عن الحرب.|Historiador.|Tarihçi.
+origin|Nobody knows the ___ of this custom.|أصل، منشأ.|لا أحد يعرف أصل هذه العادة.|Origen.|Köken.
+inherit|She will ___ the farm from her uncle.|يرث.|سترث المزرعة من عمها.|Heredar.|Miras almak.
+elegant|She wore a simple but ___ black dress.|أنيق.|لبست فستاناً أسود بسيطاً لكنه أنيق.|Elegante.|Zarif, şık.
+gorgeous|What a ___ baby! Look at those eyes.|رائع الجمال.|يا له من طفل رائع الجمال! انظر إلى عينيه.|Precioso, guapísimo.|Göz alıcı, çok güzel.
+magnificent|The palace has a ___ garden with a hundred fountains.|مهيب، بديع الصنع.|للقصر حديقة مهيبة فيها مئة نافورة.|Magnífico.|Görkemli, muhteşem.
+spectacular|The view from the top was ___.|مذهل المنظر.|كان المنظر من القمة مذهلاً.|Espectacular.|Nefes kesici.
+stunning|She looked ___ in her wedding dress.|فاتن.|بدت فاتنة في فستان زفافها.|Deslumbrante.|Çarpıcı güzellikte.
+glamorous|People think a pilot's life is ___, but it is tiring.|برّاق وجذّاب.|يظن الناس أن حياة الطيار براقة، لكنها متعبة.|Glamuroso.|Göz alıcı, ışıltılı.
+fascinating|I found the book so ___ that I read all night.|آسِر، مشوّق جداً.|وجدت الكتاب آسراً حتى إنني قرأت طوال الليل.|Fascinante.|Büyüleyici.
+charming|They live in a ___ old village by a river.|ساحر، لطيف الجاذبيّة.|يعيشون في قرية قديمة ساحرة قرب نهر.|Encantador.|Cana yakın, çekici.
+exotic|The garden is full of ___ plants from Brazil.|غريب من بلاد بعيدة.|الحديقة مليئة بنباتات غريبة من البرازيل.|Exótico.|Egzotik.
+luxurious|They stayed in a ___ hotel with its own beach.|فاخر.|أقاموا في فندق فاخر له شاطئ خاص.|Lujoso.|Lüks (otel).
+colorful|The market is ___ and full of life.|زاهي الألوان.|السوق زاهي الألوان ومليء بالحياة.|Colorido.|Rengârenk.
+vivid|I still have a ___ memory of that day.|حيّ وواضح في الذهن.|لا تزال ذكرى ذلك اليوم حية في ذهني.|Vívido.|Canlı (anı, renk).
+dull|The film was so ___ that I fell asleep.|باهت، ممِلّ.|كان الفيلم مملاً حتى إنني نمت.|Aburrido, apagado.|Sıkıcı, donuk.
+shabby|He wore a ___ coat with holes in it.|رثّ، بالٍ.|كان يلبس معطفاً رثاً فيه ثقوب.|Raído, desgastado.|Eski püskü.
+fashionable|Big glasses are ___ again this year.|رائج، على الموضة.|النظارات الكبيرة رائجة من جديد هذا العام.|De moda.|Moda olan.
+stylish|He always looks ___, even in simple clothes.|حسن الهندام.|يبدو دائماً حسن الهندام حتى في الملابس البسيطة.|Con estilo.|Tarz sahibi.
+sophisticated|This is a very ___ machine with many functions.|متطوّر ومعقّد.|هذه آلة متطورة جداً لها وظائف كثيرة.|Sofisticado.|Gelişmiş, sofistike.
+decorate|We ___ the house with lights every winter.|يزيّن.|نزيّن البيت بالأضواء كل شتاء.|Decorar.|Süslemek.
+decoration|The cake is ready. Only the ___ is missing.|زينة.|الكعكة جاهزة. لا تنقصها إلا الزينة.|Decoración.|Süsleme.
+picturesque|We stopped in a ___ fishing village to take photos.|خلّاب كلوحة.|توقفنا في قرية صيادين خلابة لالتقاط الصور.|Pintoresco.|Tablo gibi, pitoresk.
+artistic|All three sisters are ___. They paint and sing.|ذو حسّ فنّيّ.|الأخوات الثلاث لديهن حس فني. يرسمن ويغنين.|Artístico.|Sanatsal, sanatçı ruhlu.
+contemporary|The museum shows ___ art by young painters.|معاصر.|يعرض المتحف فناً معاصراً لرسّامين شباب.|Contemporáneo.|Çağdaş.
+superb|The chef cooked a ___ fish dinner for us.|فائق الجودة.|طبخ لنا الطاهي عشاء سمك فائق الجودة.|Soberbio.|Enfes, mükemmel.
+classic|This is a ___ film that everyone should see.|كلاسيكيّ.|هذا فيلم كلاسيكي على الجميع أن يشاهده.|Clásico.|Klasik.
+outstanding|She won a prize for her ___ work with children.|متميّز.|نالت جائزة على عملها المتميز مع الأطفال.|Sobresaliente.|Seçkin, üstün.
+~ publication brochure leaflet
+~ correspondent critic host photographer
+~ spectator viewer
+~ documentary animation script
+~ fame celebrity
+~ review edit version
+~ audition rehearsal
+~ poet narrator storyteller
+~ poetry rhyme
+~ narrative plot tale legend myth
+~ proverb metaphor synonym
+~ tragedy tragic
+~ translation subtitle
+~ translator interpreter bilingual fluent
+~ accent slang
+~ handwriting spelling
+~ dynasty era ancestor
+~ mosque temple prayer
+~ sacred holy spiritual
+~ tomb ruin monument palace
+~ monument statue
+~ archaeologist historian
+~ medieval prehistoric classic
+~ exhibit treasure
+~ gorgeous magnificent spectacular stunning superb outstanding fascinating
+~ elegant stylish fashionable glamorous
+~ charming picturesque gorgeous stunning
+~ luxurious glamorous sophisticated
+~ colorful vivid
+~ dull shabby
+~ decorate decoration
+~ contemporary fashionable
+~ exotic picturesque charming
+! host plot review ruin exhibit dull classic script tale studio prayer accent critic version vivid edit

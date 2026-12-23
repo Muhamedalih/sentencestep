@@ -127,6 +127,11 @@ export function cefrLevelCode(level: number): string {
   return CEFR_LEVEL_CODES[Math.min(Math.max(Math.round(level), 1), 4)]!;
 }
 
+/** A level of the words road: its fourth, unlike the Stories', is C1 words (permission wordsLongRoad). */
+export function roadLevelCode(level: number): string {
+  return level === 4 ? "C1" : cefrLevelCode(level);
+}
+
 /** The same code for a tier ("expert" is the Stories' level 4). */
 export function cefrTierCode(difficulty: Difficulty): string {
   const level = { beginner: 1, intermediate: 2, advanced: 3, expert: 4 }[difficulty];

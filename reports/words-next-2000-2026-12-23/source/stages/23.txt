@@ -1,0 +1,132 @@
+crawl|Babies usually ___ before they walk.|يحبو، يزحف.|يحبو الأطفال عادة قبل أن يمشوا.|Gatear.|Emeklemek.
+leap|The cat made a great ___ from the wall to the tree.|قفزة كبيرة.|قفزت القطة قفزة كبيرة من السور إلى الشجرة.|Salto.|Sıçrayış.
+stumble|Be careful not to ___ over that box.|يتعثّر.|انتبه كي لا تتعثر بذلك الصندوق.|Tropezar.|Tökezlemek.
+slip|You could ___ on the wet floor.|ينزلق ويفقد توازنه.|قد تنزلق على الأرض المبللة.|Resbalar.|Kayıp düşmek.
+slide|The children love to ___ down the snowy hill.|يتزحلق.|يحب الأطفال أن يتزحلقوا على التل الثلجي.|Deslizarse.|Kaymak.
+glide|We watched the swans ___ across the lake.|ينساب بخفّة.|تأملنا البجع ينساب على البحيرة.|Deslizarse con suavidad.|Süzülmek.
+wander|I like to ___ through old streets without a map.|يتجوّل بلا وجهة.|أحب أن أتجول في الشوارع القديمة بلا خريطة.|Deambular.|Dolaşmak.
+roam|Wild horses ___ freely across these plains.|يجوب.|تجوب الخيول البرية هذه السهول بحرية.|Vagar, recorrer.|Başıboş gezinmek.
+dash|She made a ___ for the bus and just caught it.|انطلاقة سريعة قصيرة.|انطلقت مسرعة نحو الحافلة ولحقت بها بالكاد.|Carrera corta.|Ani koşu, atılma.
+flee|Thousands had to ___ the city during the war.|يفرّ.|اضطر الآلاف إلى الفرار من المدينة أثناء الحرب.|Huir.|Kaçmak.
+chase|My dog loves to ___ the neighbor's cat.|يطارد.|يحب كلبي أن يطارد قطة الجيران.|Perseguir.|Kovalamak.
+sneak|He tried to ___ into the cinema without a ticket.|يتسلّل.|حاول أن يتسلل إلى السينما بلا تذكرة.|Colarse, entrar a hurtadillas.|Gizlice girmek.
+descend|The plane began to ___ through the clouds.|يهبط تدريجيّاً.|بدأت الطائرة تهبط عبر الغيوم.|Descender.|Alçalmak, inmek.
+swing|The monkeys ___ from branch to branch.|يتأرجح.|تتأرجح القرود من غصن إلى غصن.|Balancearse.|Sallanmak.
+spin|If you ___ too fast, you will feel sick.|يدور حول نفسه.|إذا درت حول نفسك بسرعة فستشعر بالغثيان.|Girar.|Kendi etrafında dönmek.
+bounce|This ball doesn't ___ because it has no air.|يرتدّ (كالكرة).|هذه الكرة لا ترتد لأنها بلا هواء.|Rebotar.|Sekmek.
+roll|The pencil started to ___ off the desk.|يتدحرج.|بدأ القلم يتدحرج عن المكتب.|Rodar.|Yuvarlanmak.
+toss|___ me the keys, please.|يرمي بخفّة.|ارمِ لي المفاتيح من فضلك.|Lanzar.|Hafifçe atmak.
+lean|Don't ___ against the wall. The paint is wet.|يستند إلى، يميل.|لا تستند إلى الحائط. الطلاء رطب.|Apoyarse.|Yaslanmak.
+kneel|He had to ___ to look under the bed.|يجثو على ركبتيه.|اضطر إلى أن يجثو على ركبتيه لينظر تحت السرير.|Arrodillarse.|Diz çökmek.
+march|The soldiers ___ through the streets every year.|يسير في صفوف منتظمة.|يسير الجنود في الشوارع في صفوف منتظمة كل عام.|Marchar.|Uygun adım yürümek.
+trek|The ___ to the top of the mountain takes five days.|رحلة شاقّة سيراً.|تستغرق الرحلة الشاقة سيراً إلى قمة الجبل خمسة أيام.|Caminata larga.|Uzun ve zorlu yürüyüş.
+linger|The guests like to ___ over their coffee after dinner.|يتمهّل في البقاء.|يحب الضيوف أن يتمهلوا مع قهوتهم بعد العشاء.|Quedarse un rato más.|Oyalanmak.
+vanish|The rabbit seemed to ___ into the air.|يتلاشى، يختفي فجأة.|بدا الأرنب وكأنه اختفى فجأة في الهواء.|Desvanecerse.|Gözden kaybolmak.
+accompany|My sister will ___ me to the hospital.|يرافق.|سترافقني أختي إلى المستشفى.|Acompañar.|Eşlik etmek.
+grab|Just ___ your coat and let's go!|يخطف بيده بسرعة.|خذ معطفك بسرعة وهيا بنا!|Agarrar.|Kapmak.
+grasp|She held the rope in a firm ___.|قبضة محكمة.|أمسكت الحبل بقبضة محكمة.|Agarre firme.|Sıkı tutuş, kavrayış.
+grip|These tires have a good ___ on wet roads.|تماسك، ثبات في الإمساك.|لهذه الإطارات تماسك جيد على الطرق المبللة.|Agarre, adherencia.|Tutuş, kavrama.
+squeeze|___ the lemon over the fish.|يعصر.|اعصر الليمون على السمك.|Exprimir, apretar.|Sıkmak.
+seize|The guards tried to ___ the bag from his hands.|يستولي على، ينتزع.|حاول الحراس أن ينتزعوا الحقيبة من يديه.|Apoderarse de, arrebatar.|Ele geçirmek.
+clap|When the song ends, everyone will ___.|يصفّق.|عندما تنتهي الأغنية سيصفق الجميع.|Dar palmas.|El çırpmak.
+scratch|The cat will ___ you if you pull its tail.|يخدش، يحكّ.|ستخدشك القطة إذا شددت ذيلها.|Arañar, rascar.|Tırmalamak, kaşımak.
+rub|___ your hands together to keep them warm.|يفرك.|افرك يديك معاً لتبقيا دافئتين.|Frotar.|Ovmak, ovuşturmak.
+wipe|Please ___ the table after dinner.|يمسح.|من فضلك امسح الطاولة بعد العشاء.|Limpiar (con un paño).|Silmek.
+slap|He gave the mosquito on his arm a hard ___.|صفعة.|ضرب البعوضة على ذراعه بصفعة قوية.|Palmada, bofetada.|Şaplak, tokat.
+punch|The boxer knocked him down with one ___.|لكمة.|أسقطه الملاكم بلكمة واحدة.|Puñetazo.|Yumruk.
+nod|She answered with a ___ and a smile.|إيماءة بالرأس.|أجابت بإيماءة من رأسها وابتسامة.|Gesto afirmativo con la cabeza.|Baş sallama.
+wink|He gave me a ___, so I knew he was joking.|غمزة.|غمز لي غمزة فعرفت أنه يمزح.|Guiño.|Göz kırpma (işaret).
+blink|Try not to ___ while I take the photo.|يرمش.|حاول ألا ترمش وأنا ألتقط الصورة.|Parpadear.|Göz kırpmak.
+stare|It's rude to ___ at people on the bus.|يحدّق.|من الوقاحة أن تحدّق في الناس في الحافلة.|Mirar fijamente.|Gözünü dikip bakmak.
+glance|I took a quick ___ at the clock.|نظرة سريعة.|ألقيت نظرة سريعة على الساعة.|Vistazo.|Kısa bakış.
+glimpse|I only caught a ___ of the president's car.|لمحة خاطفة.|لم أرَ من سيارة الرئيس إلا لمحة خاطفة.|Vista fugaz.|Bir an görme.
+gaze|She likes to ___ at the stars for hours.|يتأمّل بنظره طويلاً.|تحب أن تتأمل النجوم ساعات.|Contemplar.|Uzun uzun bakmak.
+grin|He came home with a wide ___ on his face.|ابتسامة عريضة.|عاد إلى البيت وعلى وجهه ابتسامة عريضة.|Sonrisa amplia.|Sırıtış.
+giggle|The girls began to ___ at the back of the class.|يضحك ضحكاً خافتاً.|بدأت البنات يضحكن ضحكاً خافتاً في آخر الصف.|Reírse por lo bajo.|Kıkırdamak.
+sigh|"I'm so tired," she said with a ___.|تنهيدة.|قالت بتنهيدة: «أنا متعبة جداً».|Suspiro.|İç çekiş.
+yawn|He tried to hide a ___ during the long speech.|تثاؤب.|حاول أن يخفي تثاؤبه أثناء الخطاب الطويل.|Bostezo.|Esneme.
+gasp|A ___ of surprise came from the crowd.|شهقة.|صدرت عن الجمهور شهقة مفاجأة.|Grito ahogado.|Nefesi kesilme.
+sob|I could hear her ___ behind the closed door.|ينتحب.|كنت أسمعها تنتحب خلف الباب المغلق.|Sollozar.|Hıçkırarak ağlamak.
+gesture|He pointed to the door with an angry ___.|حركة تعبيريّة، إشارة باليد.|أشار إلى الباب بحركة غاضبة من يده.|Gesto.|El hareketi, jest.
+ceiling|There is a spider on the ___ above your bed.|سقف الغرفة.|يوجد عنكبوت على السقف فوق سريرك.|Techo (interior).|Tavan.
+chimney|White smoke came out of the ___.|مدخنة.|خرج دخان أبيض من المدخنة.|Chimenea.|Baca.
+corridor|The bathroom is at the end of the ___.|ممرّ داخليّ.|الحمّام في نهاية الممر.|Pasillo.|Koridor.
+cellar|They keep the potatoes in the ___ under the house.|قبو.|يحفظون البطاطا في القبو تحت البيت.|Sótano, bodega.|Kiler, mahzen.
+cupboard|The cups are in the ___ above the sink.|خزانة مطبخ.|الأكواب في الخزانة فوق المغسلة.|Alacena.|Dolap.
+drawer|The scissors are in the top ___.|دُرج مكتب أو خزانة.|المقص في الدرج العلوي.|Cajón.|Çekmece.
+cabinet|Keep all medicine in a locked ___.|خزانة صغيرة للأدوات أو الأدوية.|احفظ كل الأدوية في خزانة صغيرة مقفلة.|Armario, botiquín.|Küçük dolap.
+carpet|The red ___ covers the whole floor.|سجّادة.|تغطي السجادة الحمراء الأرض كلها.|Alfombra.|Halı.
+cushion|Put a ___ on that hard chair.|وسادة للجلوس.|ضع وسادة على ذلك الكرسي الصلب.|Cojín.|Minder.
+pillow|I can't sleep without a soft ___.|مخدّة نوم.|لا أستطيع النوم بلا مخدة ناعمة.|Almohada.|Yastık.
+candle|When the lights went out, we lit a ___.|شمعة.|عندما انقطع الضوء أشعلنا شمعة.|Vela.|Mum.
+ladder|Hold the ___ while I climb up.|سُلّم متنقّل.|أمسك السلّم وأنا أصعد.|Escalera de mano.|Merdiven (taşınır).
+hammer|You need a ___ and some nails to fix the shelf.|مطرقة.|تحتاج إلى مطرقة وبعض المسامير لإصلاح الرف.|Martillo.|Çekiç.
+plumber|The ___ fixed the shower in ten minutes.|سبّاك.|أصلح السباك الدش في عشر دقائق.|Fontanero.|Tesisatçı.
+electrician|Don't touch those wires. Call an ___.|كهربائيّ (مهنة).|لا تلمس تلك الأسلاك. اتصل بكهربائي.|Electricista.|Elektrikçi.
+furnish|It cost us a lot to ___ the new apartment.|يؤثّث.|كلّفنا تأثيث الشقة الجديدة كثيراً.|Amueblar.|Mobilya döşemek.
+spill|Be careful not to ___ your coffee on the bed.|يسكب بلا قصد.|انتبه كي لا تسكب قهوتك على السرير.|Derramar.|Dökmek.
+stain|I can't get this ___ out of my shirt.|لطخة، بقعة.|لا أستطيع أن أزيل هذه البقعة من قميصي.|Mancha.|Leke.
+tidy|Her desk is always ___, with everything in its place.|مرتّب.|مكتبها مرتب دائماً، وكل شيء في مكانه.|Ordenado.|Derli toplu.
+messy|His hair is ___ in the morning.|غير مرتّب.|شعره غير مرتب في الصباح.|Desordenado.|Dağınık.
+garbage|Please take out the ___ before you leave.|نفايات.|من فضلك أخرج النفايات قبل أن تغادر.|Basura.|Çöp.
+chaos|There was ___ at the airport when all flights stopped.|فوضى عارمة.|عمّت الفوضى المطار عندما توقفت كل الرحلات.|Caos.|Kaos.
+mend|Can you ___ the hole in my sock?|يرقّع، يصلح ما تمزّق.|هل يمكنك أن ترقّع الثقب في جوربي؟|Remendar.|Onarmak, yamamak.
+sew|My aunt taught me to ___ my own clothes.|يخيط.|علّمتني خالتي أن أخيط ملابسي بنفسي.|Coser.|Dikiş dikmek.
+screw|One ___ is missing from the back of the clock.|برغيّ.|ينقص برغي واحد من ظهر الساعة.|Tornillo.|Vida.
+bake|We ___ our own bread every Friday.|يخبز.|نخبز خبزنا بأنفسنا كل جمعة.|Hornear.|Fırında pişirmek.
+roast|___ the chicken for one hour.|يشوي في الفرن.|اشوِ الدجاجة في الفرن ساعة واحدة.|Asar (al horno).|Fırında kızartmak.
+grill|In summer we ___ fish in the garden.|يشوي على النار.|في الصيف نشوي السمك في الحديقة.|Asar a la parrilla.|Izgara yapmak.
+fry|___ the onions until they are golden.|يقلي.|اقلِ البصل حتى يصير ذهبياً.|Freír.|Kızartmak (yağda).
+chop|___ the carrots into small pieces.|يقطّع قطعاً صغيرة.|قطّع الجزر قطعاً صغيرة.|Picar, trocear.|Doğramak.
+peel|You don't need to ___ the apple. Just wash it.|يقشّر.|لا داعي لأن تقشّر التفاحة. اغسلها فقط.|Pelar.|Kabuğunu soymak.
+slice|Would you like a ___ of chocolate cake?|شريحة.|هل تريد شريحة من كعكة الشوكولاتة؟|Rebanada, trozo.|Dilim.
+ripe|These bananas are not ___ yet. They are still green.|ناضج (ثمرة).|هذا الموز ليس ناضجاً بعد. لا يزال أخضر.|Maduro (fruta).|Olgun (meyve).
+rotten|Something smells bad. I think an egg is ___.|فاسد، متعفّن.|هناك رائحة كريهة. أظن أن بيضة قد فسدت.|Podrido.|Çürük.
+bitter|Coffee without sugar is too ___ for me.|مُرّ.|القهوة بلا سكر مُرّة جداً بالنسبة إليّ.|Amargo.|Acı.
+sour|This milk smells ___. Throw it away.|حامض.|رائحة هذا الحليب حامضة. ارمه.|Agrio.|Ekşi.
+delicious|The soup was ___. Can I have some more?|لذيذ.|كان الحساء لذيذاً. هل لي بالمزيد؟|Delicioso.|Lezzetli.
+spice|This ___ gives the rice its yellow color.|بهار، تابل.|يعطي هذا البهار الأرز لونه الأصفر.|Especia.|Baharat.
+feast|They prepared a ___ for a hundred guests.|وليمة.|أعدّوا وليمة لمئة ضيف.|Banquete, festín.|Ziyafet.
+nutritious|Lentil soup is cheap and ___.|مغذٍّ.|حساء العدس رخيص ومغذٍّ.|Nutritivo.|Besleyici.
+starve|Without rain, the animals will ___.|يموت جوعاً.|من دون مطر ستموت الحيوانات جوعاً.|Morir de hambre.|Açlıktan ölmek.
+thirst|Cold water is the best thing for ___.|عطش.|الماء البارد أفضل شيء للعطش.|Sed.|Susuzluk.
+hunger|Many children in the world still suffer from ___.|جوع.|لا يزال كثير من أطفال العالم يعانون من الجوع.|Hambre.|Açlık.
+chew|___ your food slowly.|يمضغ.|امضغ طعامك ببطء.|Masticar.|Çiğnemek.
+swallow|This pill is too big to ___.|يبتلع.|هذه الحبة أكبر من أن تُبتلع.|Tragar.|Yutmak.
+bite|Take a ___ of my sandwich. It's really good.|قضمة.|خذ قضمة من شطيرتي. إنها لذيذة حقاً.|Bocado, mordisco.|Isırık, lokma.
+costume|He wore a pirate ___ to the party.|زيّ تنكّريّ أو مسرحيّ.|لبس زي قرصان في الحفلة.|Disfraz.|Kostüm.
+sleeve|There is a hole in the left ___ of my jacket.|كُمّ.|يوجد ثقب في الكم الأيسر من سترتي.|Manga.|Kol (giysi).
+collar|The ___ of this shirt is too tight.|ياقة، طوق.|ياقة هذا القميص ضيقة جداً.|Cuello (de camisa).|Yaka.
+silk|This scarf is made of real ___.|حرير.|هذا الوشاح مصنوع من الحرير الطبيعي.|Seda.|İpek.
+~ slip slide glide stumble
+~ wander roam trek march
+~ dash flee chase
+~ leap bounce swing
+~ spin roll swing
+~ crawl kneel sneak
+~ linger vanish
+~ grab grasp grip seize
+~ squeeze rub wipe scratch
+~ clap slap punch
+~ nod wink blink gesture
+~ stare glance glimpse gaze
+~ grin giggle
+~ sigh yawn gasp sob
+~ chimney ceiling
+~ cupboard drawer cabinet
+~ cushion pillow carpet
+~ plumber electrician
+~ mend sew furnish
+~ spill stain
+~ messy garbage chaos
+~ hammer screw ladder
+~ bake roast grill fry
+~ chop peel slice bite
+~ ripe rotten
+~ bitter sour
+~ delicious nutritious
+~ starve thirst hunger
+~ chew swallow bite
+~ sleeve collar silk costume
+~ cellar corridor
+! march lean cabinet swallow roll toss grasp grip screw seize dash punch slap chop bitter leap fry

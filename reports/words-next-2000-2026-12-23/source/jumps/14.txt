@@ -1,0 +1,15 @@
+g|The meeting was ___ by the manager.|arranged|arranging|رتّب المدير الاجتماع.|was + التصريف الثالث للمبني للمجهول.
+g|You ___ park here. It's illegal.|mustn't|don't have to|يجب ألا توقف سيارتك هنا. هذا مخالف للقانون.|mustn't: ممنوع، و don't have to: لا داعي.
+g|He was accused of ___ a car.|stealing|steal|اتُّهم بسرقة سيارة.|بعد حرف الجر يأتي الفعل مع ing.
+g|She suggested ___ a lawyer.|calling|to call|اقترحت الاتصال بمحامٍ.|بعد suggest يأتي الفعل مع ing.
+g|I don't know how much ___.|the ticket costs|does the ticket cost|لا أعرف كم سعر التذكرة.|السؤال داخل الجملة يأخذ ترتيب الجملة العادية.
+g|He ___ me fifty dollars last week.|lent|borrowed|أقرضني خمسين دولاراً الأسبوع الماضي.|lend: يُقرض، و borrow: يقترض.
+g|The hall is not big ___ for the wedding.|enough|too|القاعة ليست كبيرة بما يكفي للزفاف.|enough بعد الصفة.
+g|Nobody was hurt in the fire, ___?|were they|weren't they|لم يُصب أحد في الحريق، أليس كذلك؟|Nobody فيها نفي، فالسؤال مثبت.
+t|They are not allowed to leave the country.|لا يُسمح لهم بمغادرة البلاد.|leaving allow
+t|The guard asked us to open our bags.|طلب منا الحارس أن نفتح حقائبنا.|opening ours
+t|I can't afford such an expensive hotel.|لا أستطيع تحمّل تكلفة فندق غالٍ كهذا.|so affords
+t|The prisoner was found not guilty.|تبيّن أن السجين غير مذنب.|finding were
+w|We are waiting at the main entrance.|ننتظر عند المدخل الرئيسي.|waits wait
+w|You need permission to enter.|تحتاج إلى إذن للدخول.|needing entering
+w|He owes me a lot of money.|عليه أن يردّ لي مالاً كثيراً.|many owe

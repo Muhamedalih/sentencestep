@@ -1,0 +1,15 @@
+g|The book was ___ in 1950.|published|publishing|نُشر الكتاب عام 1950.|was + التصريف الثالث للمبني للمجهول.
+g|She asked me ___ I could explain the chart.|if|that|سألتني إن كنت أستطيع أن أشرح الرسم البياني.|سؤال جوابه نعم أو لا يُنقل بـ if.
+g|The ___ you practice, the better you get.|more|most|كلما تدربت أكثر تحسّنت أكثر.|the more ... the better.
+g|He said he ___ the document already.|had read|has read|قال إنه كان قد قرأ المستند.|في نقل الكلام: has read تصير had read.
+g|She managed ___ the committee.|to convince|convincing|نجحت في إقناع اللجنة.|بعد manage يأتي to + الفعل.
+g|Each of these diagrams ___ a different process.|shows|show|كل رسم من هذه الرسوم يوضح عملية مختلفة.|each of وبعدها فعل للمفرد.
+g|By the time we arrived, the lesson ___.|had ended|has ended|عندما وصلنا كان الدرس قد انتهى.|حدث تمّ قبل حدث ماضٍ: had + التصريف الثالث.
+g|We learn more by ___ questions.|asking|ask|نتعلم أكثر بطرح الأسئلة.|بعد by يأتي الفعل مع ing.
+t|The results were better than we had predicted.|كانت النتائج أفضل مما توقعنا.|then good
+t|He explained how the robot works.|شرح كيف يعمل الروبوت.|does working
+t|The bridge could collapse at any time.|قد ينهار الجسر في أي وقت.|collapses collapsing|at any time the bridge could collapse
+t|She has been studying biology since September.|تدرس علم الأحياء منذ سبتمبر.|for studied|since September she has been studying biology
+w|I need a deep breath.|أحتاج إلى نفس عميق.|breathe needs
+w|Please write a short summary.|من فضلك اكتب ملخصاً قصيراً.|writing summarize
+w|My room is a complete mess.|غرفتي في فوضى تامة.|messy completely

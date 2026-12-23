@@ -1,0 +1,135 @@
+assess|Teachers ___ each student at the end of the year.|يقيّم المستوى.|يقيّم المعلمون مستوى كل طالب في نهاية العام.|Evaluar.|Değerlendirmek.
+evaluate|We need more data to ___ the results of the project.|يقيّم النتائج.|نحتاج إلى بيانات أكثر لنقيّم نتائج المشروع.|Evaluar, valorar.|Değerlendirmek (sonuç).
+dismiss|Don't ___ her idea before you hear all of it.|يستبعد، يرفض التفكير في.|لا تستبعد فكرتها قبل أن تسمعها كاملة.|Descartar.|Göz ardı etmek.
+investigate|Detectives will ___ the cause of the fire.|يحقّق في.|سيحقق المحققون في سبب الحريق.|Investigar.|Soruşturmak.
+clarify|Could you ___ your last point? I didn't follow it.|يوضّح.|هل يمكنك أن توضّح نقطتك الأخيرة؟ لم أفهمها.|Aclarar.|Açıklığa kavuşturmak.
+contradict|His words ___ everything he said yesterday.|يناقض.|كلماته تناقض كل ما قاله أمس.|Contradecir.|Çelişmek.
+quote|She likes to ___ lines from famous poets.|يقتبس.|تحب أن تقتبس أبياتاً لشعراء مشهورين.|Citar.|Alıntı yapmak.
+specify|Please ___ the color and size when you order.|يحدّد بالتفصيل.|يرجى تحديد اللون والمقاس عند الطلب.|Especificar.|Belirtmek.
+assure|I ___ you that your money is safe with us.|يطمئن، يؤكّد لأحد.|أؤكد لك أن مالك في أمان معنا.|Asegurar (a alguien).|Temin etmek.
+dispute|The two countries have a long ___ over the border.|نزاع.|بين البلدين نزاع طويل على الحدود.|Disputa.|Anlaşmazlık.
+perceive|Dogs can ___ sounds that we cannot hear.|يدرك بالحواسّ.|تستطيع الكلاب أن تدرك أصواتاً لا نسمعها.|Percibir.|Algılamak.
+reckon|I ___ it will take about three hours.|يحسب، يظنّ تقديراً.|أحسب أن الأمر سيستغرق نحو ثلاث ساعات.|Calcular, creer.|Sanmak, hesap etmek.
+anticipate|We don't ___ any problems with the new system.|يتوقّع ويستعدّ.|لا نتوقع أي مشكلات في النظام الجديد.|Prever.|Öngörüp beklemek.
+correspond|The numbers on the map ___ to the names below.|يتوافق مع، يقابل.|تقابل الأرقام على الخريطة الأسماء في الأسفل.|Corresponder.|Karşılık gelmek.
+declare|Do you have anything to ___ at customs?|يصرّح بـ.|هل لديك شيء تصرّح به في الجمارك؟|Declarar.|Beyan etmek.
+resolve|They managed to ___ the problem without going to court.|يحلّ خلافاً أو مشكلة.|تمكنوا من حل المشكلة دون الذهاب إلى المحكمة.|Resolver.|Çözüme kavuşturmak.
+consult|You should ___ a doctor before taking these pills.|يستشير.|عليك أن تستشير طبيباً قبل تناول هذه الحبوب.|Consultar.|Danışmak.
+exaggerate|Don't ___! There were five people, not fifty.|يبالغ.|لا تبالغ! كانوا خمسة أشخاص لا خمسين.|Exagerar.|Abartmak.
+confess|He decided to ___ that he had broken the window.|يعترف بذنب.|قرر أن يعترف بأنه كسر النافذة.|Confesar.|İtiraf etmek.
+endorse|Several famous doctors ___ this method.|يؤيّد علناً.|يؤيد عدة أطباء مشهورين هذه الطريقة علناً.|Respaldar.|Desteklemek, onaylamak.
+attribute|I ___ her success to patience, not luck.|يعزو، ينسب.|أعزو نجاحها إلى الصبر لا إلى الحظ.|Atribuir.|Atfetmek.
+derive|Many English words ___ from Latin.|ينحدر من أصل، يُشتقّ.|تُشتق كلمات إنجليزية كثيرة من اللاتينية.|Derivar, provenir.|Türemek.
+deduce|From the wet floor, I could ___ that it had rained.|يستنتج من الأدلّة.|من الأرض المبللة استطعت أن أستنتج أن المطر قد هطل.|Deducir.|Sonuç çıkarmak.
+regard|I ___ him as my best friend.|يعُدّ، يعتبر.|أعدّه أفضل أصدقائي.|Considerar.|Saymak, olarak görmek.
+conceive|It is hard to ___ of a world without computers.|يتصوّر.|يصعب أن نتصور عالماً بلا حواسيب.|Concebir.|Tasavvur etmek.
+assumption|Your plan is based on a wrong ___.|افتراض.|خطتك مبنية على افتراض خاطئ.|Suposición.|Varsayım.
+implication|I didn't like the ___ that I was lazy.|تلميح ضمنيّ.|لم يعجبني التلميح إلى أنني كسول.|Insinuación, implicación.|İma, dolaylı anlam.
+interpretation|There is more than one ___ of this poem.|تفسير، تأويل.|هناك أكثر من تفسير لهذه القصيدة.|Interpretación.|Yorum.
+evaluation|The ___ of the new medicine will take two years.|تقييم النتائج.|سيستغرق تقييم الدواء الجديد سنتين.|Evaluación.|Değerlendirme.
+assessment|My ___ of the situation is that we should wait.|تقدير الموقف.|تقديري للموقف أن علينا أن ننتظر.|Valoración.|Durum değerlendirmesi.
+recommendation|I read this book on my teacher's ___.|توصية.|قرأت هذا الكتاب بتوصية من معلمي.|Recomendación.|Tavsiye.
+objection|My only ___ to the house is the price.|اعتراض.|اعتراضي الوحيد على البيت هو السعر.|Objeción.|İtiraz.
+contradiction|There is a clear ___ between what he says and does.|تناقض.|هناك تناقض واضح بين ما يقوله وما يفعله.|Contradicción.|Çelişki.
+exception|Everyone must pay, with no ___.|استثناء.|على الجميع أن يدفعوا بلا استثناء.|Excepción.|İstisna.
+expectation|The film was better than my highest ___.|توقّع.|كان الفيلم أفضل من أعلى توقعاتي.|Expectativa.|Beklenti.
+prospect|The ___ of a long flight makes me tired.|احتمال قادم، أفق.|مجرد التفكير في رحلة طويلة قادمة يتعبني.|Perspectiva.|Beklenti, olası gelecek.
+priority|Finding a home for the family is our first ___.|أولويّة.|إيجاد بيت للعائلة هو أولويتنا الأولى.|Prioridad.|Öncelik.
+scope|This question is outside the ___ of our lesson.|نطاق.|هذا السؤال خارج نطاق درسنا.|Alcance.|Kapsam.
+dimension|Color adds a new ___ to his drawings.|بُعد، جانب جديد.|يضيف اللون بُعداً جديداً إلى رسوماته.|Dimensión.|Boyut.
+viewpoint|Try to see the problem from her ___.|زاوية النظر إلى أمر.|حاول أن ترى المشكلة من زاويتها هي.|Punto de vista.|Bakış açısı.
+notion|I had only a vague ___ of what the job was.|فكرة عامّة.|لم تكن لديّ إلا فكرة عامة عن طبيعة العمل.|Noción.|Kavram, fikir.
+controversy|The new law caused a lot of ___ in the country.|جدل.|أثار القانون الجديد جدلاً كبيراً في البلاد.|Controversia.|Tartışma yaratan konu.
+dilemma|I'm in a ___: both jobs are good.|حيرة بين خيارين.|أنا في حيرة: كلتا الوظيفتين جيدة.|Dilema.|İkilem.
+analogy|He used an ___: the heart is like a pump.|تشبيه.|استعمل تشبيهاً: القلب مثل المضخة.|Analogía.|Benzetme.
+reference|She made no ___ to our argument.|إشارة إلى شيء.|لم تُشر إلى جدالنا بأي إشارة.|Referencia.|Değinme, gönderme.
+theme|Love is the main ___ of the novel.|فكرة رئيسيّة لعمل.|الحب هو الفكرة الرئيسية في الرواية.|Tema (de una obra).|Ana tema.
+emphasis|This school puts great ___ on music.|تشديد، تركيز.|تشدد هذه المدرسة كثيراً على الموسيقى.|Énfasis.|Vurgu.
+insight|The book gives a real ___ into life in prison.|نظرة عميقة.|يعطي الكتاب نظرة عميقة إلى الحياة في السجن.|Visión profunda.|İçgörü.
+phenomenon|Lightning is a natural ___.|ظاهرة.|البرق ظاهرة طبيعية.|Fenómeno.|Olgu, fenomen.
+circumstance|Under no ___ should you open this door.|ظرف.|يجب ألا تفتح هذا الباب تحت أي ظرف.|Circunstancia.|Koşul, durum.
+moreover|The flat is small. ___, it is far from work.|علاوةً على ذلك.|الشقة صغيرة. علاوة على ذلك، هي بعيدة عن العمل.|Además.|Üstelik.
+furthermore|The plan is cheap. ___, it is easy to carry out.|وزيادةً على ذلك.|الخطة رخيصة. وزيادة على ذلك، تنفيذها سهل.|Asimismo, además.|Ayrıca, dahası.
+nevertheless|He was very tired. ___, he finished the race.|ومع ذلك.|كان متعباً جداً. ومع ذلك أنهى السباق.|No obstante.|Yine de.
+meanwhile|I'll cook dinner. ___, you can set the table.|في هذه الأثناء.|سأطبخ العشاء. في هذه الأثناء يمكنك أن تجهّز المائدة.|Mientras tanto.|Bu arada.
+consequently|He missed the bus and ___ arrived late.|نتيجةً لذلك.|فاتته الحافلة، ونتيجة لذلك وصل متأخراً.|En consecuencia.|Sonuç olarak.
+accordingly|This is a serious problem, and we must act ___.|وفقاً لذلك.|هذه مشكلة خطيرة، وعلينا أن نتصرف وفقاً لذلك.|En consecuencia, acorde.|Buna göre.
+likewise|She smiled at me, and I did ___.|بالمثل.|ابتسمت لي ففعلت بالمثل.|Lo mismo, igualmente.|Aynı şekilde.
+similarly|Twins often dress ___.|بطريقة متشابهة.|كثيراً ما يلبس التوأمان بطريقة متشابهة.|De modo similar.|Benzer şekilde.
+ultimately|Many people helped, but ___ the decision was hers.|في الآخِر، بعد كلّ شيء.|ساعد كثيرون، لكن القرار كان قرارها في الآخِر.|En última instancia.|Nihayetinde.
+essentially|The two phones are ___ the same.|في جوهره.|الهاتفان متماثلان في جوهرهما.|Esencialmente.|Özünde.
+specifically|I bought this lamp ___ for reading.|خصّيصاً.|اشتريت هذا المصباح خصيصاً للقراءة.|Específicamente.|Özellikle, özel olarak.
+precisely|The train left at ___ six o'clock.|بالضبط والدقّة.|غادر القطار في السادسة بالضبط.|Precisamente.|Tam olarak.
+necessarily|Expensive food is not ___ better.|بالضرورة.|الطعام الغالي ليس أفضل بالضرورة.|Necesariamente.|İlla ki, mutlaka.
+presumably|The lights are off, so ___ nobody is home.|على ما يُفترض.|الأنوار مطفأة، فلا أحد في البيت على ما يُفترض.|Presumiblemente.|Herhâlde.
+literally|The word "alphabet" ___ means "A, B."|حرفيّاً.|كلمة «ألفباء» تعني حرفياً «ألف، باء».|Literalmente.|Kelimenin tam anlamıyla.
+previously|She had ___ worked in a bank.|في السابق.|كانت تعمل في السابق في بنك.|Anteriormente.|Daha önce.
+initially|___ I didn't like him, but now we are friends.|في البداية.|في البداية لم يعجبني، لكننا الآن صديقان.|Al principio.|Başlangıçta.
+regardless|It rained all day, but they played ___.|بغضّ النظر.|هطل المطر طوال اليوم، لكنهم لعبوا رغم ذلك.|A pesar de todo.|Her şeye rağmen.
+altogether|___, there were twelve of us at the table.|بالمجموع.|كنا بالمجموع اثني عشر شخصاً على المائدة.|En total.|Toplamda.
+somehow|I lost my key, but ___ I got in.|بطريقة ما.|أضعت مفتاحي، لكنني دخلت بطريقة ما.|De algún modo.|Bir şekilde.
+somewhat|The second book is ___ longer than the first.|بعض الشيء.|الكتاب الثاني أطول من الأول بعض الشيء.|Algo, un tanto.|Bir miktar.
+significantly|Prices have risen ___ since last year.|بدرجة ملحوظة.|ارتفعت الأسعار بدرجة ملحوظة منذ العام الماضي.|Significativamente.|Önemli ölçüde.
+primarily|This room is ___ for guests.|في المقام الأول.|هذه الغرفة للضيوف في المقام الأول.|Principalmente.|Öncelikle, esasen.
+seldom|He ___ talks about his childhood.|قلّما.|قلّما يتحدث عن طفولته.|Rara vez.|Seyrek olarak.
+afterwards|We had dinner and ___ went for a walk.|بعد ذلك.|تعشّينا وبعد ذلك خرجنا في نزهة.|Después, luego.|Sonrasında.
+crucial|The first five minutes of an interview are ___.|بالغ الأهمّيّة.|الدقائق الخمس الأولى من المقابلة بالغة الأهمية.|Crucial.|Çok önemli.
+vital|Water is ___ for every living thing.|حيويّ، ضروريّ للحياة.|الماء حيويّ لكل كائن حي.|Vital.|Hayati.
+fundamental|There is a ___ difference between the two ideas.|جوهريّ، أساسيّ.|هناك فرق جوهري بين الفكرتين.|Fundamental.|Temel.
+adequate|The room is small but ___ for one person.|كافٍ إلى حدّ مقبول.|الغرفة صغيرة لكنها كافية لشخص واحد.|Adecuado, suficiente.|Yeterli düzeyde.
+inadequate|The hospital's equipment was old and ___.|غير كافٍ.|كانت معدّات المستشفى قديمة وغير كافية.|Insuficiente.|Yetersiz.
+sensible|Wear ___ shoes, because we will walk a lot.|معقول وعمليّ.|البس حذاءً عملياً لأننا سنمشي كثيراً.|Sensato.|Mantıklı, makul.
+ridiculous|You look ___ in that tiny hat!|مضحك وغير معقول.|تبدو مضحكاً بهذه القبعة الصغيرة جداً!|Ridículo.|Gülünç.
+absurd|It is ___ to pay ten dollars for a cup of tea.|عبثيّ.|من العبث أن تدفع عشرة دولارات مقابل كوب شاي.|Absurdo.|Saçma, abes.
+bizarre|I had a ___ dream about a talking fish.|غريب جداً وغير مألوف.|رأيت حلماً غريباً جداً عن سمكة تتكلم.|Extravagante, muy raro.|Tuhaf, acayip.
+odd|The car is making an ___ noise.|غريب بعض الشيء.|تُصدر السيارة صوتاً غريباً بعض الشيء.|Raro.|Garip.
+weird|He gave me a ___ look and walked away.|غير طبيعيّ، يثير الاستغراب.|نظر إليّ نظرة غريبة ثم مضى.|Extraño.|Tuhaf.
+rational|Fear stops us from making ___ decisions.|عقلانيّ.|يمنعنا الخوف من اتخاذ قرارات عقلانية.|Racional.|Akılcı.
+coherent|He was too upset to give a ___ answer.|مترابط، متماسك.|كان منزعجاً جداً فلم يستطع أن يعطي جواباً مترابطاً.|Coherente.|Tutarlı.
+misleading|The photo is ___. The room is much smaller.|مُضلِّل.|الصورة مضلّلة. الغرفة أصغر بكثير.|Engañoso.|Yanıltıcı.
+precise|I need the ___ time of the accident.|بالغ الدقّة.|أحتاج إلى وقت الحادث بدقة بالغة.|Preciso.|Kesin, tam.
+vague|His answer was ___, so I asked him again.|غامض، غير محدّد.|كان جوابه غامضاً فسألته مرة أخرى.|Vago.|Belirsiz.
+worthwhile|The trip was long but ___.|يستحقّ العناء.|كانت الرحلة طويلة لكنها تستحق العناء.|Que merece la pena.|Zahmete değer.
+pointless|It is ___ to argue with him.|بلا جدوى.|الجدال معه بلا جدوى.|Inútil, sin sentido.|Anlamsız, boşuna.
+beneficial|A short sleep in the afternoon is ___.|مفيد للصحّة أو العمل.|النوم القصير بعد الظهر مفيد.|Beneficioso.|Yararlı.
+harmful|Too much sun can be ___ to your skin.|ضارّ.|الشمس الكثيرة قد تكون ضارة ببشرتك.|Dañino.|Zararlı.
+ideal|This quiet room is ___ for studying.|مثاليّ لغرض معيّن.|هذه الغرفة الهادئة مثالية للدراسة.|Ideal.|İdeal.
+superior|This camera is ___ to the old one.|أفضل، متفوّق.|هذه الكاميرا أفضل من القديمة.|Superior.|Üstün.
+objective|A good judge must be ___.|موضوعيّ، غير منحاز.|القاضي الجيد يجب أن يكون موضوعياً.|Objetivo, imparcial.|Tarafsız, nesnel.
+straightforward|The instructions are ___. Just follow the pictures.|سهل وواضح.|التعليمات سهلة وواضحة. اتبع الصور فقط.|Sencillo, claro.|Basit ve açık.
+inevitable|If you drive like that, an accident is ___.|حتميّ.|إذا قدت بهذه الطريقة فالحادث حتمي.|Inevitable.|Kaçınılmaz.
+~ assess evaluate
+~ clarify specify
+~ dismiss contradict
+~ perceive reckon conceive regard
+~ anticipate reckon deduce
+~ assure declare confess
+~ attribute derive
+~ declare endorse
+~ assumption expectation prospect implication
+~ evaluation assessment
+~ interpretation analogy
+~ scope dimension
+~ notion viewpoint insight theme
+~ controversy contradiction objection dilemma
+~ implication reference
+~ moreover furthermore likewise
+~ nevertheless regardless
+~ consequently accordingly
+~ likewise similarly
+~ essentially primarily ultimately
+~ specifically precisely literally
+~ previously initially
+~ somehow somewhat
+~ altogether ultimately
+~ crucial vital fundamental
+~ adequate ideal sensible
+~ ridiculous absurd bizarre odd weird
+~ rational sensible coherent objective
+~ precise straightforward
+~ worthwhile beneficial
+~ vague misleading
+~ superior ideal
+~ priority emphasis
+~ circumstance phenomenon
+! dismiss quote reckon correspond attribute regard conceive prospect reference odd objective vital theme resolve declare consult dispute exception

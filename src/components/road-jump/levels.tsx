@@ -2,12 +2,12 @@
 
 import type { CSSProperties, ReactNode } from "react";
 
+import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { MapIcon } from "@/components/home-maps/icons";
 import { useLocale } from "@/components/providers/locale-provider";
-import { cefrLevelCode } from "@/lib/levels";
+import { roadLevelCode } from "@/lib/levels";
 import type { RoadBox } from "@/lib/core-1000/one-road";
-import { LEVELS } from "@/lib/road-jump/place";
-import { jumpStrings } from "@/lib/road-jump/strings";
+import { jumpStrings, levelName } from "@/lib/road-jump/strings";
 
 import { JumpIcon } from "./icons";
 import styles from "./levels.module.css";
@@ -16,7 +16,7 @@ import styles from "./levels.module.css";
 export function WithLevels({ text }: { text: string }) {
   return (
     <>
-      {text.split(/(A1–A2|B1|B2)/).map((part, i) =>
+      {text.split(/(A1–A2|B1|B2|C1)/).map((part, i) =>
         i % 2 ? (
           <bdi key={i} dir="ltr">
             {part}
@@ -29,7 +29,7 @@ export function WithLevels({ text }: { text: string }) {
   );
 }
 
-/** The three levels, always on top: each one its own list of stages (permission wordsJumps). */
+/** The levels, always on top: each one its own list of stages (permission wordsJumps). */
 export function LevelTabs({
   view,
   own,
@@ -43,6 +43,7 @@ export function LevelTabs({
   onPick: (box: RoadBox) => void;
 }) {
   const { locale } = useLocale();
+  const { levels } = useWordsRoad();
   const j = jumpStrings(locale);
   return (
     <div
@@ -50,8 +51,9 @@ export function LevelTabs({
       role="group"
       aria-label={j.levels}
       dir={locale === "ar" ? "rtl" : "ltr"}
+      style={{ "--levels": levels.length } as CSSProperties}
     >
-      {LEVELS.map((box) => {
+      {levels.map((box) => {
         const mine = box === own && !finished;
         return (
           <button
@@ -60,18 +62,18 @@ export function LevelTabs({
             data-level={box}
             data-own={mine ? "" : undefined}
             aria-current={box === view ? "true" : undefined}
-            aria-label={`${cefrLevelCode(box)} ${j.levelNames[box]}${mine ? `, ${j.youAreHere}` : ""}`}
+            aria-label={`${roadLevelCode(box)} ${levelName(j, box, levels.length)}${mine ? `, ${j.youAreHere}` : ""}`}
             onClick={() => onPick(box)}
           >
             <b>
-              {cefrLevelCode(box)}
+              {roadLevelCode(box)}
               {box < own || finished ? (
                 <MapIcon name="check" size={14} />
               ) : box > own ? (
                 <MapIcon name="lock" size={14} />
               ) : null}
             </b>
-            <small>{j.levelNames[box]}</small>
+            <small>{levelName(j, box, levels.length)}</small>
           </button>
         );
       })}
@@ -94,13 +96,13 @@ export function LevelInfo({
 }) {
   const { locale } = useLocale();
   const j = jumpStrings(locale);
-  const [code, mine] = [cefrLevelCode(view), cefrLevelCode(own)];
+  const [code, mine] = [roadLevelCode(view), roadLevelCode(own)];
   const [title, text] =
     view < own
       ? [j.behindTitle(code), j.behind(mine)]
       : view === own + 1
         ? [j.aboveTitle(mine), oneStageLeft ? j.aboveOne(code, mine) : j.above(code, mine)]
-        : [j.farTitle(code, cefrLevelCode((view - 1) as RoadBox)), j.far];
+        : [j.farTitle(code, roadLevelCode((view - 1) as RoadBox)), j.far];
   return (
     <div className={styles.info} dir={locale === "ar" ? "rtl" : "ltr"}>
       <b>
@@ -193,10 +195,11 @@ export function NextLevel({
 }) {
   const { locale } = useLocale();
   const j = jumpStrings(locale);
-  const code = cefrLevelCode(level);
+  const code = roadLevelCode(level);
+  const { levels } = useWordsRoad();
   return (
     <section className={styles.next}>
-      <LevelLine title={code} note={j.levelNames[level]} />
+      <LevelLine title={code} note={levelName(j, level, levels.length)} />
       {onJump && <JumpRoad tone={tone} label={j.jumpToLevelAsk(code)} onJump={onJump} />}
     </section>
   );

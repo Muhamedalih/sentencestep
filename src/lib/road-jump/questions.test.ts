@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { CORE } from "@/lib/core-1000/model";
+import { stageWords } from "@/lib/core-1000/next-meanings";
 
 import {
   askable,
@@ -33,7 +34,9 @@ const ask = (change: Partial<JumpRequest> = {}): JumpRequest => ({
   ...change,
 });
 
-const WORDS = new Map(CORE.flatMap((stage) => stage.words.map((word) => [word.id, word] as const)));
+const WORDS = new Map(
+  CORE.flatMap((stage) => stageWords(stage.n).map((word) => [word.id, word] as const)),
+);
 
 /** Whether this question, answered as it says itself, is right; and that nothing else in it is. */
 function check(question: JumpQuestion) {
@@ -47,7 +50,7 @@ function check(question: JumpQuestion) {
       assert.ok(question.choices.includes(question.right));
       for (const choice of question.choices)
         if (choice !== word.ar)
-          for (const other of CORE[word.stage - 1]!.words)
+          for (const other of stageWords(word.stage))
             // Whichever word the wrong meaning belongs to, it is not close to the word asked.
             if (other.ar === choice && other.id !== word.id)
               assert.ok(!tooClose(word, other), `${word.word} / ${other.word}`);
@@ -61,7 +64,7 @@ function check(question: JumpQuestion) {
       assert.ok(question.choices.includes(word.word));
       for (const choice of question.choices) {
         if (choice === word.word) continue;
-        const other = CORE[word.stage - 1]!.words.find((one) => one.word === choice)!;
+        const other = stageWords(word.stage).find((one) => one.word === choice)!;
         assert.ok(!tooClose(word, other) && !tooClose(other, word), `${word.word} / ${choice}`);
         assert.notEqual(other.ar, word.ar);
       }

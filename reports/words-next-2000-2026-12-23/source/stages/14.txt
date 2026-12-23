@@ -1,0 +1,136 @@
+management|The new ___ changed the working hours.|إدارة.|غيّرت الإدارة الجديدة ساعات العمل.|Dirección, gestión.|Yönetim.
+operation|The whole ___ took six months to plan.|عملية منظّمة.|استغرق التخطيط للعملية كلها ستة أشهر.|Operación.|Operasyon, işlem.
+operate|Do you know how to ___ this machine?|يشغّل آلة.|هل تعرف كيف تشغّل هذه الآلة؟|Manejar, operar.|Çalıştırmak, işletmek.
+assistant|My ___ will send you the papers today.|مساعد.|سيرسل لك مساعدي الأوراق اليوم.|Asistente.|Asistan.
+chief|The fire ___ told everyone to leave the building.|رئيس قسم أو جهاز.|طلب رئيس الإطفاء من الجميع مغادرة المبنى.|Jefe.|Şef, amir.
+firm|She works for a large law ___ in London.|شركة، مكتب مهني.|تعمل في مكتب محاماة كبير في لندن.|Bufete, empresa.|Firma.
+equipment|The hospital needs new ___ for the operating room.|معدّات.|يحتاج المستشفى إلى معدّات جديدة لغرفة العمليات.|Equipo, material.|Ekipman, donanım.
+arrange|Can you ___ a meeting with the manager for Monday?|يرتّب.|هل يمكنك أن ترتّب لي لقاءً مع المدير يوم الاثنين؟|Organizar, concertar.|Ayarlamak, düzenlemek.
+attend|Two hundred people will ___ the wedding.|يحضر مناسبة أو درساً.|سيحضر الزفاف مئتا شخص.|Asistir a.|Katılmak.
+ability|She has the ___ to stay calm in difficult moments.|قدرة.|لديها القدرة على البقاء هادئة في اللحظات الصعبة.|Capacidad.|Yetenek, beceri.
+talent|He has a real ___ for music.|موهبة.|لديه موهبة حقيقية في الموسيقى.|Talento.|Yetenek (doğuştan).
+capable|She is ___ of running the company alone.|قادر على فعل شيء.|هي قادرة على إدارة الشركة وحدها.|Capaz.|Yapabilen, yetenekli.
+qualify|You must win this game to ___ for the final.|يتأهّل.|عليكم أن تفوزوا بهذه المباراة لتتأهّلوا إلى النهائي.|Clasificarse.|Hak kazanmak.
+appoint|They want to ___ a new manager before summer.|يعيّن.|يريدون أن يعيّنوا مديراً جديداً قبل الصيف.|Nombrar.|Atamak.
+assist|Two nurses will ___ the doctor during the operation.|يعاون.|ستعاون ممرضتان الطبيب أثناء العملية.|Asistir, ayudar.|Yardımcı olmak.
+combine|You can ___ work with travel in this job.|يجمع بين.|يمكنك في هذه الوظيفة أن تجمع بين العمل والسفر.|Combinar.|Birleştirmek.
+routine|A cup of tea at seven is part of my daily ___.|روتين.|كوب الشاي في السابعة جزء من روتيني اليومي.|Rutina.|Rutin, düzen.
+agenda|The first point on the ___ is next year's budget.|جدول أعمال.|النقطة الأولى في جدول الأعمال هي ميزانية العام القادم.|Orden del día.|Gündem.
+session|The afternoon ___ starts at two o'clock.|جلسة.|تبدأ جلسة بعد الظهر في الساعة الثانية.|Sesión.|Oturum.
+supply|These two rivers ___ the city with water.|يزوّد.|يزوّد هذان النهران المدينة بالماء.|Abastecer, suministrar.|Tedarik etmek.
+deliver|We ___ food to your door in thirty minutes.|يوصّل الطلبات.|نوصّل الطعام إلى بابك خلال ثلاثين دقيقة.|Entregar, repartir.|Teslim etmek.
+fund|The city started a ___ to help poor students.|صندوق مالي.|أنشأت المدينة صندوقاً لمساعدة الطلاب الفقراء.|Fondo.|Fon.
+improvement|I can see a big ___ in your English.|تحسّن.|أرى تحسناً كبيراً في لغتك الإنجليزية.|Mejora.|Gelişme, iyileşme.
+failure|His first business was a ___, but the second made him rich.|فشل.|كان مشروعه الأول فشلاً، لكن الثاني جعله غنياً.|Fracaso.|Başarısızlık.
+unemployment|When the factory closed, ___ in the town went up.|بطالة.|عندما أُغلق المصنع ارتفعت البطالة في البلدة.|Desempleo.|İşsizlik.
+financial|The family had ___ problems after he lost his job.|ماليّ.|واجهت العائلة مشكلات مالية بعد أن فقد عمله.|Financiero.|Mali, finansal.
+economic|The country is going through an ___ crisis.|اقتصاديّ.|تمرّ البلاد بأزمة اقتصادية.|Económico.|Ekonomik.
+fee|There is a small ___ to enter the museum.|رسم يُدفع.|هناك رسم بسيط لدخول المتحف.|Tarifa, cuota.|Ücret, harç.
+rate|The bank gave us a good interest ___.|معدّل، نسبة.|أعطانا البنك نسبة فائدة جيدة.|Tasa.|Oran.
+demand|There is a big ___ for nurses in this city.|طلب على سلعة أو عمل.|هناك طلب كبير على الممرضات في هذه المدينة.|Demanda.|Talep.
+expense|Rent is our biggest ___ every month.|مصروف، نفقة.|الإيجار أكبر مصروف لدينا كل شهر.|Gasto.|Gider, masraf.
+valuable|This old painting is very ___. Don't touch it.|ثمين.|هذه اللوحة القديمة ثمينة جداً. لا تلمسها.|Valioso.|Değerli.
+wealth|He used his ___ to build hospitals.|ثروة، غنى.|استخدم ثروته في بناء المستشفيات.|Riqueza.|Servet, zenginlik.
+fortune|She made a ___ selling handmade soap.|مبلغ ضخم من المال.|جمعت مالاً طائلاً من بيع الصابون المصنوع يدوياً.|Fortuna.|Büyük para, servet.
+luxury|A long, hot bath is a ___ for a busy mother.|رفاهية، ترف.|الحمام الطويل الساخن رفاهية لأم مشغولة.|Lujo.|Lüks.
+deposit|You pay a ___ now and the rest when you arrive.|عربون.|تدفع عربوناً الآن والباقي عند وصولك.|Depósito, señal.|Kapora, depozito.
+finance|He studied ___ and now works in a bank.|علم المال والتمويل.|درس العلوم المالية ويعمل الآن في بنك.|Finanzas.|Finans.
+consumer|The ___ always wants a lower price.|مستهلك.|المستهلك يريد دائماً سعراً أقل.|Consumidor.|Tüketici.
+consume|Big cars ___ a lot of fuel.|يستهلك.|تستهلك السيارات الكبيرة وقوداً كثيراً.|Consumir.|Tüketmek.
+producer|Brazil is a large ___ of coffee.|جهة مُنتِجة.|البرازيل منتج كبير للقهوة.|Productor.|Üretici.
+buyer|We found a ___ for our old house.|مشترٍ.|وجدنا مشترياً لبيتنا القديم.|Comprador.|Alıcı.
+dealer|I bought this car from a used car ___.|تاجر.|اشتريت هذه السيارة من تاجر سيارات مستعملة.|Comerciante, concesionario.|Satıcı, bayi.
+commercial|This street is the ___ center of the city.|تجاريّ.|هذا الشارع هو المركز التجاري للمدينة.|Comercial.|Ticari.
+advertise|Small shops often ___ on social media.|يُعلن عن سلعة.|كثيراً ما تعلن المتاجر الصغيرة عن نفسها على وسائل التواصل.|Anunciarse, hacer publicidad.|Reklam vermek.
+worth|This book is ___ reading twice.|جدير بـ، يستحقّ.|هذا الكتاب يستحق أن يُقرأ مرتين.|Que vale la pena.|Değer, değerinde.
+poverty|Many families in this area live in ___.|فقر.|تعيش عائلات كثيرة في هذه المنطقة في فقر.|Pobreza.|Yoksulluk.
+charity|She gives ten dollars a month to a children's ___.|جمعية خيرية.|تتبرّع كل شهر بعشرة دولارات لجمعية خيرية للأطفال.|Organización benéfica.|Hayır kurumu.
+insurance|Our ___ paid for the damage to the car.|تأمين.|دفع التأمين تكلفة أضرار السيارة.|Seguro.|Sigorta.
+retail|He sells shoes in a small ___ shop.|بيع بالتجزئة.|يبيع الأحذية في متجر صغير للبيع بالتجزئة.|Venta al por menor.|Perakende.
+owe|I still ___ my brother fifty dollars.|يدين بمال.|ما زلت مديناً لأخي بخمسين دولاراً.|Deber.|Borçlu olmak.
+safety|Wear this hat for your own ___.|سلامة.|البس هذه الخوذة من أجل سلامتك.|Seguridad (protección).|Güvenlik.
+security|Airport ___ checked all our bags.|أمن.|فتّش أمن المطار كل حقائبنا.|Seguridad.|Güvenlik görevlileri.
+guard|A ___ stands at the gate day and night.|حارس.|يقف حارس عند البوابة ليلاً ونهاراً.|Guardia.|Bekçi, muhafız.
+permit|The rules do not ___ smoking in this building.|يسمح رسمياً بـ.|لا تسمح القوانين بالتدخين في هذا المبنى.|Permitir.|İzin vermek.
+permission|You need your parents' ___ to go on the trip.|إذن.|تحتاج إلى إذن والديك للذهاب في الرحلة.|Permiso.|İzin.
+illegal|It is ___ to drive without a license.|غير قانوني.|القيادة بلا رخصة غير قانونية.|Ilegal.|Yasa dışı.
+criminal|The police caught the ___ at the airport.|مجرم.|أمسكت الشرطة بالمجرم في المطار.|Criminal, delincuente.|Suçlu, suç işleyen.
+arrest|The police came to ___ him early in the morning.|يعتقل.|جاءت الشرطة لتعتقله في الصباح الباكر.|Arrestar, detener.|Tutuklamak.
+suspect|The main ___ says he was at home that night.|مشتبه به.|يقول المشتبه به الرئيسي إنه كان في البيت تلك الليلة.|Sospechoso.|Şüpheli.
+guilty|The court found him ___ of stealing the money.|مذنب.|وجدته المحكمة مذنباً بسرقة المال.|Culpable.|Suçu kanıtlanmış.
+innocent|He was in jail for ten years, but he was ___.|بريء.|قضى عشر سنوات في السجن، لكنه كان بريئاً.|Inocente.|Masum.
+justice|The family only wants ___ for their son.|عدالة.|لا تريد العائلة إلا العدالة لابنها.|Justicia.|Adalet.
+judgment|I trust your ___. Choose the one you like.|حُكم، تقدير.|أثق بحكمك. اختر ما يعجبك.|Juicio, criterio.|Muhakeme, yargı.
+jail|He spent one night in ___ and went home.|سجن، حبس.|قضى ليلة واحدة في الحبس ثم عاد إلى بيته.|Cárcel.|Hapishane, nezarethane.
+prisoner|The ___ wrote a letter to his wife every week.|سجين.|كان السجين يكتب رسالة إلى زوجته كل أسبوع.|Preso.|Mahkûm.
+protest|Thousands of people joined the ___ against the new law.|احتجاج.|شارك آلاف الناس في الاحتجاج على القانون الجديد.|Protesta.|Protesto.
+guarantee|The shop gives a two-year ___ with every watch.|ضمان.|يعطي المتجر ضماناً لسنتين مع كل ساعة.|Garantía.|Garanti.
+strict|Our teacher was ___, but we learned a lot from her.|صارم.|كانت معلمتنا صارمة، لكننا تعلمنا منها الكثير.|Estricto.|Sıkı, kuralcı.
+defend|The soldiers were ready to ___ the city.|يدافع عن.|كان الجنود مستعدين للدفاع عن المدينة.|Defender.|Savunmak.
+defense|The wall was built for the ___ of the town.|دفاع.|بُني السور للدفاع عن البلدة.|Defensa.|Savunma.
+threat|The dry weather is a ___ to the farms.|تهديد.|الطقس الجاف تهديد للمزارع.|Amenaza.|Tehdit.
+weapon|The police found a ___ under his bed.|سلاح.|وجدت الشرطة سلاحاً تحت سريره.|Arma.|Silah.
+alarm|The fire ___ woke up the whole hotel.|جهاز إنذار.|أيقظ إنذار الحريق الفندق كله.|Alarma.|Alarm.
+steal|Someone tried to ___ my phone on the bus.|يسرق.|حاول شخص أن يسرق هاتفي في الحافلة.|Robar.|Çalmak (hırsızlık).
+accuse|You can't ___ me without proof.|يتّهم.|لا يمكنك أن تتهمني بلا دليل.|Acusar.|Suçlamak.
+vehicle|A bus is a large ___ for many people.|مركبة.|الحافلة مركبة كبيرة لأشخاص كثيرين.|Vehículo.|Araç, taşıt.
+transport|Public ___ is cheap in this city.|نقل، مواصلات.|المواصلات العامة رخيصة في هذه المدينة.|Transporte.|Ulaşım.
+motor|The boat has a small ___ at the back.|محرّك صغير.|في مؤخرة القارب محرك صغير.|Motor.|Motor.
+port|The ship stayed in the ___ for three days.|ميناء.|بقيت السفينة في الميناء ثلاثة أيام.|Puerto.|Liman.
+coast|We drove along the ___ and watched the waves.|ساحل.|قدنا السيارة على طول الساحل وتأملنا الأمواج.|Costa.|Kıyı, sahil.
+neighborhood|Everyone knows each other in our ___.|حيّ سكنيّ.|الجميع يعرف بعضهم بعضاً في حيّنا.|Barrio, vecindario.|Mahalle.
+district|The hotel is in the business ___ of the city.|قطاع من المدينة.|يقع الفندق في قطاع الأعمال من المدينة.|Distrito.|Semt, bölge.
+zone|You can't park here. This is a no-parking ___.|منطقة محدّدة.|لا يمكنك الوقوف هنا. هذه منطقة يُمنع فيها الوقوف.|Zona.|Alan, bölge.
+hall|The students are waiting in the exam ___.|قاعة.|ينتظر الطلاب في قاعة الامتحان.|Sala, salón.|Salon.
+castle|An old ___ stands on top of the hill.|قلعة.|تقف قلعة قديمة على قمة التل.|Castillo.|Kale, şato.
+resort|We spent a week at a ___ by the sea.|منتجع.|قضينا أسبوعاً في منتجع على شاطئ البحر.|Centro turístico.|Tatil köyü.
+access|Do you have internet ___ in your room?|إمكانية الوصول أو الاستخدام.|هل يمكنك الوصول إلى الإنترنت في غرفتك؟|Acceso.|Erişim.
+entrance|I'll wait for you at the main ___.|مدخل.|سأنتظرك عند المدخل الرئيسي.|Entrada (puerta).|Giriş kapısı.
+entry|The sign on the door says "No ___."|دخول.|تقول اللافتة على الباب: «ممنوع الدخول».|Entrada, ingreso.|Giriş.
+location|The café has a perfect ___, right across from the park.|موقع المكان.|للمقهى موقع مثالي، مقابل الحديقة تماماً.|Ubicación.|Konum.
+site|They are building a hotel on this ___.|أرض مخصّصة لبناء.|يبنون فندقاً على هذه الأرض.|Terreno, emplazamiento.|Arsa, saha.
+shelter|We found ___ from the rain under a big tree.|مأوى.|وجدنا مأوى من المطر تحت شجرة كبيرة.|Refugio.|Barınak, sığınak.
+inner|The ___ walls of the house are white.|داخليّ (الجهة).|الجدران الداخلية للبيت بيضاء.|Interior.|İç.
+upper|Our seats are on the ___ floor of the bus.|عُلويّ.|مقاعدنا في الطابق العلوي من الحافلة.|Superior, de arriba.|Üst.
+northern|It snows a lot in the ___ part of the country.|شماليّ.|يهطل الثلج كثيراً في الجزء الشمالي من البلاد.|Del norte.|Kuzey (bölgesi).
+southern|Oranges grow well in ___ Spain.|جنوبيّ.|ينمو البرتقال جيداً في جنوب إسبانيا.|Del sur.|Güney (bölgesi).
+tourism|Many people on the island live from ___.|سياحة.|يعيش كثير من سكان الجزيرة من السياحة.|Turismo.|Turizm.
+invitation|I got an ___ to her birthday party.|دعوة.|وصلتني دعوة إلى حفلة عيد ميلادها.|Invitación.|Davetiye, davet.
+registration|The ___ for the course closes on Friday.|تسجيل.|يُغلق التسجيل في الدورة يوم الجمعة.|Inscripción.|Kayıt.
+storage|We use the small room for ___.|تخزين.|نستخدم الغرفة الصغيرة للتخزين.|Almacenamiento.|Depolama.
+~ management operation chief
+~ operate arrange
+~ assistant chief
+~ ability talent capable
+~ assist supply
+~ appoint qualify
+~ routine agenda session
+~ improvement failure
+~ financial economic commercial
+~ fee rate expense deposit
+~ expense demand
+~ wealth fortune luxury
+~ finance wealth insurance
+~ consumer buyer
+~ producer dealer
+~ consume owe
+~ valuable worth
+~ retail commercial
+~ charity fund
+~ safety security defense shelter
+~ guard security
+~ permit permission access entry
+~ criminal suspect prisoner guilty
+~ judgment justice
+~ defend assist
+~ threat weapon alarm
+~ protest threat
+~ vehicle motor transport
+~ port coast
+~ neighborhood district zone location site
+~ castle hall resort
+~ access entrance entry
+~ inner upper
+~ invitation registration permission
+~ storage supply
+! chief firm rate demand fund deposit fortune supply suspect permit attend worth hall zone site access resort session combine finance deliver

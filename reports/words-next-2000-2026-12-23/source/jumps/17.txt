@@ -1,0 +1,15 @@
+g|___ it was late, nobody wanted to leave.|Although|Despite|مع أن الوقت كان متأخراً، لم يرد أحد أن يغادر.|بعدها جملة: Although.
+g|He is believed ___ the letter himself.|to have written|having written|يُعتقد أنه كتب الرسالة بنفسه.|is believed to have + التصريف الثالث.
+g|I regret ___ her idea so quickly.|dismissing|to dismiss|أندم على رفض فكرتها بهذه السرعة.|regret + ing لشيء حدث.
+g|You can't go in ___ you have a ticket.|unless|if|لا يمكنك أن تدخل ما لم تكن معك تذكرة.|unless: ما لم.
+g|She talks as if she ___ everything.|knew|has known|تتكلم كأنها تعرف كل شيء.|as if + الماضي لشيء غير حقيقي.
+g|The reason ___ he resigned is not clear.|why|which|السبب الذي استقال من أجله غير واضح.|the reason why.
+g|There is no point in ___ with him.|arguing|to argue|لا جدوى من الجدال معه.|no point in + ing.
+g|He can't have ___ the message. His phone was off.|read|to read|لا يمكن أن يكون قد قرأ الرسالة. كان هاتفه مغلقاً.|can't have + التصريف الثالث.
+t|What you say contradicts the facts.|ما تقوله يناقض الحقائق.|contradict that
+t|It is pointless to worry about it.|لا جدوى من القلق بشأنه.|worrying there
+t|Nobody can predict exactly what will happen.|لا أحد يستطيع أن يتنبأ بما سيحدث بالضبط.|happens predicts|nobody can exactly predict what will happen;nobody can predict what exactly will happen;nobody can predict what will happen exactly
+t|Her answer was far from precise.|كان جوابها بعيداً عن الدقة.|precisely were
+w|There is one exception to this rule.|هناك استثناء واحد لهذه القاعدة.|are except|to this rule there is one exception
+w|He tends to exaggerate everything.|يميل إلى المبالغة في كل شيء.|tend exaggerating
+w|Your plan sounds perfectly sensible.|تبدو خطتك معقولة تماماً.|sound perfect

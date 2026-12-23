@@ -8,11 +8,12 @@ import Link from "next/link";
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import { useLocale } from "@/components/providers/locale-provider";
 import { CORE_STAGE_QUOTES } from "@/data/word-lists/core-1000-meta";
-import { CORE_STAGE_COUNT, stageHref } from "@/lib/core-1000/model";
+import { stageHref } from "@/lib/core-1000/model";
 import { pctText } from "@/lib/core-1000/strings";
 import { isLastOfLevel } from "@/lib/road-jump/place";
 
 import { useCoreStrings } from "./use-road-strings";
+import { useWordsRoad } from "./use-words-road";
 import styles from "./core.module.css";
 
 /** The line's words, each wrapped, the ones of this stage marked (punctuation stays outside). */
@@ -53,6 +54,7 @@ export function CoreFinish({
   const { locale } = useLocale();
   const s = useCoreStrings();
   const ar = locale === "ar";
+  const road = useWordsRoad();
   const quote = CORE_STAGE_QUOTES.find((one) => one.stage === stage);
   const [shown, setShown] = useState(before);
   // Step 3 (permission wordsOneRoad): the passage's opening lines, read here before opening it.
@@ -133,7 +135,7 @@ export function CoreFinish({
             {s.readPassage}
           </Link>
         )}
-        {stage < CORE_STAGE_COUNT && !rollouts.wordsJumps ? (
+        {stage < road.last && !rollouts.wordsJumps ? (
           <Link
             href={stageHref(stage + 1)}
             prefetch={false}
@@ -145,7 +147,7 @@ export function CoreFinish({
           </Link>
         ) : (
           <button type="button" className={styles.btn} data-tone="o" onClick={onClose}>
-            {rollouts.wordsJumps && stage < CORE_STAGE_COUNT && !isLastOfLevel(stage)
+            {rollouts.wordsJumps && stage < road.last && !isLastOfLevel(stage, road)
               ? s.nextStage(stage + 1)
               : s.backToPath}
           </button>

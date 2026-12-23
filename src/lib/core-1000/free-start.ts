@@ -2,12 +2,13 @@ import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
 import {
   CORE_FREE_STAGES,
-  CORE_STAGE_COUNT,
+  CORE,
   coreStage,
   currentStage,
   knownCoreWords,
   parseCoreGroupId,
 } from "@/lib/core-1000/model";
+import { getWordsRoad } from "@/lib/core-1000/road-server";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { isLearnerViewOn } from "@/lib/hybrid/learner-view";
 import { getCurrentUser } from "@/lib/supabase/auth";
@@ -49,8 +50,8 @@ export async function getWordsAccess(): Promise<WordsAccess> {
 
 /** The Premium stage the learner stands in, from their finished words and the stages counted for them. */
 async function ownPaidStage(userId: string, passed: number): Promise<number | null> {
-  const known = knownCoreWords(new Set(await fetchWordProgress(userId)), passed);
-  const n = currentStage(known)?.n ?? null;
+  const [done, road] = await Promise.all([fetchWordProgress(userId), getWordsRoad()]);
+  const n = currentStage(knownCoreWords(new Set(done), passed, road), road)?.n ?? null;
   return n !== null && n > CORE_FREE_STAGES ? n : null;
 }
 
@@ -86,8 +87,10 @@ export async function isFreeStartWord(groupId: string, wordId: string): Promise<
 /** The five words of the free station in a stage are all known: it was used, and stays where it is. */
 function stationDone(stage: number, completed: ReadonlySet<string>): boolean {
   const words = coreStage(stage)?.parts[0]?.sets[0]?.words ?? [];
-  const learned = knownCoreWords(completed, 0);
-  return words.length > 0 && words.every((word) => learned.has(word.id));
+  return (
+    words.length > 0 &&
+    words.every((word) => completed.has(word.id) || word.twins.some((twin) => completed.has(twin)))
+  );
 }
 
 /**
@@ -97,7 +100,7 @@ function stationDone(stage: number, completed: ReadonlySet<string>): boolean {
  * nothing to give (paid, signed out, stages 1-2).
  */
 export async function giveFreeStart(passed: number): Promise<number | null> {
-  const level = Number.isInteger(passed) ? Math.max(0, Math.min(CORE_STAGE_COUNT, passed)) : 0;
+  const level = Number.isInteger(passed) ? Math.max(0, Math.min(CORE.length, passed)) : 0;
   const [access, features, user] = await Promise.all([
     getWordsAccess(),
     getEffectiveFeatures(),

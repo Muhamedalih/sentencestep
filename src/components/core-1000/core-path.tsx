@@ -16,7 +16,6 @@ import { useRoadJumps } from "@/components/road-jump/use-road-jumps";
 import { stagePartTones } from "@/components/words/word-cover-scenes-stages";
 import {
   CORE,
-  CORE_STAGE_COUNT,
   CORE_WORDS,
   coreStage,
   coverageAfterStage,
@@ -30,10 +29,10 @@ import {
   type CoreStage,
 } from "@/lib/core-1000/model";
 import { freeStrings } from "@/lib/core-1000/free-strings";
-import { BOX_STAGES, boxOfStage, placeNow, type RoadBox } from "@/lib/core-1000/one-road";
+import { boxOfStage, firstOfBox, placeNow, type RoadBox } from "@/lib/core-1000/one-road";
 import { pctText } from "@/lib/core-1000/strings";
-import { cefrLevelCode } from "@/lib/levels";
-import { stageInLevel } from "@/lib/road-jump/place";
+import { roadLevelCode } from "@/lib/levels";
+import { levelAfter, stageInLevel } from "@/lib/road-jump/place";
 import { jumpStrings } from "@/lib/road-jump/strings";
 
 import { CoreCard } from "./core-card";
@@ -46,6 +45,7 @@ import { StageRow, boxNote, stageRowState } from "./stage-row";
 import styles from "./core.module.css";
 import { useCoreProgress } from "./use-core-progress";
 import { useCoreStrings, useRoadStrings } from "./use-road-strings";
+import { useWordsRoad } from "./use-words-road";
 
 /** The road's frame and its sway, as on screen B of the approved plan (359 wide). */
 const WIDTH = 359;
@@ -285,11 +285,13 @@ export function CorePath({
   const router = useRouter();
   const progress = useCoreProgress({ level: startingLevel });
   const { isLoaded, completed, known, local, setLocal } = progress;
+  const wordsRoad = useWordsRoad();
+  const last = wordsRoad.last;
   // Permission levelTest: what was really learned, with nothing counted by a test.
   // Permission wordsJumps: the same page with the levels on top, and jumps in place of tests.
   const jumping = useFeatures().rollouts.wordsJumps;
   const testOpen = useLevelTestOpen() || jumping;
-  const studied = useMemo(() => knownCoreWords(completed, 0), [completed]);
+  const studied = useMemo(() => knownCoreWords(completed, 0, wordsRoad), [completed, wordsRoad]);
   const [testing, setTesting] = useState(false);
   const [checking, setChecking] = useState<number | null>(null);
   const [pickedBox, setPickedBox] = useState<RoadBox | null>(null);
@@ -305,21 +307,21 @@ export function CorePath({
   // The learner's place moved while the page was open: their new stage is shown, whatever the address says.
   const [moved, setMoved] = useState(false);
 
-  const mine = currentStage(known);
-  const ownBox = boxOfStage(mine?.n ?? CORE_STAGE_COUNT);
+  const mine = currentStage(known, wordsRoad);
+  const ownBox = boxOfStage(mine?.n ?? last, wordsRoad);
   const asked = moved ? null : initialStage;
   const shownN =
-    jumping && pickedBox !== null && pickedBox !== boxOfStage(asked ?? mine?.n ?? CORE_STAGE_COUNT)
+    jumping && pickedBox !== null && pickedBox !== boxOfStage(asked ?? mine?.n ?? last, wordsRoad)
       ? pickedBox === ownBox
-        ? (mine?.n ?? CORE_STAGE_COUNT)
-        : BOX_STAGES[pickedBox][0]!
-      : (asked ?? mine?.n ?? CORE_STAGE_COUNT);
+        ? (mine?.n ?? last)
+        : firstOfBox(pickedBox, wordsRoad)
+      : (asked ?? mine?.n ?? last);
   const stage = coreStage(shownN) ?? CORE[0]!;
   const locked = !stage.free && !canPremium;
   const { free, start: startFree } = useFreeStart({
     isPremiumUser: canPremium,
     isLoaded,
-    stageN: mine?.n ?? CORE_STAGE_COUNT + 1,
+    stageN: mine?.n ?? last + 1,
     passed: local.passed,
     known,
     completed,
@@ -336,32 +338,32 @@ export function CorePath({
   useEffect(() => {
     if (!isLoaded || checked.current) return;
     checked.current = true;
-    const fresh = CORE.filter(
+    const fresh = wordsRoad.stages.filter(
       (one) =>
         knownInStage(one, known) === one.words.length &&
         one.n > local.passed &&
         !local.celebrated.includes(one.n) &&
         one.words.some((word) => completed.has(word.id)),
     );
-    const last = fresh.at(-1);
-    if (last) {
+    const newest = fresh.at(-1);
+    if (newest) {
       const without = new Set(known);
-      for (const word of last.words) without.delete(word.id);
-      setFinish({ stage: last.n, before: coverageOf(without), after: coverageOf(known) });
+      for (const word of newest.words) without.delete(word.id);
+      setFinish({ stage: newest.n, before: coverageOf(without), after: coverageOf(known) });
       setLocal({ celebrated: [...local.celebrated, ...fresh.map((one) => one.n)] });
       return;
     }
     if (jumping) return;
     if (testOpen) {
-      if (!local.offeredTest && currentStage(known)) setTesting(true);
+      if (!local.offeredTest && currentStage(known, wordsRoad)) setTesting(true);
       return;
     }
     const started = CORE_WORDS.some((word) => completed.has(word.id));
     if (!local.offered && !started && local.passed === 0) setAsking(true);
-  }, [isLoaded, known, completed, local, setLocal, testOpen, jumping]);
+  }, [isLoaded, known, completed, local, setLocal, testOpen, jumping, wordsRoad]);
 
   const keepResult = (passed: number) => {
-    const celebrated = CORE.filter((one) => one.n <= passed).map((one) => one.n);
+    const celebrated = wordsRoad.stages.filter((one) => one.n <= passed).map((one) => one.n);
     setLocal({
       passed,
       offered: true,
@@ -370,7 +372,7 @@ export function CorePath({
   };
 
   const [page, setPage] = useState<HTMLDivElement | null>(null);
-  const mineSet = useMemo(() => placeNow(known), [known]);
+  const mineSet = useMemo(() => placeNow(known, wordsRoad), [known, wordsRoad]);
   const jumps = useRoadJumps({
     progress,
     mine: mineSet,
@@ -381,7 +383,7 @@ export function CorePath({
     quiet: finish !== null,
   });
   const placed = useRef<number | null>(null);
-  const mineAt = mine?.n ?? CORE_STAGE_COUNT + 1;
+  const mineAt = mine?.n ?? last + 1;
   useEffect(() => {
     if (!isLoaded || !jumping) return;
     const was = placed.current;
@@ -390,17 +392,15 @@ export function CorePath({
     setMoved(true);
     setPickedBox(null);
     // The address only: asking for the page again would close the jump's result page, open over it now.
-    window.history.replaceState(null, "", stageHref(Math.min(CORE_STAGE_COUNT, mineAt)));
-  }, [isLoaded, jumping, mineAt]);
+    window.history.replaceState(null, "", stageHref(Math.min(last, mineAt)));
+  }, [isLoaded, jumping, mineAt, last]);
   /** Where the learner may jump to: the next stage of their level, or the first one of the next level. */
   const jumpTo = (n: number) => {
     if (!jumps.open || jumps.finished) return undefined;
     if (n === jumps.nextStage) return { label: j.jumpHere, onJump: jumps.jumpStage };
-    if (jumps.own < 3 && n === BOX_STAGES[(jumps.own + 1) as RoadBox][0] && jumps.jumpLevel)
-      return {
-        label: j.jumpToLevelAsk(cefrLevelCode((jumps.own + 1) as RoadBox)),
-        onJump: jumps.jumpLevel,
-      };
+    const next = levelAfter(jumps.own, wordsRoad);
+    if (next && n === firstOfBox(next, wordsRoad) && jumps.jumpLevel)
+      return { label: j.jumpToLevelAsk(roadLevelCode(next)), onJump: jumps.jumpLevel };
     return undefined;
   };
   const behind = knownInStage(stage, known) === stage.words.length;
@@ -439,7 +439,7 @@ export function CorePath({
           jumping
             ? {
                 state: cupState,
-                title: j.cup(stageInLevel(stage.n)),
+                title: j.cup(stageInLevel(stage.n, wordsRoad)),
                 note:
                   cupState === "open" ? j.cupWords : cupState === "done" ? j.cupDone : j.cupSkipped,
               }
@@ -451,9 +451,10 @@ export function CorePath({
 
   // Permission levelTest: the three level boxes, the stages of one as rows, and the road of the stage picked
   // (the learner's own at first): side by side on a laptop.
-  const mineN = mine?.n ?? CORE_STAGE_COUNT + 1;
-  const box = pickedBox ?? boxOfStage(stage.n);
-  const boxStages = BOX_STAGES[box].map((n) => CORE[n - 1]!);
+  const mineN = mine?.n ?? last + 1;
+  const box = pickedBox ?? boxOfStage(stage.n, wordsRoad);
+  const stagesOf = (one: RoadBox) => wordsRoad.boxes[one]!.map((n) => CORE[n - 1]!);
+  const boxStages = stagesOf(box);
   const levels = testOpen && (
     <div aria-busy={!isLoaded}>
       {jumping && isLoaded ? (
@@ -476,24 +477,17 @@ export function CorePath({
         </div>
       ) : (
         <div className={styles.boxes} dir="ltr">
-          {([1, 2, 3] as const).map((one) => (
+          {wordsRoad.levels.map((one) => (
             <button
               key={one}
               type="button"
               aria-pressed={box === one}
               onClick={() => setPickedBox(one)}
             >
-              <b>{cefrLevelCode(one)}</b>
+              <b>{roadLevelCode(one)}</b>
               <small>
                 {isLoaded
-                  ? r.box[
-                      boxNote(
-                        one,
-                        BOX_STAGES[one].map((n) => CORE[n - 1]!),
-                        mineN,
-                        studied,
-                      )
-                    ]
+                  ? r.box[boxNote(one, stagesOf(one), mineN, studied, wordsRoad)]
                   : "\u00a0"}
               </small>
             </button>
@@ -530,7 +524,7 @@ export function CorePath({
                 {r.placeAgain}
               </button>
             )}
-            {jumping && box === 3 && (
+            {jumping && box === wordsRoad.levels.at(-1) && (
               <div className={styles.rowAfter}>
                 <Link href="/learn/word-lists" prefetch={false}>
                   <b>{j.afterTitle}</b>
@@ -549,7 +543,7 @@ export function CorePath({
               </div>
             )}
           </div>
-          {boxOfStage(stage.n) === box && (
+          {boxOfStage(stage.n, wordsRoad) === box && (
             <div className={styles.colRoad} dir="ltr">
               {road}
             </div>
@@ -594,7 +588,7 @@ export function CorePath({
       ) : view === "all" ? (
         <div className={styles.stages}>
           <CoreCard />
-          {CORE.map((one) => {
+          {wordsRoad.stages.map((one) => {
             const count = knownInStage(one, known);
             const state = count === one.words.length ? "done" : one.n === mine?.n ? "now" : "next";
             return (
@@ -670,7 +664,7 @@ export function CorePath({
             setTesting(false);
             if (passed === null) return;
             setPickedBox(null);
-            router.replace(stageHref(Math.min(CORE_STAGE_COUNT, passed + 1)), { scroll: false });
+            router.replace(stageHref(Math.min(last, passed + 1)), { scroll: false });
           }}
         />
       )}
@@ -737,7 +731,7 @@ export function CorePath({
             keepResult(passed);
             setPlacing(false);
             setView("stage");
-            router.replace(stageHref(Math.min(CORE_STAGE_COUNT, passed + 1)), { scroll: false });
+            router.replace(stageHref(Math.min(last, passed + 1)), { scroll: false });
           }}
         />
       )}

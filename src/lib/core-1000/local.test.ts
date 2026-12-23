@@ -57,7 +57,7 @@ test("easy and hard rounds are each account's own", () => {
 });
 
 test("a guest's place on the road and a failed jump read back the same", () => {
-  const road = { level: 2, before: 9, message: true, proven: [7], noticed: false };
+  const road = { level: 2, before: 9, message: true, proven: [7], noticed: false, long: false };
   writeCoreLocal(null, { road, failed: { stage: 5, words: 12 } });
   assert.deepEqual(readCoreLocal(null).road, road);
   assert.deepEqual(readCoreLocal(null).failed, { stage: 5, words: 12 });
