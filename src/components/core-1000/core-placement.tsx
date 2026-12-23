@@ -11,7 +11,6 @@ import { useTypingSoundSettings } from "@/components/providers/typing-sound-sett
 import { useTypingSound } from "@/hooks/use-typing-sound";
 import { resolveSectionSentenceCompleteSound } from "@/lib/admin/typing-sound-settings";
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
-import { freeStrings } from "@/lib/core-1000/free-strings";
 import { CORE_FREE_STAGES, CORE_STAGE_COUNT, coverageAfterStage } from "@/lib/core-1000/model";
 import {
   PLACEMENT_TOTAL,
@@ -22,12 +21,13 @@ import {
   placementOutcome,
   type PlacementAnswer,
 } from "@/lib/core-1000/placement";
-import { coreStrings, pctText } from "@/lib/core-1000/strings";
+import { pctText } from "@/lib/core-1000/strings";
 
 import { readAsked, rememberAsked } from "@/lib/core-1000/asked";
 
 import { FreeStartBox, type FreeStart } from "./free-start";
 import { useCoreMeanings } from "./use-core-meanings";
+import { useCoreStrings, useFreeStrings } from "./use-road-strings";
 import styles from "./core.module.css";
 
 /** How long an answer stays on screen, coloured, before the next word (a miss stays longer, to be read). */
@@ -73,8 +73,8 @@ export function CorePlacement({
   onFreeStart?: (passed: number) => void;
 }) {
   const { locale } = useLocale();
-  const s = coreStrings(locale);
-  const f = freeStrings(locale);
+  const s = useCoreStrings();
+  const f = useFreeStrings();
   const ar = locale === "ar";
   const signedIn = Boolean(useAuthUserId());
   const [answers, setAnswers] = useState<PlacementAnswer[]>([]);

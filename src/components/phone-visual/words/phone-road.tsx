@@ -16,13 +16,14 @@ import { useDeskPlan } from "@/components/core-1000/desk/use-desk-plan";
 import { FreeViewSwitch } from "@/components/core-1000/free-start";
 import { PartListSheet } from "@/components/core-1000/road-sheets";
 import { useRoad } from "@/components/core-1000/use-road";
+import { usePhoneRoadStrings, useRoadStrings } from "@/components/core-1000/use-road-strings";
 import { useRoadTests } from "@/components/core-1000/use-road-tests";
 import { useLocale } from "@/components/providers/locale-provider";
+import { LevelInfo, LevelTabs } from "@/components/road-jump/levels";
+import { useRoadJumps } from "@/components/road-jump/use-road-jumps";
 import { CORE, coverageAfterStage, coverageOf, knownInStage } from "@/lib/core-1000/model";
 import type { CorePart } from "@/lib/core-1000/model";
-import { learnedOnRoad } from "@/lib/core-1000/one-road";
-import { roadStrings } from "@/lib/core-1000/road-strings";
-import { phoneVisualStrings } from "@/lib/phone-visual/strings";
+import { boxOfStage, learnedOnRoad } from "@/lib/core-1000/one-road";
 
 import { RoadDock } from "./road-dock";
 import { layoutPhoneStage, stageNodes, type PhoneNode, type PhoneStage } from "./road-layout";
@@ -56,9 +57,9 @@ export function PhoneWordsRoad({
 }: WordsDeskProps) {
   const { locale } = useLocale();
   const ar = locale === "ar";
-  const s = phoneVisualStrings(locale).road;
-  const r = roadStrings(locale);
-  const own = useRoad({ groups, isPremiumUser, wordStops });
+  const s = usePhoneRoadStrings();
+  const r = useRoadStrings();
+  const own = useRoad({ groups, isPremiumUser, wordStops, startingLevel });
   const { progress, mine, mineN, plan, studied, free } = own;
   const { isLoaded, known, local } = progress;
   const tests = useRoadTests({ road: own, startingLevel, freeView, offerHere: onPhone });
@@ -68,8 +69,24 @@ export function PhoneWordsRoad({
   const rule = turn?.kind === "rule" ? turn.stop! : null;
   const fresh = studied.size === 0 && local.passed === 0 && progress.completed.size === 0;
 
+  const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  const jumps = useRoadJumps({
+    progress,
+    mine,
+    premium: isPremiumUser,
+    canStudy: mine !== null && (CORE[mine.stage - 1]!.free || isPremiumUser),
+    root,
+    finishedNow: tests.finished,
+    quiet: tests.finishing,
+  });
+  const elsewhere = jumps.open && jumps.view !== jumps.own;
+
   const page = useRef<HTMLDivElement>(null);
-  const world = useRef<HTMLDivElement>(null);
+  const world = useRef<HTMLDivElement | null>(null);
+  const setWorld = useCallback((element: HTMLDivElement | null) => {
+    world.current = element;
+    setRoot(element);
+  }, []);
   const dock = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [sel, setSel] = useState<string | null>(null);
@@ -132,13 +149,15 @@ export function PhoneWordsRoad({
       element.getBoundingClientRect().top + window.scrollY - PINNED;
     const height = room();
     const y = top(spot) + spot.offsetHeight / 2;
+    // Permission wordsJumps: the levels stand on top, and stay in view while the learner's set does.
+    if (jumps.open && y + spot.offsetHeight / 2 < PINNED + height) return 0;
     const before = stage.previousElementSibling as HTMLElement | null;
     const inStage = y - top(stage);
     if (inStage + (before?.offsetHeight ?? 0) < height * 0.72)
       return Math.max(0, before ? top(before) : 0);
     if (inStage < height * 0.72) return Math.max(0, top(stage));
     return Math.max(0, y - height * 0.6);
-  }, [room]);
+  }, [room, jumps.open]);
 
   const read = useCallback(() => {
     const road = world.current;
@@ -171,10 +190,16 @@ export function PhoneWordsRoad({
   const nowKey = now?.key ?? null;
   const landed = useRef<string | null>(null);
   useLayoutEffect(() => {
-    if (!ready || landed.current === `${nowKey}`) return;
-    landed.current = `${nowKey}`;
-    land();
-  }, [ready, nowKey, land]);
+    const at = elsewhere ? `level-${jumps.view}` : `${nowKey}`;
+    if (!ready || landed.current === at) return;
+    landed.current = at;
+    // Another level opens at its beginning.
+    if (elsewhere) {
+      touched.current = true;
+      window.scrollTo({ top: 0, behavior: "instant" });
+      read();
+    } else land();
+  }, [ready, nowKey, land, read, elsewhere, jumps.view]);
 
   useEffect(() => {
     let frame = 0;
@@ -270,14 +295,39 @@ export function PhoneWordsRoad({
       <div className={styles.where} aria-live="off">
         <b dir="auto">{s.where(line)}</b>
         <span dir="auto">{ar ? CORE[line - 1]!.titleAr : CORE[line - 1]!.title}</span>
-        <em dir="auto">{isLoaded ? s.total(learned) : ""}</em>
+        <em dir="auto">
+          {isLoaded && (learned > 0 || own.mine?.stage === 1) ? s.total(learned) : ""}
+        </em>
       </div>
 
-      <div ref={world} className={styles.world}>
+      <div ref={setWorld} className={styles.world}>
+        {isLoaded && jumps.open && (
+          <div className={styles.levels}>
+            <LevelTabs
+              view={jumps.view}
+              own={jumps.own}
+              finished={jumps.finished}
+              onPick={(box) => {
+                setSel(null);
+                jumps.setView(box);
+              }}
+            />
+            {elsewhere && (
+              <LevelInfo
+                view={jumps.view}
+                own={jumps.own}
+                oneStageLeft={jumps.oneStageLeft}
+                onJump={jumps.jumpLevel}
+              />
+            )}
+            {!elsewhere && jumps.notice}
+          </div>
+        )}
         {plan &&
           stages?.map((view, index) => {
             const stage = plan[index]!;
             const n = stage.stage.n;
+            if (jumps.open && boxOfStage(n) !== jumps.view) return null;
             const look = lookOf(n);
             const before = n > 1 ? lookOf(n - 1) : null;
             return view ? (
@@ -304,15 +354,19 @@ export function PhoneWordsRoad({
                         : s.understandAfter(Math.round(coverageAfterStage(n)))
                 }
                 action={
-                  look === "now"
-                    ? fresh
-                      ? { label: s.test, run: tests.testAgain }
-                      : ownLocked
-                        ? null
-                        : { label: s.jump, run: () => tests.jump(n) }
-                    : look === "skip" && n <= local.passed
-                      ? { label: s.check, run: () => tests.check(n) }
+                  jumps.open
+                    ? look === "now" && !jumps.finished
+                      ? { label: s.jump, run: jumps.jumpStage }
                       : null
+                    : look === "now"
+                      ? fresh
+                        ? { label: s.test, run: tests.testAgain }
+                        : ownLocked
+                          ? null
+                          : { label: s.jump, run: () => tests.jump(n) }
+                      : look === "skip" && n <= local.passed
+                        ? { label: s.check, run: () => tests.check(n) }
+                        : null
                 }
                 onFold={look === "now" ? null : () => toggle(n)}
                 flame={
@@ -344,9 +398,11 @@ export function PhoneWordsRoad({
           })}
         {plan && (
           <div className={styles.end} dir={ar ? "rtl" : "ltr"}>
-            <button type="button" onClick={tests.testAgain}>
-              {r.placeAgain}
-            </button>
+            {!jumps.open && (
+              <button type="button" onClick={tests.testAgain}>
+                {r.placeAgain}
+              </button>
+            )}
             {freeView !== null && <FreeViewSwitch on={freeView} to="desk" />}
           </div>
         )}
@@ -362,7 +418,7 @@ export function PhoneWordsRoad({
         away={small ? away : null}
         examples={stopExamples}
         isLocked={isLocked}
-        onBack={toMine}
+        onBack={elsewhere ? () => jumps.setView(jumps.own) : toMine}
         onClose={() => setSel(null)}
       />
 
@@ -375,6 +431,7 @@ export function PhoneWordsRoad({
         />
       )}
       {tests.dialogs}
+      {jumps.dialogs}
     </div>
   );
 }

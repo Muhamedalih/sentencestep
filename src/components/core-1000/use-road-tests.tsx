@@ -2,18 +2,18 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { useFeatures } from "@/components/providers/feature-provider";
 import { LevelTestHost, useLevelTestOpen } from "@/components/level-test/level-test-host";
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { jumpOffer as oneRoadEasy, markJumpOffered } from "@/lib/core-1000/easy-rounds";
 import { CORE, coverageOf, currentStage, knownInStage } from "@/lib/core-1000/model";
-import { roadStrings } from "@/lib/core-1000/road-strings";
-import { coreStrings } from "@/lib/core-1000/strings";
 
 import { CoreFinish } from "./core-finish";
 import { CorePlacement } from "./core-placement";
 import styles from "./core.module.css";
 import type { Road } from "./use-road";
+import { useCoreStrings, useRoadStrings } from "./use-road-strings";
 
 /**
  * What opens over the words road by itself or from its buttons: the level test, a stage's quick check, the
@@ -40,13 +40,19 @@ export function useRoadTests({
   /** The jump test of the learner's own stage. */
   jump: (stage: number) => void;
   dialogs: ReactNode;
+  /** The stage whose finish page was just closed. */
+  finished: number | null;
+  /** A finish page is open. */
+  finishing: boolean;
 } {
   const { locale } = useLocale();
-  const s = coreStrings(locale);
-  const r = roadStrings(locale);
+  const s = useCoreStrings();
+  const r = useRoadStrings();
   const dir = locale === "ar" ? "rtl" : "ltr";
   const userId = useAuthUserId();
-  const testOpen = useLevelTestOpen();
+  // With permission wordsJumps nothing places the learner but their level and their jumps.
+  const jumps = useFeatures().rollouts.wordsJumps;
+  const testOpen = useLevelTestOpen() && !jumps;
   const { progress, free, startFree } = road;
   const { isLoaded, known, local, setLocal } = progress;
 
@@ -62,6 +68,7 @@ export function useRoadTests({
   const [finish, setFinish] = useState<{ stage: number; before: number; after: number } | null>(
     null,
   );
+  const [finished, setFinished] = useState<number | null>(null);
 
   // Once the progress is known: a stage finished and not celebrated yet opens its finish; a learner
   // with no level check result (on the account, or in this browser for a guest) is offered the check,
@@ -85,6 +92,7 @@ export function useRoadTests({
       setLocal({ celebrated: [...local.celebrated, ...fresh.map((one) => one.n)] });
       return;
     }
+    if (jumps) return;
     if (testOpen) {
       if (offerHere() && !local.offeredTest && currentStage(known)) {
         setTesting(true);
@@ -93,7 +101,7 @@ export function useRoadTests({
       if (oneRoadEasy(userId)) setEasyOffer(oneRoadEasy(userId));
     } else if (!local.offeredRoad) setAsking(true);
     else if (oneRoadEasy(userId)) setEasyOffer(oneRoadEasy(userId));
-  }, [isLoaded, known, progress.completed, local, setLocal, userId, testOpen, offerHere]);
+  }, [isLoaded, known, progress.completed, local, setLocal, userId, jumps, testOpen, offerHere]);
 
   const keepResult = (passed: number) => {
     const celebrated = CORE.filter((one) => one.n <= passed).map((one) => one.n);
@@ -242,7 +250,10 @@ export function useRoadTests({
           stage={finish.stage}
           before={finish.before}
           after={finish.after}
-          onClose={() => setFinish(null)}
+          onClose={() => {
+            setFinished(finish.stage);
+            setFinish(null);
+          }}
         />
       )}
     </>
@@ -253,5 +264,7 @@ export function useRoadTests({
     check: setChecking,
     jump: setJumping,
     dialogs,
+    finished,
+    finishing: finish !== null,
   };
 }

@@ -1,0 +1,134 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { CORE } from "@/lib/core-1000/model";
+
+import {
+  isLastOfLevel,
+  jumpTarget,
+  packRoad,
+  passProven,
+  placeOf,
+  provenStages,
+  stageInLevel,
+  studiedByStage,
+  unpackRoad,
+  type PlaceFacts,
+} from "./place";
+
+const NONE = CORE.map(() => 0);
+const facts = (change: Partial<PlaceFacts> = {}): PlaceFacts => ({
+  level: 1,
+  passed: 0,
+  tested: null,
+  studied: NONE,
+  proven: [],
+  saved: null,
+  ...change,
+});
+const at = (stage: number, words: number) => NONE.map((_, i) => (i + 1 === stage ? words : 0));
+
+test("a new learner starts at the first stage of the level they chose", () => {
+  assert.equal(placeOf(facts({ level: 0 })).passed, 0);
+  assert.equal(placeOf(facts({ level: 1 })).passed, 0);
+  assert.equal(placeOf(facts({ level: 2 })).passed, 4);
+  assert.equal(placeOf(facts({ level: 3 })).passed, 8);
+  assert.equal(placeOf(facts({ level: 2 })).road.message, false);
+});
+
+test("a learner already studying lower down is not moved up", () => {
+  assert.equal(placeOf(facts({ level: 2, studied: at(1, 6) })).passed, 0);
+  assert.equal(placeOf(facts({ level: 2, studied: at(1, 5) })).passed, 4);
+});
+
+test("who the test placed far goes back to their level, with the message and the old place", () => {
+  const back = placeOf(facts({ level: 1, passed: 9, tested: 9 }));
+  assert.deepEqual(back, {
+    passed: 0,
+    road: { level: 1, before: 9, message: true, proven: [], noticed: false },
+  });
+  assert.equal(placeOf(facts({ level: 2, passed: 10, tested: 10 })).passed, 4);
+  assert.equal(placeOf(facts({ level: 3, passed: 10, tested: 10 })).passed, 8);
+});
+
+test("who studies where the test put them stays, and so does who is at or under their level", () => {
+  const stay = placeOf(facts({ passed: 6, tested: 6, studied: at(7, 6) }));
+  assert.equal(stay.passed, 6);
+  assert.equal(stay.road.message, false);
+  assert.equal(placeOf(facts({ passed: 6, tested: 6, studied: at(7, 5) })).passed, 0);
+  // Words studied in the stages it passed over are not a place of their own.
+  assert.equal(placeOf(facts({ passed: 6, tested: 6, studied: at(1, 40) })).passed, 0);
+  assert.equal(placeOf(facts({ level: 2, passed: 4, tested: 4 })).road.message, false);
+  assert.equal(placeOf(facts({ level: 3, passed: 2, tested: 2 })).passed, 8);
+});
+
+test("a jump of their own after the test is theirs; so is a place no test gave", () => {
+  assert.equal(placeOf(facts({ passed: 7, tested: 6 })).passed, 7);
+  assert.equal(placeOf(facts({ passed: 7, tested: null })).passed, 7);
+});
+
+test("a stage proven by their own check is not asked again", () => {
+  const near = placeOf(facts({ passed: 9, tested: 9, proven: [1, 2, 5] }));
+  assert.equal(near.passed, 2);
+  assert.deepEqual(near.road.proven, [5]);
+  assert.equal(passProven(4, near.road.proven), 5);
+  assert.equal(passProven(3, near.road.proven), 3);
+  // Everything it gave was proven: nothing changes, and nothing is said.
+  const all = placeOf(facts({ passed: 2, tested: 2, proven: [1, 2] }));
+  assert.equal(all.passed, 2);
+  assert.equal(all.road.message, false);
+});
+
+test("worked out once: later visits change nothing, only another level chosen does", () => {
+  const saved = { level: 1, before: 9, message: false, proven: [], noticed: false };
+  assert.equal(placeOf(facts({ passed: 3, tested: 9, saved })).passed, 3);
+  assert.equal(placeOf(facts({ level: 2, passed: 1, saved })).passed, 4);
+  assert.equal(placeOf(facts({ level: 2, passed: 6, saved })).passed, 6);
+  assert.equal(placeOf(facts({ level: 1, passed: 6, saved: { ...saved, level: 2 } })).passed, 0);
+  assert.equal(placeOf(facts({ level: 1, passed: 6, saved: { ...saved, level: 0 } })).passed, 6);
+  assert.equal(placeOf(facts({ level: 2, passed: 1, saved })).road.before, 9);
+});
+
+test("what is kept reads back the same, and anything else reads as nothing", () => {
+  for (const road of [
+    { level: 2, before: 9, message: true, proven: [6, 7], noticed: true },
+    { level: 0, before: null, message: false, proven: [], noticed: false },
+  ])
+    assert.deepEqual(unpackRoad(JSON.parse(JSON.stringify(packRoad(road)))), road);
+  for (const bad of [null, 3, {}, { l: 9 }, { l: "1" }]) assert.equal(unpackRoad(bad), null);
+  assert.deepEqual(unpackRoad({ l: 1, o: 44, k: [0, 3, "x"] })!.proven, [3]);
+});
+
+test("checks: the last ten answers decide, 8 for a check and 9 for a jump", () => {
+  const ten = (stage: number, right: number, source: string) =>
+    CORE[stage - 1]!.words.slice(0, 10).map((word, i) => ({
+      word_id: word.id,
+      ok: i < right,
+      source,
+    }));
+  assert.deepEqual(provenStages(ten(3, 8, "stage-check")), [3]);
+  assert.deepEqual(provenStages(ten(3, 7, "stage-check")), []);
+  assert.deepEqual(provenStages(ten(3, 8, "jump")), []);
+  assert.deepEqual(provenStages(ten(3, 9, "jump")), [3]);
+  assert.deepEqual(provenStages(ten(3, 10, "round")), []);
+  assert.deepEqual(provenStages([...ten(3, 9, "jump"), ...ten(3, 2, "jump")]), []);
+});
+
+test("words studied are counted in their own stage", () => {
+  const words = [...CORE[0]!.words.slice(0, 3), ...CORE[6]!.words.slice(0, 2)];
+  const counts = studiedByStage(new Set(words.map((word) => word.id)));
+  assert.equal(counts[0], 3);
+  assert.equal(counts[6], 2);
+});
+
+test("a jump: over one stage, or what is left of the level", () => {
+  assert.deepEqual(jumpTarget(1, false), { from: 1, to: 1, size: 15, opens: null });
+  assert.deepEqual(jumpTarget(2, true), { from: 2, to: 4, size: 20, opens: 2 });
+  assert.deepEqual(jumpTarget(4, false), { from: 4, to: 4, size: 15, opens: 2 });
+  assert.deepEqual(jumpTarget(4, true), { from: 4, to: 4, size: 15, opens: 2 });
+  assert.deepEqual(jumpTarget(8, false).opens, 3);
+  assert.deepEqual(jumpTarget(10, false), { from: 10, to: 10, size: 15, opens: null });
+  assert.equal(stageInLevel(5), 1);
+  assert.equal(stageInLevel(10), 2);
+  assert.deepEqual([1, 4, 8, 9, 10].map(isLastOfLevel), [false, true, true, false, true]);
+});

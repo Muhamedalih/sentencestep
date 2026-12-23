@@ -188,7 +188,7 @@ export async function WordsHubPage({
           </div>
         )}
         {/* The level test (permission levelTest), offered once on the first visit to the words. */}
-        {features.rollouts.levelTest && !german && user && (
+        {features.rollouts.levelTest && !features.rollouts.wordsJumps && !german && user && (
           <LevelTestOffer startingLevel={await getOwnStartingLevel()} phoneOnly={desk} />
         )}
         {desk && !deskRoad && groups.length > 0 && (

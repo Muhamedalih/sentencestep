@@ -5,8 +5,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   useAccountCoreLevel,
   useAccountLevel,
+  useAccountRoad,
   useAuthUserId,
 } from "@/components/providers/auth-user-provider";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useWordProgress } from "@/hooks/use-word-progress";
 import { saveCoreLevelAction } from "@/lib/core-1000/actions";
 import {
@@ -17,12 +19,45 @@ import {
 } from "@/lib/core-1000/local";
 import { knownCoreWords } from "@/lib/core-1000/model";
 import type { SavedTest } from "@/lib/level-test/saved";
+import { readProgress } from "@/lib/progress/store";
+import { finishedStage, placeOf, studiedByStage, type SavedRoad } from "@/lib/road-jump/place";
+import { roadSeenAction, settleRoadAction } from "@/lib/road-jump/settle-action";
 
 const localOf = (userId: string | null, accountLevel: number | null) =>
   userId ? claimCoreLocal(userId, accountLevel) : readCoreLocal(null);
 
 /** Accounts whose result kept here was sent to the account in this tab. */
 const sent = new Set<string>();
+/** Results saved in this tab, for what opens before the sign-in token carries them. */
+const savedHere = new Map<string, number>();
+/** The same for the learner's place on the road (permission wordsJumps), and the asking for it: once each. */
+const roadHere = new Map<string, SavedRoad>();
+const asked = new Map<string, ReturnType<typeof settleRoadAction>>();
+
+function askPlace(userId: string, level: number | null, here: CoreLocal) {
+  const key = `${userId}:${level ?? "-"}`;
+  let found = asked.get(key);
+  if (!found) {
+    // A server that does not answer never keeps the learner from their road: it is asked again next time.
+    const slow = new Promise<null>((done) => window.setTimeout(() => done(null), 8000));
+    const asking = settleRoadAction(here.passed, here.road === null && here.offeredTest);
+    found = Promise.race([asking, slow]).catch(() => null);
+    asked.set(key, found);
+  }
+  return found;
+}
+
+/** Finishes shown for stages that are back on the road are shown again when they are really finished. */
+function celebratedAt(passed: number, was: readonly number[], completed: ReadonlySet<string>) {
+  const counted = knownCoreWords(completed, passed);
+  const stages = Array.from({ length: passed }, (_, i) => i + 1);
+  return [
+    ...new Set([
+      ...was.filter((n) => n <= passed || finishedStage(n, counted, completed)),
+      ...stages,
+    ]),
+  ];
+}
 
 /**
  * The «الأساس» stages the level check counted for the learner (0: none or not taken): on a signed-in
@@ -33,6 +68,7 @@ export function useCorePassed(): number | null {
   const userId = useAuthUserId();
   const [local, setLocal] = useState<number | null>(null);
   useEffect(() => setLocal(localOf(userId, accountLevel).passed), [userId, accountLevel]);
+  if (userId && savedHere.has(userId)) return savedHere.get(userId)!;
   if (accountLevel !== null) return accountLevel;
   return local;
 }
@@ -42,11 +78,23 @@ export function useCorePassed(): number | null {
  * progress every topic uses), the level check result (on a signed-in learner's account, else in this
  * browser), what this browser remembers (the finishes shown) and the core words that makes known.
  */
-export function useCoreProgress({ fromSession = false }: { fromSession?: boolean } = {}) {
+export function useCoreProgress({
+  fromSession = false,
+  level = null,
+}: {
+  fromSession?: boolean;
+  /** profiles.starting_level where the page read it: another one chosen since moves the learner's place. */
+  level?: number | null;
+} = {}) {
   const { isLoaded, completedWordIds } = useWordProgress({ fromSession });
   const userId = useAuthUserId();
   const accountLevel = useAccountCoreLevel();
   const tested = useAccountLevel().test !== null;
+  // Permission wordsJumps: the place is worked out once from the level they chose (lib/road-jump/place.ts).
+  const jumps = useFeatures().rollouts.wordsJumps;
+  const accountRoad = useAccountRoad();
+  const [road, setRoad] = useState<SavedRoad | null>(null);
+  const [placed, setPlaced] = useState(false);
   // A result saved in this visit, before the sign-in token carries it.
   const [savedNow, setSavedNow] = useState<number | null>(null);
   const [stored, setLocalState] = useState<CoreLocal | null>(null);
@@ -54,12 +102,12 @@ export function useCoreProgress({ fromSession = false }: { fromSession?: boolean
     const mine = localOf(userId, accountLevel);
     setLocalState(mine);
     // Taken as a guest, or a save that failed: the account gets the result now, once.
-    if (!userId || accountLevel !== null || mine.passed === 0 || sent.has(userId)) return;
+    if (jumps || !userId || accountLevel !== null || mine.passed === 0 || sent.has(userId)) return;
     sent.add(userId);
     void saveCoreLevelAction(mine.passed).catch(() => undefined);
-  }, [userId, accountLevel]);
+  }, [userId, accountLevel, jumps]);
 
-  const onAccount = savedNow ?? accountLevel;
+  const onAccount = savedNow ?? (userId ? savedHere.get(userId) : undefined) ?? accountLevel;
   const local = useMemo<CoreLocal | null>(
     () =>
       stored && onAccount !== null
@@ -82,6 +130,7 @@ export function useCoreProgress({ fromSession = false }: { fromSession?: boolean
       setLocalState(writeCoreLocal(userId, change));
       if (userId && change.passed !== undefined) {
         sent.add(userId);
+        savedHere.set(userId, change.passed);
         setSavedNow(change.passed);
         void saveCoreLevelAction(change.passed, test).catch(() => undefined);
       }
@@ -89,8 +138,79 @@ export function useCoreProgress({ fromSession = false }: { fromSession?: boolean
     [userId],
   );
 
+  useEffect(() => {
+    if (!jumps || !isLoaded || !stored || placed) return;
+    if (!userId) {
+      const chosen = readProgress().startingLevel ?? 0;
+      const place = placeOf({
+        level: chosen,
+        passed: stored.passed,
+        tested: stored.offeredTest && !stored.road ? stored.passed : null,
+        studied: studiedByStage(completed),
+        proven: [],
+        saved: stored.road,
+      });
+      if (stored.road?.level !== chosen)
+        setLocalState(
+          writeCoreLocal(null, {
+            passed: place.passed,
+            road: place.road,
+            celebrated: celebratedAt(place.passed, stored.celebrated, completed),
+          }),
+        );
+      setRoad(place.road);
+      setPlaced(true);
+      return;
+    }
+    const kept = roadHere.get(userId) ?? accountRoad;
+    if (kept && (level === null || kept.level === level)) {
+      setRoad(kept);
+      setPlaced(true);
+      return;
+    }
+    let live = true;
+    void askPlace(userId, level, stored).then((place) => {
+      if (!live) return;
+      // Null: nothing was changed, and the road stays as it is.
+      if (place) {
+        sent.add(userId);
+        savedHere.set(userId, place.passed);
+        roadHere.set(userId, place.road);
+        setLocalState(
+          writeCoreLocal(userId, {
+            passed: place.passed,
+            offered: true,
+            offeredRoad: true,
+            celebrated: celebratedAt(place.passed, stored.celebrated, completed),
+          }),
+        );
+        setSavedNow(place.passed);
+      }
+      setRoad(place?.road ?? kept ?? null);
+      setPlaced(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [jumps, isLoaded, stored, placed, userId, accountRoad, level, completed]);
+
+  /** The message about the new road was read, or the notice about jumping was seen: never again. */
+  const seenOnRoad = useCallback(
+    (what: "message" | "notice") => {
+      setRoad((was) => {
+        if (!was) return was;
+        const next = { ...was, noticed: true, message: what === "message" ? false : was.message };
+        if (userId) roadHere.set(userId, next);
+        else writeCoreLocal(null, { road: next });
+        return next;
+      });
+      if (userId) void roadSeenAction(what).catch(() => undefined);
+    },
+    [userId],
+  );
+
   return {
-    isLoaded: isLoaded && local !== null,
+    isLoaded: isLoaded && local !== null && (!jumps || placed),
     completed,
     known,
     local: local ?? {
@@ -99,7 +219,12 @@ export function useCoreProgress({ fromSession = false }: { fromSession?: boolean
       celebrated: [],
       offeredRoad: false,
       offeredTest: false,
+      road: null,
+      failed: null,
     },
     setLocal,
+    /** Permission wordsJumps: how the learner's place was worked out, null while it is closed. */
+    road,
+    seenOnRoad,
   };
 }

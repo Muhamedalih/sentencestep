@@ -6,10 +6,10 @@ import { FreeViewSwitch } from "@/components/core-1000/free-start";
 import { useRoad } from "@/components/core-1000/use-road";
 import { useRoadTests } from "@/components/core-1000/use-road-tests";
 import { stopHref } from "@/components/home-maps/path-items";
-import { useLocale } from "@/components/providers/locale-provider";
-import { deskStrings } from "@/lib/core-1000/desk-strings";
-import { knownInStage, setHref } from "@/lib/core-1000/model";
-import { roadStrings } from "@/lib/core-1000/road-strings";
+import { LevelInfo, LevelTabs } from "@/components/road-jump/levels";
+import { useRoadJumps } from "@/components/road-jump/use-road-jumps";
+import { CORE, knownInStage, setHref } from "@/lib/core-1000/model";
+import { boxOfStage } from "@/lib/core-1000/one-road";
 
 import { DeskGuide } from "./desk-guide";
 import { DeskHead } from "./desk-head";
@@ -17,6 +17,7 @@ import { DeskMap, type DeskBubble, type DeskMapHandle, type StageLook } from "./
 import { buildDeskRoad, deskNode } from "./desk-road";
 import type { WordsDeskProps } from "./desk-slot";
 import { useDeskPlan } from "./use-desk-plan";
+import { useDeskStrings, useRoadStrings } from "../use-road-strings";
 import styles from "./desk.module.css";
 
 const HERE = () => true;
@@ -36,23 +37,34 @@ export function WordsDesk({
   startingLevel,
   series,
 }: WordsDeskProps) {
-  const { locale } = useLocale();
-  const s = deskStrings(locale);
-  const r = roadStrings(locale);
-  const own = useRoad({ groups, isPremiumUser, wordStops });
+  const s = useDeskStrings();
+  const r = useRoadStrings();
+  const own = useRoad({ groups, isPremiumUser, wordStops, startingLevel });
   const { progress, mine, mineN, free, plan, studied } = own;
   const { isLoaded, known, local } = progress;
   const tests = useRoadTests({ road: own, startingLevel, freeView, offerHere: HERE });
+
+  const [page, setPage] = useState<HTMLDivElement | null>(null);
+  const jumps = useRoadJumps({
+    progress,
+    mine,
+    premium: isPremiumUser,
+    canStudy: mine !== null && (CORE[mine.stage - 1]!.free || isPremiumUser),
+    root: page,
+    finishedNow: tests.finished,
+    quiet: tests.finishing,
+  });
 
   const { day, today, isLocked } = useDeskPlan(own);
   const turn = today.steps[today.at] ?? null;
   const over = today.at >= today.steps.length;
   const rule = turn?.kind === "rule" ? turn.stop! : null;
 
-  const road = useMemo(
-    () => (plan ? buildDeskRoad(plan, { set: mine, stop: rule }) : null),
-    [plan, mine, rule],
-  );
+  const road = useMemo(() => {
+    const shown = jumps.open ? plan?.filter((one) => boxOfStage(one.stage.n) === jumps.view) : plan;
+    return shown ? buildDeskRoad(shown, { set: mine, stop: rule }) : null;
+  }, [plan, mine, rule, jumps.open, jumps.view]);
+  const elsewhere = jumps.open && jumps.view !== jumps.own;
   const [sel, setSel] = useState<string | null>(null);
   const [seen, setSeen] = useState<number | null>(null);
   const map = useRef<DeskMapHandle>(null);
@@ -105,40 +117,78 @@ export function WordsDesk({
         groups={groups}
         menu={(close) => (
           <>
-            <button
-              type="button"
-              onClick={() => {
-                close();
-                testAgain();
-              }}
-            >
-              {r.placeAgain}
-            </button>
+            {!jumps.open && (
+              <button
+                type="button"
+                onClick={() => {
+                  close();
+                  testAgain();
+                }}
+              >
+                {r.placeAgain}
+              </button>
+            )}
             {freeView !== null && <FreeViewSwitch on={freeView} to="desk" />}
           </>
         )}
       />
-      <div className={styles.page}>
+      <div ref={setPage} className={styles.page}>
         <div className={styles.cols}>
-          {isLoaded && road ? (
-            <DeskMap
-              ref={map}
-              road={road}
-              ready={day !== undefined}
-              lookOf={lookOf}
-              canJump={local.passed > 0 || studied.size > 0 ? !isLockedStage(plan!, mineN) : false}
-              bubble={bubble}
-              happy={over}
-              sel={sel}
-              onPick={onPick}
-              onHere={() => setSel(null)}
-              onCheck={check}
-              onJump={jump}
-              onSeen={setSeen}
-            />
-          ) : (
-            <div className={styles.map} aria-hidden="true" />
-          )}
+          <div className={styles.mapCol}>
+            {isLoaded && jumps.open && (
+              <div>
+                <LevelTabs
+                  view={jumps.view}
+                  own={jumps.own}
+                  finished={jumps.finished}
+                  onPick={(box) => {
+                    setSel(null);
+                    setSeen(null);
+                    jumps.setView(box);
+                  }}
+                />
+                {elsewhere && (
+                  <LevelInfo
+                    view={jumps.view}
+                    own={jumps.own}
+                    oneStageLeft={jumps.oneStageLeft}
+                    onJump={jumps.jumpLevel}
+                  />
+                )}
+                {!elsewhere && jumps.notice}
+              </div>
+            )}
+            {isLoaded && road ? (
+              <DeskMap
+                key={jumps.open ? jumps.view : 0}
+                ref={map}
+                road={road}
+                ready={day !== undefined}
+                lookOf={lookOf}
+                jumpAt={
+                  jumps.open
+                    ? elsewhere
+                      ? null
+                      : (jumps.nextStage ?? (jumps.finished ? null : mineN))
+                    : (local.passed > 0 || studied.size > 0) && !isLockedStage(plan!, mineN)
+                      ? mineN
+                      : null
+                }
+                canCheck={!jumps.open}
+                ended={!elsewhere}
+                bubble={bubble}
+                happy={over}
+                sel={sel}
+                onPick={onPick}
+                onHere={() => setSel(null)}
+                onCheck={check}
+                onJump={jumps.open ? jumps.jumpStage : jump}
+                onSeen={setSeen}
+              />
+            ) : (
+              <div className={styles.map} aria-hidden="true" />
+            )}
+          </div>
           {isLoaded && road ? (
             <DeskGuide
               road={own}
@@ -147,12 +197,14 @@ export function WordsDesk({
               picked={picked}
               onBack={() => {
                 setSel(null);
-                map.current?.toMine();
+                if (elsewhere) jumps.setView(jumps.own);
+                else map.current?.toMine();
               }}
+              stages={CORE.filter((one) => !jumps.open || boxOfStage(one.n) === jumps.view)}
               seen={seen}
               lookOf={lookOf}
               onStage={(n) => (n === mineN ? map.current?.toMine() : map.current?.toStage(n))}
-              onTest={testAgain}
+              onTest={jumps.open ? jumps.jumpStage : testAgain}
               examples={stopExamples}
               isLocked={isLocked}
             />
@@ -162,6 +214,7 @@ export function WordsDesk({
         </div>
       </div>
       {tests.dialogs}
+      {jumps.dialogs}
     </div>
   );
 }

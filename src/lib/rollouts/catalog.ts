@@ -158,6 +158,7 @@ export const ROLLOUT_IDS = [
   "wordsDesk",
   "phoneVisual",
   "levelTest",
+  "wordsJumps",
   "storiesOrder",
   "firstVisit",
   "subscribePopupV2",
@@ -2027,7 +2028,8 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
   wordsDesk: {
     id: "wordsDesk",
     audience: "learner",
-    title: "Words on a laptop: the road with a guide beside it, and a words box on Home to answer in",
+    title:
+      "Words on a laptop: the road with a guide beside it, and a words box on Home to answer in",
     description:
       "On a laptop the Words page opens on the learner's own place on the road, as on the phone: the ten stages of «الأساس» on one grey ground, three places in a row, each part with its emblem on a round badge. Beside it a guide says what today holds: review five words, learn the next five, then the grammar stop that follows them; one button starts the step whose turn it is, and any place chosen on the road shows its words or its topic there. The topics and the series words are two tabs of the same page. On Home the green words box asks the meaning of up to five words due for review, answered right there, then shows the next set of the road. «المفردات» comes second in the side menu. Phones are unchanged.",
     notes: [
@@ -2066,6 +2068,22 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Nothing new is stored in a table: the result (user_metadata.level_test, core_level) and the level chosen (five_level) stay on the account beside the display name; the answers go to word_attempts like the check's.",
       "On simulated learners 87% land on their own stage or the one beside it when they answered the three sentences first, 95% after the first two stations.",
       "Approved mock-up: reports/level-test-mockup-2026-12-22/v4.html.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  wordsJumps: {
+    id: "wordsJumps",
+    audience: "learner",
+    title:
+      "Words: three levels on top, and a jump from one stage to the next in place of the level test",
+    description:
+      "Nobody is tested at the door: the words road opens on the first stage of the level the learner chose, and A1–A2, B1 and B2 are three separate lists on top of it. Whoever finishes a level moves to the next one, and the words open on it from then on. On the first place of the next stage stands a jump button: 15 questions about the stage being jumped (a third of them written by hand, with meanings, listening, grammar, tiles and matching), and three hearts; the third mistake ends it, and it can be tried again after one lesson, with other questions. A whole level is jumped with 20 questions from all its stages. Reading aloud is optional and never costs a heart, and a learner who cannot hear a question gets another in its place. The notice about jumping comes once only.",
+    notes: [
+      "Needs wordsOneRoad, core1000 and wordLadder open to the same people. While it is open the level test (levelTest) is not offered on the words road.",
+      "Learners the level test had placed go back, on their next visit, to the first stage of the level they chose, with one message; whoever studied 6 words or more where it put them stays. Their words all stay, and their old place is kept on the account (user_metadata.words_road.o), so it can be put back.",
+      'Nothing new is stored in a table: the place (core_level, words_road) stays on the account, and the answers about words go to word_attempts as "jump".',
+      "The questions are Arabic only; learners with another interface language keep the short jump of ten words.",
+      "Approved mock-up: reports/words-jumps-mockup-2026-12-23.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

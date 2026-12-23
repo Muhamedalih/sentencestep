@@ -3,8 +3,15 @@
 import { useEffect, useMemo, useState } from "react";
 
 import type { StopState } from "@/components/home-maps/path-items";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
-import { CORE, knownCoreWords, type CorePart, type CoreStage } from "@/lib/core-1000/model";
+import {
+  CORE,
+  CORE_WORDS,
+  knownCoreWords,
+  type CorePart,
+  type CoreStage,
+} from "@/lib/core-1000/model";
 import {
   BOX_STAGES,
   boxOfStage,
@@ -36,6 +43,12 @@ export interface RoadStagePlan {
   parts: RoadPartPlan[];
 }
 
+const TWINS: ReadonlySet<string> = new Set(CORE_WORDS.flatMap((word) => word.twins));
+const SPELT: ReadonlySet<string> = new Set(CORE_WORDS.map((word) => word.word.toLowerCase()));
+/** A topic word's spelling, from its id («food-apple»). */
+const spelling = (group: WordGroupSummary, id: string) =>
+  (id.startsWith(`${group.id}-`) ? id.slice(group.id.length + 1) : id).replace(/-/g, " ");
+
 /**
  * The words road as this learner has it (permission wordsOneRoad), for the phone's road and the laptop's
  * (permission wordsDesk): their place, and what stands on every part of every stage.
@@ -44,14 +57,17 @@ export function useRoad({
   groups,
   isPremiumUser,
   wordStops,
+  startingLevel = null,
 }: {
   groups: WordGroupSummary[];
   isPremiumUser: boolean;
   wordStops?: MapWordStops | null;
+  /** profiles.starting_level: the level whose first stage is the learner's start (permission wordsJumps). */
+  startingLevel?: number | null;
 }) {
   const { locale } = useLocale();
   const ar = locale === "ar";
-  const progress = useCoreProgress({ fromSession: true });
+  const progress = useCoreProgress({ fromSession: true, level: startingLevel });
   const { isLoaded, known, local } = progress;
   // Both ways: a core word known ticks its topic twins, and a topic word ticks the core word.
   const completed = useMemo(
@@ -66,6 +82,21 @@ export function useRoad({
   );
 
   const layout = useMemo(() => layoutRoad(groups), [groups]);
+  // Permission wordsJumps: after the last stage the road goes on, with the topics' own words.
+  const jumps = useFeatures().rollouts.wordsJumps;
+  const after = useMemo(() => {
+    // Each word once, whatever the number of topics it is in, and none of the stages' own.
+    const words = new Set<string>();
+    const topics = groups.filter((group) => {
+      const own = group.wordIds.filter(
+        (id) => !TWINS.has(id) && !SPELT.has(spelling(group, id).toLowerCase()),
+      );
+      for (const id of own) words.add(spelling(group, id));
+      return own.length > 0;
+    });
+    topics.sort((a, b) => a.level - b.level || a.order - b.order);
+    return { topics, words: words.size };
+  }, [groups]);
   const byId = useMemo(() => new Map(groups.map((group) => [group.id, group])), [groups]);
   const mine = useMemo(() => placeNow(known), [known]);
   const mineN = mine?.stage ?? CORE.length + 1;
@@ -90,7 +121,10 @@ export function useRoad({
       const stations = layout.byStage.get(stage.n) ?? [];
       const box = boxOfStage(stage.n);
       // The topics that share no word with «الأساس» end their level's last stage.
-      const extras = BOX_STAGES[box].at(-1) === stage.n ? (layout.extras.get(box) ?? []) : [];
+      const extras =
+        BOX_STAGES[box].at(-1) === stage.n && !(jumps && box === 3)
+          ? (layout.extras.get(box) ?? [])
+          : [];
       const ruleStops = wordStops
         ? roadStops(stations, (id) => wordStops.byTopic[id]?.length ?? 0)
         : [];
@@ -148,6 +182,7 @@ export function useRoad({
     isLoaded,
     isPremiumUser,
     layout,
+    jumps,
     wordStops,
     mine,
     known,
@@ -172,6 +207,8 @@ export function useRoad({
     premium: isPremiumUser,
     free,
     startFree,
+    /** The topics after the stages, and how many words of their own they have. */
+    after,
     /** Null until the learner's progress is read. */
     plan,
   };

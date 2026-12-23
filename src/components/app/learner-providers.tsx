@@ -141,6 +141,7 @@ export async function LearnerProviders({
         coreFree={user?.coreFree ?? null}
         tier={user?.fiveLevel ?? null}
         test={user?.levelTest ?? null}
+        road={user?.wordsRoad ?? null}
       >
         <FeatureProvider features={features}>
           <VoiceSettingsProvider settings={voiceSettings}>

@@ -3,6 +3,7 @@ import { cache } from "react";
 import type { Tier } from "@/lib/level-test/engine";
 import { isTier } from "@/lib/level-test/levels";
 import { unpackTest, type SavedTest } from "@/lib/level-test/saved";
+import { unpackRoad, type SavedRoad } from "@/lib/road-jump/place";
 import { googleAvatarUrl } from "@/lib/supabase/avatar-url";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -24,6 +25,8 @@ export interface CurrentUser {
   fiveLevel?: Tier | null;
   /** The level test's result (permission levelTest); null: not taken. */
   levelTest?: SavedTest | null;
+  /** Their place on the words road, once worked out (permission wordsJumps); null: not yet. */
+  wordsRoad?: SavedRoad | null;
 }
 
 /**
@@ -88,5 +91,6 @@ export const getCurrentUser = cache(async function getCurrentUser(): Promise<Cur
     coreFree: coreLevelOf(claims.app_metadata?.core_free) || null,
     fiveLevel: isTier(claims.user_metadata?.five_level) ? claims.user_metadata.five_level : null,
     levelTest: unpackTest(claims.user_metadata?.level_test),
+    wordsRoad: unpackRoad(claims.user_metadata?.words_road),
   };
 });

@@ -4,6 +4,7 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 
 import type { Tier } from "@/lib/level-test/engine";
 import type { SavedTest } from "@/lib/level-test/saved";
+import type { SavedRoad } from "@/lib/road-jump/place";
 
 const AuthUserContext = createContext<string | null>(null);
 const CoreLevelContext = createContext<number | null>(null);
@@ -16,6 +17,7 @@ export interface AccountLevel {
 }
 const NO_LEVEL: AccountLevel = { tier: null, test: null };
 const AccountLevelContext = createContext<AccountLevel>(NO_LEVEL);
+const AccountRoadContext = createContext<SavedRoad | null>(null);
 
 /**
  * Makes the signed-in user's id (resolved server-side) available to client components — see
@@ -28,6 +30,7 @@ export function AuthUserProvider({
   coreFree = null,
   tier = null,
   test = null,
+  road = null,
   children,
 }: {
   userId: string | null;
@@ -35,6 +38,7 @@ export function AuthUserProvider({
   coreFree?: number | null;
   tier?: Tier | null;
   test?: SavedTest | null;
+  road?: SavedRoad | null;
   children: ReactNode;
 }) {
   const level = useMemo<AccountLevel>(
@@ -45,7 +49,11 @@ export function AuthUserProvider({
     <AuthUserContext.Provider value={userId}>
       <CoreLevelContext.Provider value={userId ? coreLevel : null}>
         <CoreFreeContext.Provider value={userId ? coreFree : null}>
-          <AccountLevelContext.Provider value={level}>{children}</AccountLevelContext.Provider>
+          <AccountLevelContext.Provider value={level}>
+            <AccountRoadContext.Provider value={userId ? road : null}>
+              {children}
+            </AccountRoadContext.Provider>
+          </AccountLevelContext.Provider>
         </CoreFreeContext.Provider>
       </CoreLevelContext.Provider>
     </AuthUserContext.Provider>
@@ -69,4 +77,9 @@ export function useAccountCoreFree(): number | null {
 /** The level the signed-in learner chose among the five, and their level test, as the account keeps them. */
 export function useAccountLevel(): AccountLevel {
   return useContext(AccountLevelContext);
+}
+
+/** The signed-in learner's place on the words road as the account keeps it (permission wordsJumps); null: not worked out yet. */
+export function useAccountRoad(): SavedRoad | null {
+  return useContext(AccountRoadContext);
 }

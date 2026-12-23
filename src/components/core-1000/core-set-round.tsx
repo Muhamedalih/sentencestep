@@ -10,12 +10,12 @@ import { useCorePassed } from "@/components/core-1000/use-core-progress";
 import { DESK_HREF, useWide } from "@/components/core-1000/use-words-home";
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
-import { useLocale } from "@/components/providers/locale-provider";
 import { LadderRound } from "@/components/words/ladder/ladder-round";
 import { useWordProgress } from "@/hooks/use-word-progress";
 import { coreStage, knownCoreWords, setHref, stageHref, stageSets } from "@/lib/core-1000/model";
-import { coreStrings } from "@/lib/core-1000/strings";
 import type { LadderWord } from "@/lib/word-ladder/types";
+
+import { useCoreStrings } from "./use-road-strings";
 
 /**
  * One set of «الأساس» (permission core1000) played as one round of the word ladder: the set's words the
@@ -49,8 +49,7 @@ export function CoreSetRound({
   bankFeed: boolean;
   todayISO: string;
 }) {
-  const { locale } = useLocale();
-  const s = coreStrings(locale);
+  const s = useCoreStrings();
   const router = useRouter();
   const progress = useWordProgress();
   const { completedWordIds, markWordComplete } = progress;

@@ -9,10 +9,9 @@ import { useCoreProgress } from "@/components/core-1000/use-core-progress";
 import { DESK_HREF } from "@/components/core-1000/use-words-home";
 import { MapIcon } from "@/components/home-maps/icons";
 import { useAccountCoreFree } from "@/components/providers/auth-user-provider";
-import { useLocale } from "@/components/providers/locale-provider";
 import { loadHomeWordsAction } from "@/lib/core-1000/desk-actions";
 import type { HomeQuestion, HomeWords } from "@/lib/core-1000/desk-day";
-import { deskStrings, type DeskStrings } from "@/lib/core-1000/desk-strings";
+import { type DeskStrings } from "@/lib/core-1000/desk-strings";
 import { CORE, knownCoreWords, setHref, type CoreSet } from "@/lib/core-1000/model";
 import { learnedOnRoad, placeNow } from "@/lib/core-1000/one-road";
 import { recordBankWordAction } from "@/lib/word-bank/actions";
@@ -20,6 +19,7 @@ import type { WordGroupSummary } from "@/types/word-lists";
 
 import { Emblem } from "./emblem";
 import { ArrowIcon, PlayIcon, SoundIcon } from "./icons";
+import { useDeskStrings } from "../use-road-strings";
 import styles from "./desk.module.css";
 
 /** How long an answer stays on screen: a miss long enough to read the right meaning. */
@@ -39,8 +39,7 @@ export function HomeWordsBox({
   groups: readonly WordGroupSummary[];
   isPremiumUser: boolean;
 }) {
-  const { locale } = useLocale();
-  const s = deskStrings(locale);
+  const s = useDeskStrings();
   const { isLoaded, known, completed } = useCoreProgress({ fromSession: true });
   const learned = useMemo(
     () => learnedOnRoad(completed, knownCoreWords(completed, 0), groups),

@@ -1,0 +1,142 @@
+"use client";
+
+import { useMemo } from "react";
+
+import { useFeatures } from "@/components/providers/feature-provider";
+import { useLocale } from "@/components/providers/locale-provider";
+import { deskStrings, type DeskStrings } from "@/lib/core-1000/desk-strings";
+import { freeStrings, type FreeStrings } from "@/lib/core-1000/free-strings";
+import { CORE_STAGE_COUNT } from "@/lib/core-1000/model";
+import { boxOfStage } from "@/lib/core-1000/one-road";
+import { roadStrings, type RoadStrings } from "@/lib/core-1000/road-strings";
+import { coreStrings, type CoreStrings } from "@/lib/core-1000/strings";
+import { cefrLevelCode } from "@/lib/levels";
+import { stageInLevel, stagesInLevel } from "@/lib/road-jump/place";
+import { phoneVisualStrings } from "@/lib/phone-visual/strings";
+import { jumpStrings } from "@/lib/road-jump/strings";
+
+/** A stage's number as it is said: inside its level with permission wordsJumps («B1» has its own stage 1). */
+export function useStageNumber(): (stage: number) => number {
+  const { wordsJumps } = useFeatures().rollouts;
+  return wordsJumps ? inLevel : same;
+}
+const same = (stage: number) => stage;
+const inLevel = (stage: number) => stageInLevel(Math.min(stage, CORE_STAGE_COUNT));
+
+/** The texts of the words road; with permission wordsJumps its stages are counted in each level, and none was «tested». */
+export function useRoadStrings(): RoadStrings {
+  const { locale } = useLocale();
+  const { wordsJumps } = useFeatures().rollouts;
+  return useMemo(() => {
+    const r = roadStrings(locale);
+    if (!wordsJumps) return r;
+    const j = jumpStrings(locale);
+    return {
+      ...r,
+      stage: (n) => r.stage(inLevel(n)),
+      stageOf: (n) => r.stageOf(inLevel(n), stagesInLevel(boxOfStage(n))),
+      rowTitle: (n, title) => r.rowTitle(inLevel(n), title),
+      setSub: (part, n) => r.setSub(part, inLevel(n)),
+      listSub: (words, n) => r.listSub(words, inLevel(n)),
+      stationSub: (total, n) => r.stationSub(total, inLevel(n)),
+      rowSkipped: j.rowSkipped,
+      stageSkipped: j.stageSkipped,
+      partSkipped: j.partSkipped,
+      stationSkipped: j.skipped,
+      skipNote: j.skipNote,
+      jump: j.jumpHere,
+      box: { ...r.box, skipped: j.skipped },
+    };
+  }, [locale, wordsJumps]);
+}
+
+export function useCoreStrings(): CoreStrings {
+  const { locale } = useLocale();
+  const { wordsJumps } = useFeatures().rollouts;
+  return useMemo(() => {
+    const s = coreStrings(locale);
+    if (!wordsJumps) return s;
+    return {
+      ...s,
+      stageOf: (n) =>
+        `${cefrLevelCode(boxOfStage(n))} · ${s.stageOf(inLevel(n), stagesInLevel(boxOfStage(n)))}`,
+      goOn: (n) => s.goOn(inLevel(n)),
+      stageTab: (n) => s.stageTab(inLevel(n)),
+      stageTitle: (n, title) => s.stageTitle(inLevel(n), title),
+      sheetTitle: (n, part, set) => s.sheetTitle(inLevel(n), part, set),
+      finished: (n) => s.finished(inLevel(n)),
+      nextStage: (n) => s.nextStage(inLevel(n)),
+      checkTitle: (n) => s.checkTitle(inLevel(n)),
+      checkBack: (n) => s.checkBack(inLevel(n)),
+      jumpTitle: (n) => s.jumpTitle(inLevel(n)),
+      jumpKept: (n) => s.jumpKept(inLevel(n)),
+      jumpStay: (n) => s.jumpStay(inLevel(n)),
+      // The levels are said by name now, not by the numbers of one long road.
+      premium: jumpStrings(locale).premium,
+      premiumNote: jumpStrings(locale).premiumNote,
+    };
+  }, [locale, wordsJumps]);
+}
+
+export function useFreeStrings(): FreeStrings {
+  const { locale } = useLocale();
+  const { wordsJumps } = useFeatures().rollouts;
+  return useMemo(() => {
+    const f = freeStrings(locale);
+    if (!wordsJumps) return f;
+    return {
+      ...f,
+      used: (stage, free) => (stage === free ? f.used(stage, free) : jumpStrings(locale).paidStage),
+      left: (n, stage) => f.left(n, inLevel(stage)),
+      whyOpen: (stage) => f.whyOpen(inLevel(stage)),
+    };
+  }, [locale, wordsJumps]);
+}
+
+/** The same for the laptop's own road (permission wordsDesk). */
+export function useDeskStrings(): DeskStrings {
+  const { locale } = useLocale();
+  const { wordsJumps } = useFeatures().rollouts;
+  return useMemo(() => {
+    const s = deskStrings(locale);
+    if (!wordsJumps) return s;
+    const j = jumpStrings(locale);
+    return {
+      ...s,
+      stage: (n) => s.stage(inLevel(n)),
+      stageSkipped: j.stageSkipped,
+      partSkipped: j.partSkipped,
+      topicSkipped: j.skipped,
+      setSkipped: j.skipNote,
+      jump: j.jumpHere,
+      newTest: j.noticeGo,
+      restTitleNew: (n) => s.restTitleNew(inLevel(n)),
+      restNote: (left, n) => s.restNote(left, inLevel(n)),
+      setSub: (part, n, stage) => s.setSub(part, n, inLevel(stage)),
+      stopSub: (n) => s.stopSub(inLevel(n)),
+      topicSub: (title, n) => s.topicSub(title, inLevel(n)),
+      tenTitle: (n, title) => s.tenTitle(inLevel(n), title),
+      boxSub: (n, words) => s.boxSub(inLevel(n), words),
+    };
+  }, [locale, wordsJumps]);
+}
+
+type PhoneRoadStrings = ReturnType<typeof phoneVisualStrings>["road"];
+
+/** And for the phone's own page (permission phoneVisual). */
+export function usePhoneRoadStrings(): PhoneRoadStrings {
+  const { locale } = useLocale();
+  const { wordsJumps } = useFeatures().rollouts;
+  return useMemo(() => {
+    const s = phoneVisualStrings(locale).road;
+    if (!wordsJumps) return s;
+    const j = jumpStrings(locale);
+    return {
+      ...s,
+      where: (n) => j.stageOf(inLevel(n), stagesInLevel(boxOfStage(n))),
+      skipped: j.stageSkipped,
+      partSkipped: j.partSkipped,
+      jump: j.noticeGo,
+    };
+  }, [locale, wordsJumps]);
+}

@@ -43,6 +43,11 @@
   padding-bottom: 20px;
 }
 
+/* the three levels over the stages (permission wordsJumps) */
+.levels {
+  padding: 12px 14px 4px;
+}
+
 /* a folded stage */
 .fold {
   position: relative;

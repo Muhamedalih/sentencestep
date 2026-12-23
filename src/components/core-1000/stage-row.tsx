@@ -4,10 +4,11 @@ import type { ReactNode } from "react";
 
 import { MapIcon } from "@/components/home-maps/icons";
 import { useLocale } from "@/components/providers/locale-provider";
+import { WithLevels } from "@/components/road-jump/levels";
 import { knownInStage, type CoreStage } from "@/lib/core-1000/model";
 import { boxOfStage, type RoadBox } from "@/lib/core-1000/one-road";
-import { roadStrings } from "@/lib/core-1000/road-strings";
 
+import { useRoadStrings } from "./use-road-strings";
 import styles from "./core.module.css";
 
 /**
@@ -50,6 +51,7 @@ export function StageRow({
   open,
   onOpen,
   onCheck,
+  jump,
   children,
 }: {
   stage: CoreStage;
@@ -60,11 +62,13 @@ export function StageRow({
   onOpen: () => void;
   /** Ten words of a skipped stage: it stays skipped, or comes back onto the road. */
   onCheck?: () => void;
+  /** Permission wordsJumps: the learner may jump to this stage. */
+  jump?: { label: string; onJump: () => void };
   /** The stage's road, under its row while it is open. */
   children?: ReactNode;
 }) {
   const { locale } = useLocale();
-  const r = roadStrings(locale);
+  const r = useRoadStrings();
   const ar = locale === "ar";
   const learned = knownInStage(stage, studied);
   return (
@@ -82,7 +86,11 @@ export function StageRow({
                   : r.rowLater}
           </small>
         </button>
-        {state === "skipped" && onCheck ? (
+        {jump ? (
+          <button type="button" className={styles.pill} data-jump-here="" onClick={jump.onJump}>
+            <WithLevels text={jump.label} />
+          </button>
+        ) : state === "skipped" && onCheck ? (
           <button type="button" className={styles.pill} onClick={onCheck}>
             {r.rowCheck}
           </button>

@@ -1,3 +1,5 @@
+import { packRoad, unpackRoad, type SavedRoad } from "@/lib/road-jump/place";
+
 /**
  * What this browser remembers of «الأساس» (permission core1000): the placement check's result (the
  * stages it counted for the learner), whether the check was offered, and the stage finishes already
@@ -24,6 +26,10 @@ export interface CoreLocal {
    * of the check before it is offered the test once too.
    */
   offeredTest: boolean;
+  /** A guest's place on the road, once worked out (permission wordsJumps); a learner's is on their account. */
+  road: SavedRoad | null;
+  /** The last jump failed: the stage it was over, and the words finished by then. One lesson, then again. */
+  failed: { stage: number; words: number } | null;
 }
 
 const EMPTY: CoreLocal = {
@@ -32,6 +38,8 @@ const EMPTY: CoreLocal = {
   celebrated: [],
   offeredRoad: false,
   offeredTest: false,
+  road: null,
+  failed: null,
 };
 
 /** `owner`: the signed-in learner's id, or null for a guest. */
@@ -39,7 +47,8 @@ export function readCoreLocal(owner: string | null): CoreLocal {
   try {
     const raw = window.localStorage.getItem(keyOf(owner));
     if (!raw) return EMPTY;
-    const value = JSON.parse(raw) as Partial<CoreLocal>;
+    const value = JSON.parse(raw) as Partial<Omit<CoreLocal, "road"> & { road: unknown }>;
+    const { stage, words } = value.failed ?? {};
     return {
       passed: Number.isInteger(value.passed) ? Math.max(0, Math.min(10, value.passed!)) : 0,
       offered: value.offered === true,
@@ -48,6 +57,11 @@ export function readCoreLocal(owner: string | null): CoreLocal {
       celebrated: Array.isArray(value.celebrated)
         ? value.celebrated.filter((n): n is number => Number.isInteger(n))
         : [],
+      road: unpackRoad(value.road),
+      failed:
+        Number.isInteger(stage) && Number.isInteger(words)
+          ? { stage: stage!, words: words! }
+          : null,
     };
   } catch {
     return EMPTY;
@@ -57,7 +71,8 @@ export function readCoreLocal(owner: string | null): CoreLocal {
 export function writeCoreLocal(owner: string | null, change: Partial<CoreLocal>): CoreLocal {
   const next = { ...readCoreLocal(owner), ...change };
   try {
-    window.localStorage.setItem(keyOf(owner), JSON.stringify(next));
+    const kept = { ...next, road: next.road ? packRoad(next.road) : null };
+    window.localStorage.setItem(keyOf(owner), JSON.stringify(kept));
   } catch {
     // Private mode or full storage: the screens still work for this visit.
   }

@@ -234,6 +234,17 @@
   }
 }
 
+/* The levels over the road (permission wordsJumps); without them the road has the whole column. */
+.mapCol {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+.mapCol > .map {
+  flex: 1;
+}
 .map {
   position: relative;
   border-radius: 22px;

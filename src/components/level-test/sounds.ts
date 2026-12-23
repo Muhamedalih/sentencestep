@@ -8,7 +8,14 @@ export const NOTES = [392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5, 117
 
 let context: AudioContext | null = null;
 
-export function tone(freq: number, dur = 0.18, vol = 0.05, type: OscillatorType = "sine") {
+/** `after`: seconds from now. */
+export function tone(
+  freq: number,
+  dur = 0.18,
+  vol = 0.05,
+  type: OscillatorType = "sine",
+  after = 0,
+) {
   try {
     context ??= new AudioContext();
     if (context.state === "suspended") void context.resume();
@@ -16,11 +23,12 @@ export function tone(freq: number, dur = 0.18, vol = 0.05, type: OscillatorType 
     const gain = context.createGain();
     osc.type = type;
     osc.frequency.value = freq;
-    gain.gain.setValueAtTime(vol, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + dur);
+    const start = context.currentTime + after;
+    gain.gain.setValueAtTime(vol, start);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
     osc.connect(gain).connect(context.destination);
-    osc.start();
-    osc.stop(context.currentTime + dur);
+    osc.start(start);
+    osc.stop(start + dur);
   } catch {
     // No sound is fine.
   }

@@ -11,10 +11,11 @@ import {
   knownInStage,
   stageHref,
 } from "@/lib/core-1000/model";
-import { coreStrings, pctText } from "@/lib/core-1000/strings";
+import { pctText } from "@/lib/core-1000/strings";
 
 import styles from "./core.module.css";
 import { useCoreProgress } from "./use-core-progress";
+import { useCoreStrings } from "./use-road-strings";
 
 const R = 36;
 const LENGTH = 2 * Math.PI * R;
@@ -55,7 +56,7 @@ export function CoreCard({
   className?: string;
 }) {
   const { locale } = useLocale();
-  const s = coreStrings(locale);
+  const s = useCoreStrings();
   const dir = locale === "ar" ? "rtl" : "ltr";
   const { isLoaded, known } = useCoreProgress({ fromSession });
   const coverage = coverageOf(known);
@@ -99,7 +100,7 @@ export function CoreCard({
 /** The heading over the topics when «الأساس» stands above them. */
 export function CoreTopicsHeading() {
   const { locale } = useLocale();
-  const s = coreStrings(locale);
+  const s = useCoreStrings();
   return (
     <div className={`${styles.root} ${styles.sec}`} dir={locale === "ar" ? "rtl" : "ltr"}>
       <b>{s.topics}</b>

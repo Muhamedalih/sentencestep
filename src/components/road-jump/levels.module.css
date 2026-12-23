@@ -1,0 +1,413 @@
+/* The levels over the words road, the jump button on it, its one notice and its messages (permission
+   wordsJumps), after reports/words-jumps-mockup-2026-12-23. */
+
+.lv {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0 0 9px;
+}
+.lv button {
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  line-height: 1.3;
+  background: #eceef2;
+  color: #5d6370;
+  -webkit-tap-highlight-color: transparent;
+}
+.lv b {
+  direction: ltr;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.lv small {
+  font-size: 12px;
+}
+.lv button[aria-current] {
+  background: #dfe3fb;
+  color: #26307c;
+}
+.lv button[data-own] b::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff3d6e;
+}
+.lv button:focus-visible,
+.info button:focus-visible,
+.spot:focus-visible,
+.lead button:focus-visible {
+  outline: 3px solid #7c8cff;
+  outline-offset: 2px;
+}
+:global(.dark) .lv button {
+  background: #1f2024;
+  color: #a4a8b2;
+}
+:global(.dark) .lv button[aria-current] {
+  background: #262c52;
+  color: #eef0ff;
+}
+:global(.dark) .lv button[aria-current] small {
+  color: #b9c2ff;
+}
+
+.info {
+  padding: 14px 16px 16px;
+  border-radius: 20px;
+  background: #e7eaff;
+  color: #1d2450;
+}
+.info > b {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.info p {
+  margin: 2px 0 12px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #46508a;
+}
+.info p:last-child {
+  margin-bottom: 0;
+}
+.info button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  border-radius: 14px;
+  background: #5b6cf0;
+  color: #fff;
+  box-shadow: 0 4px 0 #3e4bb8;
+  font-size: 16px;
+  font-weight: 800;
+}
+:global(.dark) .info {
+  background: #1e2345;
+  color: #eef0ff;
+}
+:global(.dark) .info p {
+  color: #c3cbff;
+}
+:global(.dark) .info button {
+  background: #7c8cff;
+  color: #10131f;
+  box-shadow: 0 4px 0 #4b57b8;
+}
+
+/* the jump button on the road */
+.spot {
+  position: absolute;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: color-mix(in oklab, var(--jt) 82%, #fff 5%);
+  box-shadow: 0 6px 0 color-mix(in oklab, var(--jt) 50%, #07070a);
+  transition: transform 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.spot:active {
+  transform: translate(-50%, calc(-50% + 3px));
+}
+.ask {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -100%);
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #1d1f24;
+  box-shadow: 0 0 0 2px #cfd2d9;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ask::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: inherit;
+  box-shadow: 2px 2px 0 #cfd2d9;
+  transform: translateX(-50%) rotate(45deg);
+}
+:global(.dark) .ask {
+  background: #1d1e22;
+  color: #fff;
+  box-shadow: 0 0 0 2px #3a3d46;
+}
+:global(.dark) .ask::after {
+  box-shadow: 2px 2px 0 #3a3d46;
+}
+.cup {
+  position: absolute;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  background: #e9ebf0;
+  box-shadow: 0 5px 0 #cfd2d9;
+  color: #9aa1ad;
+}
+:global(.dark) .cup {
+  background: #26282e;
+  box-shadow: 0 5px 0 #121316;
+  color: #6f7580;
+}
+.cup[data-state="skip"],
+:global(.dark) .cup[data-state="skip"] {
+  background: var(--wp-skip);
+  box-shadow: 0 5px 0 var(--wp-skip-edge);
+  color: #fff;
+}
+.cup[data-state="done"],
+:global(.dark) .cup[data-state="done"] {
+  background: #3fae63;
+  box-shadow: 0 5px 0 #23703c;
+  color: #fff;
+}
+/* while she jumps over them, before each takes its colour (motion: leap.ts) */
+.before {
+  background: #d9dce3 !important;
+  box-shadow: 0 5px 0 #c3c7d0 !important;
+  color: #9aa1ad !important;
+}
+:global(.dark) .before {
+  background: #26282e !important;
+  box-shadow: 0 5px 0 #121316 !important;
+  color: #5b606b !important;
+}
+
+.next {
+  margin: 40px 0 0;
+  text-align: center;
+}
+.next > .div {
+  margin-top: 0;
+}
+.road {
+  position: relative;
+  direction: ltr;
+  height: 190px;
+}
+.div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 34px 0 4px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.div i {
+  flex: 1;
+  min-width: 12px;
+  height: 1px;
+  background: rgba(128, 132, 142, 0.3);
+}
+.div b {
+  font-size: 16px;
+  color: var(--foreground);
+}
+.after {
+  margin: 2px 0 18px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--muted-foreground);
+}
+
+/* the one notice, under the learner's box */
+.lead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 9px 0 0;
+  padding: 9px 14px;
+  padding-inline-end: 6px;
+  border-radius: 16px;
+  background: #e7eaff;
+}
+.lead > div {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.45;
+}
+.lead b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #1d2450;
+}
+.lead small {
+  font-size: 12.5px;
+  color: #46508a;
+}
+.go {
+  min-height: 44px;
+  padding: 4px 14px;
+  border-radius: 12px;
+  background: #5b6cf0;
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.x {
+  width: 36px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: #6673c9;
+}
+:global(.dark) .lead {
+  background: #1e2345;
+}
+:global(.dark) .lead b {
+  color: #eef0ff;
+}
+:global(.dark) .lead small {
+  color: #b9c2ff;
+}
+:global(.dark) .go {
+  background: #7c8cff;
+  color: #10131f;
+}
+:global(.dark) .x {
+  color: #8f99d8;
+}
+.toast {
+  position: fixed;
+  z-index: 60;
+  inset-inline: 16px;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 13px 18px;
+  border-radius: 16px;
+  background: #262c52;
+  color: #eef0ff;
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  animation: rise 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+/* the message about the new road */
+.three {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin: 2px auto 0;
+  overflow: visible;
+}
+.three rect {
+  fill: rgba(20, 22, 30, 0.05);
+  stroke: rgba(20, 22, 30, 0.16);
+}
+.three text {
+  font-size: 15px;
+  font-weight: 800;
+  text-anchor: middle;
+  fill: #5d6370;
+}
+.three [data-on] text {
+  fill: #fff;
+}
+.three [data-on] rect {
+  stroke: none;
+}
+:global(.dark) .three rect {
+  fill: rgba(244, 244, 247, 0.05);
+  stroke: rgba(244, 244, 247, 0.16);
+}
+:global(.dark) .three text {
+  fill: #a4a8b2;
+}
+:global(.dark) .three [data-on] text {
+  fill: #fff;
+}
+:global(.dark) .three [data-on] rect {
+  stroke: none;
+}
+.wait {
+  animation: wait 1.7s ease-out infinite;
+}
+@keyframes wait {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  78% {
+    transform: translateY(-11px);
+  }
+}
+.said {
+  text-align: center;
+}
+.said h2 {
+  margin: 14px 0 4px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.said p {
+  max-width: 33ch;
+  margin: 4px auto 0;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--muted-foreground);
+}
+.keep {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 12px 0 18px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1f7a3f;
+}
+:global(.dark) .keep {
+  color: #8ddca6;
+}
+.space {
+  height: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .wait {
+    animation: none;
+  }
+  .spot {
+    transition: none;
+  }
+}

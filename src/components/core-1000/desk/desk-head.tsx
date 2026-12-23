@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useCoreProgress } from "@/components/core-1000/use-core-progress";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { deskStrings } from "@/lib/core-1000/desk-strings";
 import { CORE_STAGE_COUNT, currentStage, knownCoreWords } from "@/lib/core-1000/model";
@@ -30,6 +31,7 @@ export function DeskHead({
 }) {
   const { locale } = useLocale();
   const s = deskStrings(locale);
+  const jumping = useFeatures().rollouts.wordsJumps;
   const { isLoaded, known, completed } = useCoreProgress({ fromSession: true });
   const { stage, going, learned } = useMemo(() => {
     const done = (group: WordGroupSummary) =>
@@ -52,7 +54,8 @@ export function DeskHead({
       notes={
         isLoaded
           ? {
-              road: `${stage}/${CORE_STAGE_COUNT}`,
+              // Permission wordsJumps: the levels under it say where the learner is.
+              road: jumping ? undefined : `${stage}/${CORE_STAGE_COUNT}`,
               groups: going > 0 ? s.going(going) : undefined,
             }
           : undefined

@@ -10,6 +10,7 @@ const ROAD_ATTR = "data-words-road";
 const UNDER_TOP = 18;
 /** Where the learner's place stands, above the bottom of the window, when its banner is too far above it. */
 const PLACE_UP = 230;
+const PLACE_UP_SHORT = 185;
 /** How far the learner scrolls from their place before the top becomes one line. */
 const SLIM_AFTER = 70;
 /** The page's own top is on screen: the whole top is simply there. */
@@ -39,6 +40,8 @@ export function useRoadView(
   top: RefObject<HTMLElement | null>,
   /** Changes when the learner's place does. */
   placeKey: string,
+  /** Another level than the learner's own is looked at (permission wordsJumps): its list opens at the top. */
+  elsewhere = false,
 ): RoadView & { toMine: () => void } {
   const [view, setView] = useState<RoadView>({ slim: false, away: null, part: null });
   const touched = useRef(false);
@@ -48,6 +51,7 @@ export function useRoadView(
     const road = root;
     const pinned = top.current;
     if (!road || !pinned) return null;
+    if (elsewhere) return 0;
     const now = road.querySelector(`[${NOW_ATTR}]`);
     const part =
       now?.closest("[data-wr-part]") ?? [...road.querySelectorAll("[data-wr-part]")].at(-1);
@@ -57,10 +61,12 @@ export function useRoadView(
     const first = before?.hasAttribute("data-wr-lead") && before.clientHeight > 0 ? before : part;
     const pinnedEnd = (parseFloat(getComputedStyle(pinned).top) || 0) + pinned.offsetHeight;
     const banner = topOf(first) - pinnedEnd - UNDER_TOP;
-    const place = now ? topOf(now) - (window.innerHeight - PLACE_UP) : 0;
+    // The pinned top covers most of a short screen (the jump's notice is in it): the set stands lower, whole.
+    const up = pinnedEnd > window.innerHeight / 2 ? PLACE_UP_SHORT : PLACE_UP;
+    const place = now ? topOf(now) - (window.innerHeight - up) : 0;
     const most = document.documentElement.scrollHeight - window.innerHeight;
     return Math.round(Math.min(most, Math.max(0, banner, place)));
-  }, [root, top]);
+  }, [root, top, elsewhere]);
 
   const read = useCallback(() => {
     const road = root;

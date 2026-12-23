@@ -28,7 +28,7 @@ export default async function CorePathPage({
   const n = Number(stage);
   const [access, startingLevel] = await Promise.all([
     getWordsAccess(),
-    rollouts.levelTest ? getOwnStartingLevel() : null,
+    rollouts.levelTest || rollouts.wordsJumps ? getOwnStartingLevel() : null,
   ]);
   return (
     <CorePath

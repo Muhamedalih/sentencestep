@@ -1239,6 +1239,42 @@ button.rev:active {
   line-height: 1.6;
   text-wrap: pretty;
 }
+/* Permission wordsJumps: the levels on top of the path page, and what follows the last stage. */
+.levels {
+  max-width: 560px;
+  margin: 10px auto 4px;
+}
+.cupText {
+  position: absolute;
+  inset-inline: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--c-dim);
+}
+.cupText b {
+  color: var(--c-text);
+}
+.rowAfter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--c-line);
+  border-radius: 16px;
+}
+.rowAfter a {
+  flex: 1;
+}
+.rowAfter b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.rowAfter small {
+  font-size: 13px;
+  color: var(--c-dim);
+}
 .boxes {
   display: flex;
   gap: 4px;

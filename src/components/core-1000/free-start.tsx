@@ -9,7 +9,6 @@ import { useAccountCoreFree, useAuthUserId } from "@/components/providers/auth-u
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { giveFreeStartAction } from "@/lib/core-1000/actions";
-import { freeStrings } from "@/lib/core-1000/free-strings";
 import {
   CORE_FREE_STAGES,
   CORE_STAGE_COUNT,
@@ -20,6 +19,7 @@ import {
 } from "@/lib/core-1000/model";
 
 import { useCoreMeanings } from "./use-core-meanings";
+import { useFreeStrings } from "./use-road-strings";
 import styles from "./core.module.css";
 
 export interface FreeStart {
@@ -53,8 +53,8 @@ export function useFreeStart({
 }): { free: FreeStart | undefined; start: (passed: number) => Promise<void> } {
   const { rollouts } = useFeatures();
   const open = rollouts.wordsFreeStart && !isPremiumUser;
-  /** Permission levelTest: the station moves with a newer result until its words are learned. */
-  const follows = rollouts.levelTest;
+  /** Permissions levelTest and wordsJumps: the station moves with a newer result until its words are learned. */
+  const follows = rollouts.levelTest || rollouts.wordsJumps;
   const signedIn = Boolean(useAuthUserId());
   const account = useAccountCoreFree();
   const [given, setGiven] = useState<number | null>(null);
@@ -99,8 +99,7 @@ export function useFreeStart({
 
 /** On the level check's result: the station that is free, with its five words. */
 export function FreeStartBox({ stage }: { stage: number }) {
-  const { locale } = useLocale();
-  const f = freeStrings(locale);
+  const f = useFreeStrings();
   return (
     <div className={styles.freeBox}>
       <b>{f.boxTitle}</b>
@@ -129,7 +128,7 @@ export function FreeStartEnd({
   backHref: string;
 }) {
   const { locale } = useLocale();
-  const f = freeStrings(locale);
+  const f = useFreeStrings();
   const ar = locale === "ar";
   const { ready, meaningOf, dir } = useCoreMeanings();
   return (
@@ -165,7 +164,7 @@ export function FreeStartEnd({
 /** Admins only: look at the road as someone who has not paid, and stop. */
 export function FreeViewSwitch({ on, to }: { on: boolean; to: "words" | "core" | "desk" }) {
   const { locale } = useLocale();
-  const f = freeStrings(locale);
+  const f = useFreeStrings();
   return (
     <div className={styles.freeView} dir={locale === "ar" ? "rtl" : "ltr"}>
       {on && <span>{f.viewOn}</span>}

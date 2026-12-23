@@ -8,10 +8,10 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { TopicPicture } from "@/components/words/map/map-parts";
 import type { CorePart, CoreStage } from "@/lib/core-1000/model";
 import { deskStrings } from "@/lib/core-1000/desk-strings";
-import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 
 import { PvIcon } from "../icons";
 import { HEAD_HEIGHT, type PhoneNode, type PhonePart, type PhoneStage } from "./road-layout";
+import { usePhoneRoadStrings, useStageNumber } from "@/components/core-1000/use-road-strings";
 import styles from "./road.module.css";
 
 export type StageLook = "done" | "skip" | "now" | "premium" | "later";
@@ -61,7 +61,8 @@ export const FoldedStage = memo(function FoldedStage({
 }) {
   const { locale } = useLocale();
   const ar = locale === "ar";
-  const s = phoneVisualStrings(locale).road;
+  const s = usePhoneRoadStrings();
+  const number = useStageNumber();
   const note =
     look === "skip"
       ? s.skipped
@@ -82,7 +83,7 @@ export const FoldedStage = memo(function FoldedStage({
       onClick={onOpen}
     >
       <span className={styles.badge}>
-        {look === "done" ? <PvIcon name="tick" size={20} width={3.4} /> : stage.n}
+        {look === "done" ? <PvIcon name="tick" size={20} width={3.4} /> : number(stage.n)}
       </span>
       <span className={styles.foldText}>
         <b dir="auto">{ar ? stage.titleAr : stage.title}</b>
@@ -118,7 +119,7 @@ function Place({
   onPick: (key: string) => void;
 }) {
   const { locale } = useLocale();
-  const s = phoneVisualStrings(locale).road;
+  const s = usePhoneRoadStrings();
   const d = deskStrings(locale);
   const { item, state } = node;
   const shared = {
@@ -193,7 +194,7 @@ function Sign({
 }) {
   const { locale } = useLocale();
   const ar = locale === "ar";
-  const s = phoneVisualStrings(locale).road;
+  const s = usePhoneRoadStrings();
   const { part } = one.plan;
   const sets = nodes.filter((node) => node.part === one.plan && node.item.kind === "set");
   const done = sets.filter((node) => node.state === "done").length;
@@ -278,8 +279,9 @@ export const OpenStage = memo(function OpenStage({
 }) {
   const { locale } = useLocale();
   const ar = locale === "ar";
-  const s = phoneVisualStrings(locale).road;
+  const s = usePhoneRoadStrings();
   const { stage } = plan;
+  const number = useStageNumber();
   const now = here ? view.nodes.find((node) => node.state === "now") : null;
   const spine = `M38 44V${HEAD_HEIGHT - 32}`;
   return (
@@ -309,7 +311,7 @@ export const OpenStage = memo(function OpenStage({
         data-first={stage.n === 1 ? "" : undefined}
         style={{ "--c": spineOf(before) } as CSSProperties}
       >
-        <span className={styles.badge}>{stage.n}</span>
+        <span className={styles.badge}>{number(stage.n)}</span>
         <div
           className={styles.headText}
           data-room={action && onFold ? "two" : action ? "one" : onFold ? "fold" : undefined}

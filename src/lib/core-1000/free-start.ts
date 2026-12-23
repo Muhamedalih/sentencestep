@@ -105,7 +105,7 @@ export async function giveFreeStart(passed: number): Promise<number | null> {
   ]);
   if (!features.rollouts.wordsFreeStart || access.premium || !user) return null;
   if (access.preview) return ownPaidStage(user.id, level);
-  const follows = features.rollouts.levelTest;
+  const follows = features.rollouts.levelTest || features.rollouts.wordsJumps;
   if (user.coreFree && !follows) return user.coreFree;
   if (!isServiceRoleConfigured()) return user.coreFree ?? null;
   const stage = await ownPaidStage(user.id, level);
