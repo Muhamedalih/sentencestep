@@ -16,13 +16,11 @@ import { EditSheet, Picture, handleOf } from "@/components/settings/profile-v2/p
 import { profileV2Strings } from "@/components/settings/profile-v2/strings";
 import { useTheme } from "@/hooks/use-theme";
 import { INSTAGRAM_DM_URL, INSTAGRAM_HANDLE, contactStrings } from "@/lib/contact/instagram";
-import {
-  fetchStreakCalendarAction,
-  type StreakCalendarData,
-} from "@/lib/features/calendar-actions";
+import { type StreakCalendarData } from "@/lib/features/calendar-actions";
 import { addDays } from "@/lib/features/streak-freeze";
 import { LOCALE_META } from "@/lib/i18n/locales";
 import { phoneVisualStrings } from "@/lib/phone-visual/strings";
+import { quietCall } from "@/lib/quiet-calls/quiet-call";
 import { streakDays, weekOf } from "@/lib/phone-visual/week";
 import { liveStreakDays, todayLocalISODate } from "@/lib/progress/streak";
 import type { StreakState } from "@/lib/progress/types";
@@ -90,7 +88,7 @@ export function PhoneProfile({
     const day = todayLocalISODate();
     setToday(day);
     let on = true;
-    fetchStreakCalendarAction(addDays(day, -6), day, day)
+    quietCall("streakCalendar", addDays(day, -6), day, day)
       .then((data) => on && setCalendar(data))
       .catch(() => undefined);
     return () => {

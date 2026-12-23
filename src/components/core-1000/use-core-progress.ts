@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 
 import {
   useAccountCoreLevel,
@@ -9,6 +9,7 @@ import {
   useAuthUserId,
 } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
+import { useQuietCalls } from "@/hooks/use-quiet-calls";
 import { useWordProgress } from "@/hooks/use-word-progress";
 import { saveCoreLevelAction } from "@/lib/core-1000/actions";
 import {
@@ -20,6 +21,7 @@ import {
 import { knownCoreWords, type WordsRoad } from "@/lib/core-1000/model";
 import type { SavedTest } from "@/lib/level-test/saved";
 import { readProgress } from "@/lib/progress/store";
+import { quietCall } from "@/lib/quiet-calls/quiet-call";
 import { finishedStage, placeOf, studiedByStage, type SavedRoad } from "@/lib/road-jump/place";
 import { roadSeenAction, settleRoadAction } from "@/lib/road-jump/settle-action";
 
@@ -36,13 +38,14 @@ const savedHere = new Map<string, number>();
 const roadHere = new Map<string, SavedRoad>();
 const asked = new Map<string, ReturnType<typeof settleRoadAction>>();
 
-function askPlace(userId: string, level: number | null, here: CoreLocal) {
+function askPlace(userId: string, level: number | null, here: CoreLocal, quiet: boolean) {
   const key = `${userId}:${level ?? "-"}`;
   let found = asked.get(key);
   if (!found) {
     // A server that does not answer never keeps the learner from their road: it is asked again next time.
     const slow = new Promise<null>((done) => window.setTimeout(() => done(null), 8000));
-    const asking = settleRoadAction(here.passed, here.road === null && here.offeredTest);
+    const given = [here.passed, here.road === null && here.offeredTest] as const;
+    const asking = quiet ? quietCall("settleRoad", ...given) : settleRoadAction(...given);
     found = Promise.race([asking, slow]).catch(() => null);
     asked.set(key, found);
   }
@@ -101,12 +104,14 @@ export function useCoreProgress({
   const jumps = useFeatures().rollouts.wordsJumps;
   const wordsRoad = useWordsRoad();
   const accountRoad = useAccountRoad();
+  const quiet = useQuietCalls();
   const [road, setRoad] = useState<SavedRoad | null>(null);
   const [placed, setPlaced] = useState(false);
   // A result saved in this visit, before the sign-in token carries it.
   const [savedNow, setSavedNow] = useState<number | null>(null);
   const [stored, setLocalState] = useState<CoreLocal | null>(null);
-  useEffect(() => {
+  // Before the first paint, both here and where the place is found: a road opened again never shows a wait.
+  useLayoutEffect(() => {
     const mine = localOf(userId, accountLevel);
     setLocalState(mine);
     // Taken as a guest, or a save that failed: the account gets the result now, once.
@@ -149,7 +154,7 @@ export function useCoreProgress({
     [userId],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!jumps || !isLoaded || !stored || placed) return;
     if (!userId) {
       const chosen = readProgress().startingLevel ?? 0;
@@ -181,7 +186,7 @@ export function useCoreProgress({
       return;
     }
     let live = true;
-    void askPlace(userId, level, stored).then((place) => {
+    void askPlace(userId, level, stored, quiet).then((place) => {
       if (!live) return;
       // Null: nothing was changed, and the road stays as it is.
       if (place) {
@@ -204,7 +209,7 @@ export function useCoreProgress({
     return () => {
       live = false;
     };
-  }, [jumps, isLoaded, stored, placed, userId, accountRoad, level, completed, wordsRoad]);
+  }, [jumps, isLoaded, stored, placed, userId, accountRoad, level, completed, wordsRoad, quiet]);
 
   /** The message about the new road was read, or the notice about jumping was seen: never again. */
   const seenOnRoad = useCallback(

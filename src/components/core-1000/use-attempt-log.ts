@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 
 import { useFeatures } from "@/components/providers/feature-provider";
 import { logWordAttemptsAction, type WordAttempt } from "@/lib/core-1000/attempts";
+import { quietCall } from "@/lib/quiet-calls/quiet-call";
 
 /**
  * Phase 1 of the words plan (permission wordsOneRoad): the answers of a word round, kept here and sent
@@ -13,6 +14,7 @@ import { logWordAttemptsAction, type WordAttempt } from "@/lib/core-1000/attempt
 export function useAttemptLog(source: WordAttempt["source"]) {
   const { rollouts } = useFeatures();
   const open = rollouts.wordsOneRoad;
+  const quiet = rollouts.phoneVisual;
   const attempts = useRef<WordAttempt[]>([]);
   const lastAt = useRef<number | null>(null);
 
@@ -20,8 +22,9 @@ export function useAttemptLog(source: WordAttempt["source"]) {
     const batch = attempts.current;
     attempts.current = [];
     lastAt.current = null;
-    if (batch.length > 0 && open) void logWordAttemptsAction(batch).catch(() => {});
-  }, [open]);
+    if (batch.length > 0 && open)
+      void (quiet ? quietCall("attempts", batch) : logWordAttemptsAction(batch)).catch(() => {});
+  }, [open, quiet]);
 
   useEffect(() => {
     const hidden = () => {

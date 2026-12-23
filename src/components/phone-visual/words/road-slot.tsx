@@ -6,6 +6,7 @@ import type { WordsDeskProps } from "@/components/core-1000/desk/desk-slot";
 import { useWide } from "@/components/core-1000/use-words-home";
 
 import { SectionTabs } from "../section-tabs";
+import { loadPhoneRoad } from "./road-load";
 import styles from "./road.module.css";
 
 const RoadWait = () => (
@@ -14,7 +15,7 @@ const RoadWait = () => (
     <div className={styles.world} />
   </div>
 );
-const Road = dynamic(() => import("./phone-road").then((module) => module.PhoneWordsRoad), {
+const Road = dynamic(() => loadPhoneRoad().then((module) => module.PhoneWordsRoad), {
   ssr: false,
   loading: RoadWait,
 });

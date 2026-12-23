@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
+import { useQuietCalls } from "@/hooks/use-quiet-calls";
 import {
   fetchProgressAction,
   migrateGuestProgressAction,
@@ -11,7 +12,9 @@ import {
 import { trackGuestLessonCompletionAction } from "@/lib/analytics/track-actions";
 import { hasMigratableGuestState } from "@/lib/progress/guest-migration";
 import { getLearnerLevel } from "@/lib/progress/learner-level";
+import { keepProgress, keptProgress } from "@/lib/progress/session-memory";
 import { todayLocalISODate, updateStreak } from "@/lib/progress/streak";
+import { quietCall } from "@/lib/quiet-calls/quiet-call";
 import { announceStreakLit, streakJustLit } from "@/lib/streak-flame/signal";
 import {
   clearProgress,
@@ -65,6 +68,8 @@ export function useProgress(
   initialProgress?: ProgressState,
 ) {
   const userId = useAuthUserId();
+  // Permission phoneVisual: a section opens with the progress last seen in this tab, and reads it again behind it.
+  const quiet = useQuietCalls();
   const [state, setState] = useState<ProgressState>(initialProgress ?? emptyProgressState);
   // The streak as it stood before a completion, for the streak flame (see announceStreakLit).
   const stateRef = useRef(state);
@@ -118,7 +123,13 @@ export function useProgress(
     // changing) must never reuse a snapshot fetched for a different user.
     const preloaded = initialProgressRef.current;
     initialProgressRef.current = undefined;
-    if (!preloaded) setIsLoaded(false);
+    const kept = quiet && userId && !preloaded ? keptProgress(userId) : null;
+    if (kept) {
+      setState(kept);
+      setIsLoaded(true);
+    } else if (!preloaded) setIsLoaded(false);
+    // The page may be a few minutes old (the router keeps it): it never replaces what was seen since.
+    if (preloaded && userId && !keptProgress(userId)) keepProgress(userId, preloaded);
 
     async function load() {
       if (!userId) {
@@ -153,8 +164,9 @@ export function useProgress(
         // do and no reason to re-fetch the same rows over the network again.
         return;
       } else {
-        next = await fetchProgressAction(todayISO);
+        next = await (quiet ? quietCall("progress", todayISO) : fetchProgressAction(todayISO));
       }
+      keepProgress(userId, next);
 
       if (!cancelled) {
         setState(next);
@@ -179,7 +191,7 @@ export function useProgress(
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, quiet]);
 
   const markComplete = useCallback(
     (
@@ -215,6 +227,7 @@ export function useProgress(
               });
             }
             setState(next);
+            keepProgress(userId, next);
             setSaveStatus("saved");
           })
           .catch((error: unknown) => {
@@ -267,6 +280,7 @@ export function useProgress(
     (level: number) => {
       if (userId) {
         setState((prev) => ({ ...prev, startingLevel: level }));
+        keepProgress(userId, { startingLevel: level });
         setStartingLevelAction(level).catch((error: unknown) => {
           console.error("[progress] setStartingLevelAction failed", error);
         });
@@ -282,6 +296,7 @@ export function useProgress(
     (country: string) => {
       if (userId) {
         setState((prev) => ({ ...prev, country }));
+        keepProgress(userId, { country });
         setCountryAction(country).catch((error: unknown) => {
           console.error("[progress] setCountryAction failed", error);
         });
