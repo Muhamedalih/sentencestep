@@ -50,10 +50,7 @@ export function PhoneVisualBar({
   const { locale } = useLocale();
   const s = phoneVisualStrings(locale).nav;
   return (
-    <div
-      className={`${styles.bar} md:hidden`}
-      style={{ gridTemplateColumns: `repeat(${tabs.length}, 1fr)` }}
-    >
+    <div className={styles.bar} style={{ gridTemplateColumns: `repeat(${tabs.length}, 1fr)` }}>
       {tabs.map((tab) => (
         <Tab key={tab.key} tab={tab} name={s[tab.key]} active={tab.key === active} />
       ))}

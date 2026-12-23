@@ -5,9 +5,7 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 import { useLocale } from "@/components/providers/locale-provider";
-import { usePronunciationSettings } from "@/components/providers/pronunciation-settings-provider";
-import { useAudioClip } from "@/hooks/use-audio-clip";
-import { useSpeech } from "@/hooks/use-speech";
+import { useSentenceReplay } from "@/hooks/use-sentence-replay";
 import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { calmSpring } from "@/lib/motion/calm-spring";
@@ -111,47 +109,9 @@ export function StoryPreviousSentences({
 }) {
   const listRef = useRef<HTMLUListElement>(null);
   const { dir, t } = useLocale();
-  const { speakSentence } = useSpeech();
-  const { resolveAudio } = usePronunciationSettings();
-  // Plays a past entry's own narration — a plain, no-frills replay, never a
-  // second synthesis: `resolveAudio` below is the SAME cache
-  // PronunciationButton already populated the moment this sentence first
-  // autoplayed, so this call is a synchronous-fast cache hit, not a fresh
-  // generation. this never triggers new audio; it only ever reuses what's
-  // already there.
-  const narrationClip = useAudioClip(undefined, { shared: true });
+  // Plays a past entry's own narration, never a second synthesis (see useSentenceReplay).
+  const replay = useSentenceReplay(resolvedVoiceId);
   const hasSentences = sentences.length > 0;
-
-  /**
-   * Same priority order PronunciationButton itself uses for a sentence's
-   * narration: (1) a static, pre-recorded clip when the sentence happens to
-   * have one; (2) the lesson's resolved Kokoro/ElevenLabs voice, via the
-   * exact same `resolveAudio({ contentType: "sentence", contentId, voiceId
-   * })` call every sentence's own PronunciationButton already made — a
-   * cache hit here almost always, since this sentence autoplayed under that
-   * same voice moments ago; (3) only if neither resolves (no voice
-   * configured, or a genuine resolution failure), the browser's own speech
-   * synthesis. Never generates or overwrites any lesson's audio — this is a
-   * read-only lookup against whatever's already cached.
-   */
-  async function replay(sentence: CompletedStorySentence) {
-    if (sentence.audioUrl) {
-      narrationClip.play(sentence.audioUrl);
-      return;
-    }
-    if (resolvedVoiceId) {
-      const url = await resolveAudio({
-        contentType: "sentence",
-        contentId: sentence.id,
-        voiceId: resolvedVoiceId,
-      });
-      if (url) {
-        narrationClip.play(url);
-        return;
-      }
-    }
-    speakSentence(sentence.text);
-  }
 
   // Keeps the newest entry in view as the list grows past the box's own
   // height — smooth, not instant, matching every other transition in this

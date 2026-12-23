@@ -33,6 +33,9 @@ import {
   usePronunciationSettings,
 } from "@/components/providers/pronunciation-settings-provider";
 import { usePhoneToolsLead } from "@/components/learning/phone-tools-lead";
+import { PvIcon } from "@/components/phone-visual/icons";
+import { usePhoneLesson } from "@/components/phone-visual/lesson/context";
+import phoneRowStyles from "@/components/phone-visual/lesson/lesson.module.css";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useTypingSoundSettings } from "@/components/providers/typing-sound-settings-provider";
@@ -41,6 +44,7 @@ import { useKeySoundTone } from "@/hooks/use-key-sound-tone";
 import { useTypingSound } from "@/hooks/use-typing-sound";
 import { LEARNER_SOUND_TONES, isLearnerSoundTone } from "@/lib/typing-sound-packs";
 import type { LearnerSoundTone } from "@/lib/typing-sound-packs";
+import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 import { cn } from "@/lib/utils";
 
 const SPEED_ICONS = [Rabbit, Turtle, Snail];
@@ -104,13 +108,17 @@ export const LessonSettings = forwardRef<
     className,
     touchReplay = true,
     minimal = false,
-    compact = false,
+    compact: compactProp = false,
     fromHere,
     ...pronunciation
   },
   ref,
 ) {
-  const { t, dir } = useLocale();
+  // Permission phoneVisual, in the lesson's row above a phone's keyboard: the replay as a pill, the
+  // settings button at the row's end, and the panel opening upwards.
+  const phoneRow = Boolean(usePhoneLesson()?.slot);
+  const compact = compactProp || phoneRow;
+  const { t, dir, locale } = useLocale();
   const reducedMotion = useReducedMotion() ?? false;
   const { isActive, speedIndex, setSpeed } = usePronunciationSettings();
   const soundSettings = useTypingSoundSettings();
@@ -239,7 +247,10 @@ export const LessonSettings = forwardRef<
     tone ?? (isLearnerSoundTone(soundSettings.soundPack) ? soundSettings.soundPack : null);
 
   return (
-    <div ref={rootRef} className={cn("relative flex shrink-0 items-center gap-2", className)}>
+    <div
+      ref={rootRef}
+      className={cn(phoneRow ? "contents" : "relative flex shrink-0 items-center gap-2", className)}
+    >
       <PronunciationButton
         {...pronunciation}
         ref={pronunciationRef}
@@ -247,6 +258,21 @@ export const LessonSettings = forwardRef<
         headless
         onStatusChange={setStatus}
       />
+
+      {phoneRow && showReplay && (
+        <button
+          type="button"
+          className={phoneRowStyles.tool}
+          onMouseDown={keepInputFocus}
+          onClick={handleReplay}
+          disabled={status.loading}
+        >
+          <PvIcon name="replay" size={18} width={2} />
+          <span dir={locale === "ar" ? "rtl" : "ltr"}>
+            {phoneVisualStrings(locale).lesson.replay}
+          </span>
+        </button>
+      )}
 
       {/* Touch devices have no Shift key, so the replay and speed controls live
           on the screen itself (one tap each) instead of behind the gear. Fine
@@ -336,6 +362,7 @@ export const LessonSettings = forwardRef<
           aria-label={t.lessonSettings.buttonLabel}
           title={t.lessonSettings.buttonLabel}
           className={cn(
+            phoneRow && phoneRowStyles.gear,
             "border-border/60 bg-background/85 text-muted-foreground relative flex size-9 shrink-0 items-center justify-center rounded-lg border shadow-sm backdrop-blur-md pointer-coarse:size-12",
             phoneUx && "max-md:size-11 max-md:pointer-coarse:size-11",
             !showKeySounds && !showAutoResume && !compact && "pointer-coarse:hidden",
@@ -346,16 +373,20 @@ export const LessonSettings = forwardRef<
             isOpen && "border-[var(--lesson-primary)]/60 text-[var(--lesson-icon)]",
           )}
         >
-          <Settings
-            className={cn(
-              "size-[18px] transition-transform duration-300 ease-out",
-              isOpen && "rotate-45",
-            )}
-            aria-hidden="true"
-          />
+          {phoneRow ? (
+            <PvIcon name="gear" size={22} />
+          ) : (
+            <Settings
+              className={cn(
+                "size-[18px] transition-transform duration-300 ease-out",
+                isOpen && "rotate-45",
+              )}
+              aria-hidden="true"
+            />
+          )}
           {/* The old speaker button's "something is playing" cue, kept as a
               small corner dot now that the speaker itself lives in the panel. */}
-          {audioBusy && (
+          {audioBusy && !phoneRow && (
             <span aria-hidden="true" className="absolute -end-1 -top-1 flex size-2.5">
               <span
                 className={cn(
@@ -383,7 +414,12 @@ export const LessonSettings = forwardRef<
             // A fixed width capped to the viewport; anchored to the button's
             // right edge and growing leftward, where there is always room
             // (the controls sit at the right end of the sentence column).
-            className="border-border bg-card text-card-foreground absolute top-full right-0 z-50 mt-2 w-[21rem] max-w-[calc(100vw-1.5rem)] origin-top-right rounded-2xl border p-1.5 shadow-2xl"
+            className={cn(
+              "border-border bg-card text-card-foreground absolute z-50 w-[21rem] max-w-[calc(100vw-1.5rem)] rounded-2xl border p-1.5 shadow-2xl",
+              phoneRow
+                ? "right-2 bottom-full mb-1 max-h-[calc(var(--app-h,100svh)-72px)] origin-bottom-right overflow-y-auto"
+                : "top-full right-0 mt-2 origin-top-right",
+            )}
           >
             <div dir={dir}>
               <p className="text-muted-foreground px-3 pt-2 pb-1 text-xs font-semibold tracking-wide uppercase">

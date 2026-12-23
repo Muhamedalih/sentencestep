@@ -62,7 +62,7 @@ export function SectionTabs({ active }: { active: SectionTab }) {
   );
   return (
     <div
-      className={`${styles.tabs} md:hidden`}
+      className={styles.tabs}
       role="tablist"
       data-swipe-tabs=""
       aria-label={group.find((tab) => tab.key === active)?.name ?? s.road}
@@ -80,7 +80,7 @@ export function SectionTabs({ active }: { active: SectionTab }) {
 /** The head of a section that has only one page (the videos): its name, in the same place. */
 export function SectionName({ children }: { children: ReactNode }) {
   return (
-    <h1 className={`${styles.name} md:hidden`}>
+    <h1 className={styles.name}>
       <bdi>{children}</bdi>
     </h1>
   );

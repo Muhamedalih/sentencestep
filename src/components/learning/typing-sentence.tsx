@@ -8,6 +8,9 @@ import { CurrentWordLabel } from "@/components/learning/current-word-label";
 import { LessonSettings } from "@/components/learning/lesson-settings";
 import { ConversationBubble, StoryHeaderRow } from "@/components/learning/sentence-chrome";
 import { TypingStats } from "@/components/learning/typing-stats";
+import { usePhoneLesson } from "@/components/phone-visual/lesson/context";
+import phoneStyles from "@/components/phone-visual/lesson/lesson.module.css";
+import { ToolsRow } from "@/components/phone-visual/lesson/tools-row";
 import { TypingText } from "@/components/learning/typing-text";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
@@ -302,6 +305,9 @@ export function TypingSentence({
     if (url && request === wordRequestRef.current) wordClip.play(url);
   }
 
+  // Permission phoneVisual, on a phone: the replay and the settings go to the row above the keyboard,
+  // and the line above the sentence hears how much of it is typed.
+  const phoneLesson = usePhoneLesson(engine.typed.length / Math.max(1, sentence.en.length));
   const settingsRef = useRef<PronunciationButtonHandle>(null);
   const listen = useListenFromHere({
     enabled: listenFromHereOn,
@@ -419,7 +425,12 @@ export function TypingSentence({
         onChange={engine.handleChange}
         onPaste={engine.handlePaste}
         reducedMotion={reducedMotion}
-        textClassName={`${sizeClass} lesson-sentence`}
+        textClassName={cn(
+          sizeClass,
+          "lesson-sentence",
+          phoneLesson && phoneStyles.words,
+          phoneLesson && mode === "stories" && phoneStyles.serif,
+        )}
         textStyle={textStyle}
         onWordClick={enableWordClick ? (word) => void handleWordClick(word) : undefined}
         targetVocabularyIndices={targetVocabularyIndices}
@@ -513,9 +524,9 @@ export function TypingSentence({
           storyTimeRemainingLabel={storyTimeRemainingLabel}
           onGoBack={onGoBack}
           onGoForward={onGoForward}
+          className={phoneLesson ? "max-md:hidden" : undefined}
         />
-        <div className="relative mb-4 flex items-center justify-end gap-2">
-          {listenTag}
+        <ToolsRow tag={listenTag}>
           {/* autoPlay is gated on hasStarted — mobile only (see its own doc
               comment): a guest who hasn't tapped the "tap to start" overlay
               yet shouldn't hear the first sentence narrate itself before
@@ -535,7 +546,7 @@ export function TypingSentence({
             contentType="sentence"
             contentId={sentence.id}
           />
-        </div>
+        </ToolsRow>
         {/* Centers this group (word label through stats) within whatever
             leftover height sits below the header row above — mirrors the
             "normal" branch's identical wrapper further down this file. Kept
@@ -555,7 +566,7 @@ export function TypingSentence({
             keeps this group reading as one centered block, same as before
             the header was split out. */}
         <div className="lg:flex lg:flex-1 lg:flex-col lg:justify-center">
-          <div className="mb-1">
+          <div className={cn("mb-1", phoneLesson && phoneStyles.cue)}>
             <CurrentWordLabel word={currentWord} dir={dir} save={currentWordSave} />
           </div>
           {/* lg:text-[68px] (not clamp-scaled, unlike every other mode's
@@ -576,12 +587,15 @@ export function TypingSentence({
           )}
           <p
             data-own-dir=""
-            className="mt-6 text-xl text-[var(--lesson-subtitle)] select-none sm:text-2xl"
+            className={cn(
+              "mt-6 text-xl text-[var(--lesson-subtitle)] select-none sm:text-2xl",
+              phoneLesson && phoneStyles.meaning,
+            )}
             dir={dir}
           >
             {supportText}
           </p>
-          <div className="compact-hide">
+          <div className={cn("compact-hide", phoneLesson && "max-md:hidden")}>
             <div className="compact-hide">
               <TypingStats wpm={engine.wpm} accuracy={engine.accuracy} centered />
             </div>
@@ -603,13 +617,10 @@ export function TypingSentence({
           }}
         />
       )}
-      <div
-        className={cn(
-          "relative mb-4 flex items-center justify-end gap-2",
-          phoneUx && "max-md:mb-3 max-md:justify-start",
-        )}
+      <ToolsRow
+        tag={listenTag}
+        className={phoneUx ? "max-md:mb-3 max-md:justify-start" : undefined}
       >
-        {listenTag}
         {/* autoPlay gated on hasStarted — see the Stories branch's identical comment above. */}
         <LessonSettings
           ref={settingsRef}
@@ -626,7 +637,7 @@ export function TypingSentence({
           onAllAudioFailed={onAudioFailed}
           minimal={minimalTools}
         />
-      </div>
+      </ToolsRow>
       {/* The current-word translation now lives INSIDE this centered group,
           immediately before the sentence it belongs to — not as a sibling
           before the group (an earlier version tried that, top-anchored
@@ -640,7 +651,7 @@ export function TypingSentence({
           viewport height, not just the short ones this was ever actually
           tested against. */}
       <div className="lg:flex lg:flex-1 lg:flex-col lg:justify-center">
-        <div className="mb-1">
+        <div className={cn("mb-1", phoneLesson && phoneStyles.cue)}>
           <CurrentWordLabel word={currentWord} dir={dir} save={currentWordSave} />
         </div>
         {/* A fixed, smaller size below sm: (the illustration panel above is
@@ -658,13 +669,21 @@ export function TypingSentence({
         )}
         <p
           data-own-dir=""
-          className="mt-6 text-lg text-[var(--lesson-subtitle)] select-none"
+          className={cn(
+            "mt-6 text-lg text-[var(--lesson-subtitle)] select-none",
+            phoneLesson && phoneStyles.meaning,
+          )}
           dir={dir}
         >
           {supportText}
         </p>
         {belowTranslation}
-        <div className={phoneUx ? "md-compact-hide" : "compact-hide"}>
+        <div
+          className={cn(
+            phoneUx ? "md-compact-hide" : "compact-hide",
+            phoneLesson && "max-md:hidden",
+          )}
+        >
           <TypingStats wpm={engine.wpm} accuracy={engine.accuracy} centered phoneRow={phoneUx} />
         </div>
       </div>

@@ -302,6 +302,7 @@ export function TypingText({
         aria-hidden="true"
         dir="ltr"
         style={textStyle}
+        data-done={typed.length === target.length ? "" : undefined}
         className={cn("leading-tight font-semibold tracking-wide sm:leading-snug", textClassName)}
       >
         {tokenize(target).map((token, tokenIndex) => {
@@ -371,7 +372,9 @@ export function TypingText({
           return (
             <span
               key={`token-${tokenIndex}`}
+              data-word=""
               data-current-word={isCurrentWord ? "true" : undefined}
+              style={{ "--k": thisWordIndex } as CSSProperties}
               data-open-word={bubbleMode && isRevealed ? "true" : undefined}
               onClick={playWord}
               onDoubleClick={enableWordHighlight ? toggleHighlight : undefined}
@@ -494,6 +497,7 @@ export function TypingText({
       {showWordUnderline && (
         <motion.div
           aria-hidden="true"
+          data-typing-line=""
           className={cn(
             "pointer-events-none absolute top-0 left-0 h-[2px] rounded-full",
             bubbleMode ? "bg-muted-foreground/75" : "bg-muted-foreground/50",
@@ -516,6 +520,7 @@ export function TypingText({
       )}
       <motion.div
         aria-hidden="true"
+        data-typing-line=""
         className={cn(
           "pointer-events-none absolute top-0 left-0 rounded-full bg-[var(--lesson-underline)]",
           blanksOnly ? "h-[3px]" : "h-[5px]",

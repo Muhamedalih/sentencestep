@@ -429,3 +429,10 @@
   padding: 0 var(--pv-pad) 26px;
   color: var(--pv-ink);
 }
+/* Phone only. Written here, not as a `md:hidden` class: a module's `display` beats Tailwind's layer. */
+@media (min-width: 768px) {
+  .tabs.tabs[role="tablist"],
+  .name {
+    display: none;
+  }
+}

@@ -17,6 +17,9 @@ import type { PronunciationButtonHandle } from "@/components/learning/pronunciat
 import { ConversationBubble, StoryHeaderRow } from "@/components/learning/sentence-chrome";
 import { SentenceDiff } from "@/components/learning/sentence-diff";
 import { TapToStartOverlay } from "@/components/learning/typing-sentence";
+import { usePhoneLesson } from "@/components/phone-visual/lesson/context";
+import phoneStyles from "@/components/phone-visual/lesson/lesson.module.css";
+import { ToolsRow } from "@/components/phone-visual/lesson/tools-row";
 import { useLessonFontSettings } from "@/components/providers/lesson-font-settings-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
@@ -224,6 +227,8 @@ export function DictationSentence({
   onGoForward,
 }: DictationSentenceProps) {
   const { dir, t } = useLocale();
+  // Permission phoneVisual, on a phone: the replay and the settings are in the row above the keyboard.
+  const phoneLesson = usePhoneLesson();
   const reducedMotion = useReducedMotion() ?? false;
   /** typingHelpV2: on a phone the help bar is one tidy row (stars, Show the word, Give up). */
   const tidyHelp = useFeatures().rollouts.typingHelpV2;
@@ -740,7 +745,11 @@ export function DictationSentence({
       showBlanks={showWordBlanks}
       playIntro={playIntro && attempt === 0}
       reducedMotion={reducedMotion}
-      textClassName={TEXT_SIZE[mode]}
+      textClassName={cn(
+        TEXT_SIZE[mode],
+        phoneLesson && phoneStyles.hiddenWords,
+        phoneLesson && mode === "stories" && phoneStyles.serif,
+      )}
       textStyle={textStyle}
       rejection={letterMode ? rejection : null}
       peekWord={letterMode ? peekWord : null}
@@ -1132,12 +1141,10 @@ export function DictationSentence({
           storyTimeRemainingLabel={storyTimeRemainingLabel}
           onGoBack={onGoBack}
           onGoForward={onGoForward}
+          className={phoneLesson ? "max-md:hidden" : undefined}
         />
       )}
-      <div className="mb-4 flex items-center justify-end gap-2">
-        {streakChip}
-        {audioControls}
-      </div>
+      <ToolsRow tag={streakChip}>{audioControls}</ToolsRow>
       <div className="lg:flex lg:flex-1 lg:flex-col lg:justify-center">{body}</div>
     </div>
   );
