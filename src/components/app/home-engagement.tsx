@@ -8,7 +8,9 @@ import { GuestFeatureTeaser } from "@/components/app/guest-feature-teaser";
 import { EngagementStrip } from "@/components/app/engagement-strip";
 import { GuestTasksLine } from "@/components/home-cards/guest-tasks-line";
 import { useFeatures } from "@/components/providers/feature-provider";
+import { useQuietCalls } from "@/hooks/use-quiet-calls";
 import { fetchHomeEngagementAction } from "@/lib/features/home-engagement-actions";
+import { quietCall } from "@/lib/quiet-calls/quiet-call";
 import type { HomeEngagementData } from "@/lib/features/home-engagement";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { cn } from "@/lib/utils";
@@ -76,6 +78,7 @@ export function CardSkeleton({
  */
 export function HomeEngagement({ cards, className }: { cards?: boolean; className?: string }) {
   const { dailySession, quests, streakCalendar } = useFeatures();
+  const quiet = useQuietCalls();
   const anyEnabled = dailySession.enabled || quests.enabled || streakCalendar.enabled;
   // undefined = still loading; null = loaded but nothing to show.
   const [data, setData] = useState<HomeEngagementData | null | undefined>(undefined);
@@ -83,13 +86,16 @@ export function HomeEngagement({ cards, className }: { cards?: boolean; classNam
   useEffect(() => {
     if (!anyEnabled) return;
     let cancelled = false;
-    fetchHomeEngagementAction(todayLocalISODate())
+    (quiet
+      ? quietCall("homeEngagement", todayLocalISODate())
+      : fetchHomeEngagementAction(todayLocalISODate())
+    )
       .then((result) => !cancelled && setData(result))
       .catch(() => !cancelled && setData(null));
     return () => {
       cancelled = true;
     };
-  }, [anyEnabled]);
+  }, [anyEnabled, quiet]);
 
   return (
     <HomeEngagementFrame cards={cards} className={className}>

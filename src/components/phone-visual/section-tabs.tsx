@@ -16,6 +16,8 @@ import styles from "./ui.module.css";
 export type SectionTab =
   "stories" | "lessons" | "texts" | "series" | "road" | "topics" | "rules" | "drop";
 
+const WORDS_TABS_AFTER_MS = 900;
+
 function Tab({ href, active, children }: { href: string; active: boolean; children: ReactNode }) {
   const intent = useIntentPrefetch(href);
   return (
@@ -56,9 +58,15 @@ export function SectionTabs({ active }: { active: SectionTab }) {
               ? [{ key: "drop" as const, href: "/learn/word-drop", name: s.drop }]
               : []),
           ];
+  // A pair's other half is the likeliest next tap, so it is warmed at once. The words have four tabs, the
+  // rules the heaviest of all: theirs wait until the page itself is there, the rules last.
+  const pair = group.length === 2;
   useDeferredPrefetch(
-    group.filter((tab) => tab.key !== active).map((tab) => tab.href),
-    0,
+    group
+      .filter((tab) => tab.key !== active)
+      .sort((a, b) => Number(a.key === "rules") - Number(b.key === "rules"))
+      .map((tab) => tab.href),
+    pair ? 0 : WORDS_TABS_AFTER_MS,
   );
   return (
     <div

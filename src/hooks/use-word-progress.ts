@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
+import { useQuietCalls } from "@/hooks/use-quiet-calls";
+import { quietCall } from "@/lib/quiet-calls/quiet-call";
 import { fetchWordProgressAction, recordWordCompletionAction } from "@/lib/word-progress/actions";
 import { readWordProgress, recordWordCompletion } from "@/lib/word-progress/store";
 import { emptyWordProgressState } from "@/lib/word-progress/types";
@@ -22,9 +24,11 @@ function remember(userId: string, state: WordProgressState) {
   session = { userId, state };
 }
 
-function readFromServer(userId: string): Promise<WordProgressState> {
+const ask = (quiet: boolean) => (quiet ? quietCall("wordProgress") : fetchWordProgressAction());
+
+function readFromServer(userId: string, quiet = false): Promise<WordProgressState> {
   if (inflight?.userId === userId) return inflight.promise;
-  const promise = fetchWordProgressAction()
+  const promise = ask(quiet)
     .then((state) => {
       remember(userId, state);
       return state;
@@ -61,6 +65,7 @@ function sameIds(a: readonly string[], b: readonly string[]): boolean {
  */
 export function useWordProgress({ fromSession = false }: { fromSession?: boolean } = {}) {
   const userId = useAuthUserId();
+  const quiet = useQuietCalls();
   const cached = fromSession && userId && session?.userId === userId ? session.state : null;
   const [state, setState] = useState<WordProgressState>(cached ?? emptyWordProgressState);
   const [isLoaded, setIsLoaded] = useState(cached !== null);
@@ -72,7 +77,7 @@ export function useWordProgress({ fromSession = false }: { fromSession?: boolean
 
     async function load() {
       const next = userId
-        ? await (fromSession ? readFromServer(userId) : fetchWordProgressAction())
+        ? await (fromSession ? readFromServer(userId, quiet) : ask(quiet))
         : readWordProgress();
       if (userId && !fromSession) remember(userId, next);
       if (!cancelled) {
@@ -96,7 +101,7 @@ export function useWordProgress({ fromSession = false }: { fromSession?: boolean
     return () => {
       cancelled = true;
     };
-  }, [userId, fromSession]);
+  }, [userId, fromSession, quiet]);
 
   const markWordComplete = useCallback(
     (groupId: string, wordId: string) => {

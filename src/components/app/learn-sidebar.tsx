@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 import { LinkPendingMarker } from "@/components/app/link-pending-marker";
+import { useWide } from "@/components/core-1000/use-words-home";
 import { Logo } from "@/components/layout/logo";
 import { PhoneVisualBar, type PhoneBarTab } from "@/components/phone-visual/phone-bar";
 import { useFeatures } from "@/components/providers/feature-provider";
@@ -338,6 +339,7 @@ export function LearnSidebar({
   const showMore = MORE_ITEMS.length > 1;
   const phoneTabs = PHONE_ITEMS && !showMore ? [...PHONE_ITEMS, ...MORE_ITEMS] : PHONE_ITEMS;
 
+  const wide = useWide();
   // Every route this sidebar links to, present on every /learn/* page —
   // warmed in the background instead of through each Link's own default
   // prefetch (see this file's Links below, all `prefetch={false}`) so they
@@ -361,8 +363,6 @@ export function LearnSidebar({
         : active === "library" && showLibrary
           ? ["/learn/library", "/learn/library/novels"]
           : [];
-  useDeferredPrefetch(subNavHrefs, 0);
-  useDeferredPrefetch([...NAV_ITEMS, ...(PHONE_ITEMS ?? [])].map((item) => item.href));
   // Permission phoneVisual: the rules and Word Drop are tabs of the words, so they light that tab.
   const visualTabs: PhoneBarTab[] = [
     { key: "home", href: "/learn" },
@@ -371,6 +371,15 @@ export function LearnSidebar({
     { key: "stories", href: "/learn/stories" },
     ...(videoEnabled && !videoLocked ? [{ key: "video" as const, href: "/learn/video" }] : []),
   ];
+  // On a phone with that bar only its own tabs are warmed: the others are behind a tab of theirs, which warms
+  // them itself (SectionTabs), and a phone should not carry pages nobody asked for.
+  const phoneBarOnly = phoneVisual && !wide;
+  useDeferredPrefetch(phoneBarOnly ? [] : subNavHrefs, 0);
+  useDeferredPrefetch(
+    phoneBarOnly
+      ? visualTabs.map((tab) => tab.href)
+      : [...NAV_ITEMS, ...(PHONE_ITEMS ?? [])].map((item) => item.href),
+  );
   const visualActive: PhoneBarTab["key"] | null =
     active === "home" || active === "stories" || active === "video"
       ? active

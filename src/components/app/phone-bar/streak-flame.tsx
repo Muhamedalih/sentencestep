@@ -11,6 +11,7 @@ import type { WeekDot } from "@/components/streak-flame/streak-card-strings";
 import { fetchStreakCalendarAction } from "@/lib/features/calendar-actions";
 import type { StreakCalendarData } from "@/lib/features/calendar-actions";
 import { addDays } from "@/lib/features/streak-freeze";
+import { quietCall } from "@/lib/quiet-calls/quiet-call";
 import { liveStreakDays, todayLocalISODate } from "@/lib/progress/streak";
 import type { StreakState } from "@/lib/progress/types";
 import { cn } from "@/lib/utils";
@@ -28,7 +29,7 @@ export function StreakFlame({ streak }: { streak: StreakState | null }) {
   const { t, locale } = useLocale();
   const s = phoneBarStrings(locale);
   // Permission streakCard: the sheet is the pink streak card and the bar's flame is pink and burning.
-  const { streakCard: card, sparkIdentity: spark } = useFeatures().rollouts;
+  const { streakCard: card, sparkIdentity: spark, phoneVisual: quiet } = useFeatures().rollouts;
   const [open, setOpen] = useState(false);
   const [today, setToday] = useState<string | null>(null);
   const [week, setWeek] = useState<StreakCalendarData | null | undefined>(undefined);
@@ -39,10 +40,13 @@ export function StreakFlame({ streak }: { streak: StreakState | null }) {
 
   useEffect(() => {
     if (!open || !today || week !== undefined) return;
-    fetchStreakCalendarAction(addDays(today, -6), today, today)
+    (quiet
+      ? quietCall("streakCalendar", addDays(today, -6), today, today)
+      : fetchStreakCalendarAction(addDays(today, -6), today, today)
+    )
       .then((data) => setWeek(data))
       .catch(() => setWeek(null));
-  }, [open, today, week]);
+  }, [open, today, week, quiet]);
 
   useEffect(() => {
     if (!open) return;

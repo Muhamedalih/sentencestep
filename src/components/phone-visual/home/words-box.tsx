@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 
 import { say } from "@/components/core-1000/core-sheet";
@@ -10,19 +10,23 @@ import { useAttemptLog } from "@/components/core-1000/use-attempt-log";
 import { useCoreProgress } from "@/components/core-1000/use-core-progress";
 import { DESK_HREF } from "@/components/core-1000/use-words-home";
 import { useWordsRoad } from "@/components/core-1000/use-words-road";
-import { useAccountCoreFree } from "@/components/providers/auth-user-provider";
+import { useAccountCoreFree, useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useLocale } from "@/components/providers/locale-provider";
-import { loadHomeWordsAction } from "@/lib/core-1000/desk-actions";
+import { createDayMemory } from "@/lib/core-1000/day-memory";
 import type { HomeQuestion, HomeWords } from "@/lib/core-1000/desk-day";
 import { CORE, CORE_SET_SIZE, knownCoreWords, setHref, type CoreSet } from "@/lib/core-1000/model";
 import { learnedOnRoad, placeNow } from "@/lib/core-1000/one-road";
 import { phoneVisualStrings, type PhoneVisualStrings } from "@/lib/phone-visual/strings";
-import { recordBankWordAction } from "@/lib/word-bank/actions";
+import { todayLocalISODate } from "@/lib/progress/streak";
+import { quietCall } from "@/lib/quiet-calls/quiet-call";
 import type { WordGroupSummary } from "@/types/word-lists";
 
 import { PvIcon } from "../icons";
 import { pv } from "../ui";
 import styles from "./home.module.css";
+
+/** The box as this tab last read it, without the words answered since: Home opened again shows it at once. */
+const memory = createDayMemory<HomeWords>();
 
 /** How long a right answer stays before the next card; a wrong one stays until the learner says so. */
 const RIGHT_MS = 560;
@@ -73,15 +77,35 @@ export function PhoneWordsBox({
   // Undefined until the server answers; null when this learner has no review.
   const [day, setDay] = useState<HomeWords | null | undefined>(undefined);
   const [at, setAt] = useState(0);
+  const userId = useAuthUserId();
+  // Once a word was answered here, the read behind the box no longer changes it under the learner's finger.
+  const answered = useRef(false);
+  useLayoutEffect(() => {
+    if (userId) setDay(memory.read(userId, todayLocalISODate()));
+  }, [userId]);
   useEffect(() => {
     let live = true;
-    void loadHomeWordsAction()
-      .catch(() => null)
-      .then((found) => live && setDay(found));
+    void quietCall("homeWords")
+      .then((found) => {
+        if (answered.current) return;
+        if (userId) memory.keep(userId, todayLocalISODate(), found);
+        if (live) setDay(found);
+      })
+      // Nothing came back: what is already drawn stays, else the box shows the road alone.
+      .catch(() => live && setDay((was) => was ?? null));
     return () => {
       live = false;
     };
-  }, []);
+  }, [userId]);
+  const onAnswer = () => {
+    answered.current = true;
+    if (userId && day)
+      memory.keep(userId, todayLocalISODate(), {
+        ...day,
+        done: day.done + at + 1,
+        questions: day.questions.slice(at + 1),
+      });
+  };
 
   const loaded = isLoaded && day !== undefined;
   const question = day?.questions[at] ?? null;
@@ -103,6 +127,7 @@ export function PhoneWordsBox({
             key={question.id}
             question={question}
             todayISO={day.todayISO}
+            onAnswer={onAnswer}
             onNext={() => setAt((was) => was + 1)}
             s={s}
           />
@@ -154,11 +179,13 @@ function Head({
 function Question({
   question,
   todayISO,
+  onAnswer,
   onNext,
   s,
 }: {
   question: HomeQuestion;
   todayISO: string;
+  onAnswer: () => void;
   onNext: () => void;
   s: PhoneVisualStrings["box"];
 }) {
@@ -183,9 +210,10 @@ function Question({
     if (answer !== null) return;
     const ok = option === question.term;
     setAnswer(option);
+    onAnswer();
     note(ok, question.id, "meaning");
     // Only the meaning is asked here, not the spelling, so a right answer counts as a helped one.
-    void recordBankWordAction({
+    void quietCall("bankWord", {
       word: question.word,
       outcome: ok ? "assisted" : "missed",
       todayISO,
