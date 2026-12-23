@@ -261,21 +261,21 @@ const CSS = `
  .gf-np{position:relative;width:76px;height:58px;border-radius:13px;overflow:hidden}
  .gf-np>svg{width:100%;height:100%;display:block}
  .gf-nt{min-width:0}
- .gf-nt small{display:block;font-size:13.5px;font-weight:650;line-height:1.4;text-align:left}
- .gf-nt b{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:18px;font-weight:800;line-height:1.25}
+ .gf-nt small{display:block;font-size:13px;font-weight:650;line-height:1.35;text-align:left}
+ .gf-nt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:17px;font-weight:800;line-height:1.16}
  .gf-nx>svg{width:17px;height:17px;fill:currentColor;justify-self:center}
  .gf-hm{display:flex;flex:none;align-items:center;height:44px;padding:0 18px;font-size:14.5px;font-weight:650;color:#c7c7cc;text-decoration:none;background:none;border:0;cursor:pointer}
 }
 @media (max-width:379.98px){
  .gf-nx[data-pic]{grid-template-columns:62px minmax(0,1fr) 30px;gap:10px}
  .gf-np{width:62px;height:52px}
- .gf-nt b{font-size:16.5px}
+ .gf-nt b{font-size:16px}
 }
 @media (max-width:767.98px){
  .gf-ph .gf-h p{unicode-bidi:plaintext}
  .gf-ph .gf-ex{padding:8px 16px 14px}
- .gf-ph .gf-exh{min-height:44px}
- .gf-ph .gf-chips{margin-top:4px}
+ .gf-ph .gf-exh:has(.gf-pr){min-height:44px}
+ .gf-ph .gf-exh:has(.gf-pr)+.gf-chips{margin-top:4px}
 }
 @media (max-width:767.98px) and (max-height:820px){
  .gf-ph .gf-hero{height:186px}

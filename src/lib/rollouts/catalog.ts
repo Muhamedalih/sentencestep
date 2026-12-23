@@ -2041,7 +2041,8 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
   phoneVisual: {
     id: "phoneVisual",
     audience: "learner",
-    title: "Phone: the new look of every section (today's stage, the words road, one head and one card)",
+    title:
+      "Phone: the new look of every section (today's stage, the words road, one head and one card)",
     description:
       "On a phone the whole site takes the look of the approved mock-up. Home opens on today's stage: the episode's own drawing with the three tasks as stairs and one button, under it the words due for review, answered right there, then the level's series as a road. The bottom bar is Home, Words, Texts, Stories, Video (no «More»): the rules and Word Drop are tabs beside the words road, and «Contact us» is in the side menu. The words road stands on one grey ground, each part with its drawing on a round badge, the other stages folded into one row each, and a guide above the bar with today's plan and one start button. A word round has its buttons at the bottom and waits for a tap. Every section has the same head (the tabs are its title, then the levels with how much is done), «Up next» first, and one card with its name under the picture. A chosen series shows its seven episodes right under it, a rule shows its Arabic name and an example, the lesson has one calm row above the sentence and its tools above the keyboard, the finish button carries the next story's cover, and the profile opens with the learner's progress. Arabic text is set in Cairo.",
     notes: [

@@ -66,9 +66,9 @@
   font-weight: 600;
   opacity: 0.86;
 }
-.meta span + span::before {
-  margin: 0 7px;
-  content: "·";
+/* one under the other: side by side they would run over the drawing */
+.meta span + span {
+  display: block;
 }
 .stairs {
   position: absolute;
