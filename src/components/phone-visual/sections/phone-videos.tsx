@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import {
@@ -62,11 +62,14 @@ function twoColumns(cards: readonly VideoCardData[]): [VideoCardData[], VideoCar
 /** The videos on a phone (permission phoneVisual): the video to go on with, then the level's others. */
 export function PhoneVideos({
   cards,
+  finished,
   locale,
   canArrange,
 }: {
   /** Every video shown to this viewer, easiest level first, in the library's order inside a level. */
   cards: readonly VideoCardData[];
+  /** The ids the learner's account has as finished; what this browser remembers is added to them. */
+  finished: readonly string[];
   locale: SupportLocale | null;
   /** An Admin sets the order every viewer gets inside each level. */
   canArrange: boolean;
@@ -80,7 +83,7 @@ export function PhoneVideos({
   const [note, setNote] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
 
-  // What was opened and finished is this browser's own (see opened.ts and shadow.ts).
+  // What was opened is this browser's own (see opened.ts), and so is what a guest finished (see shadow.ts).
   useEffect(() => {
     try {
       setSeen({
@@ -96,7 +99,8 @@ export function PhoneVideos({
     }
   }, [cards]);
 
-  const isDone = (card: VideoCardData) => seen?.done.has(card.id) ?? false;
+  const own = useMemo(() => new Set(finished), [finished]);
+  const isDone = (card: VideoCardData) => own.has(card.id) || (seen?.done.has(card.id) ?? false);
   const shown = cards.filter((card) => picked === "all" || groupOf(card)?.key === picked);
   const resumed = seen?.opened
     .map((id) => shown.find((card) => card.id === id))

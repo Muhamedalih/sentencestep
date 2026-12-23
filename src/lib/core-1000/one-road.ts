@@ -1,7 +1,6 @@
 import {
   CORE,
   CORE_WORDS,
-  knownCoreWords,
   type CorePart,
   type CoreSet,
   type CoreStage,
@@ -29,7 +28,6 @@ export function boxOfStage(stage: number): RoadBox {
   return stage <= 4 ? 1 : stage <= 8 ? 2 : 3;
 }
 
-const CORE_IDS: ReadonlySet<string> = new Set(CORE_WORDS.map((word) => word.id));
 /** Core words by the topic word ids that are the same word (their twins). */
 const CORE_BY_TWIN: ReadonlyMap<string, CoreWord> = new Map(
   CORE_WORDS.flatMap((word) => word.twins.map((twin) => [twin, word] as const)),
@@ -243,14 +241,6 @@ export function partPlaces(
             : "open";
     return { set, state, locked: shut, fresh };
   });
-}
-
-/** The same number from a learner's finished words alone, for a page that does not carry the topics (the profile). */
-export function learnedOf(finished: readonly string[]): number {
-  const completed = new Set(finished);
-  return learnedOnRoad(completed, knownCoreWords(completed, 0), [
-    { wordIds: finished.filter((id) => !CORE_IDS.has(id)) },
-  ]);
 }
 
 /** The words a learner has learned on the road: core words studied, and topic words that are not one of them. */
