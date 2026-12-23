@@ -44,7 +44,7 @@ export interface DeskRoad {
 }
 
 /** The places of a part in road order: five sets, its grammar stops between them, its topics at the end. */
-function itemsOf({ places, stops, topics }: RoadPartPlan): DeskItem[] {
+export function itemsOf({ places, stops, topics }: RoadPartPlan): DeskItem[] {
   const items: DeskItem[] = [];
   for (const place of places) {
     items.push({ kind: "set", place });
@@ -56,12 +56,12 @@ function itemsOf({ places, stops, topics }: RoadPartPlan): DeskItem[] {
   return items;
 }
 
-const isNow = (item: DeskItem, at: { set: CoreSet | null; stop: PartStop | null }) =>
+export const isNow = (item: DeskItem, at: { set: CoreSet | null; stop: PartStop | null }) =>
   at.stop
     ? item.kind === "stop" && item.stop.topicId === at.stop.topicId && item.stop.n === at.stop.n
     : item.kind === "set" && item.place.set === at.set;
 
-function stateOf(item: DeskItem): DeskState {
+export function stateOf(item: DeskItem): DeskState {
   if (item.kind === "set") {
     const { state, locked } = item.place;
     return state === "done" || state === "skip" ? state : locked ? "lock" : "off";

@@ -69,8 +69,8 @@
   background: var(--pv-ink);
 }
 
-/* The head of a section: its tabs are its title. */
-.tabs {
+/* The head of a section: its tabs are its title. (Twice, to stand over the moving line's own rule.) */
+.tabs.tabs[role="tablist"] {
   position: sticky;
   top: 0;
   z-index: 30;

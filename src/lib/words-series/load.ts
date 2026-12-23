@@ -1,6 +1,7 @@
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { localizePassage } from "@/lib/passages/localize";
 import { fetchPassage, fetchPassageProgress } from "@/lib/passages/queries";
+import { PASSAGE_SERIES } from "@/lib/passages/series";
 import { viewerSeriesEpisodes } from "@/lib/passages/series-viewer";
 import type { PassageWord } from "@/lib/passages/types";
 import { seriesSpokenClips } from "@/lib/today/scene-word-clips";
@@ -22,6 +23,24 @@ export async function loadSeriesShelves(
     viewerSeriesEpisodes(),
   ]);
   return seriesShelves(progress, new Set(episodes.map((episode) => episode.id)), locale);
+}
+
+/** How many series this learner finished, of all the series they are shown (permission phoneVisual). */
+export async function countSeriesFinished(
+  userId: string,
+  locale: SupportLocale | null,
+): Promise<{ done: number; total: number }> {
+  const [shelves, episodes] = await Promise.all([
+    loadSeriesShelves(userId, locale),
+    viewerSeriesEpisodes(),
+  ]);
+  const shown = new Set(episodes.map((episode) => episode.id));
+  return {
+    done: shelves.filter((shelf) => shelf.finished.length >= shelf.total).length,
+    total: PASSAGE_SERIES.filter((series) =>
+      series.episodes.some((episode) => shown.has(episode.passageId)),
+    ).length,
+  };
 }
 
 export interface SeriesEpisodeWords {

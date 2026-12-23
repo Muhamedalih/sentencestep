@@ -157,6 +157,7 @@ const AR = {
           : `${arCount(n, "", "", "مواضيع", "موضوعاً")} بدأتها`,
     goOn: (name: string) => `تابع ${name}`,
     at: (name: string, n: number, of: number) => `${name}: ${n} من ${of}`,
+    mine: "كلماتي المحفوظة",
   },
   stories: {
     start: "ابدأ القصة",
@@ -368,6 +369,7 @@ const EN: PhoneVisualStrings = {
     started: (n) => `${plural(n, "topic")} started`,
     goOn: (name) => `Go on: ${name}`,
     at: (name, n, of) => `${name}: ${n} of ${of}`,
+    mine: "My saved words",
   },
   stories: {
     start: "Start the story",

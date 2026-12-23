@@ -13,6 +13,9 @@ import { WordsBanner } from "@/components/words/words-banner";
 import { SeriesWordsTab } from "@/components/words/series-words-tab";
 import { WordsReviewStrip } from "@/components/words/words-review-strip";
 import { WordsTopicGrid } from "@/components/words/words-topic-grid";
+import { SectionTabs } from "@/components/phone-visual/section-tabs";
+import { PhoneTopics } from "@/components/phone-visual/words/phone-topics";
+import { PhoneRoadSlot } from "@/components/phone-visual/words/road-slot";
 import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
 import { getWordsAccess } from "@/lib/core-1000/free-start";
@@ -33,13 +36,24 @@ import { getOwnStartingLevel } from "@/lib/level-test/own-level";
 import { stopExamplesByKey } from "@/lib/word-stops";
 import { loadMapWordStops } from "@/lib/word-stops/load";
 import { loadWordsMap } from "@/lib/words-map/load";
+import { countSeriesFinished } from "@/lib/words-series/load";
 import type { WordGroupSummary } from "@/types/word-lists";
 
 /**
- * The laptop's words page (permission wordsDesk): the road and its guide. Its own component, so the page's
- * other queries never wait for the learner's rules and access.
+ * The words road with its guide: the laptop's page (permission wordsDesk) and the phone's (phoneVisual). Its
+ * own component, so the page's other queries never wait for the learner's rules and access.
  */
-async function WordsDeskPage({ groups, series }: { groups: WordGroupSummary[]; series: boolean }) {
+async function WordsDeskPage({
+  groups,
+  series,
+  phone,
+  desk,
+}: {
+  groups: WordGroupSummary[];
+  series: boolean;
+  phone: boolean;
+  desk: boolean;
+}) {
   const user = await getCurrentUser();
   const ids = groups.map((group) => group.id);
   const [features, access, startingLevel] = await Promise.all([
@@ -51,16 +65,24 @@ async function WordsDeskPage({ groups, series }: { groups: WordGroupSummary[]; s
     user && features.rollouts.wordStops && features.rollouts.dailyRule
       ? await loadMapWordStops(user.id, ids)
       : null;
+  const props = {
+    groups,
+    isPremiumUser: access.premium,
+    wordStops: stops,
+    stopExamples: stops ? stopExamplesByKey(ids) : {},
+    freeView: access.adminView,
+    startingLevel,
+    series,
+  };
   return (
-    <WordsDeskSlot
-      groups={groups}
-      isPremiumUser={access.premium}
-      wordStops={stops}
-      stopExamples={stops ? stopExamplesByKey(ids) : {}}
-      freeView={access.adminView}
-      startingLevel={startingLevel}
-      series={series}
-    />
+    <>
+      {phone && <PhoneRoadSlot {...props} />}
+      {desk && (
+        <div className="hidden md:block">
+          <WordsDeskSlot {...props} />
+        </div>
+      )}
+    </>
   );
 }
 
@@ -101,9 +123,19 @@ export async function WordsHubPage({
   const todayISO = bankOpen ? await getLearnerToday() : "";
   // From md: up the page opens on the words road, and the topics have their own tab (permission wordsDesk).
   // The phone keeps the page below as it is: its road is on Home.
-  const desk = features.rollouts.wordsDesk && (await getLearnLanguage()) !== "de";
+  const english = (await getLearnLanguage()) !== "de";
+  const desk = features.rollouts.wordsDesk && english;
+  // Permission phoneVisual gives the phone the same two pages under its section tabs.
+  const phone = features.rollouts.phoneVisual && english;
   const deskRoad = desk && tab === "groups" && tabParam !== "topics" && tabParam !== "core";
-  const deskGroups = desk ? await getWordGroupSummaries(locale ?? undefined) : [];
+  const phoneRoad = phone && tab === "groups" && tabParam !== "topics" && tabParam !== "core";
+  const deskGroups = desk || phone ? await getWordGroupSummaries(locale ?? undefined) : [];
+  if (phoneRoad && deskRoad)
+    return (
+      <div className="w-full md:mx-auto md:max-w-7xl md:px-6 md:pt-5 md:pb-4">
+        <WordsDeskPage groups={deskGroups} series={available.series} phone desk />
+      </div>
+    );
 
   let body;
   if (tab === "map" && user) {
@@ -211,6 +243,50 @@ export async function WordsHubPage({
     );
   }
 
+  if (phone) {
+    const laptop = desk ? (
+      <DeskHeadSlot
+        active={tab === "series" ? "series" : tab === "groups" ? "groups" : null}
+        series={available.series}
+        groups={deskGroups}
+      />
+    ) : (
+      <WordsHubHeader active={tab} tabs={tabs} locale={locale} />
+    );
+    // The road and the topics have a page of their own on a phone; the other tabs keep theirs.
+    const own = tab === "groups";
+    return (
+      <>
+        {phoneRoad ? (
+          <WordsDeskPage groups={deskGroups} series={available.series} phone desk={false} />
+        ) : (
+          <SectionTabs active="topics" />
+        )}
+        {own && !phoneRoad && (
+          <div className="md:hidden">
+            <PhoneTopics
+              groups={
+                isAdminUser
+                  ? [...deskGroups, ...(await getDraftWordGroupSummaries(locale ?? undefined))]
+                  : deskGroups
+              }
+              isPremiumUser={premium}
+              initialLevel={await viewerChosenLevel()}
+              series={available.series && user ? await countSeriesFinished(user.id, locale) : null}
+              saved={bankOpen}
+            />
+          </div>
+        )}
+        <div
+          className={`mx-auto w-full max-w-7xl px-4 pt-4 pb-10 md:px-6 ${desk ? "md:pt-5" : "md:pt-6"} ${own ? "max-md:hidden" : ""}`}
+        >
+          <div className="hidden md:block">{laptop}</div>
+          {body}
+        </div>
+      </>
+    );
+  }
+
   if (desk) {
     const head = <WordsHubHeader active={tab} tabs={tabs} locale={locale} />;
     return deskRoad ? (
@@ -220,7 +296,7 @@ export async function WordsHubPage({
           {body}
         </div>
         <div className="hidden md:block">
-          <WordsDeskPage groups={deskGroups} series={available.series} />
+          <WordsDeskPage groups={deskGroups} series={available.series} phone={false} desk />
         </div>
       </div>
     ) : (
