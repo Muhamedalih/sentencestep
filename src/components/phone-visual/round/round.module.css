@@ -1,0 +1,346 @@
+/* A round of words on a phone (permission phoneVisual), with the approved mock-up's values
+   (reports/site-visual-mobile-v2-2026-12-23.html): one line on top, the word on its card, and the
+   answers as wide as the screen under it. */
+.head {
+  display: flex;
+  height: 60px;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 8px;
+}
+.leave {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--pv-ink);
+}
+.segments {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  gap: 4px;
+}
+.segments i {
+  position: relative;
+  height: 6px;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--pv-sf2);
+}
+.segments u {
+  position: absolute;
+  inset: 0;
+  background: var(--pv-gr);
+  transform-origin: 0 0;
+  transition: transform 0.3s var(--pv-ease);
+}
+.segments i[data-full] u {
+  background: var(--pv-ok);
+}
+.count {
+  color: var(--pv-sub);
+  font-size: 14.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.body {
+  container-type: inline-size;
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 0 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+}
+.card {
+  --pv-sub: #5d594e;
+  --pv-ink: #1b1a16;
+  --pv-iris: #4a57c9;
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  min-height: 216px;
+  max-height: 390px;
+  flex: 1 1 auto;
+  flex-direction: column;
+  margin: 4px 0 20px;
+  padding: 8px 8px 14px;
+  border-radius: 28px;
+  background: var(--pv-card);
+  color: var(--pv-ink);
+  box-shadow: 0 6px 0 -1px var(--pv-card-edge);
+}
+.eye {
+  display: grid;
+  flex: none;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+}
+.eye p {
+  color: var(--pv-sub);
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.eye small {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  opacity: 0.82;
+}
+.eye button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--pv-sub);
+}
+.eye button:disabled {
+  visibility: hidden;
+}
+.inner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+}
+.inner h1 {
+  direction: ltr;
+  font-size: min(52px, calc(94cqi / var(--ems, 5)));
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  white-space: nowrap;
+}
+.ipa {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  color: var(--pv-sub);
+  direction: ltr;
+  font-size: 16px;
+}
+.card:has(.picture) {
+  max-height: 520px;
+}
+.ipa .pos {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pv-sub);
+  font-size: 16px;
+  font-weight: 500;
+}
+.listen {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  margin: 4px 8px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(74, 87, 201, 0.11);
+  color: var(--pv-iris);
+}
+.listen[data-big],
+.big .listen {
+  width: 92px;
+  height: 92px;
+}
+.meaning {
+  margin-top: 16px;
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.definition {
+  margin-top: 4px;
+  color: var(--pv-sub);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.sentence {
+  max-width: 320px;
+  margin-top: 14px;
+  color: var(--pv-ink);
+  font:
+    600 20px/1.5 var(--font-quote),
+    Georgia,
+    serif;
+  text-wrap: balance;
+}
+.sentence b {
+  color: var(--pv-iris);
+  font-weight: 700;
+}
+.picture {
+  width: auto;
+  height: clamp(84px, calc(100svh - 640px), 190px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+.options {
+  display: grid;
+  flex: none;
+  gap: 12px;
+  margin-top: auto;
+}
+.options button {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border: 2px solid var(--pv-ln);
+  border-radius: 16px;
+  background: var(--pv-sf);
+  color: var(--pv-ink);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  transition: transform 0.12s;
+}
+.options[data-n="3"] button {
+  min-height: 74px;
+}
+.options button:active {
+  transform: scale(0.98);
+}
+.options button[data-s="right"] {
+  border-color: transparent;
+  background: var(--pv-ok);
+  color: #fff;
+}
+.options button[data-s="wrong"] {
+  border-color: var(--pv-bad);
+  color: var(--pv-sub);
+}
+.options button[data-s="other"] {
+  border-color: transparent;
+  opacity: 0.7;
+}
+.foot {
+  height: 54px;
+  flex: none;
+  margin-top: 14px;
+}
+.next {
+  flex: none;
+  margin-top: auto;
+}
+.under {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+}
+.body > .eye {
+  margin-top: 8px;
+}
+.match {
+  display: grid;
+  margin: auto 0 0;
+}
+.match button {
+  min-height: 72px;
+  border: 2px solid var(--pv-ln);
+  border-radius: 16px;
+  font-weight: 700;
+}
+.match button[aria-pressed="false"]:not([class*="success"], [class*="danger"]) {
+  background: var(--pv-sf);
+}
+/* the letters step: the boxes to fill, then the letters to tap */
+.under > [dir="ltr"] > button {
+  border-width: 2px;
+  border-radius: 14px;
+  color: var(--pv-ink);
+  font-weight: 750;
+}
+.under > [dir="ltr"]:first-child > button:not([aria-label]) {
+  border-color: var(--pv-dim);
+  background: transparent;
+}
+.under > [dir="ltr"]:last-child > button {
+  border-color: var(--pv-ln);
+  background: var(--pv-sf);
+}
+.typed {
+  color: var(--pv-sub);
+  font-size: 14.5px;
+}
+.typed bdi {
+  color: #b8402f;
+  font-weight: 700;
+  text-decoration: line-through;
+}
+.answer {
+  color: #1b5e3d;
+}
+.body :focus-visible,
+.head :focus-visible {
+  outline: 2.5px solid var(--pv-iris);
+  outline-offset: 2px;
+}
+@media (max-height: 719px) {
+  .options {
+    gap: 9px;
+  }
+  .options button,
+  .options[data-n="3"] button {
+    min-height: 54px;
+  }
+  .inner h1 {
+    font-size: min(38px, calc(94cqi / var(--ems, 5)));
+  }
+  .listen {
+    width: 44px;
+    height: 44px;
+    margin: 0 6px;
+  }
+  .sentence {
+    margin-top: 8px;
+    font-size: 18px;
+    line-height: 1.4;
+  }
+  .card {
+    margin-bottom: 14px;
+  }
+  .meaning {
+    margin-top: 10px;
+    font-size: 24px;
+  }
+  .picture {
+    display: none;
+  }
+}
+/* the phone's keyboard is open */
+:global(html[data-keyboard]) .card {
+  min-height: 0;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+}
+:global(html[data-keyboard]) .big .listen {
+  width: 64px;
+  height: 64px;
+}
+:global(html[data-keyboard]) .foot:empty {
+  display: none;
+}

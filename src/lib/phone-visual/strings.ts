@@ -148,6 +148,23 @@ const AR = {
     topicNote: "يعلّمك الكلمات التي لا تعرفها فقط، ولا يغيّر مكانك على الطريق.",
     extraWords: "أريد كلمات أكثر",
   },
+  round: {
+    steps: {
+      meet: "كلمة جديدة",
+      meaning: "ما معنى هذه الكلمة؟",
+      letters: "رتّب حروفها",
+      listen: "أي كلمة تسمع؟",
+      type: "اكتب ما تسمعه",
+      match: "صِل كل كلمة بمعناها",
+    },
+    gotIt: "فهمتها",
+    next: "التالي",
+    finish: "أنهِ الجولة",
+    back: "الشاشة السابقة",
+    forward: "الشاشة التالية",
+    youTyped: "كتبت:",
+    again: "تعود إليك هذه الكلمة بعد قليل.",
+  },
   topics: {
     started: (n: number) =>
       n === 1
@@ -364,6 +381,23 @@ const EN: PhoneVisualStrings = {
     topicNote:
       "It teaches only the words you do not know, and does not change your place on the road.",
     extraWords: "I want more words",
+  },
+  round: {
+    steps: {
+      meet: "A new word",
+      meaning: "What does this word mean?",
+      letters: "Put its letters in order",
+      listen: "Which word do you hear?",
+      type: "Type what you hear",
+      match: "Match each word with its meaning",
+    },
+    gotIt: "Got it",
+    next: "Next",
+    finish: "Finish the round",
+    back: "The screen before",
+    forward: "The next screen",
+    youTyped: "You typed:",
+    again: "This word comes back in a moment.",
   },
   topics: {
     started: (n) => `${plural(n, "topic")} started`,
