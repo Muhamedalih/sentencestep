@@ -16,12 +16,12 @@ import { MapIcon } from "@/components/home-maps/icons";
 import { useLocale } from "@/components/providers/locale-provider";
 import { TopicPicture } from "@/components/words/map/map-parts";
 import { DESK_WIDTH, deskBend, deskLanding } from "@/lib/core-1000/desk-layout";
-import { deskStrings } from "@/lib/core-1000/desk-strings";
 
 import type { DeskNode, DeskRoad, DeskStage } from "./desk-road";
 import { deskNode } from "./desk-road";
 import { Emblem } from "./emblem";
 import { Flame } from "./flame";
+import { useDeskStrings } from "../use-road-strings";
 import styles from "./desk.module.css";
 
 /** A drawing of 400 x 300 on the road: how large, and where its badge's middle comes. */
@@ -46,6 +46,7 @@ const StageView = memo(function StageView({
   stage,
   look,
   canJump,
+  canCheck,
   sel,
   fresh,
   onPick,
@@ -54,7 +55,10 @@ const StageView = memo(function StageView({
 }: {
   stage: DeskStage;
   look: StageLook;
+  /** The jump button stands at this stage. */
   canJump: boolean;
+  /** A stage counted by a test can be checked quickly (not with permission wordsJumps). */
+  canCheck: boolean;
   /** The chosen place, when it is on this stage. */
   sel: string | null;
   /** The stretch of road just walked. */
@@ -64,7 +68,7 @@ const StageView = memo(function StageView({
   onJump: (stage: number) => void;
 }) {
   const { locale } = useLocale();
-  const s = deskStrings(locale);
+  const s = useDeskStrings();
   const ar = locale === "ar";
   const dir = ar ? "rtl" : "ltr";
   const { n } = stage.plan.stage;
@@ -113,11 +117,11 @@ const StageView = memo(function StageView({
         <span dir={dir}>
           {ar ? stage.plan.stage.titleAr : stage.plan.stage.title} · {looks[look]}
         </span>
-        {look === "skip" ? (
+        {look === "skip" && canCheck ? (
           <button type="button" dir={dir} onClick={() => onCheck(n)}>
             {s.check}
           </button>
-        ) : look === "now" && canJump ? (
+        ) : canJump ? (
           <button type="button" dir={dir} onClick={() => onJump(n)}>
             {s.jump}
           </button>
@@ -176,7 +180,7 @@ function Place({
   onPick: (key: string) => void;
 }) {
   const { locale } = useLocale();
-  const s = deskStrings(locale);
+  const s = useDeskStrings();
   const ar = locale === "ar";
   const { item, state, spot } = node;
   const at = { left: spot.x, top: spot.y };
@@ -273,7 +277,9 @@ export function DeskMap({
   road,
   ready,
   lookOf,
-  canJump,
+  jumpAt,
+  canCheck = true,
+  ended = true,
   bubble,
   happy,
   sel,
@@ -288,7 +294,11 @@ export function DeskMap({
   /** The day is known, so the learner's place is final. */
   ready: boolean;
   lookOf: (stage: number) => StageLook;
-  canJump: boolean;
+  /** The stage with the jump button, if any. */
+  jumpAt: number | null;
+  canCheck?: boolean;
+  /** With no place of the learner's on it, the road is behind them (and not another level's). */
+  ended?: boolean;
   bubble: DeskBubble | null;
   happy: boolean;
   sel: string | null;
@@ -300,7 +310,7 @@ export function DeskMap({
   onSeen: (stage: number | null) => void;
 }) {
   const { locale } = useLocale();
-  const s = deskStrings(locale);
+  const s = useDeskStrings();
   const dir = locale === "ar" ? "rtl" : "ltr";
   const view = useRef<HTMLDivElement>(null);
   const flame = useRef<HTMLDivElement>(null);
@@ -327,8 +337,10 @@ export function DeskMap({
       const element = view.current;
       if (!element) return;
       const last = road.stages.at(-1)!;
+      // Another level is looked at: it opens at its beginning.
+      if (!now && !ended) return element.scrollTo({ top: 0 });
       const node = now ?? last.nodes.at(-1)!;
-      const stage = road.stages[node.part.part.stage - 1]!;
+      const stage = road.stages.find((one) => one.plan.stage.n === node.part.part.stage)!;
       const part = stage.box.parts[node.part.part.n - 1]!;
       const top = deskLanding(node.y, stage.top + part.y, node.part.part.n === 1);
       // In a lower window the place itself matters more than its part's sign.
@@ -338,7 +350,7 @@ export function DeskMap({
         behavior: smooth && !reduced() ? "smooth" : "auto",
       });
     },
-    [road, now, scale],
+    [road, now, scale, ended],
   );
 
   // It opens on the learner's place, and stays there while the window is fitted, until they look around.
@@ -355,7 +367,9 @@ export function DeskMap({
       },
       toStage: (n) => {
         touched.current = true;
-        view.current?.scrollTo({ top: (road.stages[n - 1]?.top ?? 0) * scale });
+        view.current?.scrollTo({
+          top: (road.stages.find((one) => one.plan.stage.n === n)?.top ?? 0) * scale,
+        });
       },
     }),
     [toMine, road, scale],
@@ -433,7 +447,8 @@ export function DeskMap({
                   key={n}
                   stage={stage}
                   look={lookOf(n)}
-                  canJump={canJump}
+                  canJump={n === jumpAt}
+                  canCheck={canCheck}
                   sel={mine(sel)}
                   fresh={mine(fresh)}
                   onPick={onPick}

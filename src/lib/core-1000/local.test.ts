@@ -24,6 +24,8 @@ test("two accounts on one phone never share a level, and the guest sees neither"
     celebrated: [],
     offeredRoad: false,
     offeredTest: false,
+    road: null,
+    failed: null,
   });
   assert.equal(readCoreLocal(null).passed, 0);
 });
@@ -52,4 +54,14 @@ test("easy and hard rounds are each account's own", () => {
   assert.equal(jumpOffer("b"), null);
   assert.equal(lastRoundHard("a", 4), false);
   assert.equal(lastRoundHard("b", 4), true);
+});
+
+test("a guest's place on the road and a failed jump read back the same", () => {
+  const road = { level: 2, before: 9, message: true, proven: [7], noticed: false };
+  writeCoreLocal(null, { road, failed: { stage: 5, words: 12 } });
+  assert.deepEqual(readCoreLocal(null).road, road);
+  assert.deepEqual(readCoreLocal(null).failed, { stage: 5, words: 12 });
+  writeCoreLocal(null, { failed: null });
+  assert.equal(readCoreLocal(null).failed, null);
+  assert.deepEqual(readCoreLocal(null).road, road);
 });

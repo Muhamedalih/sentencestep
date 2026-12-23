@@ -12,11 +12,11 @@ import { loadCoreWordClipsAction } from "@/lib/core-1000/audio-action";
 import { freeStrings } from "@/lib/core-1000/free-strings";
 import { setHref, type CorePart, type CoreWord } from "@/lib/core-1000/model";
 import type { RoadPlace } from "@/lib/core-1000/one-road";
-import { roadStrings } from "@/lib/core-1000/road-strings";
 import { wordsPathStrings } from "@/lib/home-maps/path-strings";
 
 import { say } from "./core-sheet";
 import type { FreeStart } from "./free-start";
+import { useFreeStrings, useRoadStrings } from "./use-road-strings";
 import styles from "./words-road.module.css";
 
 /** The old road's sheet (words-path.tsx) for a part of «الأساس»: its picture, a title and what is under it. */
@@ -148,8 +148,8 @@ export function SetSheet({
 }) {
   const { locale } = useLocale();
   const s = wordsPathStrings(locale);
-  const r = roadStrings(locale);
-  const f = freeStrings(locale);
+  const r = useRoadStrings();
+  const f = useFreeStrings();
   const ar = locale === "ar";
   const { set, state, locked } = place;
 
@@ -238,7 +238,7 @@ export function PartListSheet({
 }) {
   const { locale } = useLocale();
   const s = wordsPathStrings(locale);
-  const r = roadStrings(locale);
+  const r = useRoadStrings();
   const words = part.sets.flatMap((set) => set.words);
   return (
     <Sheet

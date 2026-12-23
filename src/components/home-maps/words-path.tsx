@@ -84,6 +84,7 @@ export function WindingTopic({
   currentPart,
   items,
   stopState,
+  first = FIRST,
   onPick,
 }: {
   group: WordGroupSummary;
@@ -92,6 +93,8 @@ export function WindingTopic({
   currentPart: number | null;
   items: MapItem[];
   stopState: (item: Extract<MapItem, { kind: "stop" }>) => StopState;
+  /** Where its first part stands under the banner. */
+  first?: number;
   onPick: (target: PathTarget) => void;
 }) {
   const { locale } = useLocale();
@@ -104,7 +107,7 @@ export function WindingTopic({
   const stopCount = items.filter((item) => item.kind === "stop").length;
   const support = group.supportTitle ?? (locale === "ar" ? group.titleAr : undefined);
 
-  let y = FIRST - GAP;
+  let y = first - GAP;
   const places = items.map((item, index) => {
     const now = item.kind === "part" && !locked && currentPart === parts[item.index]!.number;
     y += GAP + (now ? NOW_ROOM : 0);

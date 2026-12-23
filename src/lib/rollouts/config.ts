@@ -239,6 +239,7 @@ export function withRolloutDependencies(
       access.core1000 &&
       access.wordLadder,
     levelTest: access.levelTest && access.wordsOneRoad && access.core1000 && access.wordLadder,
+    wordsJumps: access.wordsJumps && access.wordsOneRoad && access.core1000 && access.wordLadder,
     wordsReview:
       access.wordsReview &&
       access.wordsOneRoad &&

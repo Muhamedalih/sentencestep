@@ -128,7 +128,7 @@ export function buildDeskRoad(
       });
     nodes.forEach((node, i) => {
       const next = nodes[i + 1] ?? null;
-      if (!next && stage.stage.n === plan.length) return;
+      if (!next && stage === plan.at(-1)) return;
       roads.push({
         key: node.key,
         d: deskRoad(node.spot, next?.spot ?? null),
@@ -146,6 +146,7 @@ export function buildDeskRoad(
 /** A place by its key. */
 export function deskNode(road: DeskRoad, key: string | null): DeskNode | null {
   if (!key) return null;
-  const stage = road.stages[Number(key.split("-")[0]) - 1];
+  const n = Number(key.split("-")[0]);
+  const stage = road.stages.find((one) => one.plan.stage.n === n);
   return stage?.nodes.find((node) => node.key === key) ?? null;
 }

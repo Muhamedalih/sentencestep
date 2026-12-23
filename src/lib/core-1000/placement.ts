@@ -59,6 +59,8 @@ function stagePool(stage: number, seed: string, avoid?: ReadonlySet<string>): Co
 /** The kind of word a meaning is, from its Arabic: a verb (يفعل), an adverb (…اً) or a name (the rest). */
 export function meaningKind(ar: string): "verb" | "adverb" | "name" {
   const first = ar.split(" ")[0]!;
+  // «يوم», «يومي» and «يسار» begin like a verb and are none.
+  if (/^(يوم|يومي|يسار)$/.test(first)) return "name";
   if (/^ي[\u0600-\u06FF]{2,}/.test(first) && !/ة$/.test(first)) return "verb";
   if (/اً$/.test(first)) return "adverb";
   return "name";

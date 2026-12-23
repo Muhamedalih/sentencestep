@@ -13,14 +13,18 @@ import {
   WIDTH,
   pct,
 } from "@/components/home-maps/words-path";
+import { useRoadStrings } from "./use-road-strings";
 import path from "@/components/home-maps/words-path.module.css";
+import { JumpIcon } from "@/components/road-jump/icons";
+import { HOP_ATTR } from "@/components/road-jump/leap";
+import { JumpSpot } from "@/components/road-jump/levels";
+import levels from "@/components/road-jump/levels.module.css";
 import { useLocale } from "@/components/providers/locale-provider";
 import { TopicPicture } from "@/components/words/map/map-parts";
 import { StagePartArt, stagePartTones } from "@/components/words/word-cover-scenes-stages";
 import { freeStrings } from "@/lib/core-1000/free-strings";
 import type { CorePart } from "@/lib/core-1000/model";
 import type { RoadPlace, RoadStop } from "@/lib/core-1000/one-road";
-import { roadStrings } from "@/lib/core-1000/road-strings";
 import { wordsPathStrings } from "@/lib/home-maps/path-strings";
 import type { WordGroupSummary } from "@/types/word-lists";
 
@@ -41,7 +45,26 @@ export interface PartTopic {
 type RoadItem =
   | { kind: "set"; place: RoadPlace }
   | { kind: "stop"; stop: PartStop; before: RoadPlace }
-  | { kind: "topic"; topic: PartTopic; before: RoadPlace };
+  | { kind: "topic"; topic: PartTopic; before: RoadPlace }
+  | { kind: "cup"; cup: StageCup; before: RoadPlace };
+
+/** The end of a stage (permission wordsJumps): how it was passed, in words. */
+export interface StageCup {
+  state: "done" | "skip" | "open";
+  title: string;
+  note: string;
+}
+
+/** A jumped stage keeps its own colour, whole, with two arrows and never a tick (permission wordsJumps). */
+const ownColours = (tone: string) => ({
+  "--wp-skip": `color-mix(in oklab, ${tone} 78%, #fff 4%)`,
+  "--wp-skip-edge": `color-mix(in oklab, ${tone} 48%, #07070a)`,
+  "--wp-skip-ink": "#fff",
+  "--wp-skip-road": `color-mix(in oklab, ${tone} 46%, var(--background))`,
+  "--wp-stop-skip": `color-mix(in oklab, ${tone} 26%, var(--background))`,
+  "--wp-stop-skip-edge": `color-mix(in oklab, ${tone} 78%, #fff 4%)`,
+  "--wp-stop-skip-ink": "var(--foreground)",
+});
 
 /**
  * One part of a stage on the phone's words road, drawn as a topic of the winding road is (words-path.tsx,
@@ -55,6 +78,8 @@ export function RoadPart({
   places,
   stops,
   topics,
+  jump,
+  cup,
   onSet,
   onList,
   onStop,
@@ -64,6 +89,10 @@ export function RoadPart({
   places: readonly RoadPlace[];
   stops: readonly PartStop[];
   topics: readonly PartTopic[];
+  /** Permission wordsJumps: its first set is where the learner may jump to. */
+  jump?: { label: string; onJump: () => void };
+  /** Permission wordsJumps, on a stage's last part. Null on the others; absent while it is closed. */
+  cup?: StageCup | null;
   onSet: (place: RoadPlace) => void;
   onList: () => void;
   onStop: (stop: PartStop) => void;
@@ -71,7 +100,7 @@ export function RoadPart({
 }) {
   const { locale } = useLocale();
   const s = wordsPathStrings(locale);
-  const r = roadStrings(locale);
+  const r = useRoadStrings();
   const ar = locale === "ar";
   const dir = ar ? "rtl" : "ltr";
 
@@ -83,13 +112,15 @@ export function RoadPart({
   }
   const end = places.at(-1)!;
   for (const topic of topics) items.push({ kind: "topic", topic, before: end });
+  if (cup) items.push({ kind: "cup", cup, before: end });
 
   let y = FIRST - GAP;
   const spots = items.map((item, index) => {
     // The learner's place has a bubble over it: more room, and more still right under the banner.
     const now = item.kind === "set" && item.place.state === "now";
-    y += GAP + (now ? (index === 0 ? 92 : NOW_ROOM) : 0);
-    return { x: WIDTH / 2 + SWAY[index % SWAY.length]!, y };
+    const room = now ? (index === 0 ? 92 : NOW_ROOM) : jump && index === 0 ? 80 : 0;
+    y += GAP + room;
+    return { x: WIDTH / 2 + (item.kind === "cup" ? 0 : SWAY[index % SWAY.length]!), y };
   });
   const height = (spots.at(-1)?.y ?? 0) + 62;
 
@@ -112,7 +143,12 @@ export function RoadPart({
   return (
     <section
       className={path.topic}
-      style={{ "--tc": tones.main } as CSSProperties}
+      style={
+        {
+          "--tc": tones.main,
+          ...(cup !== undefined ? ownColours(tones.main) : {}),
+        } as CSSProperties
+      }
       data-wr-part={`${part.stage}-${part.n}`}
     >
       <header
@@ -137,7 +173,7 @@ export function RoadPart({
             <bdi>{line}</bdi>
             {ar && <span dir="rtl"> · {part.titleAr}</span>}
           </small>
-          <span className={path.bar} data-skip={skipped ? "" : undefined}>
+          <span className={path.bar} data-skip={skipped && cup === undefined ? "" : undefined}>
             <i style={{ width: `${(known / places.length) * 100}%` }} />
           </span>
         </div>
@@ -228,6 +264,18 @@ export function RoadPart({
             );
           }
 
+          if (item.kind === "cup") {
+            const { state, title, note } = item.cup;
+            return (
+              <span key="cup">
+                <span className={levels.cup} data-state={state} style={at} {...{ [HOP_ATTR]: "" }}>
+                  <JumpIcon name="cup" size={36} />
+                </span>
+                {label(title, note, !ar)}
+              </span>
+            );
+          }
+
           if (item.kind === "topic") {
             const { group, title, state } = item.topic;
             const note =
@@ -262,6 +310,17 @@ export function RoadPart({
 
           const { place } = item;
           const { set, state } = place;
+          if (jump && index === 0)
+            return (
+              <JumpSpot
+                key={set.n}
+                left={pct(x)}
+                top={top}
+                tone={tones.main}
+                label={jump.label}
+                onJump={jump.onJump}
+              />
+            );
           return (
             <span key={set.n}>
               <button
@@ -274,6 +333,7 @@ export function RoadPart({
                   .map((word) => word.word)
                   .join(", ")}`}
                 onClick={() => onSet(place)}
+                {...{ [HOP_ATTR]: "" }}
                 {...(state === "now" ? { [NOW_ATTR]: String(set.n) } : {})}
               >
                 {state === "done" ? (

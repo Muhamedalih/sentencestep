@@ -20,6 +20,10 @@ export const CONFUSABLE: Readonly<Record<number, readonly string[]>> = {
     "run work",
     "turn move",
     "call ask",
+    "make work",
+    "bad wrong",
+    "good great",
+    "young small little",
   ],
   2: [
     "kid baby boy girl",
@@ -54,6 +58,11 @@ export const CONFUSABLE: Readonly<Record<number, readonly string[]>> = {
     "head face",
     "office company",
     "drive travel",
+    "decide choose",
+    "idea plan",
+    "laugh smile",
+    "arm hand",
+    "story news",
   ],
   4: [
     "beautiful nice kind",
@@ -77,6 +86,10 @@ export const CONFUSABLE: Readonly<Record<number, readonly string[]>> = {
     "trouble mistake",
     "sea beach",
     "safe careful",
+    "throw drop fall",
+    "luck lucky",
+    "wind air",
+    "animal dog cat bird fish",
   ],
   5: [
     "class lesson course subject",
@@ -106,6 +119,7 @@ export const CONFUSABLE: Readonly<Record<number, readonly string[]>> = {
     "blanket towel",
     "glass mirror",
     "invite order",
+    "teach study practice",
   ],
   6: [
     "vacation weekend trip",
@@ -196,6 +210,7 @@ export const CONFUSABLE: Readonly<Record<number, readonly string[]>> = {
     "death funeral",
     "born birth",
     "trust respect",
+    "illness fever cough",
   ],
   9: [
     "maybe perhaps probably almost",
@@ -266,6 +281,7 @@ export const CONFUSABLE: Readonly<Record<number, readonly string[]>> = {
     "surprising sudden impressive interesting significant",
     "constant permanent",
     "global international national foreign domestic",
+    "policy political",
   ],
 };
 

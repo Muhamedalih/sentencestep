@@ -6,15 +6,19 @@ import { MapIcon } from "@/components/home-maps/icons";
 import mapStyles from "@/components/home-maps/home-maps.module.css";
 import path from "@/components/home-maps/words-path.module.css";
 import { useLocale } from "@/components/providers/locale-provider";
+import { LevelInfo, LevelTabs, WithLevels } from "@/components/road-jump/levels";
+import type { RoadJumps } from "@/components/road-jump/use-road-jumps";
 import { stagePartTones } from "@/components/words/word-cover-scenes-stages";
 import { CORE, type CoreSet } from "@/lib/core-1000/model";
 import { BOX_STAGES, boxOfStage, type RoadBox, type RoadPlace } from "@/lib/core-1000/one-road";
-import { roadStrings } from "@/lib/core-1000/road-strings";
 import { wordsPathStrings } from "@/lib/home-maps/path-strings";
 import { homeMapsStrings } from "@/lib/home-maps/strings";
 import { cefrLevelCode } from "@/lib/levels";
+import { stagesBefore } from "@/lib/road-jump/place";
+import { jumpStrings } from "@/lib/road-jump/strings";
 
 import { useRoadView } from "./use-road-view";
+import { useRoadStrings } from "./use-road-strings";
 import "./words-road-pin.css";
 import styles from "./words-road.module.css";
 
@@ -37,6 +41,9 @@ export function RoadTop({
   learned,
   setsDone,
   parts,
+  passed,
+  jumps,
+  after,
   more,
   onStart,
   registerToMine,
@@ -47,6 +54,12 @@ export function RoadTop({
   learned: number;
   setsDone: number;
   parts: readonly TopPart[];
+  /** Stages counted for the learner. */
+  passed: number;
+  /** Permission wordsJumps: the three levels stand on top, and no menu opens. */
+  jumps: RoadJumps;
+  /** The topic to go on with after the stages. */
+  after: string | null;
   /** The last rows of the level menu. */
   more: (close: () => void) => ReactNode;
   onStart: () => void;
@@ -54,13 +67,19 @@ export function RoadTop({
 }) {
   const { locale } = useLocale();
   const s = homeMapsStrings(locale);
-  const r = roadStrings(locale);
+  const r = useRoadStrings();
   const p = wordsPathStrings(locale);
   const ar = locale === "ar";
   const dir = ar ? "rtl" : "ltr";
   const top = useRef<HTMLDivElement>(null);
-  const place = mine ? `${mine.stage}-${mine.part}-${mine.n}` : "end";
-  const { slim, away, part: seenKey, toMine } = useRoadView(root, top, place);
+  const elsewhere = jumps.open && jumps.view !== jumps.own;
+  const place = elsewhere
+    ? `level-${jumps.view}`
+    : mine
+      ? `${mine.stage}-${mine.part}-${mine.n}`
+      : "end";
+  const { slim, away, part: seenKey, toMine } = useRoadView(root, top, place, elsewhere);
+  const j = jumpStrings(locale);
   const [menu, setMenu] = useState(false);
   useEffect(() => registerToMine(toMine), [registerToMine, toMine]);
   useEffect(() => {
@@ -78,6 +97,9 @@ export function RoadTop({
     return ar ? one.titleAr : one.title;
   };
 
+  // Jumped over inside the learner's own level: what they chose to start from is not a jump.
+  const jumped = jumps.open ? Math.max(0, passed - stagesBefore(own)) * 100 : 0;
+
   const books = parts
     .map((one) => ({
       ...one,
@@ -86,7 +108,10 @@ export function RoadTop({
     .filter((one) => one.ratio > 0)
     .slice(-6);
 
-  const seen = parts.find((one) => `${one.stage}-${one.part}` === seenKey) ?? parts[0]!;
+  const seen =
+    parts.find((one) => `${one.stage}-${one.part}` === seenKey) ??
+    parts.find((one) => !jumps.open || boxOfStage(one.stage) === jumps.view)!;
+  const seenAfter = seenKey === "after";
   const known = seen.places.every((spot) => spot.state === "done" || spot.state === "skip");
   const seenState = known
     ? seen.places.some((spot) => spot.state === "skip")
@@ -109,75 +134,112 @@ export function RoadTop({
     });
   };
 
-  const chip = (box: RoadBox) => (
-    <button
-      type="button"
-      className={mapStyles.duoChip}
-      aria-haspopup="true"
-      aria-expanded={menu}
-      aria-label={`${s.pickLevel}: ${cefrLevelCode(box)}`}
-      onClick={() => setMenu((was) => !was)}
-    >
-      {cefrLevelCode(box)}
-      <MapIcon name="down" size={12} />
-    </button>
-  );
+  const chip = (box: RoadBox) =>
+    jumps.open ? (
+      <b className={`${mapStyles.duoChip} ${styles.level}`}>{cefrLevelCode(box)}</b>
+    ) : (
+      <button
+        type="button"
+        className={mapStyles.duoChip}
+        aria-haspopup="true"
+        aria-expanded={menu}
+        aria-label={`${s.pickLevel}: ${cefrLevelCode(box)}`}
+        onClick={() => setMenu((was) => !was)}
+      >
+        {cefrLevelCode(box)}
+        <MapIcon name="down" size={12} />
+      </button>
+    );
 
   return (
     <>
       <div ref={top} className={styles.top} data-slim={slim ? "" : undefined}>
-        <section className={`${mapStyles.duo} ${styles.box}`} data-tone="words" dir={dir}>
-          <span className={mapStyles.duoShelf} aria-hidden="true">
-            {books.map((one) => (
-              <i
-                key={`${one.stage}-${one.part}`}
-                style={{
-                  background: stagePartTones(one.stage, one.part).main,
-                  height: Math.round(52 + 34 * one.ratio),
-                }}
-              />
-            ))}
-          </span>
-          <div className={mapStyles.duoRow}>
-            <div className={mapStyles.duoText}>
-              <div className={`${mapStyles.duoEye} ${styles.eye}`}>
-                {chip(own)}
-                <span>{r.stageOf(stageN, CORE.length)}</span>
-              </div>
-              <b className={mapStyles.duoTitle}>
-                {!mine
-                  ? r.allLearned
-                  : learned > 0
-                    ? `${learned} ${s.learned(learned)}`
-                    : r.startFirst}
-              </b>
-              <span className={mapStyles.duoSub}>
-                {[
-                  setsDone > 0 ? s.parts(setsDone) : "",
-                  mine && minePart ? s.nextPart(mine.n, partName(mine.stage, mine.part)) : "",
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+        <div className={styles.full}>
+          {jumps.open && (
+            <LevelTabs
+              view={jumps.view}
+              own={jumps.own}
+              finished={jumps.finished}
+              onPick={(box) => (box === jumps.view && !elsewhere ? toMine() : jumps.setView(box))}
+            />
+          )}
+          {elsewhere ? (
+            <LevelInfo
+              view={jumps.view}
+              own={jumps.own}
+              oneStageLeft={jumps.oneStageLeft}
+              onJump={jumps.jumpLevel}
+            />
+          ) : (
+            <section className={mapStyles.duo} data-tone="words" dir={dir}>
+              <span className={mapStyles.duoShelf} aria-hidden="true">
+                {books.map((one) => (
+                  <i
+                    key={`${one.stage}-${one.part}`}
+                    style={{
+                      background: stagePartTones(one.stage, one.part).main,
+                      height: Math.round(52 + 34 * one.ratio),
+                    }}
+                  />
+                ))}
               </span>
-            </div>
-            {mine && (
-              <button
-                type="button"
-                className={mapStyles.duoGo}
-                aria-label={p.startPart(mine.n)}
-                onClick={onStart}
-              >
-                <MapIcon name="book" size={24} />
-              </button>
-            )}
-          </div>
-        </section>
+              <div className={mapStyles.duoRow}>
+                <div className={mapStyles.duoText}>
+                  <div className={`${mapStyles.duoEye} ${styles.eye}`}>
+                    {!jumps.open && chip(own)}
+                    <span>
+                      {!jumps.open
+                        ? r.stageOf(stageN, CORE.length)
+                        : mine
+                          ? `${r.stageOf(stageN, CORE.length)} · ${ar ? CORE[stageN - 1]!.titleAr : CORE[stageN - 1]!.title}`
+                          : j.topics}
+                    </span>
+                  </div>
+                  <b className={mapStyles.duoTitle}>
+                    {!mine && !jumps.open
+                      ? r.allLearned
+                      : learned > 0
+                        ? `${learned} ${s.learned(learned)}`
+                        : jumped > 0
+                          ? j.jumped(jumped)
+                          : r.startFirst}
+                  </b>
+                  <span className={mapStyles.duoSub}>
+                    {[
+                      setsDone > 0 ? s.parts(setsDone) : "",
+                      mine && minePart
+                        ? s.nextPart(mine.n, partName(mine.stage, mine.part))
+                        : after
+                          ? j.nextTopic(after)
+                          : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                </div>
+                {(mine || after) && (
+                  <button
+                    type="button"
+                    className={mapStyles.duoGo}
+                    aria-label={mine ? p.startPart(mine.n) : j.nextTopic(after!)}
+                    onClick={onStart}
+                  >
+                    <MapIcon name="book" size={24} />
+                  </button>
+                )}
+              </div>
+            </section>
+          )}
+          {jumps.notice}
+        </div>
         <div className={styles.slim} dir={dir} aria-hidden={!slim}>
           {chip(boxOfStage(seen.stage))}
           <span>
-            {r.stage(seen.stage)} · {partName(seen.stage, seen.part)}
+            {seenAfter
+              ? j.afterTitle
+              : `${r.stage(seen.stage)} · ${partName(seen.stage, seen.part)}`}
           </span>
-          <small>{seenState}</small>
+          <small>{seenAfter ? j.topics : seenState}</small>
         </div>
         {menu && (
           <>
@@ -199,7 +261,18 @@ export function RoadTop({
           </>
         )}
       </div>
-      {mine && away && (
+      {elsewhere && (
+        <button
+          type="button"
+          className={`${path.jump} ${styles.jump}`}
+          dir={dir}
+          data-back-to-mine=""
+          onClick={() => jumps.setView(jumps.own)}
+        >
+          <WithLevels text={j.backTo(cefrLevelCode(jumps.own))} />
+        </button>
+      )}
+      {mine && away && !elsewhere && (
         <button type="button" className={`${path.jump} ${styles.jump}`} dir={dir} onClick={toMine}>
           {away === "up" ? "↑" : "↓"} {p.jump(mine.n)}
         </button>

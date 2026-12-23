@@ -7,7 +7,6 @@ import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import { useLocale } from "@/components/providers/locale-provider";
 import { CORE_TWIN_TOPICS } from "@/data/word-lists/core-1000-map";
 import { loadCoreWordClipsAction } from "@/lib/core-1000/audio-action";
-import { freeStrings } from "@/lib/core-1000/free-strings";
 import {
   fromTopic,
   setHref,
@@ -15,10 +14,10 @@ import {
   type CorePart,
   type CoreSetView,
 } from "@/lib/core-1000/model";
-import { coreStrings } from "@/lib/core-1000/strings";
 
 import type { FreeStart } from "./free-start";
 import { useCoreMeanings } from "./use-core-meanings";
+import { useCoreStrings, useFreeStrings } from "./use-road-strings";
 import styles from "./core.module.css";
 
 export function say(word: string, url: string | undefined) {
@@ -53,8 +52,8 @@ export function CoreSheet({
   onClose: () => void;
 }) {
   const { locale } = useLocale();
-  const s = coreStrings(locale);
-  const f = freeStrings(locale);
+  const s = useCoreStrings();
+  const f = useFreeStrings();
   const ar = locale === "ar";
   const { ready, meaningOf, dir } = useCoreMeanings();
   const close = useRef<HTMLButtonElement>(null);
