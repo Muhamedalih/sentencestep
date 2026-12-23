@@ -76,6 +76,7 @@ export function SessionFinish({
         : (props.extraLabel ??
           copy.extraLesson.replace("{time}", formatMinuteCount(copy, locale, props.extraMinutes))),
       href: extra.href,
+      lockedTitle: extra.locked ? extra.title : undefined,
     });
   }
   actions.push({ id: "finish", label: copy.finish, href: "/learn" });
@@ -254,6 +255,7 @@ export function SessionFinish({
                   id: action.id,
                   label: action.label,
                   href: action.href,
+                  lockedTitle: action.lockedTitle,
                   onClick: () =>
                     onAction?.(
                       action.id === "extra"

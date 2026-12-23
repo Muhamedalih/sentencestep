@@ -92,6 +92,9 @@ export function SubscribePlanRows({
                   -{plan.savingsPercent}%
                 </span>
               )}
+              {plan.was && (
+                <span className="text-xs text-[#a3a3b3] line-through">{plan.was.price}</span>
+              )}
               <span className="text-xl font-bold">{plan.price}</span>
             </span>
           </button>

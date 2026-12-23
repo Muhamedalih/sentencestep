@@ -14,6 +14,7 @@ import { SparkPaths } from "@/components/spark/spark-shape";
 
 import { EMBLEMS, type Emblem, type EmblemKind } from "./emblems";
 import { glowStrings } from "./strings";
+import { lockedPress } from "@/lib/billing/locked-press";
 
 /*
  * «لحظة التوهّج» (permission glowFinish): one finish page for every section, the approved mock-up
@@ -59,6 +60,8 @@ export interface GlowWord {
 export interface GlowAction {
   label: string;
   href?: string;
+  /** `href` is behind Premium: pressing it opens the subscribe pop-up, naming this title. */
+  lockedTitle?: string;
   onClick?: () => void;
 }
 
@@ -417,7 +420,14 @@ function ActionLink({
   };
   if (action.href) {
     return (
-      <Link href={action.href} className={className} onClick={click} aria-label={ariaLabel}>
+      <Link
+        href={action.href}
+        {...lockedPress(action.lockedTitle !== undefined, action.href, action.lockedTitle)}
+        data-upgrade-counts=""
+        className={className}
+        onClick={click}
+        aria-label={ariaLabel}
+      >
         {children}
       </Link>
     );

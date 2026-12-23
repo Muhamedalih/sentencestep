@@ -8,11 +8,12 @@ import { HybridWall } from "@/components/hybrid/hybrid-wall";
 import { LessonIllustration } from "@/components/learning/lesson-illustration";
 import { PremiumLocked } from "@/components/learning/premium-locked";
 import { ReportProblemButton } from "@/components/app/report-problem-button";
-import { trackPaywallViewed } from "@/lib/analytics/paywall";
+import { LockedOffer } from "@/components/billing/locked-offer";
 import { getFromMonthlyPrice } from "@/lib/billing/from-price";
 import { getGateLean } from "@/lib/billing/gate-lean-queries";
 import { getGatePay } from "@/lib/billing/gate-pay";
 import { getGateProgress } from "@/lib/billing/gate-progress";
+import { getLockOffer } from "@/lib/billing/lock-offer";
 import { getGateFigures } from "@/lib/stats/gate-figures";
 import { isAdmin } from "@/lib/admin/access";
 import { isGermanOpen, isGermanZeroOpen } from "@/lib/learn-language-server";
@@ -229,8 +230,27 @@ export default async function LessonPage({
   const tasteOpen = Boolean(taste?.picks.storyIsTaste && taste.picks.story?.id === unit.id);
   const canAccess = openForViewer || tasteOpen;
   if (!canAccess) {
-    // The view is counted in the same parallel batch as the lock's price and
-    // figures, so recording it costs no extra wait.
+    // The same offer as the pop-up a press on the locked card opens (permission subscribePopupV2).
+    const offer = await getLockOffer(`/learn/${mode}/${unit.id}`, {
+      kind: "lesson",
+      mode,
+      lessonId: unit.id,
+    });
+    if (offer) {
+      return (
+        <div className="lesson-shell bg-background text-foreground min-h-svh">
+          <div className="mx-auto flex min-h-svh max-w-5xl flex-col justify-center px-4 py-8 sm:px-6">
+            <LockedOffer
+              data={offer}
+              kind="lesson"
+              title={unit.title}
+              backHref={`/learn/${mode}`}
+            />
+          </div>
+          {reportProblemButton}
+        </div>
+      );
+    }
     const [fromPrice, figures, pay, progress, lean, storyStats] = await Promise.all([
       getFromMonthlyPrice(),
       getGateFigures(locale),
@@ -240,7 +260,6 @@ export default async function LessonPage({
       hybrid && mode === "stories"
         ? fetchLessonSentenceStats([unit.id])
         : Promise.resolve(new Map<string, { sentences: number; words: number }>()),
-      trackPaywallViewed({ kind: "lesson", mode, lessonId: unit.id }),
     ]);
     const counts = storyStats.get(unit.id);
     const storyMinutes = estimateStoryMinutes({

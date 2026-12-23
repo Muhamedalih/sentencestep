@@ -6,12 +6,12 @@ import { UpgradeModal, startUpgradeModalLoad } from "@/components/billing/upgrad
 import type { UpgradeModalRequest } from "@/components/billing/upgrade-modal";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { safeLessonPath } from "@/lib/billing/after-payment";
-import type { UpgradeModalData } from "@/lib/billing/upgrade-modal-actions";
-
-/** A locked card carries the lesson page it stands for in this attribute (see the lock cards of the lists). */
-export const UPGRADE_NEXT_ATTRIBUTE = "data-upgrade-next";
-/** ...and its title in this one, which the pop-up shows at the top («you pressed: …»). */
-export const UPGRADE_TITLE_ATTRIBUTE = "data-upgrade-title";
+import {
+  UPGRADE_COUNTS_ATTRIBUTE,
+  UPGRADE_NEXT_ATTRIBUTE,
+  UPGRADE_TITLE_ATTRIBUTE,
+} from "@/lib/billing/locked-press";
+import type { UpgradeModalData } from "@/lib/billing/upgrade-modal-data";
 
 /** A link to the plans page that must stay a plain link (a payment report, a preview of the in-app strip). */
 function keepsPage(url: URL): boolean {
@@ -140,7 +140,9 @@ export function UpgradeModalHost() {
       const request = requestFor(event.target instanceof Element ? event.target : null);
       if (!request) return;
       event.preventDefault();
-      event.stopPropagation();
+      const own =
+        event.target instanceof Element && event.target.closest(`[${UPGRADE_COUNTS_ATTRIBUTE}]`);
+      if (!own) event.stopPropagation();
       const ready = prefetched.current;
       prefetched.current = null;
       const data =

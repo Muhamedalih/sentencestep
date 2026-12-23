@@ -408,6 +408,7 @@ function FixYourMistakesComplete({
             ? {
                 label: nextLessonLocked ? t.lesson.nextLessonPremium : t.lesson.nextLesson,
                 href: `/learn/${nextLesson.mode}/${nextLesson.id}`,
+                lockedTitle: nextLessonLocked ? nextLesson.title : undefined,
               }
             : { label: t.mistakes.learningHome, href: "/learn" }
         }
@@ -491,6 +492,7 @@ function FixYourMistakesComplete({
             icon={nextLessonLocked ? Lock : ArrowRight}
             label={nextLessonLocked ? t.lesson.nextLessonPremium : t.lesson.nextLesson}
             href={`/learn/${nextLesson.mode}/${nextLesson.id}`}
+            lockedTitle={nextLessonLocked ? nextLesson.title : undefined}
             theme={theme}
             reducedMotion={Boolean(reducedMotion)}
           />

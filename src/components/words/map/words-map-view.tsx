@@ -8,6 +8,7 @@ import { TopicPicture, ProgressRing } from "@/components/words/map/map-parts";
 import { coverTones } from "@/components/words/word-cover-art";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
+import { lockedPress } from "@/lib/billing/locked-press";
 import { difficultyForLevel, tierLabel, tierSupportLabel } from "@/lib/levels";
 import { cn } from "@/lib/utils";
 import type { MapTopic, WordsMapData } from "@/lib/words-map/load";
@@ -364,6 +365,7 @@ function Board({
               href={
                 locked ? `/learn/word-lists/${topic.id}` : topicHref(topic, rollouts.wordLadder)
               }
+              {...lockedPress(locked, `/learn/word-lists/${topic.id}`, topic.title)}
               prefetch={false}
               aria-label={topic.title}
               className="focus-visible:ring-ring focus-visible:ring-offset-background group relative z-10 flex flex-col items-center rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-offset-2"

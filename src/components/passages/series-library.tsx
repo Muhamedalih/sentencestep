@@ -12,6 +12,7 @@ import { SeriesIntro } from "@/components/passages/series-intro";
 import type { SeriesPreview } from "@/components/passages/series-stage-props";
 import { useAccountLevel } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
+import { lockedPress } from "@/lib/billing/locked-press";
 import { cefrReading } from "@/lib/level-test/reading";
 import { useLocale } from "@/components/providers/locale-provider";
 import { EPISODE_CROPS, SERIES_ART } from "@/lib/passages/series-art";
@@ -251,6 +252,7 @@ export function SeriesLibrary({
                     passage={passage}
                     number={number}
                     stateClass={styles[state]!}
+                    locked={!opensAll && !passage.isFree}
                     open={openEpisode === passage.id}
                     onToggle={() =>
                       setOpenEpisode((current) => (current === passage.id ? null : passage.id))
@@ -263,6 +265,11 @@ export function SeriesLibrary({
                 <li key={passage.id}>
                   <Link
                     href={`/learn/passages/${passage.id}`}
+                    {...lockedPress(
+                      !opensAll && !passage.isFree,
+                      `/learn/passages/${passage.id}`,
+                      passage.title,
+                    )}
                     aria-label={`Episode ${number}: ${passage.title}`}
                     className={cn(styles.ep, styles[state])}
                   >

@@ -107,6 +107,7 @@ export function PhoneStories({
                       : all.stories.start
               }
               href={`/learn/stories/${next.id}`}
+              upgradeTitle={opens(next) ? undefined : next.title}
             />
           )
         )}
@@ -117,6 +118,7 @@ export function PhoneStories({
               <PvCard
                 key={lesson.id}
                 href={`/learn/stories/${lesson.id}`}
+                upgradeTitle={opens(lesson) ? undefined : lesson.title}
                 picture={art(lesson).picture}
                 title={lesson.title}
                 sub={lesson.supportTitle}

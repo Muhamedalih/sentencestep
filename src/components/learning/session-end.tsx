@@ -9,6 +9,7 @@ import { ReturnPlanBody } from "@/components/learning/return-card";
 import type { ReturnPlan } from "@/components/learning/use-return-plan";
 import { useLocale } from "@/components/providers/locale-provider";
 import type { CompletionSaveStatus } from "@/hooks/use-progress";
+import { lockedPress } from "@/lib/billing/locked-press";
 import { formatMinuteCount } from "@/lib/i18n/format-minutes";
 import { formatReminderTime } from "@/lib/i18n/format-reminder-time";
 import type { SessionEndAction } from "@/lib/session-end/action-names";
@@ -17,7 +18,10 @@ import { WEEK_TARGET_DAYS } from "@/lib/session-end/summary";
 import { cn } from "@/lib/utils";
 
 /** Where the second button goes: the next lesson, or the lock page of a Premium one. */
-export type SessionEndExtra = { href: string; locked: false } | { href: string; locked: true };
+export type SessionEndExtra =
+  | { href: string; locked: false }
+  /** Behind Premium: pressing it opens the subscribe pop-up, naming `title`. */
+  | { href: string; locked: true; title: string | undefined };
 
 export interface SessionEndReminder {
   /** The hours offered (0-23); the last one is hidden on a narrow phone. */
@@ -375,6 +379,8 @@ export function SessionEnd({
               (extra.locked ? (
                 <Link
                   href={extra.href}
+                  {...lockedPress(true, extra.href, extra.title)}
+                  data-upgrade-counts=""
                   onClick={() => onAction?.("locked_lesson")}
                   className={BUTTON_PRIMARY}
                 >

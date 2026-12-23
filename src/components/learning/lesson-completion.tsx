@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
+import { lockedPress } from "@/lib/billing/locked-press";
 import { cn } from "@/lib/utils";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useLessonCompletionTheme } from "@/components/providers/lesson-completion-theme-provider";
@@ -413,6 +414,8 @@ export function LessonCompletion({
     icon: typeof Wand2;
     label: string;
     href?: string;
+    /** The next lesson is behind Premium: its title, for the subscribe pop-up the press opens. */
+    lockedTitle?: string;
     onClick?: () => void;
   };
   const nextLabel = isStory
@@ -433,6 +436,7 @@ export function LessonCompletion({
             icon: nextLessonLocked ? Lock : ArrowRight,
             label: nextLabel,
             href: `/learn/${mode}/${nextLesson.id}`,
+            lockedTitle: nextLessonLocked ? nextLesson.title : undefined,
           },
         ]
       : []),
@@ -513,7 +517,12 @@ export function LessonCompletion({
             meaning: locale === "ar" ? word.ar : (word.supportText ?? word.ar),
           }))
         }
-        primary={{ label: glowPrimary.label, href: glowPrimary.href, onClick: glowPrimary.onClick }}
+        primary={{
+          label: glowPrimary.label,
+          href: glowPrimary.href,
+          lockedTitle: glowPrimary.lockedTitle,
+          onClick: glowPrimary.onClick,
+        }}
         next={
           glowPrimary.id === "next" && nextLesson?.title
             ? {
@@ -589,7 +598,13 @@ export function LessonCompletion({
         actions={[
           ...actions
             .filter((a) => a.id !== "fix")
-            .map((a) => ({ id: a.id, label: a.label, href: a.href, onClick: a.onClick })),
+            .map((a) => ({
+              id: a.id,
+              label: a.label,
+              href: a.href,
+              lockedTitle: a.lockedTitle,
+              onClick: a.onClick,
+            })),
           ...(onViewWords
             ? [{ id: "words", label: storyCopy.practiceWordsAgain, onClick: onViewWords }]
             : []),
@@ -1126,6 +1141,7 @@ export function LessonCompletion({
               icon={primaryAction.icon}
               label={primaryAction.label}
               href={primaryAction.href}
+              lockedTitle={primaryAction.lockedTitle}
               onClick={primaryAction.onClick}
               theme={theme}
               reducedMotion={Boolean(reducedMotion)}
@@ -1142,6 +1158,7 @@ export function LessonCompletion({
                   icon={action.icon}
                   label={action.label}
                   href={action.href}
+                  lockedTitle={action.lockedTitle}
                   onClick={action.onClick}
                   theme={theme}
                   styles={styles}
@@ -1286,6 +1303,7 @@ export function PrimaryActionButton({
   icon: Icon,
   label,
   href,
+  lockedTitle,
   onClick,
   theme,
   reducedMotion = false,
@@ -1293,6 +1311,8 @@ export function PrimaryActionButton({
   icon: typeof Wand2;
   label: string;
   href?: string;
+  /** `href` is behind Premium: pressing it opens the subscribe pop-up, naming this title. */
+  lockedTitle?: string;
   onClick?: () => void;
   theme: LessonCompletionTheme;
   /** Drops the hover lift/tap spring, keeping only the (non-transform) glow — same "skip the transform, keep the color/shadow" split this screen's other reduced-motion checks use. Defaults to false so FixYourMistakesSession's own two call sites, which don't track this themselves, get the full animation. */
@@ -1329,6 +1349,7 @@ export function PrimaryActionButton({
     return (
       <MotionLink
         href={href}
+        {...lockedPress(lockedTitle !== undefined, href, lockedTitle)}
         data-slot="button"
         style={cardStyle}
         className={className}
@@ -1368,6 +1389,7 @@ export function SecondaryActionButton({
   icon: Icon,
   label,
   href,
+  lockedTitle,
   onClick,
   theme,
   styles,
@@ -1376,6 +1398,8 @@ export function SecondaryActionButton({
   icon: typeof Wand2;
   label: string;
   href?: string;
+  /** `href` is behind Premium: pressing it opens the subscribe pop-up, naming this title. */
+  lockedTitle?: string;
   onClick?: () => void;
   theme: LessonCompletionTheme;
   styles: LessonCompletionStyles;
@@ -1415,6 +1439,7 @@ export function SecondaryActionButton({
     return (
       <MotionLink
         href={href}
+        {...lockedPress(lockedTitle !== undefined, href, lockedTitle)}
         data-slot="button"
         style={cardStyle}
         className={className}
