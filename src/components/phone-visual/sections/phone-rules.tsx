@@ -12,7 +12,6 @@ import {
 } from "@/lib/phone-visual/rule-cards";
 import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 
-import { PvIcon } from "../icons";
 import { LevelTiles } from "../levels";
 import { SectionTabs } from "../section-tabs";
 import { DoneTick, NextHero, pv } from "../ui";
