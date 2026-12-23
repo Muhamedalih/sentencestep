@@ -75,9 +75,10 @@ export type AnalyticsEvent =
       category: "PREMIUM";
       /** A visitor was shown a lock page instead of the content (PremiumLocked / WordGroupLocked / PassageLocked) — the step before UPGRADE_VIEWED, and the only place the number of people who actually hit the paywall is known (PREMIUM_CONTENT_VIEWED only fires for those who got in). One row per page render, so count distinct users, not rows. See trackPaywallViewed. `shape` says which lock they met: the full offer, a short look at the content, or the screen after the free path (absent on rows written before those existed: the full offer). */
       properties:
-        | { kind: "lesson"; mode: LearningMode; lessonId: string }
-        | { kind: "word_group"; groupId: string }
-        | { kind: "passage"; passageId: string };
+        /** `look`: the lock page showed the subscribe pop-up's own offer (permission subscribePopupV2). */
+        | { kind: "lesson"; mode: LearningMode; lessonId: string; look?: "v2" }
+        | { kind: "word_group"; groupId: string; look?: "v2" }
+        | { kind: "passage"; passageId: string; look?: "v2" };
     }
   | {
       name: "UPGRADE_VIEWED";
@@ -92,6 +93,8 @@ export type AnalyticsEvent =
         | ({
             surface: "modal";
             src?: "home_strip" | "episode_lock" | "episode_go_on";
+            /** The new look (permission subscribePopupV2). */
+            look?: "v2";
           } & Partial<GateSource>)
         /** The Black Friday pop-up (permission blackFriday) was shown; Admin > Black Friday counts these. */
         | { surface: "black_friday"; src?: string }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 import { useLocale } from "@/components/providers/locale-provider";
+import { lockedPress } from "@/lib/billing/locked-press";
 import { microStrings } from "@/lib/motion/micro-strings";
 import type { PassageSummary } from "@/lib/passages/types";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,7 @@ export function GrowingEpisode({
   passage,
   number,
   stateClass,
+  locked,
   open,
   onToggle,
   children,
@@ -31,6 +33,8 @@ export function GrowingEpisode({
   number: number;
   /** The tile's done / next / later class. */
   stateClass: string;
+  /** Behind Premium for this learner: Start opens the subscribe pop-up. */
+  locked: boolean;
   open: boolean;
   onToggle: () => void;
   /** The tile's own picture, number and mark. */
@@ -84,7 +88,11 @@ export function GrowingEpisode({
                 <bdi>{s.sentences(passage.sentenceCount)}</bdi>
               </p>
               <div className={styles.grownActions}>
-                <Link href={`/learn/passages/${passage.id}`} className={styles.grownStart}>
+                <Link
+                  href={`/learn/passages/${passage.id}`}
+                  {...lockedPress(locked, `/learn/passages/${passage.id}`, passage.title)}
+                  className={styles.grownStart}
+                >
                   <span dir="auto">{s.startEpisode}</span>
                 </Link>
                 <button type="button" onClick={onToggle} className={styles.grownClose}>

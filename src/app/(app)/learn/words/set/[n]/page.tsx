@@ -1,13 +1,17 @@
 import { notFound, redirect } from "next/navigation";
 
+import { LockedOffer } from "@/components/billing/locked-offer";
 import { BankReviewSession } from "@/components/learning/bank-review-session";
 import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
+import { getLockOffer } from "@/lib/billing/lock-offer";
 import { getEffectiveFeatures } from "@/lib/features/queries";
+import { getLocale } from "@/lib/i18n/get-locale";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { fetchBankStates } from "@/lib/supabase/queries/learner-words";
 import { coreSet } from "@/lib/word-bank/core-sets";
 import { loadCoreSetRound } from "@/lib/word-bank/core-load";
+import { bankStrings } from "@/lib/word-bank/strings";
 import { getLearnerToday } from "@/lib/word-mastery/access";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
 
@@ -35,7 +39,26 @@ export default async function CoreSetPage({ params }: { params: Promise<{ n: str
   if (!set) notFound();
   if (!set.free) {
     const allowed = (await Promise.all([hasPremiumAccess(), isAdmin()])).some(Boolean);
-    if (!allowed) redirect("/upgrade");
+    if (!allowed) {
+      const [offer, locale] = await Promise.all([
+        getLockOffer(`/learn/words/set/${set.n}`, {
+          kind: "word_group",
+          groupId: `core-set-${set.n}`,
+        }),
+        getLocale(),
+      ]);
+      if (!offer) redirect("/upgrade");
+      return (
+        <div className="mx-auto flex min-h-svh max-w-5xl flex-col justify-center px-4 py-8 sm:px-6">
+          <LockedOffer
+            data={offer}
+            kind="word_group"
+            title={bankStrings(locale).setAria.replace("{n}", String(set.n))}
+            backHref="/learn/word-lists"
+          />
+        </div>
+      );
+    }
   }
 
   const todayISO = await getLearnerToday();

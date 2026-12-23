@@ -12,6 +12,7 @@ import { CountUpNumber } from "@/components/motion/count-up-number";
 import { StoryRatingRow } from "@/components/learning/story-rating-row";
 import { UpgradeMomentDialog } from "@/components/upgrade-moments/upgrade-moment-dialog";
 import { useLocale } from "@/components/providers/locale-provider";
+import { lockedPress } from "@/lib/billing/locked-press";
 import { BADGE_DEFS } from "@/lib/features/catalog";
 import { resolveVocabularySupportText } from "@/lib/content-helpers";
 import { learnerLevelSupportLabel, type LearnerLevelProgress } from "@/lib/progress/learner-level";
@@ -28,6 +29,8 @@ export type StoryFinishAction = {
   id: string;
   label: string;
   href?: string;
+  /** `href` is behind Premium: pressing it opens the subscribe pop-up, naming this title. */
+  lockedTitle?: string;
   onClick?: () => void;
 };
 
@@ -315,6 +318,8 @@ export function FinishButton({
     return (
       <MotionLink
         href={action.href}
+        {...lockedPress(action.lockedTitle !== undefined, action.href, action.lockedTitle)}
+        data-upgrade-counts=""
         onClick={action.onClick}
         className={className}
         whileHover={hover}

@@ -8,6 +8,7 @@ import { BookOpen, Check, Lock } from "lucide-react";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { FALLBACK_PALETTE, PALETTES, storyScene } from "@/components/stories/story-cover-scenes";
+import { lockedPress } from "@/lib/billing/locked-press";
 import { cefrTierCode, difficultyForLevel } from "@/lib/levels";
 import { fadeIn, fadeInUp } from "@/lib/motion";
 import { TIER_DOT_CLASS } from "@/lib/tier-colors";
@@ -65,6 +66,7 @@ export function StoryCoverCard({
     <motion.div variants={reducedMotion ? fadeIn : fadeInUp} className="group relative">
       <Link
         href={`/learn/stories/${lesson.id}`}
+        {...lockedPress(locked, `/learn/stories/${lesson.id}`, lesson.title)}
         prefetch={false}
         aria-label={
           locked ? t.premium.lockedContentAriaLabel.replace("{title}", lesson.title) : lesson.title

@@ -30,6 +30,7 @@ import {
   VisaPlate,
   VodafoneTile,
 } from "@/components/billing/payment-logos";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { upgradeSignInHref } from "@/lib/billing/after-payment";
 import { startCheckout } from "@/lib/billing/checkout-actions";
@@ -43,8 +44,13 @@ import {
 import type { PlanView } from "@/lib/billing/plan-views";
 import type { PlanId } from "@/lib/billing/plans";
 import type { PopupMoment } from "@/lib/billing/popup-schedule";
-import { loadUpgradeModal, loadUpgradeProgress } from "@/lib/billing/upgrade-modal-actions";
-import type { UpgradeModalData } from "@/lib/billing/upgrade-modal-actions";
+import {
+  loadUpgradeModal,
+  loadUpgradeProgress,
+  recordLockPagePress,
+} from "@/lib/billing/upgrade-modal-actions";
+import type { UpgradeModalData } from "@/lib/billing/upgrade-modal-data";
+import type { GateKind } from "@/lib/billing/gate-source";
 import { BLACK_FRIDAY_SOURCE } from "@/lib/billing/black-friday";
 import { recordBlackFridayPress } from "@/lib/billing/black-friday-actions";
 import { blackFridayStrings } from "@/lib/billing/black-friday-strings";
@@ -81,11 +87,13 @@ export interface UpgradeModalRequest {
    * "subscribeReminder": opened by the subscribe reminder (permission subscribeReminder), the same frame at normal prices.
    */
   variant?: "blackFriday" | "subscribeReminder";
-  /** Opened by the first page of a Premium series episode (permission episodeLockSale): the plans first, under this heading. */
+  /** Opened from a Premium series episode (permission episodeLockSale, the wait's small link): the plans first, under this heading. */
   heading?: string | null;
   startAt?: "pay";
   /** Permission subscribePopupV2: what the pop-up opened after, and the word round's own result when it was one. */
   popup?: { moment: PopupMoment; result: WordsResult | null };
+  /** Not a pop-up but a lock page with the offer on it (see LockedOffer): what is locked there and the way back. */
+  lockPage?: { kind: GateKind; label: string; back: { label: string; href: string } };
 }
 
 const initialState: CheckoutActionState = {};
@@ -153,6 +161,10 @@ function ShiningStars({ value, label }: { value: number; label: string }) {
   );
 }
 
+/** The frame of the redesigned subscribe pop-up, shared by the lock pages (LockedOffer). */
+export const SUBSCRIBE_FRAME =
+  "max-w-[400px] rounded-[24px] border border-[#2a2a36] bg-[#0d0d12] px-4 pt-6 pb-4 text-white sm:px-5";
+
 const BIG_BUTTON =
   "upgrade-pulse flex h-[68px] w-full items-center justify-center rounded-[20px] bg-[#ececf0] px-4 text-[19px] font-bold text-[#101114] shadow-[0_8px_28px_rgba(255,255,255,0.1),0_6px_18px_rgba(0,0,0,0.5)] outline-none transition duration-150 hover:-translate-y-px hover:bg-white focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#16171d] active:scale-[0.985] disabled:animate-none disabled:opacity-70 sm:text-[21px]";
 
@@ -193,11 +205,16 @@ export function UpgradeModal({
 }) {
   const router = useRouter();
   const { locale, displayLocale } = useLocale();
-  // The redesigned subscribe pop-up speaks one language in both its steps.
-  const s = upgradeModalStrings(request.popup ? (locale ?? displayLocale) : locale);
+  const { rollouts } = useFeatures();
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<UpgradeModalData | null>(null);
+  // The new look (permission subscribePopupV2), whatever opened the pop-up: what the server prepared decides.
+  const v2 = data ? data.popupV2 !== null : !request.variant && rollouts.subscribePopupV2;
+  // Black Friday, the subscribe reminder and the new look share one frame, in the middle of every screen.
+  const framed = request.variant !== undefined || v2;
+  // The redesigned subscribe pop-up speaks one language in both its steps.
+  const s = upgradeModalStrings(v2 || request.popup ? (locale ?? displayLocale) : locale);
   const [slow, setSlow] = useState(false);
   const [dimmed, setDimmed] = useState(!quietStart);
   // Pressed on a sheet (a word set's): the sheet stays, its button waiting, until the pop-up is drawn.
@@ -249,9 +266,9 @@ export function UpgradeModal({
     if (data) panelRef.current?.focus();
   }, [data]);
 
-  // Over a finish page (permission subscribePopupV2), Enter must not press that page's «Next round»
+  // Over a finish page (opened by itself, or by a press on its locked «Next»), Enter must not press that page's button
   // behind the pop-up: the page listens on the window, so the key stops here, after the pop-up's own button got it.
-  const overPage = request.popup !== undefined;
+  const overPage = request.popup !== undefined || !request.variant;
   useEffect(() => {
     if (!overPage) return;
     const keepEnter = (event: KeyboardEvent) => {
@@ -298,12 +315,11 @@ export function UpgradeModal({
     <div
       className={cn(
         "fixed inset-0 z-[60] flex justify-center",
-        // The Black Friday pop-up and the subscribe reminder sit in the middle on every screen, over a more blurred page.
-        request.variant
+        framed
           ? "items-center bg-black/65 p-4 backdrop-blur-md"
           : "items-end bg-black/70 backdrop-blur-sm sm:items-center sm:p-4",
         // Above the finish page (GlowFinish, 90), under the ratings (100) and the day's flame (200).
-        request.popup && "z-[95]",
+        (request.popup || v2) && "z-[95]",
         !dimmed && !data && "opacity-0",
         fromSheet && (data ? "animate-in fade-in duration-200" : "pointer-events-none opacity-0"),
       )}
@@ -320,9 +336,7 @@ export function UpgradeModal({
           tabIndex={-1}
           className={cn(
             "animate-in fade-in slide-in-from-bottom-6 relative max-h-[94dvh] w-full overflow-y-auto rounded-t-[26px] border border-[#2a2c37] bg-[#16171d] px-5 pt-7 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-white duration-200 outline-none sm:rounded-[26px] sm:px-[22px]",
-            request.variant
-              ? "zoom-in-95 slide-in-from-bottom-2 max-w-[400px] rounded-[24px] border-[#2a2a36] bg-[#0d0d12] px-4 pt-6 pb-4 sm:px-5"
-              : "max-w-[470px]",
+            framed ? cn("zoom-in-95 slide-in-from-bottom-2", SUBSCRIBE_FRAME) : "max-w-[470px]",
             fromSheet && "upgrade-grow",
           )}
         >
@@ -334,7 +348,7 @@ export function UpgradeModal({
           >
             <X className="size-[18px]" aria-hidden="true" />
           </button>
-          <Content
+          <UpgradeContent
             key={request.search + request.next}
             data={data}
             request={request}
@@ -511,7 +525,8 @@ function OfferStep({
   );
 }
 
-function Content({
+/** Both steps, inside the pop-up's panel or on a lock page (LockedOffer). */
+export function UpgradeContent({
   data,
   request,
   s,
@@ -528,9 +543,12 @@ function Content({
 }) {
   const { t, locale, displayLocale } = useLocale();
   const formId = useId();
+  // The new look: opened by itself, by a press on something locked, or standing on a lock page.
+  const popup = data.popupV2;
   // Straight to the plans only for a signed-in learner: a visitor's way on is the offer's sign-in link.
+  // The new look has its plans on the first step already.
   const [step, setStep] = useState<"offer" | "pay">(
-    request.startAt === "pay" && data.signedIn && !request.variant ? "pay" : "offer",
+    request.startAt === "pay" && data.signedIn && !request.variant && !popup ? "pay" : "offer",
   );
   const [progress, setProgress] = useState<GateProgress | null>(null);
   const [state, formAction, pending] = useActionState(startCheckout, initialState);
@@ -556,7 +574,6 @@ function Content({
 
   // The learner's own figures are asked once the pop-up is open (never waited for), and only for a
   // signed-in learner; the redesigned subscribe pop-up already has them.
-  const popup = request.variant === "subscribeReminder" ? data.popupV2 : null;
   const hasFigures = popup !== null;
   useEffect(() => {
     if (!data.signedIn || hasFigures) return;
@@ -611,14 +628,19 @@ function Content({
     );
   }
 
-  if (step === "offer" && request.variant === "subscribeReminder") {
+  if (step === "offer" && (popup || request.variant === "subscribeReminder")) {
     // The same language as the rest of this pop-up (its own words follow locale ?? displayLocale).
     const sr = subscribeReminderStrings(locale ?? displayLocale);
     const small = cn(BIG_BUTTON, "h-[56px] rounded-[16px] text-[17px] sm:text-[18px]");
-    const press = () =>
-      void recordSubscribeReminderPress(selectedId, request.popup?.moment ?? null).catch(
-        () => undefined,
-      );
+    const reminder = request.variant === "subscribeReminder";
+    const { lockPage } = request;
+    const press = () => {
+      if (reminder)
+        void recordSubscribeReminderPress(selectedId, request.popup?.moment ?? null).catch(
+          () => undefined,
+        );
+      else if (lockPage) void recordLockPagePress(lockPage.kind).catch(() => undefined);
+    };
     const rating = data.rating && (
       <div
         className={cn(
@@ -641,7 +663,8 @@ function Content({
       data.signedIn ? (
         <button
           type="button"
-          autoFocus
+          // A page is read from its top; only a window takes the focus to its button.
+          autoFocus={!lockPage}
           onClick={() => {
             press();
             setStep("pay");
@@ -651,7 +674,11 @@ function Content({
           <span dir="auto">{label.signedIn}</span>
         </button>
       ) : (
-        <Link href={upgradeSignInHref(null)} onClick={press} className={small}>
+        <Link
+          href={upgradeSignInHref(reminder ? null : (request.next ?? data.next))}
+          onClick={press}
+          className={small}
+        >
           <span dir="auto">{label.guest}</span>
         </Link>
       );
@@ -660,11 +687,15 @@ function Content({
         plans={data.plans}
         popup={popup}
         result={request.popup?.result ?? null}
+        locked={
+          request.title ? { label: lockPage?.label ?? s.contextLabel, title: request.title } : null
+        }
+        heading={request.heading}
         egpUnit={s.egpUnit}
         titleId={titleId}
         selectedId={selectedId}
         onSelect={setSelectedId}
-        onLater={onClose}
+        later={lockPage?.back ?? onClose}
         rating={rating}
         cta={cta}
       />
@@ -862,7 +893,7 @@ function Content({
   );
 
   // Black Friday and the subscribe reminder, step two: only the way to pay (the plan was chosen on step one), without prices.
-  if (request.variant) {
+  if (request.variant || popup) {
     const bf =
       request.variant === "blackFriday"
         ? blackFridayStrings(locale)
@@ -873,13 +904,15 @@ function Content({
     return (
       <form id={formId} action={formAction} className="flex flex-col">
         <input type="hidden" name="plan" value={selected.id} />
-        <input
-          type="hidden"
-          name="src"
-          value={
-            request.variant === "blackFriday" ? BLACK_FRIDAY_SOURCE : SUBSCRIBE_REMINDER_SOURCE
-          }
-        />
+        {request.variant && (
+          <input
+            type="hidden"
+            name="src"
+            value={
+              request.variant === "blackFriday" ? BLACK_FRIDAY_SOURCE : SUBSCRIBE_REMINDER_SOURCE
+            }
+          />
+        )}
         {nextPath && <input type="hidden" name="next" value={nextPath} />}
         <button
           type="button"

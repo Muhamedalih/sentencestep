@@ -10,6 +10,7 @@ import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { WordCoverEditor } from "@/components/words/word-cover-editor";
 import { useWordProgress } from "@/hooks/use-word-progress";
+import { lockedPress } from "@/lib/billing/locked-press";
 import { difficultyForLevel, tierLabel, tierSupportLabel } from "@/lib/levels";
 import { fadeIn, fadeInUp, staggerChildren } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -128,6 +129,7 @@ export function WordsTopicGrid({
               >
                 <Link
                   href={href}
+                  {...lockedPress(locked, href, group.title)}
                   prefetch={false}
                   aria-label={group.title}
                   className="focus-visible:ring-ring focus-visible:ring-offset-background block rounded-[14px] outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
@@ -168,6 +170,7 @@ export function WordsTopicGrid({
             <Link
               key={group.id}
               href={href}
+              {...lockedPress(locked, href, group.title)}
               prefetch={false}
               className={cn(
                 "bg-card border-border hover:border-primary/40 focus-visible:ring-ring flex min-h-[92px] flex-col rounded-2xl border px-4 py-3.5 transition-colors duration-150 outline-none focus-visible:ring-2 md:min-h-[108px] md:px-[18px] md:py-4",

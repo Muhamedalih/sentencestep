@@ -19,11 +19,12 @@ export const AFTER_PAYMENT_MAX_AGE_SECONDS = 24 * 60 * 60;
 
 const ID = "[A-Za-z0-9][A-Za-z0-9_-]{0,80}";
 
-/** The pages a lock can stop a learner at: a lesson, a story or conversation, a passage, a word list (its practice, Learn and word wall pages). */
+/** The pages a lock can stop a learner at: a lesson, a story or conversation, a passage, a word list (its practice, Learn and word wall pages), a set of the core words. */
 const RETURN_PATHS = [
   new RegExp(`^/learn/(normal|stories|conversation)/${ID}$`),
   new RegExp(`^/learn/passages/${ID}$`),
   new RegExp(`^/learn/word-lists/${ID}(/(learn|words))?$`),
+  /^\/learn\/words\/set\/\d{1,3}$/,
 ];
 
 /**

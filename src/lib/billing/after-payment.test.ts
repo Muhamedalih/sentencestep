@@ -29,6 +29,7 @@ test("safeLessonPath: accepts a passage and each page a locked word list can sto
     "/learn/word-lists/family",
     "/learn/word-lists/family/learn",
     "/learn/word-lists/family/words",
+    "/learn/words/set/12",
   ]) {
     assert.equal(safeLessonPath(path), path, path);
   }
@@ -46,6 +47,9 @@ test("safeLessonPath: refuses what is not exactly one of those pages", () => {
     "/learn/word-lists/family/practice",
     "/learn/word-lists/family/learn/extra",
     "/learn/word-lists/family/words#top",
+    "/learn/words/set",
+    "/learn/words/set/abc",
+    "/learn/words/set/12/x",
     "/learn/library/some-book",
     "/learn/today/go",
     "/learn/cards/x",

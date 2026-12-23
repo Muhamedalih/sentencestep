@@ -2,7 +2,8 @@
 
 import { Fragment } from "react";
 import type { ReactNode } from "react";
-import { Check } from "lucide-react";
+import Link from "next/link";
+import { Check, Lock } from "lucide-react";
 
 import { VodafoneTile } from "@/components/billing/payment-logos";
 import { GOLD, PLAN_NAME_KEYS, SubscribePlanRows } from "@/components/billing/subscribe-plan-rows";
@@ -12,10 +13,13 @@ import type { PlanView } from "@/lib/billing/plan-views";
 import type { PlanId } from "@/lib/billing/plans";
 import { subscribePopupV2Strings } from "@/lib/billing/subscribe-popup-v2-strings";
 import { subscribeReminderStrings } from "@/lib/billing/subscribe-reminder-strings";
-import type { SubscribePopupV2Data } from "@/lib/billing/upgrade-modal-actions";
+import type { SubscribePopupV2Data } from "@/lib/billing/upgrade-modal-data";
 import type { GateProgress } from "@/lib/progress/honest-numbers";
+import { cn } from "@/lib/utils";
 
 const GREEN = "#3ecf8e";
+const LATER =
+  "mx-auto mt-2 px-2.5 py-1 text-[13px] text-[#a3a3b3] underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-white";
 
 /** The same words with each {name} replaced by a node, so an amount keeps its own left-to-right direction. */
 export function PopupText({ text, values }: { text: string; values: Record<string, ReactNode> }) {
@@ -33,40 +37,56 @@ export function PopupText({ text, values }: { text: string; values: Record<strin
   );
 }
 
-/** What the learner has just done, or has done so far: the first thing the pop-up says. Nothing for a newcomer. */
+/** What was locked: the words before its title («You tapped:», «Premium lesson:») and the title itself. */
+export interface LockedThing {
+  label: string;
+  title: string;
+}
+
+/**
+ * What the learner has just done, or has done so far, then what they pressed that is locked: the first
+ * thing the offer says. Nothing for a newcomer who pressed nothing.
+ */
 function ResultStrip({
   result,
   progress,
+  locked,
+  besideClose,
 }: {
   result: WordsResult | null;
   progress: GateProgress | null;
+  locked: LockedThing | null;
+  /** The pop-up's close button stands at the end of this line; a lock page has none. */
+  besideClose: boolean;
 }) {
   const { locale, displayLocale } = useLocale();
   const s = subscribePopupV2Strings(locale ?? displayLocale);
   const saved = result && result.saved > 0 && result.total > 0 ? result : null;
-  if (!saved && !progress) return null;
+  if (!saved && !progress && !locked) return null;
   const left = saved ? saved.total - saved.saved : 0;
   const text = saved
     ? left > 0
       ? s.savedWords(saved)
       : s.topicDone(saved.title)
-    : s.wroteSentences(progress!.sentences, progress!.days);
+    : progress && s.wroteSentences(progress.sentences, progress.days);
 
   return (
     <div
       dir={(locale ?? displayLocale) === "ar" ? "rtl" : "ltr"}
-      className="mr-11 mb-4 grid gap-[7px] text-start"
+      className={cn("mb-4 grid gap-[7px] text-start", besideClose && "mr-11")}
       data-popup-part="result"
     >
-      <b className="flex items-center gap-2 text-[15px] leading-[1.45] font-[650]">
-        <Check
-          aria-hidden="true"
-          className="size-4 shrink-0"
-          strokeWidth={3}
-          style={{ color: GREEN }}
-        />
-        <span className="min-w-0">{text}</span>
-      </b>
+      {text && (
+        <b className="flex items-center gap-2 text-[15px] leading-[1.45] font-[650]">
+          <Check
+            aria-hidden="true"
+            className="size-4 shrink-0"
+            strokeWidth={3}
+            style={{ color: GREEN }}
+          />
+          <span className="min-w-0">{text}</span>
+        </b>
+      )}
       {saved && (
         <span aria-hidden="true" className="h-1.5 overflow-hidden rounded-[3px] bg-[#24242e]">
           <span
@@ -78,6 +98,16 @@ function ResultStrip({
       {saved && left > 0 && (
         <span className="text-[12.5px] leading-normal text-[#a3a3b3]">{s.wordsLeft(left)}</span>
       )}
+      {locked && (
+        <span
+          data-popup-part="locked"
+          className="flex min-w-0 items-center gap-2 text-[13px] leading-normal text-[#a3a3b3]"
+        >
+          <Lock aria-hidden="true" className="size-4 shrink-0 p-px" />
+          <span className="shrink-0">{locked.label}</span>
+          <bdi className="truncate font-semibold text-white">{locked.title}</bdi>
+        </span>
+      )}
     </div>
   );
 }
@@ -86,24 +116,31 @@ function ResultStrip({
  * Step one of the subscribe pop-up as redesigned from the research of 22 December 2026 (permission
  * subscribePopupV2): what the learner has just done, one heading, how much Premium opens beside how
  * much is free, the three plans, the real rating, one button that says what is bought and for how
- * much, and that nothing renews. In Egypt only, a row says that Vodafone Cash is there.
+ * much, and that nothing renews. In Egypt only, a row says that Vodafone Cash is there. The same offer
+ * answers a press on something locked and is what a lock page shows, naming what is locked.
  */
 export function SubscribePopupV2Offer({
   plans,
   popup,
   result,
+  locked = null,
+  heading = null,
   egpUnit,
   titleId,
   selectedId,
   onSelect,
   rating,
   cta,
-  onLater,
+  later,
 }: {
   plans: PlanView[];
   popup: SubscribePopupV2Data;
   /** The word round that has just ended, when that is what opened the pop-up. */
   result: WordsResult | null;
+  /** What the learner pressed, or the lock page they are on. */
+  locked?: LockedThing | null;
+  /** The caller's own heading (a series episode names itself); the usual one without it. */
+  heading?: string | null;
   /** The word for Egyptian pounds. */
   egpUnit: string;
   titleId: string;
@@ -111,7 +148,8 @@ export function SubscribePopupV2Offer({
   onSelect: (plan: PlanId) => void;
   rating: ReactNode;
   cta: (label: { signedIn: ReactNode; guest: string }) => ReactNode;
-  onLater: () => void;
+  /** The quiet way out: closes the pop-up, or on a lock page leads back to the list. */
+  later: (() => void) | { label: string; href: string };
 }) {
   const { t, locale, displayLocale } = useLocale();
   const language = locale ?? displayLocale;
@@ -129,7 +167,12 @@ export function SubscribePopupV2Offer({
 
   return (
     <div className="flex flex-col">
-      <ResultStrip result={result} progress={popup.progress} />
+      <ResultStrip
+        result={result}
+        progress={popup.progress}
+        locked={locked}
+        besideClose={typeof later === "function"}
+      />
 
       <div className="grid justify-items-center text-center">
         <span
@@ -143,7 +186,7 @@ export function SubscribePopupV2Offer({
           dir="auto"
           className="mt-[7px] text-[22px] leading-[1.4] font-bold text-balance"
         >
-          {sr.heading}
+          {heading ?? sr.heading}
         </h2>
       </div>
 
@@ -237,13 +280,15 @@ export function SubscribePopupV2Offer({
         />
         {s.once}
       </p>
-      <button
-        type="button"
-        onClick={onLater}
-        className="mx-auto mt-2 px-2.5 py-1 text-[13px] text-[#a3a3b3] underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-white"
-      >
-        {sr.later}
-      </button>
+      {typeof later === "function" ? (
+        <button type="button" onClick={later} className={LATER}>
+          {sr.later}
+        </button>
+      ) : (
+        <Link href={later.href} dir="auto" className={LATER}>
+          {later.label}
+        </Link>
+      )}
     </div>
   );
 }
