@@ -156,7 +156,7 @@ export async function WordsHubPage({
       />
     );
   } else if (tab === "series" && user) {
-    body = <SeriesWordsTab userId={user.id} locale={locale} episode={episode} />;
+    body = <SeriesWordsTab userId={user.id} locale={locale} episode={episode} wide={laptopLook} />;
   } else if (tab === "core" && user) {
     const { shelf } = await loadBankWordLists(user.id, todayISO);
     body = <CoreWordsShelf data={shelf} isPremiumUser={premium} className="mt-1" />;
