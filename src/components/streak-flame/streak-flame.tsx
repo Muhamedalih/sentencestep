@@ -1,7 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import type {
+  CSSProperties,
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+} from "react";
 import { useReducedMotion } from "framer-motion";
 
 import { useLocale } from "@/components/providers/locale-provider";
@@ -42,10 +54,40 @@ const PINK = {
   glow: "255,61,110",
   deep: "255,45,99",
 };
-const STEP_W = 42;
-const STEP_GAP = 4.3;
-const DRAG_SPAN = 230;
 const NO_STEP = { cx: 25, cy: 138 };
+
+/*
+ * The staircase's drawing, in the units of its own viewBox. The phone's is narrow and steep; from a
+ * tablet's width up it is wide and low, so the flame, the stairs and the button all fit a laptop.
+ */
+const PHONE_STAIRS = {
+  ...{ w: 340, h: 200, left: 4, stepW: 42, gap: 4.3, first: 29, rise: 21, floor: 180, rx: 9 },
+  ...{ label: 194, labelSize: 9.5 },
+};
+const WIDE_STAIRS = {
+  ...{ w: 580, h: 152, left: 0, stepW: 76, gap: 8, first: 34, rise: 16, floor: 130, rx: 12 },
+  ...{ label: 148, labelSize: 13 },
+};
+/** Pixels of drag from the first step to the flame on a phone. */
+const DRAG_SPAN = 230;
+/** The same on the wide staircase, as a share of its width: the spark stays by the pointer. */
+const WIDE_DRAG_SHARE = 0.67;
+
+/*
+ * The wide screen is measured in one unit, --u: everything on it, the button included, adds up to
+ * under 600 units of the 650 a window's height is cut into, so all of it is on screen at any height
+ * and grows a little on a tall one.
+ */
+const WIDE_UNIT = { "--u": "min(100dvh / 650, 100vw / 660, 1.3px)" } as CSSProperties;
+const u = (n: number) => `calc(var(--u) * ${n})`;
+
+const WIDE_QUERY = "(min-width: 768px)";
+const isWide = () => window.matchMedia(WIDE_QUERY).matches;
+const onWideChange = (changed: () => void) => {
+  const media = window.matchMedia(WIDE_QUERY);
+  media.addEventListener("change", changed);
+  return () => media.removeEventListener("change", changed);
+};
 
 let audio: AudioContext | null = null;
 function tone(freq: number, dur = 0.18, vol = 0.05, type: OscillatorType = "sine") {
@@ -108,16 +150,18 @@ export function StreakFlame({
   const { locale } = useLocale();
   const s = streakFlameStrings(locale);
   const reduced = useReducedMotion() ?? false;
+  const wide = useSyncExternalStore(onWideChange, isWide, () => false);
+  const stairs = wide ? WIDE_STAIRS : PHONE_STAIRS;
   const steps = useMemo(() => stairSteps(days, frozen), [days, frozen]);
   const names = useMemo(() => weekdayNames(locale), [locale]);
   const geo = useMemo(
     () =>
       steps.map((state, i) => {
-        const x = 4 + i * (STEP_W + STEP_GAP);
-        const top = 172 - (i + 1) * 21;
-        return { state, x, top, cx: x + STEP_W / 2, cy: top - 13 };
+        const x = stairs.left + i * (stairs.stepW + stairs.gap);
+        const top = stairs.floor - stairs.first - i * stairs.rise;
+        return { state, x, top, cx: x + stairs.stepW / 2, cy: top - 13 };
       }),
-    [steps],
+    [steps, stairs],
   );
 
   const [p, setP] = useState(0);
@@ -126,7 +170,7 @@ export function StreakFlame({
   const pRef = useRef(0);
   const litRef = useRef(false);
   const lastStep = useRef(0);
-  const drag = useRef<{ x: number; y: number; p0: number } | null>(null);
+  const drag = useRef<{ x: number; y: number; p0: number; span: number } | null>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const flameRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
@@ -256,14 +300,15 @@ export function StreakFlame({
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (litRef.current) return;
-    drag.current = { x: e.clientX, y: e.clientY, p0: pRef.current };
+    const span = wide ? e.currentTarget.getBoundingClientRect().width * WIDE_DRAG_SHARE : DRAG_SPAN;
+    drag.current = { x: e.clientX, y: e.clientY, p0: pRef.current, span };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d || litRef.current) return;
     const delta = d.y - e.clientY + (e.clientX - d.x) * 0.7;
-    const next = Math.max(0, Math.min(1, d.p0 + delta / DRAG_SPAN));
+    const next = Math.max(0, Math.min(1, d.p0 + delta / d.span));
     setProgress(next, true);
     if (next >= 1) ignite();
   };
@@ -332,17 +377,34 @@ export function StreakFlame({
       `}</style>
       <div
         ref={frameRef}
-        className="relative flex h-full w-full max-w-[420px] flex-col items-center"
+        className={
+          wide
+            ? "relative flex h-full flex-col items-center justify-center"
+            : "relative flex h-full w-full max-w-[420px] flex-col items-center"
+        }
+        style={wide ? WIDE_UNIT : undefined}
       >
-        <div className="flex flex-1 flex-col items-center justify-center pb-4">
+        <div
+          className={
+            wide
+              ? "flex flex-col items-center"
+              : "flex flex-1 flex-col items-center justify-center pb-4"
+          }
+        >
           <div
             ref={flameRef}
             className={`relative h-[230px] w-[200px] ${lit ? "sf-lit" : ""}`}
-            style={{ marginTop: "max(0px, 6dvh)" }}
+            style={wide ? { width: u(165.2), height: u(190) } : { marginTop: "max(0px, 6dvh)" }}
           >
             <div
               className="pointer-events-none absolute top-[58%] left-1/2 -mt-[130px] -ml-[130px] h-[260px] w-[260px] rounded-full transition-opacity duration-500"
               style={{
+                ...(wide && {
+                  width: u(220),
+                  height: u(220),
+                  marginTop: u(-110),
+                  marginLeft: u(-110),
+                }),
                 opacity: lit ? 1 : p * 0.55,
                 background: `radial-gradient(circle,rgba(${glow},.26),rgba(${deep},.09) 45%,transparent 70%)`,
               }}
@@ -366,7 +428,10 @@ export function StreakFlame({
               width={200}
               height={230}
               className="overflow-visible"
-              style={{ transformOrigin: "50% 90%" }}
+              style={{
+                transformOrigin: "50% 90%",
+                ...(wide && { width: "100%", height: "100%" }),
+              }}
               aria-hidden
             >
               <defs>
@@ -428,10 +493,13 @@ export function StreakFlame({
             </svg>
           </div>
 
-          <div className="relative mt-1.5 h-[84px] w-[240px] overflow-hidden text-center">
+          <div
+            className="relative mt-1.5 h-[84px] w-[240px] overflow-hidden text-center"
+            style={wide ? { marginTop: u(2), height: u(74), width: u(240) } : undefined}
+          >
             <div
               style={{
-                transform: rolled ? "translateY(-84px)" : "translateY(0)",
+                transform: rolled ? `translateY(${wide ? u(-74) : "-84px"})` : "translateY(0)",
                 transition: "transform .7s cubic-bezier(.3,1.4,.5,1)",
               }}
             >
@@ -440,6 +508,7 @@ export function StreakFlame({
                   key={k}
                   className="h-[84px] text-[76px] leading-[84px] font-extrabold tracking-[-2px]"
                   style={{
+                    ...(wide && { height: u(74), fontSize: u(68), lineHeight: u(74) }),
                     background: `linear-gradient(180deg,${C},${P} 55%,${V})`,
                     WebkitBackgroundClip: "text",
                     backgroundClip: "text",
@@ -454,14 +523,27 @@ export function StreakFlame({
           <div
             dir="auto"
             className="mt-1 min-h-[30px] text-[22px] font-bold transition-all duration-500"
-            style={{ opacity: lit ? 1 : 0, transform: lit ? "none" : "translateY(8px)" }}
+            style={{
+              ...(wide && { minHeight: u(30), fontSize: u(23), lineHeight: u(30) }),
+              opacity: lit ? 1 : 0,
+              transform: lit ? "none" : "translateY(8px)",
+            }}
           >
             {s.title(days)}
           </div>
           <div
             dir="auto"
             className="text-muted-foreground mt-1.5 min-h-[22px] px-8 text-center text-[15px] leading-relaxed transition-all delay-75 duration-500"
-            style={{ opacity: lit ? 1 : 0, transform: lit ? "none" : "translateY(8px)" }}
+            style={{
+              ...(wide && {
+                marginTop: u(4),
+                minHeight: u(24),
+                fontSize: `max(12px, ${u(15)})`,
+                lineHeight: u(24),
+              }),
+              opacity: lit ? 1 : 0,
+              transform: lit ? "none" : "translateY(8px)",
+            }}
           >
             {subline}
           </div>
@@ -472,6 +554,7 @@ export function StreakFlame({
           tabIndex={0}
           aria-label={s.climbLabel}
           className="relative h-[200px] w-[340px] shrink-0 cursor-grab touch-none select-none focus-visible:outline-none active:cursor-grabbing"
+          style={wide ? { marginTop: u(26), width: u(stairs.w), height: u(stairs.h) } : undefined}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerEnd}
@@ -479,10 +562,11 @@ export function StreakFlame({
           onKeyDown={onKeyDown}
         >
           <svg
-            viewBox="0 0 340 200"
-            width={340}
-            height={200}
+            viewBox={`0 0 ${stairs.w} ${stairs.h}`}
+            width={stairs.w}
+            height={stairs.h}
             className="overflow-visible"
+            style={wide ? { width: "100%", height: "100%" } : undefined}
             aria-hidden
           >
             <defs>
@@ -499,7 +583,7 @@ export function StreakFlame({
             </defs>
             {geo.map((g, i) => {
               const on = isOn(g.state, i);
-              const h = 180 - g.top;
+              const h = stairs.floor - g.top;
               const base =
                 g.state === "frozen"
                   ? "rgba(95,184,232,.22)"
@@ -509,9 +593,9 @@ export function StreakFlame({
                   <rect
                     x={g.x}
                     y={g.top}
-                    width={STEP_W}
+                    width={stairs.stepW}
                     height={h}
-                    rx={9}
+                    rx={stairs.rx}
                     style={{
                       fill: base,
                       stroke:
@@ -527,9 +611,9 @@ export function StreakFlame({
                   <rect
                     x={g.x}
                     y={g.top}
-                    width={STEP_W}
+                    width={stairs.stepW}
                     height={h}
-                    rx={9}
+                    rx={stairs.rx}
                     fill={g.state === "frozen" ? "#5fb8e8" : `url(#${uid}g)`}
                     style={{ opacity: on ? 1 : 0, transition: "opacity .25s" }}
                   />
@@ -555,10 +639,10 @@ export function StreakFlame({
                   )}
                   <text
                     x={g.cx}
-                    y={194}
+                    y={stairs.label}
                     textAnchor="middle"
                     style={{
-                      fontSize: 9.5,
+                      fontSize: stairs.labelSize,
                       fill: ink,
                       opacity: on ? 0.95 : 0.5,
                       fontWeight: on ? 600 : 400,
@@ -619,11 +703,23 @@ export function StreakFlame({
           </svg>
         </div>
 
-        <div className="relative h-[130px] w-full shrink-0">
+        <div
+          className="relative h-[130px] w-full shrink-0"
+          style={wide ? { marginTop: u(22), width: u(400), height: u(56) } : undefined}
+        >
           <div
             dir="auto"
             className="text-muted-foreground absolute top-3 w-full px-6 text-center text-[15px] transition-opacity duration-300"
-            style={{ opacity: lit ? 0 : 1 }}
+            style={{
+              ...(wide && {
+                fontSize: `max(12px, ${u(16)})`,
+                // As wide as the stairs, not the button it gives its place to: one line in every language.
+                width: u(stairs.w),
+                left: u(-90),
+                paddingInline: 0,
+              }),
+              opacity: lit ? 0 : 1,
+            }}
           >
             {s.hint}
           </div>
@@ -633,7 +729,9 @@ export function StreakFlame({
             tabIndex={lit ? 0 : -1}
             className="absolute right-6 left-6 h-14 rounded-[18px] text-lg font-bold text-white transition-all delay-300 duration-500"
             style={{
-              bottom: "max(28px, env(safe-area-inset-bottom))",
+              ...(wide
+                ? { inset: 0, height: "100%", fontSize: u(18) }
+                : { bottom: "max(28px, env(safe-area-inset-bottom))" }),
               background: `linear-gradient(90deg,${V},${P},${C})`,
               opacity: lit ? 1 : 0,
               transform: lit ? "none" : "translateY(16px)",
