@@ -283,6 +283,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
 
     seriesFreeGoOn: false,
     seriesAskAgain: false,
+    tomorrowPicture: false,
     core1000: false,
     flameFirst: false,
     welcomeV2: false,

@@ -54,7 +54,7 @@ export interface SeasonPlace {
 
 // --- Sounds, made in the browser -------------------------------------------
 
-function useStageSounds() {
+export function useStageSounds() {
   const enabled = useTypingSoundSettings().enabled;
   const context = useRef<AudioContext | null>(null);
   const tone = useCallback(

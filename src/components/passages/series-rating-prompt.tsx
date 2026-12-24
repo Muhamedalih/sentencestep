@@ -11,21 +11,32 @@ const SHOW_AFTER_MS = 900;
 
 /**
  * The series' own rating card: once, when a learner has written an episode's lines and before they go
- * on to its words (where most stop, so asking later would miss them). Shown once per account on a
- * browser whatever they do with it, like PassageRatingPrompt, and kept apart from it.
+ * on to its words (where most stop, so asking later would miss them). A learner whose episode does not
+ * go on to the lines (a free one of another level than theirs, opened from the shelf) is asked on the
+ * episode's finish page instead (see PassageReader). Shown once per account on a browser whatever they
+ * do with it, like PassageRatingPrompt, and kept apart from it.
  */
-export function SeriesRatingPrompt({ passageId }: { passageId: string }) {
+export function SeriesRatingPrompt({
+  passageId,
+  show = true,
+  delayMs = SHOW_AFTER_MS,
+}: {
+  passageId: string;
+  /** False while the screen it belongs to is not at its end yet (the episode's finish page). */
+  show?: boolean;
+  delayMs?: number;
+}) {
   const [visible, setVisible] = useState(false);
   const userId = useAuthUserId();
 
   useEffect(() => {
-    if (hasRatedSeries(userId)) return;
+    if (!show || hasRatedSeries(userId)) return;
     const timer = window.setTimeout(() => {
       markRatedSeries(userId);
       setVisible(true);
-    }, SHOW_AFTER_MS);
+    }, delayMs);
     return () => window.clearTimeout(timer);
-  }, [userId]);
+  }, [userId, show, delayMs]);
 
   return (
     <RatingModal open={visible} onOpenChange={setVisible} lessonId={passageId} mode="series" />

@@ -17,6 +17,7 @@ export function finishTodayWords(
   result: { total: number; clean: number },
   router: { push: (href: string) => void },
   words: { text: string; meaning?: string }[] = [],
+  endHref = "/learn/today/end?words=1",
 ): void {
   const today = todayLocalISODate();
   const before = readTodayReview(today);
@@ -31,7 +32,7 @@ export function finishTodayWords(
   // The round is done: tick the day's words task (best-effort, never holds the learner up).
   void recordTodayWordsAction(today).catch(() => {});
   // The finish screen offers the day's test as an option; the day does not wait for it.
-  router.push("/learn/today/end?words=1");
+  router.push(endHref);
 }
 
 /**

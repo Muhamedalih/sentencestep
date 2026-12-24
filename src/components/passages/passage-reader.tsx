@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Loader2, Play, Trophy } from "lucide-react";
@@ -51,6 +52,12 @@ import { useFlameFirst } from "@/hooks/use-flame-first";
 import type { Passage, PassageQuestion, PassageSection } from "@/lib/passages/types";
 import { cn } from "@/lib/utils";
 import { calmSpring } from "@/lib/motion/calm-spring";
+
+// Loaded only where the permission tomorrowPicture shows it.
+const GuessScreens = dynamic(
+  () => import("@/components/tomorrow/guess-screens").then((module) => module.GuessScreens),
+  { ssr: false },
+);
 
 /**
  * The passage reader. A part has two moments: first the TEXT — set as a page, so
@@ -158,6 +165,9 @@ export function PassageReader({
 
   // «What happens next?»: the guess after this episode, and the last episode's guess opened here.
   const asks = userId ? (series?.after ?? null) : null;
+  // Permission tomorrowPicture: where the writing follows, the end is the question over the next
+  // episode's covered picture and the way on, with no finish page after it.
+  const picture = todayNext?.scene ? (asks?.picture ?? null) : null;
   const [guessOpen, setGuessOpen] = useState(false);
   const [sealed, setSealed] = useState(false);
   const [revealing, setRevealing] = useState<StoredGuess | null>(null);
@@ -405,11 +415,11 @@ export function PassageReader({
     setComplete(true);
     if (!asks || !userId) return;
     const stored = readGuess(userId, asks.guess.after) !== null;
-    const opens = asks.askAgain || !stored;
+    const opens = asks.askAgain || !stored || picture !== null;
     setSealed(stored);
     setGuessFirst(opens);
     setGuessOpen(opens);
-  }, [asks, userId]);
+  }, [asks, picture, userId]);
 
   /** The part is done: save it, and move to the next part or the end screen. */
   const finishPart = useCallback(() => {
@@ -955,7 +965,21 @@ export function PassageReader({
       />
 
       {/* An envelope opening on the last part is seen first; the next question follows it. */}
-      {guessOpen && !endHeld && !revealing && asks && userId && (
+      {guessOpen && guessFirst && !endHeld && !revealing && asks && userId && picture && (
+        <GuessScreens
+          userId={userId}
+          ask={asks}
+          picture={picture}
+          fresh={Boolean(asks.askAgain)}
+          result={{
+            right: correctCount,
+            asked: answeredCount,
+            words: passage.words.length,
+          }}
+          problem={saveFailed ? t.passages.savingFailed : null}
+        />
+      )}
+      {guessOpen && !endHeld && !revealing && asks && userId && !(guessFirst && picture) && (
         <SeriesGuessStage
           userId={userId}
           {...asks}

@@ -10,6 +10,7 @@ import { getLocale } from "@/lib/i18n/get-locale";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { localizePassage } from "@/lib/passages/localize";
 import { fetchPassage } from "@/lib/passages/queries";
+import { episodeOf } from "@/lib/passages/series";
 import type { Passage } from "@/lib/passages/types";
 import { loadScenePassageId } from "@/lib/today/load";
 import { buildScene } from "@/lib/today/scene";
@@ -43,11 +44,17 @@ async function viewer(userId: string, features: EffectiveFeatures) {
 export async function loadTodayScene(
   userId: string,
   features: EffectiveFeatures,
+  /** An admin reading an old episode again (permission tomorrowPicture): that episode's own scene. */
+  episode?: string,
 ): Promise<{ passage: Passage; scene: Scene } | null> {
   if (!features.rollouts.dailyScene) return null;
   try {
     const who = await viewer(userId, features);
-    const id = await loadScenePassageId(who);
+    const asked =
+      who.admin && features.rollouts.tomorrowPicture && episode && episodeOf(episode, null)
+        ? episode
+        : null;
+    const id = asked ?? (await loadScenePassageId(who));
     const fetched = id ? await fetchPassage(id) : null;
     if (!fetched) return null;
     const { passage } = localizePassage(fetched, PASSAGE_EXAMS[fetched.id], who.locale);
