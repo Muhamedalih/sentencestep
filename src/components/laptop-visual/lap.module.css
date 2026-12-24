@@ -39,7 +39,7 @@
    wider than the screen). */
 .bar {
   display: none;
-  height: 76px;
+  min-height: 76px;
   max-width: 1400px;
   align-items: stretch;
   gap: 30px;
@@ -51,15 +51,21 @@
     display: flex;
   }
 }
+/* One line. Where the tabs and the buttons do not fit beside each other (a tablet, a phone on its side, a
+   language with longer names) the buttons go above and the tabs stay on the line: the page is never wider
+   than its window. */
 .line {
   display: flex;
   width: 100%;
+  min-width: 0;
+  flex-wrap: wrap-reverse;
   align-items: stretch;
-  gap: 30px;
+  gap: 0 30px;
   border-bottom: 1px solid var(--pv-ln);
 }
 .tabs {
   display: flex;
+  min-height: 46px;
   gap: 30px;
 }
 .tab {
@@ -96,14 +102,27 @@ a.tab:hover {
 }
 .end {
   display: flex;
+  min-height: 54px;
   align-items: center;
   gap: 14px;
   margin-left: auto;
 }
-@media (max-width: 1199.98px) {
+/* Before the bar takes two lines the account becomes its picture alone: first beside the words' long row of
+   tabs, then on every page. */
+@media (max-width: 1499.98px) {
+  .tabs:has(> :nth-child(3)) + .end [data-chip-name],
+  .tabs:has(> :nth-child(3)) + .end [data-chip-arrow] {
+    display: none;
+  }
+}
+@media (max-width: 1279.98px) {
+  .end [data-chip-name],
+  .end [data-chip-arrow] {
+    display: none;
+  }
   .line,
   .tabs {
-    gap: 20px;
+    column-gap: 20px;
   }
   .tab {
     font-size: 17px;
@@ -116,7 +135,7 @@ a.tab:hover {
   }
   .line,
   .tabs {
-    gap: 14px;
+    column-gap: 14px;
   }
   .tab {
     font-size: 15.5px;
