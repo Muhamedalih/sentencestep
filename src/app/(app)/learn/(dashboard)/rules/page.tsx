@@ -1,8 +1,9 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { PhonePage } from "@/components/phone-visual/phone-page";
+import { guessHalf, PhonePage } from "@/components/phone-visual/phone-page";
 import { PhoneRules } from "@/components/phone-visual/sections/phone-rules";
+import { WideRules } from "@/components/phone-visual/sections/wide-rules";
 import { RulesLibrary, START_NEXT_RULE_HREF } from "@/components/today/rules-library";
 import { ruleCards } from "@/lib/phone-visual/rule-cards";
 import { isAdmin } from "@/lib/admin/access";
@@ -63,15 +64,8 @@ export default async function RulesPage() {
     preview: admin,
     language,
   });
-  const page = (
-    <RulesLibrary
-      library={library}
-      locale={locale}
-      preview={admin}
-      wall={features.rollouts.rulesWall}
-    />
-  );
-  if (!features.rollouts.phoneVisual) return page;
+  const page = { library, locale, preview: admin, wall: features.rollouts.rulesWall };
+  if (!features.rollouts.phoneVisual) return <RulesLibrary {...page} />;
   return (
     <PhonePage
       phone={
@@ -79,7 +73,7 @@ export default async function RulesPage() {
           {...ruleCards(library, { locale, preview: admin, nextHref: START_NEXT_RULE_HREF })}
         />
       }
-      wide={page}
+      wide={(await guessHalf()) === "phone" ? <WideRules {...page} /> : <RulesLibrary {...page} />}
     />
   );
 }

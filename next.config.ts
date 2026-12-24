@@ -144,6 +144,14 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // The drawing of each series episode (public/series-scenes), on every phone's Home, the same way:
+        // it was asked for again on every visit. A redrawn one reaches a phone within a day or two.
+        source: "/series-scenes/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
