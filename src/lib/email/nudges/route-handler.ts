@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { isValidCronAuth } from "@/lib/cron/auth";
 import { nudgeLanguage } from "@/lib/email/nudges/copy";
+import { runPaymentNotReceived } from "@/lib/email/nudges/not-received";
 import {
   runAbandonedCheckoutNudge,
   runCheckoutGift,
@@ -118,6 +119,13 @@ export async function handleNudgeRequest(
         return { error: "The waiting-order run failed." };
       },
     );
+    // Whoever said they paid while no money came is told so, on the same call (once per order).
+    const notReceived = await runPaymentNotReceived({ origin, now: new Date(), dryRun }).catch(
+      (error: unknown) => {
+        console.error("[cron:payment-not-received] failed", error);
+        return { error: "The payment-not-received run failed." };
+      },
+    );
     // «جملة الليلة» rides on the same call too: each learner's slot is twenty past their evening hour,
     // and its own ledger keeps it to one a day. A failure here never fails the reminders.
     const tonight = await runTonightSentence({ now: new Date(), dryRun }).catch(
@@ -126,7 +134,7 @@ export async function handleNudgeRequest(
         return { error: "The tonight run failed." };
       },
     );
-    return NextResponse.json({ ...summary, checkoutGift, waitingOrders, tonight });
+    return NextResponse.json({ ...summary, checkoutGift, waitingOrders, notReceived, tonight });
   } catch (error) {
     console.error(`[cron:${kind}-nudge] failed`, error);
     return NextResponse.json({ error: "The run failed." }, { status: 500 });

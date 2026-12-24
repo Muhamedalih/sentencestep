@@ -31,6 +31,7 @@ import type { CheckoutHelp, NudgeLanguage, WaitingOrder } from "@/lib/email/nudg
 import { checkoutGiftEmail } from "@/lib/email/nudges/gift-copy";
 import { giftVerdict, giftWindow } from "@/lib/email/nudges/gift-select";
 import type { GiftAudience } from "@/lib/email/nudges/gift-select";
+import { orderOfReport } from "@/lib/email/nudges/not-received-select";
 import {
   ABANDONED_MAX_AGE_MS,
   ABANDONED_MIN_AGE_MS,
@@ -127,7 +128,7 @@ export interface NudgeRunSummary {
   error?: string;
 }
 
-function emptySummary(dryRun: boolean): NudgeRunSummary {
+export function emptySummary(dryRun: boolean): NudgeRunSummary {
   return {
     disabled: false,
     dryRun,
@@ -148,7 +149,7 @@ function emptySummary(dryRun: boolean): NudgeRunSummary {
   };
 }
 
-interface Recipient {
+export interface Recipient {
   userId: string;
   displayName: string | null;
   language: NudgeLanguage;
@@ -174,9 +175,9 @@ const CHUNK = 100;
 /** A dry run reads one auth record per learner it counts; this keeps a manual check small. */
 const DRY_RUN_LOOKUPS = 400;
 
-type Db = ReturnType<typeof createServiceRoleClient>;
+export type Db = ReturnType<typeof createServiceRoleClient>;
 
-async function chunked<T>(
+export async function chunked<T>(
   ids: string[],
   query: (chunk: string[]) => PromiseLike<{ data: T[] | null; error: unknown }>,
 ): Promise<T[]> {
@@ -190,7 +191,7 @@ async function chunked<T>(
 }
 
 /** Learners who must not be emailed whatever the rule says: opted out, currently Premium, or already handled for this kind. */
-async function loadExclusions(db: Db, ids: string[], type: string, now: Date) {
+export async function loadExclusions(db: Db, ids: string[], type: string, now: Date) {
   const [subscriptions, optOuts, ledger] = await Promise.all([
     chunked(ids, (c) =>
       db
@@ -227,7 +228,7 @@ async function loadExclusions(db: Db, ids: string[], type: string, now: Date) {
   };
 }
 
-async function processRecipients(args: {
+export async function processRecipients(args: {
   db: Db;
   origin: string;
   recipients: Recipient[];
@@ -332,7 +333,7 @@ async function warmupStatus(now: Date) {
 }
 
 /** The first checks every run makes: whether it may run at all, and whether an email provider is configured to send. */
-function gate(summary: NudgeRunSummary): number | null {
+export function gate(summary: NudgeRunSummary): number | null {
   const limit = maxSendsPerRun(process.env.NUDGE_EMAIL_MAX_PER_RUN);
   if (!summary.dryRun) {
     if (limit === 0) {
@@ -1121,7 +1122,9 @@ export async function runCheckoutGift(options: {
   const { from, to } = giftWindow(options.audience, now);
   const { data: orders, error } = await db
     .from("payment_orders")
-    .select("id, user_id, reference_id, provider, status, pricing_country, created_at")
+    .select(
+      "id, user_id, reference_id, provider, status, failure_reason, pricing_country, created_at",
+    )
     .eq("provider_env", "live")
     .in("status", [...ABANDONED_STATUSES, FAILED_STATUS])
     .gte("created_at", from)
@@ -1135,7 +1138,7 @@ export async function runCheckoutGift(options: {
   const ids = Array.from(unpaid.keys());
   if (ids.length === 0) return summary;
 
-  const [settled, claims, exclusions, profiles] = await Promise.all([
+  const [settled, claims, reports, exclusions, profiles] = await Promise.all([
     chunked(ids, (c) =>
       db
         .from("payment_orders")
@@ -1155,12 +1158,26 @@ export async function runCheckoutGift(options: {
           .not("claimed_paid_at", "is", null)
           .in("order_id", c),
     ),
+    // A report that says "I paid": not-received.ts answers those people, with the same gift.
+    chunked(ids, (c) =>
+      db
+        .from("problem_reports")
+        .select("user_id, page_path, message, created_at")
+        .like("page_path", "payment:%")
+        .in("status", ["new", "in_progress"])
+        .gte("created_at", from)
+        .in("user_id", c),
+    ),
     loadExclusions(db, ids, "CHECKOUT_GIFT", now),
     chunked(ids, (c) =>
       db.from("profiles").select("id, role, display_name, preferred_language").in("id", c),
     ),
   ]);
   const claimed = new Set(claims.map((row) => row.order_id));
+  for (const report of reports) {
+    const order = orderOfReport(unpaid.get(report.user_id ?? "") ?? [], report);
+    if (order) claimed.add(order.id);
+  }
   const gifted = new Set(exclusions.ledger.map((row) => row.user_id));
   const profileById = new Map(profiles.map((p) => [p.id, p]));
   const count = (key: "paid" | "mayHavePaid" | "unchecked") => {
@@ -1271,7 +1288,7 @@ export async function runWaitingOrderNudge(options: {
   const db = createServiceRoleClient();
   const { data: orders, error } = await db
     .from("payment_orders")
-    .select("user_id, provider, pricing_tier, pricing_country, price_usd_cents, charge_amount")
+    .select("id, user_id, provider, pricing_tier, pricing_country, price_usd_cents, charge_amount")
     .in("provider", [EGYPT_WALLET_PROVIDER, BINANCE_PAY_PROVIDER])
     .eq("provider_env", "live")
     .in("status", [...WAITING_ORDER_STATUSES])
@@ -1299,6 +1316,17 @@ export async function runWaitingOrderNudge(options: {
   ]);
   const everPaid = new Set(paid.map((row) => row.user_id));
   const gifted = await loadRecentlyGifted(db, ids, now);
+  // Whoever pressed "I sent the money" is not told to send it: not-received.ts writes to them if it never comes.
+  const claims = await chunked(
+    Array.from(lastOrder.values(), (o) => o.id),
+    (c) =>
+      db
+        .from("egypt_wallet_intents")
+        .select("order_id")
+        .not("claimed_paid_at", "is", null)
+        .in("order_id", c),
+  );
+  const claimed = new Set(claims.map((row) => row.order_id));
   const handled = new Set(
     exclusions.ledger
       .filter((row) => row.dedupe_key === `CHECKOUT_ABANDONED:${bucket}`)
@@ -1311,7 +1339,9 @@ export async function runWaitingOrderNudge(options: {
     if (everPaid.has(id) || exclusions.premium.has(id)) summary.skipped.premium += 1;
     else if (exclusions.optedOut.has(id)) summary.skipped.optedOut += 1;
     else if (handled.has(id) || gifted.has(id)) summary.skipped.alreadyHandled += 1;
-    else {
+    else if (claimed.has(lastOrder.get(id)!.id)) {
+      summary.skipped.mayHavePaid = (summary.skipped.mayHavePaid ?? 0) + 1;
+    } else {
       const profile = profileById.get(id);
       recipients.push({
         userId: id,

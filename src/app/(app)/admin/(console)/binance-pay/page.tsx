@@ -97,6 +97,11 @@ export default async function AdminBinancePayPage() {
                     <Tag tone="red">أبلغ عن مشكلة</Tag>
                   </span>
                 )}
+                {order.notReceivedEmailAt && (
+                  <span className="mt-1 block">
+                    <Tag>أُرسل له «لم يصلنا المبلغ»</Tag>
+                  </span>
+                )}
               </span>,
               `${daysAr(order.premiumDays)} · ${order.chargeAmount} USDT`,
               order.status !== "expired" &&

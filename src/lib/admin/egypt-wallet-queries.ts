@@ -8,6 +8,7 @@ import { decideLink, SKIP_REASON_TEXT, wholePounds } from "@/lib/billing/egypt-w
 import type { MatchableOrder } from "@/lib/billing/egypt-wallet/matching";
 import type { EgyptWalletSettings } from "@/lib/billing/egypt-wallet/settings";
 import { createEgyptWalletStore } from "@/lib/billing/egypt-wallet/store";
+import { notReceivedSentAt } from "@/lib/email/nudges/not-received";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -53,6 +54,8 @@ export interface AdminOrderOption {
 export interface AdminWaitingOrder extends AdminOrderOption {
   /** When the learner pressed "I sent the money", or null. */
   claimedPaidAt: string | null;
+  /** When the learner was emailed that the money never came, or null. */
+  notReceivedEmailAt: string | null;
   status: string;
   createdAt: string;
   expiresAt: string | null;
@@ -222,6 +225,7 @@ export async function getEgyptWalletOverview(): Promise<AdminEgyptOverview> {
     }),
   );
 
+  const toldAt = await notReceivedSentAt(waitingRows.map((row) => row.reference_id));
   const waiting: AdminWaitingOrder[] = waitingRows.map((row) => ({
     orderId: row.id,
     referenceId: row.reference_id,
@@ -230,6 +234,7 @@ export async function getEgyptWalletOverview(): Promise<AdminEgyptOverview> {
     premiumDays: row.premium_days,
     payerPhone: phoneByOrder.get(row.id) ?? null,
     claimedPaidAt: claimedByOrder.get(row.id) ?? null,
+    notReceivedEmailAt: toldAt.get(row.reference_id) ?? null,
     status: row.status,
     createdAt: row.created_at,
     expiresAt: row.link_expires_at,

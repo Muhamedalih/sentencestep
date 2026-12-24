@@ -23,6 +23,7 @@ export type NotificationEventType =
   | "DAY_ONE_NUDGE"
   | "CHECKOUT_ABANDONED"
   | "CHECKOUT_GIFT"
+  | "PAYMENT_NOT_RECEIVED"
   | "SESSION_REMINDER"
   | "SESSION_REMINDER_PUSH"
   | "ANNOUNCEMENT_PUSH";
@@ -61,7 +62,11 @@ export type NotificationEvent =
   | { type: "CHECKOUT_ABANDONED"; bucket: number; holdout?: boolean }
   // The personal "your gift is waiting" email after an unfinished payment: once per learner, ever. This
   // row is also the promise of the free days (src/lib/billing/checkout-gift.ts), so never delete a sent one.
-  | { type: "CHECKOUT_GIFT" }
+  // `via` marks a promise made by the "we haven't received your payment" email instead.
+  | { type: "CHECKOUT_GIFT"; via?: "not_received" }
+  // "We haven't received your payment", to a learner who said they paid (src/lib/email/nudges/not-received.ts):
+  // once per order.
+  | { type: "PAYMENT_NOT_RECEIVED"; reference: string }
   // The one "remind me tomorrow" email a learner asked for on the lesson-ending screen (see
   // src/lib/session-end). `day` is the date (YYYY-MM-DD) the reminder was due, so a later reminder
   // on another day is a new event while a repeated run for the same one is a duplicate. Never held out:
@@ -106,6 +111,7 @@ export function shouldNotify(event: NotificationEvent): boolean {
     case "DAY_ONE_NUDGE":
     case "CHECKOUT_ABANDONED":
     case "CHECKOUT_GIFT":
+    case "PAYMENT_NOT_RECEIVED":
     case "SESSION_REMINDER":
     case "SESSION_REMINDER_PUSH":
     case "ANNOUNCEMENT_PUSH":
@@ -185,6 +191,8 @@ export function dedupeKeyFor(event: NotificationEvent, now: Date = new Date()): 
       return `CHECKOUT_ABANDONED:${event.bucket}`;
     case "CHECKOUT_GIFT":
       return "CHECKOUT_GIFT:v1";
+    case "PAYMENT_NOT_RECEIVED":
+      return `PAYMENT_NOT_RECEIVED:${event.reference}`;
     case "SESSION_REMINDER":
       return `SESSION_REMINDER:${event.day}`;
     case "SESSION_REMINDER_PUSH":
