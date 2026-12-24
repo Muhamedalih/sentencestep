@@ -68,6 +68,11 @@ const WIDE_STAIRS = {
   ...{ w: 580, h: 152, left: 0, stepW: 76, gap: 8, first: 34, rise: 16, floor: 130, rx: 12 },
   ...{ label: 148, labelSize: 13 },
 };
+/** A phone whose window is short (its browser's bars are showing): the same stairs, lower. */
+const SHORT_STAIRS = {
+  ...{ w: 340, h: 160, left: 4, stepW: 42, gap: 4.3, first: 29, rise: 15.5, floor: 140, rx: 9 },
+  ...{ label: 154, labelSize: 9.5 },
+};
 /** Pixels of drag from the first step to the flame on a phone. */
 const DRAG_SPAN = 230;
 /** The same on the wide staircase, as a share of its width: the spark stays by the pointer. */
@@ -82,11 +87,22 @@ const WIDE_UNIT = { "--u": "min(100dvh / 650, 100vw / 660, 1.3px)" } as CSSPrope
 const u = (n: number) => `calc(var(--u) * ${n})`;
 
 const WIDE_QUERY = "(min-width: 768px)";
-const isWide = () => window.matchMedia(WIDE_QUERY).matches;
-const onWideChange = (changed: () => void) => {
-  const media = window.matchMedia(WIDE_QUERY);
-  media.addEventListener("change", changed);
-  return () => media.removeEventListener("change", changed);
+// The phone's own sizes need about 780px of height; under that «Continue» would fall off the screen.
+const SHORT_QUERY = "(max-width: 767.98px) and (max-height: 799.98px)";
+/** What a short phone leaves the flame once the texts, the stairs and the button have their place. */
+const SHORT_FLAME = "clamp(80px, 100dvh - 474px, 230px)";
+const SHORT_BOTTOM = "max(16px, env(safe-area-inset-bottom))";
+
+const screenNow = () =>
+  window.matchMedia(WIDE_QUERY).matches
+    ? "wide"
+    : window.matchMedia(SHORT_QUERY).matches
+      ? "short"
+      : "phone";
+const onScreenChange = (changed: () => void) => {
+  const queries = [WIDE_QUERY, SHORT_QUERY].map((query) => window.matchMedia(query));
+  queries.forEach((media) => media.addEventListener("change", changed));
+  return () => queries.forEach((media) => media.removeEventListener("change", changed));
 };
 
 let audio: AudioContext | null = null;
@@ -150,8 +166,10 @@ export function StreakFlame({
   const { locale } = useLocale();
   const s = streakFlameStrings(locale);
   const reduced = useReducedMotion() ?? false;
-  const wide = useSyncExternalStore(onWideChange, isWide, () => false);
-  const stairs = wide ? WIDE_STAIRS : PHONE_STAIRS;
+  const screen = useSyncExternalStore(onScreenChange, screenNow, () => "phone");
+  const wide = screen === "wide";
+  const short = screen === "short";
+  const stairs = wide ? WIDE_STAIRS : short ? SHORT_STAIRS : PHONE_STAIRS;
   const steps = useMemo(() => stairSteps(days, frozen), [days, frozen]);
   const names = useMemo(() => weekdayNames(locale), [locale]);
   const geo = useMemo(
@@ -394,7 +412,13 @@ export function StreakFlame({
           <div
             ref={flameRef}
             className={`relative h-[230px] w-[200px] ${lit ? "sf-lit" : ""}`}
-            style={wide ? { width: u(165.2), height: u(190) } : { marginTop: "max(0px, 6dvh)" }}
+            style={
+              wide
+                ? { width: u(165.2), height: u(190) }
+                : short
+                  ? { width: `calc(${SHORT_FLAME} * 0.87)`, height: SHORT_FLAME }
+                  : { marginTop: "max(0px, 6dvh)" }
+            }
           >
             <div
               className="pointer-events-none absolute top-[58%] left-1/2 -mt-[130px] -ml-[130px] h-[260px] w-[260px] rounded-full transition-opacity duration-500"
@@ -430,7 +454,7 @@ export function StreakFlame({
               className="overflow-visible"
               style={{
                 transformOrigin: "50% 90%",
-                ...(wide && { width: "100%", height: "100%" }),
+                ...((wide || short) && { width: "100%", height: "100%" }),
               }}
               aria-hidden
             >
@@ -554,7 +578,13 @@ export function StreakFlame({
           tabIndex={0}
           aria-label={s.climbLabel}
           className="relative h-[200px] w-[340px] shrink-0 cursor-grab touch-none select-none focus-visible:outline-none active:cursor-grabbing"
-          style={wide ? { marginTop: u(26), width: u(stairs.w), height: u(stairs.h) } : undefined}
+          style={
+            wide
+              ? { marginTop: u(26), width: u(stairs.w), height: u(stairs.h) }
+              : short
+                ? { height: stairs.h }
+                : undefined
+          }
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerEnd}
@@ -705,7 +735,13 @@ export function StreakFlame({
 
         <div
           className="relative h-[130px] w-full shrink-0"
-          style={wide ? { marginTop: u(22), width: u(400), height: u(56) } : undefined}
+          style={
+            wide
+              ? { marginTop: u(22), width: u(400), height: u(56) }
+              : short
+                ? { height: `calc(72px + ${SHORT_BOTTOM})` }
+                : undefined
+          }
         >
           <div
             dir="auto"
@@ -731,7 +767,7 @@ export function StreakFlame({
             style={{
               ...(wide
                 ? { inset: 0, height: "100%", fontSize: u(18) }
-                : { bottom: "max(28px, env(safe-area-inset-bottom))" }),
+                : { bottom: short ? SHORT_BOTTOM : "max(28px, env(safe-area-inset-bottom))" }),
               background: `linear-gradient(90deg,${V},${P},${C})`,
               opacity: lit ? 1 : 0,
               transform: lit ? "none" : "translateY(16px)",
