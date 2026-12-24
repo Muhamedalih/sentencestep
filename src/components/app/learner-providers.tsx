@@ -1,4 +1,4 @@
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import type { ReactNode } from "react";
 
 import { BlackFridayHost } from "@/components/billing/black-friday-host";
@@ -15,6 +15,7 @@ import { GoldStarsStyle } from "@/components/layout/gold-stars-style";
 import { IrisStyle } from "@/components/layout/iris-style";
 import { LightUiStyle } from "@/components/layout/light-ui-style";
 import { SparkStyle } from "@/components/layout/spark-style";
+import { SpeedProbe } from "@/components/phone-visual/speed-probe";
 import { PhoneVisualStyle } from "@/components/phone-visual/style";
 import { AppleFeelStyle } from "@/components/layout/apple-feel-style";
 import { MicroMotionStyle } from "@/components/layout/micro-motion-style";
@@ -25,6 +26,7 @@ import { LessonFontSettingsProvider } from "@/components/providers/lesson-font-s
 import { PronunciationSettingsProvider } from "@/components/providers/pronunciation-settings-provider";
 import { TypingSoundSettingsProvider } from "@/components/providers/typing-sound-settings-provider";
 import { VoiceSettingsProvider } from "@/components/providers/voice-settings-provider";
+import { isAdmin } from "@/lib/admin/access";
 import { buildLessonColorCss } from "@/lib/admin/lesson-color-settings";
 import { getLessonColorSettings } from "@/lib/admin/lesson-color-settings-queries";
 import { getLessonCompletionTheme } from "@/lib/admin/lesson-completion-theme-queries";
@@ -37,6 +39,8 @@ import { EGYPT_COUNTRY } from "@/lib/billing/egypt-wallet/constants";
 import { subscribeReminderOpen } from "@/lib/billing/subscribe-reminder";
 import { upgradeModalForViewer } from "@/lib/billing/upgrade-modal-audience";
 import { resolveViewerCountry } from "@/lib/billing/viewer-country";
+import { SPEED_COOKIE } from "@/lib/phone-visual/speed-report";
+import { speedSealed } from "@/lib/phone-visual/speed-seal";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { TierClaim } from "@/components/level-test/tier-claim";
 
@@ -93,6 +97,17 @@ export async function LearnerProviders({
       blackFridayOn,
       features.rollouts.subscribePopupV2,
     );
+
+  // Temporary: the speed report of an Admin's phone, and of an ordinary account opened on it (speed-report.ts).
+  const admin = user !== null && (await isAdmin().catch(() => false));
+  const measured =
+    user !== null &&
+    (admin ||
+      speedSealed(
+        (await cookies()).get(SPEED_COOKIE)?.value,
+        Date.now(),
+        process.env.SUPABASE_SERVICE_ROLE_KEY,
+      ));
 
   return (
     <>
@@ -168,6 +183,7 @@ export async function LearnerProviders({
                     {viewer?.view && <EgyptViewChip view={viewer.view} />}
                     {/* The streak flame (permission streakFlame): today's first finish lights a step of the stairs. */}
                     {!asGuest && <StreakFlameGate />}
+                    {measured && <SpeedProbe admin={admin} look={features.rollouts.phoneVisual} />}
                     {/* The level a visitor chose among the five before signing up goes to the account. */}
                     {user && !user.fiveLevel && <TierClaim userId={user.id} />}
                     {/* Permission installApp: keeps Chrome's install window for the invite and registers the service worker. */}
