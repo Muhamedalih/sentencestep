@@ -12,7 +12,7 @@ import { useLocale } from "@/components/providers/locale-provider";
 import type { EpisodeNodeState, MapSeries } from "@/lib/home-maps/model";
 import { homeMapsStrings } from "@/lib/home-maps/strings";
 import { SEASON_TWO_STARTS } from "@/lib/passages/season-two";
-import { guessAnsweredBy } from "@/lib/passages/series-guess";
+import { answersGuess } from "@/lib/passages/series-guess-local";
 import { guessStrings } from "@/lib/passages/series-guess-strings";
 import type { TodayEpisode } from "@/lib/today/episode";
 import { episodeCornerStrings } from "@/lib/today/episode-strings";
@@ -107,7 +107,8 @@ export function EpisodeSheet({
   // this sheet and opens the upgrade pop-up (onPlans), whose payment leads back to this episode.
   const plansHref = passage ? `/upgrade?next=${encodeURIComponent(passage)}` : "/upgrade";
   const openPlans = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
     event.preventDefault();
     onPlans(passage, plansHref);
   };
@@ -116,7 +117,7 @@ export function EpisodeSheet({
   const goOnNow = state === "tomorrow" && subscriberNext;
   const seasonTwo = Boolean(rollouts.seasonEnd && day?.finished && !day.nextPassageId);
   const canRemind = Boolean(
-    rollouts.seriesGuess && day?.nextPassageId && guessAnsweredBy(day.nextPassageId),
+    rollouts.seriesGuess && day?.nextPassageId && answersGuess(day.nextPassageId),
   );
 
   return (

@@ -16,9 +16,9 @@
 // set and only in production, which is exactly when init() did anything.
 // An error thrown in the first moments, before the SDK arrives, is not
 // reported; route error boundaries report through the same lazy import.
-const sentry: Promise<typeof import("@sentry/nextjs")> | null =
+const sentry: Promise<typeof import("@/lib/sentry-browser")> | null =
   process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_SENTRY_DSN
-    ? import("@sentry/nextjs").then((Sentry) => {
+    ? import("@/lib/sentry-browser").then((Sentry) => {
         Sentry.init({
           dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
           // A modest sample rate rather than 1.0 — this app has no paid Sentry

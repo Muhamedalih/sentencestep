@@ -1,9 +1,12 @@
-import { createPublicClient } from "@/lib/supabase/public-client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import {
   DEFAULT_ONBOARDING_CARD_SETTINGS,
   type OnboardingCardSettings,
 } from "@/lib/admin/onboarding-card-settings";
+
+/** The database library is large and the welcome card is on every page's code: it is fetched only when a card is really read. */
+const publicClient = async () =>
+  (await import("@/lib/supabase/public-client")).createPublicClient();
 
 /**
  * Reads the one admin-configured onboarding-card row. Called both from the
@@ -18,7 +21,7 @@ import {
 export async function getOnboardingCardSettings(): Promise<OnboardingCardSettings> {
   if (!isSupabaseConfigured()) return DEFAULT_ONBOARDING_CARD_SETTINGS;
 
-  const supabase = createPublicClient();
+  const supabase = await publicClient();
   const { data, error } = await supabase
     .from("onboarding_intro_card")
     .select("image_url, completion_image_url, title, title_ar, title_es, title_tr")
@@ -47,7 +50,7 @@ export async function getOnboardingCardSettings(): Promise<OnboardingCardSetting
 export async function getOpeningLessonIllustration(): Promise<string | null> {
   if (!isSupabaseConfigured()) return null;
 
-  const supabase = createPublicClient();
+  const supabase = await publicClient();
   const { data, error } = await supabase
     .from("lessons")
     .select("illustration_url")
@@ -68,7 +71,7 @@ export async function getOpeningLessonIllustration(): Promise<string | null> {
 export async function getOpeningLessonVoiceId(): Promise<string | null> {
   if (!isSupabaseConfigured()) return null;
 
-  const supabase = createPublicClient();
+  const supabase = await publicClient();
   const { data, error } = await supabase
     .from("lessons")
     .select("voice_id")
@@ -89,7 +92,7 @@ export async function getOpeningLessonVoiceId(): Promise<string | null> {
 export async function getOpeningLessonSentences(): Promise<{ en: string; ar: string }[]> {
   if (!isSupabaseConfigured()) return [];
 
-  const supabase = createPublicClient();
+  const supabase = await publicClient();
   const { data, error } = await supabase
     .from("sentences")
     .select("en, ar, order_index")

@@ -10,7 +10,7 @@ import type { WordGroupSummary } from "@/types/word-lists";
 import { SeriesMap } from "./series-map";
 import styles from "./home-maps.module.css";
 import { TwoMaps, type MapTab } from "./two-maps";
-import { WordsMap } from "./words-map";
+import { WordsMapSlot } from "./words-map-slot";
 
 async function SeriesSlot({
   stream,
@@ -49,7 +49,7 @@ async function WordsSlot({
   startingLevel: number | null;
 }) {
   return (
-    <WordsMap
+    <WordsMapSlot
       groups={groups}
       isPremiumUser={isPremiumUser}
       wordStops={await wordStops}
@@ -108,7 +108,7 @@ export function HomeMaps({
             />
           </Suspense>
         ) : (
-          <WordsMap
+          <WordsMapSlot
             groups={groups}
             isPremiumUser={isPremiumUser}
             freeView={freeView}

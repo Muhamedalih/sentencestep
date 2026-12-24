@@ -6,6 +6,7 @@ import { SERIES_GUESSES } from "@/data/passages/series-guesses";
 import { PASSAGE_SERIES } from "@/lib/passages/series";
 
 import {
+  answersGuess,
   countdown,
   guessAfter,
   guessAnsweredBy,
@@ -43,6 +44,12 @@ test("a guess is asked after an episode and answered by the next, and nowhere el
   assert.equal(previousEpisode(episodes[0]!), null);
   assert.equal(previousEpisode(episodes[2]!), episodes[1]);
   assert.equal(previousEpisode("my-cat-is-my-boss"), null);
+});
+
+test("whether an episode has a guess is known without loading the guesses", () => {
+  for (const series of PASSAGE_SERIES)
+    for (const { passageId } of series.episodes)
+      assert.equal(answersGuess(passageId), guessAnsweredBy(passageId) !== null, passageId);
 });
 
 test("an episode is closed only on the day the one before it was finished", () => {

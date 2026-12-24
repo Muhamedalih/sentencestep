@@ -7,7 +7,7 @@ import {
   type QuestType,
 } from "@/lib/features/catalog";
 import type { LearningSection } from "@/lib/admin/learning-sections";
-import type { RolloutId } from "@/lib/rollouts/catalog";
+import type { RolloutId } from "@/lib/rollouts/ids";
 import { closedRollouts } from "@/lib/rollouts/config";
 import type { LearningMode } from "@/types/content";
 
