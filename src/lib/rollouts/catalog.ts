@@ -151,6 +151,7 @@ export const ROLLOUT_IDS = [
   "wordPictures",
   "seriesWaitTodayFirst",
   "seriesFreeGoOn",
+  "seriesAskAgain",
   "core1000",
   "flameFirst",
   "welcomeV2",
@@ -1977,6 +1978,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Needs “seriesWaitTodayFirst” open too (the link sits in that layout). Subscribers and the closed episode's own page are unchanged.",
       "Presses are counted on UPGRADE_VIEWED with the source word episode_go_on. No read or request is added to the wait.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page. Admins are counted as subscribers here, so to see it yourself add a free test account under «Specific people».",
+    ],
+  },
+  seriesAskAgain: {
+    id: "seriesAskAgain",
+    audience: "learner",
+    title: "Series: “What happens next?” is asked every time an episode is finished",
+    description:
+      "The question at the end of a series episode opens each time the episode is finished, also when it is read again: a guess sealed before, or a next episode already started, no longer skips it. An admin gets it in the learner's view too. Before, any of these three led straight to the finish page.",
+    notes: [
+      "Needs “seriesGuess” open for the same people. The new guess replaces the one sealed before.",
+      "The last episode of a season has no question: its finish page is the season's end.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
   core1000: {

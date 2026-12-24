@@ -18,7 +18,9 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     display: "standalone",
     background_color: "#020202",
-    theme_color: "#2F2A7A",
+    // Android paints the strip under the installed app (behind the gesture line) in this colour, on every
+    // page: the site's black, as the bar above it (SITE_VIEWPORT), not the logo's indigo.
+    theme_color: "#020202",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },

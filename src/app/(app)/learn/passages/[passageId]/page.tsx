@@ -212,9 +212,11 @@ export default async function PassageReaderPage({
 
   // «What happens next?» (permission seriesGuess): a series episode asks at its end, opens the last
   // guess on the way, and opens only the day after the episode before it was finished.
+  // Permission seriesAskAgain: at every finish, and in an admin's learner view too, as learners get it.
+  const askAgain = features.rollouts.seriesAskAgain;
   const stages =
-    user && features.rollouts.seriesGuess && !learnerView
-      ? await seriesStagesFor({ passageId: passage.id, locale, progress: allProgress })
+    user && features.rollouts.seriesGuess && (askAgain || !learnerView)
+      ? await seriesStagesFor({ passageId: passage.id, locale, progress: allProgress, askAgain })
       : null;
   // The next episode's first page instead of the wait (permission episodeLockSale), when it is Premium
   // and this learner has no subscription. An admin counts as one without, so the page can be seen.

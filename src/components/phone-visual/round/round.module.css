@@ -254,12 +254,20 @@
 .body > .eye {
   margin-top: 8px;
 }
+/* The pairs take the room under the question evenly: the tiles grow a little with a tall screen, and
+   what is left is the same above and below them. */
 .match {
   display: grid;
-  margin: auto 0 0;
+  flex: 1 0 auto;
+}
+.match > div > div {
+  justify-content: center;
+  gap: 14px;
 }
 .match button {
-  min-height: 72px;
+  min-height: 60px;
+  max-height: 92px;
+  flex: 1 1 72px;
   border: 2px solid var(--pv-ln);
   border-radius: 16px;
   font-weight: 700;

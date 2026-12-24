@@ -405,9 +405,10 @@ export function PassageReader({
     setComplete(true);
     if (!asks || !userId) return;
     const stored = readGuess(userId, asks.guess.after) !== null;
+    const opens = asks.askAgain || !stored;
     setSealed(stored);
-    setGuessFirst(!stored);
-    setGuessOpen(!stored);
+    setGuessFirst(opens);
+    setGuessOpen(opens);
   }, [asks, userId]);
 
   /** The part is done: save it, and move to the next part or the end screen. */
@@ -958,6 +959,7 @@ export function PassageReader({
         <SeriesGuessStage
           userId={userId}
           {...asks}
+          fresh={guessFirst && asks.askAgain}
           closeLabel={guessStrings(locale).continue}
           onClose={closeGuess}
           todayFirst={waitTodayFirst}
