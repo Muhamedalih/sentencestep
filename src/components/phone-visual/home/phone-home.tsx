@@ -35,6 +35,7 @@ import { LevelTiles } from "../levels";
 import { Poster } from "../poster";
 import { Bars, pv } from "../ui";
 import styles from "./home.module.css";
+import wideStyles from "./home-wide.module.css";
 import { SeasonRoad } from "./season";
 import { TodayStage } from "./stage";
 import { PhoneWordsBox } from "./words-box";
@@ -45,6 +46,8 @@ const finishedCount = (series: MapSeries) => series.episodes.filter((one) => one
  * The phone's Home (permission phoneVisual): today's stage, the words to review answered right there,
  * then the learner's level with the season as a road. The day's tasks, the sheet of an episode, the
  * plans and the Admin's stops editor are the ones of the two maps (SeriesMap): only the look is new.
+ * `wide` is the top of the laptop's Home (permission laptopVisual): the stage and the words box, each
+ * across the page. The season has its page there, so the road is left out.
  */
 export function PhoneHome({
   quests,
@@ -54,6 +57,7 @@ export function PhoneHome({
   story,
   dayKey,
   toWords,
+  wide = false,
 }: {
   /** The day's tasks, or null on a day without Today's tasks (the page then shows the usual tasks box above). */
   quests: DailyQuestsPayload | null;
@@ -66,6 +70,7 @@ export function PhoneHome({
   dayKey: string;
   /** The address asked for the words map: a phone goes on to the words' own tab. */
   toWords: boolean;
+  wide?: boolean;
 }) {
   const { t, locale } = useLocale();
   const { rollouts } = useFeatures();
@@ -206,7 +211,7 @@ export function PhoneHome({
   const following = rest.find((series) => finishedCount(series) < series.episodes.length) ?? null;
 
   return (
-    <div className={styles.home}>
+    <div className={wide ? wideStyles.home : styles.home}>
       {quests && tasks.length > 0 && (
         <TodayStage
           dayKey={dayKey}
@@ -217,6 +222,7 @@ export function PhoneHome({
           tasks={tasks.map((task) => ({ ...task, done: task.state === "done" }))}
           button={button}
           quiet={finished && wordsReady}
+          wide={wide}
           onDetails={() => setSheet("day")}
         />
       )}
@@ -224,10 +230,11 @@ export function PhoneHome({
         groups={groups}
         isPremiumUser={isPremiumUser}
         lead={finished || !quests}
+        wide={wide}
         onReady={wordsAreReady}
       />
 
-      {data.series.length > 0 && (
+      {!wide && data.series.length > 0 && (
         <section className={styles.sec}>
           <LevelTiles
             items={tiles}

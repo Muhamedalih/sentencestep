@@ -41,6 +41,7 @@ export async function ViewerLearnSidebar() {
       wordsSecond={features.rollouts.wordsDesk}
       storiesFirst={features.rollouts.todayTidy}
       phoneVisual={features.rollouts.phoneVisual}
+      laptopVisual={features.rollouts.laptopVisual}
     />
   );
 }

@@ -8,6 +8,7 @@ import { CurrentWordLabel } from "@/components/learning/current-word-label";
 import { LessonSettings } from "@/components/learning/lesson-settings";
 import { ConversationBubble, StoryHeaderRow } from "@/components/learning/sentence-chrome";
 import { TypingStats } from "@/components/learning/typing-stats";
+import { LaptopLessonNumbers } from "@/components/laptop-visual/lesson/numbers";
 import { usePhoneLesson } from "@/components/phone-visual/lesson/context";
 import phoneStyles from "@/components/phone-visual/lesson/lesson.module.css";
 import { ToolsRow } from "@/components/phone-visual/lesson/tools-row";
@@ -524,7 +525,7 @@ export function TypingSentence({
           storyTimeRemainingLabel={storyTimeRemainingLabel}
           onGoBack={onGoBack}
           onGoForward={onGoForward}
-          className={phoneLesson ? "max-md:hidden" : undefined}
+          className={phoneLesson ? (phoneLesson.laptop ? "hidden" : "max-md:hidden") : undefined}
         />
         <ToolsRow tag={listenTag}>
           {/* autoPlay is gated on hasStarted — mobile only (see its own doc
@@ -595,11 +596,17 @@ export function TypingSentence({
           >
             {supportText}
           </p>
-          <div className={cn("compact-hide", phoneLesson && "max-md:hidden")}>
-            <div className="compact-hide">
-              <TypingStats wpm={engine.wpm} accuracy={engine.accuracy} centered />
+          {phoneLesson?.laptop ? (
+            <div className="max-md:hidden">
+              <LaptopLessonNumbers wpm={engine.wpm} accuracy={engine.accuracy} />
             </div>
-          </div>
+          ) : (
+            <div className={cn("compact-hide", phoneLesson && "max-md:hidden")}>
+              <div className="compact-hide">
+                <TypingStats wpm={engine.wpm} accuracy={engine.accuracy} centered />
+              </div>
+            </div>
+          )}
         </div>
       </motion.div>
     );
@@ -678,14 +685,20 @@ export function TypingSentence({
           {supportText}
         </p>
         {belowTranslation}
-        <div
-          className={cn(
-            phoneUx ? "md-compact-hide" : "compact-hide",
-            phoneLesson && "max-md:hidden",
-          )}
-        >
-          <TypingStats wpm={engine.wpm} accuracy={engine.accuracy} centered phoneRow={phoneUx} />
-        </div>
+        {phoneLesson?.laptop ? (
+          <div className="max-md:hidden">
+            <LaptopLessonNumbers wpm={engine.wpm} accuracy={engine.accuracy} />
+          </div>
+        ) : (
+          <div
+            className={cn(
+              phoneUx ? "md-compact-hide" : "compact-hide",
+              phoneLesson && "max-md:hidden",
+            )}
+          >
+            <TypingStats wpm={engine.wpm} accuracy={engine.accuracy} centered phoneRow={phoneUx} />
+          </div>
+        )}
       </div>
     </motion.div>
   );

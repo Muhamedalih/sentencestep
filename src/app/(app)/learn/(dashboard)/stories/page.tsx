@@ -1,5 +1,6 @@
 import { getLearnLanguage } from "@/lib/learn-language-server";
 
+import { LaptopSection } from "@/components/laptop-visual/section";
 import { PhonePage } from "@/components/phone-visual/phone-page";
 import { PhoneStories } from "@/components/phone-visual/sections/phone-stories";
 import { ReportProblemButton } from "@/components/app/report-problem-button";
@@ -134,18 +135,19 @@ export default async function StoriesLibraryPage() {
     </div>
   );
   if (!phoneRollouts.phoneVisual) return page;
+  const phone = (
+    <PhoneStories
+      lessons={listedLessons}
+      isPremiumUser={isPremiumUser}
+      openTodayId={openTodayId}
+      coverTitles={coverTitles}
+      initialTier={difficultyForLevel(chosenLevel)}
+    />
+  );
   return (
     <PhonePage
-      phone={
-        <PhoneStories
-          lessons={listedLessons}
-          isPremiumUser={isPremiumUser}
-          openTodayId={openTodayId}
-          coverTitles={coverTitles}
-          initialTier={difficultyForLevel(chosenLevel)}
-        />
-      }
-      wide={page}
+      phone={phone}
+      wide={phoneRollouts.laptopVisual ? <LaptopSection>{phone}</LaptopSection> : page}
     />
   );
 }

@@ -450,3 +450,238 @@
     font-size: 12px;
   }
 }
+
+/* ── The laptop's sections (permission laptopVisual, see LaptopSection): the same pieces, with the values of
+   reports/site-order-2026-12-24.html, arrangement 1. ─────────────────────────────────────────────────── */
+@media (min-width: 768px) {
+  [data-lap] .page {
+    padding: 0;
+  }
+  [data-lap] .levels {
+    gap: 12px;
+    margin-top: 0;
+  }
+  [data-lap] .levels button {
+    display: flex;
+    height: 56px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 18px 6px;
+    border-radius: 16px;
+    cursor: pointer;
+    font-size: 16px;
+    text-align: left;
+    transition:
+      background 0.15s,
+      color 0.15s;
+  }
+  [data-lap] .levels button:hover {
+    color: var(--pv-ink);
+  }
+  [data-lap] .levels small {
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  [data-lap] .levels i {
+    right: 18px;
+    bottom: 8px;
+    left: 18px;
+  }
+  [data-lap] .btn {
+    cursor: pointer;
+  }
+  [data-lap] .btn:hover {
+    filter: brightness(1.05);
+  }
+  [data-lap] .hero {
+    height: 252px;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    margin-top: 16px;
+    border-radius: 26px;
+  }
+  [data-lap] .heroText {
+    padding: 22px 10px 22px 34px;
+  }
+  [data-lap] .heroText .eye {
+    font-size: 15px;
+  }
+  [data-lap] .hero h2 {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-top: 6px;
+    font-size: 36px;
+    font-weight: 850;
+    letter-spacing: -0.02em;
+    line-height: 1.14;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  [data-lap] .heroText .sub {
+    font-size: 18px;
+  }
+  [data-lap] .heroText .bars {
+    width: 240px;
+    margin: 14px 0;
+  }
+  [data-lap] .hero .btn {
+    width: auto;
+    height: 50px;
+    flex: none;
+    margin-top: auto;
+    padding: 0 24px;
+    border-radius: 15px;
+    font-size: 17px;
+  }
+  [data-lap] .heroPic {
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+  /* A story's or a topic's drawing stands whole in the box's height, its ground running on to both edges. */
+  [data-lap] .hero[data-kind="side"] .heroPic:has(> svg) {
+    overflow: visible;
+  }
+  [data-lap] .hero[data-kind="side"] .heroPic > svg {
+    right: auto;
+    left: 50%;
+    width: auto;
+    aspect-ratio: 4 / 3;
+    overflow: visible;
+    transform: translateX(-50%);
+  }
+  [data-lap] .hero[data-kind="side"] .heroPic > svg rect[width="400"] {
+    transform: scaleX(11);
+    transform-box: view-box;
+    transform-origin: center;
+  }
+  /* A text's first sentence stands where the others have their picture. */
+  [data-lap] .hero[data-kind="text"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-lap] .hero[data-kind="text"] .heroText {
+    display: grid;
+    height: 252px;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    justify-items: start;
+    padding: 22px 34px;
+  }
+  [data-lap] .hero[data-kind="text"] .heroText > * {
+    grid-column: 1;
+  }
+  [data-lap] .hero[data-kind="text"] .eye {
+    grid-row: 1;
+  }
+  [data-lap] .hero[data-kind="text"] h2 {
+    grid-row: 2;
+  }
+  [data-lap] .hero[data-kind="text"] .sub {
+    grid-row: 3;
+  }
+  [data-lap] .hero[data-kind="text"] .bars {
+    align-self: start;
+    grid-row: 4;
+  }
+  [data-lap] .hero[data-kind="text"] .btn {
+    grid-row: 5;
+  }
+  [data-lap] .hero[data-kind="text"] .heroText > q {
+    display: -webkit-box;
+    overflow: hidden;
+    align-self: center;
+    margin: 0;
+    padding-left: 40px;
+    font-size: 25px;
+    grid-area: 1 / 2 / 6 / 3;
+    line-height: 1.45;
+    opacity: 0.95;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+  }
+  [data-lap] .hero[data-kind="wide"] {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  }
+  [data-lap] .hero[data-kind="wide"] .heroPic {
+    order: 2;
+  }
+  [data-lap] .hero[data-kind="wide"] .heroText {
+    padding: 22px 24px 22px 34px;
+  }
+  [data-lap] .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 26px 20px;
+    margin-top: 26px;
+  }
+  [data-lap] .pic {
+    border-radius: 18px;
+    aspect-ratio: 4 / 3;
+  }
+  [data-lap] a.card:hover .pic,
+  [data-lap] button.card:hover .pic {
+    filter: brightness(1.06);
+  }
+  [data-lap] .card {
+    cursor: pointer;
+    border-radius: 18px;
+  }
+  [data-lap] .pic .tick,
+  [data-lap] .pic .lock {
+    top: 11px;
+    right: 11px;
+  }
+  [data-lap] .card b {
+    overflow: hidden;
+    margin-top: 11px;
+    font-size: 17px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-lap] .card .line {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  [data-lap] .card .bars {
+    margin-top: 8px;
+  }
+  [data-lap] .quote {
+    padding: 20px;
+    font-size: 18px;
+  }
+  [data-lap] .quote > span {
+    -webkit-line-clamp: 6;
+  }
+  /* its words keep clear of the lock or the tick in the corner */
+  [data-lap] .pic:has(> .tick, > .lock) .quote {
+    padding-right: 54px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1099.98px) {
+  [data-lap] .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px 16px;
+  }
+  [data-lap] .levels {
+    gap: 8px;
+  }
+  [data-lap] .levels button {
+    display: block;
+    height: 64px;
+    padding: 5px 6px 0;
+    font-size: 15px;
+    line-height: 1.35;
+    text-align: center;
+  }
+  [data-lap] .levels small {
+    font-size: 13px;
+  }
+  [data-lap] .hero h2 {
+    font-size: 29px;
+  }
+  [data-lap] .hero[data-kind="text"] .heroText > q {
+    font-size: 20px;
+  }
+}

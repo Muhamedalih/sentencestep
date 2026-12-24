@@ -3,6 +3,7 @@ import { viewerHasSeriesSection } from "@/lib/passages/series-viewer";
 import { notFound } from "next/navigation";
 
 import { PassagesLibrary } from "@/components/passages/passages-library";
+import { LaptopSection } from "@/components/laptop-visual/section";
 import { PhonePage } from "@/components/phone-visual/phone-page";
 import { PhoneTexts } from "@/components/phone-visual/sections/phone-texts";
 import { isAdmin } from "@/lib/admin/access";
@@ -91,18 +92,19 @@ export default async function PassagesPage() {
     />
   );
   if (!features.rollouts.phoneVisual) return page;
+  const phone = (
+    <PhoneTexts
+      split={split}
+      passages={passages}
+      progress={progress}
+      lockedIds={lockedIds}
+      initialTier={tierOfChosenLevel(chosenLevel)}
+    />
+  );
   return (
     <PhonePage
-      phone={
-        <PhoneTexts
-          split={split}
-          passages={passages}
-          progress={progress}
-          lockedIds={lockedIds}
-          initialTier={tierOfChosenLevel(chosenLevel)}
-        />
-      }
-      wide={page}
+      phone={phone}
+      wide={features.rollouts.laptopVisual ? <LaptopSection>{phone}</LaptopSection> : page}
     />
   );
 }

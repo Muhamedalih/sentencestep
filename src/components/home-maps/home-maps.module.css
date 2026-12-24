@@ -890,6 +890,16 @@
     opacity: 0;
   }
 }
+/* On a laptop (permission laptopVisual; the sheet is a phone's otherwise) it is a window in the middle. */
+@media (min-width: 768px) {
+  .sheet {
+    inset: 0;
+    height: fit-content;
+    margin: auto;
+    border-radius: 26px;
+    padding: 24px;
+  }
+}
 .sheetHead {
   display: flex;
   gap: 14px;

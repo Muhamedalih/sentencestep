@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { pickTargetWords } from "@/components/glow-finish/words";
 import { useAnnounceLessonFinished } from "@/lib/billing/lesson-finished";
 import dynamic from "next/dynamic";
@@ -29,6 +29,10 @@ import { SharedInputHost, SharedInputProvider } from "@/components/learning/shar
 import { ShiftReplayHint } from "@/components/learning/shift-replay-hint";
 import { SavedWordsNotice } from "@/components/words/saved-words-notice";
 import { TypingSentence } from "@/components/learning/typing-sentence";
+import { LaptopLessonHead } from "@/components/laptop-visual/lesson/head";
+import laptopStyles from "@/components/laptop-visual/lesson/lesson.module.css";
+import { LaptopLessonPast } from "@/components/laptop-visual/lesson/past";
+import { readPastHidden, rememberPastHidden } from "@/lib/laptop-visual/past-hidden";
 import { Progress } from "@/components/ui/progress";
 import { PhoneLessonProvider } from "@/components/phone-visual/lesson/context";
 import {
@@ -1026,18 +1030,46 @@ export function LessonSession({
   const phoneHeadRef = useRef<PhoneLessonHeadHandle>(null);
   const phoneScrollRef = useRef<HTMLDivElement>(null);
   const [phoneToolsSlot, setPhoneToolsSlot] = useState<HTMLElement | null>(null);
+  // Permission laptopVisual, from md: up: one line above the sentence too, the sentences already typed as a
+  // quiet list at the left, the two numbers always in view and one window of settings.
+  const laptopLook = phoneLook && features.rollouts.laptopVisual;
+  const laptopHeadRef = useRef<PhoneLessonHeadHandle>(null);
+  const [laptopToolsSlot, setLaptopToolsSlot] = useState<HTMLElement | null>(null);
+  // Shown in the first paint, as the server drew it; then as the learner left it in the last lesson, or hidden
+  // where it would stand above the sentence.
+  const [pastReady, setPastReady] = useState(false);
+  useLayoutEffect(() => {
+    if (!laptopLook) return;
+    setStoryPanelPref((was) => was ?? readPastHidden());
+    setPastReady(true);
+  }, [laptopLook]);
+  const pastHidden = storyPanelPref ?? (pastReady && stacksAboveSentence);
   const phoneLesson = useMemo(
     () =>
       phoneLook
         ? {
-            slot: wide ? null : phoneToolsSlot,
+            slot: wide ? (laptopLook ? laptopToolsSlot : null) : phoneToolsSlot,
+            wide,
+            laptop: laptopLook
+              ? {
+                  past: {
+                    shown: !pastHidden,
+                    onToggle: () => {
+                      rememberPastHidden(!pastHidden);
+                      setStoryPanelPref(!pastHidden);
+                    },
+                  },
+                  canReport,
+                }
+              : null,
             onShare: (share: number) => {
               phoneHeadRef.current?.setShare(share);
+              laptopHeadRef.current?.setShare(share);
               keepWordInView(phoneScrollRef.current);
             },
           }
         : null,
-    [phoneLook, wide, phoneToolsSlot],
+    [phoneLook, laptopLook, wide, phoneToolsSlot, laptopToolsSlot, pastHidden, canReport],
   );
   // The keyboard opening or closing changes the sentence's part of the screen: the word stays in view.
   useEffect(() => {
@@ -1112,6 +1144,7 @@ export function LessonSession({
         openerScene && "relative",
         phoneLook && "max-md:h-full max-md:overflow-hidden",
       )}
+      data-laptop-lesson={laptopLook ? "" : undefined}
     >
       {openerScene && (
         // «مشهدك» on a phone: the scene's photo as a band across the top, melting into the black,
@@ -1175,6 +1208,7 @@ export function LessonSession({
             openerScene && "relative z-10",
             showsPlainCompletion && "bg-black text-white",
             phoneBar && "max-md:hidden",
+            laptopLook && "hidden",
           )}
         >
           <Logo size="sm" />
@@ -1196,6 +1230,27 @@ export function LessonSession({
                 ? handleGoForwardSentence
                 : undefined
             }
+          />
+        </div>
+      )}
+      {laptopLook && (
+        <div className="max-md:hidden">
+          <LaptopLessonHead
+            ref={laptopHeadRef}
+            title={unit.title}
+            sub={unit.supportTitle}
+            cover={
+              unit.mode === "stories" ? (
+                <StoryCover title={unit.title} level={unit.level} />
+              ) : undefined
+            }
+            index={Math.min(sentenceIndex, total - 1)}
+            total={total}
+            onBack={handleGoBackSentence}
+            onForward={
+              sentenceIndex < maxSentenceIndexReached ? handleGoForwardSentence : undefined
+            }
+            onSlot={setLaptopToolsSlot}
           />
         </div>
       )}
@@ -1460,25 +1515,50 @@ export function LessonSession({
           <div
             key="content"
             className={cn(
-              unit.mode === "stories"
+              unit.mode === "stories" || laptopLook
                 ? "grid gap-0 lg:h-full lg:grid-cols-[var(--story-col-w)_minmax(0,1fr)] lg:items-stretch lg:transition-[grid-template-columns] lg:duration-[420ms] lg:ease-[cubic-bezier(0.32,0.72,0,1)]"
                 : "compact-one-col grid gap-4 lg:h-full lg:grid-cols-[minmax(0,3fr)_minmax(0,7fr)] lg:items-stretch",
               phoneLook && "max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col max-md:gap-0",
             )}
             style={
-              unit.mode === "stories"
+              laptopLook
                 ? ({
                     "--story-col-w":
-                      previousSentences.length === 0
-                        ? "210px"
-                        : storyPanelCollapsed
-                          ? "52px"
-                          : "300px",
+                      pastHidden || (unit.mode === "stories" && previousSentences.length === 0)
+                        ? "84px"
+                        : "308px",
                   } as CSSProperties)
-                : undefined
+                : unit.mode === "stories"
+                  ? ({
+                      "--story-col-w":
+                        previousSentences.length === 0
+                          ? "210px"
+                          : storyPanelCollapsed
+                            ? "52px"
+                            : "300px",
+                    } as CSSProperties)
+                  : undefined
             }
           >
-            {unit.mode === "stories" ? (
+            {laptopLook ? (
+              <LaptopLessonPast
+                sentences={previousSentences}
+                picture={
+                  unit.mode === "stories" ? undefined : (
+                    <LessonIllustration
+                      mode={unit.mode}
+                      lessonId={unit.id}
+                      title={unit.title}
+                      illustrationUrl={unit.illustrationUrl}
+                      className="absolute inset-0 size-full rounded-none border-0 shadow-none"
+                    />
+                  )
+                }
+                hidden={pastHidden}
+                onToggle={() => phoneLesson?.laptop?.past.onToggle()}
+                voiceId={resolvedVoiceId}
+              />
+            ) : unit.mode === "stories" ? (
               <StoryPreviousSentences
                 className={cn(
                   "[html[data-keyboard]_&]:max-lg:hidden",
@@ -1598,6 +1678,7 @@ export function LessonSession({
                       "flex flex-col lg:h-full lg:overflow-y-auto",
                       unit.mode === "stories" && "relative",
                       phoneLook && lessonStyles.scroll,
+                      laptopLook && laptopStyles.column,
                     )}
                   >
                     {/* Soft spotlight behind the sentence column, Stories mode only
@@ -1685,7 +1766,7 @@ export function LessonSession({
                         className={cn(
                           "compact-hide mb-1.5 text-center text-base font-semibold tracking-wide text-balance text-[var(--lesson-title)] sm:text-lg",
                           phoneBar && "max-md:hidden",
-                          openerScene && "hidden",
+                          (openerScene || laptopLook) && "hidden",
                         )}
                       >
                         {unit.title}
@@ -1697,7 +1778,7 @@ export function LessonSession({
                           openerScene && "hidden",
                         )}
                       >
-                        {unit.mode !== "stories" && (
+                        {unit.mode !== "stories" && !laptopLook && (
                           <div className="flex items-center justify-end gap-1" dir="ltr">
                             {sentenceIndex > 0 && (
                               <button
@@ -1737,7 +1818,9 @@ export function LessonSession({
                       (alongside the story label/reading time/sound button)
                       instead of duplicating it up here — this bar is all
                       that's left of the original counter row for that mode. */}
-                        <Progress value={(sentenceIndex / total) * 100} className="h-1" />
+                        {!laptopLook && (
+                          <Progress value={(sentenceIndex / total) * 100} className="h-1" />
+                        )}
                         {dictationAvailable && (
                           // Under the progress bar, big and labelled as a switch:
                           // Dictation is a different way to play the lesson, so it

@@ -222,3 +222,119 @@
   font-size: 18px;
   font-weight: 800;
 }
+
+/* ── The laptop's sections (permission laptopVisual, see ui.module.css) ── */
+@media (min-width: 768px) {
+  [data-lap] .videos > * > span:first-child {
+    aspect-ratio: 16 / 9;
+  }
+  [data-lap] .rules {
+    gap: 16px 20px;
+    margin-top: 26px;
+  }
+  [data-lap] .rule {
+    min-height: 168px;
+    padding: 18px 20px;
+  }
+  [data-lap] a.rule:hover {
+    background: var(--pv-sf2);
+  }
+  [data-lap] .rule b {
+    font-size: 18px;
+  }
+  [data-lap] .rule .ruleName {
+    font-size: 15px;
+  }
+  [data-lap] .rule q {
+    font-size: 17px;
+  }
+  [data-lap] .rule em {
+    font-size: 14px;
+  }
+  [data-lap] .rule > [role="img"] {
+    top: 16px;
+    right: 16px;
+  }
+  [data-lap] .heroExample {
+    margin: 12px 0 14px;
+    font-size: 19px;
+  }
+  /* a rule without halves: its example stands where the others have their picture */
+  [data-lap] section[data-kind="text"] .heroExample.heroExample {
+    align-self: center;
+    margin: 0;
+    padding-left: 40px;
+    font-size: 34px;
+    grid-area: 1 / 2 / 6 / 3;
+    line-height: 1.35;
+  }
+  [data-lap] .keys {
+    right: 60px;
+    left: 0;
+    height: 176px;
+    gap: 10px;
+  }
+  [data-lap] .keys span {
+    padding: 0 12px;
+    font-size: 22px;
+  }
+  [data-lap] .scene {
+    right: 120px;
+    left: auto;
+    width: 252px;
+  }
+  [data-lap] .scene i {
+    right: -400px;
+    left: -1600px;
+  }
+  [data-lap] .episodes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px 20px;
+    margin-top: 16px;
+  }
+  [data-lap] .episodes a {
+    min-height: 72px;
+    padding: 6px 10px 6px 6px;
+    border-radius: 16px;
+    grid-template-columns: 60px 1fr;
+    gap: 14px;
+  }
+  [data-lap] .episodes a:hover {
+    background: var(--pv-sf);
+  }
+  [data-lap] .episodes a[data-s="now"] {
+    background: var(--pv-sf2);
+  }
+  [data-lap] .episodes a > span,
+  [data-lap] .episodes img {
+    width: 60px;
+    height: 60px;
+  }
+  [data-lap] .episodes b {
+    font-size: 15.5px;
+  }
+  [data-lap] .episodes small {
+    font-size: 14px;
+  }
+  [data-lap] .more {
+    margin-top: 36px;
+  }
+  /* a tall clip's still in a wide frame is its middle */
+  [data-lap] .tall {
+    transform: none;
+  }
+}
+@media (min-width: 768px) and (max-width: 1099.98px) {
+  [data-lap] .episodes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-lap] .scene {
+    right: 20px;
+  }
+  [data-lap] .keys {
+    right: 24px;
+  }
+  [data-lap] .keys span {
+    font-size: 17px;
+  }
+}

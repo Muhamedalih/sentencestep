@@ -195,6 +195,8 @@ export function evaluateRollouts(
  * The Home cards are a new look of the classic page, so they are closed whenever the classic Home is.
  * The daily tasks as three steps are a look of the Home cards' tasks strip, so they are closed whenever
  * the Home cards are. The Home cards for visitors without an account are a look of the Home cards too.
+ * The laptop's arrangement is made of the phone look's pages and of the laptop's words page, so it is
+ * closed whenever either of them is.
  * The daily scene is a shape of Today's tasks, so it is closed with them, and it brings the honest
  * ticks with it: each of its steps must be ticked by its own work only.
  */
@@ -204,6 +206,21 @@ export function withRolloutDependencies(
   const newHome = access.newHome && access.todaySession && !access.classicHome;
   const homeCards = access.homeCards && access.classicHome;
   const dailyScene = access.dailyScene && access.todaySession;
+  const wordsDesk =
+    access.wordsDesk &&
+    access.wordsPage &&
+    access.wordsOneRoad &&
+    access.core1000 &&
+    access.wordLadder;
+  const phoneVisual =
+    access.phoneVisual &&
+    access.mobilePath &&
+    access.phoneTwoMaps &&
+    access.phoneStoriesTab &&
+    access.wordsPage &&
+    access.wordsOneRoad &&
+    access.core1000 &&
+    access.wordLadder;
   return {
     ...access,
     sentenceBank: access.sentenceBank && access.todaySession,
@@ -223,21 +240,9 @@ export function withRolloutDependencies(
     homeWordsFirst: access.homeWordsFirst && homeCards,
     wordsFreeStart:
       access.wordsFreeStart && access.wordsOneRoad && access.core1000 && access.wordLadder,
-    wordsDesk:
-      access.wordsDesk &&
-      access.wordsPage &&
-      access.wordsOneRoad &&
-      access.core1000 &&
-      access.wordLadder,
-    phoneVisual:
-      access.phoneVisual &&
-      access.mobilePath &&
-      access.phoneTwoMaps &&
-      access.phoneStoriesTab &&
-      access.wordsPage &&
-      access.wordsOneRoad &&
-      access.core1000 &&
-      access.wordLadder,
+    wordsDesk,
+    phoneVisual,
+    laptopVisual: access.laptopVisual && phoneVisual && wordsDesk,
     levelTest: access.levelTest && access.wordsOneRoad && access.core1000 && access.wordLadder,
     wordsJumps: access.wordsJumps && access.wordsOneRoad && access.core1000 && access.wordLadder,
     wordsLongRoad:

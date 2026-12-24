@@ -13,6 +13,7 @@ import { getEffectiveFeatures } from "@/lib/features/queries";
 import { LearnLanguagePicker } from "@/components/app/learn-language-picker";
 import { LEARN_LANGUAGE_ASKED_COOKIE } from "@/lib/learn-language";
 import { getLearnLanguage, isGermanOpen } from "@/lib/learn-language-server";
+import { viewerHasSeriesSection } from "@/lib/passages/series-viewer";
 import { getRolloutAccess } from "@/lib/rollouts/queries";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { fetchStreak } from "@/lib/supabase/queries/progress";
@@ -54,7 +55,7 @@ export default async function LearnDashboardLayout({ children }: { children: Rea
   // user.id), so they used to wait on isAdmin's role lookup for no reason,
   // adding a full round trip to every dashboard page.
   const user = await getCurrentUser();
-  const [isAdminUser, savedDue, streak] = await Promise.all([
+  const [isAdminUser, savedDue, streak, seriesSection] = await Promise.all([
     isAdmin(),
     // The dot on «محفوظاتي»: saved words wait for review. A failed read draws no dot, never an error page.
     user
@@ -68,6 +69,8 @@ export default async function LearnDashboardLayout({ children }: { children: Rea
           .then((access) => (access.phoneProfileBar ? fetchStreak(user.id) : null))
           .catch(() => null)
       : null,
+    // A tab of the laptop's top bar (permission laptopVisual); the side menu asks the same.
+    viewerHasSeriesSection(),
   ]);
   // The learning-language chip is there for everyone German is open to (permission germanTrack).
   const learnLanguage = (await isGermanOpen()) ? await getLearnLanguage() : undefined;
@@ -83,6 +86,7 @@ export default async function LearnDashboardLayout({ children }: { children: Rea
             savedDue={savedDue}
             learnLanguage={learnLanguage}
             streak={streak}
+            seriesSection={seriesSection}
           />
         }
         sidebar={<ViewerLearnSidebar />}

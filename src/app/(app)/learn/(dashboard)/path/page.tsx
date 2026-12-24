@@ -1,13 +1,15 @@
 import { redirect } from "next/navigation";
 
+import { LaptopSection } from "@/components/laptop-visual/section";
 import { PathView } from "@/components/path/path-view";
 import { PhonePage } from "@/components/phone-visual/phone-page";
 import { PhoneLessons } from "@/components/phone-visual/sections/phone-lessons";
 import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
-import { getHomeLessons, getLevelNames } from "@/lib/content";
+import { getDraftLessonSummaries, getHomeLessons, getLevelNames } from "@/lib/content";
 import { withOpeningLessonPlacement } from "@/lib/content-helpers";
 import { getEffectiveFeatures } from "@/lib/features/queries";
+import { isLearnerViewOn } from "@/lib/hybrid/learner-view";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { viewerChosenLevel } from "@/lib/progress/chosen-level";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
@@ -47,17 +49,27 @@ export default async function LearnPathPage() {
     />
   );
   if (!features.rollouts.phoneVisual) return page;
+  const lessons = {
+    units: withOpeningLessonPlacement(units),
+    lessonStats,
+    isPremiumUser: hasPremium || admin,
+    initialLevel: chosenLevel,
+  };
+  if (!features.rollouts.laptopVisual)
+    return <PhonePage phone={<PhoneLessons {...lessons} />} wide={page} />;
+  // This page takes the place of the laptop's old list, where an admin also saw the lessons in draft.
+  const drafts =
+    admin && !(await isLearnerViewOn())
+      ? await getDraftLessonSummaries("normal", locale ?? undefined).catch(() => [])
+      : [];
   return (
     <PhonePage
-      phone={
-        <PhoneLessons
-          units={withOpeningLessonPlacement(units)}
-          lessonStats={lessonStats}
-          isPremiumUser={hasPremium || admin}
-          initialLevel={chosenLevel}
-        />
+      phone={<PhoneLessons {...lessons} />}
+      wide={
+        <LaptopSection>
+          <PhoneLessons {...lessons} units={[...lessons.units, ...drafts]} />
+        </LaptopSection>
       }
-      wide={page}
     />
   );
 }

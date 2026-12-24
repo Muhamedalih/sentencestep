@@ -196,7 +196,8 @@ export default async function LessonPage({
       variant="floating"
       size="compact"
       // Permission phoneVisual: a phone's lesson has it in its row of tools instead.
-      className="max-md:[body:has([data-phone-lesson])_&]:hidden"
+      // With laptopVisual a laptop's lesson has it in its settings.
+      className="md:[body:has([data-laptop-lesson])_&]:hidden max-md:[body:has([data-phone-lesson])_&]:hidden"
     />
   ) : null;
 

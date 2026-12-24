@@ -97,3 +97,67 @@
     width: 24px;
   }
 }
+
+/* ── The laptop's topics (permission laptopVisual): the same shelf across the page, in the place and the
+   height every section has its «up next» ── */
+@media (min-width: 768px) {
+  [data-lap] .shelf {
+    height: 252px;
+    margin: 0 0 16px;
+    padding: 26px 34px;
+    border-radius: 26px;
+  }
+  [data-lap] .shelf b,
+  [data-lap] .shelf p {
+    width: calc(100% - 420px);
+  }
+  [data-lap] .shelf b {
+    font-size: 36px;
+    line-height: 1.2;
+  }
+  [data-lap] .shelf p {
+    font-size: 18px;
+  }
+  [data-lap] .shelf > a {
+    bottom: 26px;
+    left: 34px;
+    height: 50px;
+    padding: 0 24px;
+    font-size: 17px;
+  }
+  [data-lap] .books {
+    right: 60px;
+    gap: 8px;
+  }
+  [data-lap] .books i {
+    width: 48px;
+    border-radius: 9px 9px 0 0;
+    zoom: 1.12;
+  }
+  [data-lap] .books i span {
+    font-size: 15px;
+  }
+  [data-lap] .row {
+    max-width: 420px;
+    margin-top: 32px;
+  }
+  [data-lap] .row:hover {
+    background: var(--pv-sf2);
+  }
+}
+@media (min-width: 768px) and (max-width: 1099.98px) {
+  [data-lap] .books {
+    right: 24px;
+    gap: 5px;
+  }
+  [data-lap] .books i {
+    width: 36px;
+  }
+  [data-lap] .shelf b,
+  [data-lap] .shelf p {
+    width: calc(100% - 270px);
+  }
+  [data-lap] .shelf b {
+    font-size: 28px;
+  }
+}

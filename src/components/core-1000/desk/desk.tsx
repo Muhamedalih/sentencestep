@@ -10,6 +10,7 @@ import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { stopHref } from "@/components/home-maps/path-items";
 import { LevelInfo, LevelTabs } from "@/components/road-jump/levels";
 import { useRoadJumps } from "@/components/road-jump/use-road-jumps";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { CORE, knownInStage, setHref } from "@/lib/core-1000/model";
 import { boxOfStage } from "@/lib/core-1000/one-road";
 
@@ -41,6 +42,7 @@ export function WordsDesk({
 }: WordsDeskProps) {
   const s = useDeskStrings();
   const r = useRoadStrings();
+  const laptop = useFeatures().rollouts.laptopVisual;
   const wordsRoad = useWordsRoad();
   const own = useRoad({ groups, isPremiumUser, wordStops, startingLevel });
   const { progress, mine, mineN, free, plan, studied } = own;
@@ -114,6 +116,19 @@ export function WordsDesk({
     };
   }, [day, mine, over, turn, s, known, free]);
 
+  const levels = isLoaded && jumps.open && (
+    <LevelTabs
+      view={jumps.view}
+      own={jumps.own}
+      finished={jumps.finished}
+      onPick={(box) => {
+        setSel(null);
+        setSeen(null);
+        jumps.setView(box);
+      }}
+    />
+  );
+
   return (
     <div className={styles.desk}>
       <DeskHead
@@ -139,20 +154,13 @@ export function WordsDesk({
         )}
       />
       <div ref={setPage} className={styles.page}>
+        {/* Permission laptopVisual: one row of levels across the page, as in every section. */}
+        {laptop && levels}
         <div className={styles.cols}>
           <div className={styles.mapCol}>
             {isLoaded && jumps.open && (
               <div>
-                <LevelTabs
-                  view={jumps.view}
-                  own={jumps.own}
-                  finished={jumps.finished}
-                  onPick={(box) => {
-                    setSel(null);
-                    setSeen(null);
-                    jumps.setView(box);
-                  }}
-                />
+                {!laptop && levels}
                 {elsewhere && (
                   <LevelInfo
                     view={jumps.view}

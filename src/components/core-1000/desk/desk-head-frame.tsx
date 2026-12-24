@@ -1,6 +1,10 @@
+"use client";
+
 import type { ReactNode } from "react";
 import Link from "next/link";
 
+import { LaptopHeadEnd } from "@/components/laptop-visual/head-tabs";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { deskStrings } from "@/lib/core-1000/desk-strings";
 import type { SupportLocale } from "@/lib/i18n/locales";
 
@@ -32,6 +36,20 @@ export function DeskHeadFrame({
   more?: ReactNode;
 }) {
   const s = deskStrings(locale);
+  // Permission laptopVisual: the top bar has the tabs, so this page only adds its number and its menu there.
+  if (useFeatures().rollouts.laptopVisual)
+    return sum || more ? (
+      <LaptopHeadEnd>
+        <div className={`${styles.desk} ${styles.up}`}>
+          {sum && (
+            <span className={styles.sum} dir="auto">
+              {sum}
+            </span>
+          )}
+          {more}
+        </div>
+      </LaptopHeadEnd>
+    ) : null;
   const labels: Record<DeskTab, string> = {
     road: s.tabRoad,
     groups: s.tabTopics,

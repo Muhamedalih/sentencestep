@@ -33,6 +33,7 @@ import {
   usePronunciationSettings,
 } from "@/components/providers/pronunciation-settings-provider";
 import { usePhoneToolsLead } from "@/components/learning/phone-tools-lead";
+import { LaptopLessonSettings, LaptopThree } from "@/components/laptop-visual/lesson/settings";
 import { PvIcon } from "@/components/phone-visual/icons";
 import { usePhoneLesson } from "@/components/phone-visual/lesson/context";
 import phoneRowStyles from "@/components/phone-visual/lesson/lesson.module.css";
@@ -116,7 +117,10 @@ export const LessonSettings = forwardRef<
 ) {
   // Permission phoneVisual, in the lesson's row above a phone's keyboard: the replay as a pill, the
   // settings button at the row's end, and the panel opening upwards.
-  const phoneRow = Boolean(usePhoneLesson()?.slot);
+  const lesson = usePhoneLesson();
+  // Permission laptopVisual: in the line above the sentence, with its own button and window (LaptopLessonSettings).
+  const laptop = lesson?.slot && lesson.wide ? lesson.laptop : null;
+  const phoneRow = Boolean(lesson?.slot) && !laptop;
   const compact = compactProp || phoneRow;
   const { t, dir, locale } = useLocale();
   const reducedMotion = useReducedMotion() ?? false;
@@ -245,6 +249,77 @@ export const LessonSettings = forwardRef<
   // selected when it is one of the three on offer.
   const selectedTone =
     tone ?? (isLearnerSoundTone(soundSettings.soundPack) ? soundSettings.soundPack : null);
+
+  if (laptop && !minimal)
+    return (
+      <div ref={rootRef} className="contents">
+        <PronunciationButton
+          {...pronunciation}
+          ref={pronunciationRef}
+          inputRef={inputRef}
+          headless
+          onStatusChange={setStatus}
+        />
+        <LaptopLessonSettings
+          lesson={laptop}
+          isOpen={isOpen}
+          panelRef={panelRef}
+          triggerRef={triggerRef}
+          keepInputFocus={keepInputFocus}
+          onToggle={handleToggle}
+          onClose={() => {
+            setIsOpen(false);
+            inputRef?.current?.focus();
+          }}
+          busy={audioBusy}
+          reducedMotion={reducedMotion}
+          replay={
+            showReplay ? { onPress: handleReplay, loading: status.loading, shift: isActive } : null
+          }
+          fromHere={
+            fromHere && showReplay
+              ? {
+                  onPress: () => {
+                    fromHere.onPress();
+                    inputRef?.current?.focus();
+                  },
+                  autoResume: fromHere.autoResume,
+                  onToggleAutoResume: () => {
+                    fromHere.onToggleAutoResume();
+                    inputRef?.current?.focus();
+                  },
+                }
+              : null
+          }
+          speed={
+            showSpeed
+              ? {
+                  label: t.lessonSettings.speedTitle,
+                  options: speedOptions,
+                  value: speedIndex,
+                  onChange: handleSpeed,
+                }
+              : null
+          }
+          keySounds={
+            showKeySounds
+              ? {
+                  on: !muted,
+                  onToggle: handleKeySounds,
+                  tones: (
+                    <LaptopThree
+                      label={t.lessonSettings.keySoundsToneLabel}
+                      options={toneOptions}
+                      value={selectedTone}
+                      onChange={handleTone}
+                    />
+                  ),
+                }
+              : null
+          }
+        />
+      </div>
+    );
 
   return (
     <div

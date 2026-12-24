@@ -17,6 +17,8 @@ import type { WeakWordItem } from "@/lib/weak-words/types";
 import type { LessonUnit } from "@/types/content";
 import { cn } from "@/lib/utils";
 
+import lap from "@/components/laptop-visual/lap.module.css";
+
 import { ContinueCard } from "./continue-card";
 import { PassagesSectionCard, VideoSectionCard } from "./section-cards";
 import { ProgressRow } from "./progress-row";
@@ -74,6 +76,7 @@ export function HomeCardsPage({
   seriesTopStrip = false,
   learnerName = null,
   wordsDesk = null,
+  top = null,
 }: {
   engagement: HomeEngagementStream | null;
   /** «Up next». */
@@ -128,119 +131,132 @@ export function HomeCardsPage({
    * day's review answered in the box, then the next words of the road. Null: the banner stays.
    */
   wordsDesk?: { isPremiumUser: boolean } | null;
+  /**
+   * Permission laptopVisual: today's series and the words, each across the page. They take the place of
+   * the tasks, the banner and the learner's numbers (now on the profile); the three boxes under them stay.
+   */
+  top?: ReactNode;
 }) {
   if (wordsFirst) {
     const corner = episodeCorner && engagement !== null;
     const topStrip = corner && seriesTopStrip;
     return (
       <div
-        className={cn(
-          "mx-auto max-w-5xl px-6 pt-4 pb-12 sm:pt-6 sm:pb-16 xl:max-w-7xl",
-          calm && "max-w-7xl pt-3 sm:pt-3",
-        )}
+        className={
+          top
+            ? lap.wrap
+            : cn(
+                "mx-auto max-w-5xl px-6 pt-4 pb-12 sm:pt-6 sm:pb-16 xl:max-w-7xl",
+                calm && "max-w-7xl pt-3 sm:pt-3",
+              )
+        }
         data-calm-home={calm ? "" : undefined}
       >
         {banners}
-        <HomeEngagementSection
-          stream={engagement}
-          quiet
-          cards
-          calm={calm}
-          corner={corner}
-          className="hc-rise"
-        />
-        {!calm && (
-          <div className="mt-4 mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-            <h2 className="text-lg font-semibold tracking-tight">{heading}</h2>
-            {!isPremiumUser && <StarterPathProgress units={units} />}
-          </div>
-        )}
-        {topStrip && (
-          // On a phone the achievements card comes first, then the series strip, then the Words banner
-          // (owner, 2026-11-30); on a laptop it stays beside the banner (the card in the grid below).
-          <ProgressRow
-            lessonStats={lessonStats}
-            sessionCount={sessionCount}
-            videosFinished={videosFinished}
-            learnerName={learnerName}
-            className={cn("hc-rise lg:hidden", calm && "mt-5")}
-          />
-        )}
-        {topStrip && engagement && (
-          <div className={cn("hc-rise", calm && "mt-5 max-lg:mt-4")}>
-            <EpisodeTopStripSlot stream={engagement} />
-          </div>
-        )}
-        {corner && !topStrip && (
-          <ProgressRow
-            lessonStats={lessonStats}
-            sessionCount={sessionCount}
-            videosFinished={videosFinished}
-            learnerName={learnerName}
-            className={cn("hc-rise", calm && "mt-5")}
-          />
-        )}
-        <div
-          className={cn(
-            "grid gap-4",
-            topStrip
-              ? // As the reference the owner chose (2026-11-30): the achievements card 214px wide, the
-                // banner the rest of the row, both 340px tall.
-                "mt-4 lg:grid-cols-[minmax(0,1fr)_13.375rem] lg:items-stretch"
-              : corner
-                ? // The banner keeps 80% of the width it had beside the 13.5rem panel (100% - 13.5rem - the 1rem gap);
-                  // the corner beside it sets the row's height and the banner stretches to it.
-                  "mt-4 lg:grid-cols-[calc((100%-14.5rem)*0.8)_minmax(0,1fr)] lg:items-stretch"
-                : "lg:grid-cols-[minmax(0,1fr)_13.5rem]",
-            calm && !corner && "mt-5",
-          )}
-        >
-          {wordsDesk && (
-            <div className="hc-rise hidden min-w-0 md:block xl:h-[21.25rem]">
-              <HomeWordsSlot groups={wordsFirst} isPremiumUser={wordsDesk.isPremiumUser} />
-            </div>
-          )}
-          <HomeWordsBanner
-            groups={wordsFirst}
-            isPremiumUser={isPremiumUser}
-            reviewHref="/learn/word-lists/review"
-            className={cn(
-              "min-w-0 xl:min-h-0",
-              wordsDesk && "md:hidden",
-              topStrip
-                ? // 340px from xl up; below xl the banner stacks (it needs about 380px) and sets the row's height.
-                  "xl:h-[21.25rem]"
-                : corner
-                  ? "lg:h-full"
-                  : calm
-                    ? "xl:h-[17.78rem]"
-                    : "xl:h-[19.75rem]",
+        {top ?? (
+          <>
+            <HomeEngagementSection
+              stream={engagement}
+              quiet
+              cards
+              calm={calm}
+              corner={corner}
+              className="hc-rise"
+            />
+            {!calm && (
+              <div className="mt-4 mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                <h2 className="text-lg font-semibold tracking-tight">{heading}</h2>
+                {!isPremiumUser && <StarterPathProgress units={units} />}
+              </div>
             )}
-            lively
-          />
-          {topStrip ? (
-            <ProgressRow
-              lessonStats={lessonStats}
-              sessionCount={sessionCount}
-              videosFinished={videosFinished}
-              learnerName={learnerName}
-              card
-              className="hc-rise min-w-0 max-lg:hidden"
-            />
-          ) : corner && engagement ? (
-            <div className="flex min-w-0 flex-col gap-3 max-lg:order-first">
-              <EpisodeCornerSlot stream={engagement} />
+            {topStrip && (
+              // On a phone the achievements card comes first, then the series strip, then the Words banner
+              // (owner, 2026-11-30); on a laptop it stays beside the banner (the card in the grid below).
+              <ProgressRow
+                lessonStats={lessonStats}
+                sessionCount={sessionCount}
+                videosFinished={videosFinished}
+                learnerName={learnerName}
+                className={cn("hc-rise lg:hidden", calm && "mt-5")}
+              />
+            )}
+            {topStrip && engagement && (
+              <div className={cn("hc-rise", calm && "mt-5 max-lg:mt-4")}>
+                <EpisodeTopStripSlot stream={engagement} />
+              </div>
+            )}
+            {corner && !topStrip && (
+              <ProgressRow
+                lessonStats={lessonStats}
+                sessionCount={sessionCount}
+                videosFinished={videosFinished}
+                learnerName={learnerName}
+                className={cn("hc-rise", calm && "mt-5")}
+              />
+            )}
+            <div
+              className={cn(
+                "grid gap-4",
+                topStrip
+                  ? // As the reference the owner chose (2026-11-30): the achievements card 214px wide, the
+                    // banner the rest of the row, both 340px tall.
+                    "mt-4 lg:grid-cols-[minmax(0,1fr)_13.375rem] lg:items-stretch"
+                  : corner
+                    ? // The banner keeps 80% of the width it had beside the 13.5rem panel (100% - 13.5rem - the 1rem gap);
+                      // the corner beside it sets the row's height and the banner stretches to it.
+                      "mt-4 lg:grid-cols-[calc((100%-14.5rem)*0.8)_minmax(0,1fr)] lg:items-stretch"
+                    : "lg:grid-cols-[minmax(0,1fr)_13.5rem]",
+                calm && !corner && "mt-5",
+              )}
+            >
+              {wordsDesk && (
+                <div className="hc-rise hidden min-w-0 md:block xl:h-[21.25rem]">
+                  <HomeWordsSlot groups={wordsFirst} isPremiumUser={wordsDesk.isPremiumUser} />
+                </div>
+              )}
+              <HomeWordsBanner
+                groups={wordsFirst}
+                isPremiumUser={isPremiumUser}
+                reviewHref="/learn/word-lists/review"
+                className={cn(
+                  "min-w-0 xl:min-h-0",
+                  wordsDesk && "md:hidden",
+                  topStrip
+                    ? // 340px from xl up; below xl the banner stacks (it needs about 380px) and sets the row's height.
+                      "xl:h-[21.25rem]"
+                    : corner
+                      ? "lg:h-full"
+                      : calm
+                        ? "xl:h-[17.78rem]"
+                        : "xl:h-[19.75rem]",
+                )}
+                lively
+              />
+              {topStrip ? (
+                <ProgressRow
+                  lessonStats={lessonStats}
+                  sessionCount={sessionCount}
+                  videosFinished={videosFinished}
+                  learnerName={learnerName}
+                  card
+                  className="hc-rise min-w-0 max-lg:hidden"
+                />
+              ) : corner && engagement ? (
+                <div className="flex min-w-0 flex-col gap-3 max-lg:order-first">
+                  <EpisodeCornerSlot stream={engagement} />
+                </div>
+              ) : (
+                <StatsPanel
+                  lessonStats={lessonStats}
+                  sessionCount={sessionCount}
+                  videosFinished={videosFinished}
+                  narrow
+                  short={calm}
+                />
+              )}
             </div>
-          ) : (
-            <StatsPanel
-              lessonStats={lessonStats}
-              sessionCount={sessionCount}
-              videosFinished={videosFinished}
-              narrow
-              short={calm}
-            />
-          )}
-        </div>
+          </>
+        )}
         <div className="mt-4 grid gap-4 lg:grid-cols-2 lg:items-end">
           <Suspense
             fallback={

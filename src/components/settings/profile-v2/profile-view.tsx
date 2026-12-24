@@ -21,6 +21,7 @@ import { InitialsAvatar } from "@/components/app/initials-avatar";
 import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import { TILES } from "@/components/app/phone-bar/phone-top-bar";
 import { phoneBarStrings } from "@/components/app/phone-bar/strings";
+import type { PhoneProfileCounts } from "@/components/phone-visual/profile/phone-profile";
 import { canGoBackInSite } from "@/components/layout/back-button";
 import { useLocale } from "@/components/providers/locale-provider";
 import {
@@ -32,6 +33,7 @@ import { MAX_BIO_LENGTH } from "@/lib/supabase/display-name";
 import { saveProfileEditAction } from "@/lib/supabase/profile-v2-actions";
 import { RatingModal } from "@/components/learning/rating-modal";
 import { formatLongDate } from "@/lib/i18n/format-date";
+import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 import { cn } from "@/lib/utils";
 
 import { LevelRow } from "./level-row";
@@ -138,6 +140,39 @@ function PremiumCard({ isPremium, wide }: { isPremium: boolean; wide?: boolean }
         {isPremium ? s.extendPremium : s.seeAllPremium}
       </Link>
     </section>
+  );
+}
+
+/** Laptop only (permission laptopVisual): the phone profile's four numbers, as a row of the same tiles. */
+function LearnedRow({ counts }: { counts: PhoneProfileCounts }) {
+  const { locale } = useLocale();
+  const s = phoneVisualStrings(locale).profile;
+  const tiles: [number | null, string][] = [
+    [counts.stories, s.stories],
+    [counts.videos, s.videos],
+    [counts.sentences, s.sentences],
+    [counts.words, s.words],
+  ];
+  return (
+    <dl className="mt-7 hidden gap-4 md:grid md:grid-cols-4">
+      {tiles.map(
+        ([value, label]) =>
+          value !== null && (
+            <div
+              key={label}
+              className="flex min-w-0 flex-col-reverse justify-end rounded-[22px] border border-[color:var(--lu-card-edge,transparent)] px-6 py-5"
+              style={{ background: PROFILE_LOOK.card }}
+            >
+              <dt className="text-left text-[15px]" style={{ color: PROFILE_LOOK.mute }} dir="auto">
+                {label}
+              </dt>
+              <dd className="text-left text-[30px] leading-tight font-extrabold text-[color:var(--lu-ink,#fff)] tabular-nums">
+                {value.toLocaleString("en-US")}
+              </dd>
+            </div>
+          ),
+      )}
+    </dl>
   );
 }
 
@@ -310,6 +345,8 @@ export interface ProfileViewProps {
   wide?: boolean;
   /** Laptop only: the account row under the profile. */
   account?: { memberSince: string | null; country: string | null };
+  /** Laptop only (permission laptopVisual): what was learned so far, the numbers that used to stand on Home. */
+  counts?: PhoneProfileCounts;
   /** The starting level and daily goal forms, shown in the Edit sheet. */
   editExtras: ReactNode;
 }
@@ -498,6 +535,8 @@ export function ProfileView(props: ProfileViewProps) {
         </div>
         <PremiumCard isPremium={props.isPremium} wide={props.wide} />
       </div>
+
+      {props.wide && props.counts && <LearnedRow counts={props.counts} />}
 
       {props.wide && props.account && (
         <AccountRow email={props.email} isPremium={props.isPremium} {...props.account} />

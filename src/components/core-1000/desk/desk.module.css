@@ -200,6 +200,21 @@
   }
 }
 
+/* Permission laptopVisual: the number and the menu inside the site's top bar. */
+.up {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+[data-lap] .page {
+  --desk-less: 184px;
+}
+.up .sum,
+.up .more {
+  margin: 0;
+  padding: 0;
+}
+
 /* ── the page: the road and its guide ──────────────────────────────────────── */
 .page {
   container-type: inline-size;
@@ -209,7 +224,7 @@
   grid-template-columns: minmax(0, 1fr) 384px;
   gap: 20px;
   /* The window less the site's bar, this page's head and its margins: the page itself does not scroll. */
-  height: clamp(460px, calc(100dvh - 176px), 800px);
+  height: clamp(460px, calc(100dvh - var(--desk-less, 176px)), 800px);
 }
 @container (max-width: 1180px) {
   .cols {

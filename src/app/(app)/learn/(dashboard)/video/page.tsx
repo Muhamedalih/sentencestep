@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { LaptopSection } from "@/components/laptop-visual/section";
 import { PhonePage } from "@/components/phone-visual/phone-page";
 import { PhoneVideos } from "@/components/phone-visual/sections/phone-videos";
 import { MarkVideoNewsSeen } from "@/components/video-dictation/mark-news-seen";
@@ -27,9 +28,14 @@ export const generateMetadata = () => pageMetadata("Video");
  * Anyone it is closed for goes back to Home. Every prepared video is open to every viewer, in the same
  * order; an Admin also gets the arrange mode; the saved arrangement is one
  * cached read shared by every visitor. Opening the library is what "seen" means for the «جديد» line on
- * Home (see MarkVideoNewsSeen).
+ * Home (see MarkVideoNewsSeen). With permission laptopVisual a laptop has the phone look's page in its own
+ * frame, and an Admin's page for sections and removals is at ?manage=1.
  */
-export default async function VideoLibraryPage() {
+export default async function VideoLibraryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ manage?: string }>;
+}) {
   const [features, locale] = await Promise.all([getEffectiveFeatures(), getLocale()]);
   if (!features.rollouts.videoDictation) redirect("/learn");
   // The dashboard layout already resolved who is looking for this request, so this costs nothing.
@@ -76,23 +82,28 @@ export default async function VideoLibraryPage() {
       playerHeader={features.rollouts.videoHeader}
     />
   );
-  if (phoneLook)
+  if (phoneLook) {
+    const laptop =
+      features.rollouts.laptopVisual && !(admin && (await searchParams).manage === "1");
+    const videos = { cards: levelCards, finished: finished ?? [], locale, canArrange: admin };
     return (
       <>
         <MarkVideoNewsSeen />
         <PhonePage
-          phone={
-            <PhoneVideos
-              cards={levelCards}
-              finished={finished ?? []}
-              locale={locale}
-              canArrange={admin}
-            />
+          phone={<PhoneVideos {...videos} />}
+          wide={
+            laptop ? (
+              <LaptopSection>
+                <PhoneVideos {...videos} laptop />
+              </LaptopSection>
+            ) : (
+              library
+            )
           }
-          wide={library}
         />
       </>
     );
+  }
   return (
     <>
       <MarkVideoNewsSeen />

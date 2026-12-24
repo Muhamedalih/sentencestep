@@ -26,7 +26,15 @@ const AR = {
     rules: "قواعدي",
     drop: "Word Drop",
   },
-  levels: { label: "المستويات", 1: "مبتدئ", 2: "متوسط", 3: "متقدم", 4: "خبير", series: "مسلسلات" },
+  levels: {
+    label: "المستويات",
+    section: "أبواب القسم",
+    1: "مبتدئ",
+    2: "متوسط",
+    3: "متقدم",
+    4: "خبير",
+    series: "مسلسلات",
+  },
   minutes: (n: number) => `${n} د`,
   done: "أنهيته",
   locked: "للمشتركين",
@@ -214,6 +222,7 @@ const AR = {
     start: "شاهد واكتب",
     sentences: (n: number) => arCount(n, "جملة واحدة", "جملتان", "جمل", "جملة"),
     arrange: "ترتيب الفيديوهات",
+    manage: "إدارة الفيديوهات",
     empty: "لا فيديو في هذا المستوى بعد",
   },
   rules: {
@@ -231,6 +240,10 @@ const AR = {
     dictation: "إملاء",
     replay: "أعد الصوت",
     previous: "ما كتبته",
+    past: "الجمل السابقة",
+    fromHere: "أعد من موضعي",
+    autoResume: "إعادة تلقائية",
+    closeSettings: "أغلق الإعدادات",
   },
   finish: {
     nextStory: "القصة التالية",
@@ -283,6 +296,7 @@ const EN: PhoneVisualStrings = {
   },
   levels: {
     label: "Levels",
+    section: "The section's pages",
     1: "Beginner",
     2: "Middle",
     3: "Advanced",
@@ -461,6 +475,7 @@ const EN: PhoneVisualStrings = {
     start: "Watch and write",
     sentences: (n) => plural(n, "sentence"),
     arrange: "Arrange the videos",
+    manage: "Manage the videos",
     empty: "No video at this level yet",
   },
   rules: {
@@ -478,6 +493,10 @@ const EN: PhoneVisualStrings = {
     dictation: "Dictation",
     replay: "Replay",
     previous: "What you wrote",
+    past: "Past sentences",
+    fromHere: "Replay from here",
+    autoResume: "Auto replay",
+    closeSettings: "Close the settings",
   },
   finish: {
     nextStory: "The next story",

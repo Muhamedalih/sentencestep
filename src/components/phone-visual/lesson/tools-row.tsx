@@ -27,7 +27,7 @@ export function ToolsRow({
         className={cn(
           "relative mb-4 flex items-center justify-end gap-2",
           className,
-          lesson && "max-md:empty:hidden",
+          lesson && (lesson.laptop ? "empty:hidden" : "max-md:empty:hidden"),
           lesson && !inBar && "max-md:hidden",
         )}
       >

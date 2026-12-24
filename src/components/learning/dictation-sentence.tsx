@@ -17,6 +17,7 @@ import type { PronunciationButtonHandle } from "@/components/learning/pronunciat
 import { ConversationBubble, StoryHeaderRow } from "@/components/learning/sentence-chrome";
 import { SentenceDiff } from "@/components/learning/sentence-diff";
 import { TapToStartOverlay } from "@/components/learning/typing-sentence";
+import { LaptopLessonNumbers } from "@/components/laptop-visual/lesson/numbers";
 import { usePhoneLesson } from "@/components/phone-visual/lesson/context";
 import phoneStyles from "@/components/phone-visual/lesson/lesson.module.css";
 import { ToolsRow } from "@/components/phone-visual/lesson/tools-row";
@@ -51,7 +52,7 @@ import {
   rawDictationTokens,
 } from "@/lib/features/dictation";
 import type { DictationResult } from "@/lib/features/dictation";
-import { calculateWpm } from "@/lib/typing";
+import { calculateAccuracy, calculateWpm } from "@/lib/typing";
 import { isMistakeWorthTracking } from "@/lib/mistakes/normalize";
 import { cn } from "@/lib/utils";
 import type { LearningMode, Sentence } from "@/types/content";
@@ -716,6 +717,20 @@ export function DictationSentence({
       : t.dictation.listenAndType;
   const canCheck = value.trim().length > 0;
 
+  // Permission laptopVisual: the two numbers stay in view here too, live as in the typing view.
+  const liveLetters = dictationLetterCount(value);
+  const liveWpm = finished
+    ? finishedWpmRef.current
+    : result
+      ? (firstAttemptRef.current?.wpm ?? 0)
+      : Math.min(
+          MAX_PLAUSIBLE_WPM,
+          calculateWpm(
+            liveLetters,
+            startedAtRef.current === null ? 0 : Date.now() - startedAtRef.current,
+          ),
+        );
+
   const audioControls = (
     <LessonSettings
       ref={pronunciationRef}
@@ -1141,11 +1156,25 @@ export function DictationSentence({
           storyTimeRemainingLabel={storyTimeRemainingLabel}
           onGoBack={onGoBack}
           onGoForward={onGoForward}
-          className={phoneLesson ? "max-md:hidden" : undefined}
+          className={phoneLesson ? (phoneLesson.laptop ? "hidden" : "max-md:hidden") : undefined}
         />
       )}
       <ToolsRow tag={streakChip}>{audioControls}</ToolsRow>
-      <div className="lg:flex lg:flex-1 lg:flex-col lg:justify-center">{body}</div>
+      <div className="lg:flex lg:flex-1 lg:flex-col lg:justify-center">
+        {body}
+        {phoneLesson?.laptop && (
+          <div className="max-md:hidden">
+            <LaptopLessonNumbers
+              wpm={liveWpm}
+              accuracy={
+                letterMode
+                  ? calculateAccuracy(liveLetters, liveLetters + misses)
+                  : result && dictationAccuracy(result)
+              }
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
