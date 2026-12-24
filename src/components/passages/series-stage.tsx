@@ -203,6 +203,7 @@ export function SeriesGuessStage({
   goOnNow,
   todayFirst,
   freeGoOn,
+  fresh = false,
 }: {
   userId: string;
   guess: SeriesGuess;
@@ -234,12 +235,14 @@ export function SeriesGuessStage({
    * episode N now» link, which opens the upgrade pop-up.
    */
   freeGoOn?: boolean;
+  /** Start at the question even when a guess is already sealed (permission seriesAskAgain). */
+  fresh?: boolean;
 }) {
   const { locale } = useLocale();
   const strings = guessStrings(locale);
   const sounds = useStageSounds();
   const [scene, setScene] = useState<Scene>(() =>
-    waitOnly || readGuess(userId, guess.after) ? "wait" : "ask",
+    waitOnly || (!fresh && readGuess(userId, guess.after)) ? "wait" : "ask",
   );
   const [picked, setPicked] = useState<GuessOption | null>(null);
   const timers = useRef<number[]>([]);

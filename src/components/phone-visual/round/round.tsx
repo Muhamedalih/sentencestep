@@ -114,7 +114,7 @@ export function RoundCard({ screen, children }: { screen: PhoneScreen; children:
   );
 }
 
-/** The matching board has no word of its own: its tiles alone, by the thumb. */
+/** The matching board has no word of its own: its tiles alone, in the middle of the screen. */
 export function RoundBoard({ screen, children }: { screen: PhoneScreen; children: ReactNode }) {
   return (
     <>

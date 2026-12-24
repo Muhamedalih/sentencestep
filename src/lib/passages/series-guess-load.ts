@@ -112,8 +112,10 @@ export async function seriesStagesFor(args: {
   passageId: string;
   locale: SupportLocale | null;
   progress: readonly PassageProgress[];
+  /** Permission seriesAskAgain: the question comes at every finish, a next episode already started or not. */
+  askAgain?: boolean;
 }): Promise<PassageSeriesStages | null> {
-  const { passageId, locale, progress } = args;
+  const { passageId, locale, progress, askAgain = false } = args;
   const here = episodeOf(passageId, null);
   if (!here) return null;
 
@@ -139,10 +141,14 @@ export async function seriesStagesFor(args: {
   const asking = guessAfter(passageId);
   const next = asking ? of(asking.next) : undefined;
   const finished = of(passageId)?.completedAt;
+  const nextStarted = Boolean(next?.completedAt || next?.sectionsDone);
   const after =
-    asking && !next?.completedAt && !next?.sectionsDone
-      ? // Finished now, or earlier today: the next one waits for midnight. Finished before: it is open.
-        ask(asking, !finished || dayOf(finished) === todayISO)
+    asking && (askAgain || !nextStarted)
+      ? {
+          // Finished now, or earlier today: the next one waits for midnight. Finished before: it is open.
+          ...ask(asking, !nextStarted && (!finished || dayOf(finished) === todayISO)),
+          askAgain,
+        }
       : null;
 
   return {
