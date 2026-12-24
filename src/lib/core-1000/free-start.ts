@@ -93,38 +93,44 @@ function stationDone(stage: number, completed: ReadonlySet<string>): boolean {
   );
 }
 
+const asKnown = (stage: number | null) => ({ stage, tokenBehind: false });
+
 /**
  * Gives the learner their free station: the first stage it was given in stays, whatever a later check
  * says. With permission levelTest it moves with a newer result until its five words are learned, so a
  * test taken again never leaves it in a stage too hard for them. Answers the stage, or null when there is
- * nothing to give (paid, signed out, stages 1-2).
+ * nothing to give (paid, signed out, stages 1-2), and whether the learner's sign-in token is behind the
+ * account: never for an admin who only looks as a learner, whose account is given nothing.
  */
-export async function giveFreeStart(passed: number): Promise<number | null> {
+export async function giveFreeStart(
+  passed: number,
+): Promise<{ stage: number | null; tokenBehind: boolean }> {
   const level = Number.isInteger(passed) ? Math.max(0, Math.min(CORE.length, passed)) : 0;
   const [access, features, user] = await Promise.all([
     getWordsAccess(),
     getEffectiveFeatures(),
     getCurrentUser(),
   ]);
-  if (!features.rollouts.wordsFreeStart || access.premium || !user) return null;
-  if (access.preview) return ownPaidStage(user.id, level);
+  if (!features.rollouts.wordsFreeStart || access.premium || !user) return asKnown(null);
+  if (access.preview) return asKnown(await ownPaidStage(user.id, level));
   const follows = features.rollouts.levelTest || features.rollouts.wordsJumps;
-  if (user.coreFree && !follows) return user.coreFree;
-  if (!isServiceRoleConfigured()) return user.coreFree ?? null;
+  if (user.coreFree && !follows) return asKnown(user.coreFree);
+  if (!isServiceRoleConfigured()) return asKnown(user.coreFree ?? null);
   const stage = await ownPaidStage(user.id, level);
-  if (stage === null) return user.coreFree ?? null;
+  if (stage === null) return asKnown(user.coreFree ?? null);
+  const onAccount = (n: number) => ({ stage: n, tokenBehind: user.coreFree !== n });
   const auth = createServiceRoleClient().auth.admin;
   // The token may be older than the account: the account decides.
   const { data, error } = await auth.getUserById(user.id);
   if (error) throw error;
   const given: unknown = data.user.app_metadata?.core_free;
   if (typeof given === "number") {
-    if (!follows || given === stage) return given;
-    if (stationDone(given, new Set(await fetchWordProgress(user.id)))) return given;
+    if (!follows || given === stage) return onAccount(given);
+    if (stationDone(given, new Set(await fetchWordProgress(user.id)))) return onAccount(given);
   }
   const { error: failed } = await auth.updateUserById(user.id, {
     app_metadata: { core_free: stage },
   });
   if (failed) throw failed;
-  return stage;
+  return onAccount(stage);
 }

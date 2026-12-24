@@ -7,6 +7,7 @@ import { LockBodyScroll } from "@/components/app/lock-body-scroll";
 import { useUpgradeSwap } from "@/components/billing/use-upgrade-swap";
 import { useLocale } from "@/components/providers/locale-provider";
 import { CORE_TWIN_TOPICS } from "@/data/word-lists/core-1000-map";
+import { useQuietCalls } from "@/hooks/use-quiet-calls";
 import { upgradePhase } from "@/lib/billing/upgrade-swap";
 import { loadCoreWordClipsAction } from "@/lib/core-1000/audio-action";
 import {
@@ -16,6 +17,7 @@ import {
   type CorePart,
   type CoreSetView,
 } from "@/lib/core-1000/model";
+import { quietCall } from "@/lib/quiet-calls/quiet-call";
 
 import type { FreeStart } from "./free-start";
 import { useCoreMeanings } from "./use-core-meanings";
@@ -62,16 +64,18 @@ export function CoreSheet({
   const swap = useUpgradeSwap(onClose);
   const [clips, setClips] = useState<Record<string, string>>({});
   const { set, state, fresh } = view;
+  const quiet = useQuietCalls();
 
   useEffect(() => {
     let live = true;
-    void loadCoreWordClipsAction(set.words.map((word) => word.id)).then(
-      (found) => live && setClips(found),
-    );
+    const ids = set.words.map((word) => word.id);
+    void (quiet ? quietCall("wordClips", ids) : loadCoreWordClipsAction(ids))
+      .then((found) => live && setClips(found))
+      .catch(() => undefined);
     return () => {
       live = false;
     };
-  }, [set]);
+  }, [set, quiet]);
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
