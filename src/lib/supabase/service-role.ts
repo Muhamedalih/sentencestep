@@ -13,7 +13,7 @@ import type { Database } from "@/types/database";
  * and the notification-event ledger they share
  * (src/lib/email/notification-events.ts), which run with no user session at
  * all; and the admin dashboard's total registered-user count
- * (src/lib/admin/content-queries.ts's getDashboardStats), which needs the
+ * (src/lib/admin/home-queries.ts's getAccountFigures), which needs the
  * real count regardless of whether the calling session's own row happens to
  * satisfy the "Admins read all profiles" RLS policy (e.g. the
  * dev-admin-cookie override in src/lib/admin/access.ts has no real Supabase

@@ -20,6 +20,13 @@ export function parseGrantDays(value: unknown): GrantDaysResult {
   return { ok: true, days };
 }
 
+/** What an account has before a grant; `until: null` is Premium with no end date. */
+export type AccountPremium =
+  | { state: "free" }
+  | { state: "premium"; until: string | null }
+  | { state: "not_found" }
+  | { state: "error" };
+
 export type PremiumGrantPlan =
   /** Premium with no end date: there is nothing to extend, and overwriting it would shorten it. */
   | { kind: "unlimited" }

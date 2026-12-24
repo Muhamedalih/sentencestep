@@ -52,7 +52,7 @@ export function BulkActionBar({
   }
 
   return (
-    <div className="border-border bg-card sticky top-[calc(4rem+1px)] z-30 flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3 shadow-sm">
+    <div className="border-border bg-card sticky top-[54px] z-30 flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3 shadow-sm lg:top-2">
       <span className="text-sm font-medium">{ids.length} selected</span>
       {extra}
       <div className="flex flex-wrap items-center gap-2">

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { answerAr } from "@/lib/admin/arabic";
 import type { ActionResult } from "@/lib/admin/content-actions";
 import {
   closeEgyptOrder,
@@ -16,11 +17,11 @@ function Message({ state }: { state: ActionResult | null }) {
   if (state?.error) {
     return (
       <p role="alert" className="text-danger text-xs">
-        {state.error}
+        {answerAr(state.error)}
       </p>
     );
   }
-  if (state?.success) return <p className="text-success text-xs">{state.success}</p>;
+  if (state?.success) return <p className="text-success text-xs">{answerAr(state.success)}</p>;
   return null;
 }
 
@@ -51,7 +52,7 @@ function ActionForm({
         <input key={name} type="hidden" name={name} value={value} />
       ))}
       <Button type="submit" size="sm" variant={variant} disabled={pending}>
-        {pending ? "Working…" : label}
+        <span>{pending ? "لحظة…" : label}</span>
       </Button>
       <Message state={state} />
     </form>
@@ -73,7 +74,7 @@ export function LinkMessageButton({
       fields={{ messageId, orderId }}
       label={label}
       variant="default"
-      confirmText="Link this transfer to the order and activate Premium for the learner?"
+      confirmText="ربط هذا التحويل بالطلب وتفعيل البريميوم لصاحبه؟"
     />
   );
 }
@@ -83,8 +84,8 @@ export function IgnoreMessageButton({ messageId }: { messageId: string }) {
     <ActionForm
       action={ignoreEgyptMessage}
       fields={{ messageId }}
-      label="Ignore"
-      confirmText="Ignore this transfer? It leaves the list and never activates anything."
+      label="تجاهل"
+      confirmText="تجاهل هذا التحويل؟ يختفي من القائمة ولا يفعّل شيئًا."
     />
   );
 }
@@ -94,9 +95,8 @@ export function CloseOrderButton({ orderId }: { orderId: string }) {
     <ActionForm
       action={closeEgyptOrder}
       fields={{ orderId }}
-      label="Close"
-      variant="ghost"
-      confirmText="Close this order? A transfer that arrives for it later can still be linked by hand."
+      label="أغلق الطلب"
+      confirmText="إغلاق هذا الطلب؟ إن وصل تحويل لاحقًا تستطيع ربطه بيدك."
     />
   );
 }

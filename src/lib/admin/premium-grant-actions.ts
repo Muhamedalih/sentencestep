@@ -6,7 +6,9 @@ import { requireAdmin } from "@/lib/admin/access";
 import { logAdminAction } from "@/lib/admin/audit-log";
 import type { ActionResult } from "@/lib/admin/content-actions";
 import { parseGrantDays, planPremiumGrant } from "@/lib/admin/premium-grant";
+import type { AccountPremium } from "@/lib/admin/premium-grant";
 import { findUserByEmail } from "@/lib/admin/users-lookup";
+import { deriveAccessState } from "@/lib/billing/domain";
 import { createServiceRoleClient, isServiceRoleConfigured } from "@/lib/supabase/service-role";
 
 const GRANT_PROVIDER = "admin_grant";
@@ -103,6 +105,7 @@ export async function grantPremiumByEmail(email: string, days: number): Promise<
     extendedExisting: plan.extendedExisting,
   });
   revalidatePath("/admin/premium");
+  revalidatePath("/admin");
   return {
     success: `${found.email} has Premium until ${formatDay(plan.end)} (+${parsedDays.days} days${
       plan.extendedExisting ? ", added to their current Premium" : ""
@@ -146,5 +149,37 @@ export async function cancelPremiumByEmail(email: string): Promise<ActionResult>
     email: found.email,
   });
   revalidatePath("/admin/premium");
+  revalidatePath("/admin");
   return { success: `${found.email} is back on the free plan.` };
+}
+
+/** What an account has now, shown before days are given to it. Admin-only, changes nothing. */
+export async function readAccountPremium(email: string): Promise<AccountPremium> {
+  if (await requireAdmin()) return { state: "error" };
+  if (!isServiceRoleConfigured()) return { state: "error" };
+
+  const found = await findUserByEmail(email);
+  if (found.status !== "found") return { state: found.status };
+
+  const { data, error } = await createServiceRoleClient()
+    .from("subscriptions")
+    .select("*")
+    .eq("user_id", found.id)
+    .maybeSingle();
+  if (error) return { state: "error" };
+  const access = deriveAccessState(
+    data && {
+      plan: data.plan,
+      status: data.status,
+      currentPeriodStart: data.current_period_start,
+      currentPeriodEnd: data.current_period_end,
+      cancelAtPeriodEnd: data.cancel_at_period_end,
+      providerCustomerId: data.provider_customer_id,
+      providerSubscriptionId: data.provider_subscription_id,
+    },
+    new Date(),
+  );
+  return access.isPremium
+    ? { state: "premium", until: data?.current_period_end ?? null }
+    : { state: "free" };
 }

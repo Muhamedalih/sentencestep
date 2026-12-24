@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { VideoFactory } from "@/components/video-dictation/video-factory";
 import { readFactoryState } from "@/lib/video-dictation/factory-admin";
 
-export const metadata: Metadata = { title: "Video factory" };
+export const metadata: Metadata = { title: "صناعة الفيديو" };
 
 /** Always read fresh: the queue moves while the PC works. */
 export const dynamic = "force-dynamic";

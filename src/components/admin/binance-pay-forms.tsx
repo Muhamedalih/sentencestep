@@ -4,6 +4,7 @@ import { useActionState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { answerAr } from "@/lib/admin/arabic";
 import type { ActionResult } from "@/lib/admin/content-actions";
 import type { BinancePaySettings } from "@/lib/billing/binance/settings";
 import {
@@ -19,11 +20,11 @@ function Message({ state }: { state: ActionResult | null }) {
   if (state?.error) {
     return (
       <p role="alert" className="text-danger text-xs">
-        {state.error}
+        {answerAr(state.error)}
       </p>
     );
   }
-  if (state?.success) return <p className="text-success text-xs">{state.success}</p>;
+  if (state?.success) return <p className="text-success text-xs">{answerAr(state.success)}</p>;
   return null;
 }
 
@@ -54,7 +55,7 @@ function ActionForm({
         <input key={name} type="hidden" name={name} value={value} />
       ))}
       <Button type="submit" size="sm" variant={variant} disabled={pending}>
-        {pending ? "Working…" : label}
+        <span>{pending ? "لحظة…" : label}</span>
       </Button>
       <Message state={state} />
     </form>
@@ -76,7 +77,7 @@ export function LinkTransferButton({
       fields={{ transferId, orderId }}
       label={label}
       variant="default"
-      confirmText="Link this transfer to the order and activate Premium for the learner?"
+      confirmText="ربط هذا التحويل بالطلب وتفعيل البريميوم لصاحبه؟"
     />
   );
 }
@@ -86,8 +87,8 @@ export function IgnoreTransferButton({ transferId }: { transferId: string }) {
     <ActionForm
       action={ignoreBinanceTransfer}
       fields={{ transferId }}
-      label="Ignore"
-      confirmText="Ignore this transfer? It leaves the list and never activates anything."
+      label="تجاهل"
+      confirmText="تجاهل هذا التحويل؟ يختفي من القائمة ولا يفعّل شيئًا."
     />
   );
 }
@@ -97,8 +98,8 @@ export function CloseOrderButton({ orderId }: { orderId: string }) {
     <ActionForm
       action={closeBinanceOrder}
       fields={{ orderId }}
-      label="Close"
-      confirmText="Close this order? A transfer that arrives later can still be linked by hand."
+      label="أغلق الطلب"
+      confirmText="إغلاق هذا الطلب؟ إن وصل تحويل لاحقًا تستطيع ربطه بيدك."
     />
   );
 }
@@ -109,7 +110,7 @@ export function BinancePaySettingsForm({ settings }: { settings: BinancePaySetti
   return (
     <form action={formAction} className="grid gap-4 sm:grid-cols-2">
       <label className="flex flex-col gap-1.5 text-sm font-medium">
-        Binance ID learners send to
+        رقم باينانس الذي يُحوَّل إليه
         <Input
           name="binanceId"
           defaultValue={settings.binanceId}
@@ -118,18 +119,18 @@ export function BinancePaySettingsForm({ settings }: { settings: BinancePaySetti
           required
         />
         <span className="text-muted-foreground text-xs font-normal">
-          The number in Pay, next to your name. Digits only.
+          الرقم الموجود في Pay بجانب اسمك. أرقام فقط.
         </span>
       </label>
       <label className="flex flex-col gap-1.5 text-sm font-medium">
-        Name Binance shows the sender
+        الاسم الذي يظهر للمرسل في باينانس
         <Input name="displayName" defaultValue={settings.displayName} maxLength={40} required />
         <span className="text-muted-foreground text-xs font-normal">
-          Shown on the payment page so a learner can check they are paying the right account.
+          يظهر في صفحة الدفع ليتأكد المشترك من الحساب.
         </span>
       </label>
       <label className="flex flex-col gap-1.5 text-sm font-medium">
-        Orders per day (0 pauses the button)
+        عدد الطلبات في اليوم (0 يوقف الزر)
         <Input
           name="dailyOrderCap"
           type="number"
@@ -138,12 +139,10 @@ export function BinancePaySettingsForm({ settings }: { settings: BinancePaySetti
           defaultValue={settings.dailyOrderCap}
           required
         />
-        <span className="text-muted-foreground text-xs font-normal">
-          Counted over any rolling 24 hours.
-        </span>
+        <span className="text-muted-foreground text-xs font-normal">تُحسب خلال آخر 24 ساعة.</span>
       </label>
       <label className="flex flex-col gap-1.5 text-sm font-medium">
-        Late payments still accepted for (hours)
+        نقبل الدفع المتأخر لمدة (ساعات)
         <Input
           name="latePaymentHours"
           type="number"
@@ -153,8 +152,7 @@ export function BinancePaySettingsForm({ settings }: { settings: BinancePaySetti
           required
         />
         <span className="text-muted-foreground text-xs font-normal">
-          A transfer with the order&apos;s code that arrives after the order&apos;s hour still
-          counts for this long.
+          التحويل الذي يحمل رمز الطلب ويصل بعد انتهاء ساعته يُقبل خلال هذه المدة.
         </span>
       </label>
       <label className="flex items-start gap-3 text-sm sm:col-span-2">
@@ -165,16 +163,15 @@ export function BinancePaySettingsForm({ settings }: { settings: BinancePaySetti
           className="mt-1 size-4"
         />
         <span>
-          <span className="font-medium">Activate Premium by itself</span>
+          <span className="font-medium">فعّل البريميوم تلقائيًا</span>
           <span className="text-muted-foreground block text-xs">
-            When a transfer carries an order&apos;s exact code and covers its price. Switch it off
-            and every transfer waits here for you to link it.
+            عندما يحمل التحويل رمز الطلب نفسه ويغطي سعره. إن أطفأته ينتظرك كل تحويل هنا لتربطه.
           </span>
         </span>
       </label>
       <div className="flex flex-col gap-1 sm:col-span-2">
         <Button type="submit" disabled={pending} className="w-fit">
-          {pending ? "Saving…" : "Save settings"}
+          {pending ? "جارٍ الحفظ…" : "احفظ الإعدادات"}
         </Button>
         <Message state={state} />
       </div>

@@ -18,6 +18,7 @@ export function PaginationControls({
   totalCount,
   basePath,
   searchParams,
+  arabic = false,
 }: {
   page: number;
   pageSize: number;
@@ -25,6 +26,8 @@ export function PaginationControls({
   basePath: string;
   /** Existing filter/search query params to preserve when changing pages. */
   searchParams: Record<string, string | undefined>;
+  /** The main sections of the console are in Arabic; the tools behind them are still in English. */
+  arabic?: boolean;
 }) {
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   if (totalPages <= 1) return null;
@@ -39,32 +42,37 @@ export function PaginationControls({
     return qs ? `${basePath}?${qs}` : basePath;
   }
 
+  const previous = arabic ? "السابق" : "Previous";
+  const next = arabic ? "التالي" : "Next";
+
   return (
     <div className="flex items-center justify-between gap-4">
       <p className="text-muted-foreground text-sm">
-        Page {page} of {totalPages} — {totalCount} item{totalCount === 1 ? "" : "s"}
+        {arabic
+          ? `صفحة ${page} من ${totalPages} · ${totalCount.toLocaleString("en-US")}`
+          : `Page ${page} of ${totalPages} — ${totalCount} item${totalCount === 1 ? "" : "s"}`}
       </p>
       <div className="flex gap-2">
         {page <= 1 ? (
           <Button variant="outline" size="sm" disabled>
-            Previous
+            {previous}
           </Button>
         ) : (
           <Button asChild variant="outline" size="sm">
             <Link href={hrefForPage(page - 1)}>
-              Previous
+              {previous}
               <LinkFinisher />
             </Link>
           </Button>
         )}
         {page >= totalPages ? (
           <Button variant="outline" size="sm" disabled>
-            Next
+            {next}
           </Button>
         ) : (
           <Button asChild variant="outline" size="sm">
             <Link href={hrefForPage(page + 1)}>
-              Next
+              {next}
               <LinkFinisher />
             </Link>
           </Button>

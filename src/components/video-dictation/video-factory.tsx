@@ -3,6 +3,21 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 
+import {
+  Alert,
+  BTN,
+  BTN2,
+  BTN2_RED,
+  chipClass,
+  INPUT,
+  MUTED,
+  Page,
+  Panel,
+  ROW,
+  ROW_NAME,
+  Tag,
+} from "@/components/admin/console/ui";
+import { agoAr, answerAr } from "@/lib/admin/arabic";
 import type { FactoryItem, FactoryState } from "@/lib/video-dictation/factory-admin";
 import {
   addFactorySentenceAction,
@@ -16,6 +31,7 @@ import {
 } from "@/lib/video-dictation/factory-actions";
 import { checkFactoryLesson, PASS_SCORE } from "@/lib/video-dictation/factory-checks";
 import { carryStarts } from "@/lib/video-dictation/factory-input";
+import { FACTORY_STATE_AR } from "@/lib/video-dictation/factory-state-label";
 import { thumbnailUrl } from "@/lib/video-dictation/format";
 import { splitWords } from "@/lib/video-dictation/words";
 
@@ -36,34 +52,18 @@ const OK_GREEN = "#4cc38a";
 const TEXT_FROM = [
   {
     value: "captions",
-    title: "Copy the video's subtitles",
-    note: "The text is copied from YouTube's subtitles: the manual ones if the video has them, otherwise YouTube's automatic ones (capitals and “>>” cleaned).",
+    title: "نص يوتيوب",
+    note: "يُنسخ النص من ترجمة يوتيوب المكتوبة، أو من التلقائية إن لم توجد. إن لم يكن في الفيديو أي نص يكتبه نظامنا.",
   },
   {
     value: "speech",
-    title: "Our speech system",
-    note: "Our own system writes the text from the voice (for videos with no subtitles, or bad ones).",
+    title: "نظامنا يكتب النص",
+    note: "يكتب نظامنا النص من الصوت. مناسب للفيديو الذي لا نص له أو نصه سيئ.",
   },
 ] as const;
 
 /** The PC counts as connected when it checked in within this many seconds (it checks every 30 s). */
 const CONNECTED_SECONDS = 90;
-
-const STATE_LABEL: Record<FactoryItem["status"], string> = {
-  queued: "Waiting",
-  working: "Working on your PC",
-  ready: "Ready to check",
-  published: "Admins only",
-  failed: "Failed",
-};
-
-const STATE_CLASS: Record<FactoryItem["status"], string> = {
-  queued: "text-muted-foreground border-border",
-  working: "text-[#8fb4ff] border-[#2d4f8f]",
-  ready: "text-[#7fd6a5] border-[#2e6b4a]",
-  published: "text-foreground border-[#555]",
-  failed: "text-[#ef9a9a] border-[#7a3333]",
-};
 
 const REVIEW_LABEL: Record<string, string> = {
   "unsure-text": "unsure text (Whisper was not sure)",
@@ -139,67 +139,46 @@ export function VideoFactory({ state, openId }: { state: FactoryState; openId: s
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Video factory</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
-            Paste a YouTube link. Your PC times every word; the lesson appears here to check.
-          </p>
-        </div>
-        <span className="text-muted-foreground inline-flex items-center gap-2 text-[13px]">
-          <span
-            className="inline-block size-2 rounded-full"
-            style={{ background: connected ? GREEN : "#7a3333" }}
-          />
-          {now === null
-            ? "Your PC: …"
-            : seenAgo === null
-              ? "Your PC: never connected"
-              : connected
-                ? `Your PC: connected · last seen ${Math.round(seenAgo)} s ago`
-                : `Your PC: not connected · last seen ${minutes(seenAgo)} ago`}
-        </span>
-      </div>
-
-      {!state.ready && (
-        <div className="rounded-xl border border-[#7a3333] p-4 text-sm text-[#ef9a9a]">
-          The factory&apos;s table is not in the database yet (migration
-          20250363000000_video_factory.sql), or this server has no service role.
-        </div>
-      )}
-
+    <Page title="صناعة الفيديو">
       <NewVideo onQueued={() => router.refresh()} />
 
-      <section className="bg-card border-border rounded-xl border p-[18px]">
-        <p className="text-muted-foreground mb-2 text-xs tracking-wide uppercase">Queue</p>
-        {state.items.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Nothing yet. Paste a link above.</p>
-        ) : (
-          <table className="w-full border-collapse text-sm">
-            <thead>
-              <tr className="text-muted-foreground border-border border-b text-left">
-                <th className="px-1.5 py-2 font-medium">Video</th>
-                <th className="px-1.5 py-2 font-medium">State</th>
-                <th className="px-1.5 py-2 font-medium">Sentences</th>
-                <th className="px-1.5 py-2 font-medium">Words timed</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {state.items.map((item) => (
-                <QueueRow
-                  key={item.id}
-                  item={item}
-                  selected={item.id === open}
-                  onOpen={() => openRow(item.id)}
-                  onChanged={() => router.refresh()}
-                />
-              ))}
-            </tbody>
-          </table>
+      {!state.ready && (
+        <Alert>
+          جدول المصنع غير موجود في قاعدة البيانات (20250363000000_video_factory.sql)، أو مفتاح
+          الخدمة غير مضبوط.
+        </Alert>
+      )}
+
+      <Panel>
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3">
+          <h2 className="text-base font-bold">الطابور</h2>
+          <p className={`${MUTED} flex items-center gap-2`}>
+            <span
+              aria-hidden="true"
+              className={`inline-block size-2 rounded-full ${connected ? "bg-success" : "bg-danger"}`}
+            />
+            {now === null
+              ? "حاسوبك: …"
+              : state.workerSeenAt === null
+                ? "حاسوبك: لم يتصل بعد"
+                : connected
+                  ? "حاسوبك متصل"
+                  : `حاسوبك غير متصل، آخر اتصال ${agoAr(state.workerSeenAt, now)}`}
+          </p>
+        </div>
+        {state.items.length === 0 && (
+          <p className={MUTED}>لا يوجد فيديو بعد. الصق رابطًا في الأعلى.</p>
         )}
-      </section>
+        {state.items.map((item) => (
+          <QueueRow
+            key={item.id}
+            item={item}
+            selected={item.id === open}
+            onOpen={() => openRow(item.id)}
+            onChanged={() => router.refresh()}
+          />
+        ))}
+      </Panel>
 
       {openItem && (
         <CheckPanel
@@ -213,7 +192,14 @@ export function VideoFactory({ state, openId }: { state: FactoryState; openId: s
           }}
         />
       )}
-    </div>
+
+      <div>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full page load on purpose: only /admin/video is served with YouTube in its CSP */}
+        <a href="/admin/video" className={BTN2}>
+          <span>التوقيت اليدوي</span>
+        </a>
+      </div>
+    </Page>
   );
 }
 
@@ -231,24 +217,22 @@ function NewVideo({ onQueued }: { onQueued: () => void }) {
   const [level, setLevel] = useState<(typeof LEVELS)[number]>("B1");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const [textFrom, setTextFrom] = useState<"captions" | "speech">("captions");
+  const [textFrom, setTextFrom] = useState<(typeof TEXT_FROM)[number]["value"]>("captions");
   const [message, setMessage] = useState<{ ok: boolean; message: string } | null>(null);
   const [pending, start] = useTransition();
-  const field =
-    "bg-background border-border text-foreground rounded-lg border px-3 py-2.5 text-sm outline-none focus:border-[#2d6cdf]";
 
   return (
-    <section className="bg-card border-border rounded-xl border p-[18px]">
-      <p className="text-muted-foreground mb-2 text-xs tracking-wide uppercase">New video</p>
+    <Panel>
+      <h2 className="mb-3 text-base font-bold">فيديو جديد</h2>
       <form
-        className="flex flex-wrap items-center gap-2.5"
+        className="grid gap-3.5 *:min-w-0"
         onSubmit={(event) => {
           event.preventDefault();
           start(async () => {
             const result = await queueFactoryVideoAction({ link, level, from, to, textFrom });
-            if (result.error) setMessage({ ok: false, message: result.error });
+            if (result.error) setMessage({ ok: false, message: answerAr(result.error) });
             else {
-              setMessage({ ok: true, message: result.success ?? "Added." });
+              setMessage({ ok: true, message: answerAr(result.success ?? "Saved.") });
               setLink("");
               setFrom("");
               setTo("");
@@ -257,83 +241,69 @@ function NewVideo({ onQueued }: { onQueued: () => void }) {
           });
         }}
       >
-        <input
-          className={`${field} min-w-[320px] flex-1`}
-          placeholder="https://www.youtube.com/watch?v=…"
-          value={link}
-          onChange={(event) => setLink(event.target.value)}
-          aria-label="YouTube link"
-        />
-        <select
-          className={field}
-          value={level}
-          onChange={(event) => setLevel(event.target.value as (typeof LEVELS)[number])}
-          aria-label="Level"
-        >
-          {LEVELS.map((option) => (
-            <option key={option}>{option}</option>
-          ))}
-        </select>
-        <input
-          className={`${field} w-[92px]`}
-          placeholder="from 0:00"
-          value={from}
-          onChange={(event) => setFrom(event.target.value)}
-          aria-label="From"
-        />
-        <input
-          className={`${field} w-[92px]`}
-          placeholder="to end"
-          value={to}
-          onChange={(event) => setTo(event.target.value)}
-          aria-label="To"
-        />
-        <button
-          type="submit"
-          disabled={pending || !link.trim()}
-          className="rounded-lg px-[18px] py-2.5 text-sm text-white disabled:opacity-50"
-          style={{ background: BLUE }}
-        >
-          {pending ? "Adding…" : "Prepare"}
-        </button>
-        <div className="flex w-full flex-wrap gap-2.5" role="radiogroup" aria-label="Text from">
-          {TEXT_FROM.map((option) => {
-            const on = textFrom === option.value;
-            return (
+        <div className="flex gap-2.5">
+          <input
+            className={INPUT}
+            placeholder="https://www.youtube.com/watch?v=…"
+            value={link}
+            onChange={(event) => setLink(event.target.value)}
+            aria-label="رابط يوتيوب"
+          />
+          <button type="submit" disabled={pending || !link.trim()} className={BTN}>
+            {pending ? "لحظة…" : "جهّز"}
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-x-5 gap-y-2.5">
+          <div role="group" aria-label="المستوى" className="flex flex-wrap gap-2">
+            {LEVELS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={level === option}
+                onClick={() => setLevel(option)}
+                className={chipClass(level === option)}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+          <div role="group" aria-label="من أين النص" className="flex flex-wrap gap-2">
+            {TEXT_FROM.map((option) => (
               <button
                 key={option.value}
                 type="button"
-                role="radio"
-                aria-checked={on}
+                aria-pressed={textFrom === option.value}
                 onClick={() => setTextFrom(option.value)}
-                className="border-border min-w-[260px] flex-1 rounded-[10px] border px-3.5 py-3 text-left"
-                style={on ? { borderColor: BLUE, background: "rgba(45,108,223,0.10)" } : undefined}
+                className={chipClass(textFrom === option.value)}
               >
-                <span className="flex items-center gap-2 text-sm font-semibold">
-                  <span
-                    className="inline-block size-3 rounded-full border-2"
-                    style={{
-                      borderColor: on ? BLUE : "#555",
-                      background: on ? `radial-gradient(${BLUE} 45%, transparent 50%)` : undefined,
-                    }}
-                  />
-                  {option.title}
-                </span>
-                <span className="text-muted-foreground mt-1 block text-[12.5px]">
-                  {option.note}
-                </span>
+                <span>{option.title}</span>
               </button>
-            );
-          })}
+            ))}
+          </div>
         </div>
+        <p className={MUTED}>{TEXT_FROM.find((option) => option.value === textFrom)?.note}</p>
+        <details>
+          <summary className={`${MUTED} cursor-pointer`}>جزء من الفيديو فقط</summary>
+          <div className="mt-2 flex gap-2.5">
+            <input
+              className={`${INPUT} max-w-[130px]`}
+              placeholder="من 0:00"
+              value={from}
+              onChange={(event) => setFrom(event.target.value)}
+              aria-label="من"
+            />
+            <input
+              className={`${INPUT} max-w-[130px]`}
+              placeholder="إلى النهاية"
+              value={to}
+              onChange={(event) => setTo(event.target.value)}
+              aria-label="إلى"
+            />
+          </div>
+        </details>
       </form>
-      <p className="text-muted-foreground mt-2.5 text-xs">
-        You choose for each video. If you pick subtitles and the video has none at all, it says so
-        and uses our speech system. Optional: from / to keep only part of a long video. Nothing is
-        shown to learners until you publish.
-      </p>
       <Message text={message} />
-    </section>
+    </Panel>
   );
 }
 
@@ -350,69 +320,60 @@ function QueueRow({
 }) {
   const [pending, start] = useTransition();
   const words = wordCounts(item);
-  const ghost =
-    "border-border text-foreground rounded-lg border px-3.5 py-2 text-sm disabled:opacity-50";
+  const sentences = sentenceCount(item);
+  const state = FACTORY_STATE_AR[item.status];
   const run = (action: () => Promise<unknown>) =>
     start(async () => {
       await action();
       onChanged();
     });
+  const facts = [
+    item.level,
+    sentences === null ? null : `الجمل ${sentences}`,
+    words && `الكلمات المضبوطة ${words.timed} من ${words.all}`,
+    item.status === "working" ? item.step : null,
+    item.status === "failed" ? item.error : null,
+  ].filter(Boolean);
 
   return (
-    <tr className={`border-border border-b ${selected ? "bg-[#1a1c20]" : ""}`}>
-      <td className="px-1.5 py-3">
-        <span className="flex items-center gap-2.5">
-          {/* eslint-disable-next-line @next/next/no-img-element -- YouTube's own thumbnail, allowed by this route's CSP */}
-          <img
-            src={thumbnailUrl(item.youtubeId)}
-            alt=""
-            className="h-10 w-[72px] rounded-md object-cover"
-          />
-          <span>{item.lesson?.title ?? item.youtubeId}</span>
-        </span>
-      </td>
-      <td className="px-1.5 py-3">
-        <span
-          className={`rounded-full border px-2.5 py-0.5 text-xs whitespace-nowrap ${STATE_CLASS[item.status]}`}
+    <div className={`${ROW} flex-wrap ${selected ? "bg-muted -mx-2 rounded-lg px-2" : ""}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- YouTube's own thumbnail, allowed by this route's CSP */}
+      <img
+        src={thumbnailUrl(item.youtubeId)}
+        alt=""
+        className="h-10 w-[72px] shrink-0 rounded-md object-cover"
+      />
+      <div className="min-w-0 flex-[1_1_180px]">
+        <div className={ROW_NAME}>{item.lesson?.title ?? item.youtubeId}</div>
+        <p className={MUTED}>{facts.join(" · ")}</p>
+      </div>
+      <Tag tone={state.tone}>{state.label}</Tag>
+      {(item.status === "ready" || item.status === "published") && (
+        <button type="button" className={BTN2} onClick={onOpen}>
+          <span>افتح</span>
+        </button>
+      )}
+      {item.status === "failed" && (
+        <button
+          type="button"
+          className={BTN2}
+          disabled={pending}
+          onClick={() => run(() => retryFactoryVideoAction(item.id))}
         >
-          {item.status === "failed" && item.error
-            ? `Failed: ${item.error}`
-            : STATE_LABEL[item.status]}
-        </span>
-        {item.status === "working" && item.step && (
-          <p className="text-muted-foreground mt-1 text-xs">{item.step}</p>
-        )}
-      </td>
-      <td className="px-1.5 py-3 tabular-nums">{sentenceCount(item) ?? "—"}</td>
-      <td className="px-1.5 py-3 tabular-nums">{words ? `${words.timed} / ${words.all}` : "—"}</td>
-      <td className="px-1.5 py-3 text-right whitespace-nowrap">
-        {(item.status === "ready" || item.status === "published") && (
-          <button type="button" className={ghost} onClick={onOpen}>
-            Open
-          </button>
-        )}
-        {item.status === "failed" && (
-          <button
-            type="button"
-            className={ghost}
-            disabled={pending}
-            onClick={() => run(() => retryFactoryVideoAction(item.id))}
-          >
-            Retry
-          </button>
-        )}
-        {(item.status === "failed" || item.status === "queued") && (
-          <button
-            type="button"
-            className={`${ghost} ml-2`}
-            disabled={pending}
-            onClick={() => run(() => deleteFactoryVideoAction(item.id))}
-          >
-            Delete
-          </button>
-        )}
-      </td>
-    </tr>
+          <span>أعد المحاولة</span>
+        </button>
+      )}
+      {(item.status === "failed" || item.status === "queued") && (
+        <button
+          type="button"
+          className={BTN2_RED}
+          disabled={pending}
+          onClick={() => run(() => deleteFactoryVideoAction(item.id))}
+        >
+          <span>احذف</span>
+        </button>
+      )}
+    </div>
   );
 }
 

@@ -1,18 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { NotConfiguredNotice } from "@/components/admin/not-configured-notice";
 import {
-  CloseOrderButton,
-  IgnoreMessageButton,
-  LinkMessageButton,
-} from "@/components/admin/egypt-wallet-forms";
+  OperationsPanel,
+  PaymentsFigures,
+  PaymentsTabs,
+  WaitingPanel,
+} from "@/components/admin/console/payments-parts";
+import {
+  Alert,
+  BTN2,
+  DataTable,
+  Fold,
+  LINK,
+  MUTED,
+  Page,
+  Tag,
+} from "@/components/admin/console/ui";
+import { CloseOrderButton } from "@/components/admin/egypt-wallet-forms";
 import {
   AutomaticRateButton,
   RefreshRateButton,
   SetRateForm,
 } from "@/components/admin/egypt-wallet-rate-forms";
-import { Badge } from "@/components/ui/badge";
+import { NotConfiguredNotice } from "@/components/admin/not-configured-notice";
+import { agoAr, answerAr, dateTimeAr, daysAr } from "@/lib/admin/arabic";
 import { getEgyptWalletOverview } from "@/lib/admin/egypt-wallet-queries";
 import { effectiveRate } from "@/lib/billing/egypt-wallet/rate";
 import { PLANS } from "@/lib/billing/plans";
@@ -20,477 +32,230 @@ import { quotePrice } from "@/lib/billing/pricing";
 import { isEgyptWalletConfigured } from "@/lib/billing/provider-registry";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
-export const metadata: Metadata = {
-  title: "Vodafone Cash",
-};
+export const metadata: Metadata = { title: "فودافون كاش" };
 
 export const dynamic = "force-dynamic";
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Baghdad",
-  });
-}
+const RECENT_ROWS = 12;
 
-function ago(iso: string | null, now: number): string {
-  if (!iso) return "never";
-  const seconds = Math.max(0, Math.round((now - Date.parse(iso)) / 1000));
-  if (seconds < 90) return `${seconds} s ago`;
-  const minutes = Math.round(seconds / 60);
-  if (minutes < 90) return `${minutes} min ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 48) return `${hours} h ago`;
-  return `${Math.round(hours / 24)} days ago`;
-}
-
-function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
-  return (
-    <div className="rounded-xl border px-4 py-3">
-      <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
-      {hint && <p className="text-muted-foreground mt-0.5 text-xs">{hint}</p>}
-    </div>
-  );
-}
-
-const STATUS_BADGE = {
-  linked: { label: "Linked", variant: "success" },
-  new: { label: "Not linked", variant: "secondary" },
-  ignored: { label: "Ignored", variant: "muted" },
+const STATUS = {
+  linked: { label: "مربوط", tone: "ok" },
+  new: { label: "غير مربوط", tone: "red" },
+  ignored: { label: "متجاهَل", tone: undefined },
 } as const;
 
-const METHOD_LABEL = {
-  phone: "by the sender's number",
-  reference: "by the operation number",
-  manual: "by an admin",
+const METHOD = {
+  phone: "من رقم المرسل",
+  reference: "من رقم العملية",
+  manual: "بيد الأدمن",
 } as const;
 
-/** A learner who said they paid and has waited this long with no matching transfer is flagged red (the admins are also e-mailed and pushed). */
-const CLAIM_RED_AFTER_MS = 10 * 60 * 1000;
-
+/**
+ * Learners in Egypt send the plan's price in pounds from the number they wrote; Vodafone's text reaches
+ * the site through the wallet's phone and activates Premium by itself. Anything else waits on top.
+ */
 export default async function AdminEgyptWalletPage() {
   if (!isSupabaseConfigured()) return <NotConfiguredNotice />;
 
+  const overview = await getEgyptWalletOverview();
   const { settings, lastMessageAt, waiting, transfers, unreadable, stats, activity, balance } =
-    await getEgyptWalletOverview();
+    overview;
   const now = Date.now();
   const rate = effectiveRate(settings);
-  const unanswered = waiting.filter(
-    (order) =>
-      order.claimedPaidAt !== null && now - Date.parse(order.claimedPaidAt) >= CLAIM_RED_AFTER_MS,
-  );
-  const suspicious = unreadable.filter((message) => message.looksLikeTransfer);
+  const suspicious = unreadable.filter((message) => message.looksLikeTransfer).length;
+  const when = (iso: string) => <span className="whitespace-nowrap">{dateTimeAr(iso)}</span>;
+  const money = (amount: string | null) => (amount ? `${amount} جنيه` : "—");
 
   return (
-    <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="text-3xl font-semibold tracking-tight">Vodafone Cash</h1>
-        <p className="text-muted-foreground mt-1">
-          Learners in Egypt write the Vodafone Cash number they will send from, then send the
-          plan&apos;s price in whole pounds to your wallet. Vodafone texts the wallet&apos;s phone;
-          an app on that phone hands each text to the site. A transfer from the number a learner
-          wrote, for that price, activates Premium by itself; anything else waits here for you.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="secondary">
-          Wallet{" "}
-          <bdi dir="ltr" className="tabular-nums">
-            {settings.walletNumber || "not set"}
-          </bdi>
-        </Badge>
-        <Badge variant="muted">Last text from the phone: {ago(lastMessageAt, now)}</Badge>
-        <Link
-          href="/admin/permissions"
-          className="text-primary text-sm underline underline-offset-2"
-        >
-          Who sees it: Permissions
-        </Link>
-        <Link
-          href="/admin/egypt-wallet/export"
-          className="text-primary text-sm underline underline-offset-2"
-        >
-          Download every transfer (CSV)
-        </Link>
-        {!isEgyptWalletConfigured() && (
-          <Badge variant="muted" className="bg-danger/15 text-danger border-transparent">
-            EGYPT_WALLET_SECRET is not set on this server
-          </Badge>
-        )}
-      </div>
+    <Page title="الدفع">
+      <PaymentsTabs active="vodafone" />
+      <PaymentsFigures tab="vodafone" />
+      {!isEgyptWalletConfigured() && <Alert>EGYPT_WALLET_SECRET غير مضبوط على هذا الخادم.</Alert>}
       {settings.walletNumber === "" && (
-        <p className="bg-danger/10 text-danger rounded-lg px-3 py-2 text-sm">
-          No wallet number is set, so the option cannot be offered.
-        </p>
+        <Alert>لا يوجد رقم محفظة، لذلك لا يظهر هذا الخيار للمستخدمين.</Alert>
       )}
       {balance.breaks.length > 0 && (
-        <p className="bg-danger/10 text-danger rounded-lg px-3 py-2 text-sm">
-          The wallet&apos;s balance does not match its texts in {balance.breaks.length} step(s):
-          money moved that no text explains (see &quot;Money out and balance check&quot; below).
-        </p>
+        <Alert>
+          رصيد المحفظة لا يطابق الرسائل في {balance.breaks.length} من الخطوات. التفاصيل في «المحفظة
+          وفحص الرصيد» بالأسفل.
+        </Alert>
       )}
-      {unanswered.length > 0 && (
-        <p className="bg-danger/10 text-danger rounded-lg px-3 py-2 text-sm">
-          {unanswered.length} learner(s) say they sent the money but no matching transfer text has
-          arrived (see the red rows below). Check that the wallet&apos;s phone is on and online with
-          the forwarding app running; the text is forwarded when the phone is back. If they sent
-          from another number or another amount, link their transfer by hand.
-        </p>
+      {suspicious > 0 && (
+        <Alert>{suspicious} من الرسائل عن المال لم تُقرأ. تجدها في «رسائل لم تُقرأ» بالأسفل.</Alert>
       )}
-      {suspicious.length > 0 && (
-        <p className="bg-danger/10 text-danger rounded-lg px-3 py-2 text-sm">
-          {suspicious.length} text(s) about money could not be read (listed at the bottom). If one
-          is a payment, the reader needs updating.
-        </p>
-      )}
+      <WaitingPanel vodafone={overview} />
+      <OperationsPanel
+        rows={transfers
+          .filter((transfer) => transfer.status === "linked")
+          .slice(0, RECENT_ROWS)
+          .map((transfer) => ({
+            key: transfer.id,
+            who: transfer.email ?? transfer.payerPhone ?? "—",
+            detail: `${transfer.amount} جنيه${
+              transfer.premiumDays === null ? "" : ` · ${daysAr(transfer.premiumDays)}`
+            }`,
+            status:
+              transfer.orderStatus === "fulfilled" ? (
+                <Tag tone="ok">مدفوع</Tag>
+              ) : (
+                <Tag tone="red">لم يتفعل</Tag>
+              ),
+            at: transfer.receivedAt,
+          }))}
+      />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        <Tile
-          label="Subscribers"
-          value={String(stats.subscribers)}
-          hint="Activated by Vodafone Cash"
+      <Fold title={`طلبات مفتوحة (${waiting.length})`}>
+        <DataTable
+          head={["فُتح", "المستخدم", "السعر", "يرسل من", "الحالة", ""]}
+          rows={waiting.map((order) => ({
+            key: order.orderId,
+            cells: [
+              when(order.createdAt),
+              order.email ?? "—",
+              `${order.chargeAmount} جنيه · ${daysAr(order.premiumDays)}`,
+              order.payerPhone ?? "لم يكتب رقمه",
+              order.claimedPaidAt
+                ? `قال إنه دفع ${agoAr(order.claimedPaidAt, now)}`
+                : order.status === "expired"
+                  ? "انتهت ساعته، والتحويل المتأخر يُقبل"
+                  : "ينتظر",
+              <CloseOrderButton key="close" orderId={order.orderId} />,
+            ],
+          }))}
+          empty="لا يوجد طلب ينتظر."
         />
-        <Tile
-          label="Received"
-          value={`${stats.receivedPounds} EGP`}
-          hint="From those subscribers"
-        />
-        <Tile
-          label="Last 7 days"
-          value={String(stats.subscribersLast7d)}
-          hint={`${stats.receivedLast7dPounds} EGP`}
-        />
-        <Tile
-          label="Last 24 hours"
-          value={String(stats.subscribersLast24h)}
-          hint={`${stats.ordersLast24h} of ${settings.dailyOrderCap} orders opened`}
-        />
-        <Tile
-          label="Not linked"
-          value={String(stats.unmatched)}
-          hint={stats.unmatched > 0 ? "Waiting for you below" : "Nothing waiting"}
-        />
-      </div>
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Dollar rate</h2>
-        <p className="text-muted-foreground text-sm">
-          Prices in pounds follow the day&apos;s rate, read once a day and rounded to the nearest
-          whole pound. An order keeps the price it was opened at.
+        <p className={MUTED}>
+          فُتح {stats.ordersLast24h} من {settings.dailyOrderCap} طلب في آخر 24 ساعة.
         </p>
-        <div className="flex flex-col gap-3 rounded-xl border p-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-2xl font-semibold tabular-nums">{rate.rate} EGP</span>
-            <span className="text-muted-foreground text-sm">per USD</span>
-            <Badge variant={settings.rateLocked ? "secondary" : "success"}>
-              {settings.rateLocked ? "Set by hand" : "Automatic"}
-            </Badge>
-            <span className="text-muted-foreground text-xs">
-              {rate.updatedAt
-                ? `from ${rate.source}, ${ago(rate.updatedAt, now)}`
-                : "no reading yet: the built-in fallback is in use"}
-            </span>
-          </div>
-          <p className="text-sm tabular-nums">
-            {PLANS.map(
-              (plan) =>
-                `${plan.days} days = ${quotePrice("A", "EGP", plan.id, 0, { ratePerUsd: rate.rate }).amount} EGP`,
-            ).join("  ·  ")}
+      </Fold>
+
+      <Fold title="سعر الدولار">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <span className="text-2xl font-bold tabular-nums">{rate.rate}</span>
+          <p className={MUTED}>جنيه لكل دولار</p>
+          <Tag tone={settings.rateLocked ? undefined : "ok"}>
+            {settings.rateLocked ? "مكتوب بيدك" : "تلقائي"}
+          </Tag>
+          <p className={MUTED}>
+            {rate.updatedAt
+              ? `${rate.source}، ${agoAr(rate.updatedAt, now)}`
+              : "لا توجد قراءة بعد، ويُستعمل السعر الاحتياطي"}
           </p>
-          <div className="flex flex-wrap items-start gap-4">
-            {settings.rateLocked ? <AutomaticRateButton /> : <RefreshRateButton />}
-            <SetRateForm current={rate.rate} />
-          </div>
         </div>
-      </section>
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Orders waiting for a transfer</h2>
-        {waiting.length === 0 ? (
-          <div className="text-muted-foreground rounded-xl border border-dashed px-4 py-8 text-center text-sm">
-            No order is waiting.
-          </div>
-        ) : (
-          <div className="overflow-x-auto rounded-xl border">
-            <table className="w-full text-left text-sm">
-              <thead className="text-muted-foreground bg-muted/50 text-xs uppercase">
-                <tr>
-                  <th className="px-3 py-2 font-medium">Opened</th>
-                  <th className="px-3 py-2 font-medium">Learner</th>
-                  <th className="px-3 py-2 font-medium">Price</th>
-                  <th className="px-3 py-2 font-medium">Sends from</th>
-                  <th className="px-3 py-2 font-medium">State</th>
-                  <th className="px-3 py-2" />
-                </tr>
-              </thead>
-              <tbody>
-                {waiting.map((order) => (
-                  <tr key={order.orderId} className="border-t align-top">
-                    <td className="px-3 py-2 whitespace-nowrap">{formatDate(order.createdAt)}</td>
-                    <td className="px-3 py-2">{order.email ?? "—"}</td>
-                    <td className="px-3 py-2 whitespace-nowrap tabular-nums">
-                      {order.chargeAmount} EGP · {order.premiumDays} days
-                    </td>
-                    <td className="px-3 py-2 tabular-nums">
-                      {order.payerPhone ?? (
-                        <span className="text-muted-foreground">number not written yet</span>
-                      )}
-                    </td>
-                    <td className="px-3 py-2">
-                      {order.claimedPaidAt ? (
-                        <span
-                          className={
-                            now - Date.parse(order.claimedPaidAt) >= CLAIM_RED_AFTER_MS
-                              ? "text-danger font-medium"
-                              : "font-medium"
-                          }
-                        >
-                          Says they paid {ago(order.claimedPaidAt, now)}: no transfer yet
-                        </span>
-                      ) : order.status === "expired" ? (
-                        "Past its hour (a late transfer still counts)"
-                      ) : (
-                        "Waiting"
-                      )}
-                    </td>
-                    <td className="px-3 py-2">
-                      <CloseOrderButton orderId={order.orderId} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Every transfer received</h2>
-        <p className="text-muted-foreground text-sm">
-          Newest first. Each line is one text from Vodafone, read exactly as it arrived: the amount,
-          who sent it, Vodafone&apos;s operation number, and your balance after it. Where a transfer
-          activated Premium you see the learner and the plan.
+        <p className="text-sm tabular-nums">
+          {PLANS.map(
+            (plan) =>
+              `${daysAr(plan.days)} = ${quotePrice("A", "EGP", plan.id, 0, { ratePerUsd: rate.rate }).amount} جنيه`,
+          ).join("  ·  ")}
         </p>
-        {transfers.length === 0 ? (
-          <div className="text-muted-foreground rounded-xl border border-dashed px-4 py-8 text-center text-sm">
-            No transfer has arrived yet.
-          </div>
-        ) : (
-          <div className="overflow-x-auto rounded-xl border">
-            <table className="w-full text-left text-sm">
-              <thead className="text-muted-foreground bg-muted/50 text-xs uppercase">
-                <tr>
-                  <th className="px-3 py-2 font-medium">Time</th>
-                  <th className="px-3 py-2 font-medium">Amount</th>
-                  <th className="px-3 py-2 font-medium">From</th>
-                  <th className="px-3 py-2 font-medium">Operation</th>
-                  <th className="px-3 py-2 font-medium">Balance</th>
-                  <th className="px-3 py-2 font-medium">What happened</th>
-                  <th className="px-3 py-2" />
-                </tr>
-              </thead>
-              <tbody>
-                {transfers.map((transfer) => {
-                  const badge = STATUS_BADGE[transfer.status];
-                  return (
-                    <tr key={transfer.id} className="border-t align-top">
-                      <td className="px-3 py-2 whitespace-nowrap">
-                        {formatDate(transfer.receivedAt)}
-                      </td>
-                      <td className="px-3 py-2 font-medium whitespace-nowrap tabular-nums">
-                        {transfer.amount} EGP
-                      </td>
-                      <td className="px-3 py-2">
-                        <span className="tabular-nums">{transfer.payerPhone ?? "—"}</span>
-                        {transfer.payerName && (
-                          <span className="text-muted-foreground block text-xs" dir="auto">
-                            {transfer.payerName}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-3 py-2 text-xs tabular-nums">{transfer.transactionId}</td>
-                      <td className="px-3 py-2 whitespace-nowrap tabular-nums">
-                        {transfer.balance ? `${transfer.balance} EGP` : "—"}
-                      </td>
-                      <td className="px-3 py-2">
-                        <Badge variant={badge.variant}>{badge.label}</Badge>
-                        {transfer.status === "linked" && (
-                          <span className="mt-1 block text-xs">
-                            {transfer.email ?? "a learner"}
-                            {transfer.premiumDays !== null && ` · ${transfer.premiumDays} days`}
-                            {transfer.linkMethod && (
-                              <span className="text-muted-foreground">
-                                {" "}
-                                · {METHOD_LABEL[transfer.linkMethod]}
-                              </span>
-                            )}
-                            {transfer.orderStatus && transfer.orderStatus !== "fulfilled" && (
-                              <span className="text-danger">
-                                {" "}
-                                · order is {transfer.orderStatus}
-                              </span>
-                            )}
-                          </span>
-                        )}
-                        {transfer.status === "new" && transfer.reason && (
-                          <span className="text-muted-foreground mt-1 block text-xs">
-                            {transfer.reason}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-3 py-2">
-                        {transfer.status === "new" && (
-                          <div className="flex flex-col gap-1.5">
-                            {transfer.suggestions.map((suggestion) => (
-                              <LinkMessageButton
-                                key={suggestion.orderId}
-                                messageId={transfer.id}
-                                orderId={suggestion.orderId}
-                                label={`Link to ${suggestion.email ?? suggestion.referenceId} (${suggestion.chargeAmount} EGP)`}
-                              />
-                            ))}
-                            <IgnoreMessageButton messageId={transfer.id} />
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Money out and balance check</h2>
-        <p className="text-muted-foreground text-sm">
-          Every text from Vodafone says what the wallet&apos;s balance was after it. Money received
-          adds to it, money sent out (and its fee) takes from it. If a balance does not follow from
-          the text before it, some money moved that no text we have explains, and you are told.
-        </p>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Tile
-            label="Balance in the last text"
-            value={balance.latest ? `${balance.latest} EGP` : "—"}
-            hint={
-              balance.latestAt ? `at ${formatDate(balance.latestAt)}` : "no text with a balance yet"
-            }
-          />
-          <Tile label="Received, 7 days" value={`${balance.inLast7d} EGP`} />
-          <Tile label="Sent out, 7 days" value={`${balance.outLast7d} EGP`} hint="with fees" />
-          <Tile
-            label="Balance check"
-            value={balance.breaks.length === 0 ? "Matches" : `${balance.breaks.length} to look at`}
-            hint={
-              balance.breaks.length === 0 ? "every step follows from the texts" : "listed below"
-            }
-          />
+        <div className="flex flex-wrap items-start gap-4">
+          {settings.rateLocked ? <AutomaticRateButton /> : <RefreshRateButton />}
+          <SetRateForm current={rate.rate} />
         </div>
-        {balance.breaks.length > 0 && (
-          <ul className="flex flex-col gap-2">
-            {balance.breaks.map((step) => (
-              <li
-                key={step.operation}
-                className="border-danger/40 bg-danger/5 rounded-xl border p-3 text-sm"
-              >
-                <p className="font-medium">
-                  {Number(step.diff) < 0 ? "Less" : "More"} than the texts explain:{" "}
-                  <span className="tabular-nums">{Math.abs(Number(step.diff)).toFixed(2)} EGP</span>
-                </p>
-                <p className="text-muted-foreground mt-0.5 text-xs">
-                  After operation <bdi dir="ltr">{step.after}</bdi> the balance should be{" "}
-                  {step.expected} EGP, but operation <bdi dir="ltr">{step.operation}</bdi> (
-                  {formatDate(step.at)}) says {step.actual} EGP.
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-        {activity.length === 0 ? (
-          <div className="text-muted-foreground rounded-xl border border-dashed px-4 py-8 text-center text-sm">
-            No money sent out has been seen yet.
-          </div>
-        ) : (
-          <div className="overflow-x-auto rounded-xl border">
-            <table className="w-full text-left text-sm">
-              <thead className="text-muted-foreground bg-muted/50 text-xs uppercase">
-                <tr>
-                  <th className="px-3 py-2 font-medium">Time</th>
-                  <th className="px-3 py-2 font-medium">Amount</th>
-                  <th className="px-3 py-2 font-medium">Fee</th>
-                  <th className="px-3 py-2 font-medium">To</th>
-                  <th className="px-3 py-2 font-medium">Balance after</th>
-                  <th className="px-3 py-2 font-medium">Operation</th>
-                </tr>
-              </thead>
-              <tbody>
-                {activity.map((row) => (
-                  <tr key={row.id} className="border-t align-top">
-                    <td className="px-3 py-2 whitespace-nowrap">{formatDate(row.occurredAt)}</td>
-                    <td className="px-3 py-2 font-medium whitespace-nowrap tabular-nums">
-                      {row.amount ? (
-                        `${row.amount} EGP`
-                      ) : (
-                        <span className="text-muted-foreground font-normal" title={row.rawText}>
-                          a kind we do not read
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-3 py-2 whitespace-nowrap tabular-nums">
-                      {row.fee ? `${row.fee} EGP` : "—"}
-                    </td>
-                    <td className="px-3 py-2 tabular-nums">{row.toPhone ?? "—"}</td>
-                    <td className="px-3 py-2 whitespace-nowrap tabular-nums">
-                      {row.balance ? `${row.balance} EGP` : "—"}
-                    </td>
-                    <td className="px-3 py-2 text-xs tabular-nums">{row.transactionId}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+      </Fold>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Unread messages</h2>
-        <p className="text-muted-foreground text-sm">
-          Texts from the phone that are not a readable incoming transfer: offers, money you sent
-          out, or a transfer in a shape the reader does not know. Nothing here ever activates
-          anything.
+      <Fold title="المحفظة وفحص الرصيد">
+        <p className={MUTED}>
+          المحفظة <bdi dir="ltr">{settings.walletNumber || "—"}</bdi> · آخر رسالة من الهاتف{" "}
+          {lastMessageAt ? agoAr(lastMessageAt, now) : "لم تصل بعد"} · استُلم كليًا{" "}
+          {stats.receivedPounds} جنيه، وآخر 7 أيام {stats.receivedLast7dPounds} جنيه
         </p>
-        {unreadable.length === 0 ? (
-          <div className="text-muted-foreground rounded-xl border border-dashed px-4 py-8 text-center text-sm">
-            None.
+        <p className={MUTED}>
+          الرصيد في آخر رسالة: {money(balance.latest)}
+          {balance.latestAt && ` (${dateTimeAr(balance.latestAt)})`} · دخل خلال 7 أيام{" "}
+          {balance.inLast7d} جنيه، وخرج {balance.outLast7d} جنيه مع الأجور ·{" "}
+          {balance.breaks.length === 0 ? "الرصيد يطابق الرسائل" : "الرصيد لا يطابق الرسائل"}
+        </p>
+        {balance.breaks.map((step) => (
+          <Alert key={step.operation}>
+            {Number(step.diff) < 0 ? "أقل" : "أكثر"} من المتوقع بـ{" "}
+            {Math.abs(Number(step.diff)).toFixed(2)} جنيه: بعد العملية {step.after} يجب أن يكون
+            الرصيد {step.expected}، لكن العملية {step.operation} ({dateTimeAr(step.at)}) تقول{" "}
+            {step.actual}.
+          </Alert>
+        ))}
+        <DataTable
+          head={["الوقت", "المبلغ الخارج", "الأجور", "إلى", "الرصيد بعدها", "العملية"]}
+          rows={activity.map((row) => ({
+            key: row.id,
+            cells: [
+              when(row.occurredAt),
+              row.amount ? `${row.amount} جنيه` : <span title={row.rawText}>نوع لا نقرؤه</span>,
+              money(row.fee),
+              row.toPhone ?? "—",
+              money(row.balance),
+              row.transactionId,
+            ],
+          }))}
+          empty="لم يخرج مال من المحفظة بعد."
+        />
+      </Fold>
+
+      <Fold title={`كل التحويلات الواردة (${transfers.length})`}>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/egypt-wallet/export" prefetch={false} className={BTN2}>
+            <span>نزّل كل التحويلات (CSV)</span>
+          </Link>
+        </div>
+        <DataTable
+          head={["الوقت", "المبلغ", "من", "العملية", "الرصيد", "ماذا حدث"]}
+          rows={transfers.map((transfer) => ({
+            key: transfer.id,
+            cells: [
+              when(transfer.receivedAt),
+              `${transfer.amount} جنيه`,
+              <span key="from">
+                {transfer.payerPhone ?? "—"}
+                {transfer.payerName && (
+                  <span dir="auto" className="text-muted-foreground block text-xs">
+                    {transfer.payerName}
+                  </span>
+                )}
+              </span>,
+              transfer.transactionId,
+              money(transfer.balance),
+              <span key="what">
+                <Tag tone={STATUS[transfer.status].tone}>{STATUS[transfer.status].label}</Tag>
+                <span className="rt text-muted-foreground mt-1 block text-xs">
+                  {transfer.status === "linked"
+                    ? [
+                        transfer.email,
+                        transfer.premiumDays === null ? null : daysAr(transfer.premiumDays),
+                        transfer.linkMethod ? METHOD[transfer.linkMethod] : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")
+                    : transfer.status === "new" && transfer.reason
+                      ? answerAr(transfer.reason)
+                      : null}
+                </span>
+              </span>,
+            ],
+          }))}
+          empty="لم يصل أي تحويل بعد."
+        />
+      </Fold>
+
+      <Fold title={`رسائل لم تُقرأ (${unreadable.length})`}>
+        {unreadable.length === 0 && <p className={MUTED}>لا يوجد.</p>}
+        {unreadable.map((message) => (
+          <div
+            key={message.id}
+            className={`rounded-xl border p-3 ${message.looksLikeTransfer ? "border-danger/45" : "border-border"}`}
+          >
+            <p className={MUTED}>
+              {dateTimeAr(message.seenAt)}
+              {message.sender && ` · من ${message.sender}`}
+              {message.looksLikeTransfer && " · تشبه تحويلًا"}
+            </p>
+            <div className="adm-msg mt-1 text-sm">{message.rawText}</div>
           </div>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {unreadable.map((message) => (
-              <li
-                key={message.id}
-                className={
-                  message.looksLikeTransfer
-                    ? "border-danger/40 bg-danger/5 rounded-xl border p-3"
-                    : "rounded-xl border p-3"
-                }
-              >
-                <p className="text-muted-foreground text-xs">
-                  {formatDate(message.seenAt)}
-                  {message.sender && ` · from ${message.sender}`}
-                  {message.looksLikeTransfer && " · looks like a transfer"}
-                </p>
-                <p dir="auto" className="mt-1 text-sm whitespace-pre-wrap">
-                  {message.rawText}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </div>
+        ))}
+      </Fold>
+
+      <Link href="/admin/permissions" className={LINK}>
+        <span>من يرى هذه الطريقة: الصلاحيات</span>
+      </Link>
+    </Page>
   );
 }

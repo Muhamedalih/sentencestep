@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
+import { answerAr } from "@/lib/admin/arabic";
 import { setAppRatingDisplaySeconds } from "@/lib/admin/ratings-actions";
 import {
   MAX_DISPLAY_SECONDS,
@@ -32,7 +33,7 @@ export function RatingDisplaySeconds({
     startTransition(async () => {
       const result = await setAppRatingDisplaySeconds(id, value);
       if (result.error) {
-        setError(result.error);
+        setError(answerAr(result.error));
         return;
       }
       setSaved(value.trim());
@@ -44,7 +45,7 @@ export function RatingDisplaySeconds({
     <div className="flex flex-col gap-1">
       <div className="flex items-center gap-2">
         <label htmlFor={`seconds-${id}`} className="text-muted-foreground text-xs font-medium">
-          Seconds on screen
+          ثواني الظهور
         </label>
         <input
           id={`seconds-${id}`}
@@ -55,7 +56,7 @@ export function RatingDisplaySeconds({
           step={1}
           value={value}
           disabled={isPending}
-          placeholder={`Auto (${autoDisplaySeconds(comment)})`}
+          placeholder={`تلقائي (${autoDisplaySeconds(comment)})`}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter" && changed) save();
@@ -64,7 +65,7 @@ export function RatingDisplaySeconds({
         />
         {changed && (
           <Button type="button" size="sm" disabled={isPending} onClick={save}>
-            {isPending ? "Saving…" : "Save"}
+            {isPending ? "جارٍ الحفظ…" : "حفظ"}
           </Button>
         )}
       </div>

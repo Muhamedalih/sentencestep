@@ -20,8 +20,9 @@ export const RATINGS_PAGE_SIZE = 25;
  * the row of stars at the end of a «كلماتي» review, "rounds" the faces card after a round of four
  * words of Word Lists (a rating of the words section too, told apart by its lesson id).
  * They are listed and counted apart, and only the app's own ratings make the site's average.
+ * "all" (the page's default since the console of 2026-12-24) is every one of them together.
  */
-export type RatingsSource = "app" | "passages" | "series" | "video" | "words" | "rounds";
+export type RatingsSource = "all" | "app" | "passages" | "series" | "video" | "words" | "rounds";
 
 /**
  * Inside the "app" source, where in the app the rating was given: after a Daily lesson ("normal"),
@@ -53,7 +54,7 @@ export interface RatingsFilter {
   userType: RatingUserType | null;
   /** Only the ratings given about German content (its id starts with "de-"), only the rest (English), or null for both. */
   language: RatingsLanguage | null;
-  /** Hide the ratings that came without a written comment. */
+  /** Hide the ratings that came without a written comment (the default; `comments=all` shows them). */
   commentOnly: boolean;
   page: number;
 }
@@ -65,13 +66,14 @@ function first(value: string | string[] | undefined): string | undefined {
 }
 
 function parseSource(value: string | undefined): RatingsSource {
-  return value === "passages" ||
+  return value === "app" ||
+    value === "passages" ||
     value === "series" ||
     value === "video" ||
     value === "words" ||
     value === "rounds"
     ? value
-    : "app";
+    : "all";
 }
 
 function parseSection(value: string | undefined): RatingsSection {
@@ -97,7 +99,7 @@ export function parseRatingsFilter(params: RawParams): RatingsFilter {
       Number.isInteger(stars) && stars >= 1 && stars <= 5 ? (stars as 1 | 2 | 3 | 4 | 5) : null,
     userType: userType === "member" || userType === "guest" ? userType : null,
     language: lang === "de" || lang === "en" ? lang : null,
-    commentOnly: first(params.comments) === "1",
+    commentOnly: first(params.comments) !== "all",
     page: Number.isInteger(page) && page >= 1 ? page : 1,
   };
 }
@@ -105,13 +107,13 @@ export function parseRatingsFilter(params: RawParams): RatingsFilter {
 /** The query-string form of a filter — what the page's links and pager keep when one part changes. */
 export function ratingsFilterParams(filter: RatingsFilter): Record<string, string | undefined> {
   return {
-    source: filter.source === "app" ? undefined : filter.source,
+    source: filter.source === "all" ? undefined : filter.source,
     section: filter.source === "app" && filter.section !== "all" ? filter.section : undefined,
     view: filter.view === "active" ? undefined : filter.view,
     stars: filter.stars ? String(filter.stars) : undefined,
     type: filter.userType ?? undefined,
     lang: filter.language ?? undefined,
-    comments: filter.commentOnly ? "1" : undefined,
+    comments: filter.commentOnly ? undefined : "all",
   };
 }
 

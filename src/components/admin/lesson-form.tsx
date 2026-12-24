@@ -623,7 +623,7 @@ export function LessonForm({
         </CardContent>
       </Card>
 
-      <div className="bg-background/95 sticky bottom-0 z-10 -mx-6 flex flex-col gap-2 border-t px-6 py-4 supports-[backdrop-filter]:backdrop-blur">
+      <div className="bg-background/95 sticky bottom-[var(--admin-bar,0px)] z-10 -mx-6 flex flex-col gap-2 border-t px-6 py-4 supports-[backdrop-filter]:backdrop-blur">
         {error && (
           <p role="alert" className="text-danger text-sm">
             {error}
