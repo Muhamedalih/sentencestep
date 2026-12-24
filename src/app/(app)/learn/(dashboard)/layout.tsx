@@ -11,7 +11,7 @@ import { isAdmin } from "@/lib/admin/access";
 import { fetchDueCardCount } from "@/lib/cards/queries";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { LearnLanguagePicker } from "@/components/app/learn-language-picker";
-import { LEARN_LANGUAGE_ASKED_COOKIE } from "@/lib/learn-language";
+import { GERMAN_SEEN_COOKIE, LEARN_LANGUAGE_ASKED_COOKIE } from "@/lib/learn-language";
 import { getLearnLanguage, isGermanOpen } from "@/lib/learn-language-server";
 import { viewerHasSeriesSection } from "@/lib/passages/series-viewer";
 import { getRolloutAccess } from "@/lib/rollouts/queries";
@@ -75,7 +75,8 @@ export default async function LearnDashboardLayout({ children }: { children: Rea
   // The learning-language chip is there for everyone German is open to (permission germanTrack).
   const learnLanguage = (await isGermanOpen()) ? await getLearnLanguage() : undefined;
   // The first-time picker: shown to an admin once, until they have answered or dismissed it.
-  const askLanguage = isAdminUser && !(await cookies()).get(LEARN_LANGUAGE_ASKED_COOKIE)?.value;
+  const cookieStore = await cookies();
+  const askLanguage = isAdminUser && !cookieStore.get(LEARN_LANGUAGE_ASKED_COOKIE)?.value;
 
   return (
     <div className="app-shell bg-background flex min-h-svh flex-col">
@@ -92,7 +93,9 @@ export default async function LearnDashboardLayout({ children }: { children: Rea
         sidebar={<ViewerLearnSidebar />}
       >
         {askLanguage && <LearnLanguagePicker />}
-        {learnLanguage === "en" && <GermanAnnouncement />}
+        {learnLanguage === "en" && (
+          <GermanAnnouncement seen={cookieStore.get(GERMAN_SEEN_COOKIE)?.value === "1"} />
+        )}
         {/* Permission phoneSwipeTabs: on a phone a sideways swipe changes the page's top tabs. */}
         <PhoneSwipeTabs />
         {children}

@@ -13,7 +13,6 @@ import type { Lesson } from "@/types/content";
 import { LevelTiles } from "../levels";
 import { SectionTabs } from "../section-tabs";
 import { NextHero, PvCard, pv } from "../ui";
-import { HeroWait } from "./hero-wait";
 import { storyPicture } from "./story-picture";
 
 const TIERS: readonly Difficulty[] = ["beginner", "intermediate", "advanced", "expert"];
@@ -84,36 +83,32 @@ export function PhoneStories({
           label={all.levels.label}
           onPick={(key) => setPicked(key as Difficulty)}
         />
-        {!isLoaded ? (
-          <HeroWait />
-        ) : (
-          next &&
-          hero && (
-            <NextHero
-              key={next.id}
-              label={all.upNext}
-              background={hero.background}
-              picture={hero.picture}
-              eye={left.length === 0 ? all.levelDone : opens(next) ? all.upNext : all.locked}
-              title={next.title}
-              sub={next.supportTitle}
-              button={
-                left.length === 0
-                  ? all.stories.again
-                  : !opens(next)
-                    ? all.openAll
-                    : at !== null
-                      ? all.stories.goOn(at + 1)
-                      : all.stories.start
-              }
-              href={`/learn/stories/${next.id}`}
-              upgradeTitle={opens(next) ? undefined : next.title}
-            />
-          )
+        {next && hero && (
+          <NextHero
+            key={next.id}
+            waiting={!isLoaded}
+            label={all.upNext}
+            background={hero.background}
+            picture={hero.picture}
+            eye={left.length === 0 ? all.levelDone : opens(next) ? all.upNext : all.locked}
+            title={next.title}
+            sub={next.supportTitle}
+            button={
+              left.length === 0
+                ? all.stories.again
+                : !opens(next)
+                  ? all.openAll
+                  : at !== null
+                    ? all.stories.goOn(at + 1)
+                    : all.stories.start
+            }
+            href={`/learn/stories/${next.id}`}
+            upgradeTitle={opens(next) ? undefined : next.title}
+          />
         )}
         <div className={pv.grid}>
           {shown
-            .filter((lesson) => lesson !== next || !isLoaded)
+            .filter((lesson) => lesson !== next)
             .map((lesson) => (
               <PvCard
                 key={lesson.id}

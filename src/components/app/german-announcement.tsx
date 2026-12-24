@@ -16,12 +16,16 @@ import { learnLanguageStrings } from "@/lib/learn-language-strings";
  * for good on this device (see useGermanNew). «Try Deutsch» switches the language the same way the chip
  * does.
  */
-export function GermanAnnouncement() {
+export function GermanAnnouncement({
+  seen,
+}: {
+  /** What the server knows of this browser (GERMAN_SEEN_COOKIE). */ seen: boolean;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const { locale, dir } = useLocale();
   const s = learnLanguageStrings(locale);
-  const isNew = useGermanNew(false);
+  const isNew = useGermanNew(false, seen);
   const [busy, setBusy] = useState(false);
 
   if (pathname !== "/learn" || !isNew) return null;

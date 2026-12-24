@@ -37,3 +37,6 @@ export const LEARN_LANGUAGE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
 /** Set once an admin has seen the first-time language picker (permission germanTrack), whatever they chose. */
 export const LEARN_LANGUAGE_ASKED_COOKIE = "ss_learn_lang_asked";
+
+/** "1" once this browser has closed the German announcement or chosen German, so the server draws Home without the strip (see useGermanNew). */
+export const GERMAN_SEEN_COOKIE = "ss_german_seen";
