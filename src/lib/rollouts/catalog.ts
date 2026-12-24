@@ -1982,9 +1982,9 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     audience: "learner",
     title: "Series: the guess is sealed in a paper envelope",
     description:
-      "The question at the end of a series episode, and the wait after it, in a new look: one paper envelope stays on the screen from the question to the countdown. Tapping an answer writes it on the sheet, the sheet goes in, the flap closes and the wax seals it, in the series' own colour. The page has the site's own black instead of the night-blue stage, the book and the hanging bell are gone, and the reminder is a small link under the button.",
+      "The question at the end of a series episode, and the wait after it, in a new look: one paper envelope stays on the screen from the question to the countdown. Tapping an answer writes it on the sheet, the sheet goes in, the flap closes and the wax seals it, in the series' own colour. The page has the site's own black instead of the night-blue stage, the book and the hanging bell are gone, and the reminder is a small link under the button. In the next episode the same envelope comes back sealed: a tap breaks the wax, the sheet comes up, and the guess is underlined if it was right, or struck out with the right answer under it.",
     notes: [
-      "Needs “seriesGuess” open for the same people. Approved mock-up: reports/sealed-file-2026-12-25.html, look A.",
+      "Needs “seriesGuess” open for the same people. Approved mock-up: reports/sealed-file-2026-12-25.html, look A, and reports/envelope-open-2026-12-25.html.",
       "Everything the old screen does is kept: the reminder, the next episode at once for subscribers, and the Premium page.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],

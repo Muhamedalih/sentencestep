@@ -12,7 +12,12 @@ import { createPortal } from "react-dom";
 
 import { UpgradeModal, startUpgradeModalLoad } from "@/components/billing/upgrade-modal";
 import type { UpgradeModalRequest } from "@/components/billing/upgrade-modal";
-import { GuessEnvelope, type EnvelopeStep } from "@/components/passages/guess-envelope";
+import {
+  GuessEnvelope,
+  OpeningEnvelope,
+  type EnvelopeStep,
+  type OpeningStep,
+} from "@/components/passages/guess-envelope";
 import envelopeStyles from "@/components/passages/guess-envelope.module.css";
 import type { EpisodeSale } from "@/components/passages/series-stage-props";
 import styles from "@/components/passages/series-stage.module.css";
@@ -154,6 +159,7 @@ function Overlay({
         envelope
           ? ({
               "--accent": colours.accent,
+              "--accent-light": colours.accentLight,
               "--wax": colours.wax,
               "--wax-face": colours.waxFace,
               "--wax-ink": colours.waxInk,
@@ -196,6 +202,24 @@ function Season({ place }: { place: SeasonPlace }) {
       <span>
         {place.title} · {place.number} / {place.total}
       </span>
+    </div>
+  );
+}
+
+/** The season's dots over the envelope; `coming` marks the episode that is waited for. */
+function EnvelopeSeason({ place, coming }: { place: SeasonPlace; coming?: boolean }) {
+  return (
+    <div className={envelopeStyles.season}>
+      {Array.from({ length: place.total }, (_, index) => (
+        <i
+          key={index}
+          aria-hidden="true"
+          data-is={
+            index < place.number ? "done" : coming && index === place.number ? "next" : undefined
+          }
+        />
+      ))}
+      <span>{place.title}</span>
     </div>
   );
 }
@@ -355,18 +379,7 @@ export function SeriesGuessStage({
     return (
       <Overlay label={question} episode={guess.after} onClose={close}>
         <div className={envelopeStyles.column}>
-          <div className={envelopeStyles.season}>
-            {Array.from({ length: place.total }, (_, index) => (
-              <i
-                key={index}
-                aria-hidden="true"
-                data-is={
-                  index < place.number ? "done" : index === place.number ? "next" : undefined
-                }
-              />
-            ))}
-            <span>{place.title}</span>
-          </div>
+          <EnvelopeSeason place={place} coming />
           <GuessEnvelope step={step} written={picked?.label ?? null} />
           {scene === "ask" && (
             <div className={envelopeStyles.block} data-leaving={picked ? "" : undefined}>
@@ -1024,16 +1037,7 @@ function lit(line: string, words: readonly string[]): ReactNode[] {
   return line.split(pattern).map((part, index) => (index % 2 ? <b key={index}>{part}</b> : part));
 }
 
-export function SeriesReveal({
-  guess,
-  place,
-  written,
-  sealedAt,
-  line,
-  lineSupport,
-  onClose,
-  asIfTomorrow,
-}: {
+interface RevealProps {
   guess: SeriesGuess;
   place: SeasonPlace;
   /** An admin opened this episode at once («Open now»): worded as a learner reads it the next day. */
@@ -1045,18 +1049,112 @@ export function SeriesReveal({
   line: string;
   lineSupport: string | null;
   onClose: () => void;
-}) {
+}
+
+/** The guess was sealed yesterday (or is shown as if it was). */
+function fromYesterday({ asIfTomorrow, sealedAt }: RevealProps): boolean {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  return (
+    Boolean(asIfTomorrow) ||
+    (Boolean(sealedAt) && todayLocalISODate(new Date(sealedAt)) === todayLocalISODate(yesterday))
+  );
+}
+
+export function SeriesReveal(props: RevealProps) {
+  const envelope = useFeatures().rollouts.guessEnvelope;
+  return envelope ? <EnvelopeReveal {...props} /> : <StageReveal {...props} />;
+}
+
+/** The envelope as it was left; one tap breaks the wax, and the result is written on the sheet. */
+function EnvelopeReveal(props: RevealProps) {
+  const { guess, place, written, line, lineSupport, onClose } = props;
+  const { locale } = useLocale();
+  const strings = guessStrings(locale);
+  const { thump, bell } = useStageSounds();
+  const [step, setStep] = useState<OpeningStep>(0);
+  const [yesterday] = useState(() => fromYesterday(props));
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
+  const right = written === guess.answer;
+  /** The answers as they stood on the question's buttons. */
+  const label = (word: string) =>
+    guess.options.find((option) => option.word === word)?.label ?? word;
+
+  const open = () => {
+    if (step > 0) return;
+    setStep(1);
+    thump();
+    const later = (run: () => void, ms: number) => timers.current.push(window.setTimeout(run, ms));
+    later(() => setStep(2), 450);
+    later(() => setStep(3), 1000);
+    later(() => {
+      setStep(4);
+      if (right) bell();
+    }, 1900);
+  };
+
+  return (
+    <Overlay label={strings.openEnvelope} episode={guess.after} onClose={onClose}>
+      <div className={envelopeStyles.column}>
+        <EnvelopeSeason place={place} />
+        <OpeningEnvelope
+          step={step}
+          written={label(written)}
+          answer={right ? null : label(guess.answer)}
+          onOpen={open}
+        />
+        {step < 4 ? (
+          <div className={envelopeStyles.block} data-leaving={step > 0 ? "" : undefined}>
+            <h1 className={envelopeStyles.title}>
+              {yesterday ? "Your guess from yesterday" : "Your last guess"}
+            </h1>
+            <p className={envelopeStyles.sub} dir="auto">
+              {yesterday ? strings.revealYesterday : strings.revealEarlier}
+            </p>
+            <div className={envelopeStyles.foot}>
+              <button type="button" autoFocus className={envelopeStyles.button} onClick={open}>
+                <span dir="auto">{strings.openEnvelope}</span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div key="result" className={envelopeStyles.block}>
+            <div role="status">
+              <p className={cn(envelopeStyles.title, envelopeStyles.verdict)}>
+                {right ? "You knew it." : "The story fooled you."}
+              </p>
+              {locale && (
+                <p className={envelopeStyles.sub} dir="auto">
+                  {right ? strings.knew : strings.fooled}
+                </p>
+              )}
+              <p className={envelopeStyles.line}>“{lit(line, guess.reveal.light)}”</p>
+              {lineSupport && (
+                <p className={envelopeStyles.sub} dir="auto">
+                  {lineSupport}
+                </p>
+              )}
+            </div>
+            <div className={envelopeStyles.foot}>
+              <button type="button" autoFocus className={envelopeStyles.button} onClick={onClose}>
+                <span dir="auto">{strings.continueEpisode}</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </Overlay>
+  );
+}
+
+function StageReveal(props: RevealProps) {
+  const { guess, place, written, line, lineSupport, onClose } = props;
   const { locale } = useLocale();
   const strings = guessStrings(locale);
   const sounds = useStageSounds();
   const right = written === guess.answer;
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  const heading =
-    asIfTomorrow ||
-    (sealedAt && todayLocalISODate(new Date(sealedAt)) === todayLocalISODate(yesterday))
-      ? strings.youWroteYesterday
-      : strings.youWrote;
+  const heading = fromYesterday(props) ? strings.youWroteYesterday : strings.youWrote;
   const { thump, bell } = sounds;
 
   useEffect(() => {

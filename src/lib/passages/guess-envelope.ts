@@ -7,6 +7,8 @@ import { DEFAULT_SCENE_ACCENT, SERIES_ACCENT } from "@/lib/passages/series-art";
  */
 export interface EnvelopeColours {
   accent: string;
+  /** The accent for words on the dark page. */
+  accentLight: string;
   wax: string;
   waxFace: string;
   waxInk: string;
@@ -42,6 +44,7 @@ export function envelopeColours(passageId: string): EnvelopeColours {
     `oklch(${lightness} ${(chroma * times).toFixed(3)} ${hue})`;
   return {
     accent,
+    accentLight: tone(0.79, 1),
     wax: tone(0.46, 1.5),
     waxFace: tone(0.52, 1.55),
     waxInk: tone(0.92, 0.27),

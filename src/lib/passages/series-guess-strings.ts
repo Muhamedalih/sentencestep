@@ -59,6 +59,10 @@ export interface GuessStrings {
   episodeOpensIn: string;
   continueToday: string;
   remindTomorrow: string;
+  /** The envelope back in the next episode, before it is opened. */
+  revealYesterday: string;
+  revealEarlier: string;
+  openEnvelope: string;
 }
 
 const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
@@ -105,6 +109,9 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     episodeOpensIn: "The episode opens in",
     continueToday: "Continue today's lesson",
     remindTomorrow: "Remind me tomorrow",
+    revealYesterday: "Your answer is here.",
+    revealEarlier: "Your answer is here.",
+    openEnvelope: "Open the envelope",
   },
   ar: {
     boxGuess: "خمّن ماذا سيحدث",
@@ -149,6 +156,9 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     episodeOpensIn: "تُفتح الحلقة بعد",
     continueToday: "أكمل درس اليوم",
     remindTomorrow: "ذكّرني غداً",
+    revealYesterday: "توقعك من أمس. الجواب وصل.",
+    revealEarlier: "توقعك السابق. الجواب وصل.",
+    openEnvelope: "افتح الظرف",
   },
   es: {
     boxGuess: "Adivina qué pasa",
@@ -194,6 +204,9 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     episodeOpensIn: "El episodio se abre en",
     continueToday: "Continúa la lección de hoy",
     remindTomorrow: "Recuérdamelo mañana",
+    revealYesterday: "Tu respuesta de ayer. Ya se sabe la verdad.",
+    revealEarlier: "Tu respuesta anterior. Ya se sabe la verdad.",
+    openEnvelope: "Abre el sobre",
   },
   tr: {
     boxGuess: "Ne olacağını tahmin et",
@@ -239,6 +252,9 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     episodeOpensIn: "Bölüm şu süre sonra açılır",
     continueToday: "Bugünkü derse devam et",
     remindTomorrow: "Yarın hatırlat",
+    revealYesterday: "Dünkü tahminin. Cevap geldi.",
+    revealEarlier: "Önceki tahminin. Cevap geldi.",
+    openEnvelope: "Zarfı aç",
   },
 };
 
