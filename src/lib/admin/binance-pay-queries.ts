@@ -11,6 +11,7 @@ import type { RelayState } from "@/lib/billing/binance/store";
 import type { ProblemReportStatus } from "@/lib/admin/reports-queries";
 import type { FeatureState } from "@/lib/features/config";
 import { getFeatureConfig } from "@/lib/features/queries";
+import { notReceivedSentAt } from "@/lib/email/nudges/not-received";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 
 const WAITING_LIMIT = 50;
@@ -35,6 +36,8 @@ export interface AdminWaitingOrder {
   visits: VisitRecord[];
   /** This learner has an unanswered problem report filed from a Binance Pay screen. */
   hasOpenReport: boolean;
+  /** When the learner was emailed that the money never came, or null. */
+  notReceivedEmailAt: string | null;
 }
 
 export interface AdminSuggestion {
@@ -281,6 +284,7 @@ export async function getBinancePayOverview(): Promise<AdminBinanceOverview> {
   await loadEmails((recentOrders.data ?? []).map((row) => row.user_id));
   // What the learners did on the payment page, for the waiting orders and the ones just paid.
   const visitsByOrder = await listVisitsByOrder(supabase, [...waitingIds, ...linkedOrderIds]);
+  const toldAt = await notReceivedSentAt(waitingRows.map((row) => row.reference_id));
   const waiting: AdminWaitingOrder[] = waitingRows.map((row) => {
     const email = emailByUser.get(row.user_id) ?? null;
     return {
@@ -295,6 +299,7 @@ export async function getBinancePayOverview(): Promise<AdminBinanceOverview> {
       expiresAt: row.link_expires_at,
       visits: visitsByOrder.get(row.id) ?? [],
       hasOpenReport: email !== null && openReportEmails.has(email),
+      notReceivedEmailAt: toldAt.get(row.reference_id) ?? null,
     };
   });
   const recentCodeByOrder = new Map(

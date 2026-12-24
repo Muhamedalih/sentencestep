@@ -121,7 +121,11 @@ function vodafoneWaits(overview: AdminEgyptOverview, now: number): Wait[] {
       who: order.email ?? "حساب محذوف",
       text: `قال إنه دفع ${order.chargeAmount} جنيه ${agoAr(order.claimedPaidAt as string, now)}${
         order.payerPhone ? ` من ${order.payerPhone}` : ""
-      }، ولم تصل رسالة التحويل.`,
+      }، ولم تصل رسالة التحويل.${
+        order.notReceivedEmailAt
+          ? ` أُرسل له إيميل «لم يصلنا المبلغ» ${agoAr(order.notReceivedEmailAt, now)}.`
+          : ""
+      }`,
       actions: (
         <>
           {loose

@@ -32,6 +32,18 @@ async function readGift(userId: string) {
   return { giftAt: gift.data.created_at, paid: paid.data ?? [] };
 }
 
+/** Whether the gift can be promised to this learner, or already is: never promised, or promised and not used yet. */
+export async function checkoutGiftState(userId: string): Promise<"never" | "open" | "used"> {
+  const { giftAt, paid } = await readGift(userId);
+  if (!giftAt) return "never";
+  return isCheckoutGiftOpen(
+    giftAt,
+    paid.map((order) => order.fulfilled_at),
+  )
+    ? "open"
+    : "used";
+}
+
 /** The gift days a new order by this learner gets, by plan. A failed read never stops a payment: it means none, and is logged. */
 export async function getCheckoutGiftDays(
   userId: string | null | undefined,

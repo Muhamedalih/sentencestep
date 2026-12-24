@@ -15,6 +15,7 @@ export type MilestoneEvent = Exclude<
       | "DAY_ONE_NUDGE"
       | "CHECKOUT_ABANDONED"
       | "CHECKOUT_GIFT"
+      | "PAYMENT_NOT_RECEIVED"
       | "SESSION_REMINDER"
       | "SESSION_REMINDER_PUSH"
       | "ANNOUNCEMENT_PUSH"
