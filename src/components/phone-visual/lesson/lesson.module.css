@@ -293,10 +293,11 @@
   .hiddenWords.serif {
     font-family: var(--font-quote), Georgia, serif;
   }
-  .words [data-word] {
+  /* A story's words carry no line, only the word being typed does (owner, 2026-12-24). */
+  .words:not(.serif) [data-word] {
     box-shadow: inset 0 -2px 0 -1px var(--pv-gn);
   }
-  :global(html:not(.dark)) .words [data-word] {
+  :global(html:not(.dark)) .words:not(.serif) [data-word] {
     box-shadow: inset 0 -2px 0 -1px #c3c7d1;
   }
   .words [data-word]::after {

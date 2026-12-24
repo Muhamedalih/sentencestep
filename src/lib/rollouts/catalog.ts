@@ -1457,9 +1457,9 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
   wordTapMeaning: {
     id: "wordTapMeaning",
     audience: "learner",
-    title: "Lessons: tap a word for its meaning",
+    title: "Stories: tap a word for its meaning",
     description:
-      "On the typing screen of Normal lessons and Stories, every word of the sentence gets a quiet dotted underline (the word being typed: a solid one). Tapping a word still says it, and now also opens a small bubble above it with that word's meaning in this sentence, a speaker button and the save star (when word cards are open). The bubble closes with the next letter typed, a tap elsewhere, or the next sentence; the keyboard keeps its focus. Approved mock-up: reports/word-meaning-and-resume-audio-mockup-2026-12-13.html.",
+      "On the typing screen of Stories, tapping any word of the sentence says it and opens a small bubble above it with that word's meaning in this sentence, a speaker button and the save star (when word cards are open). The words look as usual: no line marks them as tappable. The bubble closes with the next letter typed, a tap elsewhere, or the next sentence; the keyboard keeps its focus. Approved mock-up: reports/word-meaning-and-resume-audio-mockup-2026-12-13.html.",
     notes: [
       "The meaning is the sentence's own word-by-word translation (the same one shown above the sentence for the word being typed); a word without one only says the word, as before.",
       "On a phone the bubble is one line (meaning, speaker, star) so it covers less of the line above.",

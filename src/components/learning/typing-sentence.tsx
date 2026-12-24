@@ -166,9 +166,9 @@ export function TypingSentence({
   const phoneUx = featureRollouts.mobilePhoneUx && mode === "normal";
   // Approved mock-up reports/word-meaning-and-resume-audio-mockup-2026-12-13.html:
   // a tapped word shows its meaning (wordTapMeaning), and the sentence plays again
-  // from the word being typed (listenFromHere). Normal lessons and Stories only.
-  const typedMode = mode === "normal" || mode === "stories";
-  const wordTapMeaning = featureRollouts.wordTapMeaning && typedMode;
+  // from the word being typed (listenFromHere; Normal lessons and Stories). The meaning
+  // bubble is for Stories alone: few Normal lessons have word-by-word meanings.
+  const wordTapMeaning = featureRollouts.wordTapMeaning && mode === "stories";
   // listenFromHere is switched off for everyone, Admins included (owner, 2026-12-18:
   // learners heard the sentence replay by itself). The permission row stays so it
   // can be brought back on purpose later.
