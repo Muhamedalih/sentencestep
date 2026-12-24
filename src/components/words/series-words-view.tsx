@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { SERIES_ART } from "@/lib/passages/series-art";
 import type { PassageWord } from "@/lib/passages/types";
+import { cn } from "@/lib/utils";
 import { splitWordHint } from "@/lib/word-lists-hint";
 import type { SeriesShelf } from "@/lib/words-series/build";
 import type { SeriesEpisodeWords } from "@/lib/words-series/load";
@@ -20,11 +21,14 @@ export function SeriesWordsOverview({
   shelves,
   words,
   locale,
+  wide = false,
 }: {
   shelves: readonly SeriesShelf[];
   /** passage id -> that finished episode's words. */
   words: Readonly<Record<string, readonly PassageWord[]>>;
   locale: SupportLocale | null;
+  /** Permission laptopVisual: as wide as the words' other tabs from md: up, two series a row and an open one across both. */
+  wide?: boolean;
 }) {
   const s = seriesWordsStrings(locale);
   if (shelves.length === 0) {
@@ -50,9 +54,15 @@ export function SeriesWordsOverview({
   const latest = [...finished].sort((a, b) => b.completedAt.localeCompare(a.completedAt))[0];
   const fan = (latest ? (words[latest.passageId] ?? []) : []).slice(0, HAND.length);
   return (
-    <div className="mx-auto w-full max-w-2xl">
+    <div className={cn("mx-auto w-full max-w-2xl", wide && "md:max-w-none")}>
       <WordsCard total={total} fan={fan} s={s} />
-      <div className="mt-5 flex flex-col gap-2.5">
+      <div
+        className={cn(
+          "mt-5 flex flex-col gap-2.5",
+          wide &&
+            "lg:grid lg:grid-flow-dense lg:grid-cols-2 lg:gap-3.5 lg:[&>details[open]]:col-span-2",
+        )}
+      >
         {shelves.map((shelf, index) => (
           <SeriesRow key={shelf.seriesId} shelf={shelf} words={words} open={index === 0} s={s} />
         ))}

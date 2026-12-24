@@ -10,10 +10,12 @@ export async function SeriesWordsTab({
   userId,
   locale,
   episode,
+  wide,
 }: {
   userId: string;
   locale: SupportLocale | null;
   episode?: unknown;
+  wide?: boolean;
 }) {
   const shelves = await loadSeriesShelves(userId, locale);
 
@@ -47,5 +49,5 @@ export async function SeriesWordsTab({
       return [passageId, slice] as const;
     }),
   );
-  return <SeriesWordsOverview shelves={shelves} words={words} locale={locale} />;
+  return <SeriesWordsOverview shelves={shelves} words={words} locale={locale} wide={wide} />;
 }
