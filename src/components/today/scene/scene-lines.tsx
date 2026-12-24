@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   useCallback,
@@ -66,6 +67,7 @@ import {
 import type { Scene, SceneStep, StageRow } from "@/lib/today/scene";
 import { makeSceneWordClipAction, recordSceneLinesAction } from "@/lib/today/scene-actions";
 import { sceneStrings } from "@/lib/today/scene-strings";
+import type { TomorrowEpisode } from "@/lib/passages/tomorrow";
 import type { SceneStrings } from "@/lib/today/scene-strings";
 import { locateWordAtCharIndex } from "@/lib/typing";
 import {
@@ -78,6 +80,12 @@ import {
 } from "./scene-script";
 import { cn } from "@/lib/utils";
 import { termOf } from "@/lib/word-ladder/options";
+
+// Loaded only where the permission tomorrowPicture shows it.
+const LinesDone = dynamic(
+  () => import("@/components/tomorrow/lines-done").then((module) => module.LinesDone),
+  { ssr: false },
+);
 
 /** The same light buzz a lesson's keys give. */
 function vibrateLightly(): void {
@@ -143,6 +151,7 @@ export function SceneLines({
   passageId,
   wordClips,
   wordMeanings = {},
+  tomorrow = null,
 }: {
   scene: Scene;
   title: string;
@@ -151,6 +160,8 @@ export function SceneLines({
   wordClips: Record<string, string>;
   /** The screenplay (permission sceneScript): line id -> word -> its meaning in the learner's language. */
   wordMeanings?: Record<string, Record<string, string>>;
+  /** Permission tomorrowPicture: the end is the next episode's picture; null keeps the usual one. */
+  tomorrow?: TomorrowEpisode | null;
 }) {
   const { locale, t } = useLocale();
   const strings = sceneStrings(locale);
@@ -417,7 +428,10 @@ export function SceneLines({
         {/* The screenplay's «Listen» button shows the Shift key itself. */}
         {!allDone && !script && <ShiftReplayHint />}
         {/* A series episode's lines are written: the series is rated here, before its words. */}
-        {allDone && episodeOf(passageId, locale) && <SeriesRatingPrompt passageId={passageId} />}
+        {allDone && episodeOf(passageId, locale) && (
+          // With the next episode's picture, only after its part has opened.
+          <SeriesRatingPrompt passageId={passageId} delayMs={tomorrow ? 3500 : undefined} />
+        )}
         {mounted && !hasStarted && !allDone && (
           <TapToStartOverlay
             heading={t.lesson.tapToStartHeading}
@@ -556,7 +570,9 @@ export function SceneLines({
         )}
 
         <div className="mx-auto mt-[18px] flex min-h-0 w-full max-w-[1280px] flex-1 gap-6 px-[18px] pb-2 md:mt-[26px] md:pr-7 md:pl-8 lg:gap-[46px] lg:pl-14 [html[data-keyboard]_&]:mt-1.5">
-          {allDone ? (
+          {allDone && tomorrow ? (
+            <LinesDone episode={tomorrow} />
+          ) : allDone ? (
             <div className="flex min-h-0 flex-1 overflow-y-auto">
               <SceneDone
                 strings={strings}

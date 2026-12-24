@@ -8,10 +8,11 @@ import { TIMEZONE_COOKIE, localISODateInTimeZone } from "@/lib/features/learner-
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { fetchProgressCached } from "@/lib/progress/cached";
-import { todayLocalISODate } from "@/lib/progress/streak";
+import { liveStreakDays, todayLocalISODate } from "@/lib/progress/streak";
 import { sentenceReviewPending } from "@/lib/sentence-bank/quest";
 import { SENTENCE_REVIEW_HREF } from "@/lib/sentence-bank/review";
 import { cefrReading } from "@/lib/level-test/reading";
+import { loadDayDone } from "@/lib/passages/tomorrow-load";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { loadTodayNext, loadTodayWeek } from "@/lib/today/load";
 import { hasMoreTodayWords } from "@/lib/today/session-words-load";
@@ -32,7 +33,7 @@ export const generateMetadata = () => pageMetadata("Today's session");
 export default async function TodayEndPage({
   searchParams,
 }: {
-  searchParams: Promise<{ words?: string }>;
+  searchParams: Promise<{ words?: string; episode?: string }>;
 }) {
   const [features, user] = await Promise.all([getEffectiveFeatures(), getCurrentUser()]);
   if (!features.rollouts.todaySession || !user) redirect("/learn");
@@ -90,11 +91,25 @@ export default async function TodayEndPage({
     }).catch(() => false),
   ]);
 
-  const { words } = await searchParams;
+  const { words, episode } = await searchParams;
   if (!week.workToday && words !== "1") redirect("/learn");
+
+  // The day's one finish page over the next episode's picture (permission tomorrowPicture).
+  const dayDone =
+    features.rollouts.tomorrowPicture && features.rollouts.seriesGuess
+      ? await loadDayDone({
+          userId: user.id,
+          features,
+          episode,
+          locale,
+          isPremium: premium || admin,
+          streak: progress ? liveStreakDays(progress.streak, todayISO) : 0,
+        })
+      : null;
 
   return (
     <TodayEnd
+      dayDone={dayDone}
       weekDays={week.days}
       nextTitle={next.nextTitle}
       // The way on: the series' next episode, or the next stop's text on the path.

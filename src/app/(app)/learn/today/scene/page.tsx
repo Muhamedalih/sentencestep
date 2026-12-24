@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { SceneLines } from "@/components/today/scene/scene-lines";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
+import { tomorrowEpisode } from "@/lib/passages/tomorrow";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { loadTodayScene } from "@/lib/today/scene-load";
 import { loadSceneWordClips } from "@/lib/today/scene-word-clips";
@@ -19,11 +20,16 @@ export const generateMetadata = () => pageMetadata("Today's scene");
  * lines to type as Stories' sentences are typed (see SceneLines). The lesson shell, full screen with no side menu: the
  * screen is a stage for the one line being typed. A day with no scene goes on to the words.
  */
-export default async function TodayScenePage() {
+export default async function TodayScenePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ episode?: string }>;
+}) {
   const [features, user] = await Promise.all([getEffectiveFeatures(), getCurrentUser()]);
   if (!features.rollouts.dailyScene || !user) redirect("/learn");
 
-  const today = await loadTodayScene(user.id, features);
+  const { episode } = await searchParams;
+  const today = await loadTodayScene(user.id, features, episode);
   if (!today) redirect("/learn/today/go?step=words");
 
   const wordClips = await loadSceneWordClips(today.passage.id, today.scene);
@@ -41,6 +47,12 @@ export default async function TodayScenePage() {
         title={today.passage.title}
         wordClips={wordClips}
         wordMeanings={wordMeanings}
+        // The lines done, the picture of the next episode opens by another third (permission tomorrowPicture).
+        tomorrow={
+          features.rollouts.tomorrowPicture && features.rollouts.seriesGuess
+            ? tomorrowEpisode(today.passage.id)
+            : null
+        }
       />
     </div>
   );
