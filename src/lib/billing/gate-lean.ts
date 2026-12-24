@@ -1,7 +1,7 @@
 import type { GatePay } from "@/lib/billing/gate-pay";
 import { formatCount } from "@/lib/i18n/format-count";
 import type { SupportLocale } from "@/lib/i18n/locales";
-import type { RolloutId } from "@/lib/rollouts/catalog";
+import type { RolloutId } from "@/lib/rollouts/ids";
 import type { RatingsProof } from "@/lib/stats/ratings-proof";
 import type { SocialProof } from "@/lib/stats/social-proof";
 

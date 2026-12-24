@@ -20,7 +20,7 @@ import {
 import { seasonEndStrings } from "@/lib/passages/season-end-strings";
 import { SEASON_TWO_STARTS } from "@/lib/passages/season-two";
 import { SERIES_ART, SERIES_STRIP } from "@/lib/passages/series-art";
-import { guessAnsweredBy } from "@/lib/passages/series-guess";
+import { answersGuess } from "@/lib/passages/series-guess-local";
 import { holdUntilTasksDone, type TodayEpisode } from "@/lib/today/episode";
 import { episodeCornerStrings } from "@/lib/today/episode-strings";
 import { requiredQuests } from "@/lib/today/quests";
@@ -312,7 +312,7 @@ export function EpisodeTopStrip({
   const canRemind =
     rollouts.seriesGuess &&
     Boolean(episode?.nextPassageId) &&
-    Boolean(episode && guessAnsweredBy(episode.nextPassageId!));
+    Boolean(episode && answersGuess(episode.nextPassageId!));
   const listenQuest = episode
     ? (required.find((quest) => quest.today?.kind === "listen") ?? null)
     : null;

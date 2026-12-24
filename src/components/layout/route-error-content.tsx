@@ -30,7 +30,7 @@ export function RouteErrorContent({
 
   useEffect(() => {
     console.error(error);
-    void import("@sentry/nextjs").then((Sentry) => Sentry.captureException(error));
+    void import("@/lib/sentry-browser").then((Sentry) => Sentry.captureException(error));
   }, [error]);
 
   return (
