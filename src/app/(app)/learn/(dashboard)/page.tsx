@@ -1,7 +1,6 @@
 import { GermanHomeCards } from "@/components/german/german-home-cards";
 import { getLearnLanguage } from "@/lib/learn-language-server";
 import { cookies } from "next/headers";
-import type { ReactNode } from "react";
 
 import { ClassicHomeSwitch } from "@/components/app/classic-home-switch";
 import { FinishPaymentBanner } from "@/components/app/finish-payment-banner";
@@ -50,12 +49,13 @@ import { fetchBookContentCounts } from "@/lib/supabase/queries/book-content";
 import { fetchAttemptCount } from "@/lib/supabase/queries/progress";
 import { fetchFinishedVideoCount } from "@/lib/supabase/queries/video-finishes";
 import { fetchWordCardHints } from "@/lib/supabase/queries/word-hints";
+import { GuestTasksLine } from "@/components/home-cards/guest-tasks-line";
 import { GuestGate } from "@/components/home-maps/guest-gate";
 import { HomeMaps } from "@/components/home-maps/home-maps";
 import { LaptopHomeSlot, PhoneHomeSlot } from "@/components/phone-visual/home/home-slot";
 import { PhonePage } from "@/components/phone-visual/phone-page";
 import { nextStory } from "@/lib/phone-visual/next-story";
-import { guestGateEpisode } from "@/lib/home-maps/guest-episode";
+import { guestGateEpisode, guestLaptopDay } from "@/lib/home-maps/guest-episode";
 import { loadSeriesMap } from "@/lib/home-maps/load";
 import { loadMapWordStops } from "@/lib/word-stops/load";
 import { loadBankCard } from "@/lib/word-bank/card-load";
@@ -511,48 +511,62 @@ export default async function LearnHomePage({
           />
         </div>
       ) : null;
-    // A visitor without an account on a phone (permission guestSeriesHome) gets the same two maps as a
-    // learner, built from today's tasks of a new learner (nothing is written for them). Nothing in them
-    // opens before signing up: the first tap opens the sign-up sheet (GuestGate). A first visit with no
-    // time zone yet takes the server's date.
-    let guestMaps: ReactNode = null;
-    if (
-      !user &&
-      features.rollouts.guestSeriesHome &&
-      features.rollouts.phoneTwoMaps &&
-      wordsFirstGroups
-    ) {
-      const guestDay = learnerToday ?? todayISO;
-      const guestQuests = loadGuestTodayQuests({ todayISO: guestDay, features });
-      guestMaps = (
+    // A visitor without an account gets the same day as a new learner, built from today's tasks (nothing is
+    // written for them): on a phone the two maps (permission guestSeriesHome), on a laptop the top of the
+    // learner's Home (permission laptopVisual). A first visit with no time zone yet takes the server's date.
+    const guestOnPhone =
+      !user && features.rollouts.guestSeriesHome && features.rollouts.phoneTwoMaps;
+    const guestOnLaptop = !user && features.rollouts.laptopVisual;
+    const guestDay = learnerToday ?? todayISO;
+    const guestHome =
+      (guestOnPhone || guestOnLaptop) && wordsFirstGroups
+        ? {
+            stream: {
+              todayISO: guestDay,
+              dailySession: Promise.resolve(null),
+              quests: loadGuestTodayQuests({ todayISO: guestDay, features }),
+              streak: Promise.resolve(null),
+            },
+            map: loadSeriesMap({
+              userId: null,
+              locale: locale ?? null,
+              startingLevel: null,
+              stories: storiesUnits,
+              finishedStoryIds: [],
+              videosOpen: features.rollouts.videoDictation,
+              stopsOpen: features.rollouts.mapStops,
+            }),
+            groups: wordsFirstGroups,
+            isPremiumUser: false,
+          }
+        : null;
+    // On a phone nothing in the maps opens before signing up: the first tap opens the sign-up sheet (GuestGate).
+    const guestMaps =
+      guestHome && guestOnPhone ? (
         <div className="md:hidden">
-          <GuestGate episode={guestQuests.then((day) => guestGateEpisode(day, locale ?? null))}>
-            <HomeMaps
-              stream={{
-                todayISO: guestDay,
-                dailySession: Promise.resolve(null),
-                quests: guestQuests,
-                streak: Promise.resolve(null),
-              }}
-              map={loadSeriesMap({
-                userId: null,
-                locale: locale ?? null,
-                startingLevel: null,
-                stories: storiesUnits,
-                finishedStoryIds: [],
-                videosOpen: features.rollouts.videoDictation,
-                stopsOpen: features.rollouts.mapStops,
-              })}
-              groups={wordsFirstGroups}
-              isPremiumUser={false}
-              wordStops={null}
-              initialTab="series"
-              banners={banners}
-            />
+          <GuestGate
+            episode={guestHome.stream.quests.then((day) => guestGateEpisode(day, locale ?? null))}
+          >
+            <HomeMaps {...guestHome} wordStops={null} initialTab="series" banners={banners} />
           </GuestGate>
         </div>
-      );
-    }
+      ) : null;
+    // The laptop's: the first episode and the first five words open at once, as they do from their own
+    // pages; the day's later steps ask for an account, and the free-account line stays under the two.
+    const laptopTop = !features.rollouts.laptopVisual ? null : visualHome ? (
+      <LaptopHomeSlot {...visualHome} />
+    ) : guestHome ? (
+      <>
+        <LaptopHomeSlot
+          {...guestHome}
+          stream={{ ...guestHome.stream, quests: guestHome.stream.quests.then(guestLaptopDay) }}
+          story={null}
+        />
+        <div className="mt-4">
+          <GuestTasksLine />
+        </div>
+      </>
+    ) : null;
     const phoneMaps = twoMaps ?? guestMaps;
     const page = (
       <HomeCardsPage
@@ -591,9 +605,7 @@ export default async function LearnHomePage({
             ? { isPremiumUser: wordsAccess ? wordsAccess.premium : isPremiumUser }
             : null
         }
-        top={
-          features.rollouts.laptopVisual && visualHome ? <LaptopHomeSlot {...visualHome} /> : null
-        }
+        top={laptopTop}
       />
     );
     return (

@@ -19,6 +19,33 @@ export interface GuestGateEpisode {
   href: string | null;
 }
 
+/**
+ * The day on a visitor's laptop Home (permission laptopVisual), where the tasks are links: the first one
+ * (the episode, or a story) opens at once outside the day's run, which needs an account; the steps that
+ * live under /learn/today lead to the free account first, then to that step.
+ */
+export function guestLaptopDay(day: DailyQuestsPayload | null): DailyQuestsPayload | null {
+  return (
+    day && {
+      ...day,
+      quests: day.quests.map((quest) =>
+        quest.today?.href
+          ? { ...quest, today: { ...quest.today, href: guestTaskHref(quest.today.href) } }
+          : quest,
+      ),
+    }
+  );
+}
+
+export function guestTaskHref(href: string): string {
+  if (href.startsWith("/learn/today/")) return `/register?next=${encodeURIComponent(href)}`;
+  const [path, query = ""] = href.split("?");
+  const params = new URLSearchParams(query);
+  params.delete("today");
+  const rest = params.toString();
+  return rest ? `${path}?${rest}` : path!;
+}
+
 export function guestGateEpisode(
   day: DailyQuestsPayload | null,
   locale: SupportLocale | null,

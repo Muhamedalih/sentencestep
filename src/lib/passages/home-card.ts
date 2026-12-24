@@ -44,14 +44,15 @@ export interface PassagesHomeData {
 }
 
 export async function loadPassagesHomeCard(
-  userId: string,
+  /** Null: a visitor without an account, who is pointed at the first text open to them. */
+  userId: string | null,
   features: EffectiveFeatures,
 ): Promise<PassagesHomeData | null> {
   if (!features.passages.enabled) return null;
   try {
     const [summaries, progress] = await Promise.all([
       fetchPassageSummaries(),
-      fetchPassageProgress(userId),
+      userId ? fetchPassageProgress(userId) : [],
     ]);
     // Home never points a free learner at a Premium passage they can't open. Who can is only
     // looked up when some passage is Premium, so Home pays nothing while every one is free.
@@ -101,7 +102,10 @@ export function startHomePassagesCard(input: {
 }): Promise<PassagesHomeData | null> {
   return Promise.all([input.user, input.features, input.skip ?? false])
     .then(([user, features, skip]) =>
-      user && !skip ? loadPassagesHomeCard(user.id, features) : null,
+      // A visitor without an account has the card on the laptop's Home alone (permission laptopVisual).
+      (user || features.rollouts.laptopVisual) && !skip
+        ? loadPassagesHomeCard(user?.id ?? null, features)
+        : null,
     )
     .catch((error: unknown) => {
       console.error("[passages] startHomePassagesCard failed", error);
