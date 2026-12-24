@@ -1,13 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { GlowFinish } from "@/components/glow-finish/glow-finish";
 import { glowStrings } from "@/components/glow-finish/strings";
 import { SessionEnd } from "@/components/learning/session-end";
-import type { DayDoneEpisode } from "@/components/tomorrow/day-done";
 import { useReturnPlan } from "@/components/learning/use-return-plan";
 import type { ReturnPlanData } from "@/components/learning/use-return-plan";
 import { Logo } from "@/components/layout/logo";
@@ -25,12 +23,6 @@ import { completeTodaySessionAction, fetchTodayTomorrowAction } from "@/lib/toda
 import { WORDS_MINUTES } from "@/lib/today/plan";
 import { readTodayReview, readTodayWords } from "@/lib/today/run-state";
 import type { TodayRun } from "@/lib/today/run-state";
-
-// Loaded only where the permission tomorrowPicture shows it.
-const DayDone = dynamic(
-  () => import("@/components/tomorrow/day-done").then((module) => module.DayDone),
-  { ssr: false },
-);
 
 /** The finish page's way on, and its words test (the small button in the words box). */
 const NEXT: Record<string, { episode: string; stop: string; test: string }> = {
@@ -53,7 +45,6 @@ export function TodayEnd({
   practiceHref,
   moreWords,
   testHref,
-  dayDone = null,
 }: {
   weekDays: number;
   /** The title tomorrow starts with (the next passage, else the next story), or null. */
@@ -66,8 +57,6 @@ export function TodayEnd({
   moreWords: boolean;
   /** Where "Test yourself on today's lessons" goes when the learner has one waiting (it is optional: the day is finished without it), else null. */
   testHref: string | null;
-  /** Permission tomorrowPicture: the episode whose picture the day has uncovered; null keeps the usual page. */
-  dayDone?: DayDoneEpisode | null;
 }) {
   const { t, locale } = useLocale();
   const userId = useAuthUserId();
@@ -90,7 +79,7 @@ export function TodayEnd({
     const todayISO = todayLocalISODate();
     const result = readTodayReview(todayISO);
     setReview(result);
-    setDayWords(readTodayWords(todayISO, dayDone ? 20 : 6));
+    setDayWords(readTodayWords(todayISO, 6));
     void completeTodaySessionAction({
       todayISO,
       reviewTotal: result?.total ?? 0,
@@ -130,16 +119,6 @@ export function TodayEnd({
 
   function handleAction(action: SessionEndAction) {
     void trackSessionEndAction(action).catch(() => {});
-  }
-
-  if (dayDone) {
-    return (
-      <DayDone
-        episode={dayDone}
-        accuracy={review ? Math.round((review.clean * 100) / review.total) : null}
-        words={new Set(dayWords.map((word) => word.text)).size}
-      />
-    );
   }
 
   // Permission glowFinish: «لحظة التوهّج», the one finish page of every section.

@@ -150,7 +150,7 @@ export const ROLLOUT_IDS = [
   "seriesWaitTodayFirst",
   "seriesFreeGoOn",
   "seriesAskAgain",
-  "tomorrowPicture",
+  "guessEnvelope",
   "core1000",
   "flameFirst",
   "welcomeV2",

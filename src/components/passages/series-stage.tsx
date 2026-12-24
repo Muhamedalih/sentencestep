@@ -1,10 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 
 import { UpgradeModal, startUpgradeModalLoad } from "@/components/billing/upgrade-modal";
 import type { UpgradeModalRequest } from "@/components/billing/upgrade-modal";
+import { GuessEnvelope, type EnvelopeStep } from "@/components/passages/guess-envelope";
+import envelopeStyles from "@/components/passages/guess-envelope.module.css";
 import type { EpisodeSale } from "@/components/passages/series-stage-props";
 import styles from "@/components/passages/series-stage.module.css";
 import { useFeatures } from "@/components/providers/feature-provider";
@@ -13,6 +22,7 @@ import { BlockedHelp } from "@/components/push-ask/blocked-help";
 import { PullCord } from "@/components/push-ask/pull-cord";
 import { useTypingSoundSettings } from "@/components/providers/typing-sound-settings-provider";
 import type { GuessOption, SeriesGuess } from "@/data/passages/series-guesses";
+import { envelopeColours } from "@/lib/passages/guess-envelope";
 import { countdown, readGuess, writeGuess } from "@/lib/passages/series-guess";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import {
@@ -54,7 +64,7 @@ export interface SeasonPlace {
 
 // --- Sounds, made in the browser -------------------------------------------
 
-export function useStageSounds() {
+function useStageSounds() {
   const enabled = useTypingSoundSettings().enabled;
   const context = useRef<AudioContext | null>(null);
   const tone = useCallback(
@@ -99,10 +109,13 @@ export function useStageSounds() {
 
 function Overlay({
   label,
+  episode,
   onClose,
   children,
 }: {
   label: string;
+  /** The episode the guess was made after: its series gives the envelope its colour. */
+  episode: string;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -127,19 +140,44 @@ function Overlay({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  const envelope = useFeatures().rollouts.guessEnvelope;
   if (!mounted) return null;
+  const colours = envelopeColours(episode);
   // On the body: the reader's own moving panels would otherwise hold a "fixed" layer inside them.
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={label} className={styles.overlay} dir="ltr">
-      <div className={styles.dust} aria-hidden="true">
-        {dust.map((style, index) => (
-          <i key={index} style={style} />
-        ))}
-      </div>
-      <div className={styles.stage}>{children}</div>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+      className={cn(styles.overlay, envelope && envelopeStyles.page)}
+      style={
+        envelope
+          ? ({
+              "--accent": colours.accent,
+              "--wax": colours.wax,
+              "--wax-face": colours.waxFace,
+              "--wax-ink": colours.waxInk,
+              "--lining": colours.lining,
+            } as CSSProperties)
+          : undefined
+      }
+      dir="ltr"
+    >
+      {!envelope && (
+        <div className={styles.dust} aria-hidden="true">
+          {dust.map((style, index) => (
+            <i key={index} style={style} />
+          ))}
+        </div>
+      )}
+      {children}
     </div>,
     document.body,
   );
+}
+
+function Stage({ children }: { children: ReactNode }) {
+  return <div className={styles.stage}>{children}</div>;
 }
 
 function Season({ place }: { place: SeasonPlace }) {
@@ -245,6 +283,8 @@ export function SeriesGuessStage({
     waitOnly || (!fresh && readGuess(userId, guess.after)) ? "wait" : "ask",
   );
   const [picked, setPicked] = useState<GuessOption | null>(null);
+  const envelope = useFeatures().rollouts.guessEnvelope;
+  const [step, setStep] = useState<EnvelopeStep>(scene === "wait" ? 5 : 0);
   const timers = useRef<number[]>([]);
   const later = useCallback((run: () => void, ms: number) => {
     timers.current.push(window.setTimeout(run, ms));
@@ -267,6 +307,23 @@ export function SeriesGuessStage({
       revealed: false,
     });
     void recordSeriesGuessAction(guess.after, option.word).catch(() => undefined);
+    if (envelope) {
+      setStep(1);
+      later(() => setStep(2), 550);
+      later(() => {
+        setStep(3);
+        setScene("sealed");
+      }, 1350);
+      later(() => {
+        setStep(4);
+        sounds.thump();
+      }, 2150);
+      later(() => {
+        setStep(5);
+        setScene("wait");
+      }, 4700);
+      return;
+    }
     sounds.thump();
     later(() => {
       setScene("sealed");
@@ -276,86 +333,142 @@ export function SeriesGuessStage({
     later(() => setScene("wait"), 4900);
   };
 
-  return (
-    <Overlay label={question} onClose={close}>
-      <Season place={place} />
+  const wait = (
+    <Wait
+      guess={guess}
+      tomorrow={tomorrow}
+      canRemind={canRemind}
+      closeLabel={closeLabel}
+      onClose={onClose}
+      onOpenNext={onOpenNext}
+      ring={sounds.bell}
+      adminOpenNow={adminOpenNow}
+      goOnNumber={goOnNow ? place.number + 1 : null}
+      todayFirst={todayFirst}
+      premiumNumber={freeGoOn && !goOnNow && !adminOpenNow ? place.number + 1 : null}
+      paying={paying}
+      guessed={!waitOnly || Boolean(readGuess(userId, guess.after))}
+    />
+  );
 
-      {scene === "ask" && (
-        <>
-          <h1 className={styles.title}>
-            {question}
-            {questionSupport && <Support>{questionSupport}</Support>}
-          </h1>
-          <Book open={picked !== null} />
-          <div className={styles.guesses}>
-            {guess.options.map((option, index) => (
-              <button
-                key={option.word}
-                type="button"
-                className={styles.guess}
-                style={{ animationDelay: `${0.5 + index * 0.18}s` }}
-                onClick={() => pick(option)}
-              >
-                {option.label}
-                {locale && <Support>{option.support[locale]}</Support>}
-              </button>
+  if (envelope && !(scene === "wait" && sale)) {
+    return (
+      <Overlay label={question} episode={guess.after} onClose={close}>
+        <div className={envelopeStyles.column}>
+          <div className={envelopeStyles.season}>
+            {Array.from({ length: place.total }, (_, index) => (
+              <i
+                key={index}
+                aria-hidden="true"
+                data-is={
+                  index < place.number ? "done" : index === place.number ? "next" : undefined
+                }
+              />
             ))}
+            <span>{place.title}</span>
           </div>
-        </>
-      )}
-
-      {scene === "sealed" && picked && (
-        <>
-          <div className={styles.envelope} aria-hidden="true">
-            <div className={styles.sheet}>
-              <b>{picked.label}</b>
+          <GuessEnvelope step={step} written={picked?.label ?? null} />
+          {scene === "ask" && (
+            <div className={envelopeStyles.block} data-leaving={picked ? "" : undefined}>
+              <h1 className={envelopeStyles.title}>{question}</h1>
+              {questionSupport && (
+                <p className={envelopeStyles.sub} dir="auto">
+                  {questionSupport}
+                </p>
+              )}
+              <div className={envelopeStyles.options}>
+                {guess.options.map((option) => (
+                  <button key={option.word} type="button" onClick={() => pick(option)}>
+                    <b>{option.label}</b>
+                    {locale && <span dir="auto">{option.support[locale]}</span>}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className={styles.pocket} />
-            <div className={styles.flap} />
-            <div className={styles.wax}>?</div>
-          </div>
-          <h1 className={cn(styles.title, styles.late)}>
-            Sealed.
-            <Support>
-              {sale
-                ? strings.sealedSale.replace("{n}", String(sale.number))
-                : tomorrow && !goOnNow
-                  ? strings.sealedTomorrow
-                  : strings.sealedNext}
-            </Support>
-          </h1>
-        </>
-      )}
+          )}
+          {scene === "sealed" && step >= 4 && (
+            <div className={envelopeStyles.block} role="status">
+              <p className={cn(envelopeStyles.title, envelopeStyles.sealed)}>Sealed.</p>
+              <p className={envelopeStyles.sub} dir="auto">
+                {sale
+                  ? strings.sealedSale.replace("{n}", String(sale.number))
+                  : strings.envelopeSealed}
+              </p>
+            </div>
+          )}
+          {scene === "wait" && wait}
+        </div>
+      </Overlay>
+    );
+  }
 
-      {scene === "wait" && sale && (
-        <SalePage
-          sale={sale}
-          guess={guess}
-          userId={userId}
-          question={question}
-          questionSupport={questionSupport}
-          onClose={onClose}
-          paying={paying}
-          adminOpenNow={adminOpenNow}
-        />
-      )}
+  return (
+    <Overlay label={question} episode={guess.after} onClose={close}>
+      <Stage>
+        <Season place={place} />
 
-      {scene === "wait" && !sale && (
-        <Wait
-          guess={guess}
-          tomorrow={tomorrow}
-          canRemind={canRemind}
-          closeLabel={closeLabel}
-          onClose={onClose}
-          onOpenNext={onOpenNext}
-          ring={sounds.bell}
-          adminOpenNow={adminOpenNow}
-          goOnNumber={goOnNow ? place.number + 1 : null}
-          todayFirst={todayFirst}
-          premiumNumber={freeGoOn && !goOnNow && !adminOpenNow ? place.number + 1 : null}
-          paying={paying}
-        />
-      )}
+        {scene === "ask" && (
+          <>
+            <h1 className={styles.title}>
+              {question}
+              {questionSupport && <Support>{questionSupport}</Support>}
+            </h1>
+            <Book open={picked !== null} />
+            <div className={styles.guesses}>
+              {guess.options.map((option, index) => (
+                <button
+                  key={option.word}
+                  type="button"
+                  className={styles.guess}
+                  style={{ animationDelay: `${0.5 + index * 0.18}s` }}
+                  onClick={() => pick(option)}
+                >
+                  {option.label}
+                  {locale && <Support>{option.support[locale]}</Support>}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {scene === "sealed" && picked && (
+          <>
+            <div className={styles.envelope} aria-hidden="true">
+              <div className={styles.sheet}>
+                <b>{picked.label}</b>
+              </div>
+              <div className={styles.pocket} />
+              <div className={styles.flap} />
+              <div className={styles.wax}>?</div>
+            </div>
+            <h1 className={cn(styles.title, styles.late)}>
+              Sealed.
+              <Support>
+                {sale
+                  ? strings.sealedSale.replace("{n}", String(sale.number))
+                  : tomorrow && !goOnNow
+                    ? strings.sealedTomorrow
+                    : strings.sealedNext}
+              </Support>
+            </h1>
+          </>
+        )}
+
+        {scene === "wait" && sale && (
+          <SalePage
+            sale={sale}
+            guess={guess}
+            userId={userId}
+            question={question}
+            questionSupport={questionSupport}
+            onClose={onClose}
+            paying={paying}
+            adminOpenNow={adminOpenNow}
+          />
+        )}
+
+        {scene === "wait" && !sale && wait}
+      </Stage>
     </Overlay>
   );
 }
@@ -373,6 +486,7 @@ function Wait({
   todayFirst,
   premiumNumber,
   paying,
+  guessed,
 }: {
   guess: SeriesGuess;
   tomorrow: boolean;
@@ -389,6 +503,8 @@ function Wait({
   premiumNumber: number | null;
   /** Set while the upgrade pop-up is open, so Escape closes the pop-up only. */
   paying: { current: boolean };
+  /** A guess of this learner is in the envelope (permission guessEnvelope: what the countdown says). */
+  guessed: boolean;
 }) {
   const { locale } = useLocale();
   const strings = guessStrings(locale);
@@ -493,6 +609,141 @@ function Wait({
     }, 0);
   };
 
+  // The reminder's times, or its «done» line, once it was asked for.
+  const reminder = closed && rings > 0 && (
+    <div aria-live="polite">
+      {setFor ? (
+        <p className={styles.said} dir={rtl}>
+          {strings.doneBefore}
+          <bdi dir="ltr">{setFor}</bdi>
+          {strings.doneAfter}{" "}
+          <button type="button" className={styles.change} onClick={() => setSetFor(null)}>
+            {strings.change}
+          </button>
+        </p>
+      ) : (
+        <>
+          <div className={styles.times} dir={rtl}>
+            {suggestedReminders().map(({ key, at }) => (
+              <button
+                key={key}
+                type="button"
+                className={styles.time}
+                onClick={() => void remind(at)}
+              >
+                <b dir="ltr">{clockLabel(at)}</b>
+                <span>{captions[key]}</span>
+              </button>
+            ))}
+            <button
+              type="button"
+              className={cn(styles.time, manual && styles.on)}
+              aria-expanded={manual}
+              onClick={() => setManual((open) => !open)}
+            >
+              <b aria-hidden="true">···</b>
+              <span>{strings.otherTime}</span>
+            </button>
+          </div>
+          {manual && (
+            <div className={styles.manual} dir={rtl}>
+              <input
+                type="time"
+                dir="ltr"
+                value={typed}
+                aria-label={strings.otherTime}
+                onChange={(event) => setTyped(event.target.value)}
+              />
+              <button
+                type="button"
+                className={styles.set}
+                disabled={!picked}
+                onClick={() => picked && void remind(reminderTimeAt(picked.hour, picked.minute))}
+              >
+                {strings.setReminder}
+              </button>
+            </div>
+          )}
+          {problem && <Support>{problem}</Support>}
+        </>
+      )}
+    </div>
+  );
+
+  if (features.rollouts.guessEnvelope) {
+    const goOn =
+      linkNumber === null
+        ? null
+        : () =>
+            goOnNumber !== null
+              ? window.location.assign(`/learn/passages/${guess.next}?open=now`)
+              : openPlans(linkNumber);
+    const goOnLabel = strings.goOnNow.replace("{n}", String(linkNumber));
+    // Not at the end of today's lesson step (the closed episode's own page): going on is the big button.
+    const goOnFirst = closed && goOnNumber !== null && !todayFirst && goOn !== null;
+    const links: { label: string; run: () => void }[] = [];
+    if (closed && canRemind && rings === 0)
+      links.push({ label: strings.remindTomorrow, run: () => void pulled() });
+    if (!closed) links.push({ label: strings.openNow, run: onOpenNext });
+    else if (goOnFirst) links.push({ label: closeLabel, run: onClose });
+    else if (goOn && todayFirst) links.push({ label: goOnLabel, run: goOn });
+    return (
+      <div className={cn(envelopeStyles.block, envelopeStyles.wait)}>
+        {closed && (
+          <>
+            <div className={envelopeStyles.clock} role="timer">
+              {countdown(midnight, now)}
+            </div>
+            <p className={envelopeStyles.sub} dir="auto">
+              {guessed ? strings.guessOpensIn : strings.episodeOpensIn}
+            </p>
+          </>
+        )}
+        {/* Choosing the reminder's time takes the line's place, so the screen never grows. */}
+        {!reminder && (
+          <>
+            <p className={envelopeStyles.line}>
+              “{guess.teaser.before}
+              <s aria-label="hidden word" />
+              {guess.teaser.after}”
+            </p>
+            <p className={envelopeStyles.sub} dir="auto">
+              {closed ? strings.teaserTomorrow : strings.teaserNext}
+            </p>
+          </>
+        )}
+        <div className={envelopeStyles.foot}>
+          {closed && canRemind && permission === "denied" && vapidPublicKey && rings > 0 && (
+            <BlockedHelp strings={ask} open tone="night" />
+          )}
+          {reminder && <div className={envelopeStyles.times}>{reminder}</div>}
+          <button
+            type="button"
+            className={envelopeStyles.button}
+            onClick={goOnFirst ? goOn : onClose}
+          >
+            <span dir="auto">
+              {goOnFirst ? goOnLabel : closed && todayFirst ? strings.continueToday : closeLabel}
+            </span>
+          </button>
+          {links.length > 0 && (
+            <div className={envelopeStyles.links} dir={rtl}>
+              {links.map(({ label, run }) => (
+                <button key={label} type="button" onClick={run}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          {closed && adminOpenNow && goOnNumber === null && <AdminOpenNow next={guess.next} />}
+        </div>
+        {upgrade && (
+          <UpgradeModal request={upgrade.request} dataPromise={upgrade.data} onClose={closePlans} />
+        )}
+      </div>
+    );
+  }
+
   return (
     <>
       {fit && closed ? (
@@ -538,67 +789,7 @@ function Wait({
       {closed && canRemind && permission === "denied" && vapidPublicKey && (
         <BlockedHelp strings={ask} open={rings > 0} tone="night" />
       )}
-      {closed && rings > 0 && (
-        <div aria-live="polite">
-          {setFor ? (
-            <p className={styles.said} dir={rtl}>
-              {strings.doneBefore}
-              <bdi dir="ltr">{setFor}</bdi>
-              {strings.doneAfter}{" "}
-              <button type="button" className={styles.change} onClick={() => setSetFor(null)}>
-                {strings.change}
-              </button>
-            </p>
-          ) : (
-            <>
-              <div className={styles.times} dir={rtl}>
-                {suggestedReminders().map(({ key, at }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className={styles.time}
-                    onClick={() => void remind(at)}
-                  >
-                    <b dir="ltr">{clockLabel(at)}</b>
-                    <span>{captions[key]}</span>
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  className={cn(styles.time, manual && styles.on)}
-                  aria-expanded={manual}
-                  onClick={() => setManual((open) => !open)}
-                >
-                  <b aria-hidden="true">···</b>
-                  <span>{strings.otherTime}</span>
-                </button>
-              </div>
-              {manual && (
-                <div className={styles.manual} dir={rtl}>
-                  <input
-                    type="time"
-                    dir="ltr"
-                    value={typed}
-                    aria-label={strings.otherTime}
-                    onChange={(event) => setTyped(event.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className={styles.set}
-                    disabled={!picked}
-                    onClick={() =>
-                      picked && void remind(reminderTimeAt(picked.hour, picked.minute))
-                    }
-                  >
-                    {strings.setReminder}
-                  </button>
-                </div>
-              )}
-              {problem && <Support>{problem}</Support>}
-            </>
-          )}
-        </div>
-      )}
+      {reminder}
       {closed && linkNumber !== null && todayFirst ? (
         // Today's lesson first: «Continue» is the big button, the next episode the small link.
         <>
@@ -876,31 +1067,33 @@ export function SeriesReveal({
   }, [bell, right, thump]);
 
   return (
-    <Overlay label={heading} onClose={onClose}>
-      <Season place={place} />
-      <Support>{heading}</Support>
-      <div className={styles.yours}>“{written}”</div>
-      <p className={styles.truth}>
-        {line.split(/(?<=\.)\s+/).map((sentence) => (
-          <span key={sentence} className={styles.sentence}>
-            {lit(sentence, guess.reveal.light)}
-          </span>
-        ))}
-        {lineSupport && <Support>{lineSupport}</Support>}
-      </p>
-      <div className={styles.verdict}>
-        {right ? "✓ You knew it." : "The story fooled you."}
-        {locale && <Support>{right ? strings.knew : strings.fooled}</Support>}
-      </div>
-      <button type="button" autoFocus className={styles.link} onClick={onClose}>
-        {locale ? (
-          <>
-            Continue · <span dir="auto">{strings.continueEpisode}</span>
-          </>
-        ) : (
-          strings.continueEpisode
-        )}
-      </button>
+    <Overlay label={heading} episode={guess.after} onClose={onClose}>
+      <Stage>
+        <Season place={place} />
+        <Support>{heading}</Support>
+        <div className={styles.yours}>“{written}”</div>
+        <p className={styles.truth}>
+          {line.split(/(?<=\.)\s+/).map((sentence) => (
+            <span key={sentence} className={styles.sentence}>
+              {lit(sentence, guess.reveal.light)}
+            </span>
+          ))}
+          {lineSupport && <Support>{lineSupport}</Support>}
+        </p>
+        <div className={styles.verdict}>
+          {right ? "✓ You knew it." : "The story fooled you."}
+          {locale && <Support>{right ? strings.knew : strings.fooled}</Support>}
+        </div>
+        <button type="button" autoFocus className={styles.link} onClick={onClose}>
+          {locale ? (
+            <>
+              Continue · <span dir="auto">{strings.continueEpisode}</span>
+            </>
+          ) : (
+            strings.continueEpisode
+          )}
+        </button>
+      </Stage>
     </Overlay>
   );
 }

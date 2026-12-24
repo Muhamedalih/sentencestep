@@ -1822,18 +1822,15 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
-  tomorrowPicture: {
-    id: "tomorrowPicture",
+  guessEnvelope: {
+    id: "guessEnvelope",
     audience: "learner",
-    title: "Series: each task of the day uncovers a part of tomorrow's picture",
+    title: "Series: the guess is sealed in a paper envelope",
     description:
-      "After listening to an episode there is no finish page: the question comes under the next episode's covered drawing. The sealed guess shows what the other learners guessed and gives the first third, writing the scene the second (with a line of the next episode, one word hidden), the words the last; each third opens with one tap. The day has one finish page, after the words: the whole drawing, the day's numbers, the countdown and «Remind me tomorrow».",
+      "The question at the end of a series episode, and the wait after it, in a new look: one paper envelope stays on the screen from the question to the countdown. Tapping an answer writes it on the sheet, the sheet goes in, the flap closes and the wax seals it, in the series' own colour. The page has the site's own black instead of the night-blue stage, the book and the hanging bell are gone, and the reminder is a small link under the button.",
     notes: [
-      "Needs “passageSeries”, “seriesGuess”, “dailyScene” and “todaySession” open for the same people. It takes the place of the wait with the bell and of the Premium episode's first page (“episodeLockSale”) at the end of an episode.",
-      "The percentages are the real guesses of that episode, counted at most twice an hour, and are left out while fewer than 20 learners have guessed.",
-      "The last episode of a season, and texts outside the series, keep their finish pages.",
-      "An admin who reads an old episode again goes on to that episode's own scene, words and end; everyone else goes on with their day's episode.",
-      "Approved mock-up: reports/story-end-calm-2026-12-24.html (the site's black, buttons in the series' colour).",
+      "Needs “seriesGuess” open for the same people. Approved mock-up: reports/sealed-file-2026-12-25.html, look A.",
+      "Everything the old screen does is kept: the reminder, the next episode at once for subscribers, and the Premium page.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

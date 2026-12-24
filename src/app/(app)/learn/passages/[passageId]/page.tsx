@@ -31,7 +31,6 @@ import { fetchPassage, fetchPassageProgress, fetchPassageSummaries } from "@/lib
 import { getCefrReading } from "@/lib/level-test/reading-server";
 import { dayEpisodes, episodeOf, episodeStripFor } from "@/lib/passages/series";
 import { episodeSaleFor, seriesStagesFor } from "@/lib/passages/series-guess-load";
-import { tomorrowPicture } from "@/lib/passages/tomorrow";
 import { seasonEndFor } from "@/lib/passages/season-end-load";
 import { viewerSeriesEpisodes } from "@/lib/passages/series-viewer";
 import { fetchProgressCached } from "@/lib/progress/cached";
@@ -252,13 +251,7 @@ export default async function PassageReaderPage({
     );
   }
   const series = sold && {
-    after: goOn(
-      sold.after && {
-        ...sold.after,
-        ...(isAdminUser ? { adminOpenNow: true } : {}),
-        picture: features.rollouts.tomorrowPicture ? tomorrowPicture(passage.id) : null,
-      },
-    ),
+    after: goOn(isAdminUser && sold.after ? { ...sold.after, adminOpenNow: true } : sold.after),
     answers:
       sold.answers && (isAdminUser ? { ...sold.answers, asIfTomorrow: openNow } : sold.answers),
     closed: openNow

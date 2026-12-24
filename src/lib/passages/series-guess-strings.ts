@@ -53,6 +53,12 @@ export interface GuessStrings {
    * seriesFreeGoOn): {n} is the next episode's number.
    */
   goOnPremium: string;
+  /** The sealed envelope (permission guessEnvelope). */
+  envelopeSealed: string;
+  guessOpensIn: string;
+  episodeOpensIn: string;
+  continueToday: string;
+  remindTomorrow: string;
 }
 
 const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
@@ -94,6 +100,11 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     goOnNow: "Continue to episode {n} now",
     goOnLater: "Or wait for tomorrow · your guess opens at its start",
     goOnPremium: "Episode {n} is for subscribers · open it now with Premium",
+    envelopeSealed: "Your guess is sealed. The next episode opens it.",
+    guessOpensIn: "Your guess opens in",
+    episodeOpensIn: "The episode opens in",
+    continueToday: "Continue today's lesson",
+    remindTomorrow: "Remind me tomorrow",
   },
   ar: {
     boxGuess: "خمّن ماذا سيحدث",
@@ -133,6 +144,11 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     goOnNow: "كمّل الحلقة {n} الآن",
     goOnLater: "أو انتظرها غداً · تخمينك ينكشف في أولها",
     goOnPremium: "الحلقة {n} للمشتركين · افتحها الآن مع Premium",
+    envelopeSealed: "خُتم توقعك. تفتحه الحلقة القادمة.",
+    guessOpensIn: "يُفتح توقعك بعد",
+    episodeOpensIn: "تُفتح الحلقة بعد",
+    continueToday: "أكمل درس اليوم",
+    remindTomorrow: "ذكّرني غداً",
   },
   es: {
     boxGuess: "Adivina qué pasa",
@@ -173,6 +189,11 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     goOnNow: "Sigue con el episodio {n} ahora",
     goOnLater: "O espéralo mañana · tu respuesta se abre al empezar",
     goOnPremium: "El episodio {n} es para suscriptores · ábrelo ahora con Premium",
+    envelopeSealed: "Tu respuesta está sellada. La abre el próximo episodio.",
+    guessOpensIn: "Tu respuesta se abre en",
+    episodeOpensIn: "El episodio se abre en",
+    continueToday: "Continúa la lección de hoy",
+    remindTomorrow: "Recuérdamelo mañana",
   },
   tr: {
     boxGuess: "Ne olacağını tahmin et",
@@ -213,6 +234,11 @@ const STRINGS: Record<"en" | SupportLocale, GuessStrings> = {
     goOnNow: "{n}. bölüme şimdi devam et",
     goOnLater: "Ya da yarını bekle · tahminin bölümün başında açılır",
     goOnPremium: "{n}. bölüm abonelere özel · şimdi Premium ile aç",
+    envelopeSealed: "Tahminin mühürlendi. Onu sonraki bölüm açacak.",
+    guessOpensIn: "Tahminin şu süre sonra açılır",
+    episodeOpensIn: "Bölüm şu süre sonra açılır",
+    continueToday: "Bugünkü derse devam et",
+    remindTomorrow: "Yarın hatırlat",
   },
 };
 
