@@ -54,6 +54,7 @@ import { fetchWordCardHints } from "@/lib/supabase/queries/word-hints";
 import { GuestGate } from "@/components/home-maps/guest-gate";
 import { HomeMaps } from "@/components/home-maps/home-maps";
 import { PhoneHomeSlot } from "@/components/phone-visual/home/home-slot";
+import { PhonePage } from "@/components/phone-visual/phone-page";
 import { nextStory } from "@/lib/phone-visual/next-story";
 import { guestGateEpisode } from "@/lib/home-maps/guest-episode";
 import { loadSeriesMap } from "@/lib/home-maps/load";
@@ -466,18 +467,16 @@ export default async function LearnHomePage({
     // The phone's new Home (permission phoneVisual) instead of the two maps: the words have their own tab.
     const phoneVisualHome =
       features.rollouts.phoneVisual && user && engagement && wordsFirstGroups ? (
-        <div className="md:hidden">
-          <PhoneHomeSlot
-            stream={engagement}
-            map={learnerMap(user.id)}
-            groups={wordsFirstGroups}
-            isPremiumUser={wordsAccess ? wordsAccess.premium : isPremiumUser}
-            story={storyAfterDay ? { id: storyAfterDay.id, title: storyAfterDay.title } : null}
-            toWords={params.map === "words"}
-            banners={banners}
-            footer={footer}
-          />
-        </div>
+        <PhoneHomeSlot
+          stream={engagement}
+          map={learnerMap(user.id)}
+          groups={wordsFirstGroups}
+          isPremiumUser={wordsAccess ? wordsAccess.premium : isPremiumUser}
+          story={storyAfterDay ? { id: storyAfterDay.id, title: storyAfterDay.title } : null}
+          toWords={params.map === "words"}
+          banners={banners}
+          footer={footer}
+        />
       ) : null;
     const twoMaps =
       !phoneVisualHome &&
@@ -550,7 +549,7 @@ export default async function LearnHomePage({
         </div>
       );
     }
-    const phoneMaps = phoneVisualHome ?? twoMaps ?? guestMaps;
+    const phoneMaps = twoMaps ?? guestMaps;
     const page = (
       <HomeCardsPage
         engagement={engagement}
@@ -593,8 +592,14 @@ export default async function LearnHomePage({
     return (
       <ProgressProvider initialProgress={initialProgress}>
         <h1 className="sr-only">{t.nav.home}</h1>
-        {phoneMaps}
-        {phoneMaps ? <div className="max-md:hidden">{page}</div> : page}
+        {phoneVisualHome ? (
+          <PhonePage phone={phoneVisualHome} wide={page} />
+        ) : (
+          <>
+            {phoneMaps}
+            {phoneMaps ? <div className="max-md:hidden">{page}</div> : page}
+          </>
+        )}
       </ProgressProvider>
     );
   }

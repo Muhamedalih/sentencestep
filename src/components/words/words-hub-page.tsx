@@ -13,6 +13,7 @@ import { WordsBanner } from "@/components/words/words-banner";
 import { SeriesWordsTab } from "@/components/words/series-words-tab";
 import { WordsReviewStrip } from "@/components/words/words-review-strip";
 import { WordsTopicGrid } from "@/components/words/words-topic-grid";
+import { PhonePage } from "@/components/phone-visual/phone-page";
 import { SectionTabs } from "@/components/phone-visual/section-tabs";
 import { PhoneTopics } from "@/components/phone-visual/words/phone-topics";
 import { PhoneRoadSlot } from "@/components/phone-visual/words/road-slot";
@@ -74,16 +75,10 @@ async function WordsDeskPage({
     startingLevel,
     series,
   };
-  return (
-    <>
-      {phone && <PhoneRoadSlot {...props} />}
-      {desk && (
-        <div className="hidden md:block">
-          <WordsDeskSlot {...props} />
-        </div>
-      )}
-    </>
-  );
+  const road = <PhoneRoadSlot {...props} />;
+  const table = <WordsDeskSlot {...props} />;
+  if (phone && desk) return <PhonePage phone={road} wide={table} />;
+  return phone ? road : <div className="hidden md:block">{table}</div>;
 }
 
 /**
@@ -253,37 +248,48 @@ export async function WordsHubPage({
     ) : (
       <WordsHubHeader active={tab} tabs={tabs} locale={locale} />
     );
+    const wide = (
+      <div
+        className={`mx-auto w-full max-w-7xl px-4 pt-4 pb-10 md:px-6 ${desk ? "md:pt-5" : "md:pt-6"}`}
+      >
+        <div className="hidden md:block">{laptop}</div>
+        {body}
+      </div>
+    );
     // The road and the topics have a page of their own on a phone; the other tabs keep theirs.
-    const own = tab === "groups";
-    return (
-      <>
-        {phoneRoad ? (
-          <WordsDeskPage groups={deskGroups} series={available.series} phone desk={false} />
-        ) : (
+    if (tab !== "groups")
+      return (
+        <>
           <SectionTabs active="topics" />
-        )}
-        {own && !phoneRoad && (
-          <div className="md:hidden">
-            <PhoneTopics
-              groups={
-                isAdminUser
-                  ? [...deskGroups, ...(await getDraftWordGroupSummaries(locale ?? undefined))]
-                  : deskGroups
-              }
-              isPremiumUser={premium}
-              initialLevel={await viewerChosenLevel()}
-              series={available.series && user ? await countSeriesFinished(user.id, locale) : null}
-              saved={bankOpen}
-            />
-          </div>
-        )}
-        <div
-          className={`mx-auto w-full max-w-7xl px-4 pt-4 pb-10 md:px-6 ${desk ? "md:pt-5" : "md:pt-6"} ${own ? "max-md:hidden" : ""}`}
-        >
-          <div className="hidden md:block">{laptop}</div>
-          {body}
-        </div>
-      </>
+          {wide}
+        </>
+      );
+    return (
+      <PhonePage
+        phone={
+          phoneRoad ? (
+            <WordsDeskPage groups={deskGroups} series={available.series} phone desk={false} />
+          ) : (
+            <>
+              <SectionTabs active="topics" />
+              <PhoneTopics
+                groups={
+                  isAdminUser
+                    ? [...deskGroups, ...(await getDraftWordGroupSummaries(locale ?? undefined))]
+                    : deskGroups
+                }
+                isPremiumUser={premium}
+                initialLevel={await viewerChosenLevel()}
+                series={
+                  available.series && user ? await countSeriesFinished(user.id, locale) : null
+                }
+                saved={bankOpen}
+              />
+            </>
+          )
+        }
+        wide={wide}
+      />
     );
   }
 

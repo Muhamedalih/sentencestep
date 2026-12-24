@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { PhonePage } from "@/components/phone-visual/phone-page";
 import { PhoneVideos } from "@/components/phone-visual/sections/phone-videos";
 import { MarkVideoNewsSeen } from "@/components/video-dictation/mark-news-seen";
 import { VideoLibrary } from "@/components/video-dictation/video-library";
@@ -56,51 +57,56 @@ export default async function VideoLibraryPage() {
   const viewer = phoneLook ? await getCurrentUser() : null;
   const finished = viewer ? await fetchFinishedVideoIds(viewer.id) : null;
 
+  const library = admin ? (
+    <VideoLibraryAdmin
+      sections={sections}
+      defaultSections={arrangeVideoLessons(lessons, null)}
+      removed={saved?.removed ?? []}
+      cards={cards}
+      locale={locale}
+      shelves={features.rollouts.videoShelves}
+      playerHeader={features.rollouts.videoHeader}
+    />
+  ) : (
+    <VideoLibrary
+      sections={sections}
+      cards={cards}
+      locale={locale}
+      shelves={features.rollouts.videoShelves}
+      playerHeader={features.rollouts.videoHeader}
+    />
+  );
+  if (phoneLook)
+    return (
+      <>
+        <MarkVideoNewsSeen />
+        <PhonePage
+          phone={
+            <PhoneVideos
+              cards={levelCards}
+              finished={finished ?? []}
+              locale={locale}
+              canArrange={admin}
+            />
+          }
+          wide={library}
+        />
+      </>
+    );
   return (
     <>
       <MarkVideoNewsSeen />
-      {phoneLook ? (
+      {levelLook && (
         <div className="md:hidden">
-          <PhoneVideos
+          <VideoLevelLibrary
             cards={levelCards}
-            finished={finished ?? []}
+            title={videoStrings(locale).navLabel}
             locale={locale}
             canArrange={admin}
           />
         </div>
-      ) : (
-        levelLook && (
-          <div className="md:hidden">
-            <VideoLevelLibrary
-              cards={levelCards}
-              title={videoStrings(locale).navLabel}
-              locale={locale}
-              canArrange={admin}
-            />
-          </div>
-        )
       )}
-      <div className={levelLook || phoneLook ? "max-md:hidden" : "contents"}>
-        {admin ? (
-          <VideoLibraryAdmin
-            sections={sections}
-            defaultSections={arrangeVideoLessons(lessons, null)}
-            removed={saved?.removed ?? []}
-            cards={cards}
-            locale={locale}
-            shelves={features.rollouts.videoShelves}
-            playerHeader={features.rollouts.videoHeader}
-          />
-        ) : (
-          <VideoLibrary
-            sections={sections}
-            cards={cards}
-            locale={locale}
-            shelves={features.rollouts.videoShelves}
-            playerHeader={features.rollouts.videoHeader}
-          />
-        )}
-      </div>
+      <div className={levelLook ? "max-md:hidden" : "contents"}>{library}</div>
     </>
   );
 }
