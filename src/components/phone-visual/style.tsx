@@ -75,12 +75,16 @@ const tokens = (colors: Record<string, string>) =>
     .map(([name, value]) => `--pv-${name}:${value}`)
     .join(";");
 
+// `html:root`, because globals.css sets both on `:root`, which a plain `html` does not beat.
+const cairoRule = [
+  `html:root{--font-sans:var(--font-inter),${cairo.style.fontFamily},ui-sans-serif,system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",sans-serif;`,
+  `--font-arabic:var(--font-inter),${cairo.style.fontFamily},"Noto Sans Arabic","Segoe UI",ui-sans-serif,system-ui,Tahoma,Arial,sans-serif}`,
+].join("");
+
 const css = [
   `[data-own-dir]{unicode-bidi:plaintext;text-align:left}`,
   `@media (max-width:767.98px){`,
-  // `html:root`, because globals.css sets both on `:root`, which a plain `html` does not beat.
-  `html:root{--font-sans:var(--font-inter),${cairo.style.fontFamily},ui-sans-serif,system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",sans-serif;`,
-  `--font-arabic:var(--font-inter),${cairo.style.fontFamily},"Noto Sans Arabic","Segoe UI",ui-sans-serif,system-ui,Tahoma,Arial,sans-serif}`,
+  cairoRule,
   // One background for every page of the phone, the lesson included.
   `html.dark,html.dark [data-soft-page],html.dark .lesson-shell{--background:${DARK.bg}}`,
   `html.dark body,html.dark [data-soft-page],html.dark body:has(.lesson-shell){background-color:${DARK.bg}}`,
@@ -89,6 +93,9 @@ const css = [
   `html.dark{${tokens(DARK)}}`,
 ].join("");
 
-export function PhoneVisualStyle() {
-  return <style>{css}</style>;
+/** Permission laptopVisual: the same Arabic letters from 768px up. The page keeps its own background there. */
+const laptopCss = `@media (min-width:768px){${cairoRule}html:root,html.dark{--pv-bg:var(--background)}}`;
+
+export function PhoneVisualStyle({ laptop = false }: { laptop?: boolean }) {
+  return <style>{laptop ? css + laptopCss : css}</style>;
 }

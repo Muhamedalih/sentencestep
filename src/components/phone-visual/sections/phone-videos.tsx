@@ -19,6 +19,7 @@ import { DONE_STORAGE_PREFIX } from "@/lib/video-dictation/shadow";
 import { videoStrings } from "@/lib/video-dictation/strings";
 
 import { LevelTiles } from "../levels";
+import { PvLink } from "../pv-link";
 import { SectionName } from "../section-tabs";
 import { NextHero, PvCard, pv } from "../ui";
 import { HeroWait } from "./hero-wait";
@@ -65,6 +66,7 @@ export function PhoneVideos({
   finished,
   locale,
   canArrange,
+  laptop = false,
 }: {
   /** Every video shown to this viewer, easiest level first, in the library's order inside a level. */
   cards: readonly VideoCardData[];
@@ -73,6 +75,8 @@ export function PhoneVideos({
   locale: SupportLocale | null;
   /** An Admin sets the order every viewer gets inside each level. */
   canArrange: boolean;
+  /** The laptop's page (permission laptopVisual): rows of equal cards, and the way to the Admin's page. */
+  laptop?: boolean;
 }) {
   const all = phoneVisualStrings(locale);
   const s = all.video;
@@ -115,6 +119,23 @@ export function PhoneVideos({
   });
   const about = (card: VideoCardData) =>
     `${groupOf(card)?.code ?? card.level} · ${formatClipLength(card.clipSeconds)}`;
+
+  const others = shown.filter((card) => card !== next);
+  const video = (card: VideoCardData, ratio: string) => (
+    <PvCard
+      key={card.id}
+      href={`/learn/video/${card.id}`}
+      warm
+      ratio={ratio}
+      picture={<Picture card={card} />}
+      title={card.title}
+      sub={<bdi dir="ltr">{card.channel}</bdi>}
+      aside={about(card)}
+      done={isDone(card)}
+      doneLabel={all.done}
+      lockedLabel={all.locked}
+    />
+  );
 
   const save = (list: string[]) =>
     startSaving(async () => {
@@ -195,33 +216,34 @@ export function PhoneVideos({
                 <bdi>{s.empty}</bdi>
               </p>
             )}
-            <div className={styles.columns}>
-              {twoColumns(shown.filter((card) => card !== next)).map((column, index) => (
-                <div key={index}>
-                  {column.map((card) => (
-                    <PvCard
-                      key={card.id}
-                      href={`/learn/video/${card.id}`}
-                      warm
-                      ratio={card.vertical ? "4/5" : "16/9"}
-                      picture={<Picture card={card} />}
-                      title={card.title}
-                      sub={<bdi dir="ltr">{card.channel}</bdi>}
-                      aside={about(card)}
-                      done={isDone(card)}
-                      doneLabel={all.done}
-                      lockedLabel={all.locked}
-                    />
-                  ))}
-                </div>
-              ))}
-            </div>
+            {laptop ? (
+              <div className={`${pv.grid} ${styles.videos}`}>
+                {others.map((card) => video(card, "16/9"))}
+              </div>
+            ) : (
+              <div className={styles.columns}>
+                {twoColumns(others).map((column, index) => (
+                  <div key={index}>
+                    {column.map((card) => video(card, card.vertical ? "4/5" : "16/9"))}
+                  </div>
+                ))}
+              </div>
+            )}
             {note && (
               <p className={styles.empty}>
                 <bdi>{note}</bdi>
               </p>
             )}
-            {canArrange && (
+            {canArrange && laptop && (
+              <PvLink
+                href="/learn/video?manage=1"
+                className={`${pv.btn} mt-9 max-w-[420px]`}
+                data-quiet=""
+              >
+                <span dir="auto">{s.manage}</span>
+              </PvLink>
+            )}
+            {canArrange && !laptop && (
               <button
                 type="button"
                 className={`${pv.btn} mt-6`}

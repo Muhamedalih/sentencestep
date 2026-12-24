@@ -53,7 +53,7 @@ import { fetchFinishedVideoCount } from "@/lib/supabase/queries/video-finishes";
 import { fetchWordCardHints } from "@/lib/supabase/queries/word-hints";
 import { GuestGate } from "@/components/home-maps/guest-gate";
 import { HomeMaps } from "@/components/home-maps/home-maps";
-import { PhoneHomeSlot } from "@/components/phone-visual/home/home-slot";
+import { LaptopHomeSlot, PhoneHomeSlot } from "@/components/phone-visual/home/home-slot";
 import { PhonePage } from "@/components/phone-visual/phone-page";
 import { nextStory } from "@/lib/phone-visual/next-story";
 import { guestGateEpisode } from "@/lib/home-maps/guest-episode";
@@ -465,19 +465,24 @@ export default async function LearnHomePage({
       opensAll: isPremiumUser,
     });
     // The phone's new Home (permission phoneVisual) instead of the two maps: the words have their own tab.
-    const phoneVisualHome =
-      features.rollouts.phoneVisual && user && engagement && wordsFirstGroups ? (
-        <PhoneHomeSlot
-          stream={engagement}
-          map={learnerMap(user.id)}
-          groups={wordsFirstGroups}
-          isPremiumUser={wordsAccess ? wordsAccess.premium : isPremiumUser}
-          story={storyAfterDay ? { id: storyAfterDay.id, title: storyAfterDay.title } : null}
-          toWords={params.map === "words"}
-          banners={banners}
-          footer={footer}
-        />
-      ) : null;
+    const visualHome =
+      features.rollouts.phoneVisual && user && engagement && wordsFirstGroups
+        ? {
+            stream: engagement,
+            map: learnerMap(user.id),
+            groups: wordsFirstGroups,
+            isPremiumUser: wordsAccess ? wordsAccess.premium : isPremiumUser,
+            story: storyAfterDay ? { id: storyAfterDay.id, title: storyAfterDay.title } : null,
+          }
+        : null;
+    const phoneVisualHome = visualHome && (
+      <PhoneHomeSlot
+        {...visualHome}
+        toWords={params.map === "words"}
+        banners={banners}
+        footer={footer}
+      />
+    );
     const twoMaps =
       !phoneVisualHome &&
       features.rollouts.phoneTwoMaps &&
@@ -586,6 +591,9 @@ export default async function LearnHomePage({
           features.rollouts.wordsDesk
             ? { isPremiumUser: wordsAccess ? wordsAccess.premium : isPremiumUser }
             : null
+        }
+        top={
+          features.rollouts.laptopVisual && visualHome ? <LaptopHomeSlot {...visualHome} /> : null
         }
       />
     );

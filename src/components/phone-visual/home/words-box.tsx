@@ -23,7 +23,8 @@ import type { WordGroupSummary } from "@/types/word-lists";
 import { PvIcon } from "../icons";
 import { PvLink } from "../pv-link";
 import { pv } from "../ui";
-import styles from "./home.module.css";
+import phoneStyles from "./home.module.css";
+import wideStyles from "./home-wide.module.css";
 
 /** The box as this tab last read it, without the words answered since: Home opened again shows it at once. */
 const memory = createDayMemory<HomeWords>();
@@ -57,17 +58,21 @@ export function PhoneWordsBox({
   groups,
   isPremiumUser,
   lead,
+  wide = false,
   onReady,
 }: {
   groups: readonly WordGroupSummary[];
   isPremiumUser: boolean;
   /** The day's tasks are done: this box's button is the page's bright one. */
   lead: boolean;
+  /** The laptop's box (permission laptopVisual): the card beside its answers, across the page. */
+  wide?: boolean;
   /** Called once this box has a step of its own waiting (nothing left to review, no new words yet today). */
   onReady: () => void;
 }) {
   const { locale } = useLocale();
   const s = phoneVisualStrings(locale).box;
+  const styles = wide ? wideStyles : phoneStyles;
   const { isLoaded, known, completed } = useCoreProgress({ fromSession: true });
   const road = useWordsRoad();
   const learned = useMemo(
@@ -122,7 +127,7 @@ export function PhoneWordsBox({
     <section className={styles.box} aria-label={s.label}>
       {question && day ? (
         <>
-          <Head title={s.ask} learned={learned} s={s} />
+          <Head title={s.ask} learned={learned} s={s} styles={styles} />
           <Question
             key={question.id}
             question={question}
@@ -130,6 +135,7 @@ export function PhoneWordsBox({
             onAnswer={onAnswer}
             onNext={() => setAt((was) => was + 1)}
             s={s}
+            styles={styles}
           />
           <div
             className={styles.dots}
@@ -150,20 +156,25 @@ export function PhoneWordsBox({
           lead={lead && waiting}
           onlyRoad={learnedToday}
           s={s}
+          styles={styles}
         />
       )}
     </section>
   );
 }
 
+type Styles = typeof phoneStyles;
+
 function Head({
   title,
   learned,
   s,
+  styles,
 }: {
   title: string;
   learned: number;
   s: PhoneVisualStrings["box"];
+  styles: Styles;
 }) {
   return (
     <div className={styles.head}>
@@ -182,12 +193,14 @@ function Question({
   onAnswer,
   onNext,
   s,
+  styles,
 }: {
   question: HomeQuestion;
   todayISO: string;
   onAnswer: () => void;
   onNext: () => void;
   s: PhoneVisualStrings["box"];
+  styles: Styles;
 }) {
   const { note } = useAttemptLog("review");
   const [answer, setAnswer] = useState<string | null>(null);
@@ -303,6 +316,7 @@ function Next({
   lead,
   onlyRoad,
   s,
+  styles,
 }: {
   mine: CoreSet | null;
   kept: number;
@@ -312,6 +326,7 @@ function Next({
   /** The day's new words are learned: the button opens the road instead of five more. */
   onlyRoad: boolean;
   s: PhoneVisualStrings["box"];
+  styles: Styles;
 }) {
   const { locale } = useLocale();
   const accountFree = useAccountCoreFree();
@@ -319,8 +334,8 @@ function Next({
   if (!mine)
     return (
       <>
-        <Head title={s.allDone} learned={learned} s={s} />
-        <div className={styles.next} style={{ gridTemplateColumns: "1fr" }}>
+        <Head title={s.allDone} learned={learned} s={s} styles={styles} />
+        <div className={styles.next} data-alone="">
           <p className={pv.ar}>{s.allDoneNote}</p>
         </div>
         <PvLink
@@ -342,7 +357,12 @@ function Next({
   const fresh = learned === 0 && mine.stage === 1 && mine.part === 1 && mine.n === 1;
   return (
     <>
-      <Head title={kept > 0 ? s.kept(kept) : fresh ? s.first : s.next} learned={learned} s={s} />
+      <Head
+        title={kept > 0 ? s.kept(kept) : fresh ? s.first : s.next}
+        learned={learned}
+        s={s}
+        styles={styles}
+      />
       <div className={styles.next}>
         <div>
           <h3 dir="ltr">{part.title}</h3>

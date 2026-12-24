@@ -13,6 +13,8 @@ import { WordsBanner } from "@/components/words/words-banner";
 import { SeriesWordsTab } from "@/components/words/series-words-tab";
 import { WordsReviewStrip } from "@/components/words/words-review-strip";
 import { WordsTopicGrid } from "@/components/words/words-topic-grid";
+import lap from "@/components/laptop-visual/lap.module.css";
+import { LaptopSection } from "@/components/laptop-visual/section";
 import { PhonePage } from "@/components/phone-visual/phone-page";
 import { SectionTabs } from "@/components/phone-visual/section-tabs";
 import { PhoneTopics } from "@/components/phone-visual/words/phone-topics";
@@ -125,9 +127,14 @@ export async function WordsHubPage({
   const deskRoad = desk && tab === "groups" && tabParam !== "topics" && tabParam !== "core";
   const phoneRoad = phone && tab === "groups" && tabParam !== "topics" && tabParam !== "core";
   const deskGroups = desk || phone ? await getWordGroupSummaries(locale ?? undefined) : [];
+  // Permission laptopVisual: the laptop's frame around every tab, whose tabs are in the top bar.
+  const laptopLook = features.rollouts.laptopVisual && english;
   if (phoneRoad && deskRoad)
     return (
-      <div className="w-full md:mx-auto md:max-w-7xl md:px-6 md:pt-5 md:pb-4">
+      <div
+        className={laptopLook ? lap.road : "w-full md:mx-auto md:max-w-7xl md:px-6 md:pt-5 md:pb-4"}
+        data-lap={laptopLook ? "" : undefined}
+      >
         <WordsDeskPage groups={deskGroups} series={available.series} phone desk />
       </div>
     );
@@ -250,7 +257,11 @@ export async function WordsHubPage({
     );
     const wide = (
       <div
-        className={`mx-auto w-full max-w-7xl px-4 pt-4 pb-10 md:px-6 ${desk ? "md:pt-5" : "md:pt-6"}`}
+        className={
+          laptopLook
+            ? lap.page
+            : `mx-auto w-full max-w-7xl px-4 pt-4 pb-10 md:px-6 ${desk ? "md:pt-5" : "md:pt-6"}`
+        }
       >
         <div className="hidden md:block">{laptop}</div>
         {body}
@@ -264,6 +275,19 @@ export async function WordsHubPage({
           {wide}
         </>
       );
+    const topics = (
+      <PhoneTopics
+        groups={
+          isAdminUser
+            ? [...deskGroups, ...(await getDraftWordGroupSummaries(locale ?? undefined))]
+            : deskGroups
+        }
+        isPremiumUser={premium}
+        initialLevel={await viewerChosenLevel()}
+        series={available.series && user ? await countSeriesFinished(user.id, locale) : null}
+        saved={bankOpen}
+      />
+    );
     return (
       <PhonePage
         phone={
@@ -272,23 +296,20 @@ export async function WordsHubPage({
           ) : (
             <>
               <SectionTabs active="topics" />
-              <PhoneTopics
-                groups={
-                  isAdminUser
-                    ? [...deskGroups, ...(await getDraftWordGroupSummaries(locale ?? undefined))]
-                    : deskGroups
-                }
-                isPremiumUser={premium}
-                initialLevel={await viewerChosenLevel()}
-                series={
-                  available.series && user ? await countSeriesFinished(user.id, locale) : null
-                }
-                saved={bankOpen}
-              />
+              {topics}
             </>
           )
         }
-        wide={wide}
+        wide={
+          laptopLook ? (
+            <LaptopSection>
+              {laptop}
+              {topics}
+            </LaptopSection>
+          ) : (
+            wide
+          )
+        }
       />
     );
   }

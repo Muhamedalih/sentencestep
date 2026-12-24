@@ -12,7 +12,8 @@ import { toneOf } from "@/lib/phone-visual/tone";
 import { PvIcon } from "../icons";
 import { PvLink } from "../pv-link";
 import { pv } from "../ui";
-import styles from "./home.module.css";
+import phoneStyles from "./home.module.css";
+import wideStyles from "./home-wide.module.css";
 
 export interface StageTask {
   key: string;
@@ -26,7 +27,12 @@ export interface StageTask {
 const SEEN_KEY = "ss.pv.stage";
 
 /** The stairs filling and «شرارة» hopping up, from the step she was last seen on. */
-function useClimb(root: React.RefObject<HTMLElement | null>, day: string, done: number) {
+function useClimb(
+  root: React.RefObject<HTMLElement | null>,
+  day: string,
+  done: number,
+  rise: number,
+) {
   useLayoutEffect(() => {
     const stage = root.current;
     if (!stage) return;
@@ -53,7 +59,7 @@ function useClimb(root: React.RefObject<HTMLElement | null>, day: string, done: 
     if (to === start) return;
     const width = steps[0]!.offsetWidth;
     const back = (start - to) * width;
-    const down = (to - start) * 24;
+    const down = (to - start) * rise;
     flame.animate(
       Array.from({ length: 13 }, (_, k) => {
         const at = k / 12;
@@ -63,12 +69,13 @@ function useClimb(root: React.RefObject<HTMLElement | null>, day: string, done: 
       }),
       { duration: 520, delay: 640, easing: "cubic-bezier(.45,.05,.4,1)", fill: "backwards" },
     );
-  }, [root, day, done]);
+  }, [root, day, done, rise]);
 }
 
 /**
  * Today's stage (permission phoneVisual, «مسرح اليوم»): the day's episode in its own drawing, its three
  * tasks as stairs «شرارة» climbs, and the page's one bright button, which always opens the next thing.
+ * `wide` is the laptop's (permission laptopVisual): across the page, the button under the name.
  */
 export function TodayStage({
   dayKey,
@@ -79,6 +86,7 @@ export function TodayStage({
   tasks,
   button,
   quiet = false,
+  wide = false,
   onDetails,
 }: {
   /** Changes with the day, so yesterday's step is not climbed from. */
@@ -91,14 +99,16 @@ export function TodayStage({
   tasks: readonly StageTask[];
   button: { label: string; ltrName?: string; href?: string; onClick?: () => void };
   quiet?: boolean;
+  wide?: boolean;
   onDetails: () => void;
 }) {
   const { locale } = useLocale();
   const s = phoneVisualStrings(locale).stage;
+  const styles = wide ? wideStyles : phoneStyles;
   const root = useRef<HTMLElement>(null);
   const done = tasks.filter((task) => task.done).length;
   const at = tasks.findIndex((task) => !task.done);
-  useClimb(root, dayKey, done);
+  useClimb(root, dayKey, done, wide ? 20 : 24);
 
   const [background, line, ground] = (scene && SCENE_GROUNDS[scene]) || ["#2b2f45", null, null];
   const tone = toneOf(background);

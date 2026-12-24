@@ -5,6 +5,7 @@ import type { HomeEngagementStream } from "@/lib/features/home-engagement";
 import type { SeriesMapData } from "@/lib/home-maps/load";
 import type { WordGroupSummary } from "@/types/word-lists";
 
+import wideStyles from "./home-wide.module.css";
 import styles from "./home.module.css";
 import { PhoneHome } from "./phone-home";
 
@@ -15,6 +16,7 @@ async function Loaded({
   isPremiumUser,
   story,
   toWords,
+  wide = false,
 }: {
   stream: HomeEngagementStream;
   map: Promise<SeriesMapData>;
@@ -22,6 +24,7 @@ async function Loaded({
   isPremiumUser: boolean;
   story: { id: string; title: string } | null;
   toWords: boolean;
+  wide?: boolean;
 }) {
   const [quests, streak, data] = await Promise.all([stream.quests, stream.streak, map]);
   const hasDay = Boolean(quests?.quests.some((quest) => quest.today));
@@ -29,7 +32,7 @@ async function Loaded({
     <>
       {/* A day without Today's tasks keeps the usual tasks box, so the day is never missing. */}
       {!hasDay && (
-        <div className="px-3.5">
+        <div className={wide ? undefined : "px-3.5"}>
           <TasksBox today={stream.todayISO} quests={quests} streak={streak} />
         </div>
       )}
@@ -41,6 +44,7 @@ async function Loaded({
         story={story}
         dayKey={stream.todayISO}
         toWords={toWords}
+        wide={wide}
       />
     </>
   );
@@ -77,5 +81,23 @@ export function PhoneHomeSlot({
       </Suspense>
       <div className="px-3.5 pb-6">{footer}</div>
     </>
+  );
+}
+
+/** The top of the laptop's Home (permission laptopVisual): today's series, then the words, each across the page. */
+export function LaptopHomeSlot(
+  props: Omit<Parameters<typeof PhoneHomeSlot>[0], "banners" | "footer" | "toWords">,
+) {
+  return (
+    <Suspense
+      fallback={
+        <div className={wideStyles.home} aria-hidden="true">
+          <div className={`${wideStyles.today} ${wideStyles.waiting}`} />
+          <div className={wideStyles.box} />
+        </div>
+      }
+    >
+      <Loaded {...props} toWords={false} wide />
+    </Suspense>
   );
 }

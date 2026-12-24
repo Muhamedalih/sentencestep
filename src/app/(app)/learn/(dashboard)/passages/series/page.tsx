@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { SeriesLibrary } from "@/components/passages/series-library";
+import { LaptopSection } from "@/components/laptop-visual/section";
 import { PhonePage } from "@/components/phone-visual/phone-page";
 import { PhoneSeries } from "@/components/phone-visual/sections/phone-series";
 import { isAdmin } from "@/lib/admin/access";
@@ -78,5 +79,11 @@ export default async function SeriesPage() {
   };
   const page = <SeriesLibrary {...props} />;
   if (!features.rollouts.phoneVisual) return page;
-  return <PhonePage phone={<PhoneSeries {...props} />} wide={page} />;
+  const phone = <PhoneSeries {...props} />;
+  return (
+    <PhonePage
+      phone={phone}
+      wide={features.rollouts.laptopVisual ? <LaptopSection>{phone}</LaptopSection> : page}
+    />
+  );
 }

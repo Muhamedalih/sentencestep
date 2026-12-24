@@ -1,6 +1,6 @@
 import { getLearnLanguage } from "@/lib/learn-language-server";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { LessonListView } from "@/components/app/lesson-list-view";
 import { ReportProblemButton } from "@/components/app/report-problem-button";
@@ -73,6 +73,14 @@ export async function generateMetadata({
 export default async function ModeLessonsPage({ params }: { params: Promise<{ mode: string }> }) {
   const { mode } = await params;
   if (!isLearningMode(mode)) notFound();
+
+  // Permission laptopVisual: the daily lessons have one page, beside the stories (German keeps this list).
+  if (
+    mode === "normal" &&
+    (await getEffectiveFeatures()).rollouts.laptopVisual &&
+    (await getLearnLanguage()) !== "de"
+  )
+    redirect("/learn/path");
 
   const locale = await getLocale();
   const t = locale ? getDictionary(locale) : fallbackDictionary;

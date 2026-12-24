@@ -22,7 +22,10 @@ import { TwoFactorSettings } from "@/components/settings/two-factor-settings";
 import { ProfileView } from "@/components/settings/profile-v2/profile-view";
 import { LaptopProfileMenu } from "@/components/settings/profile-v2/laptop-menu";
 import { PhonePage } from "@/components/phone-visual/phone-page";
-import { PhoneProfile } from "@/components/phone-visual/profile/phone-profile";
+import {
+  PhoneProfile,
+  type PhoneProfileCounts,
+} from "@/components/phone-visual/profile/phone-profile";
 import { SettingsHub } from "@/components/settings/profile-v2/settings-hub";
 import { PHONE_CARDS, profileV2Strings } from "@/components/settings/profile-v2/strings";
 import { SuggestFeatureForm } from "@/components/settings/profile-v2/suggest-feature-form";
@@ -248,25 +251,27 @@ export default async function SettingsPage({
           <DailyGoalForm dailyGoal={dailyGoal} />
         </>
       );
-      const wide = frame(
-        <div className="w-full px-[26px] pt-1 pb-16 md:px-0 md:pt-2">
-          <ProfileView
-            userId={user.id}
-            email={user.email}
-            displayName={user.displayName}
-            avatarUrl={user.avatarUrl}
-            bio={user.bio ?? null}
-            learnLanguage={learnLanguage}
-            xp={xp}
-            chosenLevel={levelInRow ? startingLevel : undefined}
-            isPremium={access.isPremium}
-            wide={laptop}
-            account={laptop ? { memberSince: createdAt, country } : undefined}
-            editExtras={editExtras}
-          />
-        </div>,
-      );
-      if (!rolloutAccess.phoneVisual) return wide;
+      const wide = (counts?: PhoneProfileCounts) =>
+        frame(
+          <div className="w-full px-[26px] pt-1 pb-16 md:px-0 md:pt-2">
+            <ProfileView
+              userId={user.id}
+              email={user.email}
+              displayName={user.displayName}
+              avatarUrl={user.avatarUrl}
+              bio={user.bio ?? null}
+              learnLanguage={learnLanguage}
+              xp={xp}
+              chosenLevel={levelInRow ? startingLevel : undefined}
+              isPremium={access.isPremium}
+              wide={laptop}
+              account={laptop ? { memberSince: createdAt, country } : undefined}
+              counts={counts}
+              editExtras={editExtras}
+            />
+          </div>,
+        );
+      if (!rolloutAccess.phoneVisual) return wide();
       // Permission phoneVisual: a phone's profile has its own look. Its extra numbers are read only here,
       // and each is counted the way Home counts it, so the two never disagree.
       const [road, progress, videos, topics] = await Promise.all([
@@ -280,6 +285,19 @@ export default async function SettingsPage({
         ...new Set(finished.map((row) => row.lesson_id)),
       ]).catch(() => null);
       const known = new Set(wordsLearned);
+      const counts: PhoneProfileCounts = {
+        stories: finished.filter((row) => row.mode === "stories").length,
+        videos,
+        sentences: stats
+          ? lessonTotals(
+              finished.map((row) => ({ mode: row.mode, lessonId: row.lesson_id })),
+              Object.fromEntries(
+                finished.map((row) => [`${row.mode}:${row.lesson_id}`, stats.get(row.lesson_id)]),
+              ),
+            ).sentences
+          : null,
+        words: learnedOnRoad(known, knownCoreWords(known, 0, road), topics, road),
+      };
       return (
         <PhonePage
           phone={
@@ -293,26 +311,11 @@ export default async function SettingsPage({
               chosenLevel={levelInRow ? startingLevel : undefined}
               learnLanguage={learnLanguage}
               streak={streak}
-              counts={{
-                stories: finished.filter((row) => row.mode === "stories").length,
-                videos,
-                sentences: stats
-                  ? lessonTotals(
-                      finished.map((row) => ({ mode: row.mode, lessonId: row.lesson_id })),
-                      Object.fromEntries(
-                        finished.map((row) => [
-                          `${row.mode}:${row.lesson_id}`,
-                          stats.get(row.lesson_id),
-                        ]),
-                      ),
-                    ).sentences
-                  : null,
-                words: learnedOnRoad(known, knownCoreWords(known, 0, road), topics, road),
-              }}
+              counts={counts}
               editExtras={editExtras}
             />
           }
-          wide={wide}
+          wide={wide(rolloutAccess.laptopVisual ? counts : undefined)}
         />
       );
     }

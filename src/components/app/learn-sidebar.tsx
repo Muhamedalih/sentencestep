@@ -107,6 +107,7 @@ export function LearnSidebar({
   wordsSecond = false,
   storiesFirst = false,
   phoneVisual = false,
+  laptopVisual = false,
 }: {
   isAdminUser?: boolean;
   /** Whether the Library's menu item exists for this visitor: admins, and subscribers once the "libraryGift" permission is open for them. Defaults to isAdminUser. */
@@ -141,6 +142,8 @@ export function LearnSidebar({
   storiesFirst?: boolean;
   /** The "phoneVisual" permission: below md: the bar is Home, Words, Texts, Stories and Video, with no «More» (see PhoneVisualBar). */
   phoneVisual?: boolean;
+  /** The "laptopVisual" permission: from md: up a section's pages are tabs of the top bar, so the menu has no sub-lists and no «قواعدي» (a tab of the words). */
+  laptopVisual?: boolean;
 }) {
   const pathname = usePathname();
   const { t, dir, locale } = useLocale();
@@ -208,7 +211,7 @@ export function LearnSidebar({
     { key: "home", href: "/learn", label: t.nav.home, icon: Home },
     {
       key: "stories",
-      href: storiesFirst ? "/learn/stories" : "/learn/normal",
+      href: storiesFirst || laptopVisual ? "/learn/stories" : "/learn/normal",
       label: t.nav.stories,
       icon: NotebookText,
     },
@@ -240,7 +243,7 @@ export function LearnSidebar({
       (item.key !== "passages" || passagesEnabled) &&
       (item.key !== "video" || videoEnabled) &&
       (item.key !== "word-drop" || wordDropEnabled) &&
-      (item.key !== "rules" || rulesEnabled) &&
+      (item.key !== "rules" || (rulesEnabled && !laptopVisual)) &&
       (item.key !== "words" || (wordBankEnabled && !wordsHub)),
   );
   if (wordsSecond) {
@@ -397,7 +400,8 @@ export function LearnSidebar({
       data-learn-side=""
       className={cn(
         "border-border/60 bg-background/95 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-md",
-        "md:bg-background/80 md:sticky md:top-0 md:bottom-auto md:h-svh md:w-[15.5rem] md:border-t-0 md:border-r-0",
+        "md:bg-background/80 md:sticky md:top-0 md:bottom-auto md:h-svh md:border-t-0 md:border-r-0",
+        laptopVisual ? "md:w-[220px]" : "md:w-[15.5rem]",
       )}
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
@@ -406,19 +410,27 @@ export function LearnSidebar({
           "group/bar flex items-stretch justify-around px-1 py-1.5",
           "md:h-full md:flex-col md:items-stretch md:justify-start md:gap-1 md:px-4 md:pt-6 md:pb-5",
           phoneVisual && "max-md:p-0",
+          laptopVisual && "md:gap-[3px] md:px-3.5 md:pt-0",
         )}
       >
         {phoneVisual && <PhoneVisualBar tabs={visualTabs} active={visualActive} />}
         <Link
           href="/learn"
           aria-label={t.marketing.dashboardLinkAriaLabel}
-          className="focus-visible:ring-ring mx-2 mb-9 hidden items-center rounded-lg outline-none focus-visible:ring-2 md:inline-flex"
+          className={cn(
+            "focus-visible:ring-ring hidden items-center rounded-lg outline-none focus-visible:ring-2 md:inline-flex",
+            laptopVisual ? "mx-2 h-[76px] shrink-0" : "mx-2 mb-9",
+          )}
         >
-          <Logo className="text-xl font-bold" />
+          <Logo className={cn("font-bold", laptopVisual ? "text-[19px]" : "text-xl")} />
         </Link>
         {NAV_ITEMS.flatMap((item) => {
           const Icon = item.icon;
-          const isActive = active === item.key;
+          const isActive =
+            active === item.key ||
+            (laptopVisual &&
+              ((item.key === "word-lists" && active === "rules") ||
+                (item.key === "stories" && active === "path")));
 
           // German has no videos yet: the item stays in its place, dimmed and locked, and is not a link.
           if (item.key === "video" && videoLocked) {
@@ -457,6 +469,8 @@ export function LearnSidebar({
                   ? "text-primary md:text-foreground md:bg-foreground/[0.065]"
                   : "text-muted-foreground hover:text-foreground md:hover:bg-foreground/[0.04]",
                 "has-[[data-pending]]:text-primary md:has-[[data-pending]]:bg-foreground/[0.065]",
+                laptopVisual &&
+                  "md:h-11 md:rounded-[13px] md:px-[13px] md:py-0 md:text-base md:font-semibold",
               )}
             >
               <Icon className="size-5 shrink-0 md:size-4" aria-hidden="true" />
@@ -518,7 +532,7 @@ export function LearnSidebar({
                     ]
                   : null;
 
-          if (!subItems) return [navLink];
+          if (!subItems || laptopVisual) return [navLink];
 
           return [
             navLink,

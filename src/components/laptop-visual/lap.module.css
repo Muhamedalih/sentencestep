@@ -1,0 +1,117 @@
+/* The one frame of the laptop's pages (permission laptopVisual), with the approved mock-up's values
+   (reports/site-order-2026-12-24.html, arrangement 1). The colours are the phone look's own (--pv-*). */
+.wrap {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px 36px 40px 28px;
+}
+
+/* the same frame around a page that a phone shows in its own (the words) */
+.page {
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px 16px 40px;
+}
+.road {
+  width: 100%;
+  margin: 0 auto;
+}
+@media (min-width: 768px) {
+  .page,
+  .road {
+    max-width: 1400px;
+    padding: 16px 36px 40px 28px;
+  }
+  .road {
+    padding-bottom: 16px;
+  }
+}
+@media (min-width: 768px) and (max-width: 899.98px) {
+  .page,
+  .road {
+    padding-inline: 20px;
+  }
+}
+
+/* the top bar: the section's tabs are its title */
+.bar {
+  display: flex;
+  height: 76px;
+  max-width: 1400px;
+  align-items: stretch;
+  gap: 30px;
+  margin: 0 auto;
+  padding: 0 36px 0 28px;
+}
+.line {
+  display: flex;
+  width: 100%;
+  align-items: stretch;
+  gap: 30px;
+  border-bottom: 1px solid var(--pv-ln);
+}
+.tabs {
+  display: flex;
+  gap: 30px;
+}
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--pv-dim);
+  font-size: 20px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+a.tab:hover {
+  color: var(--pv-ink);
+}
+.tab[aria-current="page"],
+.tab:has([data-pending]) {
+  color: var(--pv-ink);
+  font-weight: 800;
+}
+.tab[aria-current="page"]::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--pv-ink);
+  content: "";
+}
+.tab:focus-visible {
+  outline: 2.5px solid var(--pv-iris);
+  outline-offset: -4px;
+}
+.end {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+@media (max-width: 1199.98px) {
+  .line,
+  .tabs {
+    gap: 20px;
+  }
+  .tab {
+    font-size: 17px;
+  }
+}
+@media (max-width: 899.98px) {
+  .wrap,
+  .bar {
+    padding-inline: 20px;
+  }
+  .line,
+  .tabs {
+    gap: 14px;
+  }
+  .tab {
+    font-size: 15.5px;
+  }
+}

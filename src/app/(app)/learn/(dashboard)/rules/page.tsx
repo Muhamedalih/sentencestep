@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { LaptopSection } from "@/components/laptop-visual/section";
 import { guessHalf, PhonePage } from "@/components/phone-visual/phone-page";
 import { PhoneRules } from "@/components/phone-visual/sections/phone-rules";
 import { WideRules } from "@/components/phone-visual/sections/wide-rules";
@@ -66,13 +67,16 @@ export default async function RulesPage() {
   });
   const page = { library, locale, preview: admin, wall: features.rollouts.rulesWall };
   if (!features.rollouts.phoneVisual) return <RulesLibrary {...page} />;
+  const phone = (
+    <PhoneRules
+      {...ruleCards(library, { locale, preview: admin, nextHref: START_NEXT_RULE_HREF })}
+    />
+  );
+  if (features.rollouts.laptopVisual)
+    return <PhonePage phone={phone} wide={<LaptopSection>{phone}</LaptopSection>} />;
   return (
     <PhonePage
-      phone={
-        <PhoneRules
-          {...ruleCards(library, { locale, preview: admin, nextHref: START_NEXT_RULE_HREF })}
-        />
-      }
+      phone={phone}
       wide={(await guessHalf()) === "phone" ? <WideRules {...page} /> : <RulesLibrary {...page} />}
     />
   );

@@ -163,6 +163,7 @@ export const ROLLOUT_IDS = [
   "storiesOrder",
   "firstVisit",
   "subscribePopupV2",
+  "laptopVisual",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -2038,6 +2039,22 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "An answer in the Home box is saved like a review round's: a miss brings the word back tomorrow; a right meaning counts as remembered with help (the round also asks for the spelling), so the word comes back sooner than after a full round.",
       "Nothing new is stored: today's steps are read from the learner's own words bank.",
       "Approved mock-up: reports/site-visual-v4-2026-12-23.html.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  laptopVisual: {
+    id: "laptopVisual",
+    audience: "learner",
+    title: "Laptop: one arrangement for every section, a new Home and a calmer lesson",
+    description:
+      "From 768px up the sections take the arrangement of the phone's new look: the section's tabs stand in the top bar, then one row of levels, «Up next» across the page with one button, then four cards in a row. The rules («قواعدي») leave the side menu and become a tab of the words. Home opens on today's series across the page (its three tasks as stairs, one button), the words box across the page under it, then the same three boxes as before: the texts, the stories with their switch to the daily lessons, and the video. Inside a lesson the sentences typed so far are a quiet list on the left that can be hidden, accuracy and words per minute always stay on the screen, dictation has its own switch in plain sight, and everything else is in one settings panel of large buttons. The lesson's background, its sentence and the line under the letter are not changed.",
+    notes: [
+      "Laptops and tablets only (from 768px). Phones keep phoneVisual, which must be open to the same people, and so must wordsDesk.",
+      "The learner's numbers (stories, videos, sentences, words) move from Home to the profile, as on the phone.",
+      "The words road keeps its own page (the map and today's plan); only its head changes. Word Drop stays in the side menu.",
+      "The Admin's page for arranging and removing videos stays at /learn/video?manage=1, linked at the foot of the video page.",
+      "Nothing new is stored, except whether the list of typed sentences is hidden, in the browser, as before.",
+      "Approved mock-ups: reports/site-order-2026-12-24.html (arrangement 1) and reports/site-order-v2-2026-12-24.html (Home 1, lesson أ, settings 1).",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

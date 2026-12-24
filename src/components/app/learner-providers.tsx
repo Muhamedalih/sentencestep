@@ -134,7 +134,9 @@ export async function LearnerProviders({
       {/* After GoldStarsStyle: the spark identity's pink accent and logo. */}
       {features.rollouts.sparkIdentity && <SparkStyle />}
       {/* The phone look of the 2026-12-23 mock-up: Cairo for Arabic text, and two text-direction fixes. */}
-      {features.rollouts.phoneVisual && <PhoneVisualStyle />}
+      {features.rollouts.phoneVisual && (
+        <PhoneVisualStyle laptop={features.rollouts.laptopVisual} />
+      )}
       <AuthUserProvider
         userId={user?.id ?? null}
         coreLevel={user?.coreLevel ?? null}

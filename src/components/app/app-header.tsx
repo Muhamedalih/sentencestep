@@ -11,6 +11,8 @@ import { PHONE_BAR } from "@/components/app/phone-bar/strings";
 import { LanguageSwitcher } from "@/components/app/language-switcher";
 import { LearnLanguageChip } from "@/components/app/learn-language-chip";
 import type { TargetLanguage } from "@/lib/learn-language";
+import { LaptopHeadPlace, LaptopHeadTabs } from "@/components/laptop-visual/head-tabs";
+import lap from "@/components/laptop-visual/lap.module.css";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -35,6 +37,7 @@ export function AppHeader({
   savedDue,
   learnLanguage,
   streak = null,
+  seriesSection = false,
 }: {
   user: CurrentUser | null;
   /** The learning-language chip (permission germanTrack, Admins): the current language, or undefined for no chip. */
@@ -43,6 +46,8 @@ export function AppHeader({
   savedDue?: number;
   /** The streak row, read only when the phone bar (permission phoneProfileBar) is open to this learner. */
   streak?: StreakState | null;
+  /** The texts have their series half (see viewerHasSeriesSection): a tab of the laptop's bar (permission laptopVisual). */
+  seriesSection?: boolean;
 }) {
   const { t } = useLocale();
   const features = useFeatures();
@@ -56,6 +61,8 @@ export function AppHeader({
   const searchParams = useSearchParams();
   const menuPage =
     features.rollouts.profileV2 && pathname === "/learn/settings" && searchParams.has("tab");
+  // Permission laptopVisual: from md: up the section's own tabs stand on the left of this bar.
+  const laptop = features.rollouts.laptopVisual;
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -134,6 +141,7 @@ export function AppHeader({
       className={cn(
         "bg-background sticky top-0 z-50 transition-shadow duration-200",
         scrolled && "shadow-sm shadow-black/5",
+        laptop && "md:shadow-none",
       )}
     >
       {/* The phone look: the softer dark grey of the reference app on every page below md, for a visitor without an account too. */}
@@ -163,6 +171,7 @@ export function AppHeader({
         className={cn(
           "grid h-16 grid-cols-[auto_1fr_auto] items-center gap-2 px-3 sm:gap-4 sm:px-6 md:h-[4.75rem] md:px-12",
           phoneBar && "max-md:hidden",
+          laptop && "md:hidden",
         )}
       >
         <Link
@@ -212,6 +221,18 @@ export function AppHeader({
           </Button>
         </div>
       </div>
+
+      {laptop && (
+        <div className={cn(lap.bar, "max-md:hidden")}>
+          <div className={lap.line}>
+            <LaptopHeadTabs signedIn={Boolean(user)} series={seriesSection} />
+            <div className={lap.end}>
+              <LaptopHeadPlace />
+              {utilityCluster}
+            </div>
+          </div>
+        </div>
+      )}
 
       {menuOpen && !phoneBar && (
         <div
