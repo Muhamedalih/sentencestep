@@ -762,8 +762,8 @@ export function DictationSentence({
       reducedMotion={reducedMotion}
       textClassName={cn(
         TEXT_SIZE[mode],
-        phoneLesson && phoneStyles.hiddenWords,
-        phoneLesson && mode === "stories" && phoneStyles.serif,
+        phoneLesson?.phone && phoneStyles.hiddenWords,
+        phoneLesson?.phone && mode === "stories" && phoneStyles.serif,
       )}
       textStyle={textStyle}
       rejection={letterMode ? rejection : null}
@@ -1156,7 +1156,7 @@ export function DictationSentence({
           storyTimeRemainingLabel={storyTimeRemainingLabel}
           onGoBack={onGoBack}
           onGoForward={onGoForward}
-          className={phoneLesson ? (phoneLesson.laptop ? "hidden" : "max-md:hidden") : undefined}
+          className={cn(phoneLesson?.phone && "max-md:hidden", phoneLesson?.laptop && "md:hidden")}
         />
       )}
       <ToolsRow tag={streakChip}>{audioControls}</ToolsRow>

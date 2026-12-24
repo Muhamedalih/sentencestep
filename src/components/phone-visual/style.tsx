@@ -76,10 +76,11 @@ const tokens = (colors: Record<string, string>) =>
     .join(";");
 
 // `html:root`, because globals.css sets both on `:root`, which a plain `html` does not beat.
-const cairoRule = [
-  `html:root{--font-sans:var(--font-inter),${cairo.style.fontFamily},ui-sans-serif,system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",sans-serif;`,
-  `--font-arabic:var(--font-inter),${cairo.style.fontFamily},"Noto Sans Arabic","Segoe UI",ui-sans-serif,system-ui,Tahoma,Arial,sans-serif}`,
+const cairoVars = [
+  `--font-sans:var(--font-inter),${cairo.style.fontFamily},ui-sans-serif,system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",sans-serif;`,
+  `--font-arabic:var(--font-inter),${cairo.style.fontFamily},"Noto Sans Arabic","Segoe UI",ui-sans-serif,system-ui,Tahoma,Arial,sans-serif`,
 ].join("");
+const cairoRule = `html:root{${cairoVars}}`;
 
 const css = [
   `[data-own-dir]{unicode-bidi:plaintext;text-align:left}`,
@@ -98,4 +99,21 @@ const laptopCss = `@media (min-width:768px){${cairoRule}html:root,html.dark{--pv
 
 export function PhoneVisualStyle({ laptop = false }: { laptop?: boolean }) {
   return <style>{laptop ? css + laptopCss : css}</style>;
+}
+
+/**
+ * Permission storyLessonLaptop: a story's lesson from 768px up, for whoever does not have the rest of the
+ * new look. The same colours, Arabic letters, full stop on the right side and pink line under the letter
+ * (SparkStyle's, inside a lesson), kept inside that one screen: nothing outside `[data-laptop-lesson]` changes.
+ */
+const storyLessonCss = [
+  `@media (min-width:768px){`,
+  `[data-laptop-lesson]{${tokens(LIGHT)};${cairoVars};--lesson-underline:${LIGHT.spark};font-family:var(--font-sans)}`,
+  `html.dark [data-laptop-lesson]{${tokens({ ...DARK, bg: "var(--background)" })}}`,
+  `[data-laptop-lesson] [data-own-dir]{unicode-bidi:plaintext;text-align:left}`,
+  `}`,
+].join("");
+
+export function StoryLessonLaptopStyle() {
+  return <style>{storyLessonCss}</style>;
 }

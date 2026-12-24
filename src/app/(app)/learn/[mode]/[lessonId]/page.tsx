@@ -484,6 +484,11 @@ export default async function LessonPage({
           firstSentenceWordAudio={firstSentenceWordAudio}
           wordQuiz={wordQuiz}
           canReport={Boolean(user?.email)}
+          coverTitle={
+            mode === "stories" && unit.id.startsWith("de-")
+              ? lessonNav.find((lesson) => lesson.id === unit.id.slice(3))?.title
+              : undefined
+          }
           openerVariant={opener ? (opener.sentences ? "short" : "classic") : undefined}
           openerSkip={opener?.skip === true || germanOpenerSkip}
           // Today's taste story: its completion offers the full plan at 90% or more (see lib/hybrid).

@@ -28,7 +28,9 @@ export function ToolsRow({
           "relative mb-4 flex items-center justify-end gap-2",
           className,
           lesson && (lesson.laptop ? "empty:hidden" : "max-md:empty:hidden"),
-          lesson && !inBar && "max-md:hidden",
+          lesson?.phone && !inBar && "max-md:hidden",
+          // Until its place in the line on top is there: the sentence does not jump when it moves.
+          lesson?.laptop && !inBar && "md:hidden",
         )}
       >
         {tag}

@@ -190,6 +190,7 @@ export function LessonSession({
   openerScene = null,
   startTapped = false,
   canReport = false,
+  coverTitle,
 }: {
   unit: Lesson;
   nextLesson?: NextLessonRef;
@@ -221,6 +222,8 @@ export function LessonSession({
   startTapped?: boolean;
   /** This learner may report a problem from the lesson: on the phone's own row of tools (permission phoneVisual) the button stands there. */
   canReport?: boolean;
+  /** A German story wears its English twin's drawing, which is kept under the English title. */
+  coverTitle?: string;
 }) {
   // Never true in previewMode: an admin previewing content has no
   // "get started" flow underway, so the real dashboard pitch would be a
@@ -1031,8 +1034,18 @@ export function LessonSession({
   const phoneScrollRef = useRef<HTMLDivElement>(null);
   const [phoneToolsSlot, setPhoneToolsSlot] = useState<HTMLElement | null>(null);
   // Permission laptopVisual, from md: up: one line above the sentence too, the sentences already typed as a
-  // quiet list at the left, the two numbers always in view and one window of settings.
-  const laptopLook = phoneLook && features.rollouts.laptopVisual;
+  // quiet list at the left, the two numbers always in view and one window of settings. Permission
+  // storyLessonLaptop opens the same to a story alone: a phone then keeps the lesson it had, so every part
+  // this look replaces is hidden from md: up only.
+  const laptopLook =
+    (phoneLook && features.rollouts.laptopVisual) ||
+    (features.rollouts.storyLessonLaptop &&
+      unit.mode === "stories" &&
+      !isComplete &&
+      !previewMode &&
+      !showsSkipButton &&
+      !openerScene &&
+      Boolean(sentence));
   const laptopHeadRef = useRef<PhoneLessonHeadHandle>(null);
   const [laptopToolsSlot, setLaptopToolsSlot] = useState<HTMLElement | null>(null);
   // Shown in the first paint, as the server drew it; then as the learner left it in the last lesson, or hidden
@@ -1046,8 +1059,9 @@ export function LessonSession({
   const pastHidden = storyPanelPref ?? (pastReady && stacksAboveSentence);
   const phoneLesson = useMemo(
     () =>
-      phoneLook
+      phoneLook || laptopLook
         ? {
+            phone: phoneLook,
             slot: wide ? (laptopLook ? laptopToolsSlot : null) : phoneToolsSlot,
             wide,
             laptop: laptopLook
@@ -1065,7 +1079,7 @@ export function LessonSession({
             onShare: (share: number) => {
               phoneHeadRef.current?.setShare(share);
               laptopHeadRef.current?.setShare(share);
-              keepWordInView(phoneScrollRef.current);
+              if (phoneLook || wide) keepWordInView(phoneScrollRef.current);
             },
           }
         : null,
@@ -1208,7 +1222,7 @@ export function LessonSession({
             openerScene && "relative z-10",
             showsPlainCompletion && "bg-black text-white",
             phoneBar && "max-md:hidden",
-            laptopLook && "hidden",
+            laptopLook && "md:hidden",
           )}
         >
           <Logo size="sm" />
@@ -1240,9 +1254,12 @@ export function LessonSession({
             title={unit.title}
             sub={unit.supportTitle}
             cover={
-              unit.mode === "stories" ? (
-                <StoryCover title={unit.title} level={unit.level} />
-              ) : undefined
+              unit.mode !== "stories" ? undefined : phoneLook || wide ? (
+                <StoryCover title={coverTitle ?? unit.title} level={unit.level} />
+              ) : (
+                // Its frame alone: a phone does not load the drawings for a line it never shows.
+                <span />
+              )
             }
             index={Math.min(sentenceIndex, total - 1)}
             total={total}
@@ -1540,7 +1557,7 @@ export function LessonSession({
                   : undefined
             }
           >
-            {laptopLook ? (
+            {laptopLook && (
               <LaptopLessonPast
                 sentences={previousSentences}
                 picture={
@@ -1558,11 +1575,13 @@ export function LessonSession({
                 onToggle={() => phoneLesson?.laptop?.past.onToggle()}
                 voiceId={resolvedVoiceId}
               />
-            ) : unit.mode === "stories" ? (
+            )}
+            {laptopLook && (phoneLook || wide) ? null : unit.mode === "stories" ? (
               <StoryPreviousSentences
                 className={cn(
                   "[html[data-keyboard]_&]:max-lg:hidden",
                   phoneLook && "max-md:hidden",
+                  laptopLook && "md:hidden",
                 )}
                 sentences={previousSentences}
                 resolvedVoiceId={resolvedVoiceId}
@@ -1766,7 +1785,8 @@ export function LessonSession({
                         className={cn(
                           "compact-hide mb-1.5 text-center text-base font-semibold tracking-wide text-balance text-[var(--lesson-title)] sm:text-lg",
                           phoneBar && "max-md:hidden",
-                          (openerScene || laptopLook) && "hidden",
+                          openerScene && "hidden",
+                          laptopLook && "md:hidden",
                         )}
                       >
                         {unit.title}
@@ -1818,9 +1838,10 @@ export function LessonSession({
                       (alongside the story label/reading time/sound button)
                       instead of duplicating it up here — this bar is all
                       that's left of the original counter row for that mode. */}
-                        {!laptopLook && (
-                          <Progress value={(sentenceIndex / total) * 100} className="h-1" />
-                        )}
+                        <Progress
+                          value={(sentenceIndex / total) * 100}
+                          className={cn("h-1", laptopLook && "md:hidden")}
+                        />
                         {dictationAvailable && (
                           // Under the progress bar, big and labelled as a switch:
                           // Dictation is a different way to play the lesson, so it
@@ -1894,7 +1915,7 @@ export function LessonSession({
                           sub={unit.supportTitle}
                           picture={
                             unit.mode === "stories" ? (
-                              <StoryCover title={unit.title} level={unit.level} />
+                              <StoryCover title={coverTitle ?? unit.title} level={unit.level} />
                             ) : (
                               <LessonIllustration
                                 mode={unit.mode}

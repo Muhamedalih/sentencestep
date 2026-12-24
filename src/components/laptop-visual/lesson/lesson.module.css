@@ -13,6 +13,13 @@
   padding: 0 32px 0 26px;
   color: var(--pv-ink);
 }
+/* a tablet or a small window: the story's name needs the room more than the line does */
+@media (max-width: 1100px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 26vw) max-content;
+    gap: 22px;
+  }
+}
 .start,
 .end {
   display: flex;

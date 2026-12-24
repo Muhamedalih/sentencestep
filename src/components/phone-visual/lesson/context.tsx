@@ -14,9 +14,11 @@ export interface LaptopLesson {
  * which leaves every other lesson screen as it was.
  */
 export interface PhoneLesson {
+  /** False where only the laptop's lesson is open (permission storyLessonLaptop): below md: nothing changes then. */
+  phone: boolean;
   /** The tools row on a phone; with permission laptopVisual, a wider screen's line above the sentence. Else null, as before the page is ready. */
   slot: HTMLElement | null;
-  /** Permission laptopVisual: what a wider screen's lesson looks like there. Null without it, and on a phone's screen it changes nothing. */
+  /** Permission laptopVisual, or storyLessonLaptop in a story: what a wider screen's lesson looks like there. Null without it, and on a phone's screen it changes nothing. */
   laptop: LaptopLesson | null;
   /** The slot is the wider screen's. */
   wide: boolean;
