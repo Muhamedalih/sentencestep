@@ -1,5 +1,4 @@
 import { createClient } from "@/lib/supabase/server";
-import { createServiceRoleClient, isServiceRoleConfigured } from "@/lib/supabase/service-role";
 import { getTranslations } from "@/lib/admin/translations";
 import type { ContentStatus } from "@/lib/admin/validation";
 import type { LearningMode, PreviewSentence } from "@/types/content";
@@ -395,88 +394,4 @@ export async function getNormalCurriculumForRecycling(): Promise<CurriculumLesso
  */
 export async function getStoriesCurriculumForAdvisory(): Promise<CurriculumLessonRow[]> {
   return getCurriculumRowsForMode("stories");
-}
-
-export interface AdminDashboardStats {
-  totalByMode: Record<LearningMode, number>;
-  freeCount: number;
-  premiumCount: number;
-  userCount: number | null;
-  recent: AdminLessonSummary[];
-}
-
-/**
- * The real total registered-user count, independent of the calling admin
- * session's own RLS visibility — see createServiceRoleClient's doc comment
- * for why the RLS-scoped query alone can't be trusted here. Falls back to
- * the RLS-scoped count (today's behavior) when no service-role key is
- * configured, rather than failing the whole dashboard.
- */
-async function fetchRegisteredUserCount(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-): Promise<number | null> {
-  if (isServiceRoleConfigured()) {
-    const { count, error } = await createServiceRoleClient()
-      .from("profiles")
-      .select("id", { count: "exact", head: true });
-    if (!error) return count ?? null;
-  }
-  const { count, error } = await supabase
-    .from("profiles")
-    .select("id", { count: "exact", head: true });
-  return error ? null : (count ?? null);
-}
-
-export async function getDashboardStats(): Promise<AdminDashboardStats> {
-  const supabase = await createClient();
-
-  const [
-    { data: lessons, error: lessonsError },
-    userCount,
-    { data: recentRows, error: recentError },
-  ] = await Promise.all([
-    supabase.from("lessons").select("mode, is_free"),
-    fetchRegisteredUserCount(supabase),
-    supabase.from("lessons").select("*").order("created_at", { ascending: false }).limit(5),
-  ]);
-  if (lessonsError) throw lessonsError;
-  if (recentError) throw recentError;
-
-  const totalByMode: Record<LearningMode, number> = { normal: 0, stories: 0, conversation: 0 };
-  let freeCount = 0;
-  let premiumCount = 0;
-  for (const lesson of lessons ?? []) {
-    totalByMode[lesson.mode] += 1;
-    if (lesson.is_free) freeCount += 1;
-    else premiumCount += 1;
-  }
-
-  const levelIds = (recentRows ?? []).map((row) => row.level_id);
-  const { data: levels, error: levelsError } =
-    levelIds.length > 0
-      ? await supabase.from("levels").select("id, index").in("id", levelIds)
-      : { data: [], error: null };
-  if (levelsError) throw levelsError;
-  const levelIndexById = new Map((levels ?? []).map((level) => [level.id, level.index]));
-
-  const recent: AdminLessonSummary[] = (recentRows ?? []).map((row) => ({
-    id: row.id,
-    mode: row.mode,
-    title: row.title,
-    titleAr: row.title_ar,
-    level: levelIndexById.get(row.level_id) ?? 0,
-    isFree: row.is_free,
-    status: row.status,
-    orderIndex: row.order_index,
-    createdAt: row.created_at,
-    sentenceCount: 0,
-  }));
-
-  return {
-    totalByMode,
-    freeCount,
-    premiumCount,
-    userCount,
-    recent,
-  };
 }

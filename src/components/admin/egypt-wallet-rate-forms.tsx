@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { answerAr } from "@/lib/admin/arabic";
 import type { ActionResult } from "@/lib/admin/content-actions";
 import {
   refreshEgyptRate,
@@ -16,11 +17,12 @@ function Message({ state }: { state: ActionResult | null }) {
   if (state?.error) {
     return (
       <p role="alert" className="text-danger max-w-xs text-xs">
-        {state.error}
+        {answerAr(state.error)}
       </p>
     );
   }
-  if (state?.success) return <p className="text-success max-w-xs text-xs">{state.success}</p>;
+  if (state?.success)
+    return <p className="text-success max-w-xs text-xs">{answerAr(state.success)}</p>;
   return null;
 }
 
@@ -45,7 +47,7 @@ function OneButton({
       }}
     >
       <Button type="submit" size="sm" variant={variant} disabled={pending}>
-        {pending ? "Working…" : label}
+        {pending ? "لحظة…" : label}
       </Button>
       <Message state={state} />
     </form>
@@ -53,16 +55,16 @@ function OneButton({
 }
 
 export function RefreshRateButton() {
-  return <OneButton action={refreshEgyptRate} label="Refresh now" />;
+  return <OneButton action={refreshEgyptRate} label="حدّث الآن" />;
 }
 
 export function AutomaticRateButton() {
   return (
     <OneButton
       action={resumeAutomaticEgyptRate}
-      label="Switch back to automatic"
+      label="ارجع إلى التلقائي"
       variant="default"
-      confirmText="Give the rate back to the daily automatic update and read it now?"
+      confirmText="إرجاع السعر إلى التحديث اليومي وقراءته الآن؟"
     />
   );
 }
@@ -75,11 +77,7 @@ export function SetRateForm({ current }: { current: number }) {
       action={formAction}
       className="flex flex-col gap-1"
       onSubmit={(event) => {
-        if (
-          !window.confirm(
-            "Use this rate for every new Vodafone Cash order until you switch back to automatic?",
-          )
-        ) {
+        if (!window.confirm("استعمال هذا السعر لكل طلب جديد إلى أن ترجع إلى التلقائي؟")) {
           event.preventDefault();
         }
       }}
@@ -91,11 +89,11 @@ export function SetRateForm({ current }: { current: number }) {
           inputMode="decimal"
           dir="ltr"
           defaultValue={String(current)}
-          aria-label="EGP per USD"
+          aria-label="جنيه لكل دولار"
           className="border-border bg-background h-9 w-28 rounded-lg border px-3 text-sm tabular-nums"
         />
         <Button type="submit" size="sm" variant="outline" disabled={pending}>
-          {pending ? "Saving…" : "Set by hand"}
+          {pending ? "جارٍ الحفظ…" : "اكتبه بيدك"}
         </Button>
       </div>
       <Message state={state} />

@@ -1,54 +1,50 @@
 import type { Metadata } from "next";
 
-import { CancelPremiumForm } from "@/components/admin/cancel-premium-form";
-import { GrantPremiumForm } from "@/components/admin/grant-premium-form";
+import { CancelPanel } from "@/components/admin/console/cancel-panel";
+import { GrantPanel } from "@/components/admin/console/grant-panel";
+import {
+  MUTED,
+  Page,
+  Pair,
+  Panel,
+  PanelHead,
+  ROW,
+  ROW_NAME,
+  Tag,
+} from "@/components/admin/console/ui";
 import { NotConfiguredNotice } from "@/components/admin/not-configured-notice";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { agoAr, daysAr } from "@/lib/admin/arabic";
+import { listRecentGrants } from "@/lib/admin/home-queries";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
-export const metadata: Metadata = {
-  title: "Give Premium",
-};
+export const metadata: Metadata = { title: "البريميوم" };
 
-export default function AdminPremiumPage() {
+const SHOWN_GRANTS = 10;
+
+export default async function AdminPremiumPage() {
   if (!isSupabaseConfigured()) return <NotConfiguredNotice />;
+  const grants = await listRecentGrants(SHOWN_GRANTS);
+  const now = Date.now();
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-3xl font-semibold tracking-tight">Give Premium</h1>
-        <p className="text-muted-foreground mt-1">
-          Add free Premium days to any account, whether or not they have ever subscribed. Use it to
-          make up for a failed payment or as a gift.
-        </p>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Add days</CardTitle>
-          <CardDescription>
-            Days are added on top of any Premium the account still has; otherwise they start now.
-            The account must already exist, so someone who has not signed up yet needs to do that
-            first. Every grant is recorded in the Audit log.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <GrantPremiumForm />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Cancel Premium</CardTitle>
-          <CardDescription>
-            Ends the account&apos;s Premium right away and puts it back on the free plan. Recorded
-            in the Audit log. To undo it, give days again above.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <CancelPremiumForm />
-        </CardContent>
-      </Card>
-    </div>
+    <Page title="البريميوم">
+      <GrantPanel />
+      <Pair>
+        <Panel>
+          <PanelHead title="آخر ما أعطيته" />
+          {grants.length === 0 && <p className={MUTED}>لم تعطِ أحدًا بعد.</p>}
+          {grants.map((grant) => (
+            <div key={grant.id} className={ROW}>
+              <div className="min-w-0 flex-1">
+                <div className={ROW_NAME}>{grant.email}</div>
+                <p className={MUTED}>{agoAr(grant.at, now)}</p>
+              </div>
+              <Tag>{daysAr(grant.days)}</Tag>
+            </div>
+          ))}
+        </Panel>
+        <CancelPanel />
+      </Pair>
+    </Page>
   );
 }

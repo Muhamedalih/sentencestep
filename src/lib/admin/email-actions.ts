@@ -218,3 +218,50 @@ export async function replyToAppRating(
   revalidatePath("/admin/ratings");
   return { success: `Reply sent to ${rating.contact_email}.` };
 }
+
+/**
+ * Replies by email to whoever sent a suggestion. The recipient is read from the row on the server, never
+ * taken from the client. A successful reply marks the suggestion "read" (best-effort, as above).
+ */
+export async function replyToSuggestion(
+  suggestionId: string,
+  subject: string,
+  message: string,
+): Promise<AdminEmailActionResult> {
+  const forbidden = await requireAdmin();
+  if (forbidden) return { error: forbidden };
+
+  const validation = validateAdminEmailInput({ subject, message });
+  if (!validation.ok) return { error: validation.error };
+
+  const supabase = await createClient();
+  const { data: suggestion, error } = await supabase
+    .from("feature_suggestions")
+    .select("user_email, status")
+    .eq("id", suggestionId)
+    .maybeSingle();
+  if (error || !suggestion) return { error: "Couldn't load this message. Please try again." };
+
+  const sent = await deliver(
+    suggestion.user_email,
+    validation.value.subject,
+    validation.value.message,
+  );
+  if ("error" in sent) return { error: sent.error };
+
+  if (suggestion.status === "new") {
+    const { error: statusError } = await supabase
+      .from("feature_suggestions")
+      .update({ status: "read" })
+      .eq("id", suggestionId);
+    if (statusError) console.error("[admin-email] couldn't mark suggestion read", statusError);
+  }
+
+  void logAdminAction("suggestion.replied", "feature_suggestion", suggestionId, {
+    recipient: suggestion.user_email,
+    subject: validation.value.subject,
+    providerMessageId: sent.messageId,
+  });
+  revalidatePath("/admin/suggestions");
+  return { success: `Reply sent to ${suggestion.user_email}.` };
+}

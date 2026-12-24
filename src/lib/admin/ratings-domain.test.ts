@@ -10,30 +10,30 @@ import {
   summarizeDistribution,
 } from "./ratings-domain";
 
-test("no query string means the default view: the app's ratings, active, every star, everyone, page 1", () => {
+test("no query string means the default view: every source, with a comment, active, every star, everyone, page 1", () => {
   assert.deepEqual(parseRatingsFilter({}), {
-    source: "app",
+    source: "all",
     section: "all",
     view: "active",
     stars: null,
     userType: null,
     language: null,
-    commentOnly: false,
+    commentOnly: true,
     page: 1,
   });
 });
 
 test("each filter is read from its query parameter", () => {
   assert.deepEqual(
-    parseRatingsFilter({ view: "public", stars: "4", type: "guest", comments: "1", page: "3" }),
+    parseRatingsFilter({ view: "public", stars: "4", type: "guest", comments: "all", page: "3" }),
     {
-      source: "app",
+      source: "all",
       section: "all",
       view: "public",
       stars: 4,
       userType: "guest",
       language: null,
-      commentOnly: true,
+      commentOnly: false,
       page: 3,
     },
   );
@@ -48,17 +48,17 @@ test("nonsense in the query string falls back to the default instead of failing"
     view: "everything",
     stars: "9",
     type: "robot",
-    comments: "yes",
+    comments: "maybe",
     page: "-2",
   });
   assert.deepEqual(filter, {
-    source: "app",
+    source: "all",
     section: "all",
     view: "active",
     stars: null,
     userType: null,
     language: null,
-    commentOnly: false,
+    commentOnly: true,
     page: 1,
   });
   assert.equal(parseRatingsFilter({ stars: "2.5" }).stars, null);
@@ -84,7 +84,7 @@ test("the filter round-trips through its query-string form, leaving defaults out
     view: "archived",
     stars: "1",
     type: "member",
-    comments: "1",
+    comments: "all",
   });
   assert.deepEqual(ratingsFilterParams(filter), {
     source: "passages",
@@ -93,7 +93,7 @@ test("the filter round-trips through its query-string form, leaving defaults out
     stars: "1",
     type: "member",
     lang: undefined,
-    comments: "1",
+    comments: "all",
   });
 });
 
@@ -144,14 +144,21 @@ test("the word rounds' ratings have their own source too, and it is read for no 
 });
 
 test("a section is a closer look at the app's ratings: read for the app source only, and kept out of the link when it is every section", () => {
-  assert.equal(parseRatingsFilter({ section: "stories" }).section, "stories");
-  assert.equal(parseRatingsFilter({ section: "normal" }).section, "normal");
-  assert.equal(parseRatingsFilter({ section: "settings" }).section, "settings");
-  assert.equal(parseRatingsFilter({ section: "everything" }).section, "all");
+  assert.equal(parseRatingsFilter({ source: "app", section: "stories" }).section, "stories");
+  assert.equal(parseRatingsFilter({ source: "app", section: "normal" }).section, "normal");
+  assert.equal(parseRatingsFilter({ source: "app", section: "settings" }).section, "settings");
+  assert.equal(parseRatingsFilter({ source: "app", section: "everything" }).section, "all");
+  assert.equal(parseRatingsFilter({ section: "stories" }).section, "all");
   assert.equal(parseRatingsFilter({ source: "video", section: "stories" }).section, "all");
   assert.equal(parseRatingsFilter({ source: "words", section: "normal" }).section, "all");
-  assert.equal(ratingsFilterParams(parseRatingsFilter({ section: "stories" })).section, "stories");
-  assert.equal(ratingsFilterParams(parseRatingsFilter({ section: "all" })).section, undefined);
+  assert.equal(
+    ratingsFilterParams(parseRatingsFilter({ source: "app", section: "stories" })).section,
+    "stories",
+  );
+  assert.equal(
+    ratingsFilterParams(parseRatingsFilter({ source: "app", section: "all" })).section,
+    undefined,
+  );
 });
 
 test("the language is read from the lang parameter, kept in the link and left out when it is both", () => {

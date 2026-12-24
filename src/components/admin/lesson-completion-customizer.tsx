@@ -531,7 +531,7 @@ export function LessonCompletionCustomizer({ initial }: { initial: LessonComplet
       </Card>
 
       {/* Save / reset */}
-      <div className="bg-background sticky bottom-4 flex items-center gap-3 rounded-xl border p-4 shadow-lg">
+      <div className="bg-background sticky bottom-[calc(var(--admin-bar,0px)+1rem)] flex items-center gap-3 rounded-xl border p-4 shadow-lg">
         <Button type="button" onClick={handleSave} disabled={isPending}>
           {isPending ? "Saving…" : "Save changes"}
         </Button>

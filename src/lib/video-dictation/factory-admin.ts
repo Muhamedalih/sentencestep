@@ -73,3 +73,28 @@ export async function readFactoryState(): Promise<FactoryState> {
     })),
   };
 }
+
+export interface FactoryHeadline {
+  id: string;
+  title: string;
+  status: FactoryItem["status"];
+}
+
+/** The one video Home shows: the newest that is ready to check, else the newest of all. Titles only, not the lessons. */
+export async function readFactoryHeadline(): Promise<FactoryHeadline | null> {
+  const { data, error } = await createServiceRoleClient()
+    .from("video_factory")
+    // The generated types cannot follow a path inside the lesson's JSON, so its shape is stated below.
+    .select("id, youtube_id, status, title:lesson->>title" as "*")
+    .order("created_at", { ascending: false })
+    .limit(60);
+  if (error) throw error;
+  const rows = (data ?? []) as unknown as {
+    id: string;
+    youtube_id: string;
+    status: FactoryItem["status"];
+    title: string | null;
+  }[];
+  const row = rows.find((item) => item.status === "ready") ?? rows[0];
+  return row ? { id: row.id, title: row.title ?? row.youtube_id, status: row.status } : null;
+}

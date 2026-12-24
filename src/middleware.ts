@@ -501,6 +501,7 @@ const ADMIN_ONLY_SEGMENTS = [
   "egypt-wallet",
   "premium",
   "premium-strip",
+  "subscribe-window",
   "inbox",
   "audit-log",
   "users",

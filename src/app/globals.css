@@ -1929,3 +1929,17 @@ html.dark body:has(.lesson-shell.video-look) {
     transition: none;
   }
 }
+
+/* The admin console (components/admin/console): Arabic lines keep their own direction and sit on the left, as the site's frame does. In a layer, so a text-center utility still wins. */
+@layer components {
+  .adm :is(h1, h2, h3, p, label, summary, small, th, button span, a span, .rt) {
+    unicode-bidi: plaintext;
+    text-align: left;
+  }
+  .adm .adm-msg {
+    unicode-bidi: plaintext;
+    text-align: start;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

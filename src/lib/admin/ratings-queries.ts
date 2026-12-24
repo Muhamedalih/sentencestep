@@ -23,7 +23,7 @@ import { createClient } from "@/lib/supabase/server";
 /** The sections whose ratings are listed on their own tab, so the App tab leaves them out. */
 const APP_EXCLUDED_MODES = `(${PASSAGES_RATING_MODE},${VIDEO_RATING_MODE},${WORDS_RATING_MODE})`;
 
-function sourceMode(source: Exclude<RatingsSource, "app">): string {
+function sourceMode(source: Exclude<RatingsSource, "app" | "all">): string {
   return source === "video"
     ? VIDEO_RATING_MODE
     : source === "words" || source === "rounds"
@@ -50,7 +50,8 @@ const NOT_ROUNDS_IDS = `(${ROUNDS_IDS.join(",")})`;
 /** The series' ratings share the mode "passages": the prefix of the lesson id tells the two tabs apart. */
 const SERIES_IDS = `${SERIES_RATING_PREFIX}%`;
 
-type ModeScope = { only: string; rounds?: boolean; series?: boolean } | { except: string };
+type ModeScope =
+  { only: string; rounds?: boolean; series?: boolean } | { except: string } | { everything: true };
 
 /**
  * Which `mode`s a tab shows: one mode (a section's own tab, or one section of the app: the rating pop-up
@@ -59,6 +60,7 @@ type ModeScope = { only: string; rounds?: boolean; series?: boolean } | { except
  * site's average is made of).
  */
 function modeScope(source: RatingsSource, section: RatingsSection): ModeScope {
+  if (source === "all") return { everything: true };
   if (source === "rounds") return { only: sourceMode(source), rounds: true };
   if (source === "words") return { only: sourceMode(source), rounds: false };
   if (source === "passages") return { only: sourceMode(source), series: false };
@@ -108,7 +110,7 @@ export async function listAppRatings(
     if (scope.rounds === false) query = query.not("lesson_id", "in", NOT_ROUNDS_IDS);
     if (scope.series === true) query = query.like("lesson_id", SERIES_IDS);
     if (scope.series === false) query = query.not("lesson_id", "like", SERIES_IDS);
-  } else {
+  } else if ("except" in scope) {
     query = query.not("mode", "in", scope.except);
   }
   if (filter.view === "archived") query = query.eq("status", "archived");
@@ -172,7 +174,7 @@ export async function getAppRatingsOverview(
       if (scope.rounds === false) query = query.not("lesson_id", "in", NOT_ROUNDS_IDS);
       if (scope.series === true) query = query.like("lesson_id", SERIES_IDS);
       if (scope.series === false) query = query.not("lesson_id", "like", SERIES_IDS);
-    } else {
+    } else if ("except" in scope) {
       query = query.not("mode", "in", scope.except);
     }
     return inLanguage(query, language);
@@ -193,7 +195,8 @@ export async function getAppRatingsOverview(
     source === "video"
       ? supabase.rpc("video_rating_distribution")
       : // The database's passages function would count the series' ratings too, so both are read here.
-        source === "passages" ||
+        source === "all" ||
+          source === "passages" ||
           source === "series" ||
           source === "words" ||
           source === "rounds" ||
@@ -219,39 +222,15 @@ export async function getAppRatingsOverview(
   };
 }
 
-/** How many ratings nobody has opened yet on each tab of Admin > Ratings. */
-export async function countNewRatingsBySource(
-  language: RatingsLanguage | null = null,
-): Promise<Record<RatingsSource, number>> {
+/** How many ratings nobody has opened yet, from every source, with a comment or without: what "mark all" marks. */
+export async function countUnreadRatings(): Promise<number> {
   const supabase = await createClient();
-  const unread = () =>
-    inLanguage(
-      supabase.from("app_ratings").select("id", { count: "exact", head: true }).eq("status", "new"),
-      language,
-    );
-
-  const [passages, series, video, words, rounds, app] = await Promise.all([
-    unread().eq("mode", PASSAGES_RATING_MODE).not("lesson_id", "like", SERIES_IDS),
-    unread().eq("mode", PASSAGES_RATING_MODE).like("lesson_id", SERIES_IDS),
-    unread().eq("mode", VIDEO_RATING_MODE),
-    unread().eq("mode", WORDS_RATING_MODE).not("lesson_id", "in", NOT_ROUNDS_IDS),
-    unread().eq("mode", WORDS_RATING_MODE).in("lesson_id", ROUNDS_IDS),
-    unread().not("mode", "in", APP_EXCLUDED_MODES),
-  ]);
-  if (passages.error) throw passages.error;
-  if (series.error) throw series.error;
-  if (video.error) throw video.error;
-  if (words.error) throw words.error;
-  if (rounds.error) throw rounds.error;
-  if (app.error) throw app.error;
-  return {
-    app: app.count ?? 0,
-    passages: passages.count ?? 0,
-    series: series.count ?? 0,
-    video: video.count ?? 0,
-    words: words.count ?? 0,
-    rounds: rounds.count ?? 0,
-  };
+  const { count, error } = await supabase
+    .from("app_ratings")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "new");
+  if (error) throw error;
+  return count ?? 0;
 }
 
 /**
@@ -283,16 +262,4 @@ export async function countAppRatingsBySection(
     counts[section] = result.count ?? 0;
   });
   return counts;
-}
-
-/** Powers the admin nav badge — ratings nobody has opened yet (from every source). */
-export async function countNewAppRatings(): Promise<number> {
-  const supabase = await createClient();
-  const { count, error } = await supabase
-    .from("app_ratings")
-    .select("id", { count: "exact", head: true })
-    .eq("status", "new");
-
-  if (error) throw error;
-  return count ?? 0;
 }

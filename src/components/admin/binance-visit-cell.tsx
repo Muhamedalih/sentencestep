@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
+import { dateTimeAr, durationAr } from "@/lib/admin/arabic";
 import {
   deviceLabel,
-  formatDuration,
   placeLabel,
   stayedSeconds,
   summarizeVisits,
@@ -9,14 +9,6 @@ import {
 import type { VisitRecord } from "@/lib/billing/binance/visits";
 
 const TIME_ZONE = "Asia/Baghdad";
-
-function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: TIME_ZONE,
-  });
-}
 
 function formatClock(iso: string): string {
   return new Date(iso).toLocaleTimeString("en-GB", {
@@ -32,7 +24,7 @@ function dayOf(iso: string): string {
 
 /** The clock time alone when it is the same day as `reference`, otherwise the date too. */
 function clockOrDate(iso: string, reference: string): string {
-  return dayOf(iso) === dayOf(reference) ? formatClock(iso) : formatDateTime(iso);
+  return dayOf(iso) === dayOf(reference) ? formatClock(iso) : dateTimeAr(iso);
 }
 
 function ActionChips({
@@ -45,13 +37,13 @@ function ActionChips({
   openedGuide: boolean;
 }) {
   if (!copiedId && !copiedCode && !openedGuide) {
-    return <span className="text-muted-foreground text-xs">Copied nothing</span>;
+    return <span className="text-muted-foreground text-xs">لم ينسخ شيئًا</span>;
   }
   return (
     <span className="flex flex-wrap gap-1">
-      {copiedId && <Badge variant="outline">Copied the ID</Badge>}
-      {copiedCode && <Badge variant="outline">Copied the code</Badge>}
-      {openedGuide && <Badge variant="outline">Opened the guide</Badge>}
+      {copiedId && <Badge variant="outline">نسخ الرقم</Badge>}
+      {copiedCode && <Badge variant="outline">نسخ الرمز</Badge>}
+      {openedGuide && <Badge variant="outline">فتح الشرح</Badge>}
     </span>
   );
 }
@@ -61,23 +53,23 @@ function VisitLine({ visit, now }: { visit: VisitRecord; now: number }) {
   return (
     <li className="flex flex-col gap-0.5 py-2 text-xs">
       <span className="font-medium tabular-nums">
-        {formatDateTime(visit.openedAt)}
+        {dateTimeAr(visit.openedAt)}
         {open ? (
-          <span className="text-success"> · open now</span>
+          <span className="text-success"> · مفتوحة الآن</span>
         ) : (
           <> → {clockOrDate(visit.lastSeenAt, visit.openedAt)}</>
         )}
         <span className="text-muted-foreground font-normal">
           {" "}
-          · stayed {formatDuration(stayedSeconds(visit))}
+          · بقي {durationAr(stayedSeconds(visit))}
         </span>
       </span>
       <span className="text-muted-foreground">
-        On screen {formatDuration(visit.visibleSeconds)} · switched away {visit.leaves}×
+        على الشاشة {durationAr(visit.visibleSeconds)} · خرج منها {visit.leaves} مرة
       </span>
       <span className="text-muted-foreground">
         {placeLabel(visit)} · {deviceLabel(visit)}
-        {visit.source ? ` · from ${visit.source}` : ""}
+        {visit.source ? ` · من ${visit.source}` : ""}
       </span>
       <ActionChips
         copiedId={visit.copiedId}
@@ -107,50 +99,48 @@ export function BinanceVisitCell({
 }) {
   const summary = summarizeVisits(visits, now);
   if (!summary) {
-    return <span className="text-muted-foreground text-xs">No visit recorded</span>;
+    return <span className="text-muted-foreground text-xs">لم يفتح الصفحة</span>;
   }
   const { first, last } = summary;
   const paidAfter = paidAt ? (Date.parse(paidAt) - Date.parse(first.openedAt)) / 1000 : null;
-  const lastStay = formatDuration(stayedSeconds(last));
+  const lastStay = durationAr(stayedSeconds(last));
 
   return (
     <div className="flex min-w-56 flex-col gap-1.5 text-xs">
       <div className="flex flex-col gap-0.5">
         {summary.count === 1 ? (
           <>
-            <span className="font-medium tabular-nums">
-              Opened {formatDateTime(first.openedAt)}
-            </span>
+            <span className="font-medium tabular-nums">فتحها {dateTimeAr(first.openedAt)}</span>
             <span className="text-muted-foreground tabular-nums">
               {summary.openNow ? (
-                <span className="text-success font-medium">Open right now</span>
+                <span className="text-success font-medium">مفتوحة الآن</span>
               ) : (
-                <>Left {clockOrDate(first.lastSeenAt, first.openedAt)}</>
+                <>خرج {clockOrDate(first.lastSeenAt, first.openedAt)}</>
               )}
               {" · "}
-              stayed {lastStay}
+              بقي {lastStay}
             </span>
           </>
         ) : (
           <>
             <span className="font-medium tabular-nums">
-              First opened {formatDateTime(first.openedAt)} · {summary.count} visits
+              أول فتح {dateTimeAr(first.openedAt)} · {summary.count} زيارات
             </span>
             <span className="text-muted-foreground tabular-nums">
-              Last visit {clockOrDate(last.openedAt, first.openedAt)}
+              آخر زيارة {clockOrDate(last.openedAt, first.openedAt)}
               {summary.openNow ? (
-                <span className="text-success font-medium"> · open right now</span>
+                <span className="text-success font-medium"> · مفتوحة الآن</span>
               ) : (
                 <> → {clockOrDate(last.lastSeenAt, last.openedAt)}</>
               )}
               {" · "}
-              stayed {lastStay}
+              بقي {lastStay}
             </span>
           </>
         )}
         <span className="text-muted-foreground">
           {placeLabel(last)} · {deviceLabel(last)}
-          {last.source ? ` · from ${last.source}` : ""}
+          {last.source ? ` · من ${last.source}` : ""}
         </span>
       </div>
       <ActionChips
@@ -159,14 +149,12 @@ export function BinanceVisitCell({
         openedGuide={summary.openedGuide}
       />
       {paidAfter !== null && paidAfter >= 0 && (
-        <span className="text-success">
-          Paid {formatDuration(paidAfter)} after opening the page
-        </span>
+        <span className="text-success">دفع بعد {durationAr(paidAfter)} من فتح الصفحة</span>
       )}
       {summary.count > 1 && (
         <details className="text-xs">
           <summary className="text-primary cursor-pointer underline underline-offset-2">
-            All {summary.count} visits
+            كل الزيارات ({summary.count})
           </summary>
           <ul className="divide-border mt-1 divide-y">
             {[...summary.visits].reverse().map((visit) => (

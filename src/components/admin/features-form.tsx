@@ -513,7 +513,7 @@ export function FeaturesForm({ initial }: { initial: FeatureConfig }) {
         );
       })}
 
-      <div className="bg-background/90 sticky bottom-0 -mx-2 flex flex-wrap items-center gap-4 border-t px-2 py-4 backdrop-blur-md">
+      <div className="bg-background/90 sticky bottom-[var(--admin-bar,0px)] -mx-2 flex flex-wrap items-center gap-4 border-t px-2 py-4 backdrop-blur-md">
         <Button type="button" onClick={handleSave} disabled={isPending}>
           {isPending ? "Saving…" : "Save feature settings"}
         </Button>

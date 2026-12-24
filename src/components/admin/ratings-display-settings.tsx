@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 
 import { Switch } from "@/components/ui/switch";
+import { answerAr } from "@/lib/admin/arabic";
 import { setRatingsSettings } from "@/lib/admin/ratings-actions";
 import { PUBLIC_REVIEWS_MAX } from "@/lib/feedback/reviews-display";
 import type { RatingsSettings } from "@/lib/feedback/ratings-settings";
@@ -38,29 +39,17 @@ export function RatingsDisplaySettings({
   }
 
   return (
-    <div className="border-border flex flex-col gap-4 rounded-xl border p-4">
-      <div>
-        <h2 className="text-lg font-semibold tracking-tight">Show ratings to visitors</h2>
-        <p className="text-muted-foreground text-sm">
-          Both switches start off. Each change is saved and live straight away.
-        </p>
-      </div>
-
+    <div className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-sm font-medium">Average rating on the Upgrade page</p>
+          <p className="text-sm font-semibold">المتوسط في صفحة الاشتراك</p>
           <p className="text-muted-foreground text-sm">
-            Quotes the real average and number of ratings, worked out from this page (archived
-            ratings don&apos;t count). The average is only ever rounded down, and nothing is shown
-            until there are enough ratings.
+            يعرض المتوسط الحقيقي وعدد التقييمات، بدون المؤرشفة. يُقرَّب للأسفل دائمًا.
           </p>
-          <p className="mt-1 text-sm">
-            <span className="text-muted-foreground">Right now it would say: </span>
-            <span className="font-medium">{proofPreview}</span>
-          </p>
+          <p className="mt-1 text-sm">المكتوب الآن: {proofPreview}</p>
         </div>
         <Switch
-          aria-label="Show the average rating on the Upgrade page"
+          aria-label="إظهار المتوسط في صفحة الاشتراك"
           checked={settings.showRatingProof}
           disabled={isPending}
           onChange={(event) => change({ showRatingProof: event.target.checked })}
@@ -69,32 +58,18 @@ export function RatingsDisplaySettings({
 
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-sm font-medium">Learner comments box</p>
+          <p className="text-sm font-semibold">صندوق آراء المتعلمين</p>
           <p className="text-muted-foreground text-sm">
-            A box that shows the ratings you approved with &quot;Show on site&quot; below, one at a
-            time, each for the seconds you set on it. It appears on the Upgrade page and on the
-            first screen a new visitor sees. Turn this off to hide all of them at once without
-            un-approving each one.
+            يعرض التقييمات التي ضغطت عليها «اعرضه في الموقع» واحدًا بعد آخر، في صفحة الاشتراك وأول
+            شاشة للزائر. إطفاؤه يخفيها كلها مرة واحدة.
           </p>
           <p className="mt-1 text-sm">
-            <span className="text-muted-foreground">Approved with a comment: </span>
-            <span className="font-medium">{approvedWithComment}</span>
-            {approvedWithComment > PUBLIC_REVIEWS_MAX && (
-              <span className="text-muted-foreground">
-                {" "}
-                — only the newest {PUBLIC_REVIEWS_MAX} are shown; withdraw some to choose which.
-              </span>
-            )}
-            {approvedWithComment === 0 && (
-              <span className="text-muted-foreground">
-                {" "}
-                — approve some below and the box appears.
-              </span>
-            )}
+            المعروض بتعليق: {approvedWithComment}
+            {approvedWithComment > PUBLIC_REVIEWS_MAX && ` (يظهر أحدث ${PUBLIC_REVIEWS_MAX} فقط)`}
           </p>
         </div>
         <Switch
-          aria-label="Allow approved ratings to be shown to visitors"
+          aria-label="إظهار صندوق آراء المتعلمين"
           checked={settings.showPublicRatings}
           disabled={isPending}
           onChange={(event) => change({ showPublicRatings: event.target.checked })}
@@ -103,7 +78,7 @@ export function RatingsDisplaySettings({
 
       {error && (
         <p role="alert" className="text-danger text-sm">
-          {error}
+          {answerAr(error)}
         </p>
       )}
     </div>
