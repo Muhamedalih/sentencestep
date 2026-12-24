@@ -223,7 +223,7 @@ export function AppHeader({
       </div>
 
       {laptop && (
-        <div className={cn(lap.bar, "max-md:hidden")}>
+        <div className={lap.bar}>
           <div className={lap.line}>
             <LaptopHeadTabs signedIn={Boolean(user)} series={seriesSection} />
             <div className={lap.end}>

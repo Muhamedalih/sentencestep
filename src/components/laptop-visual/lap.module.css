@@ -34,15 +34,22 @@
   }
 }
 
-/* the top bar: the section's tabs are its title */
+/* the top bar: the section's tabs are its title. Hidden on a phone here and not with max-md:hidden, which
+   loses to any display of a style file (on 2026-12-24 the bar stood on phones and made every page of theirs
+   wider than the screen). */
 .bar {
-  display: flex;
+  display: none;
   height: 76px;
   max-width: 1400px;
   align-items: stretch;
   gap: 30px;
   margin: 0 auto;
   padding: 0 36px 0 28px;
+}
+@media (min-width: 768px) {
+  .bar {
+    display: flex;
+  }
 }
 .line {
   display: flex;
