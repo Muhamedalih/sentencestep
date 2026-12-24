@@ -202,6 +202,7 @@ export function PhoneVideos({
                     <PvCard
                       key={card.id}
                       href={`/learn/video/${card.id}`}
+                      warm
                       ratio={card.vertical ? "4/5" : "16/9"}
                       picture={<Picture card={card} />}
                       title={card.title}

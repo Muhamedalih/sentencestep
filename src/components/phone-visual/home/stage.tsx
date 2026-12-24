@@ -1,7 +1,6 @@
 "use client";
 
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
-import Link from "next/link";
 
 import { Flame } from "@/components/core-1000/desk/flame";
 import { PlayIcon } from "@/components/core-1000/desk/icons";
@@ -11,6 +10,7 @@ import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 import { toneOf } from "@/lib/phone-visual/tone";
 
 import { PvIcon } from "../icons";
+import { PvLink } from "../pv-link";
 import { pv } from "../ui";
 import styles from "./home.module.css";
 
@@ -179,28 +179,22 @@ export function TodayStage({
               style={{ "--i": index } as CSSProperties}
             >
               <i aria-hidden="true" />
-              {task.href ? (
-                <Link href={task.href} prefetch={false}>
-                  {body}
-                </Link>
-              ) : (
-                <span>{body}</span>
-              )}
+              {task.href ? <PvLink href={task.href}>{body}</PvLink> : <span>{body}</span>}
             </li>
           );
         })}
       </ol>
       <div className={styles.base}>
         {button.href ? (
-          <Link
+          <PvLink
             href={button.href}
-            prefetch={false}
+            warm
             className={`${pv.btn} ${styles.go}`}
             data-wide=""
             data-quiet={quiet ? "" : undefined}
           >
             {inside}
-          </Link>
+          </PvLink>
         ) : (
           <button
             type="button"

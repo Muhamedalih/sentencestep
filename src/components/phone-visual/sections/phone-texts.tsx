@@ -145,6 +145,7 @@ export function PhoneTexts({
                 <PvCard
                   key={passage.id}
                   href={`/learn/passages/${passage.id}`}
+                  warm
                   ratio="1/1.12"
                   picture={<Picture passage={passage} locked={shut} />}
                   title={passage.title}

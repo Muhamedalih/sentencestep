@@ -1,7 +1,6 @@
 "use client";
 
 import { Fragment, type ReactNode, type Ref } from "react";
-import Link from "next/link";
 
 import { openSet, RECALL_HREF } from "@/components/core-1000/desk/desk-guide";
 import { PlayIcon } from "@/components/core-1000/desk/icons";
@@ -26,6 +25,7 @@ import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 import { stopKey } from "@/lib/word-stops/local";
 
 import { PvIcon } from "../icons";
+import { PvLink } from "../pv-link";
 import { pv } from "../ui";
 import type { PhoneNode } from "./road-layout";
 import { PartEmblem } from "./road-stage";
@@ -106,9 +106,8 @@ function Go({
   children: ReactNode;
 }) {
   return (
-    <Link
+    <PvLink
       href={href}
-      prefetch={false}
       className={`${pv.btn} ${styles.go}`}
       data-wide=""
       data-quiet={quiet ? "" : undefined}
@@ -116,7 +115,7 @@ function Go({
       {!quiet && <PlayIcon />}
       <span dir="auto">{children}</span>
       {time && <em dir="auto">{time}</em>}
-    </Link>
+    </PvLink>
   );
 }
 

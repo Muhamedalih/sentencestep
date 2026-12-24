@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import Link from "next/link";
 
 import { useLocale } from "@/components/providers/locale-provider";
 import {
@@ -14,6 +13,7 @@ import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 
 import { LevelTiles } from "../levels";
 import { SectionTabs } from "../section-tabs";
+import { PvLink } from "../pv-link";
 import { DoneTick, NextHero, pv } from "../ui";
 import styles from "./sections.module.css";
 
@@ -57,9 +57,9 @@ function Card({ rule, tag, doneLabel }: { rule: RuleCard; tag: string | null; do
   );
   // A rule still ahead is taught when its day comes: its card does not open.
   return rule.href ? (
-    <Link href={rule.href} prefetch={false} className={styles.rule}>
+    <PvLink href={rule.href} className={styles.rule}>
       {body}
-    </Link>
+    </PvLink>
   ) : (
     <div className={styles.rule}>{body}</div>
   );

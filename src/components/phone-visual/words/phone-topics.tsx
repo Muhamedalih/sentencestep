@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { PlayIcon } from "@/components/core-1000/desk/icons";
@@ -17,6 +16,7 @@ import type { WordGroupSummary } from "@/types/word-lists";
 
 import { PvIcon } from "../icons";
 import { LevelTiles, type LevelTile } from "../levels";
+import { PvLink } from "../pv-link";
 import { PvCard, pv } from "../ui";
 import styles from "./topics.module.css";
 
@@ -88,10 +88,10 @@ export function PhoneTopics({
           <p>
             <bdi>{s.topics.at(nameOf(resume), doneOf(resume), resume.wordCount)}</bdi>
           </p>
-          <Link href={hrefOf(resume.id)} prefetch={false} className={pv.btn} data-small="">
+          <PvLink href={hrefOf(resume.id)} className={pv.btn} data-small="">
             <PlayIcon />
             <span dir="auto">{s.topics.goOn(nameOf(resume))}</span>
-          </Link>
+          </PvLink>
           <span className={styles.books} aria-hidden="true">
             {summary.shelf.slice(0, 5).map((topic, index) => (
               <i
@@ -124,6 +124,7 @@ export function PhoneTopics({
             <PvCard
               key={group.id}
               href={hrefOf(group.id)}
+              warm
               upgradeTitle={locked ? group.title : undefined}
               picture={
                 <TopicPicture
@@ -154,11 +155,11 @@ export function PhoneTopics({
         })}
       </div>
       {saved && (
-        <Link href="/learn/words" prefetch={false} className={styles.row}>
+        <PvLink href="/learn/words" className={styles.row}>
           <PvIcon name="star" size={20} />
           <bdi>{s.topics.mine}</bdi>
           <PvIcon name="right" size={18} width={2.2} />
-        </Link>
+        </PvLink>
       )}
     </div>
   );
