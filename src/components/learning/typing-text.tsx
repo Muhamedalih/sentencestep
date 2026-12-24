@@ -152,9 +152,8 @@ interface TypingTextProps {
   /** The hidden typing field is a non-form `contenteditable` box (see EditableField) instead of an <input>: Chrome on Android then shows no key / card / pin strip above the keyboard. Only Video lessons ask for it (the "videoPlayerV2" permission). */
   editableField?: boolean;
   /**
-   * Permission wordTapMeaning (Normal lessons and Stories): with wordTranslations,
-   * every word gets a quiet dotted underline (the word being typed keeps the solid
-   * moving one) and a tap opens a bubble with the word's meaning, a speaker button
+   * Permission wordTapMeaning (Stories): with wordTranslations, a tap on any word
+   * opens a bubble with the word's meaning, a speaker button
    * and — when `getSave` gives one — the save star, instead of the small Books
    * popover. The bubble closes on the next letter typed or a tap anywhere else.
    */
@@ -426,16 +425,7 @@ export function TypingText({
                 // (underline-offset keeps it clear of the glyphs) and never
                 // changes click/keyboard behavior, which stays driven by
                 // onWordClick/onKeyDown exactly as before.
-                // Letters are inline-blocks, which a text-decoration does not reach,
-                // so the word's line is drawn by its ::after box instead.
-                bubbleMode &&
-                  (isRevealed || !isCurrentWord) &&
-                  "after:pointer-events-none after:absolute after:inset-x-0.5 after:-bottom-1 after:border-b-2 after:content-['']",
-                bubbleMode &&
-                  !isRevealed &&
-                  !isCurrentWord &&
-                  "after:border-muted-foreground/45 after:border-dotted",
-                bubbleMode && isRevealed && "after:border-foreground after:border-solid",
+                // With the meaning bubble the words carry no line at all (owner, 2026-12-24).
                 !bubbleMode &&
                   isTargetVocabulary &&
                   "decoration-primary/40 underline decoration-dotted underline-offset-[6px]",
@@ -498,10 +488,7 @@ export function TypingText({
         <motion.div
           aria-hidden="true"
           data-typing-line=""
-          className={cn(
-            "pointer-events-none absolute top-0 left-0 h-[2px] rounded-full",
-            bubbleMode ? "bg-muted-foreground/75" : "bg-muted-foreground/50",
-          )}
+          className="bg-muted-foreground/50 pointer-events-none absolute top-0 left-0 h-[2px] rounded-full"
           initial={false}
           animate={
             wordUnderlineRect
