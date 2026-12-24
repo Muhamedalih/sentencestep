@@ -25,7 +25,7 @@ export const CONSOLE_SECTIONS: readonly ConsoleSection[] = [
     label: "الرئيسية",
     shortLabel: "الرئيسية",
     href: "/admin",
-    owns: [],
+    owns: ["/admin/subscribe-window"],
     onPhoneBar: true,
   },
   {
@@ -154,10 +154,11 @@ function under(pathname: string, route: string): boolean {
 /** Which section a page belongs to. Everything that is not one of the first five is a tool. */
 export function sectionOf(pathname: string): SectionId {
   if (pathname === "/admin") return "home";
-  const found = CONSOLE_SECTIONS.find(
-    (section) =>
-      section.id !== "home" &&
-      [section.href, ...section.owns].some((route) => under(pathname, route)),
+  const found = CONSOLE_SECTIONS.find((section) =>
+    // Every admin page is under Home's own address, so Home has only the pages it names.
+    [...(section.id === "home" ? [] : [section.href]), ...section.owns].some((route) =>
+      under(pathname, route),
+    ),
   );
   return found?.id ?? "tools";
 }

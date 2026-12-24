@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { GrantPanel } from "@/components/admin/console/grant-panel";
+import { WindowCounter, WindowCounterWaiting } from "@/components/admin/console/window-counter";
 import { ToolsList } from "@/components/admin/console/tools-list";
 import {
   LINK,
@@ -172,6 +174,10 @@ export default async function AdminHomePage() {
           ]}
         />
       </div>
+
+      <Suspense fallback={<WindowCounterWaiting />}>
+        <WindowCounter />
+      </Suspense>
 
       <Pair>
         <GrantPanel

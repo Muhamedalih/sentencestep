@@ -32,6 +32,8 @@ test("no admin page is left without a way in", () => {
 
 test("a page belongs to its section, and anything else is a tool", () => {
   assert.equal(sectionOf("/admin"), "home");
+  assert.equal(sectionOf("/admin/subscribe-window"), "home");
+  assert.equal(sectionOf("/admin/subscribe-reminder"), "tools");
   assert.equal(sectionOf("/admin/premium"), "premium");
   assert.equal(sectionOf("/admin/premium-strip"), "tools");
   assert.equal(sectionOf("/admin/payments/cards"), "payments");

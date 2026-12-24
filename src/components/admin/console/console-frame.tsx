@@ -93,9 +93,12 @@ function CountBadge({
 const NAV_ITEM =
   "text-muted-foreground hover:text-foreground flex min-h-11 w-full items-center gap-3 rounded-[11px] px-3 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-5 [&_svg]:shrink-0";
 
+/** Behind a counter of Home, so it has a title and a way back of its own on a phone. */
+const WINDOW_PAGE = "/admin/subscribe-window";
+
 /** Where the phone's back arrow goes, or null on the pages the bottom bar opens itself. */
 function backOf(pathname: string, section: SectionId, itemOpen: boolean): string | null {
-  if (section === "premium") return "/admin";
+  if (section === "premium" || pathname === WINDOW_PAGE) return "/admin";
   if (section === "inbox" && itemOpen) return pathname;
   if (section === "tools" && pathname !== "/admin/tools") return "/admin/tools";
   return null;
@@ -127,6 +130,7 @@ export function ConsoleFrame({
   const back = backOf(pathname, current, itemOpen);
   const title =
     (current === "inbox" && itemOpen && INBOX_TITLES[pathname]) ||
+    (pathname === WINDOW_PAGE && "نافذة الاشتراك") ||
     CONSOLE_SECTIONS.find((section) => section.id === current)?.label;
 
   return (
@@ -186,7 +190,7 @@ export function ConsoleFrame({
               <ChevronLeft aria-hidden="true" className="size-6" />
             </Link>
           )}
-          {current === "home" ? <Logo className="font-bold" /> : <span>{title}</span>}
+          {current === "home" && !back ? <Logo className="font-bold" /> : <span>{title}</span>}
         </header>
 
         <main className="mx-auto w-full max-w-[1180px] flex-1 overflow-x-clip px-3.5 pt-1 pb-[calc(var(--admin-bar)+24px)] lg:px-7 lg:pt-[22px] lg:pb-10">
