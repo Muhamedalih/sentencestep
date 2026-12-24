@@ -287,8 +287,10 @@
   object-fit: cover;
 }
 .hero[data-wait] {
-  display: block;
   background: var(--pv-sf);
+}
+.hero[data-wait] > * {
+  visibility: hidden;
 }
 .hero[data-kind="text"] {
   min-height: 0;

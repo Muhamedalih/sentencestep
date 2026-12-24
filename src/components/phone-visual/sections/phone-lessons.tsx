@@ -17,7 +17,6 @@ import type { LessonUnit } from "@/types/content";
 import { LevelTiles } from "../levels";
 import { SectionTabs } from "../section-tabs";
 import { NextHero, PvCard, pv } from "../ui";
-import { HeroWait } from "./hero-wait";
 
 const FRAME = "absolute inset-0 size-full rounded-none border-0 shadow-none";
 
@@ -92,38 +91,35 @@ export function PhoneLessons({
           label={all.levels.label}
           onPick={(key) => setPicked(Number(key))}
         />
-        {!isLoaded ? (
-          <HeroWait />
-        ) : (
-          next && (
-            <NextHero
-              key={next.lesson.id}
-              label={all.upNext}
-              background="#2b2f45"
-              picture={<LessonPicture lesson={next.lesson} />}
-              eye={
-                left.length === 0
-                  ? all.levelDone
-                  : [
-                      next.state === "locked" ? all.locked : all.upNext,
-                      all.lessons.at(stations.indexOf(next) + 1, stations.length),
-                    ].join(" · ")
-              }
-              title={next.lesson.title}
-              sub={next.lesson.supportTitle}
-              button={
-                left.length === 0
-                  ? all.lessons.again
-                  : next.state === "locked"
-                    ? all.openAll
-                    : at !== null
-                      ? all.stories.goOn(at + 1)
-                      : all.lessons.start
-              }
-              href={`/learn/normal/${next.lesson.id}`}
-              upgradeTitle={next.state === "locked" ? next.lesson.title : undefined}
-            />
-          )
+        {next && (
+          <NextHero
+            key={next.lesson.id}
+            waiting={!isLoaded}
+            label={all.upNext}
+            background="#2b2f45"
+            picture={<LessonPicture lesson={next.lesson} />}
+            eye={
+              left.length === 0
+                ? all.levelDone
+                : [
+                    next.state === "locked" ? all.locked : all.upNext,
+                    all.lessons.at(stations.indexOf(next) + 1, stations.length),
+                  ].join(" · ")
+            }
+            title={next.lesson.title}
+            sub={next.lesson.supportTitle}
+            button={
+              left.length === 0
+                ? all.lessons.again
+                : next.state === "locked"
+                  ? all.openAll
+                  : at !== null
+                    ? all.stories.goOn(at + 1)
+                    : all.lessons.start
+            }
+            href={`/learn/normal/${next.lesson.id}`}
+            upgradeTitle={next.state === "locked" ? next.lesson.title : undefined}
+          />
         )}
         <div className={pv.grid}>
           {rest.map(({ lesson, state }) => (
