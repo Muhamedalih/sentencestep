@@ -44,12 +44,9 @@ const AFTER_LINE_MS = 350;
 export function SceneWordsCalm({
   cards,
   reviews,
-  endHref,
 }: {
   cards: SceneWordCard[];
   reviews: SessionReviewWord[];
-  /** Where the round ends; the day's usual finish page when left out. */
-  endHref?: string;
 }) {
   const { locale, dir } = useLocale();
   const s = sceneCalmStrings(locale);
@@ -259,9 +256,8 @@ export function SceneWordsCalm({
       { total: cards.length, clean: cards.length - missedRef.current.size },
       router,
       cards.map((entry) => ({ text: entry.word.word, meaning: entry.word.term })),
-      endHref,
     );
-  }, [stage, cards, endHref, router, tracking]);
+  }, [stage, cards, router, tracking]);
 
   // ── Progress: one bar per part.
   const firsts = picks.filter((item) => !item.retry);

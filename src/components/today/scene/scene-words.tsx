@@ -63,12 +63,9 @@ function buildMoves(cards: readonly SceneWordCard[], seed: string): LadderCard[]
 export function SceneWords({
   cards,
   reviews,
-  endHref,
 }: {
   cards: SceneWordCard[];
   reviews: SessionReviewWord[];
-  /** Where the round ends; the day's usual finish page when left out. */
-  endHref?: string;
 }) {
   const { locale } = useLocale();
   const strings = sceneStrings(locale);
@@ -107,9 +104,8 @@ export function SceneWords({
       { total: cards.length, clean: cards.length - missedRef.current.size },
       router,
       cards.map((entry) => ({ text: entry.word.word, meaning: entry.word.term })),
-      endHref,
     );
-  }, [finished, cards, endHref, router, tracking]);
+  }, [finished, cards, router, tracking]);
 
   const answered = useCallback(
     (correct: boolean) => {

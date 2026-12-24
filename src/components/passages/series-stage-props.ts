@@ -12,8 +12,6 @@ export interface SeriesAsk {
   canRemind: boolean;
   /** Permission seriesAskAgain: asked at every finish, also over a guess sealed before. */
   askAgain?: boolean;
-  /** Permission tomorrowPicture: the next episode's drawing, for the end of listening. */
-  picture?: string | null;
   /**
    * An admin: the wait (countdown, bell and all) also offers «Open now», which opens the next episode at
    * once, as a learner meets it the next day. Nobody else ever gets it.

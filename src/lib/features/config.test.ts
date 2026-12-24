@@ -504,7 +504,6 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
 
       seriesFreeGoOn: false,
       seriesAskAgain: false,
-      tomorrowPicture: false,
       core1000: false,
       flameFirst: false,
       wordsOneRoad: false,
