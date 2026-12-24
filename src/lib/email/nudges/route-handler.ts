@@ -4,6 +4,7 @@ import { isValidCronAuth } from "@/lib/cron/auth";
 import { nudgeLanguage } from "@/lib/email/nudges/copy";
 import {
   runAbandonedCheckoutNudge,
+  runCheckoutGift,
   runDayOneNudge,
   runReminderNudge,
   runSessionReminders,
@@ -23,7 +24,9 @@ const EMAIL_SHAPE = /^[^\s<>@"]+@[^\s<>@"]+\.[^\s<>@"]+$/;
  *   - `?preview=<address>&lang=<ar|es|tr|en>`: sends one sample to that address (for the checkout
  *     reminder, `&help=vodafone` or `&help=binance` shows the stalled-checkout wording),
  *   - for the checkout reminder only, `?audience=blocked` (with or without `dry=1`): the one-off to
- *     learners who pressed Pay at least twice in the last two weeks and never paid.
+ *     learners who pressed Pay at least twice in the last two weeks and never paid,
+ *   - on the same route, `?audience=gift-week` (with or without `dry=1`): the checkout gift email to
+ *     everyone who left a payment unfinished in the last seven days (`&gift=1` with preview: a sample).
  * Learner addresses are never part of any response.
  */
 export async function handleNudgeRequest(
@@ -52,12 +55,24 @@ export async function handleNudgeRequest(
         to: preview,
         language: nudgeLanguage(params.get("lang")),
         origin,
+        gift: params.get("gift") === "1",
         help:
           params.get("help") === "vodafone" || params.get("help") === "binance"
             ? (params.get("help") as "vodafone" | "binance")
             : null,
       });
       return NextResponse.json(result);
+    }
+
+    if (kind === "abandoned" && params.get("audience") === "gift-week") {
+      return NextResponse.json(
+        await runCheckoutGift({
+          origin,
+          now: new Date(),
+          dryRun: params.get("dry") === "1",
+          audience: "week",
+        }),
+      );
     }
 
     if (kind === "abandoned") {
@@ -79,8 +94,20 @@ export async function handleNudgeRequest(
             ? runWaitingOrderNudge
             : runSessionReminders;
     const dryRun = params.get("dry") === "1";
+    // The checkout gift email goes first: whoever gets it is left out of the plain waiting-order email.
+    const checkoutGift =
+      kind === "session-reminder" || kind === "vodafone-soon"
+        ? await runCheckoutGift({ origin, now: new Date(), dryRun, audience: "soon" }).catch(
+            (error: unknown) => {
+              console.error("[cron:checkout-gift] failed", error);
+              return { error: "The checkout gift run failed." };
+            },
+          )
+        : undefined;
     const summary = await run({ origin, now: new Date(), dryRun });
-    if (kind !== "session-reminder") return NextResponse.json(summary);
+    if (kind !== "session-reminder") {
+      return NextResponse.json(checkoutGift ? { ...summary, checkoutGift } : summary);
+    }
 
     // The server's own timer calls the session reminders every five minutes, while GitHub's schedule
     // can be hours late, so the waiting-order email rides on the same call to go out on time. The
@@ -99,7 +126,7 @@ export async function handleNudgeRequest(
         return { error: "The tonight run failed." };
       },
     );
-    return NextResponse.json({ ...summary, waitingOrders, tonight });
+    return NextResponse.json({ ...summary, checkoutGift, waitingOrders, tonight });
   } catch (error) {
     console.error(`[cron:${kind}-nudge] failed`, error);
     return NextResponse.json({ error: "The run failed." }, { status: 500 });
