@@ -9,12 +9,14 @@ import { MapIcon } from "@/components/home-maps/icons";
 import path from "@/components/home-maps/words-path.module.css";
 import { useLocale } from "@/components/providers/locale-provider";
 import { StagePartArt } from "@/components/words/word-cover-scenes-stages";
+import { useQuietCalls } from "@/hooks/use-quiet-calls";
 import { loadCoreWordClipsAction } from "@/lib/core-1000/audio-action";
 import { upgradePhase } from "@/lib/billing/upgrade-swap";
 import { freeStrings } from "@/lib/core-1000/free-strings";
 import { setHref, type CorePart, type CoreWord } from "@/lib/core-1000/model";
 import type { RoadPlace } from "@/lib/core-1000/one-road";
 import { wordsPathStrings } from "@/lib/home-maps/path-strings";
+import { quietCall } from "@/lib/quiet-calls/quiet-call";
 
 import { say } from "./core-sheet";
 import type { FreeStart } from "./free-start";
@@ -103,15 +105,17 @@ function SheetWords({
   const s = wordsPathStrings(locale);
   const [clips, setClips] = useState<Record<string, string>>({});
   const ids = words.map((word) => word.id).join(",");
+  const quiet = useQuietCalls();
   useEffect(() => {
     let live = true;
-    void loadCoreWordClipsAction(ids.split(","))
+    const asked = ids.split(",");
+    void (quiet ? quietCall("wordClips", asked) : loadCoreWordClipsAction(asked))
       .then((found) => live && setClips(found))
       .catch(() => undefined);
     return () => {
       live = false;
     };
-  }, [ids]);
+  }, [ids, quiet]);
   return (
     <div className={path.words} dir="ltr">
       {words.map((word) => {

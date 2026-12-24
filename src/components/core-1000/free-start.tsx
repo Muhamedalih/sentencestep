@@ -8,6 +8,7 @@ import { MapIcon } from "@/components/home-maps/icons";
 import { useAccountCoreFree, useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
+import { useQuietCalls } from "@/hooks/use-quiet-calls";
 import { giveFreeStartAction } from "@/lib/core-1000/actions";
 import {
   CORE_FREE_STAGES,
@@ -16,11 +17,15 @@ import {
   setHref,
   type CoreSet,
 } from "@/lib/core-1000/model";
+import { quietCall } from "@/lib/quiet-calls/quiet-call";
 
 import { useCoreMeanings } from "./use-core-meanings";
 import { useFreeStrings } from "./use-road-strings";
 import { useWordsRoad } from "./use-words-road";
 import styles from "./core.module.css";
+
+/** What the server answered in this tab for a place on the road: a page opened again does not ask again. */
+const answered = new Map<string, number>();
 
 export interface FreeStart {
   /** The stage whose first set is free for this learner; null: none given yet. */
@@ -56,7 +61,8 @@ export function useFreeStart({
   const open = rollouts.wordsFreeStart && !isPremiumUser;
   /** Permissions levelTest and wordsJumps: the station moves with a newer result until its words are learned. */
   const follows = rollouts.levelTest || rollouts.wordsJumps;
-  const signedIn = Boolean(useAuthUserId());
+  const userId = useAuthUserId();
+  const quiet = useQuietCalls();
   const account = useAccountCoreFree();
   const [given, setGiven] = useState<number | null>(null);
   const router = useRouter();
@@ -73,14 +79,24 @@ export function useFreeStart({
   const settled = stage !== null && (!follows || done || stage === stageN);
 
   useEffect(() => {
-    if (!open || !signedIn || !isLoaded || settled) return;
+    if (!open || !userId || !isLoaded || settled) return;
     if (stageN <= CORE_FREE_STAGES || stageN > wordsRoad.last) return;
     if (askedFor.current === stageN) return;
     askedFor.current = stageN;
-    void giveFreeStartAction(passed)
-      .then((n) => n !== null && setGiven(n))
+    const key = `${userId}:${stageN}:${passed}`;
+    const before = answered.get(key);
+    if (before !== undefined) {
+      setGiven(before);
+      return;
+    }
+    void (quiet ? quietCall("freeStart", passed) : giveFreeStartAction(passed))
+      .then((n) => {
+        if (n === null) return;
+        answered.set(key, n);
+        setGiven(n);
+      })
       .catch(() => undefined);
-  }, [open, signedIn, isLoaded, settled, stageN, passed, wordsRoad]);
+  }, [open, userId, quiet, isLoaded, settled, stageN, passed, wordsRoad]);
 
   /** Straight from the level check into the free station. */
   const start = useCallback(

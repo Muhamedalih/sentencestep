@@ -4,8 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 
 import { useLocale } from "@/components/providers/locale-provider";
 import { useWordsRoad } from "@/components/core-1000/use-words-road";
+import { useQuietCalls } from "@/hooks/use-quiet-calls";
 import { loadCoreMeaningsAction } from "@/lib/core-1000/meanings-action";
 import type { SupportLocale } from "@/lib/i18n/locales";
+import { quietCall } from "@/lib/quiet-calls/quiet-call";
 
 /** Read once in a tab for each language. */
 const kept = new Map<SupportLocale, Readonly<Record<string, string>>>();
@@ -25,6 +27,7 @@ export function useCoreMeanings(): {
 } {
   const { locale } = useLocale();
   const { long } = useWordsRoad();
+  const quiet = useQuietCalls();
   const own = !locale || locale === "ar";
   const other: SupportLocale | null = !own ? locale : long ? "ar" : null;
   const [read, setRead] = useState<{
@@ -38,7 +41,9 @@ export function useCoreMeanings(): {
     void (
       other === "ar"
         ? import("@/lib/core-1000/next-meanings").then((next) => next.NEXT_MEANINGS)
-        : loadCoreMeaningsAction(other)
+        : quiet
+          ? quietCall("meanings", other)
+          : loadCoreMeaningsAction(other)
     )
       .catch(() => null)
       .then((meanings) => {
@@ -48,7 +53,7 @@ export function useCoreMeanings(): {
     return () => {
       live = false;
     };
-  }, [other]);
+  }, [other, quiet]);
 
   const meanings = other ? (kept.get(other) ?? null) : null;
   const ready = !other || meanings !== null || read?.locale === other;

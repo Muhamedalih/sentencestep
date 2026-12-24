@@ -117,8 +117,10 @@ export function useCoreProgress({
     // Taken as a guest, or a save that failed: the account gets the result now, once.
     if (jumps || !userId || accountLevel !== null || mine.passed === 0 || sent.has(userId)) return;
     sent.add(userId);
-    void saveCoreLevelAction(mine.passed).catch(() => undefined);
-  }, [userId, accountLevel, jumps]);
+    void (quiet ? quietCall("coreLevel", mine.passed) : saveCoreLevelAction(mine.passed)).catch(
+      () => undefined,
+    );
+  }, [userId, accountLevel, jumps, quiet]);
 
   const onAccount = savedNow ?? (userId ? savedHere.get(userId) : undefined) ?? accountLevel;
   const local = useMemo<CoreLocal | null>(
@@ -148,10 +150,13 @@ export function useCoreProgress({
         sent.add(userId);
         savedHere.set(userId, change.passed);
         setSavedNow(change.passed);
-        void saveCoreLevelAction(change.passed, test).catch(() => undefined);
+        const { passed } = change;
+        void (
+          quiet ? quietCall("coreLevel", passed, test) : saveCoreLevelAction(passed, test)
+        ).catch(() => undefined);
       }
     },
-    [userId],
+    [userId, quiet],
   );
 
   useLayoutEffect(() => {
@@ -221,9 +226,10 @@ export function useCoreProgress({
         else writeCoreLocal(null, { road: next });
         return next;
       });
-      if (userId) void roadSeenAction(what).catch(() => undefined);
+      if (userId)
+        void (quiet ? quietCall("roadSeen", what) : roadSeenAction(what)).catch(() => undefined);
     },
-    [userId],
+    [userId, quiet],
   );
 
   return {

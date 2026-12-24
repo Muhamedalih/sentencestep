@@ -54,15 +54,14 @@ export async function stageReadingAction(passageId: string, line: string): Promi
 
 /**
  * The free first station of the learner's own stage (permission wordsFreeStart): gives it if it was not
- * given yet, and answers the stage it is in. The sign-in token is renewed, so the next page knows it.
+ * given yet, and answers the stage it is in. The sign-in token is renewed when it is behind the account, so
+ * the next page knows it, and only then: a new token is a new cookie, and a Server Action that writes one
+ * makes Next build the page again and throw away every page the browser holds ready.
  */
 export async function giveFreeStartAction(passed: number): Promise<number | null> {
   try {
-    const stage = await giveFreeStart(passed);
-    const user = await getCurrentUser();
-    if (stage !== null && user && user.coreFree !== stage) {
-      await (await createClient()).auth.refreshSession().catch(() => undefined);
-    }
+    const { stage, tokenBehind } = await giveFreeStart(passed);
+    if (tokenBehind) await (await createClient()).auth.refreshSession().catch(() => undefined);
     return stage;
   } catch (error) {
     console.error("[words-free-start] giving the station failed", error);
