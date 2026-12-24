@@ -1,5 +1,5 @@
-import { ROLLOUT_IDS, ROLLOUTS } from "@/lib/rollouts/catalog";
-import type { RolloutId } from "@/lib/rollouts/catalog";
+import { ROLLOUT_IDS, rolloutAudience } from "@/lib/rollouts/ids";
+import type { RolloutId } from "@/lib/rollouts/ids";
 
 /**
  * Who a feature in the Permissions page is open to. Pure and dependency-free of Supabase, so the
@@ -35,7 +35,7 @@ export const DEFAULT_VISITOR_PERCENT = 50;
 export function defaultRolloutEntry(id: RolloutId): RolloutEntry {
   return {
     mode: "admin",
-    percent: ROLLOUTS[id].audience === "visitor" ? DEFAULT_VISITOR_PERCENT : 100,
+    percent: rolloutAudience(id) === "visitor" ? DEFAULT_VISITOR_PERCENT : 100,
     emails: [],
   };
 }
@@ -85,7 +85,7 @@ export function sanitizeRolloutEntry(id: RolloutId, raw: unknown): RolloutEntry 
   const row = raw as Record<string, unknown>;
 
   let mode = isRolloutMode(row.mode) ? row.mode : base.mode;
-  if (ROLLOUTS[id].audience === "visitor" && mode === "emails") mode = "admin";
+  if (rolloutAudience(id) === "visitor" && mode === "emails") mode = "admin";
 
   const emails: string[] = [];
   if (Array.isArray(row.emails)) {
@@ -145,7 +145,7 @@ export function rolloutBucket(userId: string, id: RolloutId): number {
 
 /** The share of signed-in learners a learner-aimed feature is given to, or null when it is not a share (not "everyone", or all of them). */
 export function learnerSharePercent(id: RolloutId, entry: RolloutEntry): number | null {
-  if (ROLLOUTS[id].audience !== "learner" || entry.mode !== "everyone") return null;
+  if (rolloutAudience(id) !== "learner" || entry.mode !== "everyone") return null;
   return entry.percent < 100 ? entry.percent : null;
 }
 

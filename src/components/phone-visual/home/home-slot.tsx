@@ -7,7 +7,7 @@ import type { WordGroupSummary } from "@/types/word-lists";
 
 import wideStyles from "./home-wide.module.css";
 import styles from "./home.module.css";
-import { PhoneHome } from "./phone-home";
+import { PhoneHomeLazy } from "./phone-home-lazy";
 
 async function Loaded({
   stream,
@@ -36,7 +36,7 @@ async function Loaded({
           <TasksBox today={stream.todayISO} quests={quests} streak={streak} />
         </div>
       )}
-      <PhoneHome
+      <PhoneHomeLazy
         quests={hasDay ? quests : null}
         data={data}
         groups={groups}

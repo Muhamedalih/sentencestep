@@ -14,7 +14,7 @@
  */
 
 import { OPENING_LESSON_ID } from "@/lib/progress/starting-level";
-import type { RolloutId } from "@/lib/rollouts/catalog";
+import type { RolloutId } from "@/lib/rollouts/ids";
 import { rolloutBucket, visitorShare } from "@/lib/rollouts/config";
 import type { RolloutEntry } from "@/lib/rollouts/config";
 

@@ -3,8 +3,8 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 
 import { isAdmin } from "@/lib/admin/access";
-import { ROLLOUT_IDS } from "@/lib/rollouts/catalog";
-import type { RolloutId } from "@/lib/rollouts/catalog";
+import { ROLLOUT_IDS } from "@/lib/rollouts/ids";
+import type { RolloutId } from "@/lib/rollouts/ids";
 import {
   closedRollouts,
   defaultRolloutConfig,

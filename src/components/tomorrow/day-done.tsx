@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 import { useStageSounds } from "@/components/passages/series-stage";
 import { useLocale } from "@/components/providers/locale-provider";
-import { countdown } from "@/lib/passages/series-guess";
+import { countdown } from "@/lib/passages/series-guess-local";
 import { setSeriesReminderAction } from "@/lib/passages/series-guess-actions";
 import type { TomorrowEpisode } from "@/lib/passages/tomorrow";
 import { tomorrowStrings } from "@/lib/passages/tomorrow-strings";
