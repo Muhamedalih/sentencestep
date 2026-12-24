@@ -20,6 +20,7 @@ import { firstParam, safeLessonPath } from "@/lib/billing/after-payment";
 import { premiumBenefits } from "@/lib/billing/benefits";
 import { devSetPlan } from "@/lib/billing/dev-actions";
 import { parseGateSource } from "@/lib/billing/gate-source";
+import { getCheckoutGiftDays } from "@/lib/billing/checkout-gift-store";
 import { isOfferActive, offerBonusDaysByPlan, sharedBonusDays } from "@/lib/billing/launch-offer";
 import { getLaunchOffer } from "@/lib/billing/launch-offer-queries";
 import { blackFridayPercent, tierDuringSale } from "@/lib/billing/black-friday";
@@ -141,7 +142,15 @@ export default async function UpgradePage({
   const discountPercent = blackFridayPercent(features.rollouts.blackFriday, new Date());
   // During the sale every country is on the same price list (see black-friday.ts).
   const tier = tierDuringSale(discountPercent > 0, tierForCountry(country));
-  const plans = buildPlanViews(tier, offer ? offerBonusDaysByPlan(offer) : 0, {
+  // The checkout gift promised to this learner by email is part of the days they see, as it is of the order.
+  const gift = await getCheckoutGiftDays(user?.id);
+  const offerDays = offer ? offerBonusDaysByPlan(offer) : { "1m": 0, "3m": 0, "6m": 0 };
+  const bonusByPlan = {
+    "1m": offerDays["1m"] + gift["1m"],
+    "3m": offerDays["3m"] + gift["3m"],
+    "6m": offerDays["6m"] + gift["6m"],
+  };
+  const plans = buildPlanViews(tier, bonusByPlan, {
     egpRatePerUsd,
     discountPercent,
   });

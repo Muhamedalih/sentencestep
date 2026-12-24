@@ -367,6 +367,20 @@ const CHECKOUT_HELP: Record<NudgeLanguage, CheckoutHelpCopy> = {
   },
 };
 
+/** The footer every nudge carries: why it came, and the one-click unsubscribe (or the email settings). */
+export function nudgeFooter(
+  language: NudgeLanguage,
+  origin: string,
+  unsubscribe?: UnsubscribeLinks | null,
+): { text: string; label: string; url: string } {
+  const c = COMMON[language];
+  return {
+    text: c.footerText,
+    label: unsubscribe ? c.unsubscribeLink : c.footerLink,
+    url: unsubscribe?.pageUrl ?? `${origin}/learn/settings`,
+  };
+}
+
 /** A paragraph of plain text, optionally ending in a link (the offer line points at the upgrade page). */
 export type Paragraph = string | { text: string; linkLabel: string; linkUrl: string };
 

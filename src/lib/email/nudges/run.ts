@@ -4,6 +4,8 @@ import { getLaunchOffer } from "@/lib/billing/launch-offer-queries";
 import { effectiveRate } from "@/lib/billing/egypt-wallet/rate";
 import { createEgyptWalletStore } from "@/lib/billing/egypt-wallet/store";
 import { buildPlanViews } from "@/lib/billing/plan-views";
+import { verifyAndFulfill } from "@/lib/billing/payments/fulfillment";
+import { getRuntimeForProvider } from "@/lib/billing/payments/runtime";
 import { BINANCE_PAY_PROVIDER } from "@/lib/billing/binance/constants";
 import { EGYPT_WALLET_PROVIDER } from "@/lib/billing/egypt-wallet/constants";
 import { PLAN_IDS, planPriceCents } from "@/lib/billing/plans";
@@ -26,6 +28,9 @@ import {
   waitingOrderEmail,
 } from "@/lib/email/nudges/copy";
 import type { CheckoutHelp, NudgeLanguage, WaitingOrder } from "@/lib/email/nudges/copy";
+import { checkoutGiftEmail } from "@/lib/email/nudges/gift-copy";
+import { giftVerdict, giftWindow } from "@/lib/email/nudges/gift-select";
+import type { GiftAudience } from "@/lib/email/nudges/gift-select";
 import {
   ABANDONED_MAX_AGE_MS,
   ABANDONED_MIN_AGE_MS,
@@ -110,6 +115,10 @@ export interface NudgeRunSummary {
     failedPayment: number;
     /** The session reminder only: the learner had already studied that day, so the reminder was not needed. */
     returned: number;
+    /** The checkout gift only: paid after all, a payment that may have arrived, or one the provider could not be asked about. */
+    paid?: number;
+    mayHavePaid?: number;
+    unchecked?: number;
   };
   /** The session reminder only: how many of the sends (`sent`) were browser notifications, and how many learners had no working subscription left and were handed to the email. */
   push?: { sent: number; fellBackToEmail: number };
@@ -232,6 +241,8 @@ async function processRecipients(args: {
   skipHoldout?: boolean;
   /** True for the checkout emails: someone who opened a payment is written to whichever way they signed up. */
   anyAccount?: boolean;
+  /** Asked for each learner right before their email (in a dry run too): false leaves them out, and the callback counts why. */
+  stillWanted?: (recipient: Recipient) => Promise<boolean>;
 }): Promise<void> {
   const { db, origin, recipients, makeEvent, buildEmail, priority, summary, limit } = args;
   const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -263,6 +274,7 @@ async function processRecipients(args: {
       summary.skipped.notVerified += 1;
       continue;
     }
+    if (args.stillWanted && !(await args.stillWanted(recipient))) continue;
     if (summary.dryRun) {
       summary.sent += 1;
       continue;
@@ -959,6 +971,7 @@ export async function runAbandonedCheckoutNudge(options: {
     ),
   ]);
   const everPaid = new Set(paid.map((row) => row.user_id));
+  const gifted = await loadRecentlyGifted(db, ids, now);
   const handled = new Set(
     exclusions.ledger
       .filter((row) => row.dedupe_key === `CHECKOUT_ABANDONED:${bucket}`)
@@ -972,7 +985,7 @@ export async function runAbandonedCheckoutNudge(options: {
     if (everPaid.has(id) || exclusions.premium.has(id)) summary.skipped.premium += 1;
     else if (hadFailure.has(id)) summary.skipped.failedPayment += 1;
     else if (exclusions.optedOut.has(id)) summary.skipped.optedOut += 1;
-    else if (handled.has(id)) summary.skipped.alreadyHandled += 1;
+    else if (handled.has(id) || gifted.has(id)) summary.skipped.alreadyHandled += 1;
     else {
       const profile = profileById.get(id);
       const order = lastOrder.get(id);
@@ -1073,6 +1086,171 @@ function egpPriceOf(tier: string, plan: PlanId, ratePerUsd: number | undefined):
   return Number.isFinite(amount) && amount > 0 ? amount : null;
 }
 
+/** Learners sent the checkout gift email in the last two weeks: no other checkout reminder on top of it. */
+async function loadRecentlyGifted(db: Db, ids: string[], now: Date): Promise<Set<string>> {
+  const rows = await chunked(ids, (c) =>
+    db
+      .from("notification_events")
+      .select("user_id")
+      .eq("type", "CHECKOUT_GIFT")
+      .gte("created_at", new Date(now.getTime() - 14 * 86_400_000).toISOString())
+      .in("user_id", c),
+  );
+  return new Set(rows.map((row) => row.user_id));
+}
+
+/**
+ * The checkout gift: a personal email with the owner's WhatsApp number and free days (see gift-copy.ts
+ * and billing/checkout-gift.ts) to someone who opened a payment, by any way to pay, and did not finish.
+ * Once per learner, ever. It is never sent to someone who paid: their orders are read when the list is
+ * made and again just before their own email, and the payment provider is asked about each unpaid order
+ * (one that turns out to be paid is settled on the spot). If the provider can't be asked, nobody is written to.
+ */
+export async function runCheckoutGift(options: {
+  origin: string;
+  now: Date;
+  dryRun: boolean;
+  audience: GiftAudience;
+}): Promise<NudgeRunSummary> {
+  const { origin, now, dryRun } = options;
+  const summary = emptySummary(dryRun);
+  const limit = gate(summary);
+  if (limit === null) return summary;
+
+  const db = createServiceRoleClient();
+  const { from, to } = giftWindow(options.audience, now);
+  const { data: orders, error } = await db
+    .from("payment_orders")
+    .select("id, user_id, reference_id, provider, status, pricing_country, created_at")
+    .eq("provider_env", "live")
+    .in("status", [...ABANDONED_STATUSES, FAILED_STATUS])
+    .gte("created_at", from)
+    .order("created_at", { ascending: false })
+    .limit(1000);
+  if (error) throw error;
+  // Newest first. Someone whose newest order is minutes old is still paying: they wait for the next run.
+  const unpaid = new Map<string, NonNullable<typeof orders>>();
+  for (const o of orders ?? []) unpaid.set(o.user_id, [...(unpaid.get(o.user_id) ?? []), o]);
+  for (const [id, list] of unpaid) if (list[0]!.created_at > to) unpaid.delete(id);
+  const ids = Array.from(unpaid.keys());
+  if (ids.length === 0) return summary;
+
+  const [settled, claims, exclusions, profiles] = await Promise.all([
+    chunked(ids, (c) =>
+      db
+        .from("payment_orders")
+        .select("user_id, status, fulfilled_at")
+        .in("status", ["fulfilled", "needs_review"])
+        .in("user_id", c),
+    ),
+    chunked(
+      Array.from(unpaid.values())
+        .flat()
+        .filter((o) => o.provider === EGYPT_WALLET_PROVIDER)
+        .map((o) => o.id),
+      (c) =>
+        db
+          .from("egypt_wallet_intents")
+          .select("order_id")
+          .not("claimed_paid_at", "is", null)
+          .in("order_id", c),
+    ),
+    loadExclusions(db, ids, "CHECKOUT_GIFT", now),
+    chunked(ids, (c) =>
+      db.from("profiles").select("id, role, display_name, preferred_language").in("id", c),
+    ),
+  ]);
+  const claimed = new Set(claims.map((row) => row.order_id));
+  const gifted = new Set(exclusions.ledger.map((row) => row.user_id));
+  const profileById = new Map(profiles.map((p) => [p.id, p]));
+  const count = (key: "paid" | "mayHavePaid" | "unchecked") => {
+    summary.skipped[key] = (summary.skipped[key] ?? 0) + 1;
+  };
+
+  const recipients: Recipient[] = [];
+  for (const [id, list] of unpaid) {
+    const profile = profileById.get(id);
+    const mine = settled.filter((o) => o.user_id === id);
+    const verdict = giftVerdict({
+      unpaidAt: list[0]!.created_at,
+      paidAt: mine.filter((o) => o.status === "fulfilled").map((o) => o.fulfilled_at),
+      premium: exclusions.premium.has(id),
+      needsReview: mine.some((o) => o.status === "needs_review"),
+      claimedPaid: list.some((o) => claimed.has(o.id)),
+      isAdmin: profile?.role !== "user",
+      optedOut: exclusions.optedOut.has(id),
+      alreadyGifted: gifted.has(id),
+    });
+    if (verdict === "send") {
+      recipients.push({
+        userId: id,
+        displayName: profile?.display_name ?? null,
+        language: checkoutLanguage(profile?.preferred_language, list[0]!.pricing_country),
+      });
+    } else if (verdict === "paid") count("paid");
+    else if (verdict === "premium") summary.skipped.premium += 1;
+    else if (verdict === "review" || verdict === "claimed") count("mayHavePaid");
+    else if (verdict === "optedOut") summary.skipped.optedOut += 1;
+    else if (verdict === "handled") summary.skipped.alreadyHandled += 1;
+  }
+  summary.candidates = recipients.length;
+
+  await processRecipients({
+    db,
+    recipients,
+    summary,
+    limit,
+    origin,
+    priority: "important",
+    skipHoldout: true,
+    anyAccount: true,
+    stillWanted: async (r) => {
+      try {
+        const fresh = await db
+          .from("payment_orders")
+          .select("id")
+          .eq("user_id", r.userId)
+          .in("status", ["fulfilled", "needs_review"])
+          .gte("updated_at", now.toISOString())
+          .limit(1);
+        if (fresh.error) throw fresh.error;
+        if (fresh.data.length > 0) {
+          count("paid");
+          return false;
+        }
+        for (const order of unpaid.get(r.userId) ?? []) {
+          const runtime = getRuntimeForProvider(order.provider);
+          if (!runtime) throw new Error(`No runtime for ${order.provider}`);
+          const payment = await runtime.provider.getPayment(order.reference_id);
+          if (payment?.status === "paid") {
+            if (!dryRun) await verifyAndFulfill(runtime, order.reference_id, "cron", { payment });
+            count("paid");
+            return false;
+          }
+          if (payment?.status === "processing") {
+            count("mayHavePaid");
+            return false;
+          }
+        }
+        return true;
+      } catch (error) {
+        console.error("[checkout-gift] could not check the payment", { userId: r.userId, error });
+        count("unchecked");
+        return false;
+      }
+    },
+    makeEvent: () => ({ type: "CHECKOUT_GIFT" }),
+    buildEmail: (r, unsubscribe) =>
+      checkoutGiftEmail({
+        origin,
+        displayName: r.displayName,
+        language: r.language,
+        unsubscribe,
+      }),
+  });
+  return summary;
+}
+
 /**
  * "Only the transfer is left": a learner whose Vodafone Cash or Binance Pay order is still unpaid ten
  * minutes after they opened it (looked for from 10 minutes to 3 hours old). Nobody is held out of it,
@@ -1120,6 +1298,7 @@ export async function runWaitingOrderNudge(options: {
     ),
   ]);
   const everPaid = new Set(paid.map((row) => row.user_id));
+  const gifted = await loadRecentlyGifted(db, ids, now);
   const handled = new Set(
     exclusions.ledger
       .filter((row) => row.dedupe_key === `CHECKOUT_ABANDONED:${bucket}`)
@@ -1131,7 +1310,7 @@ export async function runWaitingOrderNudge(options: {
   for (const id of ids) {
     if (everPaid.has(id) || exclusions.premium.has(id)) summary.skipped.premium += 1;
     else if (exclusions.optedOut.has(id)) summary.skipped.optedOut += 1;
-    else if (handled.has(id)) summary.skipped.alreadyHandled += 1;
+    else if (handled.has(id) || gifted.has(id)) summary.skipped.alreadyHandled += 1;
     else {
       const profile = profileById.get(id);
       recipients.push({
@@ -1172,6 +1351,8 @@ export async function runWaitingOrderNudge(options: {
  */
 export async function sendNudgePreview(options: {
   kind: "day-one" | "abandoned" | "reminder" | "session-reminder" | "vodafone-soon";
+  /** The checkout gift email instead of the kind's own (`&gift=1`). */
+  gift?: boolean;
   to: string;
   language: NudgeLanguage;
   origin: string;
@@ -1180,8 +1361,9 @@ export async function sendNudgePreview(options: {
 }): Promise<{ status: "sent" | "queued"; detail?: string }> {
   const { kind, to, language, origin } = options;
   const now = new Date();
-  const content =
-    kind === "day-one"
+  const content = options.gift
+    ? checkoutGiftEmail({ origin, displayName: null, language })
+    : kind === "day-one"
       ? dayOneNudgeEmail({ origin, displayName: null, language })
       : kind === "vodafone-soon"
         ? waitingOrderEmail({
@@ -1219,7 +1401,10 @@ export async function sendNudgePreview(options: {
   // A sample goes the same way the real one would, so a preview also proves that route works.
   const result = await sendTemplateEmail(to, content, {
     priority:
-      kind === "abandoned" || kind === "session-reminder" || kind === "vodafone-soon"
+      options.gift ||
+      kind === "abandoned" ||
+      kind === "session-reminder" ||
+      kind === "vodafone-soon"
         ? "important"
         : "bulk",
   });

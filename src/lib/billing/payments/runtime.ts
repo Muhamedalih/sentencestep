@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
 
+import { addOwedCheckoutGift } from "@/lib/billing/checkout-gift-store";
 import type { PaymentProvider } from "@/lib/billing/payment-provider";
 import {
   getBinancePayProvider,
@@ -35,6 +36,11 @@ export async function reportPaymentAlert(alert: PaymentAlert): Promise<void> {
   await notifyAdminsOfPaymentAlert(alert);
 }
 
+/** After Premium is granted: the checkout gift days still owed to an older order, then the receipt (which names them). */
+async function afterFulfilled(event: FulfilledEvent): Promise<void> {
+  await sendPurchaseConfirmation(await addOwedCheckoutGift(event));
+}
+
 /** Null when no payment provider is configured — callers must treat that as a real, honest state. */
 export function getPaymentRuntime(): PaymentRuntime | null {
   const provider = getPaymentProvider();
@@ -43,7 +49,7 @@ export function getPaymentRuntime(): PaymentRuntime | null {
     provider,
     store: createPaymentStore(),
     report: reportPaymentAlert,
-    onFulfilled: sendPurchaseConfirmation,
+    onFulfilled: afterFulfilled,
   };
 }
 
@@ -58,7 +64,7 @@ export function getBinancePayRuntime(): PaymentRuntime | null {
     provider,
     store: createPaymentStore(),
     report: reportPaymentAlert,
-    onFulfilled: sendPurchaseConfirmation,
+    onFulfilled: afterFulfilled,
   };
 }
 
@@ -73,7 +79,7 @@ export function getEgyptWalletRuntime(): PaymentRuntime | null {
     provider,
     store: createPaymentStore(),
     report: reportPaymentAlert,
-    onFulfilled: sendPurchaseConfirmation,
+    onFulfilled: afterFulfilled,
   };
 }
 

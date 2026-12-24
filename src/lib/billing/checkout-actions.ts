@@ -19,6 +19,7 @@ import {
   tierDuringSale,
 } from "@/lib/billing/black-friday";
 import { SUBSCRIBE_REMINDER_SOURCE } from "@/lib/billing/subscribe-reminder";
+import { getCheckoutGiftDays } from "@/lib/billing/checkout-gift-store";
 import { bonusDaysForCheckout } from "@/lib/billing/launch-offer";
 import { getLaunchOffer } from "@/lib/billing/launch-offer-queries";
 import { walletGiftDays } from "@/lib/billing/wallet-gift";
@@ -80,9 +81,12 @@ export async function startCheckout(
   const country = resolvePricingCountry(await headers());
   // Decided here, on the server, for this moment — never from the form.
   // Plus the wallet gift (permission walletGift): free days for Vodafone Cash and Binance Pay only.
+  // Plus the checkout gift promised by email to a learner who had not finished a payment.
+  const user = await getCurrentUser();
   const bonusDays =
     bonusDaysForCheckout(await getLaunchOffer(), new Date(), plan) +
-    walletGiftDays((await getEffectiveFeatures()).rollouts.walletGift, method, plan);
+    walletGiftDays((await getEffectiveFeatures()).rollouts.walletGift, method, plan) +
+    (await getCheckoutGiftDays(user?.id))[plan];
   // The Black Friday half price (permission blackFriday, while the sale runs): decided here, never from the form.
   const saleOn =
     blackFridayPercent(
@@ -94,7 +98,6 @@ export async function startCheckout(
   // During the sale every country is on the same price list (see black-friday.ts).
   const tier = tierDuringSale(saleOn, tierForCountry(country.country));
 
-  const user = await getCurrentUser();
   if (user) {
     // Tracked here (server-side, on real submission) rather than from a
     // client onClick handler — a click that never reaches the server isn't
