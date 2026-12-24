@@ -291,6 +291,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     wordsDesk: false,
     phoneVisual: false,
     laptopVisual: false,
+    storyLessonLaptop: false,
     levelTest: false,
     wordsJumps: false,
     wordsLongRoad: false,
@@ -599,6 +600,23 @@ test("the laptop's arrangement needs the phone's look and the laptop's words pag
     assert.equal(withRolloutDependencies({ ...open, [closed]: false }).laptopVisual, false, closed);
   }
   assert.equal(evaluateRollouts(defaultRolloutConfig(), learner).laptopVisual, false);
+});
+
+test("the story lesson on a laptop opens alone: it needs no other permission and opens none", () => {
+  assert.equal(evaluateRollouts(defaultRolloutConfig(), learner).storyLessonLaptop, false);
+  const config = defaultRolloutConfig();
+  const opened = withRolloutDependencies(
+    evaluateRollouts(
+      { ...config, storyLessonLaptop: { ...config.storyLessonLaptop, mode: "everyone" } },
+      learner,
+    ),
+  );
+  assert.deepEqual(
+    Object.entries(opened)
+      .filter(([, open]) => open)
+      .map(([id]) => id),
+    ["storyLessonLaptop"],
+  );
 });
 
 test("the level test needs the words road and its rounds: Admins only by default", () => {

@@ -429,8 +429,8 @@ export function TypingSentence({
         textClassName={cn(
           sizeClass,
           "lesson-sentence",
-          phoneLesson && phoneStyles.words,
-          phoneLesson && mode === "stories" && phoneStyles.serif,
+          phoneLesson?.phone && phoneStyles.words,
+          phoneLesson?.phone && mode === "stories" && phoneStyles.serif,
         )}
         textStyle={textStyle}
         onWordClick={enableWordClick ? (word) => void handleWordClick(word) : undefined}
@@ -525,7 +525,7 @@ export function TypingSentence({
           storyTimeRemainingLabel={storyTimeRemainingLabel}
           onGoBack={onGoBack}
           onGoForward={onGoForward}
-          className={phoneLesson ? (phoneLesson.laptop ? "hidden" : "max-md:hidden") : undefined}
+          className={cn(phoneLesson?.phone && "max-md:hidden", phoneLesson?.laptop && "md:hidden")}
         />
         <ToolsRow tag={listenTag}>
           {/* autoPlay is gated on hasStarted — mobile only (see its own doc
@@ -567,7 +567,7 @@ export function TypingSentence({
             keeps this group reading as one centered block, same as before
             the header was split out. */}
         <div className="lg:flex lg:flex-1 lg:flex-col lg:justify-center">
-          <div className={cn("mb-1", phoneLesson && phoneStyles.cue)}>
+          <div className={cn("mb-1", phoneLesson?.phone && phoneStyles.cue)}>
             <CurrentWordLabel word={currentWord} dir={dir} save={currentWordSave} />
           </div>
           {/* lg:text-[68px] (not clamp-scaled, unlike every other mode's
@@ -590,18 +590,25 @@ export function TypingSentence({
             data-own-dir=""
             className={cn(
               "mt-6 text-xl text-[var(--lesson-subtitle)] select-none sm:text-2xl",
-              phoneLesson && phoneStyles.meaning,
+              phoneLesson?.phone && phoneStyles.meaning,
             )}
             dir={dir}
           >
             {supportText}
           </p>
-          {phoneLesson?.laptop ? (
+          {phoneLesson?.laptop && (
             <div className="max-md:hidden">
               <LaptopLessonNumbers wpm={engine.wpm} accuracy={engine.accuracy} />
             </div>
-          ) : (
-            <div className={cn("compact-hide", phoneLesson && "max-md:hidden")}>
+          )}
+          {!(phoneLesson?.laptop && phoneLesson.phone) && (
+            <div
+              className={cn(
+                "compact-hide",
+                phoneLesson?.phone && "max-md:hidden",
+                phoneLesson?.laptop && "md:hidden",
+              )}
+            >
               <div className="compact-hide">
                 <TypingStats wpm={engine.wpm} accuracy={engine.accuracy} centered />
               </div>

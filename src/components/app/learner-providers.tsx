@@ -15,7 +15,7 @@ import { GoldStarsStyle } from "@/components/layout/gold-stars-style";
 import { IrisStyle } from "@/components/layout/iris-style";
 import { LightUiStyle } from "@/components/layout/light-ui-style";
 import { SparkStyle } from "@/components/layout/spark-style";
-import { PhoneVisualStyle } from "@/components/phone-visual/style";
+import { PhoneVisualStyle, StoryLessonLaptopStyle } from "@/components/phone-visual/style";
 import { AppleFeelStyle } from "@/components/layout/apple-feel-style";
 import { MicroMotionStyle } from "@/components/layout/micro-motion-style";
 import { TabGlide } from "@/components/app/tab-glide";
@@ -137,6 +137,8 @@ export async function LearnerProviders({
       {features.rollouts.phoneVisual && (
         <PhoneVisualStyle laptop={features.rollouts.laptopVisual} />
       )}
+      {/* The laptop's lesson of that look, in the stories alone. */}
+      {features.rollouts.storyLessonLaptop && <StoryLessonLaptopStyle />}
       <AuthUserProvider
         userId={user?.id ?? null}
         coreLevel={user?.coreLevel ?? null}

@@ -166,6 +166,7 @@ export const ROLLOUT_IDS = [
   "firstVisit",
   "subscribePopupV2",
   "laptopVisual",
+  "storyLessonLaptop",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
@@ -2055,6 +2056,20 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "An answer in the Home box is saved like a review round's: a miss brings the word back tomorrow; a right meaning counts as remembered with help (the round also asks for the spelling), so the word comes back sooner than after a full round.",
       "Nothing new is stored: today's steps are read from the learner's own words bank.",
       "Approved mock-up: reports/site-visual-v4-2026-12-23.html.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  storyLessonLaptop: {
+    id: "storyLessonLaptop",
+    audience: "learner",
+    title: "Laptop: the calmer lesson of laptopVisual, inside the stories only",
+    description:
+      "From 768px up a story's lesson has one line on top (leave, the story's drawing and name, its sentences as segments with «شرارة» walking on them, the count, one settings button). The sentences typed so far are a quiet list on the left that can be hidden, dictation has its own switch above the sentence, and accuracy and words per minute stay under it. The settings open as one panel of large buttons, with «Report a problem» at its foot. Arabic text is set in Cairo there and the line under the letter is pink, as in the approved screen.",
+    notes: [
+      "The stories' lessons only. The daily lessons, the sections, Home and the profile stay with laptopVisual.",
+      "Needs no other permission. Phones (below 768px) keep the lesson they have.",
+      "Whoever has laptopVisual already sees this lesson; closing this one does not take it from them.",
+      "Nothing new is stored, except whether the list of typed sentences is hidden, in the browser.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

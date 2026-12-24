@@ -148,6 +148,11 @@ export const LessonSettings = forwardRef<
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const pronunciationRef = useRef<PronunciationButtonHandle>(null);
+  // A laptop's lesson moves this into the line on top right after the first paint, which mounts it anew:
+  // only the one that stays may start the sentence by itself, or it is heard starting twice.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => setSettled(true), []);
+  const autoPlay = pronunciation.autoPlay && (settled || !lesson?.laptop);
   // The same handle the visible PronunciationButton used to expose (see
   // Dictation's stop-on-type and replay-on-retry), passed straight through.
   useImperativeHandle(
@@ -255,6 +260,7 @@ export const LessonSettings = forwardRef<
       <div ref={rootRef} className="contents">
         <PronunciationButton
           {...pronunciation}
+          autoPlay={autoPlay}
           ref={pronunciationRef}
           inputRef={inputRef}
           headless
@@ -328,6 +334,7 @@ export const LessonSettings = forwardRef<
     >
       <PronunciationButton
         {...pronunciation}
+        autoPlay={autoPlay}
         ref={pronunciationRef}
         inputRef={inputRef}
         headless
