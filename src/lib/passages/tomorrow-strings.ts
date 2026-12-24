@@ -4,10 +4,10 @@ import type { SupportLocale } from "@/lib/i18n/locales";
 export interface TomorrowStrings {
   leave: string;
   picture: string;
+  /** On the covered part that is ready to open. */
+  tap: string;
   sealedTomorrow: string;
   sealedNext: string;
-  /** Answers right of all, and the episode's words. */
-  result: (right: number, asked: number, words: number) => string;
   toScene: string;
   nextLine: string;
   toWords: string;
@@ -18,7 +18,6 @@ export interface TomorrowStrings {
   accuracy: string;
   words: string;
   streak: string;
-  sealedGuess: string;
   remind: string;
   sameTime: string;
   evening: string;
@@ -35,26 +34,16 @@ export interface TomorrowStrings {
   finish: string;
 }
 
-const arabicWords = (n: number) =>
-  n === 1
-    ? "كلمة جديدة"
-    : n === 2
-      ? "كلمتان جديدتان"
-      : n <= 10
-        ? `${n} كلمات جديدة`
-        : `${n} كلمة جديدة`;
-
 const STRINGS: Record<"en" | SupportLocale, TomorrowStrings> = {
   en: {
     leave: "Leave",
     picture: "The next episode's picture",
+    tap: "Tap",
     sealedTomorrow: "Your guess is sealed. The answer is in tomorrow's episode.",
     sealedNext: "Your guess is sealed. The answer is in the next episode.",
-    result: (right, asked, words) =>
-      `${right} of ${asked} right · ${words} new ${words === 1 ? "word" : "words"}`,
-    toScene: "Write the scene, uncover more",
+    toScene: "Write the scene",
     nextLine: "A line from the next episode",
-    toWords: "The episode's words, the last piece",
+    toWords: "The episode's words",
     later: "Later",
     opensIn: "Episode {n} · opens in",
     openNow: "Episode {n} · open now",
@@ -62,7 +51,6 @@ const STRINGS: Record<"en" | SupportLocale, TomorrowStrings> = {
     accuracy: "Accuracy",
     words: "New words",
     streak: "Day streak",
-    sealedGuess: "Your sealed guess:",
     remind: "Remind me tomorrow",
     sameTime: "Same time",
     evening: "Evening",
@@ -81,12 +69,12 @@ const STRINGS: Record<"en" | SupportLocale, TomorrowStrings> = {
   ar: {
     leave: "خروج",
     picture: "صورة الحلقة القادمة",
+    tap: "المس",
     sealedTomorrow: "خُتم توقعك. الجواب في حلقة الغد.",
     sealedNext: "خُتم توقعك. الجواب في الحلقة القادمة.",
-    result: (right, asked, words) => `أجبت ${right} من ${asked} · ${arabicWords(words)}`,
-    toScene: "اكتب المشهد واكشف المزيد",
+    toScene: "اكتب المشهد",
     nextLine: "سطر من الحلقة القادمة",
-    toWords: "كلمات الحلقة، آخر جزء",
+    toWords: "كلمات الحلقة",
     later: "لاحقاً",
     opensIn: "الحلقة {n} · تفتح بعد",
     openNow: "الحلقة {n} · مفتوحة الآن",
@@ -94,7 +82,6 @@ const STRINGS: Record<"en" | SupportLocale, TomorrowStrings> = {
     accuracy: "الدقة",
     words: "كلمات جديدة",
     streak: "أيام متتالية",
-    sealedGuess: "توقعك المختوم:",
     remind: "ذكّرني غداً",
     sameTime: "مثل هذا الوقت",
     evening: "مساءً",
@@ -113,13 +100,12 @@ const STRINGS: Record<"en" | SupportLocale, TomorrowStrings> = {
   es: {
     leave: "Salir",
     picture: "La imagen del próximo episodio",
+    tap: "Toca",
     sealedTomorrow: "Tu respuesta está sellada. La solución llega en el episodio de mañana.",
     sealedNext: "Tu respuesta está sellada. La solución está en el próximo episodio.",
-    result: (right, asked, words) =>
-      `${right} de ${asked} correctas · ${words} ${words === 1 ? "palabra nueva" : "palabras nuevas"}`,
-    toScene: "Escribe la escena y descubre más",
+    toScene: "Escribe la escena",
     nextLine: "Una línea del próximo episodio",
-    toWords: "Las palabras, la última parte",
+    toWords: "Las palabras del episodio",
     later: "Más tarde",
     opensIn: "Episodio {n} · se abre en",
     openNow: "Episodio {n} · ya abierto",
@@ -127,7 +113,6 @@ const STRINGS: Record<"en" | SupportLocale, TomorrowStrings> = {
     accuracy: "Precisión",
     words: "Palabras nuevas",
     streak: "Días seguidos",
-    sealedGuess: "Tu respuesta sellada:",
     remind: "Recuérdamelo mañana",
     sameTime: "A esta hora",
     evening: "Por la noche",
@@ -146,12 +131,12 @@ const STRINGS: Record<"en" | SupportLocale, TomorrowStrings> = {
   tr: {
     leave: "Çık",
     picture: "Sonraki bölümün resmi",
+    tap: "Dokun",
     sealedTomorrow: "Tahminin mühürlendi. Cevap yarınki bölümde.",
     sealedNext: "Tahminin mühürlendi. Cevap sonraki bölümde.",
-    result: (right, asked, words) => `${asked} sorudan ${right} doğru · ${words} yeni kelime`,
-    toScene: "Sahneyi yaz, daha fazlasını aç",
+    toScene: "Sahneyi yaz",
     nextLine: "Sonraki bölümden bir satır",
-    toWords: "Bölümün kelimeleri, son parça",
+    toWords: "Bölümün kelimeleri",
     later: "Sonra",
     opensIn: "Bölüm {n} · açılmasına kalan",
     openNow: "Bölüm {n} · şimdi açık",
@@ -159,7 +144,6 @@ const STRINGS: Record<"en" | SupportLocale, TomorrowStrings> = {
     accuracy: "Doğruluk",
     words: "Yeni kelime",
     streak: "Gün üst üste",
-    sealedGuess: "Mühürlü tahminin:",
     remind: "Yarın hatırlat",
     sameTime: "Bu saatte",
     evening: "Akşam",

@@ -5,21 +5,22 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { useLocale } from "@/components/providers/locale-provider";
+import { seriesAccent } from "@/lib/passages/tomorrow";
 import { tomorrowStrings } from "@/lib/passages/tomorrow-strings";
 import { lockBodyScroll } from "@/lib/ui/scroll-lock";
 
 import styles from "./tomorrow.module.css";
 
-/** How long a finished task's screen stands before its part of the picture opens. */
-const REVEAL_AFTER_MS = 450;
-
-/** The night column all four screens stand in: leave, the day's three tasks, the season's place. */
+/** The column all four screens stand in: leave, the day's three tasks, the season's place. */
 export function Night({
+  after,
   label,
   tasks,
   place,
   children,
 }: {
+  /** The episode just studied: its series gives the buttons their colour. */
+  after: string;
   label: string;
   /** Tasks of the day done, of three. */
   tasks: number;
@@ -35,7 +36,14 @@ export function Night({
   if (!mounted) return null;
   // On the body: a moving panel above would otherwise hold the "fixed" layer inside it.
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={label} className={styles.night} dir="ltr">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+      className={styles.night}
+      style={{ "--accent": seriesAccent(after) } as CSSProperties}
+      dir="ltr"
+    >
       <div className={styles.column}>
         <div className={styles.top}>
           <Link href="/learn" className={styles.leave} aria-label={tomorrowStrings(locale).leave}>
@@ -59,45 +67,50 @@ export function Night({
   );
 }
 
-/** The next episode's drawing with `shown` of its three parts uncovered; the newest one opens in view. */
+/**
+ * The next episode's drawing under three covers, one for each task of the day, from the right. The
+ * tasks before this one have opened theirs; this one's opens with a tap, the screen's only extra touch,
+ * and nothing waits for it.
+ */
 export function CoveredPicture({
   src,
   shown,
-  small = false,
   onReveal,
 }: {
   src: string;
+  /** Parts earned so far, the newest still covered until it is tapped; 0 before the guess. */
   shown: number;
-  small?: boolean;
   onReveal?: () => void;
 }) {
   const { locale } = useLocale();
-  const [parts, setParts] = useState(Math.max(0, shown - 1));
-  useEffect(() => {
-    if (parts === shown) return;
-    const timer = window.setTimeout(() => {
-      setParts(shown);
-      onReveal?.();
-    }, REVEAL_AFTER_MS);
-    return () => window.clearTimeout(timer);
-    // The sound may be a new function at every render; the reveal is once for each part.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [parts, shown]);
+  const strings = tomorrowStrings(locale);
+  const [opened, setOpened] = useState(false);
+  const waiting = shown > 0 && !opened;
+  const uncovered = opened ? shown : Math.max(0, shown - 1);
   return (
-    <div
+    <button
+      type="button"
       className={styles.picture}
-      data-small={small ? "" : undefined}
-      data-shown={parts}
-      style={{ "--shown": parts } as CSSProperties}
-      role="img"
-      aria-label={tomorrowStrings(locale).picture}
+      disabled={!waiting}
+      aria-label={waiting ? `${strings.picture}: ${strings.tap}` : strings.picture}
+      onClick={() => {
+        setOpened(true);
+        onReveal?.();
+      }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={styles.covered} src={src} alt="" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={styles.lit} src={src} alt="" />
-      <em aria-hidden="true">?</em>
-    </div>
+      <img src={src} alt="" />
+      {[0, 1, 2].map((part) => (
+        <i
+          key={part}
+          data-off={part < uncovered ? "" : undefined}
+          data-next={waiting && part === uncovered ? "" : undefined}
+        >
+          {waiting && part === uncovered && <span dir="auto">{strings.tap}</span>}
+        </i>
+      ))}
+      {shown < 2 && <em aria-hidden="true">?</em>}
+    </button>
   );
 }
 

@@ -4,8 +4,16 @@ import test from "node:test";
 
 import { SERIES_GUESSES } from "@/data/passages/series-guesses";
 import { PASSAGE_SERIES } from "@/lib/passages/series";
+import { SERIES_ACCENT } from "@/lib/passages/series-art";
 
-import { MIN_VOTERS, dayStepHref, guessShares, tomorrowEpisode, tomorrowPicture } from "./tomorrow";
+import {
+  MIN_VOTERS,
+  dayStepHref,
+  guessShares,
+  seriesAccent,
+  tomorrowEpisode,
+  tomorrowPicture,
+} from "./tomorrow";
 import { tomorrowStrings } from "./tomorrow-strings";
 
 test("every episode with a question has the next one's own drawing; a season's last has nothing", () => {
@@ -16,7 +24,7 @@ test("every episode with a question has the next one's own drawing; a season's l
       assert.ok(next, passageId);
       assert.equal(next.next, series.episodes[index + 1]!.passageId);
       assert.equal(next.number, index + 2);
-      assert.equal(next.guesses.length, 3);
+      assert.equal(seriesAccent(passageId), SERIES_ACCENT[series.id]);
       assert.ok(next.picture.includes(`${series.id}-${index + 2}.svg`), next.picture);
       assert.ok(existsSync(`public${next.picture.split("?")[0]}`), next.picture);
     });
@@ -63,6 +71,5 @@ test("the texts are whole in every language, with the episode's number where it 
     assert.deepEqual(Object.keys(strings).sort(), shape);
     for (const key of ["opensIn", "openNow", "subscribers", "goOn", "open"] as const)
       assert.ok(strings[key].includes("{n}"), `${locale} ${key}`);
-    assert.ok(strings.result(4, 5, 7).includes("4"));
   }
 });

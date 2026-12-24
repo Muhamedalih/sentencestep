@@ -971,11 +971,6 @@ export function PassageReader({
           ask={asks}
           picture={picture}
           fresh={Boolean(asks.askAgain)}
-          result={{
-            right: correctCount,
-            asked: answeredCount,
-            words: passage.words.length,
-          }}
           problem={saveFailed ? t.passages.savingFailed : null}
         />
       )}

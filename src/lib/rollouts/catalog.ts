@@ -1998,13 +1998,13 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     audience: "learner",
     title: "Series: each task of the day uncovers a part of tomorrow's picture",
     description:
-      "After listening to an episode there is no finish page: the question comes under the next episode's covered drawing. The sealed guess shows what the other learners guessed and uncovers the first third, writing the scene the second (with a line of the next episode, one word hidden), the words the last. The day has one finish page, after the words: the whole drawing, the day's numbers, the sealed guess, the countdown and «Remind me tomorrow».",
+      "After listening to an episode there is no finish page: the question comes under the next episode's covered drawing. The sealed guess shows what the other learners guessed and gives the first third, writing the scene the second (with a line of the next episode, one word hidden), the words the last; each third opens with one tap. The day has one finish page, after the words: the whole drawing, the day's numbers, the countdown and «Remind me tomorrow».",
     notes: [
       "Needs “passageSeries”, “seriesGuess”, “dailyScene” and “todaySession” open for the same people. It takes the place of the wait with the bell and of the Premium episode's first page (“episodeLockSale”) at the end of an episode.",
       "The percentages are the real guesses of that episode, counted at most twice an hour, and are left out while fewer than 20 learners have guessed.",
       "The last episode of a season, and texts outside the series, keep their finish pages.",
       "An admin who reads an old episode again goes on to that episode's own scene, words and end; everyone else goes on with their day's episode.",
-      "Approved mock-up: reports/story-end-2026-12-24.html.",
+      "Approved mock-up: reports/story-end-calm-2026-12-24.html (the site's black, buttons in the series' colour).",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

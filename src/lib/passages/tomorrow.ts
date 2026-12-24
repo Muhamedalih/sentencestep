@@ -1,6 +1,7 @@
 import { SERIES_GUESSES } from "@/data/passages/series-guesses";
 import { guessAfter } from "@/lib/passages/series-guess";
 import { PASSAGE_SERIES, episodeOf } from "@/lib/passages/series";
+import { DEFAULT_SCENE_ACCENT, SERIES_ACCENT } from "@/lib/passages/series-art";
 import { SCENE_GROUNDS } from "@/lib/phone-visual/scene-grounds";
 import { sceneUrl } from "@/lib/phone-visual/scene-url";
 
@@ -21,8 +22,6 @@ export interface TomorrowEpisode {
   picture: string;
   /** A line of the next episode around its hidden word. */
   teaser: { before: string; after: string };
-  /** The guesses, to name the sealed one again: the stored word -> what the learner pressed. */
-  guesses: { word: string; label: string }[];
 }
 
 /** The next episode's drawing, or null for one that has none. */
@@ -35,6 +34,14 @@ export function tomorrowPicture(after: string): string | null {
     return SCENE_GROUNDS[`${series.id}-${index + 1}`] ? sceneUrl(series.id, index + 1) : null;
   }
   return null;
+}
+
+/** The episode's series' own calm colour, for the buttons (the one its writing screen has). */
+export function seriesAccent(passageId: string): string {
+  const series = PASSAGE_SERIES.find((one) =>
+    one.episodes.some((episode) => episode.passageId === passageId),
+  );
+  return (series && SERIES_ACCENT[series.id]) || DEFAULT_SCENE_ACCENT;
 }
 
 /** What comes after this episode, or null when nothing does (a season's end, a text in no series). */
@@ -52,7 +59,6 @@ export function tomorrowEpisode(after: string): TomorrowEpisode | null {
     title: guess.nextTitle,
     picture,
     teaser: guess.teaser,
-    guesses: guess.options.map(({ word, label }) => ({ word, label })),
   };
 }
 
