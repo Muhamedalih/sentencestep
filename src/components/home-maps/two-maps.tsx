@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { TabInk } from "@/components/app/tab-ink";
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
@@ -11,8 +11,12 @@ import { homeMapsStrings } from "@/lib/home-maps/strings";
 
 import styles from "./home-maps.module.css";
 import { MapIcon } from "./icons";
+import { preloadWordsMap } from "./words-map-slot";
 
 export type MapTab = "series" | "words";
+
+/** How long after Home opens the words' files are fetched, once its own work is done. */
+const WARM_WORDS_MS = 2500;
 
 /**
  * The phone's Home as two maps (permission phoneTwoMaps): one tab for the series, one for the words.
@@ -44,6 +48,14 @@ export function TwoMaps({
   const [tab, setTab] = useState<MapTab>(initialTab);
   const [wordsOpened, setWordsOpened] = useState(initialTab === "words");
 
+  // On a slow phone those files take seconds, so they come in quietly before the tab is tapped. Not for a
+  // guest, whose tap asks to sign up, nor on a laptop, where this whole block is hidden.
+  useEffect(() => {
+    if (!userId || wordsOpened || !window.matchMedia("(max-width: 767px)").matches) return;
+    const timer = window.setTimeout(preloadWordsMap, WARM_WORDS_MS);
+    return () => window.clearTimeout(timer);
+  }, [userId, wordsOpened]);
+
   function open(next: MapTab) {
     if (next === tab) return;
     setTab(next);
@@ -64,7 +76,14 @@ export function TwoMaps({
       aria-controls={`home-map-${id}`}
       onClick={() => open(id)}
       // The finger is already on the Words tab: start reading the learner's words now, not after the tap.
-      onPointerDown={id === "words" && !wordsOpened ? () => preloadWordProgress(userId) : undefined}
+      onPointerDown={
+        id === "words" && !wordsOpened
+          ? () => {
+              preloadWordsMap();
+              preloadWordProgress(userId);
+            }
+          : undefined
+      }
     >
       <MapIcon name={icon} />
       <span dir="auto">{s.tabs[id]}</span>

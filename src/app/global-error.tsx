@@ -13,7 +13,7 @@ import { useEffect } from "react";
  */
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
   useEffect(() => {
-    void import("@sentry/nextjs").then((Sentry) => Sentry.captureException(error));
+    void import("@/lib/sentry-browser").then((Sentry) => Sentry.captureException(error));
   }, [error]);
 
   return (

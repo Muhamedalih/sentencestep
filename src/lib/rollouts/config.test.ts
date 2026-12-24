@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { ROLLOUT_IDS, ROLLOUTS } from "./catalog";
+import { rolloutAudience } from "./ids";
 import {
   MAX_ROLLOUT_EMAILS,
   closedRollouts,
@@ -59,6 +60,7 @@ test("every feature in the catalog has a title, a description and a known audien
     assert.ok(def.title.length > 3, id);
     assert.ok(def.description.length > 40, id);
     assert.ok(def.audience === "learner" || def.audience === "visitor", id);
+    assert.equal(rolloutAudience(id), def.audience, id);
   }
 });
 

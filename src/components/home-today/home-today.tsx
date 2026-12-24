@@ -9,7 +9,8 @@ import { QuestsCard } from "@/components/app/quests-card";
 import { StarterPathProgress } from "@/components/app/starter-path-progress";
 import { HomeLessonCard } from "@/components/home-today/lesson-card";
 import { PremiumStrip } from "@/components/home-today/premium-strip";
-import { TodayBox, type RuleRowState } from "@/components/home-today/today-box";
+import { TodayBox } from "@/components/app/home-older";
+import type { RuleRowState } from "@/components/home-today/today-box";
 import { TodayEndCard } from "@/components/home-today/today-end-card";
 import { UpgradeMomentDialog } from "@/components/upgrade-moments/upgrade-moment-dialog";
 import type { UpgradeMoment } from "@/lib/upgrade-moments/rules";
@@ -22,12 +23,7 @@ import type { DailyQuestsPayload } from "@/lib/features/quests";
 import { isTodayMode, splitToday, testCardState } from "@/lib/today/home-layout";
 import { requiredQuests, sentenceTestAvailable } from "@/lib/today/quests";
 import { ruleRowLinks, ruleRowTarget } from "@/lib/daily-rule/home-row";
-import {
-  hasRuleLadder,
-  hasRuleToTeach,
-  languageOfRuleId,
-  ruleById,
-} from "@/lib/daily-rule/levels";
+import { hasRuleLadder, hasRuleToTeach, languageOfRuleId, ruleById } from "@/lib/daily-rule/levels";
 import { getLessonSummaries } from "@/lib/content";
 import { loadTodayStoryDone } from "@/lib/today/load";
 import { localISODateInTimeZone, TIMEZONE_COOKIE } from "@/lib/features/learner-date";

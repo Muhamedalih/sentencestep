@@ -19,7 +19,7 @@ import {
 } from "@/components/passages/season-end-card";
 import { seasonEndStrings } from "@/lib/passages/season-end-strings";
 import { SEASON_TWO_STARTS, startDayLabel } from "@/lib/passages/season-two";
-import { countdown, guessAnsweredBy } from "@/lib/passages/series-guess";
+import { countdown, answersGuess } from "@/lib/passages/series-guess-local";
 import { setSeriesReminderAction } from "@/lib/passages/series-guess-actions";
 import { guessStrings } from "@/lib/passages/series-guess-strings";
 import {
@@ -464,7 +464,7 @@ export function EpisodeCorner({
   const canRemind =
     rollouts.seriesGuess &&
     Boolean(episode?.nextPassageId) &&
-    Boolean(episode && guessAnsweredBy(episode.nextPassageId!));
+    Boolean(episode && answersGuess(episode.nextPassageId!));
 
   const toggle = () => {
     setOpen((value) => !value);

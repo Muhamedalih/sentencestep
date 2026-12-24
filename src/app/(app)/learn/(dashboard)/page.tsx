@@ -14,8 +14,7 @@ import {
   HomeHeaderIdentity,
   HomeHeaderStats,
 } from "@/components/app/home-header-bar";
-import { HomeHero } from "@/components/app/home-hero";
-import { HomePlan } from "@/components/app/home-plan";
+import { HomeHero, HomePlan } from "@/components/app/home-older";
 import { HomeReviewCard } from "@/components/app/home-review-card";
 import { HomeVideoCard } from "@/components/app/home-video-card";
 import { HomeCardsPage } from "@/components/home-cards/home-cards-page";
