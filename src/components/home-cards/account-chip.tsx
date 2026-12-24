@@ -46,12 +46,17 @@ export function AccountChip({ user }: { user: CurrentUser }) {
           className="size-9 shrink-0 text-[15px]"
         />
       )}
-      <span className="flex min-w-0 flex-col leading-tight">
+      {/* data-chip-name, data-chip-arrow: the laptop's bar leaves both out where it is narrow (lap.module.css). */}
+      <span data-chip-name="" className="flex min-w-0 flex-col leading-tight">
         <span dir="ltr" className="max-w-44 truncate text-[15px] font-bold tracking-tight">
           {name}
         </span>
       </span>
-      <ChevronDown className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
+      <ChevronDown
+        data-chip-arrow=""
+        className="text-muted-foreground size-4 shrink-0"
+        aria-hidden="true"
+      />
     </Link>
   );
 }

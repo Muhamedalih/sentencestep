@@ -214,6 +214,11 @@
   margin: 0;
   padding: 0;
 }
+@media (max-width: 1279.98px) {
+  .up .sum {
+    display: none;
+  }
+}
 
 /* ── the page: the road and its guide ──────────────────────────────────────── */
 .page {
