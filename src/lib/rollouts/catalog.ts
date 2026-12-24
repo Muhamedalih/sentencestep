@@ -151,6 +151,7 @@ export const ROLLOUT_IDS = [
   "seriesWaitTodayFirst",
   "seriesFreeGoOn",
   "seriesAskAgain",
+  "guessEnvelope",
   "core1000",
   "flameFirst",
   "wordsOneRoad",
@@ -1973,6 +1974,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Needs “seriesGuess” open for the same people. The new guess replaces the one sealed before.",
       "The last episode of a season has no question: its finish page is the season's end.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  guessEnvelope: {
+    id: "guessEnvelope",
+    audience: "learner",
+    title: "Series: the guess is sealed in a paper envelope",
+    description:
+      "The question at the end of a series episode, and the wait after it, in a new look: one paper envelope stays on the screen from the question to the countdown. Tapping an answer writes it on the sheet, the sheet goes in, the flap closes and the wax seals it, in the series' own colour. The page has the site's own black instead of the night-blue stage, the book and the hanging bell are gone, and the reminder is a small link under the button.",
+    notes: [
+      "Needs “seriesGuess” open for the same people. Approved mock-up: reports/sealed-file-2026-12-25.html, look A.",
+      "Everything the old screen does is kept: the reminder, the next episode at once for subscribers, and the Premium page.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
