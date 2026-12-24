@@ -311,7 +311,13 @@ export function CategoryCard({
 
   const body = (
     <>
-      <span className="absolute end-4 top-4 z-10 flex items-center gap-2">
+      <span
+        className={cn(
+          "absolute end-4 top-4 z-10 flex items-center gap-2",
+          // Beside the large player, not over the video's name on it.
+          short && "lg:end-[22.5rem] xl:end-[27rem]",
+        )}
+      >
         {badge}
         <span
           className="rounded-lg border px-2.5 py-1 text-xs font-semibold"
@@ -367,7 +373,9 @@ export function CategoryCard({
           "hc-peek pointer-events-none absolute",
           wide
             ? "end-5 -bottom-[1.9rem] h-[11.4rem] w-[16.75rem] max-lg:block lg:end-8 lg:top-1/2 lg:bottom-auto lg:-translate-y-1/2 " +
-                (short ? "lg:h-[16rem] lg:w-[23.5rem]" : "lg:h-[20.5rem] lg:w-[30.1rem]")
+                (short
+                  ? "lg:h-[13.1rem] lg:w-[19.3rem] xl:h-[16rem] xl:w-[23.5rem]"
+                  : "lg:h-[20.5rem] lg:w-[30.1rem]")
             : "end-5 w-[16.75rem] xl:end-[1.9rem]",
           !wide && (art === "sheet" ? "-bottom-14 h-[13.4rem]" : "-bottom-[1.9rem] h-[11.4rem]"),
         )}
@@ -377,7 +385,7 @@ export function CategoryCard({
             "relative origin-bottom-right",
             wide
               ? "size-full max-lg:scale-[0.66] lg:h-[11.4rem] lg:w-[16.75rem] lg:origin-top-left " +
-                  (short ? "lg:scale-[1.4]" : "lg:scale-[1.8]")
+                  (short ? "lg:scale-[1.15] xl:scale-[1.4]" : "lg:scale-[1.8]")
               : "size-full max-xl:scale-[0.66]",
           )}
         >
