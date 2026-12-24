@@ -21,6 +21,10 @@
 .btn:active {
   transform: scale(0.97);
 }
+/* Any link of the new look, pressed, while its page is on its way (see PvLink). */
+.press:has(> [data-pending]) {
+  opacity: 0.6;
+}
 .btn[data-wide] {
   width: 100%;
 }
@@ -340,10 +344,14 @@
 .pic {
   position: relative;
   display: block;
+  transition: transform 0.12s var(--pv-ease);
   aspect-ratio: var(--r, 4 / 3);
   overflow: hidden;
   border-radius: 16px;
   background: var(--pv-sf);
+}
+.card:active .pic {
+  transform: scale(0.97);
 }
 .pic > svg,
 .pic > img {

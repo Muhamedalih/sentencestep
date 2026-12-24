@@ -1,10 +1,10 @@
 import type { CSSProperties, ReactNode } from "react";
-import Link from "next/link";
 
 import { PlayIcon } from "@/components/core-1000/desk/icons";
 import { toneOf } from "@/lib/phone-visual/tone";
 
 import { PvIcon } from "./icons";
+import { PvLink } from "./pv-link";
 import styles from "./ui.module.css";
 
 /** A drawing's own background as the hero's colours (see toneOf). */
@@ -85,9 +85,9 @@ export function NextHero({
         <h2 dir="ltr">{title}</h2>
         {sub && <p className={`${styles.sub} ${styles.ar}`}>{sub}</p>}
         {bars ?? <div className={styles.gap} />}
-        <Link
+        <PvLink
           href={href}
-          prefetch={false}
+          warm={!upgradeTitle}
           className={styles.btn}
           data-small=""
           data-upgrade-next={upgradeTitle ? href : undefined}
@@ -95,7 +95,7 @@ export function NextHero({
         >
           <PlayIcon />
           <span dir="auto">{button}</span>
-        </Link>
+        </PvLink>
       </div>
       {kind === "side" && picture && <div className={styles.heroPic}>{picture}</div>}
     </section>
@@ -116,6 +116,7 @@ export function PvCard({
   lockedLabel,
   below,
   upgradeTitle,
+  warm = false,
 }: {
   href: string;
   picture: ReactNode;
@@ -129,11 +130,13 @@ export function PvCard({
   lockedLabel: string;
   below?: ReactNode;
   upgradeTitle?: string;
+  /** Its page's loading screen is fetched as it comes into view (see PvLink); never for a locked one. */
+  warm?: boolean;
 }) {
   return (
-    <Link
+    <PvLink
       href={href}
-      prefetch={false}
+      warm={warm && !upgradeTitle}
       className={styles.card}
       data-upgrade-next={upgradeTitle ? href : undefined}
       data-upgrade-title={upgradeTitle}
@@ -157,7 +160,7 @@ export function PvCard({
         </span>
       )}
       {below}
-    </Link>
+    </PvLink>
   );
 }
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 
 import { SeriesAdminPreview } from "@/components/passages/series-admin-preview";
 import { SeriesIntro } from "@/components/passages/series-intro";
@@ -23,6 +22,7 @@ import { PvIcon } from "../icons";
 import { LevelTiles } from "../levels";
 import { Poster } from "../poster";
 import { SectionTabs } from "../section-tabs";
+import { PvLink } from "../pv-link";
 import { Bars, DoneTick, NextHero, pv } from "../ui";
 import styles from "./sections.module.css";
 
@@ -195,7 +195,7 @@ export function PhoneSeries({
                 const state = isDone(one) ? "done" : index === turn ? "now" : "off";
                 return (
                   <li key={one.id}>
-                    <Link href={`/learn/passages/${one.id}`} prefetch={false} data-s={state}>
+                    <PvLink href={`/learn/passages/${one.id}`} warm={!shut(one)} data-s={state}>
                       <span>
                         {/* eslint-disable-next-line @next/next/no-img-element -- a small drawn file of our own */}
                         <img
@@ -217,7 +217,7 @@ export function PhoneSeries({
                       <b dir="ltr">
                         <small>{index + 1}.</small> {one.title}
                       </b>
-                    </Link>
+                    </PvLink>
                   </li>
                 );
               })}

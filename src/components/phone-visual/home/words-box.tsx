@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 
 import { say } from "@/components/core-1000/core-sheet";
 import { Emblem } from "@/components/core-1000/desk/emblem";
@@ -22,6 +21,7 @@ import { quietCall } from "@/lib/quiet-calls/quiet-call";
 import type { WordGroupSummary } from "@/types/word-lists";
 
 import { PvIcon } from "../icons";
+import { PvLink } from "../pv-link";
 import { pv } from "../ui";
 import styles from "./home.module.css";
 
@@ -168,10 +168,10 @@ function Head({
   return (
     <div className={styles.head}>
       <b dir="auto">{title}</b>
-      <Link href={DESK_HREF} prefetch={false}>
+      <PvLink href={DESK_HREF}>
         <span dir="auto">{s.count(learned)}</span>
         <PvIcon name="right" size={16} width={2.4} />
-      </Link>
+      </PvLink>
     </div>
   );
 }
@@ -323,15 +323,14 @@ function Next({
         <div className={styles.next} style={{ gridTemplateColumns: "1fr" }}>
           <p className={pv.ar}>{s.allDoneNote}</p>
         </div>
-        <Link
+        <PvLink
           href={DESK_HREF}
-          prefetch={false}
           className={`${pv.btn} ${styles.go}`}
           data-wide=""
           data-quiet={quiet}
         >
           <span dir="auto">{s.open}</span>
-        </Link>
+        </PvLink>
       </>
     );
   const stage = CORE[mine.stage - 1]!;
@@ -353,16 +352,15 @@ function Next({
           <Emblem stage={mine.stage} part={mine.part} transform="" />
         </svg>
       </div>
-      <Link
+      <PvLink
         href={toRoad ? DESK_HREF : setHref(mine)}
-        prefetch={false}
         className={`${pv.btn} ${styles.go}`}
         data-wide=""
         data-quiet={quiet}
       >
         {!toRoad && <PlayIcon />}
         <span dir="auto">{toRoad ? s.open : fresh ? s.goFirst : free ? s.goFree : s.goNew}</span>
-      </Link>
+      </PvLink>
     </>
   );
 }

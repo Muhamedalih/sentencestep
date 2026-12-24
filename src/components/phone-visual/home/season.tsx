@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import { MapIcon } from "@/components/home-maps/icons";
 import { useLocale } from "@/components/providers/locale-provider";
 import {
@@ -15,6 +13,7 @@ import { sceneUrl } from "@/lib/phone-visual/scene-url";
 import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 
 import { PvIcon } from "../icons";
+import { PvLink } from "../pv-link";
 import { DoneTick, pv } from "../ui";
 import styles from "./home.module.css";
 
@@ -115,9 +114,8 @@ export function SeasonRoad({
           const name = map.stop[stop.kind];
           return (
             <span key={`stop-${stop.href}`}>
-              <Link
+              <PvLink
                 href={stop.href}
-                prefetch={false}
                 className={styles.stop}
                 data-s={look}
                 style={{ left: `${point.x}%`, top: point.y }}
@@ -130,7 +128,7 @@ export function SeasonRoad({
                 ) : (
                   <MapIcon name={stop.kind} size={21} />
                 )}
-              </Link>
+              </PvLink>
               <span
                 className={`${styles.label} ${pv.ar}`}
                 data-off={look === "now" ? undefined : ""}
