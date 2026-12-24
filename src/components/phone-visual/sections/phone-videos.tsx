@@ -22,7 +22,6 @@ import { LevelTiles } from "../levels";
 import { PvLink } from "../pv-link";
 import { SectionName } from "../section-tabs";
 import { NextHero, PvCard, pv } from "../ui";
-import { HeroWait } from "./hero-wait";
 import styles from "./sections.module.css";
 
 const GROUPS = [
@@ -191,11 +190,10 @@ export function PhoneVideos({
           </div>
         ) : (
           <>
-            {!seen ? (
-              <HeroWait />
-            ) : next ? (
+            {next ? (
               <NextHero
                 key={next.id}
+                waiting={!seen}
                 label={all.upNext}
                 kind={next.vertical ? "side" : "wide"}
                 background="#23262d"

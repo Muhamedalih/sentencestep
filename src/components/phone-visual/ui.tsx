@@ -55,6 +55,7 @@ export function NextHero({
   href,
   label,
   upgradeTitle,
+  waiting = false,
 }: {
   kind?: "side" | "text" | "wide";
   background: string;
@@ -70,15 +71,25 @@ export function NextHero({
   label: string;
   /** Set when it is behind Premium: the plans open over the page, naming it (see upgrade-modal-host). */
   upgradeTitle?: string;
+  /**
+   * The learner's own progress is still being read: the likely box keeps its exact room, unseen and out
+   * of reach, so nothing under it moves when the real one is drawn. Its picture is not fetched meanwhile.
+   */
+  waiting?: boolean;
 }) {
   return (
     <section
       className={styles.hero}
       data-kind={kind}
+      data-wait={waiting ? "" : undefined}
       style={heroVars(background)}
       aria-label={label}
+      aria-hidden={waiting || undefined}
+      inert={waiting}
     >
-      {kind === "wide" && picture && <div className={styles.heroPic}>{picture}</div>}
+      {kind === "wide" && picture && (
+        <div className={styles.heroPic}>{waiting ? null : picture}</div>
+      )}
       <div className={styles.heroText}>
         <p className={`${styles.eye} ${styles.ar}`}>{eye}</p>
         {quote && <q>{quote}</q>}
@@ -87,7 +98,7 @@ export function NextHero({
         {bars ?? <div className={styles.gap} />}
         <PvLink
           href={href}
-          warm={!upgradeTitle}
+          warm={!upgradeTitle && !waiting}
           className={styles.btn}
           data-small=""
           data-upgrade-next={upgradeTitle ? href : undefined}
@@ -97,7 +108,9 @@ export function NextHero({
           <span dir="auto">{button}</span>
         </PvLink>
       </div>
-      {kind === "side" && picture && <div className={styles.heroPic}>{picture}</div>}
+      {kind === "side" && picture && (
+        <div className={styles.heroPic}>{waiting ? null : picture}</div>
+      )}
     </section>
   );
 }

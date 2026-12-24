@@ -83,12 +83,21 @@ export function LadderTopic({
           ) : (
             heading
           )}
-          {loading ? (
-            <p className="text-muted-foreground mt-6 text-sm" aria-busy="true" dir="auto">
-              {s.loading}
-            </p>
-          ) : (
-            <>
+          {/* While the progress is read the likely round keeps its exact room, unseen: nothing moves when it is drawn. */}
+          <div className="relative w-full">
+            {loading && (
+              <p
+                className="text-muted-foreground absolute inset-x-0 top-6 text-sm"
+                aria-busy="true"
+                dir="auto"
+              >
+                {s.loading}
+              </p>
+            )}
+            <div
+              className={`flex w-full flex-col items-center ${loading ? "invisible" : ""}`}
+              inert={loading}
+            >
               <p className="text-muted-foreground mt-2 text-sm" dir="auto">
                 {s.progress(done, total)}
               </p>
@@ -138,8 +147,8 @@ export function LadderTopic({
               >
                 <span dir="auto">{s.allWords(total)}</span>
               </Link>
-            </>
-          )}
+            </div>
+          </div>
         </div>
       </div>
     </div>
