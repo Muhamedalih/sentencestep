@@ -37,6 +37,7 @@ function Texts({
   lines,
   narrow = false,
   compact = false,
+  beside = false,
   children,
 }: {
   title: string;
@@ -46,23 +47,43 @@ function Texts({
   narrow?: boolean;
   /** The calm look's 20% shorter card: less room above the title. */
   compact?: boolean;
+  /**
+   * The story side of the shorter card: from sm up nothing is written under the book (0.68 of its size,
+   * 2rem from the edge). On a card narrower than 32rem the book is small in the lower corner, so the
+   * name has the whole width and only the lines under it make room.
+   */
+  beside?: boolean;
   children: ReactNode;
 }) {
   const { dir } = useLocale();
   return (
     <div
-      className={`relative flex h-full flex-col px-7 pt-28 pb-7 ${compact ? "sm:pt-[3.5rem]" : "sm:pt-[4.75rem]"} ${narrow ? "max-w-[32rem]" : "max-w-[44rem]"}`}
+      className={`relative flex h-full flex-col px-7 pt-28 pb-7 ${compact ? "sm:pt-[3.5rem]" : "sm:pt-[4.75rem]"} ${narrow ? "max-w-[32rem]" : "max-w-[44rem]"} ${beside ? "sm:@min-[32rem]:max-w-[calc(100%-12rem)]" : ""}`}
     >
       <h2
         dir="ltr"
-        className="line-clamp-2 text-3xl leading-[1.15] font-bold tracking-tight text-white xl:text-[2.5rem]"
+        className={cn(
+          "line-clamp-2 text-3xl leading-[1.15] font-bold tracking-tight text-white xl:text-[2.5rem]",
+          beside && "shrink-0 sm:@max-[28rem]:text-2xl",
+        )}
       >
         {title}
       </h2>
-      <p className="mt-1 line-clamp-1 text-lg font-medium text-white/85" dir={dir}>
+      <p
+        className={cn(
+          "mt-1 line-clamp-1 text-lg font-medium text-white/85",
+          beside && "sm:@max-[32rem]:mr-[7rem]",
+        )}
+        dir={dir}
+      >
         {support}
       </p>
-      <div className="mt-3.5 flex max-w-[40rem] flex-col gap-1 border-t border-white/15 pt-3 text-sm text-white/80">
+      <div
+        className={cn(
+          "mt-3.5 flex max-w-[40rem] flex-col gap-1 border-t border-white/15 pt-3 text-sm text-white/80",
+          beside && "sm:@max-[32rem]:mr-[7rem]",
+        )}
+      >
         {lines}
       </div>
       <div className="mt-auto flex flex-wrap items-center gap-3 pt-4">{children}</div>
@@ -158,7 +179,7 @@ export function ContinueCard({
       aria-label={s.continueTitle}
       className={cn(
         "hc-card hc-rise relative isolate overflow-hidden rounded-2xl border text-white transition-[border-color] duration-300 xl:min-h-0",
-        merged ? "min-h-[17.78rem]" : "min-h-[22rem]",
+        merged ? "@container min-h-[17.78rem]" : "min-h-[22rem]",
         tall ? (merged ? "xl:h-[19.73rem]" : "xl:h-[24.7rem]") : "xl:h-[19.75rem]",
       )}
       style={
@@ -171,7 +192,8 @@ export function ContinueCard({
       }
     >
       <div className="absolute start-7 top-5 z-20 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="text-[15px] font-bold" dir={dir}>
+        {/* On a narrow laptop card the row is the two choices alone: wrapped, it would cover the story's name. */}
+        <span className={cn("text-[15px] font-bold", merged && "sm:@max-[28rem]:hidden")} dir={dir}>
           {s.continueTitle}
         </span>
         {(!calm || merged) && (
@@ -317,7 +339,14 @@ export function ContinueCard({
         inert={!onStory}
       >
         <div className="absolute inset-0" style={{ background: stories.background }} />
-        <span className="absolute end-4 top-4 z-10">
+        <span
+          className={cn(
+            "absolute end-4 top-4 z-10",
+            merged &&
+              // Spanish has the longest names of the two choices, which reach the tag on a wider card too.
+              (locale === "es" ? "sm:@max-[40rem]:hidden" : "sm:@max-[36rem]:hidden"),
+          )}
+        >
           <span
             className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold"
             style={{
@@ -335,11 +364,14 @@ export function ContinueCard({
         <div
           aria-hidden="true"
           className={cn(
-            "hc-tilt-r absolute end-24 top-14 hidden h-[21.6rem] w-[15.6rem] sm:block",
+            "hc-tilt-r absolute top-14 hidden h-[21.6rem] w-[15.6rem] sm:block",
+            merged ? "right-8" : "end-24",
             // The calm look: the book rises and opens a little under the pointer (see .hc-book in globals.css).
             calm && "hc-book",
             // The 20% shorter card: the book is drawn at 0.68 so it stays whole, anchored at its top right corner.
-            merged && "origin-top-right scale-[0.68]",
+            // On a narrow card it is smaller still, in the lower corner, clear of the story's name.
+            merged &&
+              "origin-top-right scale-[0.68] @max-[32rem]:top-auto @max-[32rem]:right-5 @max-[32rem]:bottom-5 @max-[32rem]:origin-bottom-right @max-[32rem]:scale-[0.38]",
           )}
         >
           <i
@@ -405,6 +437,7 @@ export function ContinueCard({
           <Texts
             narrow
             compact={merged}
+            beside={merged}
             title={story.title}
             support={story.supportTitle ?? s.storyLine}
             lines={
@@ -428,6 +461,7 @@ export function ContinueCard({
           <Texts
             narrow
             compact={merged}
+            beside={merged}
             title={t.nav.stories}
             support={s.storiesAllDone}
             lines={null}
