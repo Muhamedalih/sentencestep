@@ -4,9 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { useStageSounds } from "@/components/passages/series-stage";
-import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useLocale } from "@/components/providers/locale-provider";
-import { countdown, readGuess } from "@/lib/passages/series-guess";
+import { countdown } from "@/lib/passages/series-guess";
 import { setSeriesReminderAction } from "@/lib/passages/series-guess-actions";
 import type { TomorrowEpisode } from "@/lib/passages/tomorrow";
 import { tomorrowStrings } from "@/lib/passages/tomorrow-strings";
@@ -34,8 +33,8 @@ export interface DayDoneEpisode extends TomorrowEpisode {
 }
 
 /**
- * The end of the day's three tasks (permission tomorrowPicture): the whole picture, the day's numbers,
- * the sealed guess, when the next episode opens and a reminder for it. The only finish page of the day.
+ * The end of the day's three tasks (permission tomorrowPicture): the last part of the picture, the day's
+ * numbers, when the next episode opens and a reminder for it. The only finish page of the day.
  */
 export function DayDone({
   episode,
@@ -50,14 +49,7 @@ export function DayDone({
   const { locale } = useLocale();
   const strings = tomorrowStrings(locale);
   const { bell } = useStageSounds();
-  const userId = useAuthUserId();
   const n = (text: string) => text.replace("{n}", String(episode.number));
-
-  const [guessed, setGuessed] = useState<string | null>(null);
-  useEffect(() => {
-    const stored = userId ? readGuess(userId, episode.after) : null;
-    setGuessed(episode.guesses.find((guess) => guess.word === stored?.word)?.label ?? null);
-  }, [episode, userId]);
 
   // Tonight's midnight, fixed once: past it the episode is open, not a day away again.
   const [midnight] = useState(() => new Date().setHours(24, 0, 0, 0));
@@ -79,11 +71,12 @@ export function DayDone({
 
   return (
     <Night
+      after={episode.after}
       label={episode.title}
       tasks={3}
       place={{ title: episode.seriesTitle, number: episode.number - 1, total: episode.total }}
     >
-      <CoveredPicture src={episode.picture} shown={3} small onReveal={bell} />
+      <CoveredPicture src={episode.picture} shown={3} onReveal={bell} />
       <h1 className={styles.title}>{episode.title}</h1>
       <p className={styles.sub} dir="auto">
         {n(episode.locked ? strings.subscribers : waits ? strings.opensIn : strings.openNow)}{" "}
@@ -102,11 +95,6 @@ export function DayDone({
             </div>
           ))}
         </div>
-      )}
-      {guessed && (
-        <p className={styles.note} dir="auto">
-          {strings.sealedGuess} <bdi dir="ltr">{guessed}</bdi>
-        </p>
       )}
       <div className={styles.foot}>
         {waits && episode.canRemind ? (

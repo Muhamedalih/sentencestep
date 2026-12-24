@@ -21,14 +21,13 @@ const PICKED_MS = 650;
 /**
  * The end of listening (permission tomorrowPicture), in place of the finish page: the question under the
  * next episode's covered picture; then the sealed guess, what the others guessed, and the first third of
- * the picture, with one way on: writing the scene.
+ * the picture to tap open, with one way on: writing the scene.
  */
 export function GuessScreens({
   userId,
   ask,
   picture,
   fresh,
-  result,
   problem,
 }: {
   userId: string;
@@ -36,7 +35,6 @@ export function GuessScreens({
   picture: string;
   /** Ask even when a guess is already sealed. */
   fresh: boolean;
-  result: { right: number; asked: number; words: number };
   /** The save failed: said here, since the finish page is not shown. */
   problem: string | null;
 }) {
@@ -83,7 +81,7 @@ export function GuessScreens({
   );
 
   return (
-    <Night label={ask.question} tasks={1} place={place}>
+    <Night after={guess.after} label={ask.question} tasks={1} place={place}>
       {!sealed ? (
         <>
           <CoveredPicture key="ask" src={picture} shown={0} />
@@ -110,7 +108,7 @@ export function GuessScreens({
         </>
       ) : (
         <>
-          <CoveredPicture key="sealed" src={picture} shown={1} small onReveal={bell} />
+          <CoveredPicture key="sealed" src={picture} shown={1} onReveal={bell} />
           <h1 className={styles.title}>{sealed.label}</h1>
           <p className={styles.sub} dir="auto">
             {ask.tomorrow ? strings.sealedTomorrow : strings.sealedNext}
@@ -126,9 +124,6 @@ export function GuessScreens({
               ))}
             </div>
           )}
-          <p className={styles.note} dir="auto">
-            {strings.result(result.right, result.asked, result.words)}
-          </p>
           {problem && (
             <p className={styles.note} data-tone="bad" role="alert" dir="auto">
               {problem}

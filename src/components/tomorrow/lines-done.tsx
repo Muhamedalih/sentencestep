@@ -16,6 +16,7 @@ export function LinesDone({ episode }: { episode: TomorrowEpisode }) {
   const { bell } = useStageSounds();
   return (
     <Night
+      after={episode.after}
       label={strings.nextLine}
       tasks={2}
       place={{ title: episode.seriesTitle, number: episode.number - 1, total: episode.total }}
