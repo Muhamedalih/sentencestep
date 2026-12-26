@@ -68,8 +68,8 @@ export interface BinancePayStore {
   /** Orders still waiting for their transfer inside the payment window. */
   countActiveOrders(providerEnv: "live" | "test", now: Date): Promise<number>;
 
-  /** Stores the transfers it has not seen before; returns how many were new. */
-  insertTransfers(transfers: IncomingTransfer[]): Promise<number>;
+  /** Stores the transfers it has not seen before; returns the Binance ids of the new ones. */
+  insertTransfers(transfers: IncomingTransfer[]): Promise<string[]>;
   /** Transfers not yet linked or ignored, oldest first. */
   listUnlinkedSince(since: Date, limit: number): Promise<StoredTransfer[]>;
   /** One stored transfer, linked or not. */
@@ -302,7 +302,7 @@ export function createBinancePayStore(
     },
 
     async insertTransfers(transfers) {
-      if (transfers.length === 0) return 0;
+      if (transfers.length === 0) return [];
       const { data, error } = await supabase
         .from("binance_pay_transactions")
         .upsert(
@@ -319,9 +319,9 @@ export function createBinancePayStore(
           })),
           { onConflict: "transaction_id", ignoreDuplicates: true },
         )
-        .select("id");
+        .select("transaction_id");
       if (error) throw error;
-      return data?.length ?? 0;
+      return (data ?? []).map((row) => row.transaction_id);
     },
 
     async listUnlinkedSince(since, limit) {

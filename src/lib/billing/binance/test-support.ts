@@ -171,7 +171,7 @@ export class InMemoryBinancePayStore implements BinancePayStore {
 
   async insertTransfers(transfers: IncomingTransfer[]) {
     this.maybeFail("insertTransfers");
-    let inserted = 0;
+    const inserted: string[] = [];
     for (const transfer of transfers) {
       if (this.transfers.some((row) => row.transfer.transactionId === transfer.transactionId))
         continue;
@@ -182,7 +182,7 @@ export class InMemoryBinancePayStore implements BinancePayStore {
         linkedOrderId: null,
         notifiedAt: null,
       });
-      inserted += 1;
+      inserted.push(transfer.transactionId);
     }
     return inserted;
   }

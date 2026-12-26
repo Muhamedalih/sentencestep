@@ -2,6 +2,7 @@ import { verifyAndFulfill } from "@/lib/billing/payments/fulfillment";
 import { getBinancePayRuntime, reportPaymentAlert } from "@/lib/billing/payments/runtime";
 import { getBinancePayRelaySecret } from "@/lib/billing/provider-registry";
 
+import { notifyAdminsOfTransfers } from "./arrival-alert";
 import type { RelayDeps } from "./ingest";
 import { createBinancePayStore } from "./store";
 
@@ -25,5 +26,6 @@ export function getRelayDeps(): RelayDeps | null {
     now: () => Date.now(),
     fulfill: (referenceId) => verifyAndFulfill(runtime, referenceId, "relay"),
     report: reportPaymentAlert,
+    announce: notifyAdminsOfTransfers,
   };
 }

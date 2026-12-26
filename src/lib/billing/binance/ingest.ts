@@ -7,6 +7,7 @@ import {
   RELAY_OVERLAP_MS,
   WATCH_INTERVAL_SECONDS,
 } from "./constants";
+import type { TransferArrival } from "./arrival";
 import { extractOrderCodes } from "./codes";
 import { decideLink, SKIP_REASON_TEXT, suggestOrders } from "./matching";
 import type { LinkDecision, MatchableOrder, SkipReason } from "./matching";
@@ -33,6 +34,8 @@ export interface RelayDeps {
   fulfill: (referenceId: string) => Promise<FulfillmentOutcome>;
   /** Tells the admins about something that needs a person; must never throw. */
   report: (alert: PaymentAlert) => void | Promise<void>;
+  /** Tells the admins that money arrived, whatever became of it; must never throw. */
+  announce?: (arrivals: TransferArrival[]) => Promise<void>;
 }
 
 export interface HandlerResponse {
@@ -78,6 +81,8 @@ interface Processed {
 export async function processUnlinkedTransfers(
   deps: RelayDeps,
   settings: BinancePaySettings,
+  /** The transfers seen for the first time on this visit, by Binance id: what became of each is written here. */
+  arrivals: ReadonlyMap<string, TransferArrival> = new Map(),
 ): Promise<Processed> {
   const now = new Date(deps.now());
   const lateWindowMs = settings.latePaymentHours * 60 * 60 * 1000;
@@ -117,22 +122,39 @@ export async function processUnlinkedTransfers(
     };
   }
 
+  /** A new transfer's own arrival message carries the reason, so the admins get one message about it, not two. */
+  async function tell(transfer: IncomingTransfer, alert: PaymentAlert): Promise<void> {
+    const arrival = arrivals.get(transfer.transactionId);
+    if (arrival) arrival.reason = alert.detail ?? null;
+    else await deps.report(alert);
+  }
+
   for (const stored of await deps.store.listUnlinkedSince(lookBack, UNLINKED_BATCH)) {
+    const arrival = arrivals.get(stored.transfer.transactionId);
     try {
       const orders = await deps.store.findOrdersByCodes(extractOrderCodes(stored.transfer.note));
       const decision = decideLink(stored.transfer, orders, { lateWindowMs });
 
       if (decision.action === "skip") {
+        if (arrival) {
+          arrival.state = "unmatched";
+          arrival.reason = SKIP_REASON_TEXT[decision.reason];
+        }
         if (!stored.notifiedAt) {
           const alert = await alertForUnmatched(stored.transfer, decision);
           if (alert) {
-            await deps.report(alert);
+            await tell(stored.transfer, alert);
             await deps.store.markNotified(stored.id, now);
           }
         }
         continue;
       }
 
+      if (arrival) {
+        arrival.state = "waiting";
+        arrival.orderCode = decision.order.orderCode;
+        arrival.referenceId = decision.order.referenceId;
+      }
       if (!settings.autoActivate) continue;
 
       const result = await deps.store.linkTransfer({
@@ -143,7 +165,7 @@ export async function processUnlinkedTransfers(
       });
       if (result !== "linked" && result !== "already_linked_here") {
         if (!stored.notifiedAt) {
-          await deps.report({
+          await tell(stored.transfer, {
             code: "binance_transfer_needs_match",
             referenceId: decision.order.referenceId,
             detail: `The transfer could not be attached to the order (${result}). Transfer ${stored.transfer.transactionId}.`,
@@ -156,6 +178,12 @@ export async function processUnlinkedTransfers(
       processed.linked += 1;
       const outcome = await deps.fulfill(decision.order.referenceId);
       if (outcome.outcome === "fulfilled") processed.fulfilled += 1;
+      if (
+        arrival &&
+        (outcome.outcome === "fulfilled" || outcome.outcome === "already_fulfilled")
+      ) {
+        arrival.state = "activated";
+      }
     } catch (error) {
       // Left as it is: the transfer is still unlinked (or linked and waiting for the reconcile job),
       // and the next visit, the return page or the reconcile job settles it.
@@ -200,8 +228,26 @@ export async function handleIngest(
 
     if (error) await deps.store.recordRelay({ polled: true, error }, now);
     const inserted = await deps.store.insertTransfers(transfers);
-    const settings = await deps.store.getSettings();
-    const processed = await processUnlinkedTransfers(deps, settings);
+    const isNew = new Set(inserted);
+    const arrivals = new Map(
+      transfers
+        .filter((transfer) => isNew.has(transfer.transactionId))
+        .map((transfer): [string, TransferArrival] => [
+          transfer.transactionId,
+          { transfer, state: "waiting", orderCode: null, referenceId: null, reason: null },
+        ]),
+    );
+    let processed: Processed;
+    try {
+      processed = await processUnlinkedTransfers(
+        deps,
+        await deps.store.getSettings(),
+        deps.announce ? arrivals : undefined,
+      );
+    } finally {
+      // Even when matching failed: the transfer is stored, so the next visit will not call it new.
+      if (arrivals.size > 0) await deps.announce?.([...arrivals.values()]);
+    }
     if (!error) await deps.store.recordRelay({ polled: true, success: true }, now);
 
     return {
@@ -209,7 +255,7 @@ export async function handleIngest(
       body: {
         ok: true,
         received: transfers.length,
-        inserted,
+        inserted: inserted.length,
         skipped,
         linked: processed.linked,
         fulfilled: processed.fulfilled,
