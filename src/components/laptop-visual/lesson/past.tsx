@@ -74,7 +74,7 @@ export function LaptopLessonPast({
               <PanelLeftClose size={18} aria-hidden="true" />
             </button>
           </div>
-          <ol ref={list}>
+          <ol ref={list} data-past-list="">
             {sentences.map((sentence) => (
               <li key={sentence.id}>
                 <button

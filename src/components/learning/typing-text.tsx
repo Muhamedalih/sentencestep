@@ -2,6 +2,7 @@
 
 import { EditableField } from "@/components/learning/editable-field";
 import { SharedInput } from "@/components/learning/shared-input";
+import { PressedKey, WordMeaning } from "@/components/lesson-look/word-meaning";
 import { AnimatePresence, motion } from "framer-motion";
 import { Star, Volume2 } from "lucide-react";
 import {
@@ -161,6 +162,20 @@ interface TypingTextProps {
     sayLabel: string;
     getSave?: (wordIndex: number) => WordSave | undefined;
   };
+  /** Permission lessonLook (Stories): what the new inside of the lesson draws on the sentence. Its looks are look.module.css's. */
+  look?: SentenceLook;
+}
+
+export interface SentenceLook {
+  /** Each word's meaning, over the word while it is being typed (by index, as wordTranslations). */
+  meanings?: readonly { text: string }[];
+  meaningDir: "rtl" | "ltr";
+  /** The word the voice is saying. */
+  spokenWord: number | null;
+  /** The key pressed instead of the letter it was meant for. */
+  pressed: string | null;
+  /** The word a question is being asked about. */
+  asked: { word: number; answered: boolean } | null;
 }
 
 /** A word's save star in the meaning bubble (the same shape as CurrentWordLabel's). */
@@ -211,6 +226,7 @@ export function TypingText({
   peekWord = null,
   editableField = false,
   meaningBubble,
+  look,
 }: TypingTextProps) {
   const { t } = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -256,7 +272,11 @@ export function TypingText({
   const blanksOnly = obscureUntyped && writtenWords !== undefined;
   const underlineRect = useUnderlinePosition(
     containerRef,
-    blanksOnly ? '[data-current="true"] [data-blank-line]' : '[data-current="true"]',
+    blanksOnly
+      ? '[data-current="true"] [data-blank-line]'
+      : look
+        ? '[data-current="true"],[data-error-letter]'
+        : '[data-current="true"]',
     // The cursor lies exactly on the blank's own line (3px, hidden while it is current).
     blanksOnly ? -BLANK_LINE_PX : 3,
     [target, typed, letterStates, blanksOnly],
@@ -277,6 +297,10 @@ export function TypingText({
     currentWordIndex,
     showWordUnderline,
   ]);
+
+  const isDone = typed.length === target.length;
+  const hasError = Boolean(look) && letterStates.includes("error");
+  const wraps = useLongSentence(containerRef, Boolean(look), target);
 
   let charIndex = 0;
   let wordIndex = -1;
@@ -300,8 +324,20 @@ export function TypingText({
       <div
         aria-hidden="true"
         dir="ltr"
-        style={textStyle}
-        data-done={typed.length === target.length ? "" : undefined}
+        style={
+          look
+            ? ({
+                ...textStyle,
+                // The green line reaches the last word of a long sentence in the time a short one takes.
+                "--step": `${Math.min(70, Math.round(640 / Math.max(1, tokenize(target).length / 2)))}ms`,
+              } as CSSProperties)
+            : textStyle
+        }
+        data-done={isDone ? "" : undefined}
+        data-error={hasError ? "" : undefined}
+        data-asked={look?.asked ? (look.asked.answered ? "answered" : "open") : undefined}
+        data-meanings={look?.meanings ? "" : undefined}
+        data-long={wraps ? "" : undefined}
         className={cn("leading-tight font-semibold tracking-wide sm:leading-snug", textClassName)}
       >
         {tokenize(target).map((token, tokenIndex) => {
@@ -315,6 +351,7 @@ export function TypingText({
                 state={state}
                 display={NBSP}
                 reducedMotion={reducedMotion}
+                pressed={look && state === "error" ? look.pressed : null}
               />
             );
           }
@@ -375,6 +412,8 @@ export function TypingText({
               data-current-word={isCurrentWord ? "true" : undefined}
               style={{ "--k": thisWordIndex } as CSSProperties}
               data-open-word={bubbleMode && isRevealed ? "true" : undefined}
+              data-spoken={look?.spokenWord === thisWordIndex ? "" : undefined}
+              data-asked-word={look?.asked?.word === thisWordIndex ? "" : undefined}
               onClick={playWord}
               onDoubleClick={enableWordHighlight ? toggleHighlight : undefined}
               // The browser's own word-selection on double-click begins at
@@ -437,6 +476,17 @@ export function TypingText({
               )}
             >
               {isHighlighted && <HighlightMark reducedMotion={reducedMotion} />}
+              {look?.meanings?.[thisWordIndex]?.text && /[\p{L}\p{N}]/u.test(token) && (
+                <WordMeaning
+                  text={look.meanings[thisWordIndex]!.text}
+                  dir={look.meaningDir}
+                  on={
+                    look.asked
+                      ? look.asked.answered && look.asked.word === thisWordIndex
+                      : isCurrentWord && !isDone
+                  }
+                />
+              )}
               {token.split("").map((char, i) => {
                 const index = startIndex + i;
                 const state = letterStates[index] ?? "pending";
@@ -463,6 +513,7 @@ export function TypingText({
                     reveal={obscureUntyped}
                     reducedMotion={reducedMotion}
                     highlight={highlightIndexes?.has(index) ?? false}
+                    pressed={look && state === "error" ? look.pressed : null}
                   />
                 );
               })}
@@ -487,7 +538,7 @@ export function TypingText({
       {showWordUnderline && (
         <motion.div
           aria-hidden="true"
-          data-typing-line=""
+          data-typing-line="word"
           className="bg-muted-foreground/50 pointer-events-none absolute top-0 left-0 h-[2px] rounded-full"
           initial={false}
           animate={
@@ -507,7 +558,7 @@ export function TypingText({
       )}
       <motion.div
         aria-hidden="true"
-        data-typing-line=""
+        data-typing-line="letter"
         className={cn(
           "pointer-events-none absolute top-0 left-0 rounded-full bg-[var(--lesson-underline)]",
           blanksOnly ? "h-[3px]" : "h-[5px]",
@@ -873,6 +924,45 @@ export function useUnderlinePosition(
   return rect;
 }
 
+/**
+ * How the sentence breaks into lines (permission lessonLook): true at three lines or more, whose meanings then stand
+ * closer. A space that would start a line is hung at the end of the one before, so every line starts at the edge.
+ */
+function useLongSentence(
+  containerRef: RefObject<HTMLDivElement | null>,
+  enabled: boolean,
+  text: string,
+): boolean {
+  const [long, setLong] = useState(false);
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    if (!enabled || !container) return;
+    function count() {
+      const parts = [
+        ...(container!.querySelector("[data-word]")?.parentElement?.children ?? []),
+      ].filter((part): part is HTMLElement => part instanceof HTMLElement);
+      const spaces = parts.filter((part, index) => index > 0 && !part.hasAttribute("data-word"));
+      for (const space of spaces) space.style.marginRight = "";
+      const hung = spaces.filter((space) => {
+        const before = space.previousElementSibling as HTMLElement;
+        return space.offsetTop - before.offsetTop > before.offsetHeight / 2;
+      });
+      for (const space of hung) space.style.marginRight = `${-space.offsetWidth}px`;
+      const tops = new Set<number>();
+      container!.querySelectorAll<HTMLElement>("[data-word]").forEach((word) => {
+        tops.add(word.offsetTop);
+      });
+      setLong(tops.size > 2);
+    }
+    count();
+    const observer = new ResizeObserver(count);
+    observer.observe(container);
+    document.fonts?.ready?.then(count).catch(() => {});
+    return () => observer.disconnect();
+  }, [containerRef, enabled, text]);
+  return long;
+}
+
 function Letter({
   state,
   display,
@@ -882,6 +972,7 @@ function Letter({
   reveal = false,
   reducedMotion,
   highlight = false,
+  pressed = null,
 }: {
   state: LetterState;
   display: string;
@@ -905,6 +996,8 @@ function Letter({
   reducedMotion: boolean;
   /** Fix Your Mistakes' red-letter hint (see TypingText's highlightIndex) — only ever changes anything while `state` is still "pending"/"current"; a "correct" or transient "error" letter already has its own color and ignores this. */
   highlight?: boolean;
+  /** Permission lessonLook: the key pressed at this letter, while its mistake shows. */
+  pressed?: string | null;
 }) {
   const content =
     sized && reveal && state === "error" ? (
@@ -926,8 +1019,13 @@ function Letter({
   return (
     <motion.span
       data-current={state === "current" ? "true" : undefined}
-      animate={!reducedMotion && state === "error" ? { x: [0, -3, 3, -2, 2, 0] } : { x: 0 }}
-      transition={{ duration: 0.3 }}
+      data-error-letter={pressed !== null ? "" : undefined}
+      animate={
+        !reducedMotion && state === "error"
+          ? { x: pressed !== null ? [0, -4, 0, 4, 0] : [0, -3, 3, -2, 2, 0] }
+          : { x: 0 }
+      }
+      transition={{ duration: pressed !== null ? 0.2 : 0.3 }}
       className={cn(
         "relative inline-block transition-colors duration-150",
         state === "correct" && "text-[var(--lesson-letter-correct)]",
@@ -952,6 +1050,7 @@ function Letter({
       ) : (
         content
       )}
+      {pressed !== null && <PressedKey char={pressed} />}
     </motion.span>
   );
 }

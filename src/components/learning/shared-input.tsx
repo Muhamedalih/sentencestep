@@ -130,6 +130,12 @@ export function useHoldKeyboard(): () => void {
   return useContext(SharedInputContext)?.hold ?? noop;
 }
 
+/** Puts the learner in the session's one input, from a tap outside the sentence (permission lessonLook's start screen). */
+export function useFocusSharedInput(): () => void {
+  const store = useContext(SharedInputContext);
+  return useCallback(() => store?.element?.focus(), [store]);
+}
+
 export function SharedInputProvider({ children }: { children: ReactNode }) {
   const storeRef = useRef<InputStore | null>(null);
   storeRef.current ??= new InputStore();

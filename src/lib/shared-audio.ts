@@ -33,6 +33,12 @@ export function acquireSharedAudio(release: () => void): HTMLAudioElement {
   return getElement();
 }
 
+/** Where the shared element is in its clip, in the clip's own seconds (a slowed voice included). Null while nothing plays. */
+export function sharedAudioClock(): { seconds: number; length: number } | null {
+  if (!element || element.paused || !Number.isFinite(element.duration)) return null;
+  return { seconds: element.currentTime, length: element.duration };
+}
+
 /** Called when an owner goes away on its own; only clears the slot if it is still theirs. */
 export function releaseSharedAudio(release: () => void): void {
   if (releaseOwner === release) releaseOwner = null;

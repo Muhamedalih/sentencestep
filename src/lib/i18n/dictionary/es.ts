@@ -668,6 +668,7 @@ export const es: Dictionary = {
     wordQuiz: {
       title: "Prueba rápida",
       prompt: "Elige el significado",
+      promptInSentence: "¿Qué significa la palabra subrayada?",
       correct: "¡Correcto!",
       wrong: "Incorrecto",
       hintChoose: "Elegir",

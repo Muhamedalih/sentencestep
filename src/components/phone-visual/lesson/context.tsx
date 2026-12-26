@@ -2,10 +2,22 @@
 
 import { createContext, useContext, useEffect } from "react";
 
+import type { PackedWordTimes } from "@/lib/lesson-look/word-times";
+
 export interface LaptopLesson {
   /** The list of the sentences already typed, at the left. */
   past: { shown: boolean; onToggle: () => void };
   canReport: boolean;
+  /** Permission lessonFilm: the filming look's switch in the settings window. */
+  film?: { on: boolean; onToggle: () => void } | null;
+}
+
+/** Permission lessonLook: what the inside of a story's lesson needs beside the sentence itself. */
+export interface LessonLook {
+  /** Dictation's switch, for the row at a laptop's foot. Null where Dictation is closed. */
+  dictation: { on: boolean; onToggle: () => void; title: string } | null;
+  /** When each word is said inside its sentence's clip, by sentence id (see lib/lesson-look/word-times.ts). */
+  wordTimes: Readonly<Record<string, PackedWordTimes>> | undefined;
 }
 
 /**
@@ -22,6 +34,8 @@ export interface PhoneLesson {
   laptop: LaptopLesson | null;
   /** The slot is the wider screen's. */
   wide: boolean;
+  /** Permission lessonLook, in a story. Null leaves the lesson as it was. */
+  look: LessonLook | null;
   /** How much of the sentence is typed, 0 to 1. */
   onShare: (share: number) => void;
 }

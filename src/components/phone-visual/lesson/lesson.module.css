@@ -122,6 +122,11 @@
     Georgia,
     serif;
 }
+/* permission lessonLook: a question leaves the lines above less room, so the top one fades instead of being cut */
+[data-lesson-look][data-asking] .past {
+  -webkit-mask-image: linear-gradient(transparent, #000 34px);
+  mask-image: linear-gradient(transparent, #000 34px);
+}
 .past button {
   flex: none;
   text-align: left;
