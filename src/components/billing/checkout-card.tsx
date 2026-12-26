@@ -17,6 +17,7 @@ import {
   Zap,
 } from "lucide-react";
 
+import { useClarityPlans } from "@/components/app/clarity-moments";
 import { PayStrip } from "@/components/auth/in-app-browser-strip";
 import { BinanceMark } from "@/components/billing/binance-mark";
 import { BinanceReportPrompt } from "@/components/billing/binance-report-prompt";
@@ -121,6 +122,7 @@ export function CheckoutCard({
   const formId = useId();
   const payAreaRef = useRef<HTMLDivElement>(null);
   const [state, formAction, pending] = useActionState(startCheckout, initialState);
+  useClarityPlans(pending, state.error);
   // How the learner chose to pay (only asked while Binance Pay is on offer; otherwise it is always the card).
   const [method, setMethod] = useState<"card" | "binance" | "egypt">(
     signedIn && egyptWalletOpen && preferEgyptWallet ? "egypt" : "card",

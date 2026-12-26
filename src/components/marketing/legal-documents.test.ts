@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import {
   GOOGLE_PRIVACY_URL,
   LEGAL_BACK_LABEL,
+  MICROSOFT_PRIVACY_URL,
   PRIVACY,
   SUPPORT_EMAIL,
   TERMS,
@@ -159,6 +160,14 @@ test("the privacy policy promises what the product actually does: no selling, no
   assert.match(fullText(PRIVACY.en), /card details never pass through our servers/i);
   assert.match(fullText(PRIVACY.ar), /لا نبيع بياناتك الشخصية/);
   assert.match(fullText(PRIVACY.ar), /لا تمرّ بخوادمنا/);
+});
+
+test("the privacy policy says visits are recorded by Microsoft Clarity, in every language", () => {
+  for (const document of [PRIVACY.en, PRIVACY.ar, PRIVACY.es]) {
+    const text = fullText(document);
+    assert.ok(text.includes("Microsoft Clarity"));
+    assert.ok(text.includes(MICROSOFT_PRIVACY_URL));
+  }
 });
 
 test("every document ends with a way to reach us", () => {

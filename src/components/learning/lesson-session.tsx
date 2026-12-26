@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useClarityLesson } from "@/components/app/clarity-moments";
 import { pickTargetWords } from "@/components/glow-finish/words";
 import { useAnnounceLessonFinished } from "@/lib/billing/lesson-finished";
 import dynamic from "next/dynamic";
@@ -432,6 +433,7 @@ export function LessonSession({
   // until the response is sent. Never in the admin preview, never for any other lesson.
   const openerTracking = isOpeningLesson && !previewMode;
   const openerTrackedRef = useRef(new Set<string>());
+  const lessonTyped = useClarityLesson(isComplete, !previewMode);
   function trackOpener(step: OpenerStep, n?: number) {
     if (!openerTracking) return;
     const key = n === undefined ? step : `${step}:${n}`;
@@ -1953,6 +1955,7 @@ export function LessonSession({
                                 onStart={handleStart}
                                 onAudioPlay={handleAudioPlay}
                                 onKeystroke={() => {
+                                  lessonTyped();
                                   trackOpener("key");
                                   play("letter");
                                   vibrateLightly();
@@ -1963,12 +1966,14 @@ export function LessonSession({
                                 // A practice try (the retry button) sounds like any other but
                                 // only the first try goes into the lesson's tallies.
                                 onCorrectLetter={(counted) => {
+                                  lessonTyped();
                                   trackOpener("key");
                                   if (counted) correctCountRef.current += 1;
                                   play("letter");
                                   vibrateLightly();
                                 }}
                                 onErrorLetter={(counted) => {
+                                  lessonTyped();
                                   trackOpener("key");
                                   if (counted) errorCountRef.current += 1;
                                   play("error");
@@ -2007,6 +2012,7 @@ export function LessonSession({
                                 }
                                 onComplete={handleSentenceComplete}
                                 onCorrectLetter={() => {
+                                  lessonTyped();
                                   trackOpener("key");
                                   noteHelpKey({ type: "correct" });
                                   correctCountRef.current += 1;
@@ -2014,6 +2020,7 @@ export function LessonSession({
                                   vibrateLightly();
                                 }}
                                 onErrorLetter={(char) => {
+                                  lessonTyped();
                                   trackOpener("key");
                                   noteHelpKey({ type: "wrong", char });
                                   errorCountRef.current += 1;

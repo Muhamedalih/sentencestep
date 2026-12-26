@@ -3,6 +3,8 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
+import { sendToClarity } from "@/lib/clarity";
+
 type Section = "stories" | "daily_lessons" | "word_lists" | "passages";
 
 const SECTIONS: Section[] = ["stories", "daily_lessons", "word_lists", "passages"];
@@ -38,11 +40,6 @@ function loadTotals(): Record<Section, number> {
     // Storage blocked or unreadable: start from zero.
   }
   return totals;
-}
-
-function sendToClarity(method: "set" | "event", ...args: string[]) {
-  const clarity = (window as unknown as { clarity?: (...params: string[]) => void }).clarity;
-  if (typeof clarity === "function") clarity(method, ...args);
 }
 
 /**

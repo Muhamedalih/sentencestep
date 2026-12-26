@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
+import { clarityRating } from "@/lib/clarity";
 import { submitAppRatingAction } from "@/lib/feedback/actions";
 import {
   getOrCreateAnonId,
@@ -117,6 +118,7 @@ function sendRating({
   locale: Locale;
   isGuest: boolean;
 }) {
+  clarityRating(rating);
   void submitAppRatingAction({
     rating,
     comment,

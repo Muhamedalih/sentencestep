@@ -22,8 +22,8 @@ export function parseGrantDays(value: unknown): GrantDaysResult {
 
 /** What an account has before a grant; `until: null` is Premium with no end date. */
 export type AccountPremium =
-  | { state: "free" }
-  | { state: "premium"; until: string | null }
+  | { state: "free"; id: string }
+  | { state: "premium"; id: string; until: string | null }
   | { state: "not_found" }
   | { state: "error" };
 

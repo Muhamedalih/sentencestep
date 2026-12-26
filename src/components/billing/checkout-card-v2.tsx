@@ -22,6 +22,7 @@ import {
   Zap,
 } from "lucide-react";
 
+import { useClarityPlans } from "@/components/app/clarity-moments";
 import { PayStrip } from "@/components/auth/in-app-browser-strip";
 import { BinanceMark } from "@/components/billing/binance-mark";
 import { BinanceReportPrompt } from "@/components/billing/binance-report-prompt";
@@ -141,6 +142,7 @@ export function CheckoutCardV2({
   const formId = useId();
   const payAreaRef = useRef<HTMLDivElement>(null);
   const [state, formAction, pending] = useActionState(startCheckout, initialState);
+  useClarityPlans(pending, state.error);
   const startsWithEgypt = signedIn && egyptWalletOpen && preferEgyptWallet;
   const [method, setMethod] = useState<Method>(startsWithEgypt ? "egypt" : "card");
   const [pickedByCountry, setPickedByCountry] = useState(startsWithEgypt);

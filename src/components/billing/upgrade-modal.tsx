@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 
+import { useClarityPlans } from "@/components/app/clarity-moments";
 import { PayStrip } from "@/components/auth/in-app-browser-strip";
 import { BlackFridayOffer } from "@/components/billing/black-friday-offer";
 import { PopupText, SubscribePopupV2Offer } from "@/components/billing/subscribe-popup-v2-offer";
@@ -552,6 +553,7 @@ export function UpgradeContent({
   );
   const [progress, setProgress] = useState<GateProgress | null>(null);
   const [state, formAction, pending] = useActionState(startCheckout, initialState);
+  useClarityPlans(pending, state.error);
   const best = data.plans.find((plan) => plan.badge === "best-value") ?? data.plans.at(-1)!;
   const startsWithEgypt = data.signedIn && data.egyptWalletOpen && data.preferEgyptWallet;
   const [selectedId, setSelectedId] = useState<PlanId>(best.id);

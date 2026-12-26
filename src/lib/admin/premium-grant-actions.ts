@@ -180,6 +180,6 @@ export async function readAccountPremium(email: string): Promise<AccountPremium>
     new Date(),
   );
   return access.isPremium
-    ? { state: "premium", until: data?.current_period_end ?? null }
-    : { state: "free" };
+    ? { state: "premium", id: found.id, until: data?.current_period_end ?? null }
+    : { state: "free", id: found.id };
 }
