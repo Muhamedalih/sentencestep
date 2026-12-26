@@ -1,39 +1,27 @@
 import { NextResponse } from "next/server";
 
 import { isValidCronAuth } from "@/lib/cron/auth";
-import type { NotificationEvent } from "@/lib/email/events";
-import { getInactiveLearners } from "@/lib/email/inactive-learners";
 import {
+  discardQueuedNotificationEvent,
   markNotificationEventSent,
   recordNotificationEvent,
 } from "@/lib/email/notification-events";
-import {
-  getPushSubscriptionsForUsers,
-  deletePushSubscriptionByEndpoint,
-} from "@/lib/push/subscriptions";
-import { isPushConfigured, sendPushNotification, PushSubscriptionGoneError } from "@/lib/push/send";
-import { tonightOpenFor } from "@/lib/tonight/run";
+import { comebackText, isComebackHour } from "@/lib/push/comeback";
+import { getInactiveSubscribers } from "@/lib/push/inactive-learners";
+import { PushSubscriptionGoneError, isPushConfigured, sendPushNotification } from "@/lib/push/send";
+import { deletePushSubscriptionByEndpoint } from "@/lib/push/subscriptions";
+import { localNow, tonightOpenFor, validZone } from "@/lib/tonight/run";
 
 /**
- * The push-notification sibling of /api/cron/inactive-learners: same
- * inactivity signal (getInactiveLearners), completely independent opt-in
- * (a push_subscriptions row instead of email_preferences.learning_reminders)
- * and its own dedupe ledger entry (INACTIVE_LEARNER_PUSH, not
- * INACTIVE_LEARNER — see events.ts's doc comment on that type) so a learner
- * who gets the email can still get the push, and vice versa. Kept as a
- * separate route rather than folded into inactive-learners/route.ts so each
- * channel stays independently testable/triggerable, matching how
- * translation-sweep/voice-sweep are already separate single-purpose routes.
+ * The comeback notification: one light line to a learner who allowed notifications and has been
+ * away, a different one as the absence grows, then silence (src/lib/push/comeback.ts). The ledger
+ * holds one INACTIVE_LEARNER_PUSH row per learner, absence and stage, so running this twice sends
+ * nothing twice. `?dry=1` counts who would get what and sends nothing.
  *
- * Same bound as inactive-learners for the same reason (see that route's own
- * doc comment on MAX_NOTIFICATIONS_PER_RUN) — a learner left over this run
- * is still eligible tomorrow, nobody is skipped forever.
+ * At most this many are sent in one run, so the call answers before the caller gives up; whoever is
+ * left is picked up by the next run.
  */
-const MAX_NOTIFICATIONS_PER_RUN = 500;
-
-const PUSH_TITLE = "SentenceStep";
-const PUSH_BODY =
-  "You haven't practiced in a few days. Your next lesson is ready whenever you are.";
+const MAX_NOTIFICATIONS_PER_RUN = 150;
 
 async function handleInactiveLearnersPushCron(request: Request): Promise<NextResponse> {
   const cronSecret = process.env.CRON_SECRET;
@@ -50,73 +38,88 @@ async function handleInactiveLearnersPushCron(request: Request): Promise<NextRes
     return NextResponse.json({ error: "Web Push is not configured." }, { status: 501 });
   }
 
-  let inactiveLearners;
-  try {
-    inactiveLearners = (await getInactiveLearners(new Date())).slice(0, MAX_NOTIFICATIONS_PER_RUN);
-  } catch {
-    return NextResponse.json({ error: "Failed to read learner activity." }, { status: 500 });
-  }
-
-  // Learners «جملة الليلة» is open for get that instead of this one English line.
-  const tonight = await tonightOpenFor(inactiveLearners.map((row) => row.userId)).catch(
-    () => new Set<string>(),
-  );
-  inactiveLearners = inactiveLearners.filter((row) => !tonight.has(row.userId));
-
+  const dryRun = new URL(request.url).searchParams.get("dry") === "1";
+  const now = new Date();
+  const byStage: Record<string, number> = {};
   let notified = 0;
-  let skipped = 0;
+  let night = 0;
   let failed = 0;
 
-  if (inactiveLearners.length > 0) {
-    const subscriptionsByUserId = await getPushSubscriptionsForUsers(
-      inactiveLearners.map((row) => row.userId),
-    );
+  try {
+    const due = await getInactiveSubscribers(now);
+    // Learners «جملة الليلة» is open for get that instead.
+    const tonight = await tonightOpenFor(due.map((row) => row.userId));
 
-    for (const { userId, daysInactive } of inactiveLearners) {
-      const subscriptions = subscriptionsByUserId.get(userId);
-      if (!subscriptions || subscriptions.length === 0) {
-        // The common case — most learners have never enabled push at all.
-        skipped += 1;
+    for (const learner of due) {
+      if (notified >= MAX_NOTIFICATIONS_PER_RUN) break;
+      if (tonight.has(learner.userId)) continue;
+      if (!isComebackHour(localNow(now, validZone(learner.timezone)).hour)) {
+        night += 1;
+        continue;
+      }
+      if (dryRun) {
+        notified += 1;
+        byStage[learner.stage] = (byStage[learner.stage] ?? 0) + 1;
         continue;
       }
 
-      const event: NotificationEvent = { type: "INACTIVE_LEARNER_PUSH", daysInactive };
-      const record = await recordNotificationEvent(userId, event, "queued");
-      if (record.status === "duplicate") continue;
+      try {
+        const record = await recordNotificationEvent(
+          learner.userId,
+          {
+            type: "INACTIVE_LEARNER_PUSH",
+            daysInactive: learner.daysInactive,
+            stage: learner.stage,
+            since: learner.lastActiveDate,
+          },
+          "queued",
+        );
+        if (record.status === "duplicate") continue;
 
-      // One learner can have several subscribed browsers/devices — send to
-      // all of them, same as any other multi-device push setup, and treat
-      // the event as "sent" if at least one actually went through.
-      let sentToAny = false;
-      for (const subscription of subscriptions) {
-        try {
-          await sendPushNotification(subscription, {
-            title: PUSH_TITLE,
-            body: PUSH_BODY,
-            url: "/learn",
-          });
-          sentToAny = true;
-        } catch (error) {
-          if (error instanceof PushSubscriptionGoneError) {
-            await deletePushSubscriptionByEndpoint(subscription.endpoint);
-            continue;
+        // Every browser the learner allowed; "sent" when at least one took it.
+        let delivered = false;
+        for (const device of learner.devices) {
+          try {
+            await sendPushNotification(device, {
+              ...comebackText(learner.stage, learner.language),
+              url: "/learn",
+            });
+            delivered = true;
+          } catch (error) {
+            if (error instanceof PushSubscriptionGoneError) {
+              await deletePushSubscriptionByEndpoint(device.endpoint);
+              continue;
+            }
+            failed += 1;
+            console.error("[cron:inactive-learners-push] send failed", {
+              userId: learner.userId,
+              error,
+            });
           }
-          failed += 1;
-          console.error("[cron:inactive-learners-push] sendPushNotification failed", {
-            userId,
-            error,
-          });
         }
-      }
 
-      if (sentToAny) {
-        await markNotificationEventSent(record.id);
-        notified += 1;
+        if (delivered) {
+          await markNotificationEventSent(record.id);
+          notified += 1;
+          byStage[learner.stage] = (byStage[learner.stage] ?? 0) + 1;
+        } else {
+          await discardQueuedNotificationEvent(record.id);
+        }
+      } catch (error) {
+        // One learner's trouble never costs the others their message.
+        failed += 1;
+        console.error("[cron:inactive-learners-push] learner failed", {
+          userId: learner.userId,
+          error,
+        });
       }
     }
+  } catch (error) {
+    console.error("[cron:inactive-learners-push] could not read who is due", error);
+    return NextResponse.json({ error: "Failed to read learner activity." }, { status: 500 });
   }
 
-  return NextResponse.json({ notified, skipped, failed });
+  return NextResponse.json({ notified, night, failed, byStage, dryRun });
 }
 
 export async function GET(request: Request): Promise<NextResponse> {
