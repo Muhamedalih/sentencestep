@@ -12,6 +12,7 @@ import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { useAccountCoreFree, useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
+import { readStageDrawings } from "@/components/words/word-cover-scenes-stages";
 import { createDayMemory } from "@/lib/core-1000/day-memory";
 import type { HomeQuestion, HomeWords } from "@/lib/core-1000/desk-day";
 import { CORE, CORE_SET_SIZE, knownCoreWords, setHref, type CoreSet } from "@/lib/core-1000/model";
@@ -116,9 +117,22 @@ export function PhoneWordsBox({
 
   // Permission headStart: these words were learned before, so the bar does not start empty.
   const begun = useFeatures().rollouts.headStart;
-  const loaded = isLoaded && day !== undefined;
   const question = day?.questions[at] ?? null;
   const mine = placeNow(known, road);
+  // The next words come in together with their part's drawing, which may be in a file of its own.
+  const [drawn, setDrawn] = useState(false);
+  const stage = isLoaded ? (mine?.stage ?? 1) : null;
+  useLayoutEffect(() => {
+    if (stage === null) return;
+    const reading = readStageDrawings(stage);
+    if (!reading) return setDrawn(true);
+    let live = true;
+    void reading.then(() => live && setDrawn(true));
+    return () => {
+      live = false;
+    };
+  }, [stage]);
+  const loaded = isLoaded && day !== undefined && (question !== null || drawn);
   // Today's five new words are learned: the box only shows the way, and is not the page's next thing.
   const learnedToday = (day?.met ?? 0) >= CORE_SET_SIZE;
   const waiting = loaded && !question && mine !== null && !learnedToday;

@@ -3,6 +3,8 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { fill, palette, stroke, type Palette } from "@/components/words/word-cover-kit";
 
+import type NextSceneShapes from "./word-cover-scenes-next";
+
 /**
  * The drawings of the 120 parts of «الأساس» (30 stages of 4 parts; those of stages 11 to 30 are written in
  * word-cover-scenes-next.tsx), for the phone's words road: the round
@@ -1335,21 +1337,44 @@ const FIRST: readonly { tones: number; scene: () => ReactNode }[] = [
   },
 ];
 
-/** The drawings of stages 11 to 30, read only where one of them is shown. */
-const NextScene = dynamic(() => import("./word-cover-scenes-next"));
+/**
+ * The drawings of stages 11 to 30, read only where one of them is shown. `loading` keeps the wait for them to
+ * the drawing itself: without it Next puts no boundary around the drawing, and everything beside it is taken
+ * off the screen until it comes (the whole top of Home, each time it opened, 2026-12-27).
+ */
+const NextScene = dynamic(() => import("./word-cover-scenes-next"), { loading: () => null });
 const NEXT_PARTS = 80;
+
+/** The same drawings once this browser has read them ahead (readStageDrawings): drawn with no wait at all. */
+let nextScenes: typeof NextSceneShapes | null = null;
+
+/**
+ * Reads a stage's drawings before they are shown, so that what holds one can come in whole. Null: they are
+ * here already. For effects only: the server and the first drawing of a page must agree on NextScene.
+ */
+export function readStageDrawings(stage: number): Promise<void> | null {
+  if (nextScenes || (stage - 1) * 4 < FIRST.length) return null;
+  return import("./word-cover-scenes-next").then(
+    (module) => {
+      nextScenes = module.default;
+    },
+    // Not read: the drawing asks for itself when it is shown.
+    () => undefined,
+  );
+}
 
 function partAt(stage: number, part: number): (typeof FIRST)[number] {
   const index = (stage - 1) * 4 + part - 1;
   const next = index - FIRST.length;
   if (next < 0 || next >= NEXT_PARTS) return FIRST[index] ?? FIRST[0]!;
+  const Scene = nextScenes ?? NextScene;
   return {
     // Neighbours never share their colours, the last of the first forty included.
     tones: (next + 4) % PALETTES.length,
     // In a fragment like the others: the badge goes over the shapes inside (desk/emblem.tsx).
     scene: () => (
       <>
-        <NextScene index={next} />
+        <Scene index={next} />
       </>
     ),
   };
