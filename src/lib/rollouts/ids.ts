@@ -169,6 +169,7 @@ export const ROLLOUT_IDS = [
   "storyLessonLaptop",
   "headStart",
   "seriesLook",
+  "envelopeSound",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];

@@ -2076,4 +2076,17 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
+  envelopeSound: {
+    id: "envelopeSound",
+    audience: "learner",
+    title: "Series: the sealed envelope sounds of paper and wax",
+    description:
+      "Soft sounds that follow the paper envelope's moves: the card sliding in, the flap folding over and the wax being pressed, and in the next episode the wax cracking, the flap lifting and the card coming up. They take the place of the single low thump at the seal and at the opening. The bell for a right guess stays, at half its loudness so it does not stand out over the paper.",
+    notes: [
+      "Needs guessEnvelope open to the same people.",
+      "Silent while the typing sound is switched off in Admin, as the envelope's thump and bell already are.",
+      "Approved mock-up: reports/envelope-sound-2026-12-26.html (set A at 50% loudness).",
+      "Closed by default, so only admins hear it until it is opened to others on the Permissions page.",
+    ],
+  },
 };

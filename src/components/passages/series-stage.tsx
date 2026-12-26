@@ -28,6 +28,12 @@ import { BlockedHelp } from "@/components/push-ask/blocked-help";
 import { PullCord } from "@/components/push-ask/pull-cord";
 import { useTypingSoundSettings } from "@/components/providers/typing-sound-settings-provider";
 import type { GuessOption, SeriesGuess } from "@/data/passages/series-guesses";
+import {
+  ENVELOPE_LOUDNESS,
+  loadEnvelopeSounds,
+  playEnvelopeSound,
+  type EnvelopeMove,
+} from "@/lib/passages/envelope-sound";
 import { countdown, readGuess, writeGuess } from "@/lib/passages/series-guess";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import {
@@ -72,6 +78,8 @@ export interface SeasonPlace {
 
 function useStageSounds() {
   const enabled = useTypingSoundSettings().enabled;
+  /** The envelope sounds of paper and wax (permission envelopeSound) in place of the low thump. */
+  const paper = useFeatures().rollouts.envelopeSound;
   const context = useRef<AudioContext | null>(null);
   const tone = useCallback(
     (frequency: number, seconds: number, volume: number, type: OscillatorType, when: number) => {
@@ -94,8 +102,42 @@ function useStageSounds() {
     },
     [enabled],
   );
-  useEffect(() => () => void context.current?.close().catch(() => {}), []);
+  useEffect(
+    () => () => {
+      void context.current?.close().catch(() => {});
+      context.current = null;
+    },
+    [],
+  );
+  // The paper's sounds are read in before the first tap, so each one starts with its move.
+  useEffect(() => {
+    if (!enabled || !paper) return;
+    try {
+      loadEnvelopeSounds((context.current ??= new AudioContext()));
+    } catch {
+      // No sound in this browser: the stage plays on.
+    }
+  }, [enabled, paper]);
+  const move = useCallback(
+    (name: EnvelopeMove) => {
+      const audio = context.current;
+      if (enabled && paper && audio) playEnvelopeSound(audio, name);
+    },
+    [enabled, paper],
+  );
   return {
+    paper,
+    /** Called in the tap itself: a browser keeps a page silent until one. */
+    wake: useCallback(() => {
+      const audio = context.current;
+      if (audio && audio.state !== "running") void audio.resume().catch(() => undefined);
+    }, []),
+    /** The card going into the envelope. */
+    paperIn: useCallback(() => move("paperIn"), [move]),
+    /** The flap closing, and the wax pressed when it lands, 0.8 s later. */
+    close: useCallback(() => move("close"), [move]),
+    /** The whole opening: the wax, the flap and the card. */
+    open: useCallback(() => move("open"), [move]),
     thump: useCallback(
       (when = 0) => {
         tone(90, 0.35, 0.3, "sine", when);
@@ -103,11 +145,16 @@ function useStageSounds() {
       },
       [tone],
     ),
-    bell: useCallback(() => {
-      for (const when of [0, 0.16]) {
-        [1568, 2093, 3136].forEach((f, i) => tone(f, 1.3 - i * 0.3, 0.09 / (i + 1), "sine", when));
-      }
-    }, [tone]),
+    bell: useCallback(
+      (loudness = 1) => {
+        for (const when of [0, 0.16]) {
+          [1568, 2093, 3136].forEach((f, i) =>
+            tone(f, 1.3 - i * 0.3, (0.09 * loudness) / (i + 1), "sine", when),
+          );
+        }
+      },
+      [tone],
+    ),
   };
 }
 
@@ -321,15 +368,20 @@ export function SeriesGuessStage({
     });
     void recordSeriesGuessAction(guess.after, option.word).catch(() => undefined);
     if (envelope) {
+      sounds.wake();
       setStep(1);
-      later(() => setStep(2), 550);
+      later(() => {
+        setStep(2);
+        sounds.paperIn();
+      }, 550);
       later(() => {
         setStep(3);
         setScene("sealed");
+        sounds.close();
       }, 1350);
       later(() => {
         setStep(4);
-        sounds.thump();
+        if (!sounds.paper) sounds.thump();
       }, 2150);
       later(() => {
         setStep(5);
@@ -1061,7 +1113,7 @@ function EnvelopeReveal(props: RevealProps) {
   const { guess, place, written, line, lineSupport, onClose } = props;
   const { locale } = useLocale();
   const strings = guessStrings(locale);
-  const { thump, bell } = useStageSounds();
+  const sounds = useStageSounds();
   const [step, setStep] = useState<OpeningStep>(0);
   const [yesterday] = useState(() => fromYesterday(props));
   const timers = useRef<number[]>([]);
@@ -1074,13 +1126,15 @@ function EnvelopeReveal(props: RevealProps) {
   const open = () => {
     if (step > 0) return;
     setStep(1);
-    thump();
+    sounds.wake();
+    if (sounds.paper) sounds.open();
+    else sounds.thump();
     const later = (run: () => void, ms: number) => timers.current.push(window.setTimeout(run, ms));
     later(() => setStep(2), 450);
     later(() => setStep(3), 1000);
     later(() => {
       setStep(4);
-      if (right) bell();
+      if (right) sounds.bell(sounds.paper ? ENVELOPE_LOUDNESS : 1);
     }, 1900);
   };
 

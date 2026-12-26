@@ -27,6 +27,7 @@ import { useFeatures } from "@/components/providers/feature-provider";
 import { FAN_ACCENT } from "@/components/passages/passage-finish-fan";
 import { useLocale } from "@/components/providers/locale-provider";
 import { usePronunciationSettings } from "@/components/providers/pronunciation-settings-provider";
+import { useTypingSoundSettings } from "@/components/providers/typing-sound-settings-provider";
 import { useEnterToContinue } from "@/hooks/use-enter-to-continue";
 import { usePassageAudio } from "@/hooks/use-passage-audio";
 import { usePassageChime } from "@/hooks/use-passage-chime";
@@ -38,6 +39,7 @@ import {
 } from "@/hooks/use-passage-preferences";
 import { episodeOf, seriesSectionLabels } from "@/lib/passages/series";
 import { questTitle } from "@/lib/features/quest-labels";
+import { ENVELOPE_SOUNDS } from "@/lib/passages/envelope-sound";
 import { savePassageProgressAction } from "@/lib/passages/actions";
 import { keyWordMatcher } from "@/lib/passages/key-words";
 import { posterArtFor } from "@/lib/passages/art";
@@ -183,6 +185,13 @@ export function PassageReader({
       picture.src = src;
     }
   }, [envelopeComes]);
+  // Its paper and wax sounds too (permission envelopeSound), unless the sounds are off in Admin.
+  const soundsOn = useTypingSoundSettings().enabled;
+  const envelopeSounds = useFeatures().rollouts.envelopeSound && soundsOn && envelopeComes;
+  useEffect(() => {
+    if (!envelopeSounds) return;
+    for (const src of ENVELOPE_SOUNDS) void fetch(src, { priority: "low" }).catch(() => undefined);
+  }, [envelopeSounds]);
   // Permission seriesWaitTodayFirst: on the wait, «Continue» today's lesson is the big button.
   const waitTodayFirst = useFeatures().rollouts.seriesWaitTodayFirst;
   // Permission seriesFreeGoOn: a free learner's «Continue to episode N now» opens the upgrade pop-up.
