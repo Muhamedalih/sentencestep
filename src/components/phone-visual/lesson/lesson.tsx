@@ -153,15 +153,23 @@ export function PhoneLessonTools({
   dictation,
   onSlot,
   canReport,
+  away = false,
 }: {
   dictation: { on: boolean; onToggle: () => void; title: string } | null;
   onSlot: (element: HTMLElement | null) => void;
   canReport: boolean;
+  /** Permission lessonLook: put away while a word question is asked, which needs the room. */
+  away?: boolean;
 }) {
   const { locale, t } = useLocale();
   const s = phoneVisualStrings(locale).lesson;
   return (
-    <div className={styles.tools} dir="ltr" data-phone-lesson="">
+    <div
+      className={styles.tools}
+      style={away ? { display: "none" } : undefined}
+      dir="ltr"
+      data-phone-lesson=""
+    >
       {dictation && (
         <button
           type="button"

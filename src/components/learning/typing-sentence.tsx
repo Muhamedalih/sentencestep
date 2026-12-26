@@ -1,7 +1,7 @@
 "use client";
 
 import { foldsDiacritics, languageOfContentId } from "@/lib/learn-language";
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
 import { CurrentWordLabel } from "@/components/learning/current-word-label";
@@ -9,6 +9,9 @@ import { LessonSettings } from "@/components/learning/lesson-settings";
 import { ConversationBubble, StoryHeaderRow } from "@/components/learning/sentence-chrome";
 import { TypingStats } from "@/components/learning/typing-stats";
 import { LaptopLessonNumbers } from "@/components/laptop-visual/lesson/numbers";
+import { LessonBar } from "@/components/lesson-look/bar";
+import lookStyles from "@/components/lesson-look/look.module.css";
+import { useSpokenWord } from "@/components/lesson-look/voice-walk";
 import { usePhoneLesson } from "@/components/phone-visual/lesson/context";
 import phoneStyles from "@/components/phone-visual/lesson/lesson.module.css";
 import { ToolsRow } from "@/components/phone-visual/lesson/tools-row";
@@ -31,14 +34,15 @@ import {
   normalizeMistakeWord,
   savableWordIndices,
 } from "@/lib/mistakes/normalize";
-import { getCurrentWordIndex, locateWordAtCharIndex } from "@/lib/typing";
+import { sentenceLength } from "@/lib/lesson-look/sentence";
+import { getCurrentWordIndex, locateWordAtCharIndex, type LetterState } from "@/lib/typing";
 import type { LearningMode, Sentence } from "@/types/content";
 
 interface TypingSentenceProps {
   sentence: Sentence;
   mode: LearningMode;
-  /** Called with this sentence's final WPM once its completion delay elapses. */
-  onComplete: (wpm: number) => void;
+  /** Called with this sentence's final WPM once its completion delay elapses. Permission lessonLook also says whether the sentence's sound was already asked for (`onClosing`), and the letter the learner went on with before the delay was over. */
+  onComplete: (wpm: number, sounded?: boolean, nextChar?: string) => void;
   onCorrectLetter: () => void;
   /** Called with the wrong character the learner's keyboard produced. */
   onErrorLetter?: (char: string) => void;
@@ -120,7 +124,27 @@ interface TypingSentenceProps {
   initialTyped?: string;
   /** The words that already had wrong letters in that dictation attempt, folded into this sentence's own mistakes so Fix Your Mistakes hears about them once, when the sentence is finished. Read once, on mount. */
   initialMistakes?: { word: string; errorIndexes: number[] }[];
+  /** Permission lessonLook: the sentence was finished, and closes on the screen for a moment first. Its sound belongs here. */
+  onClosing?: () => void;
+  /** Permission lessonLook: a word question follows this sentence, so typing on does not skip its ending. */
+  questionFollows?: boolean;
+  /** Permission lessonLook: the word question asked inside this sentence, in its translation's place. The sentence stands finished. */
+  question?: {
+    word: number;
+    answered: boolean;
+    body: ReactNode;
+    /** The sentence was written in Dictation, whose screen has gone: this one only shows it, silent, with that try's numbers. */
+    shown: { wpm: number; accuracy: number } | null;
+  } | null;
 }
+
+/** Permission lessonLook: how long a finished sentence stays before the next one, or before its question. */
+const CLOSE_MS = 900;
+const CLOSE_BEFORE_QUESTION_MS = 850;
+/** When the sentence's sound comes after the last letter: where it always came. */
+const SOUND_MS = 350;
+/** How long a wrong key stays marked, long enough to read it. */
+const MISTAKE_MS = 620;
 
 export function TypingSentence({
   sentence,
@@ -148,6 +172,9 @@ export function TypingSentence({
   onAudioFailed,
   initialTyped,
   initialMistakes,
+  onClosing,
+  questionFollows = false,
+  question = null,
 }: TypingSentenceProps) {
   // This exact sentence's voice: a Conversation speaker's assigned voice
   // when one exists, otherwise the lesson-wide resolvedVoiceId (unchanged
@@ -209,6 +236,12 @@ export function TypingSentence({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Permission lessonLook, in a story.
+  const lessonLook = usePhoneLesson()?.look ?? null;
+  const look = mode === "stories" ? lessonLook : null;
+  const soundedRef = useRef(false);
+  const nextCharRef = useRef<string | undefined>(undefined);
+
   function handleComplete(wpm: number) {
     if (mistakeWordsRef.current.size > 0) {
       onSentenceMistakes?.(
@@ -219,7 +252,8 @@ export function TypingSentence({
         })),
       );
     }
-    onComplete(wpm);
+    if (look) onComplete(wpm, soundedRef.current, nextCharRef.current);
+    else onComplete(wpm);
   }
 
   const engine = useTypingEngine({
@@ -228,6 +262,18 @@ export function TypingSentence({
     onComplete: handleComplete,
     onCorrectChar: onCorrectLetter,
     onErrorChar: onErrorLetter,
+    ...(look
+      ? {
+          completeDelayMs: questionFollows ? CLOSE_BEFORE_QUESTION_MS : CLOSE_MS,
+          errorDelayMs: MISTAKE_MS,
+          // The learner is already on the next sentence's first letter: it comes at once, with the letter.
+          onExtraChar: (char: string) => {
+            if (questionFollows || question) return;
+            nextCharRef.current = char;
+            engine.finishNow();
+          },
+        }
+      : {}),
     // The actual root cause of the keyboard opening before the mobile "tap
     // to start" gate was tapped: this hook refocuses the input on every
     // resetKey change independently of TypingText's own autoFocus prop
@@ -253,6 +299,60 @@ export function TypingSentence({
     positions.add(engine.errorIndex - located.startOffset);
     mistakeWordsRef.current.set(located.word, positions);
   }, [engine.errorIndex, sentence.en]);
+  // Permission lessonLook: the finished sentence closes on the screen, with its sound; Enter goes on at once.
+  const closing = Boolean(look) && engine.isComplete && !question;
+  const onClosingRef = useRef(onClosing);
+  onClosingRef.current = onClosing;
+  const { finishNow } = engine;
+  useEffect(() => {
+    if (!closing) return;
+    const timer = window.setTimeout(() => {
+      soundedRef.current = true;
+      onClosingRef.current?.();
+    }, SOUND_MS);
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Enter" || event.repeat || questionFollows) return;
+      event.preventDefault();
+      finishNow();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [closing, questionFollows, finishNow]);
+  // On a phone the question needs more room than the translation it replaces, so the sentence has to go up a
+  // little: it slides there. (On a laptop it does not move, see SentenceQuestion.)
+  const groupRef = useRef<HTMLDivElement>(null);
+  const closedTopRef = useRef<number | null>(null);
+  const asking = Boolean(question);
+  useLayoutEffect(() => {
+    const group = groupRef.current;
+    if (!group || !(closing || asking)) return;
+    const top = group.getBoundingClientRect().top;
+    const from = closedTopRef.current;
+    closedTopRef.current = asking ? null : top;
+    if (!asking || from === null || Math.abs(from - top) < 1) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    group.animate?.([{ transform: `translateY(${from - top}px)` }, { transform: "none" }], {
+      duration: 300,
+      easing: "cubic-bezier(.22,1,.36,1)",
+    });
+  }, [closing, asking]);
+  const [voiceOn, setVoiceOn] = useState(false);
+  const spokenWord = useSpokenWord({
+    text: sentence.en,
+    playing: Boolean(look) && voiceOn && !question,
+    times: look?.wordTimes?.[sentence.id],
+  });
+  // Under its question the sentence stands whole, whoever wrote it (Dictation has no typed letters to show).
+  const shownTyped = question ? sentence.en : engine.typed;
+  const shownStates = useMemo<LetterState[]>(
+    () =>
+      question ? Array.from(sentence.en, () => "correct" as LetterState) : engine.letterStates,
+    [question, sentence.en, engine.letterStates],
+  );
+
   const wordClip = useAudioClip(undefined, { shared: true });
   const { resolveSentenceWord, registerResolvedAudio } = usePronunciationSettings();
   // Only the latest click plays: a slow earlier word must not start after a later, faster one.
@@ -308,7 +408,7 @@ export function TypingSentence({
 
   // Permission phoneVisual, on a phone: the replay and the settings go to the row above the keyboard,
   // and the line above the sentence hears how much of it is typed.
-  const phoneLesson = usePhoneLesson(engine.typed.length / Math.max(1, sentence.en.length));
+  const phoneLesson = usePhoneLesson(shownTyped.length / Math.max(1, sentence.en.length));
   const settingsRef = useRef<PronunciationButtonHandle>(null);
   const listen = useListenFromHere({
     enabled: listenFromHereOn,
@@ -420,24 +520,42 @@ export function TypingSentence({
     return (
       <TypingText
         target={sentence.en}
-        typed={engine.typed}
-        letterStates={engine.letterStates}
+        typed={shownTyped}
+        letterStates={shownStates}
         inputRef={engine.inputRef}
-        onChange={engine.handleChange}
+        onChange={question ? ignoreTyping : engine.handleChange}
         onPaste={engine.handlePaste}
         reducedMotion={reducedMotion}
         textClassName={cn(
           sizeClass,
           "lesson-sentence",
-          phoneLesson?.phone && phoneStyles.words,
-          phoneLesson?.phone && mode === "stories" && phoneStyles.serif,
+          look
+            ? lookStyles.words
+            : cn(
+                phoneLesson?.phone && phoneStyles.words,
+                phoneLesson?.phone && mode === "stories" && phoneStyles.serif,
+              ),
         )}
         textStyle={textStyle}
-        onWordClick={enableWordClick ? (word) => void handleWordClick(word) : undefined}
+        // A word that is being asked about does not tell its meaning.
+        onWordClick={
+          enableWordClick && !question ? (word) => void handleWordClick(word) : undefined
+        }
         targetVocabularyIndices={targetVocabularyIndices}
         savableWordIndices={savableIndices}
         autoFocus={hasStarted}
-        {...(wordTapMeaning && enableWordClick && sentence.supportWordTranslations
+        {...(look
+          ? {
+              look: {
+                meanings: sentence.supportWordTranslations,
+                meaningDir: dir,
+                spokenWord,
+                pressed: engine.errorChar,
+                asked: question && { word: question.word, answered: question.answered },
+              },
+            }
+          : {})}
+        {...(wordTapMeaning && enableWordClick && !question && sentence.supportWordTranslations
           ? {
               wordTranslations: sentence.supportWordTranslations,
               translationDir: dir,
@@ -540,12 +658,13 @@ export function TypingSentence({
             text={sentence.en}
             audioUrl={sentence.audioUrl}
             onPlay={onAudioPlay}
-            autoPlay={hasStarted}
+            autoPlay={hasStarted && !question?.shown}
             resetKey={sentence.id}
             inputRef={engine.inputRef}
             kokoroVoiceId={sentenceVoiceId}
             contentType="sentence"
             contentId={sentence.id}
+            onPlaying={look ? setVoiceOn : undefined}
           />
         </ToolsRow>
         {/* Centers this group (word label through stats) within whatever
@@ -566,10 +685,21 @@ export function TypingSentence({
             bottom instead of centering the group. Omitting it here is what
             keeps this group reading as one centered block, same as before
             the header was split out. */}
-        <div className="lg:flex lg:flex-1 lg:flex-col lg:justify-center">
-          <div className={cn("mb-1", phoneLesson?.phone && phoneStyles.cue)}>
-            <CurrentWordLabel word={currentWord} dir={dir} save={currentWordSave} />
-          </div>
+        <div
+          className={cn(
+            "lg:flex lg:flex-1 lg:flex-col lg:justify-center",
+            look && lookStyles.group,
+          )}
+          ref={groupRef}
+          data-look-group={look ? "" : undefined}
+          data-len={look ? sentenceLength(sentence.en) : undefined}
+        >
+          {/* Permission lessonLook: the meaning stands over the word itself (TypingText's look). */}
+          {!look && (
+            <div className={cn("mb-1", phoneLesson?.phone && phoneStyles.cue)}>
+              <CurrentWordLabel word={currentWord} dir={dir} save={currentWordSave} />
+            </div>
+          )}
           {/* lg:text-[68px] (not clamp-scaled, unlike every other mode's
               renderText call): sized specifically for the narrow fixed-width
               Stories left column (see LessonSession's "content" grid) rather
@@ -586,17 +716,25 @@ export function TypingSentence({
             "font-serif max-sm:text-[2rem] text-[clamp(3rem,1.4rem+4.5vw,7rem)] lg:text-[68px]",
             true,
           )}
-          <p
-            data-own-dir=""
-            className={cn(
-              "mt-6 text-xl text-[var(--lesson-subtitle)] select-none sm:text-2xl",
-              phoneLesson?.phone && phoneStyles.meaning,
-            )}
-            dir={dir}
-          >
-            {supportText}
-          </p>
-          {phoneLesson?.laptop && (
+          {question ? (
+            question.body
+          ) : (
+            <p
+              data-own-dir=""
+              className={cn(
+                look
+                  ? cn("select-none", lookStyles.translation)
+                  : "mt-6 text-xl text-[var(--lesson-subtitle)] select-none sm:text-2xl",
+                !look && phoneLesson?.phone && phoneStyles.meaning,
+              )}
+              data-mistake={look && engine.errorIndex !== null ? "" : undefined}
+              data-closed={closing ? "" : undefined}
+              dir={dir}
+            >
+              {supportText}
+            </p>
+          )}
+          {phoneLesson?.laptop && !look && (
             <div className="max-md:hidden">
               <LaptopLessonNumbers wpm={engine.wpm} accuracy={engine.accuracy} />
             </div>
@@ -615,6 +753,18 @@ export function TypingSentence({
             </div>
           )}
         </div>
+        {look && !phoneLesson?.laptop?.film?.on && (
+          <LessonBar
+            look={look}
+            wpm={question?.shown?.wpm ?? engine.wpm}
+            accuracy={question?.shown?.accuracy ?? engine.accuracy}
+            asking={Boolean(question)}
+            onReplay={() => {
+              settingsRef.current?.replay();
+              engine.inputRef.current?.focus();
+            }}
+          />
+        )}
       </motion.div>
     );
   }
@@ -710,6 +860,9 @@ export function TypingSentence({
     </motion.div>
   );
 }
+
+/** Nothing is typed into a sentence that stands under its question. */
+function ignoreTyping() {}
 
 /**
  * Mobile-only (see .tap-gate in globals.css) gate shown once per lesson, before the learner has

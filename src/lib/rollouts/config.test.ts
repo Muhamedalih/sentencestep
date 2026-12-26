@@ -296,6 +296,8 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     headStart: false,
     seriesLook: false,
     envelopeSound: false,
+    lessonLook: false,
+    lessonFilm: false,
     storyLessonLaptop: false,
     levelTest: false,
     wordsJumps: false,
@@ -605,6 +607,19 @@ test("the laptop's arrangement needs the phone's look and the laptop's words pag
     assert.equal(withRolloutDependencies({ ...open, [closed]: false }).laptopVisual, false, closed);
   }
   assert.equal(evaluateRollouts(defaultRolloutConfig(), learner).laptopVisual, false);
+});
+
+test("the new inside of a story's lesson needs the phone's look, and the filming look needs both: Admins only by default", () => {
+  const open = withRolloutDependencies(evaluateRollouts(defaultRolloutConfig(), admin));
+  assert.equal(open.lessonLook, true);
+  assert.equal(open.lessonFilm, true);
+  const without = withRolloutDependencies({ ...open, phoneVisual: false });
+  assert.equal(without.lessonLook, false);
+  assert.equal(without.lessonFilm, false);
+  assert.equal(withRolloutDependencies({ ...open, lessonLook: false }).lessonFilm, false);
+  const closed = evaluateRollouts(defaultRolloutConfig(), learner);
+  assert.equal(closed.lessonLook, false);
+  assert.equal(closed.lessonFilm, false);
 });
 
 test("the story lesson on a laptop opens alone: it needs no other permission and opens none", () => {

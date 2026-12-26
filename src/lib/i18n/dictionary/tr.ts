@@ -629,6 +629,7 @@ export const tr: Dictionary = {
     wordQuiz: {
       title: "Hızlı test",
       prompt: "Anlamını seç",
+      promptInSentence: "Altı çizili kelime ne anlama geliyor?",
       correct: "Doğru!",
       wrong: "Yanlış",
       hintChoose: "Seç",

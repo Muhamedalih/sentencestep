@@ -18,6 +18,9 @@ import { ConversationBubble, StoryHeaderRow } from "@/components/learning/senten
 import { SentenceDiff } from "@/components/learning/sentence-diff";
 import { TapToStartOverlay } from "@/components/learning/typing-sentence";
 import { LaptopLessonNumbers } from "@/components/laptop-visual/lesson/numbers";
+import { LessonBar } from "@/components/lesson-look/bar";
+import lookStyles from "@/components/lesson-look/look.module.css";
+import { useSpokenWord } from "@/components/lesson-look/voice-walk";
 import { usePhoneLesson } from "@/components/phone-visual/lesson/context";
 import phoneStyles from "@/components/phone-visual/lesson/lesson.module.css";
 import { ToolsRow } from "@/components/phone-visual/lesson/tools-row";
@@ -52,6 +55,7 @@ import {
   rawDictationTokens,
 } from "@/lib/features/dictation";
 import type { DictationResult } from "@/lib/features/dictation";
+import { sentenceLength } from "@/lib/lesson-look/sentence";
 import { calculateAccuracy, calculateWpm } from "@/lib/typing";
 import { isMistakeWorthTracking } from "@/lib/mistakes/normalize";
 import { cn } from "@/lib/utils";
@@ -731,9 +735,22 @@ export function DictationSentence({
           ),
         );
 
+  // Permission lessonLook: the lines under the word being said light up, and the row at the foot has the tools.
+  const look = mode === "stories" ? (phoneLesson?.look ?? null) : null;
+  const [voiceOn, setVoiceOn] = useState(false);
+  const spokenWord = useSpokenWord({
+    text: sentence.en,
+    playing: Boolean(look) && voiceOn,
+    times: look?.wordTimes?.[sentence.id],
+  });
+  const liveAccuracy = letterMode
+    ? calculateAccuracy(liveLetters, liveLetters + misses)
+    : result && dictationAccuracy(result) * 100;
+
   const audioControls = (
     <LessonSettings
       ref={pronunciationRef}
+      onPlaying={look ? setVoiceOn : undefined}
       text={sentence.en}
       audioUrl={sentence.audioUrl}
       onPlay={onAudioPlay}
@@ -762,9 +779,14 @@ export function DictationSentence({
       reducedMotion={reducedMotion}
       textClassName={cn(
         TEXT_SIZE[mode],
-        phoneLesson?.phone && phoneStyles.hiddenWords,
-        phoneLesson?.phone && mode === "stories" && phoneStyles.serif,
+        look
+          ? lookStyles.blanks
+          : cn(
+              phoneLesson?.phone && phoneStyles.hiddenWords,
+              phoneLesson?.phone && mode === "stories" && phoneStyles.serif,
+            ),
       )}
+      spokenWord={spokenWord}
       textStyle={textStyle}
       rejection={letterMode ? rejection : null}
       peekWord={letterMode ? peekWord : null}
@@ -1076,7 +1098,8 @@ export function DictationSentence({
     </AnimatePresence>
   );
 
-  const tapToStart = !hasStarted && (
+  // With lessonLook the lesson has its own start screen (LessonStart).
+  const tapToStart = !hasStarted && !look && (
     <TapToStartOverlay
       heading={t.lesson.tapToStartHeading}
       body={t.lesson.tapToStartBody}
@@ -1160,21 +1183,28 @@ export function DictationSentence({
         />
       )}
       <ToolsRow tag={streakChip}>{audioControls}</ToolsRow>
-      <div className="lg:flex lg:flex-1 lg:flex-col lg:justify-center">
+      <div
+        className={cn("lg:flex lg:flex-1 lg:flex-col lg:justify-center", look && lookStyles.group)}
+        data-len={look ? sentenceLength(sentence.en) : undefined}
+      >
         {body}
-        {phoneLesson?.laptop && (
+        {phoneLesson?.laptop && !look && (
           <div className="max-md:hidden">
-            <LaptopLessonNumbers
-              wpm={liveWpm}
-              accuracy={
-                letterMode
-                  ? calculateAccuracy(liveLetters, liveLetters + misses)
-                  : result && dictationAccuracy(result)
-              }
-            />
+            <LaptopLessonNumbers wpm={liveWpm} accuracy={liveAccuracy} />
           </div>
         )}
       </div>
+      {look && !phoneLesson?.laptop?.film?.on && (
+        <LessonBar
+          look={look}
+          wpm={liveWpm}
+          accuracy={liveAccuracy}
+          onReplay={() => {
+            pronunciationRef.current?.replay();
+            inputRef.current?.focus();
+          }}
+        />
+      )}
     </div>
   );
 }

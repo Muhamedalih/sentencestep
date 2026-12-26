@@ -25,6 +25,7 @@ import { isLearnerViewOn } from "@/lib/hybrid/learner-view";
 import { viewerTaste } from "@/lib/hybrid/viewer";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
+import { storyWordTimes } from "@/lib/lesson-look/story-word-times";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { cookies } from "next/headers";
 
@@ -448,6 +449,12 @@ export default async function LessonPage({
       ? buildStoryWordQuiz(unit, locale ?? "ar")
       : undefined;
 
+  // Permission lessonLook: when each word is said in this story's clips, for whoever has the look only.
+  const wordTimes =
+    mode === "stories" && (await getEffectiveFeatures()).rollouts.lessonLook
+      ? await storyWordTimes(sentences.map((sentence) => sentence.id))
+      : undefined;
+
   return (
     <div
       className={cn(
@@ -483,6 +490,7 @@ export default async function LessonPage({
           speakerVoiceMap={speakerVoiceMap}
           firstSentenceWordAudio={firstSentenceWordAudio}
           wordQuiz={wordQuiz}
+          wordTimes={wordTimes}
           canReport={Boolean(user?.email)}
           coverTitle={
             mode === "stories" && unit.id.startsWith("de-")

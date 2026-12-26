@@ -248,6 +248,8 @@ export function withRolloutDependencies(
     headStart: access.headStart && phoneVisual,
     seriesLook: access.seriesLook && phoneVisual,
     envelopeSound: access.envelopeSound && access.guessEnvelope,
+    lessonLook: access.lessonLook && phoneVisual,
+    lessonFilm: access.lessonFilm && access.lessonLook && phoneVisual,
     levelTest: access.levelTest && access.wordsOneRoad && access.core1000 && access.wordLadder,
     wordsJumps: access.wordsJumps && access.wordsOneRoad && access.core1000 && access.wordLadder,
     wordsLongRoad:

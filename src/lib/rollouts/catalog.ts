@@ -2062,4 +2062,30 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Closed by default, so only admins hear it until it is opened to others on the Permissions page.",
     ],
   },
+  lessonLook: {
+    id: "lessonLook",
+    audience: "learner",
+    title: "Stories: the new inside of the lesson",
+    description:
+      "The writing screen of a story, on laptops and phones. The meaning stands over the word being typed; on a laptop the numbers, Dictation and the replay are one row at the foot; a wrong key marks its letter and says under it what was pressed; the word being said is lit while the voice reads; a finished sentence closes with a green line and goes to its place in the list; the word question is asked inside the sentence, with no other screen. The sentence is in the same letters on every device, and a phone starts on the story's cover. The phone shows the laptop's line under the letter instead of the upright one.",
+    notes: [
+      "Needs phoneVisual open to the same people, and laptopVisual or storyLessonLaptop for a laptop. Daily lessons and conversations keep the look they have.",
+      "In Dictation the voice only lights the lines under the word it is saying, never its letters, and a wrong letter is told nothing more than before.",
+      "The accuracy, stars, saving and the sentence's sounds are the same.",
+      "Approved mock-up: reports/lesson-visual-2026-12-26.html, with the owner's three notes of the same day.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  lessonFilm: {
+    id: "lessonFilm",
+    audience: "learner",
+    title: "Stories: the filming look (a switch in the lesson's settings)",
+    description:
+      "For recording videos on a laptop: the sentence large in the middle, its translation and word meanings larger with it, the walking line on top, the site's address at the foot and nothing else. A switch in the lesson's settings turns it on in this browser. Escape, or the same switch, turns it off.",
+    notes: [
+      "Needs lessonLook open to the same people.",
+      "Meant to stay with admins.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
 };

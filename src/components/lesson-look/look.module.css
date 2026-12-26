@@ -1,0 +1,672 @@
+/* The inside of a story's lesson (permission lessonLook), with the approved mock-up's values
+   (reports/lesson-visual-2026-12-26.html): a phone first, then a laptop, then the filming look. */
+
+/* ── the sentence ── */
+/* the line under the letter is the laptop's pink on a phone too */
+.group {
+  --lesson-underline: var(--pv-spark);
+}
+.words {
+  --gap: 24px;
+  --meaning-size: 16px;
+  --meaning-line: 24px;
+  --meaning-drop: 4px;
+  --meaning-weight: 650;
+  --meaning-ink: #cfd3dc;
+  --lesson-letter-wrong: #fff;
+  position: relative;
+  isolation: isolate;
+  font-family: var(--font-quote), Georgia, serif;
+  font-size: 32px;
+  letter-spacing: -0.005em;
+  line-height: 46px;
+}
+:global(html:not(.dark)) .words {
+  --meaning-ink: var(--pv-sub);
+  --lesson-letter-wrong: #6d100e;
+}
+/* Dictation's blanks: the same letters and size, with no meaning over them */
+.blanks {
+  font-family: var(--font-quote), Georgia, serif;
+  font-size: 32px;
+  letter-spacing: -0.005em;
+  line-height: 46px;
+}
+.words[data-meanings] [data-word] {
+  margin-top: var(--gap);
+}
+.meaning {
+  position: absolute;
+  bottom: calc(100% - var(--meaning-drop));
+  left: 50%;
+  color: var(--meaning-ink);
+  font: var(--meaning-weight) var(--meaning-size) / var(--meaning-line) var(--font-sans);
+  letter-spacing: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(calc(-50% + var(--shift, 0px)), 8px);
+  transition:
+    opacity 0.18s,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+}
+.meaning[data-on] {
+  opacity: 1;
+  transform: translate(calc(-50% + var(--shift, 0px)), 0);
+}
+/* a tapped word's own bubble stands in the same place */
+.words [data-open-word] .meaning {
+  opacity: 0;
+}
+
+/* the word being said */
+.words [data-spoken] {
+  --lesson-letter-pending: #aeb8ff;
+  --lesson-letter-correct: #c9d0ff;
+}
+:global(html:not(.dark)) .words [data-spoken] {
+  --lesson-letter-pending: #6a76d8;
+  --lesson-letter-correct: #3b479f;
+}
+/* in Dictation only the lines under it light up, and the letters the learner has written */
+.blanks [data-spoken] {
+  --lesson-letter-correct: #c9d0ff;
+}
+.blanks [data-spoken] [data-tick] > span {
+  background: #aeb8ff;
+  box-shadow: 0 0 12px 1px rgba(174, 184, 255, 0.55);
+}
+:global(html:not(.dark)) .blanks [data-spoken] {
+  --lesson-letter-correct: #3b479f;
+}
+:global(html:not(.dark)) .blanks [data-spoken] [data-tick] > span {
+  background: #5866c2;
+  box-shadow: 0 0 10px 1px rgba(88, 102, 194, 0.4);
+}
+.blanks [data-tick] > span {
+  transition:
+    background-color 0.15s,
+    box-shadow 0.2s;
+}
+
+/* a wrong key: the letter is marked, and under it stands what was pressed */
+.words [data-error-letter] {
+  z-index: 1;
+}
+.words [data-error-letter]::before {
+  position: absolute;
+  z-index: -1;
+  border-radius: 7px;
+  background: rgba(252, 88, 85, 0.34);
+  content: "";
+  inset: 5px -2px 3px;
+}
+.pressed {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 50%;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: #fc5855;
+  color: #1a0606;
+  font:
+    700 14px/24px var(--font-inter),
+    var(--font-sans);
+  letter-spacing: 0;
+  text-align: center;
+  transform: translateX(-50%);
+  white-space: pre;
+}
+.words[data-error] ~ [data-typing-line="letter"] {
+  background: #fc5855;
+}
+
+/* the sentence closes: a green line under each word, one after the other */
+.words [data-word]::after {
+  position: absolute;
+  top: calc(100% + 3px);
+  right: 0;
+  left: 0;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--pv-ok);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: 0 0;
+}
+.words[data-done] [data-word]::after {
+  transform: none;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--k) * var(--step, 70ms));
+}
+.words[data-done] ~ [data-typing-line] {
+  opacity: 0 !important;
+}
+
+/* the question: the word it asks about stays bright, over a line */
+.words[data-asked] [data-word] {
+  --lesson-letter-correct: #5b5e66;
+  cursor: default;
+}
+:global(html:not(.dark)) .words[data-asked] [data-word] {
+  --lesson-letter-correct: #a2a7b2;
+}
+.words[data-asked] [data-word] > span {
+  transition-duration: 0.3s;
+}
+.words[data-asked] [data-word][data-asked-word],
+:global(html:not(.dark)) .words[data-asked] [data-word][data-asked-word] {
+  --lesson-letter-correct: var(--pv-ink);
+}
+.words[data-asked] [data-word]::after {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.words[data-asked] [data-asked-word]::after {
+  background: var(--pv-gr);
+  opacity: 1;
+  transition: background-color 0.2s;
+}
+.words[data-asked="answered"] [data-asked-word]::after {
+  background: var(--pv-ok);
+}
+.words[data-asked] .meaning {
+  color: var(--pv-okt);
+}
+
+/* a long sentence that leaves its question too little room (SentenceQuestion) */
+.group[data-tight] .words {
+  --gap: 14px;
+}
+
+/* the laptop's two lines on a phone too, as thin as its letters are small */
+@media (max-width: 767.98px) {
+  .words {
+    --lesson-letter-pending: var(--pv-dim);
+    --lesson-letter-correct: var(--pv-ink);
+  }
+  .words ~ [data-typing-line="word"] {
+    height: 1.5px;
+  }
+  .words ~ [data-typing-line="letter"] {
+    height: 3px;
+  }
+}
+
+/* ── its translation, and the question that takes its place ── */
+.translation {
+  margin-top: 16px;
+  color: var(--pv-sub);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 30px;
+  transition:
+    color 0.25s,
+    opacity 0.2s;
+}
+.translation[data-mistake] {
+  opacity: 0.22;
+}
+.translation[data-closed] {
+  color: var(--pv-ink);
+}
+.ask {
+  margin-top: 20px;
+  animation: ask 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes ask {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.ask p {
+  margin-bottom: 10px;
+  color: var(--pv-sub);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: left;
+}
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.options button {
+  display: flex;
+  min-width: 0;
+  min-height: 58px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: var(--pv-sf);
+  color: var(--pv-ink);
+  cursor: pointer;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+  transition:
+    opacity 0.25s,
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.options button:hover {
+  background: var(--pv-sf2);
+}
+.options button:focus-visible {
+  outline: 2px solid var(--pv-gr);
+  outline-offset: 2px;
+}
+.options i {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--pv-sf2);
+  color: var(--pv-dim);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+}
+.options svg {
+  flex: none;
+  margin-left: auto;
+}
+.options[data-answered] button {
+  cursor: default;
+}
+.options [data-s="rest"] {
+  background: var(--pv-sf);
+  opacity: 0.35;
+}
+.options [data-s="right"] {
+  border-color: var(--pv-ok);
+  background: #17301f;
+  color: var(--pv-okt);
+}
+.options [data-s="wrong"] {
+  border-color: #b9423f;
+  background: #331818;
+  color: #fc5855;
+}
+:global(html:not(.dark)) .options [data-s="right"] {
+  background: #e2f2e8;
+}
+:global(html:not(.dark)) .options [data-s="wrong"] {
+  background: #fbe5e4;
+  color: #b9322f;
+}
+
+/* ── a laptop ── */
+.bar {
+  display: none;
+}
+@media (min-width: 768px) {
+  .words {
+    --gap: 46px;
+    --meaning-size: 27px;
+    --meaning-line: 36px;
+    --meaning-drop: 10px;
+    --meaning-weight: 600;
+  }
+  .words,
+  .blanks {
+    font-size: clamp(3rem, 1.4rem + 4.5vw, 68px);
+    letter-spacing: 0.2px;
+    line-height: 1.375;
+  }
+  /* three lines or more: the meanings come closer, so the sentence stays on one screen */
+  .words[data-long] {
+    --gap: 34px;
+    --meaning-size: 23px;
+    --meaning-line: 30px;
+  }
+  .group[data-tight] .words {
+    --gap: 18px;
+  }
+  .words [data-error-letter]::before {
+    border-radius: 11px;
+    inset: 8px -3px 2px;
+  }
+  .pressed {
+    top: calc(100% + 12px);
+    min-width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 21px;
+    line-height: 36px;
+  }
+  .words [data-word]::after {
+    height: 4px;
+  }
+  .translation {
+    margin-top: 26px;
+    color: var(--lesson-subtitle);
+    font-size: 26px;
+    font-weight: 400;
+    line-height: 36px;
+  }
+  .ask {
+    margin-top: 26px;
+  }
+  .ask p {
+    margin-bottom: 14px;
+    font-size: 18px;
+  }
+  .options {
+    max-width: 900px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .options button {
+    min-height: 72px;
+    padding: 6px 16px;
+    font-size: 24px;
+  }
+
+  /* one row at the foot: the numbers, Dictation and the replay */
+  .bar {
+    display: flex;
+    min-height: 46px;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  .tools {
+    display: flex;
+    gap: 10px;
+  }
+  .tools[data-away] {
+    visibility: hidden;
+  }
+  .tools button {
+    display: flex;
+    height: 46px;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    border-radius: 15px;
+    background: var(--pv-sf);
+    color: #e4e6ea;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    transition: background 0.15s;
+  }
+  :global(html:not(.dark)) .tools button {
+    color: var(--pv-ink);
+  }
+  .tools button:hover {
+    background: var(--pv-sf2);
+  }
+  .tools button:focus-visible {
+    outline: 2px solid var(--pv-gr);
+    outline-offset: 2px;
+  }
+  .tools s {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--pv-ink) 24%, transparent);
+    transition: background 0.2s;
+  }
+  .tools s::after {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    content: "";
+    transition: transform 0.2s;
+  }
+  .tools [aria-checked="true"] s {
+    background: var(--pv-gr);
+  }
+  .tools [aria-checked="true"] s::after {
+    transform: translateX(20px);
+  }
+  .tools kbd {
+    display: inline-flex;
+    height: 26px;
+    align-items: center;
+    padding: 0 11px;
+    border-radius: 9px;
+    background: var(--pv-sf2);
+    color: var(--pv-sub);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    transition:
+      background 0.12s,
+      color 0.12s;
+  }
+  .tools button:hover kbd {
+    background: var(--pv-gn);
+  }
+  .tools kbd[data-down] {
+    background: var(--pv-gr);
+    color: #fff;
+  }
+}
+@media (min-width: 768px) and (pointer: coarse) {
+  /* a touch screen has no Shift key */
+  .tools kbd {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .words,
+  .blanks {
+    font-size: 68px;
+  }
+  .column {
+    overflow-x: hidden;
+  }
+  .page {
+    padding-bottom: 34px;
+  }
+  /* A long sentence on a low window scrolls behind the row, which stays. */
+  .bar {
+    position: sticky;
+    z-index: 2;
+    bottom: 34px;
+    background: var(--background);
+    box-shadow: 0 34px 0 var(--background);
+  }
+  /* The question takes the translation's own room, and stands out of it: the sentence does not move. */
+  .group {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ask:not([data-flow]) {
+    height: 36px;
+  }
+}
+
+/* ── the start of a story on a phone: its cover, its name, one button ── */
+.start {
+  position: fixed;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  padding: min(92px, 11svh) 20px 40px;
+  background: var(--pv-bg);
+  color: var(--pv-ink);
+  inset: 0;
+}
+.cover {
+  position: relative;
+  height: min(262px, 34svh);
+  flex: none;
+  overflow: hidden;
+  border-radius: 24px;
+  margin-bottom: 26px;
+}
+.cover > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.start h2 {
+  font-size: 29px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+.start p {
+  margin-top: 6px;
+  color: var(--pv-sub);
+  font-size: 18px;
+  font-weight: 600;
+  text-align: left;
+}
+.start small {
+  display: block;
+  margin-top: 20px;
+  color: var(--pv-dim);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+.start button {
+  height: 60px;
+  flex: none;
+  margin-top: auto;
+  border-radius: 18px;
+  background: var(--pv-cream);
+  color: var(--pv-cream-ink);
+  font-size: 18px;
+  font-weight: 750;
+}
+.start button:active {
+  transform: scale(0.98);
+}
+@media (max-height: 500px) {
+  .start {
+    padding: 16px 20px;
+  }
+  .cover {
+    margin-bottom: 12px;
+  }
+  .start small {
+    margin-top: 8px;
+  }
+  .start button {
+    height: 48px;
+  }
+}
+
+/* ── the filming look: the sentence large in the middle, and nothing else ── */
+.site {
+  display: none;
+}
+@media (min-width: 768px) {
+  .site[data-on] {
+    position: fixed;
+    right: 0;
+    bottom: 34px;
+    left: 0;
+    display: block;
+    color: #d9dbe0;
+    font-size: 25px;
+    font-weight: 650;
+    letter-spacing: -0.2px;
+    line-height: 1.5;
+    pointer-events: none;
+    text-align: center;
+  }
+  :global(html:not(.dark)) .site {
+    color: var(--pv-sub);
+  }
+  :global([data-film]) .page {
+    padding: 0 max(48px, calc((100vw - 1000px) / 2)) 96px;
+  }
+  /* sizes follow the letters, and the letters the window: a long sentence takes smaller ones */
+  :global([data-film]) .group {
+    --fs: min(96px, 6.25vw, 13.2vh);
+    text-align: center;
+  }
+  :global([data-film]) .group[data-len="long"] {
+    --fs: min(72px, 4.7vw, 9.9vh);
+  }
+  :global([data-film]) .group[data-len="longest"] {
+    --fs: min(60px, 3.9vw, 8.2vh);
+  }
+  :global([data-film]) .words,
+  :global([data-film]) .blanks {
+    font-size: var(--fs);
+    line-height: 1.3334;
+  }
+  :global([data-film]) .words {
+    --gap: calc(var(--fs) * 0.646);
+    --meaning-size: calc(var(--fs) * 0.4375);
+    --meaning-line: calc(var(--fs) * 0.5625);
+    --meaning-drop: calc(var(--fs) * 0.146);
+  }
+  :global([data-film]) .group[data-tight] .words {
+    --gap: calc(var(--fs) * 0.25);
+  }
+  :global([data-film]) .words ~ [data-typing-line="word"] {
+    height: 3px;
+  }
+  :global([data-film]) .words ~ [data-typing-line="letter"] {
+    height: 7px;
+  }
+  :global([data-film]) .translation {
+    margin-top: 38px;
+    color: #c3c7d0;
+    font-size: calc(var(--fs) * 0.4583);
+    line-height: calc(var(--fs) * 0.625);
+    text-align: center !important;
+  }
+  :global(html:not(.dark) [data-film]) .translation {
+    color: var(--pv-sub);
+  }
+  :global([data-film]) .translation[data-closed] {
+    color: var(--pv-ink);
+  }
+  :global([data-film]) .ask {
+    margin-top: 38px;
+  }
+  :global([data-film]) .ask:not([data-flow]) {
+    height: 60px;
+  }
+  :global([data-film]) .ask p {
+    font-size: 28px;
+    text-align: center !important;
+  }
+  :global([data-film]) .options {
+    max-width: 860px;
+    grid-template-columns: 1fr 1fr;
+    margin: 0 auto;
+  }
+  :global([data-film]) .options button {
+    min-height: 88px;
+    font-size: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meaning,
+  .words [data-word]::after,
+  .words[data-done] [data-word]::after,
+  .translation,
+  .group,
+  .ask {
+    animation: none;
+    transition: none;
+  }
+}

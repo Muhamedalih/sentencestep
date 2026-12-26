@@ -41,6 +41,11 @@ interface UseTypingEngineOptions {
   onErrorChar?: (char: string) => void;
   /** Delay before onComplete fires, so the final correct character is visible first. */
   completeDelayMs?: number;
+  /**
+   * A character typed after the sentence was finished, while its completion delay still runs (permission
+   * lessonLook: the learner is already going on, see `finishNow`). Without it such input is dropped.
+   */
+  onExtraChar?: (char: string) => void;
   /** How long a wrong character stays visible (as `errorIndex`/`errorChar`) before the engine clears it and the learner can try again. */
   errorDelayMs?: number;
   /**
@@ -90,6 +95,9 @@ interface UseTypingEngineOptions {
 
 const NO_RANGES: readonly GivenRange[] = [];
 
+/** The completion delay of every caller that sets none. A longer one never lowers the sentence's WPM. */
+const SETTLE_MS = 350;
+
 /**
  * Reusable character-by-character typing engine shared by every lesson mode
  * (normal, stories, conversation). Compares input against `target` one
@@ -104,7 +112,8 @@ export function useTypingEngine({
   onComplete,
   onCorrectChar,
   onErrorChar,
-  completeDelayMs = 350,
+  onExtraChar,
+  completeDelayMs = SETTLE_MS,
   errorDelayMs = 300,
   inputRef: externalInputRef,
   autoFocus = true,
@@ -132,6 +141,9 @@ export function useTypingEngine({
   const startTimeRef = useRef<number | null>(null);
   const correctKeystrokesRef = useRef(0);
   const totalKeystrokesRef = useRef(0);
+  /** When the last letter landed: the numbers stand still from then on. */
+  const endedAtRef = useRef<number | null>(null);
+  const finishRef = useRef<(() => void) | null>(null);
   const [, setStatsTick] = useState(0);
   // Kept with the key it was meant for, not consumed on first use: React may
   // run the reset effect twice on mount (Strict Mode), and both runs must
@@ -151,6 +163,8 @@ export function useTypingEngine({
     clearTimeout(errorTimeoutRef.current);
     clearTimeout(completeTimeoutRef.current);
     startTimeRef.current = null;
+    endedAtRef.current = null;
+    finishRef.current = null;
     correctKeystrokesRef.current = 0;
     totalKeystrokesRef.current = 0;
     if (autoFocus) inputRef.current?.focus();
@@ -221,7 +235,11 @@ export function useTypingEngine({
   const handleChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
       // Once a sentence is done, ignore stray input until the next one resets us.
-      if (completedRef.current) return;
+      if (completedRef.current) {
+        const extra = event.target.value.charAt(typed.length);
+        if (extra) onExtraChar?.(extra);
+        return;
+      }
 
       const value = event.target.value;
       if (startTimeRef.current === null) startTimeRef.current = Date.now();
@@ -291,10 +309,19 @@ export function useTypingEngine({
 
         if (updated.length === target.length) {
           completedRef.current = true;
-          completeTimeoutRef.current = setTimeout(() => {
-            const finalElapsedMs = startTimeRef.current ? Date.now() - startTimeRef.current : 0;
+          const endedAt = Date.now();
+          endedAtRef.current = endedAt;
+          const finish = () => {
+            if (finishRef.current !== finish) return;
+            finishRef.current = null;
+            clearTimeout(completeTimeoutRef.current);
+            const finalElapsedMs = startTimeRef.current
+              ? endedAt + Math.min(completeDelayMs, SETTLE_MS) - startTimeRef.current
+              : 0;
             onComplete?.(calculateWpm(correctKeystrokesRef.current, finalElapsedMs));
-          }, completeDelayMs);
+          };
+          finishRef.current = finish;
+          completeTimeoutRef.current = setTimeout(finish, completeDelayMs);
         }
       } else {
         setErrorIndex(typed.length);
@@ -315,6 +342,7 @@ export function useTypingEngine({
       givenRanges,
       onCorrectChar,
       onErrorChar,
+      onExtraChar,
       onComplete,
       completeDelayMs,
       errorDelayMs,
@@ -326,6 +354,9 @@ export function useTypingEngine({
     event.preventDefault();
   }, []);
 
+  /** Ends the completion delay at once. Does nothing before the last letter, or after the delay. */
+  const finishNow = useCallback(() => finishRef.current?.(), []);
+
   const focus = useCallback(() => {
     inputRef.current?.focus();
   }, [inputRef]);
@@ -335,7 +366,9 @@ export function useTypingEngine({
     [target, typed, errorIndex],
   );
 
-  const elapsedMs = startTimeRef.current ? Date.now() - startTimeRef.current : 0;
+  const elapsedMs = startTimeRef.current
+    ? (endedAtRef.current ?? Date.now()) - startTimeRef.current
+    : 0;
   const wpm = calculateWpm(correctKeystrokesRef.current, elapsedMs);
   const accuracy = calculateAccuracy(correctKeystrokesRef.current, totalKeystrokesRef.current);
 
@@ -349,6 +382,7 @@ export function useTypingEngine({
     handleChange,
     handlePaste,
     focus,
+    finishNow,
     wpm,
     accuracy,
   };

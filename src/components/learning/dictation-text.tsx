@@ -90,6 +90,8 @@ interface DictationTextProps {
   wordClassName?: (word: number) => string | undefined;
   /** Drawn right after the last word, on its line. */
   after?: ReactNode;
+  /** Permission lessonLook: the word the voice is saying (its place among the words). Its blank lines light up; a hidden letter never shows. */
+  spokenWord?: number | null;
 }
 
 interface CursorBarRect {
@@ -264,6 +266,7 @@ export function DictationText({
   reveal = false,
   wordClassName,
   after,
+  spokenWord = null,
 }: DictationTextProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -288,6 +291,7 @@ export function DictationText({
   ]);
 
   let order = 0;
+  let place = -1;
 
   return (
     <div
@@ -311,6 +315,7 @@ export function DictationText({
             );
           }
 
+          place += 1;
           const first = token.firstWord;
           const tappable = words !== undefined && first !== null && words.hasAudio(first);
           const lit = tappable && words.litWord === first;
@@ -358,6 +363,7 @@ export function DictationText({
             <span
               key={tokenIndex}
               data-dictation-word=""
+              data-spoken={spokenWord === place ? "" : undefined}
               role={tappable ? "button" : undefined}
               // Tapped with the mouse or a finger only: keyboard users stay in
               // the answer (Shift already replays the whole sentence).

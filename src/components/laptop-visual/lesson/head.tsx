@@ -35,8 +35,13 @@ export const LaptopLessonHead = forwardRef<
     onBack?: () => void;
     onForward?: () => void;
     onSlot: (element: HTMLElement | null) => void;
+    /** Permission lessonFilm: the walking line alone. */
+    film?: boolean;
   }
->(function LaptopLessonHead({ title, sub, cover, index, total, onBack, onForward, onSlot }, ref) {
+>(function LaptopLessonHead(
+  { title, sub, cover, index, total, onBack, onForward, onSlot, film = false },
+  ref,
+) {
   const { locale, t } = useLocale();
   const s = phoneVisualStrings(locale).lesson;
   const root = useRef<HTMLDivElement>(null);
@@ -55,6 +60,7 @@ export const LaptopLessonHead = forwardRef<
     <div
       ref={root}
       className={styles.head}
+      data-film={film ? "" : undefined}
       dir="ltr"
       style={{ "--n": index, "--of": total } as CSSProperties}
     >

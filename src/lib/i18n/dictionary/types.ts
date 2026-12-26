@@ -736,6 +736,8 @@ export interface Dictionary {
     wordQuiz: {
       title: string;
       prompt: string;
+      /** The same question asked inside the sentence itself, whose word is underlined (permission lessonLook). */
+      promptInSentence: string;
       correct: string;
       wrong: string;
       /** Keyboard-hint labels under the options: pressing 1-4 chooses, Shift replays the word. */

@@ -2,7 +2,7 @@
 
 import type { MouseEvent, ReactNode, RefObject } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { PanelLeft, Repeat } from "lucide-react";
+import { Clapperboard, PanelLeft, Repeat } from "lucide-react";
 
 import { ReportProblemButton } from "@/components/app/report-problem-button";
 import { PvIcon } from "@/components/phone-visual/icons";
@@ -171,6 +171,20 @@ export function LaptopLessonSettings({
                 </span>
                 {words(s.past)}
               </button>
+              {lesson.film && (
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={lesson.film.on}
+                  onClick={lesson.film.onToggle}
+                >
+                  <span>
+                    <Clapperboard size={22} strokeWidth={1.9} aria-hidden="true" />
+                    <i className={styles.switch} aria-hidden="true" />
+                  </span>
+                  {words(s.film)}
+                </button>
+              )}
               {fromHere && (
                 <button
                   type="button"

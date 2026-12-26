@@ -248,6 +248,16 @@ const AR = {
     fromHere: "أعد من موضعي",
     autoResume: "إعادة تلقائية",
     closeSettings: "أغلق الإعدادات",
+    film: "شكل التصوير",
+    start: "ابدأ الكتابة",
+    sentences: (n: number): string =>
+      n === 1
+        ? "جملة واحدة"
+        : n === 2
+          ? "جملتان"
+          : n % 100 >= 3 && n % 100 <= 10
+            ? `${n} جمل`
+            : `${n} جملة`,
   },
   finish: {
     nextStory: "القصة التالية",
@@ -505,6 +515,9 @@ const EN: PhoneVisualStrings = {
     fromHere: "Replay from here",
     autoResume: "Auto replay",
     closeSettings: "Close the settings",
+    film: "Filming look",
+    start: "Start typing",
+    sentences: (n) => (n === 1 ? "1 sentence" : `${n} sentences`),
   },
   finish: {
     nextStory: "The next story",

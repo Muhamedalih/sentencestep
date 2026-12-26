@@ -13,6 +13,42 @@
   padding: 0 32px 0 26px;
   color: var(--pv-ink);
 }
+/* permission lessonFilm: only the line «شرارة» walks on. The settings button waits unseen in its corner. */
+.head[data-film] {
+  display: block;
+  height: 96px;
+  padding: 36px max(26px, calc((100vw - 700px) / 2)) 0;
+}
+.head[data-film] .start,
+.head[data-film] .count {
+  display: none;
+}
+.head[data-film] .end {
+  position: absolute;
+  z-index: 3;
+  top: 19px;
+  right: 32px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.head[data-film] .end:hover,
+.head[data-film] .end:has(:focus-visible),
+.head[data-film] .end:has([aria-expanded="true"]) {
+  opacity: 1;
+}
+/* permission lessonLook: the replay has its own button in the row at the foot */
+[data-lesson-look] .again {
+  display: none;
+}
+/* The list has its full width while its column opens, so a sentence can fly to a place that stays. */
+@media (min-width: 1024px) {
+  [data-lesson-look] .past {
+    overflow: hidden;
+  }
+  [data-lesson-look] .list {
+    width: 308px;
+  }
+}
 /* a tablet or a small window: the story's name needs the room more than the line does */
 @media (max-width: 1100px) {
   .head {
@@ -364,6 +400,25 @@
 }
 .numbers div + div svg {
   color: var(--pv-gr);
+}
+
+/* permission lessonLook: in the row at the foot */
+.numbers[data-plain] {
+  gap: 26px;
+  margin-top: 0;
+}
+.numbers[data-plain] > div {
+  height: auto;
+  padding: 0;
+  background: none;
+}
+.numbers[data-plain] b {
+  min-width: 1.7em;
+  font-size: 22px;
+  text-align: left;
+}
+.numbers[data-plain] > :first-child b {
+  min-width: 2.9em;
 }
 
 /* ── the settings: one button, and what it opens ── */

@@ -102,6 +102,8 @@ export const LessonSettings = forwardRef<
      * automatic replay after a pause on or off. Absent: nothing changes.
      */
     fromHere?: { onPress: () => void; autoResume: boolean; onToggleAutoResume: () => void };
+    /** Told when the sentence's own voice starts and stops (permission lessonLook lights the word it is on). */
+    onPlaying?: (playing: boolean) => void;
   }
 >(function LessonSettings(
   {
@@ -111,6 +113,7 @@ export const LessonSettings = forwardRef<
     minimal = false,
     compact: compactProp = false,
     fromHere,
+    onPlaying,
     ...pronunciation
   },
   ref,
@@ -165,6 +168,11 @@ export const LessonSettings = forwardRef<
     }),
     [],
   );
+
+  const onPlayingRef = useRef(onPlaying);
+  onPlayingRef.current = onPlaying;
+  useEffect(() => onPlayingRef.current?.(status.playing), [status.playing]);
+  useEffect(() => () => onPlayingRef.current?.(false), []);
 
   const showSpeed = isActive && !minimal;
   const showReplay = status.supported;

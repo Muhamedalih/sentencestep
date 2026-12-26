@@ -603,6 +603,7 @@ export const ar: Dictionary = {
     wordQuiz: {
       title: "اختبار سريع",
       prompt: "اختر المعنى",
+      promptInSentence: "ما معنى الكلمة التي تحتها خط؟",
       correct: "صح!",
       wrong: "خطأ",
       hintChoose: "اختيار",

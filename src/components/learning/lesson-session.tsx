@@ -7,7 +7,7 @@ import { useAnnounceLessonFinished } from "@/lib/billing/lesson-finished";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, type Transition } from "framer-motion";
 import {
   ChevronLeft,
   ChevronRight,
@@ -33,6 +33,10 @@ import { TypingSentence } from "@/components/learning/typing-sentence";
 import { LaptopLessonHead } from "@/components/laptop-visual/lesson/head";
 import laptopStyles from "@/components/laptop-visual/lesson/lesson.module.css";
 import { LaptopLessonPast } from "@/components/laptop-visual/lesson/past";
+import { useLessonFilm } from "@/components/lesson-look/film";
+import { flySentence, takeSentence, type TakenSentence } from "@/components/lesson-look/flight";
+import lookStyles from "@/components/lesson-look/look.module.css";
+import { SentenceQuestion } from "@/components/lesson-look/question";
 import { readPastHidden, rememberPastHidden } from "@/lib/laptop-visual/past-hidden";
 import { Progress } from "@/components/ui/progress";
 import { PhoneLessonProvider } from "@/components/phone-visual/lesson/context";
@@ -78,6 +82,9 @@ import { resolveSectionSentenceCompleteSound } from "@/lib/admin/typing-sound-se
 import { clearLessonResume, getLessonResume, saveLessonResume } from "@/lib/progress/lesson-resume";
 import { GERMAN_OPENING_LESSON_ID, OPENING_LESSON_ID } from "@/lib/progress/starting-level";
 import type { StoryWordQuizQuestion } from "@/lib/content/story-word-quiz";
+import { askedWordIndex } from "@/lib/lesson-look/sentence";
+import type { PackedWordTimes } from "@/lib/lesson-look/word-times";
+import { advanceAutoSkip, isValidPrefixEdit } from "@/lib/typing";
 import {
   lessonUsesSessionEnd,
   storyWordsStepApplies,
@@ -99,14 +106,21 @@ const OPENING_LESSON_IDS = new Set<string>([
   ...GERMAN_OPENING_IDS,
 ]);
 
-/** The phone's sentence is longer than its part of the screen: the word being typed is brought back into view. */
-function keepWordInView(box: HTMLElement | null) {
+/**
+ * The phone's sentence is longer than its part of the screen: the word being typed is brought back into view.
+ * With lessonLook its meaning over it comes along (it stands in the word's own top margin), and so does the room
+ * under it for a wrong key; a laptop's row of tools covers the foot of the page.
+ */
+function keepWordInView(box: HTMLElement | null, look = false) {
   const word = box?.querySelector("[data-current-word]");
   if (!box || !word) return;
   const frame = box.getBoundingClientRect();
   const at = word.getBoundingClientRect();
-  const over = at.bottom + 12 - frame.bottom;
-  const under = frame.top + 8 - at.top;
+  const above = look ? 8 + (parseFloat(getComputedStyle(word).marginTop) || 0) : 8;
+  const bar = look ? box.querySelector("[data-look-bar]")?.getBoundingClientRect() : undefined;
+  const floor = bar && bar.height > 0 ? bar.top : frame.bottom;
+  const over = at.bottom + (look ? 36 : 12) - floor;
+  const under = frame.top + above - at.top;
   if (over > 0) box.scrollTop += over;
   else if (under > 0) box.scrollTop -= under;
 }
@@ -152,8 +166,14 @@ const StoryWordQuiz = dynamic(() =>
 const StoryCover = dynamic(() =>
   import("@/components/phone-visual/story-cover").then((m) => m.StoryCover),
 );
+const LessonStart = dynamic(() =>
+  import("@/components/lesson-look/start").then((m) => m.LessonStart),
+);
 
 const DICTATION_PREFERENCE_KEY = "sentencestep:dictation-on";
+
+/** Permission lessonLook: how the next sentence comes in, rising into the place the last one left. */
+const LOOK_ENTRANCE: Transition = { duration: 0.34, ease: [0.22, 1, 0.36, 1] };
 
 /**
  * A single short, light haptic tick per keystroke (correct or error alike —
@@ -192,6 +212,7 @@ export function LessonSession({
   startTapped = false,
   canReport = false,
   coverTitle,
+  wordTimes,
 }: {
   unit: Lesson;
   nextLesson?: NextLessonRef;
@@ -225,6 +246,8 @@ export function LessonSession({
   canReport?: boolean;
   /** A German story wears its English twin's drawing, which is kept under the English title. */
   coverTitle?: string;
+  /** Permission lessonLook, stories only: when each word is said in its sentence's clip (see lib/lesson-look/word-times.ts). */
+  wordTimes?: Record<string, PackedWordTimes>;
 }) {
   // Never true in previewMode: an admin previewing content has no
   // "get started" flow underway, so the real dashboard pitch would be a
@@ -267,6 +290,12 @@ export function LessonSession({
     null,
   );
   const answeredQuizRef = useRef(new Set<string>());
+  // Permission lessonLook: the question on screen has its answer, and what the sentence it stands in was
+  // finished with, when that was Dictation.
+  const [quizAnswered, setQuizAnswered] = useState(false);
+  const [dictatedNumbers, setDictatedNumbers] = useState<{ wpm: number; accuracy: number } | null>(
+    null,
+  );
   const quizBySentence = useMemo(() => {
     const bySentence = new Map<string, StoryWordQuizQuestion[]>();
     for (const question of wordQuiz ?? []) {
@@ -819,6 +848,7 @@ export function LessonSession({
     }
     // An exact answer already played the sentence-complete sound when it was
     // checked (see playSentenceCompleteSound below); don't play it twice.
+    setDictatedNumbers({ wpm: outcome.wpm, accuracy: outcome.accuracy * 100 });
     handleSentenceComplete(outcome.wpm, outcome.celebrated);
   }
 
@@ -836,32 +866,36 @@ export function LessonSession({
     setCarryOver(progress);
   }
 
-  function handleSentenceComplete(wpm: number, silent = false) {
+  // Permission lessonLook: the sentence that was just finished goes to its place in the list.
+  function noteFinishedSentence() {
+    if (!sentence) return;
+    if (lessonLook && wide && !filming && !pastHidden && !reduceMotion && sentenceIndex + 1 < total)
+      takenRef.current = takeSentence(phoneScrollRef.current, sentence.en);
+    setPreviousSentences((prev) => [
+      ...prev,
+      {
+        id: sentence.id,
+        number: prev.length + 1,
+        text: sentence.en,
+        // Same locale-resolution rule as TypingSentence's own supportText
+        // (see its doc comment) — never falls back to `sentence.ar`.
+        translation: sentence.supportText ?? sentence.en,
+        // This sentence's own already-generated narration clip (the same
+        // URL PronunciationButton just autoplayed above) — see
+        // StoryPreviousSentences' own doc comment for why replaying THIS
+        // is what makes a past entry's "read it again" sound like the
+        // same narrator as the rest of the lesson, never a separate voice.
+        audioUrl: sentence.audioUrl ?? undefined,
+      },
+    ]);
+  }
+
+  function handleSentenceComplete(wpm: number, silent = false, nextChar?: string) {
     trackOpener("sentence", sentenceIndex + 1);
     setCarryOver(null);
     dictationProgressRef.current = null;
     if (wpm > 0) wpmSamplesRef.current.push(wpm);
     if (!silent) playSentenceCompleteSound();
-
-    if ((unit.mode === "stories" || unit.mode === "normal") && sentence) {
-      setPreviousSentences((prev) => [
-        ...prev,
-        {
-          id: sentence.id,
-          number: prev.length + 1,
-          text: sentence.en,
-          // Same locale-resolution rule as TypingSentence's own supportText
-          // (see its doc comment) — never falls back to `sentence.ar`.
-          translation: sentence.supportText ?? sentence.en,
-          // This sentence's own already-generated narration clip (the same
-          // URL PronunciationButton just autoplayed above) — see
-          // StoryPreviousSentences' own doc comment for why replaying THIS
-          // is what makes a past entry's "read it again" sound like the
-          // same narrator as the rest of the lesson, never a separate voice.
-          audioUrl: sentence.audioUrl ?? undefined,
-        },
-      ]);
-    }
 
     // Stories only: a sentence holding one of the story's target words is followed by a quick
     // question about that word (see StoryWordQuiz), and the lesson moves on once it's answered.
@@ -871,15 +905,38 @@ export function LessonSession({
             (question) => !answeredQuizRef.current.has(question.id),
           )
         : [];
+    // With lessonLook the question is asked inside the sentence, which goes to the list only when it leaves.
+    const asksHere = lessonLook && questions.length > 0;
+    if ((unit.mode === "stories" || unit.mode === "normal") && !asksHere) noteFinishedSentence();
     if (questions.length > 0) {
+      setQuizAnswered(false);
       setQuiz({ questions, index: 0 });
       return;
     }
     advanceFromSentence();
+    if (nextChar) carryFirstLetter(nextChar);
+  }
+
+  // Permission lessonLook: the learner typed on while the finished sentence was still closing. That letter is
+  // the next sentence's first one, if it is the right one.
+  function carryFirstLetter(char: string) {
+    const next = unit.sentences[sentenceIndex + 1];
+    if (!next || dictationOn) return;
+    const lead = advanceAutoSkip(next.en, "");
+    if (!isValidPrefixEdit(next.en, lead + char)) return;
+    setCarryOver({
+      sentenceId: next.id,
+      typed: next.en.slice(0, lead.length + 1),
+      mistakes: [],
+    });
+    correctCountRef.current += 1;
+    play("letter");
+    vibrateLightly();
   }
 
   // The chime for a word question: the same ones a finished sentence and a mistyped letter use.
   function handleQuizResult(correct: boolean) {
+    setQuizAnswered(true);
     if (correct) playSentenceCompleteSound();
     else play("error");
   }
@@ -890,9 +947,11 @@ export function LessonSession({
     if (!quiz || !question) return;
     answeredQuizRef.current.add(question.id);
     if (quiz.index + 1 < quiz.questions.length) {
+      setQuizAnswered(false);
       setQuiz({ ...quiz, index: quiz.index + 1 });
       return;
     }
+    if (lessonLook) noteFinishedSentence();
     setQuiz(null);
     advanceFromSentence();
   }
@@ -976,6 +1035,7 @@ export function LessonSession({
   // called at sentenceIndex 0 (the button that triggers this isn't rendered
   // there), so no clamping needed.
   function handleGoBackSentence() {
+    if (lessonLook) setQuiz(null);
     setCarryOver(null);
     dictationProgressRef.current = null;
     setPreviousSentences((prev) => prev.slice(0, -1));
@@ -992,6 +1052,7 @@ export function LessonSession({
   // handleSentenceComplete's own ordinary completion path above — the same
   // one every sentence normally goes through.
   function handleGoForwardSentence() {
+    if (lessonLook) setQuiz(null);
     setCarryOver(null);
     dictationProgressRef.current = null;
     setSlideBack(false);
@@ -1059,6 +1120,42 @@ export function LessonSession({
     setPastReady(true);
   }, [laptopLook]);
   const pastHidden = storyPanelPref ?? (pastReady && stacksAboveSentence);
+  // Permission lessonLook: the new inside of a story's lesson, drawn on top of the two looks above.
+  const lessonLook =
+    unit.mode === "stories" && phoneLook && laptopLook && features.rollouts.lessonLook;
+  const film = useLessonFilm(lessonLook && wide && features.rollouts.lessonFilm);
+  const filming = Boolean(film?.on);
+  // The finished sentence's words, taken from the page just before the next one replaces them, and sent to the
+  // list's newest line as soon as that is drawn.
+  const takenRef = useRef<TakenSentence | null>(null);
+  useLayoutEffect(() => {
+    const taken = takenRef.current;
+    takenRef.current = null;
+    if (!taken) return;
+    const lines = phoneScrollRef.current
+      ?.closest("[data-lesson-look]")
+      ?.querySelectorAll<HTMLElement>("[data-past-list] > li");
+    flySentence(taken, lines?.[lines.length - 1] ?? null);
+  }, [sentenceIndex]);
+  const toggleDictationRef = useRef(handleToggleDictation);
+  toggleDictationRef.current = handleToggleDictation;
+  const dictationTitle = dictationOn ? t.dictation.toggleTitleOn : t.dictation.toggleTitleOff;
+  const look = useMemo(
+    () =>
+      lessonLook
+        ? {
+            dictation: dictationAvailable
+              ? {
+                  on: dictationOn,
+                  onToggle: () => toggleDictationRef.current(),
+                  title: dictationTitle,
+                }
+              : null,
+            wordTimes,
+          }
+        : null,
+    [lessonLook, dictationAvailable, dictationOn, dictationTitle, wordTimes],
+  );
   const phoneLesson = useMemo(
     () =>
       phoneLook || laptopLook
@@ -1076,25 +1173,37 @@ export function LessonSession({
                     },
                   },
                   canReport,
+                  film,
                 }
               : null,
+            look,
             onShare: (share: number) => {
               phoneHeadRef.current?.setShare(share);
               laptopHeadRef.current?.setShare(share);
-              if (phoneLook || wide) keepWordInView(phoneScrollRef.current);
+              if (phoneLook || wide) keepWordInView(phoneScrollRef.current, Boolean(look));
             },
           }
         : null,
-    [phoneLook, laptopLook, wide, phoneToolsSlot, laptopToolsSlot, pastHidden, canReport],
+    [
+      phoneLook,
+      laptopLook,
+      wide,
+      phoneToolsSlot,
+      laptopToolsSlot,
+      pastHidden,
+      canReport,
+      film,
+      look,
+    ],
   );
   // The keyboard opening or closing changes the sentence's part of the screen: the word stays in view.
   useEffect(() => {
     const box = phoneScrollRef.current;
     if (!phoneLook || !box) return;
-    const observer = new ResizeObserver(() => keepWordInView(box));
+    const observer = new ResizeObserver(() => keepWordInView(box, lessonLook));
     observer.observe(box);
     return () => observer.disconnect();
-  }, [phoneLook]);
+  }, [phoneLook, lessonLook]);
   const phoneToggle =
     phoneBar && !phoneLook && dictationAvailable ? (
       <button
@@ -1161,6 +1270,9 @@ export function LessonSession({
         phoneLook && "max-md:h-full max-md:overflow-hidden",
       )}
       data-laptop-lesson={laptopLook ? "" : undefined}
+      data-lesson-look={lessonLook ? "" : undefined}
+      data-asking={lessonLook && quiz ? "" : undefined}
+      data-film={filming ? "" : undefined}
     >
       {openerScene && (
         // «مشهدك» on a phone: the scene's photo as a band across the top, melting into the black,
@@ -1183,7 +1295,8 @@ export function LessonSession({
           sibling outside the screen switch below, rather than duplicated
           into each of its branches — one <h1> for the whole session. */}
       {sessionLabel}
-      {!isComplete && <ShiftReplayHint />}
+      {/* With lessonLook the key stands on the replay button itself (LessonBar). */}
+      {!isComplete && !lessonLook && <ShiftReplayHint />}
       {/* The learner's very first saved word: a one-time note saying it went to «كلماتي» → Saved words. */}
       {!isComplete && wordCards?.notice && <SavedWordsNotice onClose={wordCards.dismissNotice} />}
 
@@ -1270,6 +1383,7 @@ export function LessonSession({
               sentenceIndex < maxSentenceIndexReached ? handleGoForwardSentence : undefined
             }
             onSlot={setLaptopToolsSlot}
+            film={filming}
           />
         </div>
       )}
@@ -1542,8 +1656,9 @@ export function LessonSession({
             style={
               laptopLook
                 ? ({
-                    "--story-col-w":
-                      pastHidden || (unit.mode === "stories" && previousSentences.length === 0)
+                    "--story-col-w": filming
+                      ? "0px"
+                      : pastHidden || (unit.mode === "stories" && previousSentences.length === 0)
                         ? "84px"
                         : "308px",
                   } as CSSProperties)
@@ -1559,7 +1674,8 @@ export function LessonSession({
                   : undefined
             }
           >
-            {laptopLook && (
+            {filming && <div aria-hidden="true" className="max-lg:hidden" />}
+            {laptopLook && !filming && (
               <LaptopLessonPast
                 sentences={previousSentences}
                 picture={
@@ -1700,8 +1816,31 @@ export function LessonSession({
                       unit.mode === "stories" && "relative",
                       phoneLook && lessonStyles.scroll,
                       laptopLook && laptopStyles.column,
+                      lessonLook && lookStyles.column,
                     )}
+                    data-look-column={lessonLook ? "" : undefined}
                   >
+                    {lessonLook && !tapped && (
+                      <LessonStart
+                        title={unit.title}
+                        sub={unit.supportTitle}
+                        coverTitle={coverTitle ?? unit.title}
+                        level={unit.level}
+                        sentences={total}
+                        onStart={handleStart}
+                      />
+                    )}
+                    {filming && (
+                      <div
+                        aria-hidden="true"
+                        dir="ltr"
+                        className={lookStyles.site}
+                        data-on=""
+                        data-look-bar=""
+                      >
+                        sentencestep.com
+                      </div>
+                    )}
                     {/* Soft spotlight behind the sentence column, Stories mode only
                   — a still, off-center radial glow (not centered on the
                   column, which would visibly compete with the sentence text
@@ -1798,6 +1937,7 @@ export function LessonSession({
                           "land-kb-hide mb-3 flex flex-col gap-1.5",
                           phoneBar && "max-md:hidden",
                           openerScene && "hidden",
+                          lessonLook && "hidden",
                         )}
                       >
                         {unit.mode !== "stories" && !laptopLook && (
@@ -1907,6 +2047,7 @@ export function LessonSession({
                           (phoneLook
                             ? lessonStyles.column
                             : "max-md:justify-start max-md:pt-2 max-md:pb-4"),
+                        lessonLook && lookStyles.page,
                       )}
                     >
                       {phoneLook && (
@@ -1938,8 +2079,15 @@ export function LessonSession({
                           const quizQuestion = quiz?.questions[quiz.index];
                           const handedOver =
                             carryOver?.sentenceId === sentence.id ? carryOver : null;
+                          // Permission lessonLook: the question is asked inside its own sentence.
+                          const askedWord =
+                            lessonLook && quizQuestion
+                              ? askedWordIndex(sentence.en, quizQuestion.word)
+                              : -1;
+                          const asksHere = askedWord >= 0;
+                          const dictating = dictationAvailable && dictationOn && !handedOver;
                           const typingSentence =
-                            dictationAvailable && dictationOn && !handedOver ? (
+                            dictating && !asksHere ? (
                               <DictationSentence
                                 key={`dictation-${sentence.id}`}
                                 sentence={sentence}
@@ -2036,7 +2184,29 @@ export function LessonSession({
                                 totalSentences={total}
                                 storyTimeRemainingLabel={storyTimeRemainingLabel}
                                 hasStarted={hasStarted}
-                                showTapToStart={!tapped}
+                                showTapToStart={!tapped && !lessonLook}
+                                onClosing={playSentenceCompleteSound}
+                                questionFollows={(quizBySentence.get(sentence.id) ?? []).some(
+                                  (question) => !answeredQuizRef.current.has(question.id),
+                                )}
+                                question={
+                                  asksHere && quizQuestion
+                                    ? {
+                                        word: askedWord,
+                                        answered: quizAnswered,
+                                        shown: dictating ? dictatedNumbers : null,
+                                        body: (
+                                          <SentenceQuestion
+                                            key={quizQuestion.id}
+                                            question={quizQuestion}
+                                            voiceId={storyNarratorVoiceId ?? defaultVoiceId}
+                                            onResult={handleQuizResult}
+                                            onDone={handleQuizDone}
+                                          />
+                                        ),
+                                      }
+                                    : null
+                                }
                                 minimalTools={Boolean(openerScene)}
                                 onStart={handleStart}
                                 onAudioFailed={openerTracking ? handleAudioFailed : undefined}
@@ -2091,9 +2261,15 @@ export function LessonSession({
                           return (
                             <motion.div
                               key={sentence.id}
-                              initial={{ opacity: 0, x: slideX }}
-                              animate={{ opacity: 1, x: 0 }}
-                              transition={transitions.snappy}
+                              initial={
+                                lessonLook
+                                  ? reduceMotion
+                                    ? false
+                                    : { opacity: 0, y: 14 }
+                                  : { opacity: 0, x: slideX }
+                              }
+                              animate={lessonLook ? { opacity: 1, y: 0 } : { opacity: 1, x: 0 }}
+                              transition={lessonLook ? LOOK_ENTRANCE : transitions.snappy}
                               // lg:flex lg:h-full lg:flex-col: without this, this
                               // plain wrapper has no height of its own at lg:+ (a
                               // flex child's height defaults to its content, not
@@ -2109,7 +2285,7 @@ export function LessonSession({
                               // height actually reach TypingSentence.
                               className="lg:flex lg:h-full lg:flex-col"
                             >
-                              {quizQuestion ? (
+                              {quizQuestion && !asksHere ? (
                                 <StoryWordQuiz
                                   key={quizQuestion.id}
                                   question={quizQuestion}
@@ -2130,8 +2306,9 @@ export function LessonSession({
                     </div>
                   </div>
                 </PhoneLessonProvider>
-                {phoneLook && !quiz && (
+                {phoneLook && (!quiz || lessonLook) && (
                   <PhoneLessonTools
+                    away={Boolean(quiz)}
                     dictation={
                       dictationAvailable
                         ? {

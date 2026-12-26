@@ -627,6 +627,7 @@ export const en: Dictionary = {
     wordQuiz: {
       title: "Quick test",
       prompt: "Choose the meaning",
+      promptInSentence: "What does the underlined word mean?",
       correct: "Correct!",
       wrong: "Not quite",
       hintChoose: "Choose",
