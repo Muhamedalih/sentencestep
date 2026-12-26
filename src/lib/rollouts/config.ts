@@ -247,6 +247,7 @@ export function withRolloutDependencies(
     laptopVisual: access.laptopVisual && phoneVisual && wordsDesk,
     headStart: access.headStart && phoneVisual,
     seriesLook: access.seriesLook && phoneVisual,
+    envelopeSound: access.envelopeSound && access.guessEnvelope,
     levelTest: access.levelTest && access.wordsOneRoad && access.core1000 && access.wordLadder,
     wordsJumps: access.wordsJumps && access.wordsOneRoad && access.core1000 && access.wordLadder,
     wordsLongRoad:
