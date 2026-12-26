@@ -29,6 +29,9 @@ import { PhoneToolsLeadProvider } from "@/components/learning/phone-tools-lead";
 import { SharedInputHost, SharedInputProvider } from "@/components/learning/shared-input";
 import { ShiftReplayHint } from "@/components/learning/shift-replay-hint";
 import { SavedWordsNotice } from "@/components/words/saved-words-notice";
+// Not on demand like the screens below: it comes in the middle of the typing, and React would empty the whole
+// lesson for a third of a second first, even with the file already here.
+import { StoryWordQuiz } from "@/components/learning/story-word-quiz";
 import { TypingSentence } from "@/components/learning/typing-sentence";
 import { LaptopLessonHead } from "@/components/laptop-visual/lesson/head";
 import laptopStyles from "@/components/laptop-visual/lesson/lesson.module.css";
@@ -158,9 +161,6 @@ const TodayStepDone = dynamic(() =>
 );
 const StoryWordsPanel = dynamic(() =>
   import("@/components/learning/story-words-panel").then((m) => m.StoryWordsPanel),
-);
-const StoryWordQuiz = dynamic(() =>
-  import("@/components/learning/story-word-quiz").then((m) => m.StoryWordQuiz),
 );
 
 const StoryCover = dynamic(() =>
@@ -604,10 +604,8 @@ export function LessonSession({
       void import("@/components/learning/from-memory-session");
       void import("@/components/learning/story-words-panel");
       void import("@/components/learning/dictation-sentence");
-      if (wordQuiz?.length) void import("@/components/learning/story-word-quiz");
     }, 3000);
     return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per lesson mount, like the loads above
   }, []);
 
   // Fix Your Mistakes, From memory and the words list are screens of their own, not
