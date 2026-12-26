@@ -4,6 +4,7 @@ import { SeriesLibrary } from "@/components/passages/series-library";
 import { LaptopSection } from "@/components/laptop-visual/section";
 import { PhonePage } from "@/components/phone-visual/phone-page";
 import { PhoneSeries } from "@/components/phone-visual/sections/phone-series";
+import { SeriesLook } from "@/components/phone-visual/sections/series-look";
 import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
 import { getEffectiveFeatures } from "@/lib/features/queries";
@@ -79,7 +80,11 @@ export default async function SeriesPage() {
   };
   const page = <SeriesLibrary {...props} />;
   if (!features.rollouts.phoneVisual) return page;
-  const phone = <PhoneSeries {...props} />;
+  const phone = features.rollouts.seriesLook ? (
+    <SeriesLook {...props} />
+  ) : (
+    <PhoneSeries {...props} />
+  );
   return (
     <PhonePage
       phone={phone}

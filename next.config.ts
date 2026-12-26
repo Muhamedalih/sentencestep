@@ -152,6 +152,13 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // The sealed guess's envelope and wax (public/series-envelope), the same way.
+        source: "/series-envelope/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },

@@ -18,6 +18,7 @@ import { EpisodeStrip, type EpisodeStripInfo } from "@/components/passages/episo
 import { PassageTips } from "@/components/passages/passage-tips";
 import { PassageListenDisc, PassageListenWave } from "@/components/passages/passage-listen-wave";
 import { SeriesIntro } from "@/components/passages/series-intro";
+import { ENVELOPE_PICTURES } from "@/components/passages/guess-envelope";
 import { SeriesGuessStage, SeriesReveal } from "@/components/passages/series-stage";
 import type { PassageSeriesStages } from "@/components/passages/series-stage-props";
 import { ShiftReplayHint } from "@/components/learning/shift-replay-hint";
@@ -171,6 +172,17 @@ export function PassageReader({
   // with the translation on, each chunk's Arabic sits under it. The episode's words are marked in the
   // text (the page loads them), and the play button with its sound wave stays at the bottom middle.
   const translationDock = useFeatures().rollouts.translationDock;
+  /** The sealed envelope's pictures are here before it is (permission guessEnvelope). */
+  const envelopeComes =
+    useFeatures().rollouts.guessEnvelope && Boolean(userId && (series?.after || series?.answers));
+  useEffect(() => {
+    if (!envelopeComes) return;
+    for (const src of ENVELOPE_PICTURES) {
+      const picture = new Image();
+      picture.fetchPriority = "low";
+      picture.src = src;
+    }
+  }, [envelopeComes]);
   // Permission seriesWaitTodayFirst: on the wait, «Continue» today's lesson is the big button.
   const waitTodayFirst = useFeatures().rollouts.seriesWaitTodayFirst;
   // Permission seriesFreeGoOn: a free learner's «Continue to episode N now» opens the upgrade pop-up.

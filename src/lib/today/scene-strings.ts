@@ -28,6 +28,8 @@ export interface SceneStrings {
   reward: (xp: number) => string;
   /** The small line over the passage title on the lines screen. */
   position: (n: number, total: number) => string;
+  /** The same place on its own, beside the progress line (permission seriesLook). */
+  place: (n: number, total: number) => string;
   /** The two named buttons of the lines screen's corner toolbar. */
   showSentence: string;
   replay: string;
@@ -69,6 +71,7 @@ const EN: SceneStrings = {
   about: (n) => `about ${n} min`,
   reward: (xp) => `Complete the scene: +${xp} XP`,
   position: (n, total) => `Complete the scene · ${n} of ${total}`,
+  place: (n, total) => `${n} of ${total}`,
   showSentence: "Show sentence",
   replay: "Replay audio",
   typeLine: "Type what you hear",
@@ -104,6 +107,7 @@ const AR: SceneStrings = {
     n === 1 ? "نحو دقيقة" : n === 2 ? "نحو دقيقتين" : n <= 10 ? `نحو ${n} دقائق` : `نحو ${n} دقيقة`,
   reward: (xp) => `أكمل المشهد: +${xp} XP`,
   position: (n, total) => `أكمل المشهد · ${n} من ${total}`,
+  place: (n, total) => `${n} من ${total}`,
   showSentence: "إظهار الجملة",
   replay: "إعادة الصوت",
   typeLine: "اكتب ما تسمعه",
@@ -138,6 +142,7 @@ const ES: SceneStrings = {
   about: (n) => `unos ${n} min`,
   reward: (xp) => `Completa la escena: +${xp} XP`,
   position: (n, total) => `Completa la escena · ${n} de ${total}`,
+  place: (n, total) => `${n} de ${total}`,
   showSentence: "Mostrar la frase",
   replay: "Repetir audio",
   typeLine: "Escribe lo que oyes",
@@ -172,6 +177,7 @@ const TR: SceneStrings = {
   about: (n) => `yaklaşık ${n} dk`,
   reward: (xp) => `Sahneyi tamamla: +${xp} XP`,
   position: (n, total) => `Sahneyi tamamla · ${n}/${total}`,
+  place: (n, total) => `${n}/${total}`,
   showSentence: "Cümleyi göster",
   replay: "Sesi tekrarla",
   typeLine: "Duyduğunu yaz",
