@@ -16,16 +16,11 @@ import {
   reportClaim,
 } from "@/lib/email/nudges/not-received-select";
 import type { PaidClaimMethod } from "@/lib/email/nudges/not-received-select";
-import {
-  chunked,
-  emptySummary,
-  gate,
-  loadExclusions,
-  processRecipients,
-} from "@/lib/email/nudges/run";
+import { emptySummary, gate, loadExclusions, processRecipients } from "@/lib/email/nudges/run";
 import type { Db, NudgeRunSummary, Recipient } from "@/lib/email/nudges/run";
 import { checkoutLanguage } from "@/lib/email/nudges/select";
 import { recordNotificationEvent } from "@/lib/email/notification-events";
+import { chunked } from "@/lib/supabase/chunked";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 
 const ORDER_COLUMNS =

@@ -1,4 +1,5 @@
 import { isAllowedPushEndpoint, isPlausiblePushKey } from "@/lib/push/endpoint";
+import { chunked } from "@/lib/supabase/chunked";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 
@@ -83,9 +84,9 @@ export async function getOwnPushSubscriptions(userId: string): Promise<PushSubsc
 
 /**
  * Service-role only (bypasses RLS to read across every user) — the cron
- * route's own lookup, batched into one `in(...)` query rather than one round
- * trip per inactive learner, same reasoning as that route's existing
- * email_preferences batch read.
+ * route's own lookup, a hundred learners per query rather than one round trip
+ * per learner. Never one query for all of them: see chunked.ts for the limit
+ * that made the daily push fail on every run.
  */
 export async function getPushSubscriptionsForUsers(
   userIds: string[],
@@ -94,13 +95,14 @@ export async function getPushSubscriptionsForUsers(
   if (userIds.length === 0) return byUserId;
 
   const supabase = createServiceRoleClient();
-  const { data, error } = await supabase
-    .from("push_subscriptions")
-    .select("user_id, endpoint, p256dh, auth")
-    .in("user_id", userIds);
-  if (error) throw error;
+  const rows = await chunked(userIds, (chunk) =>
+    supabase
+      .from("push_subscriptions")
+      .select("user_id, endpoint, p256dh, auth")
+      .in("user_id", chunk),
+  );
 
-  for (const row of data ?? []) {
+  for (const row of rows) {
     const list = byUserId.get(row.user_id) ?? [];
     list.push({ endpoint: row.endpoint, p256dh: row.p256dh, auth: row.auth });
     byUserId.set(row.user_id, list);
