@@ -60,7 +60,7 @@ interface LocalNow {
   minute: number;
 }
 
-function validZone(zone: string | null | undefined): string {
+export function validZone(zone: string | null | undefined): string {
   if (!zone) return DEFAULT_ZONE;
   try {
     new Intl.DateTimeFormat("en", { timeZone: zone });
