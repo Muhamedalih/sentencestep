@@ -2089,6 +2089,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Closed by default, so only admins hear it until it is opened to others on the Permissions page.",
     ],
   },
+  sceneTypedPart: {
+    id: "sceneTypedPart",
+    audience: "learner",
+    title: "Series typing: the voice starts at the words to type, and a shown sentence stays shown",
+    description:
+      "On the typing step of a series episode (and of any passage of the day), when only the end of a line is typed, the narrator starts at the first word to type instead of the start of the line: by itself, with «Listen» and with Shift. The recordings are the same ones, played from a later second. And once the learner presses «Show the sentence», every line after it is shown too until they press it again; a new episode starts hidden. «Give up» still shows its own line alone. Every line now starts with its own three stars: before, stars lost on one line (all of them, once a sentence was shown) stayed lost for the rest of the lesson.",
+    notes: [
+      "Where each typed part starts was measured once on the existing recordings (src/data/passages/clip-starts.json) with scripts/measure-clip-starts.ts; run it again after narrating new episodes. A recording it does not know plays whole, as before.",
+      "No read or request is added, and no recording is made or changed.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
   lessonLook: {
     id: "lessonLook",
     audience: "learner",

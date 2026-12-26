@@ -172,6 +172,7 @@ export const ROLLOUT_IDS = [
   "envelopeSound",
   "lessonLook",
   "lessonFilm",
+  "sceneTypedPart",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];

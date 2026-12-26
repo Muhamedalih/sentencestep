@@ -300,6 +300,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     envelopeSound: false,
     lessonLook: false,
     lessonFilm: false,
+    sceneTypedPart: false,
     storyLessonLaptop: false,
     levelTest: false,
     wordsJumps: false,

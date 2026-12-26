@@ -55,6 +55,8 @@ export interface SceneStep {
   /** Typed from the ear: it holds the day's word. */
   typed: string;
   after: string;
+  /** Where in the line's clip the typed part starts, in seconds (permission sceneTypedPart; see scene-starts.ts). */
+  startAt?: number;
   /** The day's words this line holds (nearly always one). */
   words: SceneWord[];
 }

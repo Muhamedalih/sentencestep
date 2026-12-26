@@ -160,8 +160,13 @@ export function SceneLines({
   const reducedMotion = useReducedMotion() ?? false;
   const [index, setIndex] = useState(0);
   const [settledIndex, setSettledIndex] = useState<number | null>(null);
-  /** The sentence is written out, to be typed over. Every new line starts hidden. */
+  /** The sentence is written out, to be typed over. The first line starts hidden. */
   const [shown, setShown] = useState(false);
+  /**
+   * Permission sceneTypedPart: the learner's own choice with the «show the sentence» button, kept for
+   * every line after it until they press it again. Giving up a line shows that line alone.
+   */
+  const keepShownRef = useRef(false);
   const [audio, setAudio] = useState<PronunciationStatus>({
     supported: true,
     loading: false,
@@ -338,13 +343,14 @@ export function SceneLines({
     playSentenceComplete(resolveSectionSentenceCompleteSound(soundSettings, "stories"));
     if (lineMistakesRef.current === 0) totalsRef.current.clean += 1;
     lineMistakesRef.current = 0;
-    setShown(false);
+    setShown(keepShownRef.current);
     setAccuracy(null);
     setIndex((current) => current + 1);
   }
 
   function toggleSentence() {
-    setShown((current) => !current);
+    if (rollouts.sceneTypedPart) keepShownRef.current = !shown;
+    setShown(!shown);
     inputRef.current?.focus();
   }
 
@@ -364,6 +370,9 @@ export function SceneLines({
   const renderCurrent = () =>
     step ? (
       <CurrentLine
+        // Permission sceneTypedPart: every line starts with its own stars. The screenplay kept one
+        // line's lost stars (all of them, once a sentence was shown) for the rest of the lesson.
+        key={rollouts.sceneTypedPart ? step.line.id : undefined}
         step={step}
         names={names}
         inputRef={inputRef}
@@ -468,6 +477,7 @@ export function SceneLines({
             ref={audioRef}
             text={step.line.en}
             audioUrl={step.line.audioUrl}
+            startAt={step.startAt}
             autoPlay={hasStarted}
             resetKey={step.line.id}
             inputRef={inputRef}
