@@ -1,22 +1,13 @@
 "use client";
 
-import { useState } from "react";
-
 import { SeriesAdminPreview } from "@/components/passages/series-admin-preview";
 import { SeriesIntro } from "@/components/passages/series-intro";
-import type { SeriesPreview } from "@/components/passages/series-stage-props";
-import { useAccountLevel } from "@/components/providers/auth-user-provider";
-import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
-import { cefrReading } from "@/lib/level-test/reading";
 import { cefrTierCode } from "@/lib/levels";
-import { passageStatus } from "@/lib/passages/progress";
-import { episodeOf, seriesForLearner, type SeriesShelfEntry } from "@/lib/passages/series";
-import { PASSAGE_TIERS, tierOfPassageLevel, type PassageTier } from "@/lib/passages/tiers";
-import type { PassageProgress, PassageSummary } from "@/lib/passages/types";
+import { episodeOf } from "@/lib/passages/series";
+import type { PassageTier } from "@/lib/passages/tiers";
 import { SCENE_GROUNDS } from "@/lib/phone-visual/scene-grounds";
 import { sceneUrl } from "@/lib/phone-visual/scene-url";
-import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 
 import { PvIcon } from "../icons";
 import { LevelTiles } from "../levels";
@@ -25,8 +16,7 @@ import { SectionTabs } from "../section-tabs";
 import { PvLink } from "../pv-link";
 import { Bars, DoneTick, NextHero, pv } from "../ui";
 import styles from "./sections.module.css";
-
-type Shelf = SeriesShelfEntry<PassageSummary>;
+import { useSeriesShelves, type SeriesPageProps, type Shelf } from "./use-series-shelves";
 
 /** An episode's drawing beside the words, its ground running on under them to the box's edges. */
 function Scene({ seriesId, number }: { seriesId: string; number: number }) {
@@ -46,57 +36,34 @@ function Scene({ seriesId, number }: { seriesId: string; number: number }) {
  * The series on a phone (permission phoneVisual): the chosen series with its next episode, all its
  * episodes under it, then the level's other series. A tap on another series brings it to the top.
  */
-export function PhoneSeries({
-  series,
-  startingLevel,
-  seriesPreview,
-  progress,
-  intro,
-  opensAll,
-}: {
-  series: PassageSummary[];
-  startingLevel: number | null;
-  seriesPreview: { userId: string; previews: SeriesPreview[] } | null;
-  progress: PassageProgress[];
-  intro: boolean;
-  opensAll: boolean;
-}) {
+export function PhoneSeries(props: SeriesPageProps) {
+  const { seriesPreview, intro } = props;
   const { locale } = useLocale();
-  const { rollouts } = useFeatures();
-  const { tier: readTier } = useAccountLevel();
-  const all = phoneVisualStrings(locale);
+  const {
+    all,
+    tier,
+    tiers,
+    inTier,
+    elsewhere,
+    chosen,
+    episode,
+    done,
+    finished,
+    turn,
+    at,
+    button,
+    start,
+    previews,
+    isDone,
+    doneOf,
+    over,
+    shut,
+    tierOf,
+    nameOf,
+    pick,
+    pickTier,
+  } = useSeriesShelves(props);
   const s = all.series;
-  const shelves = seriesForLearner(series, startingLevel, cefrReading(rollouts, readTier));
-  const [tier, setTier] = useState<PassageTier>(() =>
-    shelves[0] ? tierOfPassageLevel(shelves[0].series.level) : "beginner",
-  );
-  const [chosenId, setChosenId] = useState<string | null>(null);
-
-  const byId = new Map(progress.map((entry) => [entry.passageId, entry]));
-  const isDone = (episode: PassageSummary) =>
-    passageStatus(byId.get(episode.id), episode.sectionCount) === "done";
-  const doneOf = (shelf: Shelf) => shelf.episodes.filter(isDone).length;
-  const over = (shelf: Shelf) => doneOf(shelf) >= shelf.series.total;
-  /** Started first, then the new ones, the finished ones last. */
-  const rank = (shelf: Shelf) => (over(shelf) ? 2 : doneOf(shelf) > 0 ? 0 : 1);
-  const tierOf = (shelf: Shelf) => tierOfPassageLevel(shelf.series.level);
-  const nameOf = (shelf: Shelf) => {
-    const { title } = shelf.series;
-    const own = title[locale ?? "en"];
-    return own === title.en ? undefined : own;
-  };
-
-  const inTier = shelves
-    .filter((shelf) => tierOf(shelf) === tier)
-    .sort((a, b) => rank(a) - rank(b));
-  const chosen = inTier.find((shelf) => shelf.series.id === chosenId) ?? inTier[0];
-  const elsewhere = shelves.filter((shelf) => tierOf(shelf) !== tier && rank(shelf) === 0);
-
-  const pick = (shelf: Shelf) => {
-    setTier(tierOf(shelf));
-    setChosenId(shelf.series.id);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
   const card = (shelf: Shelf, code?: string) => {
     const done = doneOf(shelf);
     const { id, title, total } = shelf.series;
@@ -116,19 +83,7 @@ export function PhoneSeries({
     );
   };
 
-  const done = chosen ? doneOf(chosen) : 0;
-  const finished = chosen ? over(chosen) : false;
-  const turn = chosen?.episodes.findIndex((episode) => !isDone(episode)) ?? -1;
-  const at = chosen ? (finished || turn < 0 ? 0 : turn) : 0;
-  const episode = chosen?.episodes[at];
-  const shut = (one: PassageSummary) => !opensAll && !one.isFree && !isDone(one);
   const scene = chosen ? SCENE_GROUNDS[`${chosen.series.id}-${at + 1}`] : undefined;
-  // The explanation's button starts the learner's own level, and never a locked episode.
-  const own = shelves[0];
-  const ownTurn = own?.episodes.find((one) => !isDone(one)) ?? own?.episodes[0];
-  const start = ownTurn && !shut(ownTurn) ? ownTurn : own?.episodes[0];
-  const ids = new Set(chosen?.series.episodes.map((one) => one.passageId));
-  const previews = seriesPreview?.previews.filter((one) => ids.has(one.ask.guess.after)) ?? [];
 
   return (
     <>
@@ -141,26 +96,10 @@ export function PhoneSeries({
       )}
       <div className={pv.page}>
         <LevelTiles
-          items={PASSAGE_TIERS.flatMap((one) => {
-            const list = shelves.filter((shelf) => tierOf(shelf) === one);
-            return list.length === 0
-              ? []
-              : [
-                  {
-                    key: one,
-                    name: all.levels[(PASSAGE_TIERS.indexOf(one) + 1) as 1 | 2 | 3],
-                    code: cefrTierCode(one),
-                    done: list.reduce((sum, shelf) => sum + doneOf(shelf), 0),
-                    total: list.reduce((sum, shelf) => sum + shelf.series.total, 0),
-                  },
-                ];
-          })}
+          items={tiers}
           current={tier}
           label={all.levels.label}
-          onPick={(key) => {
-            setTier(key as PassageTier);
-            setChosenId(null);
-          }}
+          onPick={(key) => pickTier(key as PassageTier)}
         />
         {chosen && episode && (
           <>
@@ -173,15 +112,7 @@ export function PhoneSeries({
               title={chosen.series.title.en}
               sub={nameOf(chosen)}
               bars={<Bars done={done} total={chosen.series.total} now={done > 0 && !finished} />}
-              button={
-                shut(episode)
-                  ? s.premium
-                  : finished
-                    ? s.again
-                    : done > 0
-                      ? s.goOn(at + 1)
-                      : s.start(at + 1)
-              }
+              button={button}
               href={`/learn/passages/${episode.id}`}
               upgradeTitle={shut(episode) ? episode.title : undefined}
             />

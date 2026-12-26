@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { Bell } from "lucide-react";
 
 import { UpgradeModal, startUpgradeModalLoad } from "@/components/billing/upgrade-modal";
 import type { UpgradeModalRequest } from "@/components/billing/upgrade-modal";
@@ -27,7 +28,6 @@ import { BlockedHelp } from "@/components/push-ask/blocked-help";
 import { PullCord } from "@/components/push-ask/pull-cord";
 import { useTypingSoundSettings } from "@/components/providers/typing-sound-settings-provider";
 import type { GuessOption, SeriesGuess } from "@/data/passages/series-guesses";
-import { envelopeColours } from "@/lib/passages/guess-envelope";
 import { countdown, readGuess, writeGuess } from "@/lib/passages/series-guess";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import {
@@ -37,6 +37,7 @@ import {
 } from "@/lib/passages/series-guess-actions";
 import { EPISODE_LOCK_SOURCE, GO_ON_SOURCE } from "@/lib/premium-strip/source";
 import { guessStrings } from "@/lib/passages/series-guess-strings";
+import { episodeTone } from "@/lib/passages/series-tone";
 import { trackPushAskAction } from "@/lib/push/ask-actions";
 import { pushAskStrings } from "@/lib/push/ask-strings";
 import {
@@ -147,7 +148,6 @@ function Overlay({
 
   const envelope = useFeatures().rollouts.guessEnvelope;
   if (!mounted) return null;
-  const colours = envelopeColours(episode);
   // On the body: the reader's own moving panels would otherwise hold a "fixed" layer inside them.
   return createPortal(
     <div
@@ -155,18 +155,7 @@ function Overlay({
       aria-modal="true"
       aria-label={label}
       className={cn(styles.overlay, envelope && envelopeStyles.page)}
-      style={
-        envelope
-          ? ({
-              "--accent": colours.accent,
-              "--accent-light": colours.accentLight,
-              "--wax": colours.wax,
-              "--wax-face": colours.waxFace,
-              "--wax-ink": colours.waxInk,
-              "--lining": colours.lining,
-            } as CSSProperties)
-          : undefined
-      }
+      style={envelope ? ({ "--accent": episodeTone(episode) } as CSSProperties) : undefined}
       dir="ltr"
     >
       {!envelope && (
@@ -694,9 +683,9 @@ function Wait({
     const goOnLabel = strings.goOnNow.replace("{n}", String(linkNumber));
     // Not at the end of today's lesson step (the closed episode's own page): going on is the big button.
     const goOnFirst = closed && goOnNumber !== null && !todayFirst && goOn !== null;
-    const links: { label: string; run: () => void }[] = [];
+    const links: { label: string; run: () => void; bell?: boolean }[] = [];
     if (closed && canRemind && rings === 0)
-      links.push({ label: strings.remindTomorrow, run: () => void pulled() });
+      links.push({ label: strings.remindTomorrow, run: () => void pulled(), bell: true });
     if (!closed) links.push({ label: strings.openNow, run: onOpenNext });
     else if (goOnFirst) links.push({ label: closeLabel, run: onClose });
     else if (goOn && todayFirst) links.push({ label: goOnLabel, run: goOn });
@@ -741,9 +730,10 @@ function Wait({
           </button>
           {links.length > 0 && (
             <div className={envelopeStyles.links} dir={rtl}>
-              {links.map(({ label, run }) => (
+              {links.map(({ label, run, bell }) => (
                 <button key={label} type="button" onClick={run}>
-                  {label}
+                  {bell && <Bell size={17} aria-hidden="true" />}
+                  <span dir="auto">{label}</span>
                 </button>
               ))}
             </div>

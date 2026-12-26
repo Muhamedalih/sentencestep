@@ -1813,9 +1813,9 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     audience: "learner",
     title: "Series: the guess is sealed in a paper envelope",
     description:
-      "The question at the end of a series episode, and the wait after it, in a new look: one paper envelope stays on the screen from the question to the countdown. Tapping an answer writes it on the sheet, the sheet goes in, the flap closes and the wax seals it, in the series' own colour. The page has the site's own black instead of the night-blue stage, the book and the hanging bell are gone, and the reminder is a small link under the button. In the next episode the same envelope comes back sealed: a tap breaks the wax, the sheet comes up, and the guess is underlined if it was right, or struck out with the right answer under it.",
+      "The question at the end of a series episode, and the wait after it, in a new look: one ivory envelope stays on the screen from the question to the countdown. Tapping an answer writes it on the card, the card goes in, the flap with its red lining closes and real red wax seals it, the same in every series. The main button is the site's own cream; only the next episode's dot takes the series' colour. The page has the site's own black instead of the night-blue stage, the book and the hanging bell are gone, and the reminder is a small link under the button. In the next episode the same envelope comes back sealed: a tap breaks the wax, the sheet comes up, and the guess is underlined if it was right, or struck out with the right answer under it.",
     notes: [
-      "Needs “seriesGuess” open for the same people. Approved mock-up: reports/sealed-file-2026-12-25.html, look A, and reports/envelope-open-2026-12-25.html.",
+      "Needs “seriesGuess” open for the same people. Approved mock-ups: reports/sealed-file-2026-12-25.html (look A, the steps), reports/envelope-open-2026-12-25.html, and reports/series-look-2026-12-26.html (envelope 1, the paper and the wax).",
       "Everything the old screen does is kept: the reminder, the next episode at once for subscribers, and the Premium page.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
@@ -2034,6 +2034,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "The level goes to profiles.starting_level as before (1 to 3 are Beginner, 4 Intermediate, 5 Advanced), the three answers stay in the browser for the words test, and the reminder is kept there until there is an account.",
       "What changed after it, against the two weeks before: /admin/first-visit.",
       "Approved mock-up: reports/one-journey-2026-12-22/index.html, with the story cut to two sentences.",
+    ],
+  },
+  seriesLook: {
+    id: "seriesLook",
+    audience: "learner",
+    title: "Series: the new series page and writing screen, with one cream button in every series",
+    description:
+      "The series page: the chosen series' next episode and the list of all its episodes stand in one panel, and «All series» comes under it with the levels on the same row; a phone has the episodes as one sliding row of drawings. The writing screen of an episode's lines: the episode's own drawing with its title and the scene's words on the left (a strip on top on a phone), and everything that is written, read or pressed starts on one line beside it. The main button is the site's cream in every series, in place of the 16 softened cover colours; the series' own colour, one of five clear tones, is kept for the progress line, the letter being typed and the word's meaning.",
+    notes: [
+      "Needs phoneVisual open to the same people; a laptop's series page also needs laptopVisual, and the writing screen needs sceneScript. A scene from no series keeps the look it had.",
+      "Only the look: the typing's rules, stars, sounds, words and what is saved are the same.",
+      "Approved mock-up: reports/series-look-2026-12-26.html (system A for the buttons, system B's tones for the small touches).",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
 };

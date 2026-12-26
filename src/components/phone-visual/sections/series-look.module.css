@@ -1,0 +1,483 @@
+/* The series page (permission seriesLook), with the approved mock-up's values
+   (reports/series-look-2026-12-26.html, «المسلسلات»): the phone first, then the laptop from 1100px. */
+.page {
+  padding: 0 var(--pv-pad) 26px;
+  color: var(--pv-ink);
+}
+
+/* An episode's drawing: its background, its ground to both edges, and the drawing itself. */
+.scene {
+  display: block;
+  overflow: hidden;
+  background: var(--c);
+}
+.scene i {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(var(--gl) * var(--h));
+  background: var(--g);
+}
+.scene img {
+  position: absolute;
+  bottom: 0;
+  height: var(--h);
+  max-width: none;
+  aspect-ratio: 1;
+}
+
+/* ── the chosen series ── */
+.hero {
+  position: relative;
+  height: 348px;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 24px;
+  color: var(--on);
+}
+.hero .scene {
+  position: absolute;
+  inset: 0;
+  /* Whole pixels, so the drawing's edges leave no line on the ground; its top stays under the title. */
+  --h: 194px;
+}
+.hero .scene img {
+  right: 50%;
+  bottom: 108px;
+  transform: translateX(50%);
+}
+.hero .scene i {
+  height: calc(108px + var(--gl) * var(--h));
+}
+.text {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  bottom: 16px;
+  left: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.eye {
+  font-size: 15px;
+  font-weight: 650;
+  opacity: 0.86;
+}
+.hero h2 {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 2px;
+  font-size: 25px;
+  font-weight: 850;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.sub {
+  display: none;
+}
+.text > [aria-hidden] {
+  width: 100%;
+  margin: auto 0 12px;
+}
+.text > [aria-hidden] i {
+  background: color-mix(in srgb, var(--on) 22%, transparent);
+}
+.text > [aria-hidden] i[data-s="done"] {
+  background: #2f9e63;
+}
+.text > [aria-hidden] i[data-s="now"] {
+  background: var(--on);
+}
+.text > a {
+  width: 100%;
+  flex: none;
+  background: var(--on-btn);
+  color: var(--on-btn-text);
+}
+.text > a:focus-visible,
+.episodes a:focus-visible,
+.card:focus-visible,
+.levels button:focus-visible {
+  outline: 2.5px solid var(--pv-iris);
+  outline-offset: 2px;
+}
+
+/* ── its episodes: a sliding row of drawings ── */
+.episodes {
+  position: relative;
+  display: flex;
+  gap: 9px;
+  margin: 12px calc(var(--pv-pad) * -1) 0;
+  padding: 4px var(--pv-pad) 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.episodes::-webkit-scrollbar {
+  display: none;
+}
+.episodes li {
+  flex: none;
+}
+.episodes a {
+  position: relative;
+  display: block;
+  width: 62px;
+  border-radius: 16px;
+  color: var(--pv-dim);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: center;
+}
+.episodes img {
+  display: block;
+  width: 62px;
+  height: 62px;
+  margin-bottom: 5px;
+  border-radius: 16px;
+}
+/* Only the number shows here; the title is still read out. */
+.name > span {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.episodes [data-s="now"] a {
+  color: var(--pv-ink);
+}
+.episodes [data-s="now"] img {
+  box-shadow:
+    0 0 0 2px var(--pv-bg),
+    0 0 0 4px var(--pv-cream);
+}
+.episodes a > [role="img"] {
+  position: absolute;
+  top: 43px;
+  right: -4px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+}
+.episodes a > [role="img"] svg {
+  width: 13px;
+  height: 13px;
+}
+.lock {
+  background: var(--pv-sf2);
+  box-shadow: 0 0 0 3px var(--pv-bg);
+  color: var(--pv-sub);
+}
+.play {
+  display: none;
+}
+
+/* ── all series ── */
+.shelf {
+  margin: 22px 0 12px;
+}
+.shelf h2 {
+  color: var(--pv-ink);
+  font-size: 18px;
+  font-weight: 800;
+}
+.levels {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  margin-top: 10px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--pv-sf);
+}
+.levels button {
+  display: inline-flex;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 4px;
+  border-radius: 11px;
+  color: var(--pv-sub);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.levels button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--pv-ink) 9%, var(--pv-sf2));
+  color: var(--pv-ink);
+}
+.levels bdi {
+  font-size: 12px;
+  opacity: 0.8;
+}
+.cards {
+  display: grid;
+  gap: 18px 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.card {
+  display: block;
+  color: var(--pv-ink);
+  cursor: pointer;
+  text-align: left;
+}
+.card .scene {
+  position: relative;
+  height: 118px;
+  border-radius: 18px;
+  transition: transform 0.12s var(--pv-ease);
+  --h: 100%;
+}
+.card:active .scene {
+  transform: scale(0.97);
+}
+.card .scene img {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.card[aria-pressed="true"] .scene {
+  box-shadow:
+    0 0 0 2px var(--pv-bg),
+    0 0 0 4px var(--pv-cream);
+}
+.card b {
+  display: block;
+  margin-top: 9px;
+  font-size: 15.5px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+.card small {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+  color: var(--pv-sub);
+  font-size: 13.5px;
+}
+.card small > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card > [aria-hidden]:last-child {
+  margin-top: 9px;
+}
+
+/* ── wider than a phone: the words on the left, the drawing on the right ── */
+@media (min-width: 768px) {
+  .page {
+    padding: 0;
+  }
+  .hero {
+    height: 330px;
+    margin-top: 4px;
+    border-radius: 26px;
+  }
+  .hero .scene {
+    --h: 88%;
+  }
+  .hero .scene img {
+    right: 16px;
+    bottom: 0;
+    transform: none;
+  }
+  .hero .scene i {
+    height: calc(var(--gl) * var(--h));
+  }
+  .text {
+    top: 32px;
+    right: auto;
+    bottom: 32px;
+    left: 32px;
+    width: 46%;
+  }
+  .hero h2 {
+    margin-top: 8px;
+    font-size: 34px;
+    line-height: 1.06;
+    -webkit-line-clamp: 3;
+  }
+  .sub {
+    display: block;
+    margin-top: 6px;
+    font-size: 17px;
+    font-weight: 600;
+    opacity: 0.84;
+  }
+  .text > [aria-hidden] {
+    width: min(252px, 100%);
+    margin: 18px 0 0;
+  }
+  .text > a {
+    width: auto;
+    margin-top: auto;
+    padding: 0 22px;
+  }
+  .text > a:hover {
+    filter: brightness(1.12);
+  }
+  .episodes {
+    margin-inline: 0;
+    padding-inline: 4px;
+  }
+  .shelf {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 24px;
+    margin: 30px 0 16px;
+  }
+  .shelf h2 {
+    font-size: 21px;
+  }
+  .levels {
+    display: flex;
+    margin-top: 0;
+  }
+  .levels button {
+    gap: 7px;
+    padding: 0 15px;
+    font-size: 15px;
+  }
+  .levels button:hover {
+    color: var(--pv-ink);
+  }
+  .levels bdi {
+    font-size: 13px;
+  }
+  .cards {
+    gap: 26px 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .card .scene {
+    height: 152px;
+  }
+  .card:hover .scene {
+    filter: brightness(1.05);
+  }
+  .card[aria-pressed="true"] .scene {
+    box-shadow:
+      0 0 0 3px var(--pv-bg),
+      0 0 0 6px var(--pv-cream);
+  }
+  .card b {
+    margin-top: 12px;
+    font-size: 17px;
+  }
+  .card small {
+    font-size: 14.5px;
+  }
+}
+
+/* ── the laptop: the episode and its list in one panel ── */
+@media (min-width: 1100px) {
+  .panel {
+    display: grid;
+    height: 396px;
+    margin-top: 4px;
+    overflow: hidden;
+    border-radius: 26px;
+    background: var(--pv-sf);
+    grid-template-columns: minmax(0, 1fr) 356px;
+  }
+  .hero {
+    height: auto;
+    margin-top: 0;
+    border-radius: 0;
+  }
+  .hero h2 {
+    font-size: 42px;
+  }
+  .episodes {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 10px;
+    overflow: visible;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+  .episodes a {
+    display: grid;
+    width: auto;
+    height: 100%;
+    align-items: center;
+    gap: 12px;
+    padding: 0 10px 0 6px;
+    border-radius: 14px;
+    color: var(--pv-sub);
+    font-size: 15px;
+    font-weight: 650;
+    grid-template-columns: 42px minmax(0, 1fr) 28px;
+    text-align: left;
+  }
+  .episodes a:hover {
+    background: color-mix(in srgb, var(--pv-ink) 5%, transparent);
+  }
+  .episodes [data-s="now"] a {
+    background: color-mix(in srgb, var(--pv-ink) 9%, var(--pv-sf2));
+  }
+  .episodes img {
+    width: 42px;
+    height: 42px;
+    margin: 0;
+    border-radius: 11px;
+  }
+  .episodes [data-s="now"] img {
+    box-shadow: none;
+  }
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .name > span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  .episodes a > [role="img"] {
+    position: static;
+    width: 24px;
+    height: 24px;
+    box-shadow: none;
+  }
+  .lock {
+    background: none;
+  }
+  .play {
+    display: grid;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--pv-cream);
+    color: var(--pv-cream-ink);
+  }
+  .play svg {
+    width: 10px;
+    height: 10px;
+  }
+  .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card .scene {
+    transition: none;
+  }
+}

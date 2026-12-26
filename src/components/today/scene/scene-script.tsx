@@ -189,12 +189,15 @@ export function WordTip({
   boxRef,
   text,
   watch,
+  look,
 }: {
   /** The sentence's box; the word inside it carries `data-scene-target`. */
   boxRef: RefObject<HTMLDivElement | null>;
   text: string | null;
   /** Anything that can move the word (the typed text, the sentence shown or hidden). */
   watch: unknown;
+  /** Permission seriesLook: the tip's own class there, in place of this look's box and arrow. */
+  look?: string;
 }) {
   const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
   const tipRef = useRef<HTMLSpanElement>(null);
@@ -231,9 +234,12 @@ export function WordTip({
       ref={tipRef}
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-[8px] border px-2 py-0.5 font-sans text-[12.5px] leading-[1.3] font-medium whitespace-nowrap",
-        "text-foreground border-[color-mix(in_oklab,var(--scene-accent)_45%,transparent)] bg-[color-mix(in_oklab,var(--scene-accent)_18%,var(--background))]",
-        "after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-[6px] after:border-transparent after:border-t-[color-mix(in_oklab,var(--scene-accent)_45%,transparent)] after:content-['']",
+        look ??
+          cn(
+            "pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-[8px] border px-2 py-0.5 font-sans text-[12.5px] leading-[1.3] font-medium whitespace-nowrap",
+            "text-foreground border-[color-mix(in_oklab,var(--scene-accent)_45%,transparent)] bg-[color-mix(in_oklab,var(--scene-accent)_18%,var(--background))]",
+            "after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-[6px] after:border-transparent after:border-t-[color-mix(in_oklab,var(--scene-accent)_45%,transparent)] after:content-['']",
+          ),
         !place && "invisible",
       )}
       style={place ? { left: place.left, top: place.top } : undefined}

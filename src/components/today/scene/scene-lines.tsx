@@ -53,6 +53,7 @@ import { foldsDiacritics, languageOfContentId } from "@/lib/learn-language";
 import { isTrackableWord, normalizeMistakeWord } from "@/lib/mistakes/normalize";
 import { episodeOf, episodeStripFor, seriesLabels, type EpisodeInfo } from "@/lib/passages/series";
 import { DEFAULT_SCENE_ACCENT, SERIES_ACCENT } from "@/lib/passages/series-art";
+import { episodeTone } from "@/lib/passages/series-tone";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import {
   bareWord,
@@ -68,6 +69,8 @@ import { makeSceneWordClipAction, recordSceneLinesAction } from "@/lib/today/sce
 import { sceneStrings } from "@/lib/today/scene-strings";
 import type { SceneStrings } from "@/lib/today/scene-strings";
 import { locateWordAtCharIndex } from "@/lib/typing";
+import { SceneLook, SceneLookBody, SceneLookButtons } from "./scene-look";
+import lookStyles from "./scene-look.module.css";
 import {
   KeyboardTools,
   ScriptBar,
@@ -195,7 +198,11 @@ export function SceneLines({
     () => (script ? episodeStripFor(passageId, title, []) : null),
     [script, passageId, title],
   );
-  const accent = (series && SERIES_ACCENT[series.seriesId]) || DEFAULT_SCENE_ACCENT;
+  /** Permission seriesLook: a series episode's own writing screen (SceneLook), in its clear tone. */
+  const look = rollouts.seriesLook ? series : null;
+  const accent = look
+    ? episodeTone(passageId)
+    : (series && SERIES_ACCENT[series.seriesId]) || DEFAULT_SCENE_ACCENT;
   const [accuracy, setAccuracy] = useState<number | null>(null);
 
   const total = scene.steps.length;
@@ -392,6 +399,7 @@ export function SceneLines({
         helpSlot={helpSlot}
         meanings={wordMeanings[step.line.id]}
         onAccuracy={setAccuracy}
+        look={look !== null}
       />
     ) : null;
   const words = scene.steps.flatMap((entry, position) =>
@@ -400,6 +408,33 @@ export function SceneLines({
       current: !allDone && position === index,
       done: position < index,
     })),
+  );
+
+  const buttons = {
+    listenLabel: strings.listen,
+    showLabel: strings.showSentence,
+    speedLabel: t.lessonSettings.speedTitle,
+    speed: `${PRONUNCIATION_SPEED_STEPS[speedIndex]?.multiplier}×`,
+    shown,
+    playing: audio.playing,
+    onListen: replay,
+    onShow: toggleSentence,
+    onSpeed: cycleSpeed,
+  };
+  const accuracyText = accuracy === null ? null : `${t.lesson.accuracyLabel} ${accuracy}%`;
+  const doneScreen = (
+    <SceneDone
+      strings={strings}
+      reducedMotion={reducedMotion}
+      episode={episodeOf(passageId, locale)}
+      nextLabel={
+        // The season's last episode says «the end», not «next episode».
+        episodeOf(passageId, locale)?.number === episodeOf(passageId, locale)?.total
+          ? seriesLabels(locale).end
+          : seriesLabels(locale).next
+      }
+      look={look !== null}
+    />
   );
 
   return (
@@ -444,206 +479,209 @@ export function SceneLines({
           />
         )}
 
-        {script ? (
-          <ScriptHeader
-            series={series}
+        {look ? (
+          <SceneLook
+            series={look}
             title={title}
-            position={strings.position(Math.min(index + 1, total), total)}
             exitLabel={strings.exit}
-            tools={
-              fitKeyboard && !allDone ? (
-                <KeyboardTools
-                  listenLabel={strings.listen}
-                  showLabel={strings.showSentence}
-                  speedLabel={t.lessonSettings.speedTitle}
-                  speed={`${PRONUNCIATION_SPEED_STEPS[speedIndex]?.multiplier}×`}
-                  shown={shown}
-                  playing={audio.playing}
-                  onListen={replay}
-                  onShow={toggleSentence}
-                  onSpeed={cycleSpeed}
-                />
-              ) : undefined
-            }
-          />
-        ) : (
-          <header className="flex shrink-0 items-center gap-2.5 px-3.5 pt-3 md:gap-3.5 md:px-7 md:pt-4">
-            <Link
-              href="/learn"
-              aria-label={strings.exit}
-              className="text-muted-foreground hover:text-foreground focus-visible:ring-ring grid size-8 shrink-0 place-items-center rounded-lg outline-none focus-visible:ring-2"
-            >
-              <X className="size-[22px]" aria-hidden="true" />
-            </Link>
-            <span className="flex min-w-0 flex-col leading-[1.4]">
-              <small
-                className="text-muted-foreground truncate text-left text-[11px] md:text-[13px]"
-                dir="auto"
+            wordsLabel={strings.sideTitle}
+            words={words.map((entry) => ({
+              id: entry.word.id,
+              word: entry.word.word,
+              done: entry.done,
+              current: entry.current,
+            }))}
+            shown={shown}
+            done={index}
+            total={total}
+            place={allDone ? null : strings.place(index + 1, total)}
+            accuracy={accuracyText}
+            tools={fitKeyboard && !allDone ? <SceneLookButtons small {...buttons} /> : undefined}
+          >
+            {allDone ? (
+              doneScreen
+            ) : (
+              <SceneLookBody
+                above={rows.filter((row) => row.distance < 0).slice(-2)}
+                renderText={(row) => <StageText row={row} names={names} plain />}
+                speaker={step?.line.speaker ?? undefined}
+                onTap={() => inputRef.current?.focus()}
+                actions={<SceneLookButtons {...buttons} />}
               >
-                {strings.position(Math.min(index + 1, total), total)}
-              </small>
-              <b className="truncate text-[15px] md:text-[17px]">{title}</b>
-            </span>
-            {!allDone && (
-              <div className="bg-foreground/6 ml-auto flex shrink-0 items-center gap-0.5 rounded-2xl p-1">
-                <ToolButton
-                  label={strings.showSentence}
-                  icon={<Eye className="size-4" aria-hidden="true" />}
-                  pressed={shown}
-                  onClick={toggleSentence}
-                />
-                <ToolButton
-                  label={t.lessonSettings.speedTitle}
-                  icon={<Gauge className="size-4" aria-hidden="true" />}
-                  onClick={cycleSpeed}
-                >
-                  <span className="min-w-[2.2rem] text-left tabular-nums">
-                    {PRONUNCIATION_SPEED_STEPS[speedIndex]?.multiplier}×
-                  </span>
-                </ToolButton>
-                <ToolButton
-                  label={strings.replay}
-                  icon={<RotateCcw className="size-4" aria-hidden="true" />}
-                  active={audio.playing}
-                  onClick={replay}
-                />
-              </div>
+                {renderCurrent()}
+              </SceneLookBody>
             )}
-          </header>
-        )}
-
-        <div className="mx-3.5 mt-2.5 flex shrink-0 gap-1.5 md:mx-7 md:mt-3" aria-hidden="true">
-          {scene.steps.map((entry, position) => (
-            <i
-              key={entry.line.id}
-              className={cn(
-                "h-1 flex-1 rounded-[3px] transition-colors duration-400",
-                script
-                  ? position < index
-                    ? "bg-[var(--scene-accent)]"
-                    : position === index
-                      ? "bg-[var(--scene-accent)] opacity-45"
-                      : "bg-foreground/12"
-                  : position < index
-                    ? "bg-brand"
-                    : position === index
-                      ? "bg-brand/45"
-                      : "bg-foreground/12",
-              )}
-            />
-          ))}
-        </div>
-
-        {/* On a phone the words of this line stand under the progress line. */}
-        {!allDone && !script && (
-          <ul className="mx-3.5 mt-2 flex shrink-0 flex-col gap-1.5 md:hidden">
-            {words
-              .filter((entry) => entry.current)
-              .map((entry) => (
-                <li
-                  key={entry.word.id}
-                  className="border-brand/70 bg-brand/14 flex items-center justify-between gap-3 rounded-[14px] border px-3.5 py-2"
-                >
-                  <span className="text-[19px] font-semibold tracking-[.02em]" lang="en">
-                    {shown ? entry.word.word : blanks(entry.word.word)}
-                  </span>
-                  <span className="text-foreground text-[17px] dark:text-[#e6e7ff]" dir="auto">
-                    {termOf(entry.word.hintAr)}
-                  </span>
-                </li>
-              ))}
-          </ul>
-        )}
-
-        <div className="mx-auto mt-[18px] flex min-h-0 w-full max-w-[1280px] flex-1 gap-6 px-[18px] pb-2 md:mt-[26px] md:pr-7 md:pl-8 lg:gap-[46px] lg:pl-14 [html[data-keyboard]_&]:mt-1.5">
-          {allDone ? (
-            <div className="flex min-h-0 flex-1 overflow-y-auto">
-              <SceneDone
-                strings={strings}
-                reducedMotion={reducedMotion}
-                episode={episodeOf(passageId, locale)}
-                nextLabel={
-                  // The season's last episode says «the end», not «next episode».
-                  episodeOf(passageId, locale)?.number === episodeOf(passageId, locale)?.total
-                    ? seriesLabels(locale).end
-                    : seriesLabels(locale).next
-                }
+          </SceneLook>
+        ) : (
+          <>
+            {script ? (
+              <ScriptHeader
+                series={series}
+                title={title}
+                position={strings.position(Math.min(index + 1, total), total)}
+                exitLabel={strings.exit}
+                tools={fitKeyboard && !allDone ? <KeyboardTools {...buttons} /> : undefined}
               />
-            </div>
-          ) : script && step ? (
-            <SceneScriptBody
-              onTap={() => inputRef.current?.focus()}
-              tight={fitKeyboard}
-              bare={showContext}
-              rows={rows}
-              names={names}
-              speaker={step.line.speaker ?? undefined}
-              bar={
-                <ScriptBar
-                  listenLabel={strings.listen}
-                  showLabel={strings.showSentence}
-                  speedLabel={t.lessonSettings.speedTitle}
-                  speed={`${PRONUNCIATION_SPEED_STEPS[speedIndex]?.multiplier}×`}
-                  shown={shown}
-                  playing={audio.playing}
-                  onListen={replay}
-                  onShow={toggleSentence}
-                  onSpeed={cycleSpeed}
-                  words={words.map((entry) => ({
-                    id: entry.word.id,
-                    done: entry.done,
-                    current: entry.current,
-                  }))}
-                  wordsLabel={strings.wordsCount(
-                    words.filter((entry) => entry.done).length,
-                    words.length,
-                  )}
-                  accuracy={accuracy === null ? null : `${t.lesson.accuracyLabel} ${accuracy}%`}
-                  hideWithKeyboard={fitKeyboard}
-                />
-              }
-            >
-              {renderCurrent()}
-            </SceneScriptBody>
-          ) : (
-            <div
-              ref={stageRef}
-              onClick={() => inputRef.current?.focus()}
-              className="relative max-w-[900px] min-w-0 flex-1 overflow-hidden text-[length:clamp(29px,3.75vw,48px)]"
-            >
-              {rows.map((row) => {
-                const role = roleOf(row.distance);
-                return (
-                  <div
-                    key={row.line.id}
-                    data-stage-line=""
-                    data-distance={row.distance}
-                    className={cn(
-                      "font-quote absolute top-0 left-0 w-full origin-top-left leading-[1.5] font-medium [transition:transform_.7s_cubic-bezier(.22,.8,.2,1),opacity_.6s,filter_.6s] motion-reduce:[transition:none]",
-                      ROLE_CLASS[role],
-                      role !== "cur" && "overflow-hidden text-ellipsis whitespace-nowrap",
-                    )}
-                    lang="en"
+            ) : (
+              <header className="flex shrink-0 items-center gap-2.5 px-3.5 pt-3 md:gap-3.5 md:px-7 md:pt-4">
+                <Link
+                  href="/learn"
+                  aria-label={strings.exit}
+                  className="text-muted-foreground hover:text-foreground focus-visible:ring-ring grid size-8 shrink-0 place-items-center rounded-lg outline-none focus-visible:ring-2"
+                >
+                  <X className="size-[22px]" aria-hidden="true" />
+                </Link>
+                <span className="flex min-w-0 flex-col leading-[1.4]">
+                  <small
+                    className="text-muted-foreground truncate text-left text-[11px] md:text-[13px]"
+                    dir="auto"
                   >
-                    {row.role !== "locked" && row.line.speaker && (
-                      <span className="mb-1 block font-sans text-[15px] font-semibold tracking-[.02em] text-[#6b6f80] dark:text-[#8f93a5]">
-                        {row.line.speaker}
+                    {strings.position(Math.min(index + 1, total), total)}
+                  </small>
+                  <b className="truncate text-[15px] md:text-[17px]">{title}</b>
+                </span>
+                {!allDone && (
+                  <div className="bg-foreground/6 ml-auto flex shrink-0 items-center gap-0.5 rounded-2xl p-1">
+                    <ToolButton
+                      label={strings.showSentence}
+                      icon={<Eye className="size-4" aria-hidden="true" />}
+                      pressed={shown}
+                      onClick={toggleSentence}
+                    />
+                    <ToolButton
+                      label={t.lessonSettings.speedTitle}
+                      icon={<Gauge className="size-4" aria-hidden="true" />}
+                      onClick={cycleSpeed}
+                    >
+                      <span className="min-w-[2.2rem] text-left tabular-nums">
+                        {PRONUNCIATION_SPEED_STEPS[speedIndex]?.multiplier}×
                       </span>
-                    )}
-                    {row.role === "current" && row.step ? (
-                      renderCurrent()
-                    ) : (
-                      <StageText row={row} names={names} />
-                    )}
+                    </ToolButton>
+                    <ToolButton
+                      label={strings.replay}
+                      icon={<RotateCcw className="size-4" aria-hidden="true" />}
+                      active={audio.playing}
+                      onClick={replay}
+                    />
                   </div>
-                );
-              })}
+                )}
+              </header>
+            )}
+
+            <div className="mx-3.5 mt-2.5 flex shrink-0 gap-1.5 md:mx-7 md:mt-3" aria-hidden="true">
+              {scene.steps.map((entry, position) => (
+                <i
+                  key={entry.line.id}
+                  className={cn(
+                    "h-1 flex-1 rounded-[3px] transition-colors duration-400",
+                    script
+                      ? position < index
+                        ? "bg-[var(--scene-accent)]"
+                        : position === index
+                          ? "bg-[var(--scene-accent)] opacity-45"
+                          : "bg-foreground/12"
+                      : position < index
+                        ? "bg-brand"
+                        : position === index
+                          ? "bg-brand/45"
+                          : "bg-foreground/12",
+                  )}
+                />
+              ))}
             </div>
-          )}
-          {!allDone && !script && (
-            <SceneWordRail words={words} shown={shown} strings={strings} railRef={railRef} />
-          )}
-        </div>
+
+            {/* On a phone the words of this line stand under the progress line. */}
+            {!allDone && !script && (
+              <ul className="mx-3.5 mt-2 flex shrink-0 flex-col gap-1.5 md:hidden">
+                {words
+                  .filter((entry) => entry.current)
+                  .map((entry) => (
+                    <li
+                      key={entry.word.id}
+                      className="border-brand/70 bg-brand/14 flex items-center justify-between gap-3 rounded-[14px] border px-3.5 py-2"
+                    >
+                      <span className="text-[19px] font-semibold tracking-[.02em]" lang="en">
+                        {shown ? entry.word.word : blanks(entry.word.word)}
+                      </span>
+                      <span className="text-foreground text-[17px] dark:text-[#e6e7ff]" dir="auto">
+                        {termOf(entry.word.hintAr)}
+                      </span>
+                    </li>
+                  ))}
+              </ul>
+            )}
+
+            <div className="mx-auto mt-[18px] flex min-h-0 w-full max-w-[1280px] flex-1 gap-6 px-[18px] pb-2 md:mt-[26px] md:pr-7 md:pl-8 lg:gap-[46px] lg:pl-14 [html[data-keyboard]_&]:mt-1.5">
+              {allDone ? (
+                <div className="flex min-h-0 flex-1 overflow-y-auto">{doneScreen}</div>
+              ) : script && step ? (
+                <SceneScriptBody
+                  onTap={() => inputRef.current?.focus()}
+                  tight={fitKeyboard}
+                  bare={showContext}
+                  rows={rows}
+                  names={names}
+                  speaker={step.line.speaker ?? undefined}
+                  bar={
+                    <ScriptBar
+                      {...buttons}
+                      words={words.map((entry) => ({
+                        id: entry.word.id,
+                        done: entry.done,
+                        current: entry.current,
+                      }))}
+                      wordsLabel={strings.wordsCount(
+                        words.filter((entry) => entry.done).length,
+                        words.length,
+                      )}
+                      accuracy={accuracyText}
+                      hideWithKeyboard={fitKeyboard}
+                    />
+                  }
+                >
+                  {renderCurrent()}
+                </SceneScriptBody>
+              ) : (
+                <div
+                  ref={stageRef}
+                  onClick={() => inputRef.current?.focus()}
+                  className="relative max-w-[900px] min-w-0 flex-1 overflow-hidden text-[length:clamp(29px,3.75vw,48px)]"
+                >
+                  {rows.map((row) => {
+                    const role = roleOf(row.distance);
+                    return (
+                      <div
+                        key={row.line.id}
+                        data-stage-line=""
+                        data-distance={row.distance}
+                        className={cn(
+                          "font-quote absolute top-0 left-0 w-full origin-top-left leading-[1.5] font-medium [transition:transform_.7s_cubic-bezier(.22,.8,.2,1),opacity_.6s,filter_.6s] motion-reduce:[transition:none]",
+                          ROLE_CLASS[role],
+                          role !== "cur" && "overflow-hidden text-ellipsis whitespace-nowrap",
+                        )}
+                        lang="en"
+                      >
+                        {row.role !== "locked" && row.line.speaker && (
+                          <span className="mb-1 block font-sans text-[15px] font-semibold tracking-[.02em] text-[#6b6f80] dark:text-[#8f93a5]">
+                            {row.line.speaker}
+                          </span>
+                        )}
+                        {row.role === "current" && row.step ? (
+                          renderCurrent()
+                        ) : (
+                          <StageText row={row} names={names} />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              {!allDone && !script && (
+                <SceneWordRail words={words} shown={shown} strings={strings} railRef={railRef} />
+              )}
+            </div>
+          </>
+        )}
         {fitKeyboard && !allDone && (
           <div
             ref={setHelpSlot}
@@ -682,6 +720,7 @@ function CurrentLine({
   helpSlot = null,
   onAccuracy,
   meanings,
+  look = false,
 }: {
   step: SceneStep;
   names: ReadonlySet<string>;
@@ -715,6 +754,8 @@ function CurrentLine({
   onAccuracy?: (accuracy: number | null) => void;
   /** The screenplay: each word of this line (lowercase, bare) -> its meaning in the learner's language. */
   meanings?: Record<string, string>;
+  /** Permission seriesLook: a series episode's own writing screen (see SceneLook). */
+  look?: boolean;
 }) {
   const { dir, locale, t } = useLocale();
   /** typingHelpV2: on a phone the help bar is one tidy row (stars, Show the word, Give up). */
@@ -927,7 +968,14 @@ function CurrentLine({
       />
     );
   const help = stuck && (
-    <div className="mt-4 flex justify-center font-sans text-base font-normal">{helpBox(true)}</div>
+    <div
+      className={cn(
+        "mt-4 flex justify-center font-sans text-base font-normal",
+        look && "md:justify-start",
+      )}
+    >
+      {helpBox(true)}
+    </div>
   );
   /** sceneKeyboard: the same help as one row right above the keyboard: the stars and the two buttons. */
   const keyboardHelp = (
@@ -939,13 +987,15 @@ function CurrentLine({
       {step.before.trim() && (
         <p
           className={cn(
-            "text-muted-foreground mb-3 leading-[1.7] dark:text-[#6f7382]",
-            showContext
-              ? "text-[14px] md:text-[16px] [html[data-keyboard]_&]:mb-0 [html[data-keyboard]_&]:line-clamp-2 [html[data-keyboard]_&]:text-[13px] [html[data-keyboard]_&]:leading-[1.5]"
-              : cn(
-                  "[html[data-keyboard]_&]:hidden",
-                  script ? "text-[16px] md:text-[18px]" : "text-[clamp(16px,2vw,24px)]",
-                ),
+            look ? lookStyles.read : "text-muted-foreground mb-3 leading-[1.7] dark:text-[#6f7382]",
+            look
+              ? null
+              : showContext
+                ? "text-[14px] md:text-[16px] [html[data-keyboard]_&]:mb-0 [html[data-keyboard]_&]:line-clamp-2 [html[data-keyboard]_&]:text-[13px] [html[data-keyboard]_&]:leading-[1.5]"
+                : cn(
+                    "[html[data-keyboard]_&]:hidden",
+                    script ? "text-[16px] md:text-[18px]" : "text-[clamp(16px,2vw,24px)]",
+                  ),
           )}
         >
           {step.before.trim()}
@@ -977,7 +1027,9 @@ function CurrentLine({
           data-scene-sentence=""
           className={cn(
             !settled && "[--lesson-underline:transparent]",
-            script && "relative pt-9 md:pt-10 [html[data-keyboard]_&]:pt-8",
+            look
+              ? lookStyles.sentence
+              : script && "relative pt-9 md:pt-10 [html[data-keyboard]_&]:pt-8",
           )}
         >
           {script && (
@@ -985,6 +1037,7 @@ function CurrentLine({
               boxRef={sentenceRef}
               text={tipText}
               watch={`${engine.typed.length}|${shown}|${settled}`}
+              look={look ? lookStyles.tip : undefined}
             />
           )}
           <TypingText
@@ -1000,19 +1053,21 @@ function CurrentLine({
             peekWord={peekWord}
             errorChar={engine.errorChar}
             textClassName={
-              script
-                ? "font-serif lesson-sentence text-[26px] leading-[1.85] md:text-[clamp(30px,1.15rem+1.9vw,42px)] max-md:[html[data-keyboard]_&]:text-[22px]"
-                : cn(
-                    "font-serif max-sm:text-[2rem] lesson-sentence max-md:[html[data-keyboard]_&]:text-[24px]",
-                    SENTENCE_SIZE[sentenceSize(step.typed)],
-                  )
+              look
+                ? cn("font-serif lesson-sentence", lookStyles.typed)
+                : script
+                  ? "font-serif lesson-sentence text-[26px] leading-[1.85] md:text-[clamp(30px,1.15rem+1.9vw,42px)] max-md:[html[data-keyboard]_&]:text-[22px]"
+                  : cn(
+                      "font-serif max-sm:text-[2rem] lesson-sentence max-md:[html[data-keyboard]_&]:text-[24px]",
+                      SENTENCE_SIZE[sentenceSize(step.typed)],
+                    )
             }
             textStyle={font ? { fontFamily: font } : undefined}
             onWordClick={settled ? onWordClick : undefined}
             wordClassName={(word) =>
               script
                 ? // Room between the lines for the meaning over the word being typed.
-                  cn("my-[7px]", word === tipIndex && "scene-target")
+                  cn(!look && "my-[7px]", word === tipIndex && "scene-target")
                 : targets.has(word)
                   ? TARGET_WORD
                   : given.has(word)
@@ -1037,24 +1092,32 @@ function CurrentLine({
         ))}
       {step.after.trim() && (
         <p
-          className={cn(
-            "text-muted-foreground mt-3 leading-[1.7] dark:text-[#6f7382] [html[data-keyboard]_&]:hidden",
-            script ? "text-[16px] md:text-[18px]" : "text-[clamp(16px,2vw,24px)]",
-          )}
+          className={
+            look
+              ? cn(lookStyles.read, lookStyles.after)
+              : cn(
+                  "text-muted-foreground mt-3 leading-[1.7] dark:text-[#6f7382] [html[data-keyboard]_&]:hidden",
+                  script ? "text-[16px] md:text-[18px]" : "text-[clamp(16px,2vw,24px)]",
+                )
+          }
         >
           {step.after.trim()}
         </p>
       )}
       <p
-        className={cn(
-          "font-sans font-normal text-[var(--lesson-subtitle)] select-none [html[data-keyboard]_&]:text-base",
-          fitKeyboard &&
-            (showContext
-              ? "[html[data-keyboard]_&]:mt-1 [html[data-keyboard]_&]:line-clamp-2"
-              : "[html[data-keyboard]_&]:mt-1 [html[data-keyboard]_&]:line-clamp-1"),
-          script ? "mt-2.5 text-[17px] md:text-[18px]" : "mt-4 text-xl sm:text-2xl",
-        )}
-        dir={dir}
+        className={
+          look
+            ? cn(lookStyles.translation, "select-none")
+            : cn(
+                "font-sans font-normal text-[var(--lesson-subtitle)] select-none [html[data-keyboard]_&]:text-base",
+                fitKeyboard &&
+                  (showContext
+                    ? "[html[data-keyboard]_&]:mt-1 [html[data-keyboard]_&]:line-clamp-2"
+                    : "[html[data-keyboard]_&]:mt-1 [html[data-keyboard]_&]:line-clamp-1"),
+                script ? "mt-2.5 text-[17px] md:text-[18px]" : "mt-4 text-xl sm:text-2xl",
+              )
+        }
+        dir={look ? undefined : dir}
       >
         {step.line.ar}
       </p>
@@ -1329,12 +1392,15 @@ function SceneDone({
   reducedMotion,
   episode,
   nextLabel,
+  look = false,
 }: {
   strings: SceneStrings;
   reducedMotion: boolean;
   /** A series episode ends on the question the next one answers. */
   episode: EpisodeInfo | null;
   nextLabel: string;
+  /** Permission seriesLook: the site's own cream button. */
+  look?: boolean;
 }) {
   return (
     <motion.div
@@ -1353,7 +1419,12 @@ function SceneDone({
         {strings.doneBody}
       </p>
       {episode && (
-        <div className="border-primary/25 bg-primary/10 mt-8 w-full rounded-2xl border px-6 py-5">
+        <div
+          className={cn(
+            "mt-8 w-full rounded-2xl px-6 py-5",
+            look ? "bg-[var(--pv-sf2)]" : "border-primary/25 bg-primary/10 border",
+          )}
+        >
           <span className="text-muted-foreground block text-[15px]" dir="auto">
             {nextLabel}
           </span>
@@ -1365,7 +1436,10 @@ function SceneDone({
       <Link
         href="/learn/today/go?step=words"
         className={cn(
-          "focus-visible:ring-ring inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-slate-900 text-[18px] font-bold text-white outline-none focus-visible:ring-2 dark:bg-white dark:text-slate-900",
+          "focus-visible:ring-ring inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-2xl text-[18px] font-bold outline-none focus-visible:ring-2",
+          look
+            ? "bg-[var(--pv-cream)] text-[var(--pv-cream-ink)]"
+            : "bg-slate-900 text-white dark:bg-white dark:text-slate-900",
           episode ? "mt-4" : "mt-8",
         )}
       >
