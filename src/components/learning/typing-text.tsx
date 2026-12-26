@@ -150,6 +150,12 @@ interface TypingTextProps {
   writtenWords?: ReadonlySet<number>;
   /** With writtenWords: the hidden word whose letters are shown for a moment because the learner asked for help (Dictation's "Show the word"). */
   peekWord?: number | null;
+  /**
+   * The sentence opens as it will stand: its lines appear in their place instead of growing out of the
+   * start, letters already written do not pop in, and the cursor fades where it is when the sentence ends.
+   * For a caller that remounts for every sentence (the day's scene).
+   */
+  steady?: boolean;
   /** The hidden typing field is a non-form `contenteditable` box (see EditableField) instead of an <input>: Chrome on Android then shows no key / card / pin strip above the keyboard. Only Video lessons ask for it (the "videoPlayerV2" permission). */
   editableField?: boolean;
   /**
@@ -224,6 +230,7 @@ export function TypingText({
   wordClassName,
   writtenWords,
   peekWord = null,
+  steady = false,
   editableField = false,
   meaningBubble,
   look,
@@ -297,6 +304,14 @@ export function TypingText({
     currentWordIndex,
     showWordUnderline,
   ]);
+
+  const letterLine = useSteadyLine(underlineRect, steady);
+  const wordLine = useSteadyLine(wordUnderlineRect, steady);
+  // `steady`: false only while the sentence is drawn for the first time.
+  const openedRef = useRef(false);
+  useEffect(() => {
+    openedRef.current = true;
+  }, []);
 
   const isDone = typed.length === target.length;
   const hasError = Boolean(look) && letterStates.includes("error");
@@ -511,6 +526,7 @@ export function TypingText({
                     sized={writtenWords !== undefined}
                     peek={peekWord === thisWordIndex ? i : null}
                     reveal={obscureUntyped}
+                    still={steady && !openedRef.current}
                     reducedMotion={reducedMotion}
                     highlight={highlightIndexes?.has(index) ?? false}
                     pressed={look && state === "error" ? look.pressed : null}
@@ -542,17 +558,19 @@ export function TypingText({
           className="bg-muted-foreground/50 pointer-events-none absolute top-0 left-0 h-[2px] rounded-full"
           initial={false}
           animate={
-            wordUnderlineRect
+            wordLine.rect
               ? {
-                  x: wordUnderlineRect.x,
-                  y: wordUnderlineRect.y,
-                  width: wordUnderlineRect.width,
-                  opacity: 1,
+                  x: wordLine.rect.x,
+                  y: wordLine.rect.y,
+                  width: wordLine.rect.width,
+                  opacity: wordUnderlineRect ? 1 : 0,
                 }
               : { opacity: 0 }
           }
           transition={
-            reducedMotion ? { duration: 0 } : { type: "tween", duration: 0.18, ease: "easeOut" }
+            reducedMotion || wordLine.appearing
+              ? { duration: 0 }
+              : { type: "tween", duration: 0.18, ease: "easeOut" }
           }
         />
       )}
@@ -565,12 +583,19 @@ export function TypingText({
         )}
         initial={false}
         animate={
-          underlineRect
-            ? { x: underlineRect.x, y: underlineRect.y, width: underlineRect.width, opacity: 1 }
+          letterLine.rect
+            ? {
+                x: letterLine.rect.x,
+                y: letterLine.rect.y,
+                width: letterLine.rect.width,
+                opacity: underlineRect ? 1 : 0,
+              }
             : { opacity: 0 }
         }
         transition={
-          reducedMotion ? { duration: 0 } : { type: "tween", duration: 0.16, ease: "easeOut" }
+          reducedMotion || letterLine.appearing
+            ? { duration: 0 }
+            : { type: "tween", duration: 0.16, ease: "easeOut" }
         }
       />
       {editableField ? (
@@ -925,6 +950,25 @@ export function useUnderlinePosition(
 }
 
 /**
+ * TypingText's `steady`: a line with nowhere to stand keeps its last place (it fades there instead of
+ * running back to the start), and one that has just been given a place is put there without moving.
+ */
+function useSteadyLine(rect: UnderlineRect | null, steady: boolean) {
+  const lastRef = useRef<UnderlineRect | null>(null);
+  const wasHiddenRef = useRef(true);
+  const last = lastRef.current;
+  const wasHidden = wasHiddenRef.current;
+  useEffect(() => {
+    if (rect) lastRef.current = rect;
+    wasHiddenRef.current = rect === null;
+  }, [rect]);
+  return {
+    rect: rect ?? (steady ? last : null),
+    appearing: steady && rect !== null && wasHidden,
+  };
+}
+
+/**
  * How the sentence breaks into lines (permission lessonLook): true at three lines or more, whose meanings then stand
  * closer. A space that would start a line is hung at the end of the one before, so every line starts at the edge.
  */
@@ -970,6 +1014,7 @@ function Letter({
   sized = false,
   peek = null,
   reveal = false,
+  still = false,
   reducedMotion,
   highlight = false,
   pressed = null,
@@ -993,6 +1038,8 @@ function Letter({
    * start and a color fade is all a completed letter needs.
    */
   reveal?: boolean;
+  /** With reveal: written before the learner came, so it does not pop in. */
+  still?: boolean;
   reducedMotion: boolean;
   /** Fix Your Mistakes' red-letter hint (see TypingText's highlightIndex) — only ever changes anything while `state` is still "pending"/"current"; a "correct" or transient "error" letter already has its own color and ignores this. */
   highlight?: boolean;
@@ -1040,7 +1087,9 @@ function Letter({
       {reveal && !blank ? (
         <motion.span
           key={state}
-          initial={!reducedMotion && state === "correct" ? { scale: 0.4, opacity: 0 } : false}
+          initial={
+            !reducedMotion && !still && state === "correct" ? { scale: 0.4, opacity: 0 } : false
+          }
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.22, ease: easeOut }}
           className="inline-block"
