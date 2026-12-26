@@ -377,7 +377,9 @@ export function SceneLines({
         names={names}
         inputRef={inputRef}
         hasStarted={hasStarted}
-        settled={settledIndex === index}
+        // The screenplay's lines do not slide, so there is nothing to wait for: a new line stands complete at once.
+        settled={(script && rollouts.sceneTypedPart) || settledIndex === index}
+        steady={rollouts.sceneTypedPart}
         shown={shown}
         capacity={capacity}
         isMobile={isMobile}
@@ -715,6 +717,7 @@ function CurrentLine({
   inputRef,
   hasStarted,
   settled,
+  steady,
   shown,
   capacity,
   isMobile,
@@ -738,6 +741,8 @@ function CurrentLine({
   hasStarted: boolean;
   /** The line has finished sliding in. */
   settled: boolean;
+  /** Permission sceneTypedPart: the line opens as it will stand (see TypingText's own `steady`). */
+  steady: boolean;
   shown: boolean;
   /** The line's stars at its start (three, plus any gift stars). */
   capacity: number;
@@ -806,6 +811,7 @@ function CurrentLine({
     inputRef,
     autoFocus: hasStarted,
     givenRanges: ranges,
+    filledFromStart: steady,
     foldDiacritics: foldsDiacritics(languageOfContentId(step.line.id)),
     // A hidden sentence is typed as Dictation is: the space after a word writes itself.
     autoSpace: !shown,
@@ -1060,6 +1066,7 @@ function CurrentLine({
             reducedMotion={reducedMotion}
             obscureUntyped={!shown}
             writtenWords={given}
+            steady={steady}
             peekWord={peekWord}
             errorChar={engine.errorChar}
             textClassName={

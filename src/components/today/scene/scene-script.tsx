@@ -203,7 +203,8 @@ export function WordTip({
   const tipRef = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
-    const box = boxRef.current;
+    // On a line's very first draw the box's own ref is not set yet (a parent's comes after its children's effects).
+    const box = boxRef.current ?? tipRef.current?.parentElement;
     if (!box || !text) {
       setPlace(null);
       return;

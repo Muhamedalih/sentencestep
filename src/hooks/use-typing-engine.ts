@@ -91,6 +91,11 @@ interface UseTypingEngineOptions {
    * next, never counted as keystrokes, and passed over by a backspace. Must be stable between renders.
    */
   givenRanges?: readonly GivenRange[];
+  /**
+   * What is written for the learner at the sentence's start (a name, an opening quote) is there on the
+   * very first draw, not one draw later. For a caller that remounts for every sentence.
+   */
+  filledFromStart?: boolean;
 }
 
 const NO_RANGES: readonly GivenRange[] = [];
@@ -121,8 +126,11 @@ export function useTypingEngine({
   autoSpace = false,
   foldDiacritics = false,
   givenRanges = NO_RANGES,
+  filledFromStart = false,
 }: UseTypingEngineOptions) {
-  const [typed, setTyped] = useState("");
+  const [typed, setTyped] = useState(() =>
+    filledFromStart ? fillRanges(target, advanceAutoSkip(target, "", autoSpace), givenRanges) : "",
+  );
   const [errorIndex, setErrorIndex] = useState<number | null>(null);
   const [errorChar, setErrorChar] = useState<string | null>(null);
   const internalInputRef = useRef<HTMLInputElement>(null);
