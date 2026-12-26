@@ -85,6 +85,8 @@ export function TodayStage({
   meta,
   tasks,
   button,
+  headStart = null,
+  nearEnd = false,
   quiet = false,
   wide = false,
   onDetails,
@@ -98,6 +100,10 @@ export function TodayStage({
   meta: readonly { text: string; ltr?: boolean }[];
   tasks: readonly StageTask[];
   button: { label: string; ltrName?: string; href?: string; onClick?: () => void };
+  /** What the stairs stand on (permission headStart): a step already climbed, by its name. */
+  headStart?: string | null;
+  /** The line over the name says what is left of the day, so it stands out (permission headStart). */
+  nearEnd?: boolean;
   quiet?: boolean;
   wide?: boolean;
   onDetails: () => void;
@@ -131,6 +137,7 @@ export function TodayStage({
     <section
       ref={root}
       className={styles.today}
+      data-head-start={headStart ? "" : undefined}
       aria-label={s.label}
       style={
         {
@@ -153,7 +160,9 @@ export function TodayStage({
         />
       )}
       <button type="button" className={styles.copy} onClick={onDetails} aria-haspopup="dialog">
-        <span className={`${styles.eye} ${pv.ar}`}>{eye}</span>
+        <span className={`${styles.eye} ${pv.ar}`} data-left={nearEnd ? "" : undefined}>
+          {eye}
+        </span>
         <b className={pv.ar}>{title}</b>
         {meta.length > 0 && (
           <span className={styles.meta}>
@@ -165,6 +174,12 @@ export function TodayStage({
           </span>
         )}
       </button>
+      {headStart && (
+        <span className={styles.headStart}>
+          <PvIcon name="tick" size={15} width={3.4} />
+          <b dir="auto">{headStart}</b>
+        </span>
+      )}
       <ol className={styles.stairs}>
         {tasks.map((task, index) => {
           const body = (

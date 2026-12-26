@@ -43,6 +43,9 @@ async function Loaded({
         isPremiumUser={isPremiumUser}
         story={story}
         dayKey={stream.todayISO}
+        activeDays={(streak?.days ?? [])
+          .filter((one) => one.kind === "active")
+          .map((one) => one.day)}
         toWords={toWords}
         wide={wide}
       />

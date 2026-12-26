@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { UpgradeModal, startUpgradeModalLoad } from "@/components/billing/upgrade-modal";
@@ -14,6 +14,7 @@ import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { taskCopy } from "@/components/today/task-copy";
 import type { DailyQuestsPayload } from "@/lib/features/quests";
+import { readFirstWordsDay } from "@/lib/first-visit/saved";
 import type { SeriesMapData } from "@/lib/home-maps/load";
 import {
   MAP_LEVELS,
@@ -24,6 +25,7 @@ import {
 } from "@/lib/home-maps/model";
 import { stopsEditorStrings } from "@/lib/home-maps/strings";
 import { cefrLevelCode } from "@/lib/levels";
+import { headStart, saysWhatIsLeft } from "@/lib/phone-visual/head-start";
 import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 import { EPISODE_LOCK_SOURCE } from "@/lib/premium-strip/source";
 import { holdUntilTasksDone } from "@/lib/today/episode";
@@ -56,6 +58,7 @@ export function PhoneHome({
   isPremiumUser,
   story,
   dayKey,
+  activeDays,
   toWords,
   wide = false,
 }: {
@@ -68,6 +71,8 @@ export function PhoneHome({
   /** The story to write once the day is done. */
   story: { id: string; title: string } | null;
   dayKey: string;
+  /** The days of the last week they practised, for the step the stairs stand on (permission headStart). */
+  activeDays: readonly string[];
   /** The address asked for the words map: a phone goes on to the words' own tab. */
   toWords: boolean;
   wide?: boolean;
@@ -106,6 +111,9 @@ export function PhoneHome({
     if (toWords && window.matchMedia("(max-width: 767.98px)").matches) router.replace(DESK_HREF);
   }, [toWords, router]);
   const wordsAreReady = useCallback(() => setWordsReady(true), []);
+  // Kept in the browser, so it is only known here; everything else about the step came with the page.
+  const [firstWordsOn, setFirstWordsOn] = useState<string | null>(null);
+  useLayoutEffect(() => setFirstWordsOn(readFirstWordsDay(window.localStorage)), []);
 
   const required = requiredQuests(quests?.quests ?? []);
   const tasksDone = required.filter((quest) => quest.completed).length;
@@ -136,7 +144,21 @@ export function PhoneHome({
   const afterDay = daySeries?.episodes.find((one) => one.number === (day?.number ?? 0) + 1) ?? null;
   const untouched = data.series.every((one) => finishedCount(one) === 0) && tasksDone === 0;
   const goesOn = Boolean(day?.finished && day.goOnNow && day.nextPassageId && !afterDay?.done);
-  const eye = finished
+  const start = rollouts.headStart
+    ? headStart({
+        todayISO: dayKey,
+        activeDays,
+        firstWordsOn,
+        finishedBefore: data.series.some((one) =>
+          one.episodes.some(
+            (episode) =>
+              episode.done && !(one.id === day?.seriesId && episode.number === day.number),
+          ),
+        ),
+      })
+    : null;
+  const nearEnd = rollouts.headStart && saysWhatIsLeft(tasksDone, required.length);
+  const usualEye = finished
     ? s.finished
     : [
         untouched && day?.number === 1 ? s.first : s.today,
@@ -145,7 +167,13 @@ export function PhoneHome({
       ]
         .filter(Boolean)
         .join(" · ");
+  const eye = nearEnd
+    ? [s.left(required.length - tasksDone), left > 0 ? all.minutes(left) : ""]
+        .filter(Boolean)
+        .join(" · ")
+    : usualEye;
   const meta = [
+    ...(nearEnd && day ? [{ text: s.episode(day.number, day.total) }] : []),
     ...(dayEpisode ? [{ text: dayEpisode.titleEn ?? dayEpisode.title, ltr: true }] : []),
     ...(finished && day
       ? [{ text: !day.nextPassageId ? s.over : goesOn ? s.openNow : s.tomorrow }]
@@ -221,6 +249,8 @@ export function PhoneHome({
           meta={meta}
           tasks={tasks.map((task) => ({ ...task, done: task.state === "done" }))}
           button={button}
+          headStart={start && s.headStart[start]}
+          nearEnd={nearEnd}
           quiet={finished && wordsReady}
           wide={wide}
           onDetails={() => setSheet("day")}

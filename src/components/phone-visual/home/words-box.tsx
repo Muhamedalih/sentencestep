@@ -10,11 +10,13 @@ import { useCoreProgress } from "@/components/core-1000/use-core-progress";
 import { DESK_HREF } from "@/components/core-1000/use-words-home";
 import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { useAccountCoreFree, useAuthUserId } from "@/components/providers/auth-user-provider";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { createDayMemory } from "@/lib/core-1000/day-memory";
 import type { HomeQuestion, HomeWords } from "@/lib/core-1000/desk-day";
 import { CORE, CORE_SET_SIZE, knownCoreWords, setHref, type CoreSet } from "@/lib/core-1000/model";
 import { learnedOnRoad, placeNow } from "@/lib/core-1000/one-road";
+import { saysWhatIsLeft } from "@/lib/phone-visual/head-start";
 import { phoneVisualStrings, type PhoneVisualStrings } from "@/lib/phone-visual/strings";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { quietCall } from "@/lib/quiet-calls/quiet-call";
@@ -112,6 +114,8 @@ export function PhoneWordsBox({
       });
   };
 
+  // Permission headStart: these words were learned before, so the bar does not start empty.
+  const begun = useFeatures().rollouts.headStart;
   const loaded = isLoaded && day !== undefined;
   const question = day?.questions[at] ?? null;
   const mine = placeNow(known, road);
@@ -127,7 +131,17 @@ export function PhoneWordsBox({
     <section className={styles.box} aria-label={s.label}>
       {question && day ? (
         <>
-          <Head title={s.ask} learned={learned} s={s} styles={styles} />
+          <Head
+            title={s.ask}
+            learned={learned}
+            left={
+              begun && saysWhatIsLeft(day.done + at, day.done + day.questions.length)
+                ? day.questions.length - at
+                : 0
+            }
+            s={s}
+            styles={styles}
+          />
           <Question
             key={question.id}
             question={question}
@@ -139,6 +153,7 @@ export function PhoneWordsBox({
           />
           <div
             className={styles.dots}
+            data-begun={begun ? "" : undefined}
             role="img"
             aria-label={s.progress(day.done + at, day.done + day.questions.length)}
           >
@@ -168,21 +183,30 @@ type Styles = typeof phoneStyles;
 function Head({
   title,
   learned,
+  left = 0,
   s,
   styles,
 }: {
   title: string;
   learned: number;
+  /** The last words of the day's review: their number stands where the way to the road does. */
+  left?: number;
   s: PhoneVisualStrings["box"];
   styles: Styles;
 }) {
   return (
     <div className={styles.head}>
       <b dir="auto">{title}</b>
-      <PvLink href={DESK_HREF}>
-        <span dir="auto">{s.count(learned)}</span>
-        <PvIcon name="right" size={16} width={2.4} />
-      </PvLink>
+      {left > 0 ? (
+        <span className={styles.left} dir="auto">
+          {s.left(left)}
+        </span>
+      ) : (
+        <PvLink href={DESK_HREF}>
+          <span dir="auto">{s.count(learned)}</span>
+          <PvIcon name="right" size={16} width={2.4} />
+        </PvLink>
+      )}
     </div>
   );
 }

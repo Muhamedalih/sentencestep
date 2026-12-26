@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 
 import { GoogleIcon } from "@/components/auth/google-icon";
 import { FIVE_WORDS, VISIT, type FirstStory } from "@/lib/first-visit/content";
-import { reminderChoices, writeReminder } from "@/lib/first-visit/saved";
+import { reminderChoices, writeFirstWordsDay, writeReminder } from "@/lib/first-visit/saved";
 import { waitForLocaleCookie } from "@/lib/i18n/browser-locale";
 import type { Tier } from "@/lib/level-test/engine";
 import { fiveLevel } from "@/lib/level-test/levels";
 import type { TargetLanguage } from "@/lib/learn-language";
 import { openingLessonIdFor } from "@/lib/progress/starting-level";
+import { todayLocalISODate } from "@/lib/progress/streak";
 import { cn } from "@/lib/utils";
 
 import { FiveStairs } from "./drawings";
@@ -40,6 +41,7 @@ export function SavePlace({
 
   useEffect(() => {
     void report("save");
+    writeFirstWordsDay(window.localStorage, todayLocalISODate());
     return stopClip;
   }, []);
 

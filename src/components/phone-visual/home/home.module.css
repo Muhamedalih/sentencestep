@@ -54,6 +54,10 @@
   font-weight: 650;
   opacity: 0.86;
 }
+.eye[data-left] {
+  font-weight: 800;
+  opacity: 1;
+}
 .copy b {
   margin-top: 3px;
   font-size: 31px;
@@ -75,7 +79,7 @@
   z-index: 3;
   right: 0;
   bottom: 75px;
-  left: 0;
+  left: var(--land, 0px);
   display: flex;
   align-items: flex-end;
 }
@@ -161,7 +165,7 @@
   position: absolute;
   z-index: 4;
   top: calc(296px - 52px - var(--step) * 24px - 55px);
-  left: calc((var(--step) + 1) * 100% / var(--n) - 48px);
+  left: calc(var(--land, 0px) + (var(--step) + 1) * (100% - var(--land, 0px)) / var(--n) - 48px);
   width: 44px;
   height: 58px;
   pointer-events: none;
@@ -170,6 +174,40 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* permission headStart: the step already climbed, its name on the ground over it */
+.today[data-head-start] {
+  --land: 22px;
+}
+.headStart {
+  position: absolute;
+  z-index: 3;
+  bottom: 75px;
+  left: 0;
+  display: grid;
+  width: var(--land);
+  height: 34px;
+  place-items: center;
+  background: var(--pv-ok);
+  color: #fff;
+}
+.headStart b {
+  position: absolute;
+  bottom: 54px;
+  left: 8px;
+  color: var(--e-ink);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.today[data-head-start] .stairs li > a,
+.today[data-head-start] .stairs li > span {
+  padding-inline: 6px;
+}
+.today[data-head-start] .stairs b {
+  font-size: 13.5px;
 }
 
 /* the words box */
@@ -328,6 +366,30 @@
 }
 .dots i[data-on] {
   background: #8fd3ad;
+}
+/* permission headStart: every word is a third done from the start, and fills when it is answered */
+.dots[data-begun] i {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #33614e;
+}
+.dots[data-begun] i::after {
+  display: block;
+  height: 100%;
+  background: #8fd3ad;
+  content: "";
+  transform: scaleX(0.35);
+  transform-origin: 0 0;
+  transition: transform 0.4s;
+}
+.dots[data-begun] i[data-on]::after {
+  transform: none;
+}
+.left {
+  flex: none;
+  font-size: 14px;
+  font-weight: 800;
 }
 .next {
   display: grid;
