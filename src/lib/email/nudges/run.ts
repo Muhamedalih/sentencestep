@@ -83,6 +83,7 @@ import {
   reminderSendsPerRun,
   reminderWindowBounds,
 } from "@/lib/session-end/reminder";
+import { chunked } from "@/lib/supabase/chunked";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 
 /**
@@ -171,24 +172,10 @@ export interface Recipient {
   channel?: "email" | "push";
 }
 
-const CHUNK = 100;
 /** A dry run reads one auth record per learner it counts; this keeps a manual check small. */
 const DRY_RUN_LOOKUPS = 400;
 
 export type Db = ReturnType<typeof createServiceRoleClient>;
-
-export async function chunked<T>(
-  ids: string[],
-  query: (chunk: string[]) => PromiseLike<{ data: T[] | null; error: unknown }>,
-): Promise<T[]> {
-  const rows: T[] = [];
-  for (let i = 0; i < ids.length; i += CHUNK) {
-    const { data, error } = await query(ids.slice(i, i + CHUNK));
-    if (error) throw error;
-    rows.push(...(data ?? []));
-  }
-  return rows;
-}
 
 /** Learners who must not be emailed whatever the rule says: opted out, currently Premium, or already handled for this kind. */
 export async function loadExclusions(db: Db, ids: string[], type: string, now: Date) {
