@@ -75,6 +75,12 @@ export interface PronunciationStatus {
 export interface PronunciationButtonProps {
   text: string;
   audioUrl?: string | null;
+  /**
+   * Seconds into the recorded clip where every play of it starts: the automatic one, Replay and
+   * Shift. The day's scene passes it for a line only partly typed, so the narrator starts at the
+   * words to type. Absent (every other caller): the whole clip.
+   */
+  startAt?: number;
   /** Fired once per successful play press, regardless of source — lets a caller record a lightweight "pronunciation was used" signal without this component knowing about analytics. */
   onPlay?: () => void;
   className?: string;
@@ -165,6 +171,7 @@ export const PronunciationButton = forwardRef<PronunciationButtonHandle, Pronunc
     {
       text,
       audioUrl,
+      startAt,
       onPlay,
       className,
       autoPlay = false,
@@ -358,7 +365,7 @@ export const PronunciationButton = forwardRef<PronunciationButtonHandle, Pronunc
       const url = await resolvePlaybackUrl();
       if (!mountedRef.current || currentKeyRef.current !== resetKey) return;
       if (url) {
-        clip.play(url, speedMultiplier);
+        clip.play(url, speedMultiplier, undefined, startAt ? { seconds: startAt } : undefined);
       } else {
         if (browserVoiceAllowed) {
           warnBrowserVoiceFallback("no clip could be found or made for it");
@@ -375,7 +382,7 @@ export const PronunciationButton = forwardRef<PronunciationButtonHandle, Pronunc
       const url = await resolvePlaybackUrl();
       if (!mountedRef.current || currentKeyRef.current !== resetKey) return;
       if (url) {
-        clip.play(url, speedMultiplier);
+        clip.play(url, speedMultiplier, undefined, startAt ? { seconds: startAt } : undefined);
       } else {
         if (browserVoiceAllowed) {
           warnBrowserVoiceFallback("no clip could be found or made for it");

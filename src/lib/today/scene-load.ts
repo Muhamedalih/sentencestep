@@ -14,6 +14,7 @@ import type { Passage } from "@/lib/passages/types";
 import { loadScenePassageId } from "@/lib/today/load";
 import { buildScene } from "@/lib/today/scene";
 import type { Scene } from "@/lib/today/scene";
+import { withClipStarts } from "@/lib/today/scene-starts";
 
 /** Who is asking, as Today's loaders need it. */
 async function viewer(userId: string, features: EffectiveFeatures) {
@@ -52,7 +53,11 @@ export async function loadTodayScene(
     if (!fetched) return null;
     const { passage } = localizePassage(fetched, PASSAGE_EXAMS[fetched.id], who.locale);
     const scene = buildScene(passage);
-    return scene ? { passage, scene } : null;
+    if (!scene) return null;
+    return {
+      passage,
+      scene: features.rollouts.sceneTypedPart ? withClipStarts(scene) : scene,
+    };
   } catch (error) {
     console.error("[scene] loadTodayScene failed", error);
     return null;
