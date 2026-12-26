@@ -108,6 +108,25 @@ export function takeReminder(storage: FirstVisitStorage, now: number): WantedRem
   }
 }
 
+const WORDS_DAY_KEY = "ss.firstVisit.words";
+
+/** The learner's day on which this browser finished the first visit, its five words earned (see headStart). */
+export function writeFirstWordsDay(storage: FirstVisitStorage, dayISO: string): void {
+  try {
+    storage.setItem(WORDS_DAY_KEY, dayISO);
+  } catch {
+    // No storage: the first day's stairs simply have no head start.
+  }
+}
+
+export function readFirstWordsDay(storage: FirstVisitStorage): string | null {
+  try {
+    return storage.getItem(WORDS_DAY_KEY);
+  } catch {
+    return null;
+  }
+}
+
 export interface ReminderChoice {
   id: "now" | "evening";
   label: string;

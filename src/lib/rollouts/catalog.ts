@@ -1914,6 +1914,21 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
+  headStart: {
+    id: "headStart",
+    audience: "learner",
+    title:
+      "Home: the day never starts from zero (yesterday's step, what is left, an easy word first)",
+    description:
+      "On the phone's and the laptop's Home the day's stairs stand on one small green step that is already climbed and names something the learner really did: «أمس» after a day of practice, «5 كلمات» on the day of the first visit, «رجعت» after days away. Someone who has done nothing yet sees no step. Once a task is done and one or two are left, the line above the episode's name says so with the minutes left («بقيت خطوة واحدة · 3 د»). In the words box each part of the bar is a third full from the start, because these are words already learned, the first question is the easiest of the day's five, and the last two say «بقيت كلمتان» in place of the word count.",
+    notes: [
+      "Needs phoneVisual open to the same people; the laptop's Home also needs laptopVisual.",
+      "The day's five words are the same ones: only the easiest that was not missed last time moves to the front, and the others stay with the most likely forgotten first.",
+      "No read is added: yesterday comes from the days already read for the streak. The day the first visit was finished is kept in the browser.",
+      "Approved mock-up: reports/head-start-2026-12-26/index.html (Home and Words only).",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
   laptopVisual: {
     id: "laptopVisual",
     audience: "learner",

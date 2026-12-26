@@ -61,6 +61,10 @@
   font-weight: 650;
   opacity: 0.86;
 }
+.eye[data-left] {
+  font-weight: 800;
+  opacity: 1;
+}
 .copy b {
   margin-top: 4px;
   font-size: 44px;
@@ -81,7 +85,7 @@
   z-index: 3;
   right: 0;
   bottom: 0;
-  left: 0;
+  left: var(--land, 0px);
   display: flex;
   align-items: flex-end;
 }
@@ -186,7 +190,7 @@
   position: absolute;
   z-index: 4;
   top: calc(338px - 66px - var(--step) * 20px - 58px);
-  left: calc((var(--step) + 1) * 100% / var(--n) - 66px);
+  left: calc(var(--land, 0px) + (var(--step) + 1) * (100% - var(--land, 0px)) / var(--n) - 66px);
   width: 44px;
   height: 58px;
   pointer-events: none;
@@ -195,6 +199,30 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* permission headStart: the step already climbed, with its name inside */
+.today[data-head-start] {
+  --land: 100px;
+}
+.headStart {
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  width: var(--land);
+  height: 46px;
+  place-items: center;
+  background: var(--pv-ok);
+  color: #fff;
+}
+.headStart svg {
+  display: none;
+}
+.headStart b {
+  font-size: 15px;
+  font-weight: 800;
 }
 
 /* the words box: the card on the left, its answers beside it */
@@ -370,6 +398,30 @@
 }
 .dots i[data-on] {
   background: #8fd3ad;
+}
+/* permission headStart: every word is a third done from the start, and fills when it is answered */
+.dots[data-begun] i {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #33614e;
+}
+.dots[data-begun] i::after {
+  display: block;
+  height: 100%;
+  background: #8fd3ad;
+  content: "";
+  transform: scaleX(0.35);
+  transform-origin: 0 0;
+  transition: transform 0.4s;
+}
+.dots[data-begun] i[data-on]::after {
+  transform: none;
+}
+.left {
+  flex: none;
+  font-size: 15px;
+  font-weight: 800;
 }
 /* what comes next: its drawing, its name, and the button at the far side */
 .box:has(> .next) {

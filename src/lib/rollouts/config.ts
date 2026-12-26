@@ -197,6 +197,8 @@ export function evaluateRollouts(
  * the Home cards are. The Home cards for visitors without an account are a look of the Home cards too.
  * The laptop's arrangement is made of the phone look's pages and of the laptop's words page, so it is
  * closed whenever either of them is.
+ * The head start (yesterday's step, what is left, an easy word first) is drawn on the phone look's Home,
+ * which the laptop's is made of too, so it is closed with it.
  * The daily scene is a shape of Today's tasks, so it is closed with them, and it brings the honest
  * ticks with it: each of its steps must be ticked by its own work only.
  */
@@ -243,6 +245,7 @@ export function withRolloutDependencies(
     wordsDesk,
     phoneVisual,
     laptopVisual: access.laptopVisual && phoneVisual && wordsDesk,
+    headStart: access.headStart && phoneVisual,
     levelTest: access.levelTest && access.wordsOneRoad && access.core1000 && access.wordLadder,
     wordsJumps: access.wordsJumps && access.wordsOneRoad && access.core1000 && access.wordLadder,
     wordsLongRoad:

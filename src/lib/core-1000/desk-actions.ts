@@ -11,6 +11,8 @@ import { isCoreGroupId } from "@/lib/core-1000/model";
 import { getWordsRoad } from "@/lib/core-1000/road-server";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
+import { normalizeMistakeWord } from "@/lib/mistakes/normalize";
+import { easyWordFirst } from "@/lib/phone-visual/head-start";
 import { CORE_FEMALE_VOICE_ID } from "@/lib/voice/german-voice-pair";
 import { lookupCachedWordAudioUrls } from "@/lib/voice/voice-audio";
 import { reviewDay } from "@/lib/word-bank/fsrs";
@@ -69,9 +71,17 @@ export async function loadHomeWordsAction(): Promise<HomeWords | null> {
     );
     const met = rows.filter((row) => row.firstSeenOn === todayISO).length;
     if (done >= DESK_REVIEW_SIZE) return { todayISO, done, met, questions: [] };
-    const words = (await loadReviewWords({ userId, todayISO, locale, rows }))
+    const due = (await loadReviewWords({ userId, todayISO, locale, rows }))
       .filter((word) => word.meaningOptions.length >= 3)
       .slice(0, DESK_REVIEW_SIZE - done);
+    // Permission headStart: the day opens with an easy word. Once one was answered, the order is the usual.
+    const easyFirst = done === 0 && (await getEffectiveFeatures()).rollouts.headStart;
+    const missed = new Set(
+      rows.filter((row) => row.lastOutcome === "missed").map((row) => row.word),
+    );
+    const words = easyFirst
+      ? easyWordFirst(due, (word) => missed.has(normalizeMistakeWord(word.word)))
+      : due;
     const clips = await readClips(words.map((word) => word.word));
     const questions = words.map((word): HomeQuestion => {
       const wrong = word.meaningOptions.filter((option) => option !== word.term).slice(0, 2);
