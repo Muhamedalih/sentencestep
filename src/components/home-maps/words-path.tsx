@@ -8,6 +8,7 @@ import { useUpgradeSwap } from "@/components/billing/use-upgrade-swap";
 import { useLocale } from "@/components/providers/locale-provider";
 import { TopicPicture } from "@/components/words/map/map-parts";
 import { upgradePhase } from "@/lib/billing/upgrade-swap";
+import { say } from "@/components/core-1000/core-sheet";
 import { loadPartWordsAction, type PartWord } from "@/lib/home-maps/part-words-action";
 import { wordsPathStrings, type WordsPathStrings } from "@/lib/home-maps/path-strings";
 import { partProgress, splitParts, type PartProgress } from "@/lib/word-ladder/parts";
@@ -355,18 +356,6 @@ function partWords(groupId: string, ids: string[]): Promise<PartWord[]> {
   return found;
 }
 
-function say(word: PartWord) {
-  if (word.audioUrl) {
-    void new Audio(word.audioUrl).play().catch(() => undefined);
-    return;
-  }
-  if (!("speechSynthesis" in window)) return;
-  const utterance = new SpeechSynthesisUtterance(word.word);
-  utterance.lang = "en-US";
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(utterance);
-}
-
 function Words({
   target,
   s,
@@ -393,10 +382,11 @@ function Words({
             key={word.id}
             type="button"
             data-ok={ticked ? "" : undefined}
-            onClick={() => say(word)}
-            aria-label={s.listen(word.word)}
+            disabled={!word.audioUrl}
+            onClick={() => say(word.audioUrl)}
+            aria-label={word.audioUrl ? s.listen(word.word) : undefined}
           >
-            <i aria-hidden="true">{ticked ? "✓" : "♪"}</i>
+            {(ticked || word.audioUrl) && <i aria-hidden="true">{ticked ? "✓" : "♪"}</i>}
             {word.word}
           </button>
         ) : (

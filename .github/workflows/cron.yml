@@ -25,7 +25,7 @@ on:
     # switch) gets worked through in small, bounded steps.
     - cron: "*/15 * * * *" # voice-sweep
     - cron: "*/10 * * * *" # payments-reconcile
-    - cron: "15 7 * * *" # premium-expiry-reminders
+    - cron: "15 7 * * *" # premium-expiry-reminders, word-clips-check
     - cron: "7 * * * *" # session-reminders (it also runs on every other schedule here)
     - cron: "*/5 * * * *" # vodafone-soon (the ten-minute Vodafone Cash email)
   workflow_dispatch: {} # lets an admin trigger any/all sweeps on demand from the Actions tab
@@ -125,6 +125,21 @@ jobs:
           curl --fail-with-body -sS -X GET \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
             https://sentencestep.com/api/cron/premium-expiry-reminders
+
+  # Emails the admins when a published word has no recording the words box can find
+  # (src/app/api/cron/word-clips-check). Reads only. A 404 means the route is not deployed yet.
+  word-clips-check:
+    if: github.event.schedule == '15 7 * * *' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call /api/cron/word-clips-check
+        run: |
+          code=$(curl -sS -o response.txt -w "%{http_code}" -X GET \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            https://sentencestep.com/api/cron/word-clips-check)
+          cat response.txt; echo
+          if [ "$code" = "404" ]; then echo "Route not deployed yet; skipping."; exit 0; fi
+          test "$code" -lt 400
 
   # The one "remind me tomorrow" email a learner chose, sent once its time has passed. A learner can
   # pick an exact time, and GitHub fires schedules late and unevenly, so this runs on EVERY schedule

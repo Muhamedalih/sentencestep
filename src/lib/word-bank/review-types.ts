@@ -5,6 +5,8 @@ export interface ReviewCardWord {
   missed: boolean;
   /** Its topic, when it was not learned in «الأساس». */
   topicId: string | null;
+  /** Its recording, read for the list beside the road only. */
+  audioUrl?: string | null;
 }
 
 /** What the card at the top of the words road shows (permission wordsReview). */

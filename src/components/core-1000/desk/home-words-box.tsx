@@ -170,13 +170,15 @@ function Question({
           dir="ltr"
         >
           <b data-long={question.word.length > 11 ? "" : undefined}>{question.word}</b>
-          <button
-            type="button"
-            aria-label={s.listen(question.word)}
-            onClick={() => say(question.word, question.audioUrl ?? undefined)}
-          >
-            <SoundIcon size={21} />
-          </button>
+          {question.audioUrl && (
+            <button
+              type="button"
+              aria-label={s.listen(question.word)}
+              onClick={() => say(question.audioUrl)}
+            >
+              <SoundIcon size={21} />
+            </button>
+          )}
         </div>
       </div>
       <div className={styles.answers}>

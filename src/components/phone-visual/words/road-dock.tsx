@@ -346,19 +346,23 @@ function Words({ set }: { set: CoreSet }) {
   const clip = useClips(set.words.map((word) => word.word.toLowerCase()));
   return (
     <ul className={styles.words} dir="ltr">
-      {set.words.map((word) => (
-        <li key={word.id}>
-          <button
-            type="button"
-            aria-label={s.listen(word.word)}
-            onClick={() => say(word.word, clip(word.word.toLowerCase()))}
-          >
-            <PvIcon name="sound" size={17} width={1.9} />
-            <b>{word.word}</b>
-          </button>
-          {ready && <span dir={dir}>{meaningOf(word)}</span>}
-        </li>
-      ))}
+      {set.words.map((word) => {
+        const url = clip(word.word.toLowerCase());
+        return (
+          <li key={word.id}>
+            <button
+              type="button"
+              disabled={!url}
+              aria-label={url ? s.listen(word.word) : undefined}
+              onClick={() => say(url)}
+            >
+              {url && <PvIcon name="sound" size={17} width={1.9} />}
+              <b>{word.word}</b>
+            </button>
+            {ready && <span dir={dir}>{meaningOf(word)}</span>}
+          </li>
+        );
+      })}
     </ul>
   );
 }

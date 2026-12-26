@@ -125,10 +125,11 @@ function SheetWords({
             key={word.id}
             type="button"
             data-ok={ok ? "" : undefined}
-            onClick={() => say(word.word, clips[word.id])}
-            aria-label={s.listen(word.word)}
+            disabled={!clips[word.id]}
+            onClick={() => say(clips[word.id])}
+            aria-label={clips[word.id] ? s.listen(word.word) : undefined}
           >
-            <i aria-hidden="true">{ok ? "✓" : "♪"}</i>
+            {(ok || clips[word.id]) && <i aria-hidden="true">{ok ? "✓" : "♪"}</i>}
             {word.word}
           </button>
         );

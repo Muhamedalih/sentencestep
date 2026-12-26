@@ -1,13 +1,13 @@
 "use server";
 
-import { lookupWordListVoiceAudio } from "@/lib/voice/word-list-word-audio";
+import { lookupTopicWordClips } from "@/lib/voice/topic-word-clips";
 import { getPartWords } from "@/lib/word-lists";
 import { PART_SIZE } from "@/lib/word-ladder/parts";
 
 export interface PartWord {
   id: string;
   word: string;
-  /** The word's ready Word Lists clip, or null (the sheet then says it with the browser's voice). */
+  /** The word's ready clip, its topic's voice first, or null (it is then silent). */
   audioUrl: string | null;
 }
 
@@ -22,8 +22,13 @@ export async function loadPartWordsAction(groupId: string, ids: string[]): Promi
   if (!groupId || wanted.length === 0) return [];
   try {
     const words = await getPartWords(groupId, wanted);
-    const clips = await lookupWordListVoiceAudio(words.map((one) => one.word));
-    return words.map((one) => ({ ...one, audioUrl: clips.get(one.word) ?? null }));
+    const clips = await lookupTopicWordClips(
+      words.map((one) => ({ word: one.word, groupId })),
+    ).catch((error: unknown) => {
+      console.error("[words-path] reading a part's clips failed", error);
+      return [];
+    });
+    return words.map((one, index) => ({ ...one, audioUrl: clips[index] ?? null }));
   } catch (error) {
     console.error("[words-path] reading a part's words failed", error);
     return [];
