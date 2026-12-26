@@ -2,6 +2,7 @@
 
 import { FacesRatingCard } from "@/components/feedback/faces-rating-card";
 import { useLocale } from "@/components/providers/locale-provider";
+import { clarityRating } from "@/lib/clarity";
 import { submitAppRatingAction } from "@/lib/feedback/actions";
 import {
   GERMAN_ROUNDS_RATING_LESSON_ID,
@@ -45,6 +46,7 @@ export function LadderRatingModal({
       copy={copy}
       thanksMs={1300}
       onSend={(level, comment) => {
+        clarityRating(level);
         void submitAppRatingAction({
           rating: level,
           comment,

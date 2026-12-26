@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 
+import { ClarityIdentity } from "@/components/app/clarity-moments";
 import { BlackFridayHost } from "@/components/billing/black-friday-host";
 import { EgyptViewChip } from "@/components/billing/egypt-view-chip";
 import { SubscribePopupV2Host } from "@/components/billing/subscribe-popup-v2-host";
@@ -139,6 +140,7 @@ export async function LearnerProviders({
       )}
       {/* The laptop's lesson of that look, in the stories alone. */}
       {features.rollouts.storyLessonLaptop && <StoryLessonLaptopStyle />}
+      <ClarityIdentity userId={user?.id ?? null} />
       <AuthUserProvider
         userId={user?.id ?? null}
         coreLevel={user?.coreLevel ?? null}

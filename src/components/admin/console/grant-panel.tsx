@@ -4,7 +4,15 @@ import { useEffect, useState, useTransition, type FormEvent, type ReactNode } fr
 import { useRouter } from "next/navigation";
 
 import { takeEmail } from "@/components/admin/console/prefill-email";
-import { BTN, chipClass, INPUT, MUTED, Panel, PanelHead } from "@/components/admin/console/ui";
+import {
+  BTN,
+  BTN2,
+  chipClass,
+  INPUT,
+  MUTED,
+  Panel,
+  PanelHead,
+} from "@/components/admin/console/ui";
 import { answerAr, dateAr, daysAr } from "@/lib/admin/arabic";
 import {
   MAX_GRANT_DAYS,
@@ -52,6 +60,25 @@ function AccountLine({ account, days }: { account: AccountPremium | null; days: 
         <span className={cn(MUTED, "rt")}>بعد الإعطاء: بريميوم حتى {endAfter(account, days)}</span>
       )}
     </>
+  );
+}
+
+/** The account's random number, which finds its recordings in Clarity (Filters, Custom user ID). */
+function CopyRecordingId({ id }: { id: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      className={BTN2}
+      onClick={() => {
+        navigator.clipboard.writeText(id).then(
+          () => setCopied(true),
+          () => setCopied(false),
+        );
+      }}
+    >
+      <span>{copied ? "تم النسخ" : "انسخ رقم التسجيل"}</span>
+    </button>
   );
 }
 
@@ -164,7 +191,10 @@ export function GrantPanel({ link, footer }: { link?: ReactNode; footer?: ReactN
                 {message.text}
               </b>
             ) : isEmail ? (
-              <AccountLine account={account} days={days} />
+              <>
+                <AccountLine account={account} days={days} />
+                {account && "id" in account && <CopyRecordingId key={account.id} id={account.id} />}
+              </>
             ) : (
               <span className={cn(MUTED, "rt")}>اكتب الإيميل ليظهر وضع الحساب قبل أن تعطيه</span>
             )}

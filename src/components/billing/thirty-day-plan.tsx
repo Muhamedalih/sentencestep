@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CalendarDays, Layers, PenLine } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { ClarityPaymentDone } from "@/components/app/clarity-moments";
 import { Button } from "@/components/ui/button";
 import type { Dictionary } from "@/lib/i18n/dictionary/types";
 import { thirtyDayPlan } from "@/lib/progress/thirty-day-plan";
@@ -80,6 +81,7 @@ export function PaymentConfirmedActions({
 }) {
   return (
     <>
+      <ClarityPaymentDone />
       {showPlan && <ThirtyDayPlan copy={copy} />}
       <div className="flex flex-wrap items-center justify-center gap-3">
         {afterPaymentPath ? (

@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { Check } from "lucide-react";
 
+import { ClarityIdentity } from "@/components/app/clarity-moments";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -209,6 +210,7 @@ export default async function UpgradePage({
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 py-16 max-sm:pb-32 sm:py-24 lg:pt-10">
+      <ClarityIdentity userId={user?.id ?? null} />
       {/* On a wide screen the logo sits in the page's top corner instead of taking a row of its own, so the heading starts at the top. */}
       <Link
         href={user ? "/learn" : "/"}

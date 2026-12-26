@@ -1,5 +1,6 @@
 import "@/app/globals.css";
 
+import { ClarityPaymentWatch } from "@/components/app/clarity-moments";
 import { RootHtmlShell } from "@/components/layout/root-html-shell";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { SITE_VIEWPORT, siteMetadata } from "@/lib/site-metadata";
@@ -37,5 +38,10 @@ export default async function AppRootLayout({ children }: Readonly<{ children: R
   // FirstTimeLanguagePicker is what actually prompts them.
   const locale = await getLocale();
 
-  return <RootHtmlShell locale={locale}>{children}</RootHtmlShell>;
+  return (
+    <RootHtmlShell locale={locale}>
+      <ClarityPaymentWatch />
+      {children}
+    </RootHtmlShell>
+  );
 }

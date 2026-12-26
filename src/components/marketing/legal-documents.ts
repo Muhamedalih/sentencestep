@@ -52,6 +52,7 @@ export const SUPPORT_EMAIL = "support@sentencestep.com";
  */
 export const YOUTUBE_TERMS_URL = "https://www.youtube.com/t/terms";
 export const GOOGLE_PRIVACY_URL = "https://policies.google.com/privacy";
+export const MICROSOFT_PRIVACY_URL = "https://www.microsoft.com/privacy/privacystatement";
 
 /** A piece of a paragraph: plain text, or an address the page shows as a link (`href`). */
 export interface LegalTextPart {
@@ -59,12 +60,12 @@ export interface LegalTextPart {
   href?: string;
 }
 
-const LINK_TEXTS = [SUPPORT_EMAIL, YOUTUBE_TERMS_URL, GOOGLE_PRIVACY_URL];
+const LINK_TEXTS = [SUPPORT_EMAIL, YOUTUBE_TERMS_URL, GOOGLE_PRIVACY_URL, MICROSOFT_PRIVACY_URL];
 const LINK_PATTERN = new RegExp(
   `(${LINK_TEXTS.map((text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`,
 );
 
-/** Cuts a paragraph into plain text and the addresses it mentions (the support address and the two YouTube-rule addresses), which the page shows as links. */
+/** Cuts a paragraph into plain text and the addresses it mentions (the support address, the two YouTube-rule addresses and Microsoft's privacy page), which the page shows as links. */
 export function splitLegalLinks(text: string): LegalTextPart[] {
   return text
     .split(LINK_PATTERN)
@@ -271,7 +272,7 @@ const TERMS_AR: LegalDocument = {
 
 const PRIVACY_EN: LegalDocument = {
   title: "Privacy Policy",
-  updated: "Last updated: 1 November 2026",
+  updated: "Last updated: 26 December 2026",
   intro:
     "This page explains what SentenceStep collects, why, and who helps us run it. We don't sell your data and we don't share it with advertisers.",
   sections: [
@@ -307,6 +308,7 @@ const PRIVACY_EN: LegalDocument = {
         "Binance: only if you pay with Binance Pay. Binance is an independent company: the transfer is made in your Binance app under Binance's own terms and privacy policy, and we read the incoming transfers of our own account to match them to your order.",
         "Resend: sending emails.",
         "Where enabled: Sentry for error monitoring, and Cloudflare Turnstile to check that sign-ups come from a person.",
+        `Microsoft Clarity: records how visits go (the pages opened, taps, scrolling and what the screen shows), so we can find what is broken or confusing. What you type in form fields, such as your email or password, is hidden in these recordings. If you are signed in, the recording is tied to a random account number, scrambled in your browser before it is sent; we don't send your name or email with it. Recordings are normally kept for 30 days, and some for up to 9 months. Clarity uses cookies, and Microsoft handles this data as described in its privacy statement (${MICROSOFT_PRIVACY_URL}).`,
         "Google: only if you choose “Continue with Google”. If you rate the app, your rating and comment are saved in our database and, as a backup, in a spreadsheet we control.",
         `YouTube (Google): only if you open the Video section. Its videos are played by YouTube's own player through YouTube API Services, so while a video plays YouTube and Google may collect data about your viewing, as described in the Google Privacy Policy (${GOOGLE_PRIVACY_URL}). We don't ask YouTube for any information about you, and SentenceStep does not keep a record of which videos you watch.`,
         "Your browser's push service: only if you turn on notifications.",
@@ -349,7 +351,7 @@ const PRIVACY_EN: LegalDocument = {
 
 const PRIVACY_AR: LegalDocument = {
   title: "سياسة الخصوصية",
-  updated: "آخر تحديث: 1 نوفمبر 2026",
+  updated: "آخر تحديث: 26 ديسمبر 2026",
   intro:
     "توضّح هذه الصفحة ما الذي تجمعه SentenceStep ولماذا ومن يساعدنا في تشغيلها. لا نبيع بياناتك ولا نشاركها مع المعلنين.",
   sections: [
@@ -385,6 +387,7 @@ const PRIVACY_AR: LegalDocument = {
         "Binance: فقط إذا دفعت عبر Binance Pay. Binance شركة مستقلة؛ يتم التحويل في تطبيقها وفق شروطها وسياسة الخصوصية الخاصة بها، ونقرأ التحويلات الواردة إلى حسابنا لنربطها بطلبك.",
         "Resend: إرسال رسائل البريد الإلكتروني.",
         "حيثما كانت مفعّلة: Sentry لمراقبة الأخطاء، وCloudflare Turnstile للتحقق من أن التسجيل يتم من شخص حقيقي.",
+        `Microsoft Clarity: تسجّل كيف تسير الزيارة (الصفحات المفتوحة والنقرات والتمرير وما يظهر على الشاشة)، لنعرف ما هو معطّل أو غير واضح. ما تكتبه في الحقول، مثل بريدك أو كلمة مرورك، مخفيّ في هذه التسجيلات. وإذا سجّلت الدخول يُربط التسجيل برقم حساب عشوائي يتحوّل في متصفحك إلى رمز غير مقروء قبل إرساله، ولا نرسل معه اسمك أو بريدك. تُحفظ التسجيلات عادةً 30 يومًا، وبعضها حتى 9 أشهر. تستخدم Clarity ملفات كوكي، وتتعامل Microsoft مع هذه البيانات كما يوضح بيان الخصوصية لديها (${MICROSOFT_PRIVACY_URL}).`,
         "Google: فقط إذا اخترت «المتابعة عبر Google». وإذا قيّمت التطبيق تُحفظ درجتك وملاحظتك في قاعدة بياناتنا، ونسخة احتياطية منها في جدول بيانات نملكه.",
         `YouTube (Google): فقط إذا فتحت قسم «فيديو». تُشغَّل مقاطعه بمشغّل YouTube نفسه عبر YouTube API Services، لذا قد تجمع YouTube وGoogle بيانات عن مشاهدتك أثناء تشغيل المقطع كما توضحها سياسة خصوصية Google (${GOOGLE_PRIVACY_URL}). لا نطلب من YouTube أي معلومات عنك، ولا تحتفظ SentenceStep بسجل للمقاطع التي تشاهدها.`,
         "خدمة الإشعارات في متصفحك: فقط إذا فعّلت الإشعارات.",
@@ -522,7 +525,7 @@ const TERMS_ES: LegalDocument = {
 
 const PRIVACY_ES: LegalDocument = {
   title: "Política de privacidad",
-  updated: "Última actualización: 7 de noviembre de 2026",
+  updated: "Última actualización: 26 de diciembre de 2026",
   intro:
     "Esta página explica qué recoge SentenceStep, por qué y quién nos ayuda a hacerlo funcionar. No vendemos tus datos ni los compartimos con anunciantes.",
   sections: [
@@ -558,6 +561,7 @@ const PRIVACY_ES: LegalDocument = {
         "Binance: solo si pagas con Binance Pay. Binance es una empresa independiente: la transferencia se hace en tu aplicación de Binance según los términos y la política de privacidad propios de Binance, y nosotros leemos las transferencias que llegan a nuestra propia cuenta para asociarlas a tu pedido.",
         "Resend: envío de correos.",
         "Cuando están activados: Sentry, para vigilar los errores, y Cloudflare Turnstile, para comprobar que los registros vienen de una persona.",
+        `Microsoft Clarity: graba cómo transcurren las visitas (las páginas abiertas, los toques, el desplazamiento y lo que muestra la pantalla) para que podamos encontrar lo que falla o no se entiende. Lo que escribes en los campos, como tu correo o tu contraseña, queda oculto en estas grabaciones. Si has iniciado sesión, la grabación se vincula a un número de cuenta aleatorio, que se convierte en un código ilegible en tu navegador antes de enviarse; no enviamos con ella tu nombre ni tu correo. Las grabaciones se conservan normalmente 30 días, y algunas hasta 9 meses. Clarity usa cookies, y Microsoft trata estos datos como se describe en su declaración de privacidad (${MICROSOFT_PRIVACY_URL}).`,
         "Google: solo si eliges continuar con Google. Si valoras la aplicación, tu valoración y tu comentario se guardan en nuestra base de datos y, como copia de seguridad, en una hoja de cálculo que controlamos nosotros.",
         `YouTube (Google): solo si abres la sección Vídeo. Sus vídeos se reproducen en el propio reproductor de YouTube mediante YouTube API Services, así que mientras se reproduce un vídeo YouTube y Google pueden recoger datos sobre lo que ves, como se describe en la Política de Privacidad de Google (${GOOGLE_PRIVACY_URL}). No pedimos a YouTube ninguna información sobre ti. SentenceStep solo registra qué vídeos suyos abres y terminas ahí y con qué precisión los escribiste, como el resto de tu aprendizaje.`,
         "El servicio de notificaciones de tu navegador: solo si activas las notificaciones.",

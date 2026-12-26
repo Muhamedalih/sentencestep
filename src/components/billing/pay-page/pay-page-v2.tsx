@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 
+import { ClarityPaymentDone } from "@/components/app/clarity-moments";
 import { PaymentStatusRefresh } from "@/components/billing/payment-status-refresh";
 import { ThirtyDayPlan } from "@/components/billing/thirty-day-plan";
 import { getAccessState } from "@/lib/billing/access";
@@ -152,31 +153,34 @@ export async function PayPageV2({
 
   if (paid) {
     return (
-      <PayPageFrame
-        header={header}
-        summary={<OrderSummary {...summary} />}
-        compact={<OrderSummaryCompact {...summary} />}
-        card={
-          <PaySuccessCard
-            s={s}
-            dir={dir}
-            locale={locale}
-            endDate={endDate}
-            email={maskEmail(email)}
-            orderNumber={orderNumber}
-            arrivedTemplate={isBinance ? b.timelineArrived : e.timelineArrived}
-            arrivedValue={isBinance ? `${amount} USDT` : amount}
-            createdAt={order.created_at}
-            paidAt={order.paid_at}
-            fulfilledAt={order.fulfilled_at}
-            continueHref={paid.afterPaymentPath ?? "/learn"}
-            continueLabel={s.continueLearning}
-            plan={paid.firstPayment ? <ThirtyDayPlan copy={t.premium} /> : null}
-          />
-        }
-        trustCard={null}
-        helpLine={null}
-      />
+      <>
+        <ClarityPaymentDone />
+        <PayPageFrame
+          header={header}
+          summary={<OrderSummary {...summary} />}
+          compact={<OrderSummaryCompact {...summary} />}
+          card={
+            <PaySuccessCard
+              s={s}
+              dir={dir}
+              locale={locale}
+              endDate={endDate}
+              email={maskEmail(email)}
+              orderNumber={orderNumber}
+              arrivedTemplate={isBinance ? b.timelineArrived : e.timelineArrived}
+              arrivedValue={isBinance ? `${amount} USDT` : amount}
+              createdAt={order.created_at}
+              paidAt={order.paid_at}
+              fulfilledAt={order.fulfilled_at}
+              continueHref={paid.afterPaymentPath ?? "/learn"}
+              continueLabel={s.continueLearning}
+              plan={paid.firstPayment ? <ThirtyDayPlan copy={t.premium} /> : null}
+            />
+          }
+          trustCard={null}
+          helpLine={null}
+        />
+      </>
     );
   }
 
