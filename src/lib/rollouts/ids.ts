@@ -64,7 +64,6 @@ export const ROLLOUT_IDS = [
   "germanTrack",
   "wordDrop",
   "upgradeModal",
-  "signupLanding",
   "germanZero",
   "homeWordsFirst",
   "premiumStrip",
@@ -153,7 +152,6 @@ export const ROLLOUT_IDS = [
   "guessEnvelope",
   "core1000",
   "flameFirst",
-  "welcomeV2",
   "wordsOneRoad",
   "wordsReview",
   "wordsFreeStart",
@@ -193,7 +191,6 @@ const VISITOR_ROLLOUTS: ReadonlySet<RolloutId> = new Set<RolloutId>([
   "openerSkip",
   "openerScenes",
   "firstVisit",
-  "welcomeV2",
 ]);
 
 export function rolloutAudience(id: RolloutId): RolloutAudience {

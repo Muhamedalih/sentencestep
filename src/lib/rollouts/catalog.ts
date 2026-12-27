@@ -508,7 +508,7 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     audience: "learner",
     title: "Video: a quiet wave while the speaker is silent",
     description:
-      "In a video lesson, when the next sentence is a second or more away (the speakers are silent, or only music plays), the sentence is hidden and a soft wave of thin bars plays in its place: calm at first, and rising a little as the speech comes close. At the exact moment the speaker starts the sentence the wave fades and the sentence appears, never before. A pause shorter than a second, a replay and every typing moment look exactly as before.",
+      "In a video lesson, when the next sentence is half a second or more away (the speakers are silent, or only music plays), the sentence is hidden and a soft wave of thin bars plays in its place: calm at first, and rising a little as the speech comes close. At the exact moment the speaker starts the sentence the wave fades and the sentence appears, never before. A pause shorter than half a second, a replay and every typing moment look exactly as before.",
     notes: [
       "The wave is a drawing, not a reading of the video's sound: the YouTube player does not let the page hear its audio. Its height follows how close the speech is, with a gentle natural wobble.",
       "Nothing is stored or sent: it is drawn in the learner's browser from the playhead time the page already reads, so there is no extra load.",
@@ -703,20 +703,6 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Only the arrangement changes: the same links, numbers, tabs and words. The banner reads the word-list titles (one cached read, admins only while this is closed) and the learner's word progress from the browser, as the Words page does.",
       "Needs the Home cards open as well (it rearranges that page). Closed by default, so only admins see it until it is opened to others on the Permissions page.",
-    ],
-  },
-  signupLanding: {
-    id: "signupLanding",
-    audience: "learner",
-    title: "After sign-up: straight into the next lesson",
-    description:
-      "A visitor who finishes the opening lesson and signs up from the first-run sign-up page (Google or email) lands directly on their next lesson, chosen by the same rule as Home, instead of on Home. Until now everyone landed on Home, and about 2 in 10 new accounts (21% over 13 days, 27% from Instagram, 18% from Google) did nothing in their first 24 hours (2026-11-25 read).",
-    notes: [
-      "Only the page they land on changes: sign-up, the account, the saved progress, the lesson itself and Home are untouched. Home is one tap away from the lesson as always.",
-      "The next lesson is worked out once, when the sign-up page opens (the lesson catalog only, no account read), and travels in the sign-in link's `next` parameter, which every sign-in already checks stays on our own site. If nothing is found the visitor lands on Home as before.",
-      "It does not run for a visitor who signs in to an account they already have, or who presses “Later”: both still go to Home.",
-      "To compare: USER_SIGNED_UP against the first LESSON_STARTED / STORY_STARTED of the same account within an hour, before and after it is opened.",
-      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
   wordDrop: {
@@ -1350,13 +1336,13 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
   translationDock: {
     id: "translationDock",
     audience: "learner",
-    title: "Passages and Series: the translation under the text and a listen button at the bottom",
+    title: "Passages and Series: the translation bar at the bottom",
     description:
-      "With the translation on, the Arabic no longer sits in a column beside the text (laptop) or as a whole paragraph after it (phone): the part is split into short chunks (a narration paragraph or one character's lines), each with its Arabic right under it behind a thin line in the speaker's colour, and the chunk being read is lit while the others fade a little. A graphite listen button (a blue play / pause disc and a sound wave that moves while the voice speaks) stays at the bottom middle of the screen, translation on or off, and the big «Listen» button beside the part title is gone. The page follows the voice: a sentence reaching the button is brought to about a third of the way down. When «Check yourself» comes on screen the floating button steps aside and a small round listen button beside «Check yourself» takes over. Approved mock-ups: reports/passage-inline-translation-wave-2026-12-14.html, reports/passage-wave-colour-and-end-2026-12-14.html.",
+      "With the translation on, the Arabic no longer sits in a column beside the text (laptop) or as a whole paragraph under it (phone). The text stays one clean paragraph, and the translation of the sentence being read, or the one tapped, shows in a bar at the bottom of the screen, with one of the episode's words and its meaning. The bar's «Full translation» button shows the whole part chunk by chunk (a paragraph or one character's lines, its Arabic right under it), and «Translation bar» brings the bar back. While a question is open the bar steps aside for the question card. Approved mock-up: reports/passage-translation-hybrid-2026-12-14.html.",
     notes: [
-      "Phones and laptops; the text is one centred column on both. The Shift replay hint stays on laptops and tablets.",
-      "No read or request is added: the episode's own words are marked in the text from the word list already loaded with it.",
-      "The listen button shows only where the part has audio, and steps aside for a question, the exam, the finish and listen-only.",
+      "Phones and laptops; on a phone the bar shows the Arabic only (the English is lit in the text), on a laptop the English too, and the Shift hint moves into the bar.",
+      "No read or request is added: the words are the episode's own word list, already loaded with the text.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
   streakFlame: {
@@ -2048,19 +2034,6 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "The level goes to profiles.starting_level as before (1 to 3 are Beginner, 4 Intermediate, 5 Advanced), the three answers stay in the browser for the words test, and the reminder is kept there until there is an account.",
       "What changed after it, against the two weeks before: /admin/first-visit.",
       "Approved mock-up: reports/one-journey-2026-12-22/index.html, with the story cut to two sentences.",
-    ],
-  },
-  welcomeV2: {
-    id: "welcomeV2",
-    audience: "visitor",
-    title: "New start page «فحمي هادئ» (soft charcoal, Google button, typed opener)",
-    description:
-      "A first-time visitor's start page and the steps after it (what to learn, language, level, tips, the first-lesson card) sit on a soft charcoal (#16171B) instead of pure black, and the sign-in and sign-up pages too. The start page has «Start the first lesson» with a «Continue with Google» button right beside it (one tap signs a visitor in or makes their account), and a lesson card that types the intro lesson's five sentences one after another, each with its translation; tapping the card lets the visitor type them. Buttons and choices press down like the words path's buttons. The level step shows a real sentence for each level.",
-    notes: [
-      "Admins only: nobody is given it; try it yourself by opening the home page signed out with ?welcome=v2 (and ?welcome=old to go back). The choice is kept in this browser.",
-      "A share of visitors: that percentage of NEW visitors get it, picked at random once and kept.",
-      "Approved mock-up: reports/welcome-mockup-2026-12-20/v3.html (direction «فحمي هادئ»).",
-      "Inside Facebook's and Instagram's browsers the Google button opens the sign-up page instead, where the open in browser strip takes over (Google refuses those browsers).",
     ],
   },
   seriesLook: {

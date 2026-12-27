@@ -156,15 +156,7 @@ export async function run(args) {
     await page.waitForSelector(link, { timeout: 120000 }).catch(() => {
       throw new Error(`the library does not list ${id} (is the section on? the page is ${page.url()})`);
     });
-    // The library's shelves are horizontal rows: a card past the edge of its row is not clickable until scrolled to.
-    // The page may also hold a hidden copy of the link (zero size), so the visible one is the one clicked.
-    const clicked = await page.$$eval(link, (els) => {
-      const el = els.find((e) => e.getClientRects().length > 0) || els[0];
-      el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
-      el.click();
-      return els.length;
-    });
-    if (!clicked) throw new Error(`the library does not list ${id}`);
+    await page.click(link);
     await page.waitForSelector('iframe[src*="youtube"]', { timeout: 240000 });
     const frame = () => page.frames().find((f) => /youtube(-nocookie)?\.com\/embed\//.test(f.url()));
     for (let i = 0; i < 100 && !frame(); i++) await sleep(300);
@@ -265,7 +257,7 @@ export async function run(args) {
         if (adMs > 0) row.flags.push(`an ad played for ${(adMs / 1000).toFixed(0)} s (waited out)`);
       } else {
         for (let k = 0; k < 40 && !finished; k++) {
-          finished = (await page.evaluate(() => document.body.innerText)).match(/أنهيت الفيديو|دقة الكتابة|الفيديو التالي/) !== null;
+          finished = (await page.evaluate(() => document.body.innerText)).includes("أنهيت الفيديو");
           if (!finished) await sleep(250);
         }
       }

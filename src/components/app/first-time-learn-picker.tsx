@@ -10,7 +10,6 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { finishLearnStep, useLearnStepDone } from "@/lib/learn-choice";
 import type { TargetLanguage } from "@/lib/learn-language";
 import { cn } from "@/lib/utils";
-import { useWelcomeV2 } from "@/lib/welcome-v2/browser";
 
 const OPTIONS: readonly {
   language: TargetLanguage;
@@ -41,7 +40,6 @@ const OPTIONS: readonly {
  * language step follows at once.
  */
 export function FirstTimeLearnPicker() {
-  const welcomeV2 = useWelcomeV2();
   const { introContinued } = useGetStartedStep();
   const done = useLearnStepDone();
   // A visitor reading Spanish sees the step in Spanish; everyone else keeps the English and Arabic one.
@@ -95,17 +93,10 @@ export function FirstTimeLearnPicker() {
 
   if (!active) return null;
   // Until the server has answered, a plain cover keeps the page under the flow from showing for a moment.
-  if (open !== true)
-    return (
-      <div
-        data-welcome-v2={welcomeV2 ? "" : undefined}
-        className="bg-background fixed inset-0 z-100"
-      />
-    );
+  if (open !== true) return <div className="bg-background fixed inset-0 z-100" />;
 
   return (
     <div
-      data-welcome-v2={welcomeV2 ? "" : undefined}
       className="bg-background fixed inset-0 z-100 flex flex-col p-6 max-md:overflow-y-auto max-md:overscroll-contain"
       role="dialog"
       aria-modal="true"
@@ -139,10 +130,9 @@ export function FirstTimeLearnPicker() {
                 type="button"
                 disabled={busy}
                 onClick={() => choose(option.language)}
-                whileHover={welcomeV2 ? undefined : { scale: 1.04 }}
-                whileTap={welcomeV2 ? undefined : { scale: 0.98 }}
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.98 }}
                 transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                data-wv2-press={welcomeV2 ? "" : undefined}
                 className="border-border bg-card hover:border-primary hover:shadow-primary/10 focus-visible:ring-ring focus-visible:ring-offset-background relative flex flex-col items-center gap-3 rounded-2xl border px-6 py-8 transition-colors outline-none hover:shadow-lg focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-70"
               >
                 {option.isNew && (

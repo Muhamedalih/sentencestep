@@ -36,8 +36,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { useKeySoundMuted } from "@/hooks/use-key-sound-muted";
 import { useSpeech } from "@/hooks/use-speech";
 import { useTypingEngine } from "@/hooks/use-typing-engine";
-import { trackVideoAction } from "@/lib/analytics/track-actions";
-import { isMistakeWorthTracking, normalizeMistakeWord } from "@/lib/mistakes/normalize";
+import { isWordWorthSaving, normalizeMistakeWord } from "@/lib/mistakes/normalize";
 import { solveFitZoom } from "@/lib/today/fit-zoom";
 import { getCurrentWordIndex, locateWordAtCharIndex } from "@/lib/typing";
 import { cn } from "@/lib/utils";
@@ -331,12 +330,8 @@ export function VideoSession({
     mistakeSentences: new Set<number>(),
   });
 
-  // Analytics: the video was opened (VIDEO_STARTED), once per video shown; a reload counts again.
-  const reportedOpen = useRef<string | null>(null);
+  // The library's «Continue» card (permission videoLevelLibrary) picks the last video opened here.
   useEffect(() => {
-    if (reportedOpen.current === lesson.id) return;
-    reportedOpen.current = lesson.id;
-    trackVideoAction({ event: "started", videoId: lesson.id }).catch(() => undefined);
     rememberOpenedVideo(lesson.id);
   }, [lesson.id]);
 
@@ -1599,7 +1594,7 @@ export function VideoSession({
                     className={cn(
                       "transition-opacity",
                       quiet
-                        ? "pointer-events-none opacity-0 duration-300 select-none"
+                        ? "pointer-events-none opacity-0 duration-200 select-none"
                         : "opacity-100 duration-150",
                     )}
                     aria-hidden={quiet || undefined}
@@ -1785,7 +1780,7 @@ export function VideoSession({
                     <div
                       className={cn(
                         "pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 transition-opacity",
-                        quiet ? "opacity-100 duration-500" : "opacity-0 duration-150",
+                        quiet ? "opacity-100 duration-200" : "opacity-0 duration-150",
                       )}
                       aria-hidden="true"
                     >
@@ -2185,7 +2180,7 @@ function SentenceTyper({
   useEffect(() => {
     if (errorIndex === null) return;
     const located = locateWordAtCharIndex(sentence.en, errorIndex);
-    if (located && isMistakeWorthTracking(located.word)) {
+    if (located && isWordWorthSaving(located.word)) {
       const word = normalizeMistakeWord(located.word);
       onMistakeWord(word, meaningInSentence(sentence, word));
     }
@@ -2195,7 +2190,9 @@ function SentenceTyper({
     () => sentence.wordTranslations.map((word) => ({ en: word.en, text: word.ar })),
     [sentence.wordTranslations],
   );
-  const current = glosses[getCurrentWordIndex(sentence.en, engine.typed.length)];
+  const wordIndex = getCurrentWordIndex(sentence.en, engine.typed.length);
+  const current = glosses[wordIndex];
+
   const label = current
     ? {
         en: hideWords ? "•".repeat(Math.min(current.en.length, 8)) : current.en,
@@ -2351,17 +2348,6 @@ function Finish({
 }) {
   const { locale } = useLocale();
   const strings = videoStrings(locale);
-  // Analytics: this finish screen was reached (VIDEO_FINISHED), every time, a repeat too.
-  const reportedFinish = useRef(false);
-  useEffect(() => {
-    if (reportedFinish.current) return;
-    reportedFinish.current = true;
-    trackVideoAction({
-      event: "finished",
-      videoId: lesson.id,
-      accuracy: summary.accuracy / 100,
-    }).catch(() => undefined);
-  }, [lesson.id, summary.accuracy]);
   // Permission glowFinish: «لحظة التوهّج», the one finish page of every section. The target words
   // are the words mistyped here (with their meaning), else the longest words of the video.
   if (glowFinish) {

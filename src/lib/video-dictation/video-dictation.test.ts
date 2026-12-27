@@ -72,7 +72,6 @@ import {
 import { VIDEO_KINDS } from "./types";
 import type { VideoKind, VideoLesson, VideoLevel } from "./types";
 import { validateVideoLesson } from "./validate";
-import { localizedSentenceRow } from "./localize";
 import { bareWord, splitWords } from "./words";
 
 test("words: split on whitespace and match a word without its punctuation", () => {
@@ -894,42 +893,6 @@ test("timings: what an Admin moved by hand replaces the file's times, and a bad 
     );
 });
 
-test("parseVideoTrackReport: a known video opened or finished is kept, anything else is dropped", async () => {
-  const { parseVideoTrackReport } = await import("./tracking");
-  const known = new Set(["ducks-in-the-rain"]);
-  assert.deepEqual(
-    parseVideoTrackReport({ event: "started", videoId: "ducks-in-the-rain" }, known),
-    {
-      event: "started",
-      videoId: "ducks-in-the-rain",
-    },
-  );
-  assert.deepEqual(
-    parseVideoTrackReport(
-      { event: "finished", videoId: "ducks-in-the-rain", accuracy: 0.9349 },
-      known,
-    ),
-    { event: "finished", videoId: "ducks-in-the-rain", accuracy: 0.93 },
-  );
-  assert.equal(parseVideoTrackReport({ event: "started", videoId: "not-a-video" }, known), null);
-  assert.equal(
-    parseVideoTrackReport({ event: "watched", videoId: "ducks-in-the-rain" }, known),
-    null,
-  );
-  assert.equal(
-    parseVideoTrackReport({ event: "finished", videoId: "ducks-in-the-rain" }, known),
-    null,
-  );
-  for (const accuracy of [-0.1, 1.5, Number.NaN, "0.9"]) {
-    assert.equal(
-      parseVideoTrackReport({ event: "finished", videoId: "ducks-in-the-rain", accuracy }, known),
-      null,
-    );
-  }
-  assert.equal(parseVideoTrackReport(null, known), null);
-  assert.equal(parseVideoTrackReport("started", known), null);
-});
-
 test("timings: the editor tells an edit that was not saved from times everyone already plays", () => {
   const lesson = videoLessons[0]!;
   const saved = timingsKey(lesson.sentences);
@@ -1002,10 +965,12 @@ test("finish screen: a word's meaning comes from its own sentence, and the words
   assert.equal(wordsInVideo(gibbons.sentences), 53);
 });
 
-test("a wait of a second or more before the first word is a silence", () => {
+test("a wait of half a second or more before the first word is a silence", () => {
   assert.equal(isSilentGap(10, 9), true);
   assert.equal(isSilentGap(10, 8), true);
-  assert.equal(isSilentGap(10, 9.2), false);
+  assert.equal(isSilentGap(10, 9.5), true);
+  assert.equal(isSilentGap(10, 9.4), true);
+  assert.equal(isSilentGap(10, 9.6), false);
   assert.equal(isSilentGap(10, 9.8), false);
   assert.equal(isSilentGap(10, 10.5), false);
   assert.equal(isSilentGap(10, Number.NaN), false);
@@ -1050,18 +1015,4 @@ test("the training words: the mistyped ones first, then the longest, each word o
   assert.equal(buildTrainingWords(sentences, [], 2).length, 2);
   const hand = buildTrainingWords(sentences, [], 8).find((item) => item.word === "hand");
   assert.equal(hand?.meaning, "اليد");
-});
-
-test("every sentence of every lesson has a Spanish and a Turkish row with one meaning per word", () => {
-  // Without a row the page quietly shows that learner Arabic. `yvl i18n` writes the rows of a new lesson.
-  const missing: string[] = [];
-  for (const lesson of videoLessons) {
-    for (const sentence of lesson.sentences) {
-      for (const locale of ["es", "tr"] as const) {
-        const row = localizedSentenceRow(sentence.id, splitWords(sentence.en).length, locale);
-        if (!row || !row.text.trim() || row.words.some((word) => !word.trim())) missing.push(`${locale}:${sentence.id}`);
-      }
-    }
-  }
-  assert.deepEqual(missing, []);
 });

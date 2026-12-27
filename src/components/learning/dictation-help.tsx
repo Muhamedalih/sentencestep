@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Ban, CircleHelp, Flag, Lightbulb, Star } from "lucide-react";
 
+import { useFittedBar } from "@/components/learning/use-fitted-bar";
 import { cn } from "@/lib/utils";
 import { calmSpring } from "@/lib/motion/calm-spring";
 
@@ -122,6 +123,14 @@ export function DictationHelp({
   const reduced = useReducedMotion() ?? false;
   const starsRef = useRef<HTMLSpanElement>(null);
   const bulbRef = useRef<HTMLSpanElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const showWordRef = useRef<HTMLButtonElement>(null);
+  useFittedBar(
+    barRef,
+    showWordRef,
+    tidy,
+    [showWordLabel, giveUpLabel, costRecorded, noStarsLabel, maxStars, showStakes].join("|"),
+  );
   const [ghost, setGhost] = useState(false);
   const [flying, setFlying] = useState(false);
   // Which pip is in the air: the star count may change while it flies (a screen that acts on press), so the pip is not read off it.
@@ -327,6 +336,8 @@ export function DictationHelp({
             aria-hidden={costs}
             className={cn(
               "col-start-1 row-start-1 inline-flex items-center justify-center",
+              tidy &&
+                "max-sm:group-data-[tight]/bar:w-min max-sm:group-data-[tight]/bar:text-center max-sm:group-data-[tight]/bar:text-[11px] max-sm:group-data-[tight]/bar:leading-[13px] max-sm:group-data-[tight]/bar:whitespace-normal",
               costs && "invisible",
             )}
           >
@@ -343,6 +354,7 @@ export function DictationHelp({
 
   return (
     <motion.div
+      ref={barRef}
       role="group"
       data-gold=""
       aria-label={prompt}
@@ -351,7 +363,7 @@ export function DictationHelp({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={calmSpring({ type: "spring", stiffness: 380, damping: 26, mass: 0.8 })}
       className={cn(
-        "inline-flex w-full max-w-full flex-wrap items-center justify-center gap-1.5 rounded-2xl border p-1.5 sm:w-auto sm:flex-nowrap [html[data-keyboard]_&]:min-[360px]:flex-nowrap",
+        "group/bar inline-flex w-full max-w-full flex-wrap items-center justify-center gap-1.5 rounded-2xl border p-1.5 sm:w-auto sm:flex-nowrap [html[data-keyboard]_&]:min-[360px]:flex-nowrap",
         quiet
           ? "border-border/50 bg-transparent"
           : "border-border/70 bg-card/90 shadow-lg shadow-black/10 backdrop-blur-sm",
@@ -433,9 +445,16 @@ export function DictationHelp({
                       duration: outOfStars && !reduced ? 0.5 : 0.2,
                       delay: outOfStars ? 0.3 : 0,
                     }}
-                    className="bg-danger/10 text-danger pointer-events-none col-start-1 row-start-1 inline-flex items-center justify-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap"
+                    className={cn(
+                      "bg-danger/10 text-danger pointer-events-none col-start-1 row-start-1 inline-flex items-center justify-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap",
+                      tidy &&
+                        "max-sm:group-data-[tight]/bar:w-min max-sm:group-data-[tight]/bar:justify-self-center max-sm:group-data-[tight]/bar:rounded-lg max-sm:group-data-[tight]/bar:px-1 max-sm:group-data-[tight]/bar:text-center max-sm:group-data-[tight]/bar:text-[11px] max-sm:group-data-[tight]/bar:leading-[13px] max-sm:group-data-[tight]/bar:whitespace-normal",
+                    )}
                   >
-                    <Ban className="size-3" aria-hidden="true" />
+                    <Ban
+                      className={cn("size-3", tidy && "max-sm:group-data-[tight]/bar:hidden")}
+                      aria-hidden="true"
+                    />
                     {noStarsLabel}
                   </motion.span>
                 )}
@@ -458,6 +477,7 @@ export function DictationHelp({
       )}
       {onShowWord && (
         <HelpAction
+          buttonRef={showWordRef}
           onClick={showWord}
           title={
             showStakes ? (hintClosed && noStarsTitle ? noStarsTitle : showWordTitle) : undefined
@@ -480,7 +500,14 @@ export function DictationHelp({
           }
           ripple={litKey}
         >
-          {showWordLabel}
+          <span
+            className={cn(
+              tidy &&
+                "max-sm:group-data-[tight]/bar:leading-4 max-sm:group-data-[tight]/bar:text-balance max-sm:group-data-[tight]/bar:whitespace-normal",
+            )}
+          >
+            {showWordLabel}
+          </span>
           {price}
         </HelpAction>
       )}
@@ -492,7 +519,16 @@ export function DictationHelp({
           keepFocus={keepFocus}
           tone="quiet"
           tidy={tidy}
-          icon={<Flag className="size-4" aria-hidden="true" />}
+          icon={
+            <Flag
+              className={cn(
+                "size-4",
+                tidy &&
+                  "max-sm:group-data-[tight=2]/bar:hidden max-sm:group-data-[tight=3]/bar:hidden",
+              )}
+              aria-hidden="true"
+            />
+          }
         >
           {giveUpLabel}
         </HelpAction>
@@ -571,6 +607,7 @@ function HelpAction({
   ripple = 0,
   onRisk,
   tidy = false,
+  buttonRef,
   children,
 }: {
   onClick: () => void;
@@ -585,11 +622,13 @@ function HelpAction({
   onRisk?: (risk: boolean) => void;
   /** Phone, tidy bar: Show the word is filled, Give up outlined, both clearly buttons. */
   tidy?: boolean;
+  buttonRef?: Ref<HTMLButtonElement>;
   children: ReactNode;
 }) {
   const reduced = useReducedMotion() ?? false;
   return (
     <motion.button
+      ref={buttonRef}
       type="button"
       onClick={onClick}
       onMouseDown={keepFocus ? (event) => event.preventDefault() : undefined}
@@ -611,6 +650,8 @@ function HelpAction({
           : "text-muted-foreground hover:bg-muted hover:text-foreground",
         tidy &&
           "max-sm:h-11 max-sm:gap-1 max-sm:px-2.5 max-sm:text-[13px] max-sm:[html[data-keyboard]_&]:gap-1 max-sm:[html[data-keyboard]_&]:px-2.5",
+        tidy &&
+          "max-sm:group-data-[tight=2]/bar:px-1.5! max-sm:group-data-[tight=3]/bar:px-1! max-sm:group-data-[tight=3]/bar:text-xs!",
         tidy &&
           (tone === "helpful"
             ? "max-sm:bg-[var(--lesson-primary)] max-sm:text-[var(--brand-foreground)] max-sm:ring-0 max-sm:hover:text-[var(--brand-foreground)]"

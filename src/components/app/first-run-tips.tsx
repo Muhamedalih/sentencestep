@@ -19,7 +19,6 @@ import { useLearnChoice } from "@/lib/learn-choice";
 import { GERMAN_LETTERS_PATH } from "@/lib/german-letters";
 import { useGermanLettersDone, useGermanZeroPick } from "@/lib/german-letters-state";
 import { difficultyForStartingLevel, openingLessonIdFor } from "@/lib/progress/starting-level";
-import { useWelcomeV2 } from "@/lib/welcome-v2/browser";
 
 const TIPS = [
   { icon: Keyboard, title: "tip1Title", body: "tip1Body" },
@@ -41,7 +40,6 @@ const TIPS = [
  * would otherwise open for a moment.
  */
 export function FirstRunTips() {
-  const welcomeV2 = useWelcomeV2();
   const { locale, t } = useLocale();
   const { isLoaded, completions, startingLevel } = useProgress();
   const { pendingDifficulty, tutorialStepDone, setTutorialStepDone, firstRunVariant } =
@@ -73,10 +71,7 @@ export function FirstRunTips() {
 
   if (isNavigating && isMarketingHomePath(pathname)) {
     return (
-      <div
-        data-welcome-v2={welcomeV2 ? "" : undefined}
-        className="bg-background fixed inset-0 z-100 flex items-center justify-center"
-      >
+      <div className="bg-background fixed inset-0 z-100 flex items-center justify-center">
         <LockBodyScroll />
         <Loader2 className="text-muted-foreground size-8 animate-spin" aria-hidden="true" />
       </div>
@@ -97,7 +92,6 @@ export function FirstRunTips() {
 
   return (
     <div
-      data-welcome-v2={welcomeV2 ? "" : undefined}
       className="bg-background fixed inset-0 z-100 flex flex-col p-6 max-md:overflow-y-auto max-md:overscroll-contain"
       role="dialog"
       aria-modal="true"

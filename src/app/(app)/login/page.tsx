@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import { LoginForm } from "@/components/auth/login-form";
 import { NotConfiguredNotice } from "@/components/auth/not-configured-notice";
-import { WelcomeV2Page } from "@/components/auth/welcome-v2-page";
 import { Logo } from "@/components/layout/logo";
 import { getDictionary, fallbackDictionary } from "@/lib/i18n/dictionary";
 import { getLocale } from "@/lib/i18n/get-locale";
@@ -27,7 +26,6 @@ export default async function LoginPage({
 
   return (
     <div className="mx-auto flex min-h-svh max-w-lg flex-col justify-center px-6 py-16">
-      <WelcomeV2Page />
       <Link
         href="/"
         className="mb-8 inline-flex min-h-11 items-center self-start"

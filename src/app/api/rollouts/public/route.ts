@@ -15,7 +15,6 @@ export async function GET() {
   return NextResponse.json(
     {
       shortFirstRun: { share: visitorShare(config.shortFirstRun) },
-      welcomeV2: { share: visitorShare(config.welcomeV2) },
       firstVisit: { share: visitorShare(config.firstVisit) },
     },
     {
