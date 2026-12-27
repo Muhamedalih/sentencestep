@@ -20,12 +20,12 @@ export interface WordsHubStrings {
 }
 
 const AR: WordsHubStrings = {
-  title: "الكلمات",
+  title: "المفردات",
   tabGroups: "المجموعات",
   tabCore: "الأساسية",
   tabMap: "الخريطة",
   wordsCount: (n) => `${n} كلمة`,
-  tabsLabel: "أقسام الكلمات",
+  tabsLabel: "أقسام المفردات",
 };
 
 const EN: WordsHubStrings = {

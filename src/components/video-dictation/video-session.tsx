@@ -37,7 +37,7 @@ import { useKeySoundMuted } from "@/hooks/use-key-sound-muted";
 import { useSpeech } from "@/hooks/use-speech";
 import { useTypingEngine } from "@/hooks/use-typing-engine";
 import { trackVideoAction } from "@/lib/analytics/track-actions";
-import { isMistakeWorthTracking, normalizeMistakeWord } from "@/lib/mistakes/normalize";
+import { isWordWorthSaving, normalizeMistakeWord } from "@/lib/mistakes/normalize";
 import { solveFitZoom } from "@/lib/today/fit-zoom";
 import { getCurrentWordIndex, locateWordAtCharIndex } from "@/lib/typing";
 import { cn } from "@/lib/utils";
@@ -1599,7 +1599,7 @@ export function VideoSession({
                     className={cn(
                       "transition-opacity",
                       quiet
-                        ? "pointer-events-none opacity-0 duration-300 select-none"
+                        ? "pointer-events-none opacity-0 duration-200 select-none"
                         : "opacity-100 duration-150",
                     )}
                     aria-hidden={quiet || undefined}
@@ -1785,7 +1785,7 @@ export function VideoSession({
                     <div
                       className={cn(
                         "pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 transition-opacity",
-                        quiet ? "opacity-100 duration-500" : "opacity-0 duration-150",
+                        quiet ? "opacity-100 duration-200" : "opacity-0 duration-150",
                       )}
                       aria-hidden="true"
                     >
@@ -2185,7 +2185,7 @@ function SentenceTyper({
   useEffect(() => {
     if (errorIndex === null) return;
     const located = locateWordAtCharIndex(sentence.en, errorIndex);
-    if (located && isMistakeWorthTracking(located.word)) {
+    if (located && isWordWorthSaving(located.word)) {
       const word = normalizeMistakeWord(located.word);
       onMistakeWord(word, meaningInSentence(sentence, word));
     }
