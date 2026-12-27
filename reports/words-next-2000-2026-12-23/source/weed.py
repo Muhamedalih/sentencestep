@@ -9,7 +9,7 @@ import json, os, re, sys
 root = sys.argv[1]
 # Heard as a word that sounds the same, or as the same word in two: right.
 SAME = set("""altogether accompany adore appoint archaeologist bury cite desert enforce gentleman kneel mail owe roam
-seize sew site steal tale tend tumor infect""".split())
+seize sew site steal tale tend tumor infect clause coarse dissent feat oversee rustle taut prospective""".split())
 plain = lambda text: re.sub(r"[^a-z]", "", text.lower())
 
 for voice in "fm":
