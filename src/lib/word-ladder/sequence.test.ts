@@ -53,7 +53,9 @@ test("a word is scrambled only when it is plain letters, three to fourteen, not 
   assert.equal(canScramble("it"), false);
   assert.equal(canScramble("aaa"), false);
   assert.equal(canScramble("well-known"), false);
-  assert.equal(canScramble("Aunt"), false);
+  assert.equal(canScramble("Tante"), true, "a German noun's capital is only its first letter");
+  assert.equal(canScramble("AUNT"), false);
+  assert.equal(canScramble("Aaa"), false);
   assert.equal(canScramble("a".repeat(15)), false);
 });
 
