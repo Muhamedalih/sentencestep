@@ -90,7 +90,7 @@ const PINNED = new Set(
     "contest survey object tear row combine permit suspect protest transport entrance estimate decrease " +
     "desert attribute delegate import export transfer implement ally conflict rebel intimate insult " +
     "compliment wound digest addict convert elaborate advocate torment convict conserve articulate " +
-    "subordinate relapse discard legitimate overthrow discourse"
+    "subordinate relapse discard legitimate overthrow discourse flee"
   ).split(" "),
 );
 
