@@ -1,6 +1,7 @@
 "use client";
 
 import { SharedInput } from "@/components/learning/shared-input";
+import { useLongSentence } from "@/components/lesson-look/long-sentence";
 import { motion } from "framer-motion";
 import {
   useEffect,
@@ -92,6 +93,8 @@ interface DictationTextProps {
   after?: ReactNode;
   /** Permission lessonLook: the word the voice is saying (its place among the words). Its blank lines light up; a hidden letter never shows. */
   spokenWord?: number | null;
+  /** Permission lessonLook: the sentence, whose lines then break and stand as in the typing view. */
+  steadyText?: string;
 }
 
 interface CursorBarRect {
@@ -267,8 +270,15 @@ export function DictationText({
   wordClassName,
   after,
   spokenWord = null,
+  steadyText,
 }: DictationTextProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const long = useLongSentence(
+    containerRef,
+    steadyText !== undefined,
+    steadyText ?? "",
+    "data-dictation-word",
+  );
 
   // Delays apply to the arrival animation only: once it is over, a blank that
   // comes back (backspace) or a letter that is typed responds at once.
@@ -302,6 +312,7 @@ export function DictationText({
     >
       <div
         aria-hidden={words ? undefined : true}
+        data-long={long ? "" : undefined}
         dir="ltr"
         style={textStyle}
         className={cn("leading-tight font-semibold tracking-wide sm:leading-snug", textClassName)}
@@ -364,6 +375,13 @@ export function DictationText({
               key={tokenIndex}
               data-dictation-word=""
               data-spoken={spokenWord === place ? "" : undefined}
+              data-current-word={
+                steadyText !== undefined &&
+                !finished &&
+                token.cells.some((cell) => cell.kind === "slot" && cell.word === view.cursor?.word)
+                  ? "true"
+                  : undefined
+              }
               role={tappable ? "button" : undefined}
               // Tapped with the mouse or a finger only: keyboard users stay in
               // the answer (Shift already replays the whole sentence).

@@ -6,14 +6,14 @@
 .group {
   --lesson-underline: var(--pv-spark);
 }
-.words {
+.words,
+.blanks {
   --gap: 24px;
   --meaning-size: 16px;
   --meaning-line: 24px;
   --meaning-drop: 4px;
   --meaning-weight: 650;
   --meaning-ink: #cfd3dc;
-  --lesson-letter-wrong: #fff;
   position: relative;
   isolation: isolate;
   font-family: var(--font-quote), Georgia, serif;
@@ -21,18 +21,17 @@
   letter-spacing: -0.005em;
   line-height: 46px;
 }
+.words {
+  --lesson-letter-wrong: #fff;
+}
 :global(html:not(.dark)) .words {
   --meaning-ink: var(--pv-sub);
   --lesson-letter-wrong: #6d100e;
 }
-/* Dictation's blanks: the same letters and size, with no meaning over them */
-.blanks {
-  font-family: var(--font-quote), Georgia, serif;
-  font-size: 32px;
-  letter-spacing: -0.005em;
-  line-height: 46px;
-}
-.words[data-meanings] [data-word] {
+/* Dictation's blanks (.blanks) have no meaning over them, and keep its room: the sentence has one place, typed,
+   dictated or asked about. */
+.words[data-meanings] [data-word],
+.blanks [data-dictation-word] {
   margin-top: var(--gap);
 }
 .meaning {
@@ -53,6 +52,13 @@
 .meaning[data-on] {
   opacity: 1;
   transform: translate(calc(-50% + var(--shift, 0px)), 0);
+}
+/* a phone's long sentence in Dictation: no meaning ever stands over its blanks, so its lines close up and the
+   result fits under them */
+@media (max-width: 767.98px) {
+  .blanks[data-long] {
+    --gap: 4px;
+  }
 }
 /* a tapped word's own bubble stands in the same place */
 .words [data-open-word] .meaning {
@@ -211,6 +217,146 @@
 .translation[data-closed] {
   color: var(--pv-ink);
 }
+/* The translation's line is also where Dictation says what to do and where a question starts: they share its room. */
+.line {
+  display: grid;
+}
+.line > * {
+  min-width: 0;
+  grid-area: 1 / 1;
+}
+.translation[data-unseen] {
+  visibility: hidden;
+  transition: none;
+}
+.listen {
+  margin-top: 16px;
+  color: var(--pv-sub);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 30px;
+  user-select: none;
+}
+
+/* ── Dictation's one row under it: the hint, the help bar, then the result ── */
+.under > div {
+  padding-top: 8px;
+}
+@media (max-width: 767.98px) {
+  /* the tallest of the three, kept from the start */
+  .under > div {
+    height: 70px;
+  }
+  /* under a sentence longer than the page they hold to its foot */
+  .under[data-look-held] {
+    position: sticky;
+    z-index: 2;
+    bottom: 0;
+    background: var(--background);
+  }
+}
+.hint {
+  color: var(--pv-dim);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+  user-select: none;
+}
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+}
+.act,
+.foot {
+  display: flex;
+  gap: 10px;
+}
+.go,
+.redo {
+  height: 48px;
+  border-radius: 15px;
+}
+.redo {
+  padding: 0 14px;
+}
+/* a phone's buttons, in the tools' row: the way on at the right, under the thumb */
+.foot {
+  min-width: 0;
+  flex: 1;
+  flex-direction: row-reverse;
+  gap: 8px;
+}
+.foot .go {
+  min-width: 0;
+  height: 46px;
+  flex: 1;
+  border-radius: 23px;
+}
+.foot .redo {
+  height: 46px;
+  flex: none;
+  border-radius: 23px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.again {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pv-sf);
+  color: var(--pv-ink);
+}
+.again:focus-visible {
+  outline: 2px solid var(--pv-gr);
+  outline-offset: 2px;
+}
+.verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  color: var(--pv-sub);
+  font-size: 14px;
+  font-weight: 500;
+}
+@media (max-width: 767.98px) {
+  /* the praise, the stars and the count of sentences without help fit one line of a small phone */
+  .verdict {
+    gap: 6px 8px;
+    font-size: 13.5px;
+  }
+  .verdict [role="status"] {
+    gap: 5px;
+    padding: 2px 9px 2px 7px;
+    font-size: 12.5px;
+  }
+  .verdict [role="status"] b {
+    font-size: 14px;
+  }
+}
+.verdict [data-tone="good"] {
+  color: var(--pv-okt);
+}
+.verdict [data-tone="bad"] {
+  color: #fc5855;
+}
+:global(html:not(.dark)) .verdict [data-tone="bad"] {
+  color: #b9322f;
+}
+/* the count of sentences without help stands in its corner, not above the sentence */
+.corner {
+  position: absolute;
+  z-index: 2;
+  top: -16px;
+  right: 0;
+  margin: 0;
+}
+
 .ask {
   margin-top: 20px;
   animation: ask 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -310,7 +456,8 @@
   display: none;
 }
 @media (min-width: 768px) {
-  .words {
+  .words,
+  .blanks {
     --gap: 46px;
     --meaning-size: 27px;
     --meaning-line: 36px;
@@ -324,13 +471,20 @@
     line-height: 1.375;
   }
   /* three lines or more: the meanings come closer, so the sentence stays on one screen */
-  .words[data-long] {
+  .words[data-long],
+  .blanks[data-long] {
     --gap: 34px;
     --meaning-size: 23px;
     --meaning-line: 30px;
   }
   .group[data-tight] .words {
     --gap: 18px;
+  }
+  /* nor is there a meaning over Dictation's blanks: on a low window a long sentence's lines close up */
+  @media (max-height: 760px) {
+    .blanks[data-long] {
+      --gap: 14px;
+    }
   }
   .words [data-error-letter]::before {
     border-radius: 11px;
@@ -353,6 +507,30 @@
     font-size: 26px;
     font-weight: 400;
     line-height: 36px;
+  }
+  .listen {
+    margin-top: 26px;
+    color: var(--lesson-subtitle);
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 36px;
+  }
+  .under > div {
+    min-height: 74px;
+    padding-top: 14px;
+  }
+  .hint {
+    font-size: 16px;
+  }
+  .go {
+    padding: 0 22px;
+    font-size: 17px;
+  }
+  .verdict {
+    font-size: 15px;
+  }
+  .corner {
+    top: 0;
   }
   .ask {
     margin-top: 26px;
@@ -473,11 +651,61 @@
   .blanks {
     font-size: 68px;
   }
+}
+/* A tablet held upright: the lesson fills the screen as on a laptop, the row at its foot and the sentence in the
+   middle, with the list above when it is asked for. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .shell {
+    height: 100%;
+  }
+  .fit {
+    min-height: 0;
+  }
+  .deck {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+  .column {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .fill,
+  .group {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .group {
+    justify-content: center;
+  }
+}
+@media (min-width: 768px) {
   .column {
     overflow-x: hidden;
   }
+  /* Dictation: the same middle as the typing view's, and under the sentence never less than its row needs. */
+  .steady {
+    justify-content: flex-start;
+  }
+  .steady::before {
+    flex: 1 1 0;
+    content: "";
+  }
+  .steady > .under {
+    flex: 1 1 0;
+  }
   .page {
     padding-bottom: 34px;
+  }
+  /* A sentence longer than its page: the help bar and the result hold to its foot, over the row that stays there. */
+  .under[data-look-held] {
+    position: sticky;
+    z-index: 2;
+    bottom: 88px;
+    background: var(--background);
   }
   /* A long sentence on a low window scrolls behind the row, which stays. */
   .bar {
@@ -610,7 +838,8 @@
     font-size: var(--fs);
     line-height: 1.3334;
   }
-  :global([data-film]) .words {
+  :global([data-film]) .words,
+  :global([data-film]) .blanks {
     --gap: calc(var(--fs) * 0.646);
     --meaning-size: calc(var(--fs) * 0.4375);
     --meaning-line: calc(var(--fs) * 0.5625);
@@ -638,6 +867,17 @@
   :global([data-film]) .translation[data-closed] {
     color: var(--pv-ink);
   }
+  :global([data-film]) .listen {
+    margin-top: 38px;
+    font-size: calc(var(--fs) * 0.375);
+    line-height: calc(var(--fs) * 0.625);
+    text-align: center;
+  }
+  :global([data-film]) .result,
+  :global([data-film]) .under > div {
+    justify-content: center;
+    text-align: center;
+  }
   :global([data-film]) .ask {
     margin-top: 38px;
   }
@@ -656,6 +896,20 @@
   :global([data-film]) .options button {
     min-height: 88px;
     font-size: 36px;
+  }
+  /* a laptop's window: the four meanings fit under the sentence, which stays where it is */
+  @media (max-height: 800px) {
+    :global([data-film]) .ask {
+      margin-top: 26px;
+    }
+    :global([data-film]) .ask p {
+      margin-bottom: 10px;
+      font-size: 24px;
+    }
+    :global([data-film]) .options button {
+      min-height: 68px;
+      font-size: 32px;
+    }
   }
 }
 

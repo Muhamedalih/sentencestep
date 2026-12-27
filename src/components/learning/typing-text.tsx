@@ -2,6 +2,7 @@
 
 import { EditableField } from "@/components/learning/editable-field";
 import { SharedInput } from "@/components/learning/shared-input";
+import { useLongSentence } from "@/components/lesson-look/long-sentence";
 import { PressedKey, WordMeaning } from "@/components/lesson-look/word-meaning";
 import { AnimatePresence, motion } from "framer-motion";
 import { Star, Volume2 } from "lucide-react";
@@ -966,45 +967,6 @@ function useSteadyLine(rect: UnderlineRect | null, steady: boolean) {
     rect: rect ?? (steady ? last : null),
     appearing: steady && rect !== null && wasHidden,
   };
-}
-
-/**
- * How the sentence breaks into lines (permission lessonLook): true at three lines or more, whose meanings then stand
- * closer. A space that would start a line is hung at the end of the one before, so every line starts at the edge.
- */
-function useLongSentence(
-  containerRef: RefObject<HTMLDivElement | null>,
-  enabled: boolean,
-  text: string,
-): boolean {
-  const [long, setLong] = useState(false);
-  useLayoutEffect(() => {
-    const container = containerRef.current;
-    if (!enabled || !container) return;
-    function count() {
-      const parts = [
-        ...(container!.querySelector("[data-word]")?.parentElement?.children ?? []),
-      ].filter((part): part is HTMLElement => part instanceof HTMLElement);
-      const spaces = parts.filter((part, index) => index > 0 && !part.hasAttribute("data-word"));
-      for (const space of spaces) space.style.marginRight = "";
-      const hung = spaces.filter((space) => {
-        const before = space.previousElementSibling as HTMLElement;
-        return space.offsetTop - before.offsetTop > before.offsetHeight / 2;
-      });
-      for (const space of hung) space.style.marginRight = `${-space.offsetWidth}px`;
-      const tops = new Set<number>();
-      container!.querySelectorAll<HTMLElement>("[data-word]").forEach((word) => {
-        tops.add(word.offsetTop);
-      });
-      setLong(tops.size > 2);
-    }
-    count();
-    const observer = new ResizeObserver(count);
-    observer.observe(container);
-    document.fonts?.ready?.then(count).catch(() => {});
-    return () => observer.disconnect();
-  }, [containerRef, enabled, text]);
-  return long;
 }
 
 function Letter({

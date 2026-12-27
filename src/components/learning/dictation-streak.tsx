@@ -64,6 +64,7 @@ export function DictationStreak({
   return (
     <motion.div
       role="status"
+      data-gold=""
       aria-label={ariaLabel}
       initial={{ opacity: 0, scale: 0.8, y: -6 }}
       animate={

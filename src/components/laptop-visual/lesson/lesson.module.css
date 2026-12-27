@@ -152,14 +152,15 @@
   transform: scaleX(var(--share, 0));
   transform-origin: 0 0;
 }
+/* No width of its own: a box as wide as the line, moved along it, stuck out of the page at a lesson's last
+   sentence, and the browser drew its scroll bars. */
 .walker {
   position: absolute;
-  right: 0;
   bottom: 4px;
-  left: 0;
+  left: calc((var(--n) + var(--share, 0)) / var(--of) * 100%);
+  width: 0;
   pointer-events: none;
-  transform: translateX(calc((var(--n) + var(--share, 0)) / var(--of) * 100%));
-  transition: transform 0.16s linear;
+  transition: left 0.16s linear;
 }
 .walker > span {
   display: block;

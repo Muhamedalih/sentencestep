@@ -625,7 +625,10 @@ export function TypingSentence({
 
   if (mode === "stories") {
     return (
-      <motion.div {...enterExit} className="relative lg:flex lg:h-full lg:flex-col">
+      <motion.div
+        {...enterExit}
+        className={cn("relative lg:flex lg:h-full lg:flex-col", look && lookStyles.fill)}
+      >
         {showTapToStart && (
           <TapToStartOverlay
             heading={t.lesson.tapToStartHeading}
@@ -717,7 +720,19 @@ export function TypingSentence({
             true,
           )}
           {question ? (
-            question.body
+            // The translation keeps its room, unseen: the sentence stays where it was.
+            <div className={lookStyles.line}>
+              <p
+                className={lookStyles.translation}
+                data-own-dir=""
+                data-unseen=""
+                aria-hidden="true"
+                dir={dir}
+              >
+                {supportText}
+              </p>
+              {question.body}
+            </div>
           ) : (
             <p
               data-own-dir=""
