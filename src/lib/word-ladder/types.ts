@@ -3,7 +3,7 @@ import type { WordPos } from "@/types/word-lists";
 /** One word of a topic as the ladder shows it: everything a round needs, worked out once so the screens only draw. */
 export interface LadderWord {
   id: string;
-  /** The word itself, lowercase: what is typed. */
+  /** The word itself, what is typed: in small letters, except a German word, which keeps its own spelling ("Tante"). */
   word: string;
   /** The short meaning in the learner's support language, and the line that explains it when there is one. */
   term: string;

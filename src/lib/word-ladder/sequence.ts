@@ -37,9 +37,10 @@ export interface SteppedWord {
   spellingOptions: readonly string[];
 }
 
-/** Letters a word can be scrambled from: plain lowercase letters, 3 to 14 of them, at least two different. */
+/** Letters a word can be scrambled from: plain letters, 3 to 14 of them, at least two different (a German noun's capital counts as its small letter). */
 export function canScramble(word: string): boolean {
-  return /^[a-z]{3,14}$/.test(word) && new Set(word).size >= 2;
+  const small = word.toLowerCase();
+  return /^[A-Za-z][a-z]{2,13}$/.test(word) && new Set(small).size >= 2;
 }
 
 /** The steps a word goes through: the meaning and the listening steps need at least one wrong choice to be a question, the letters step needs a word that can be scrambled. Meeting and typing are always asked. */

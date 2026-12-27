@@ -375,7 +375,14 @@ export function VocabularySentence({
   // The typed letters of the upgraded stage, one by one, so a hint can mend
   // them: every letter after the last right one crumbles (the last typed goes
   // first), and the right letter is restored where the first of them stood.
-  const typedChars = useMemo(() => Array.from(engine.typed), [engine.typed]);
+  // A word with a capital ("Tante") typed in small letters is right, and shows its capital once accepted.
+  const settledTyped =
+    engine.status === "correct" &&
+    targetWord !== targetWord.toLowerCase() &&
+    engine.typed.toLowerCase() === targetWord.toLowerCase()
+      ? targetWord
+      : engine.typed;
+  const typedChars = useMemo(() => Array.from(settledTyped), [settledTyped]);
   const repair = engine.repair;
   const crumbleCount =
     repair?.phase === "crumble" ? Math.max(0, typedChars.length - repair.keep) : 0;
@@ -443,7 +450,7 @@ export function VocabularySentence({
           engine.status === "correct" ? "text-success" : "text-foreground",
         )}
       >
-        {smart ? stageLetters : engine.typed}
+        {smart ? stageLetters : settledTyped}
       </span>
     );
 

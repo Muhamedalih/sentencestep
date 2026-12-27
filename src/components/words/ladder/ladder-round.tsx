@@ -1271,7 +1271,10 @@ export function LettersScreen({
   const waits = phone !== null;
   const { dir } = useLocale();
   const reducedMotion = useReducedMotion() ?? false;
-  const tiles = useMemo(() => scrambleLetters(word.word, seed), [word.word, seed]);
+  // The letters to choose from are small, so a German noun's capital does not give its first letter
+  // away; the first place then writes it as the word does.
+  const small = word.word.toLowerCase();
+  const tiles = useMemo(() => scrambleLetters(small, seed), [small, seed]);
   const [placed, setPlaced] = useState<number[]>([]);
   const [result, setResult] = useState<"right" | "wrong" | null>(null);
   const placedRef = useRef<number[]>([]);
@@ -1293,7 +1296,7 @@ export function LettersScreen({
       const nextPlaced = [...placedRef.current, tile];
       update(nextPlaced);
       if (nextPlaced.length < tiles.length) return;
-      const right = nextPlaced.map((index) => tiles[index]).join("") === word.word;
+      const right = nextPlaced.map((index) => tiles[index]).join("") === small;
       resultRef.current = right ? "right" : "wrong";
       setResult(resultRef.current);
       answeredRef.current(right);
@@ -1303,7 +1306,7 @@ export function LettersScreen({
         right ? CORRECT_DELAY_MS : WRONG_DELAY_MS,
       );
     },
-    [tiles, update, waits, word.word],
+    [tiles, update, waits, small],
   );
 
   const remove = useCallback(
@@ -1346,7 +1349,9 @@ export function LettersScreen({
       >
         {tiles.map((_, slot) => {
           const tile = placed[slot];
-          const letter = tile === undefined ? "" : tiles[tile];
+          const placedLetter = tile === undefined ? "" : tiles[tile]!;
+          const letter =
+            slot === 0 && word.word[0] !== small[0] ? placedLetter.toUpperCase() : placedLetter;
           return (
             <button
               key={slot}
