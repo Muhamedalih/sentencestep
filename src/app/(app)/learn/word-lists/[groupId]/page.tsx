@@ -9,6 +9,10 @@ import { WordGroupUnavailable } from "@/components/learning/word-group-unavailab
 import { isAdmin } from "@/lib/admin/access";
 import { getDefaultPronunciationVoiceId } from "@/lib/admin/voices-queries";
 import { hasPremiumAccess } from "@/lib/billing/access";
+import { GermanRoad } from "@/components/core-1000/german-road";
+import { buildGermanRoad, germanPart } from "@/lib/core-1000/german-road";
+import { hasGermanSame, loadGermanTopics } from "@/lib/core-1000/german-road-server";
+import { languageOfContentId } from "@/lib/learn-language";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { getWordsAccess, isFreeStartSet } from "@/lib/core-1000/free-start";
@@ -160,6 +164,39 @@ export default async function WordGroupPracticePage({
       getDefaultPronunciationVoiceId(),
     ]);
     const voiceId = await resolveWordGroupPlaybackVoiceId(group, defaultVoiceId);
+    // A German topic is a part of the German road (permission germanSame): the same round of five.
+    const germanTopics =
+      rawSet && languageOfContentId(group.id) === "de" && (await hasGermanSame())
+        ? await loadGermanTopics(locale)
+        : [];
+    const road = germanTopics.length > 0 ? buildGermanRoad(germanTopics) : null;
+    const own = road ? germanPart(road, group.id) : null;
+    if (own) {
+      const ownSet = /^\d{1,2}$/.test(rawSet ?? "") ? Number(rawSet) : 1;
+      const premium = (await Promise.all([hasPremiumAccess(), isAdmin()])).some(Boolean);
+      return (
+        <GermanRoad topics={germanTopics}>
+          <CoreSetRound
+            key={`${group.id}:${ownSet}:${rawReview === "1" ? "review" : "learn"}:${rawMore ?? ""}`}
+            group={{
+              id: group.id,
+              title: group.title,
+              supportTitle: group.supportTitle ?? (locale ? group.titleAr : undefined),
+              level: group.level,
+            }}
+            words={buildLadderWords(group.words, { ...checks, voiceId })}
+            stage={own.stage}
+            part={own.n}
+            set={ownSet}
+            review={rawReview === "1"}
+            freeOnly={!premium}
+            voiceId={voiceId ?? null}
+            bankFeed={Boolean(user) && features.rollouts.wordBank}
+            todayISO={todayISO}
+          />
+        </GermanRoad>
+      );
+    }
     // A part of «الأساس» (permission core1000) is played one set of five at a time, from its road.
     const core = parseCoreGroupId(group.id);
     if (core && features.rollouts.core1000) {

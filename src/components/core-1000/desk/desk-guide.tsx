@@ -7,10 +7,10 @@ import { say } from "@/components/core-1000/core-sheet";
 import type { PartStop } from "@/components/core-1000/road-part";
 import type { Road } from "@/components/core-1000/use-road";
 import { useCoreMeanings } from "@/components/core-1000/use-core-meanings";
+import { PartArt } from "@/components/core-1000/part-art";
 import { stopHref } from "@/components/home-maps/path-items";
 import { useLocale } from "@/components/providers/locale-provider";
 import { TopicPicture } from "@/components/words/map/map-parts";
-import { StagePartArt } from "@/components/words/word-cover-scenes-stages";
 import {
   DESK_REVIEW_SIZE,
   setsLearnedToday,
@@ -20,10 +20,11 @@ import {
 } from "@/lib/core-1000/desk-day";
 import { type DeskStrings } from "@/lib/core-1000/desk-strings";
 import {
-  CORE,
   coverageAfterStage,
   coverageOf,
+  isSetFree,
   knownInStage,
+  partOn,
   setHref,
   type CoreSet,
   type CoreStage,
@@ -37,7 +38,7 @@ import type { StageLook } from "./desk-map";
 import type { DeskNode } from "./desk-road";
 import { Flame } from "./flame";
 import { BackIcon, PlayIcon, SoundIcon, TickIcon } from "./icons";
-import { useClips } from "./use-clips";
+import { useSetClips } from "./use-clips";
 import { useDeskStrings, useStageNumber } from "../use-road-strings";
 import { useWordsRoad } from "../use-words-road";
 import styles from "./desk.module.css";
@@ -72,7 +73,8 @@ export interface DeskGuideProps {
   /** The stages listed under it. */
   stages: readonly CoreStage[];
   onStage: (stage: number) => void;
-  onTest: () => void;
+  /** Absent where there is no test (the German road). */
+  onTest?: () => void;
   /** By stop (stopKey): its first example, the part to look at in [brackets]. */
   examples: Readonly<Record<string, string>>;
   /** The set can be opened by this learner. */
@@ -109,7 +111,7 @@ export function DeskGuide(props: DeskGuideProps) {
   );
 }
 
-function First({ mine, onTest, s }: { mine: CoreSet; onTest: () => void; s: DeskStrings }) {
+function First({ mine, onTest, s }: { mine: CoreSet; onTest?: () => void; s: DeskStrings }) {
   return (
     <div className={styles.first}>
       <div className={styles.face}>
@@ -121,9 +123,11 @@ function First({ mine, onTest, s }: { mine: CoreSet; onTest: () => void; s: Desk
       <Link href={setHref(mine)} prefetch={false} className={styles.btn}>
         {s.newGo}
       </Link>
-      <button type="button" className={styles.btn} data-quiet="" onClick={onTest}>
-        {s.newTest}
-      </button>
+      {onTest && (
+        <button type="button" className={styles.btn} data-quiet="" onClick={onTest}>
+          {s.newTest}
+        </button>
+      )}
     </div>
   );
 }
@@ -146,7 +150,7 @@ function Today({ road, day, plan, examples, isLocked, s }: DeskGuideProps & { s:
           ? s.stepReviewDone
           : s.stepReview(Math.min(DESK_REVIEW_SIZE, day?.review?.words.length ?? 0));
       case "words": {
-        const part = CORE[one.set!.stage - 1]!.parts[one.set!.part - 1]!;
+        const part = partOn(road.wordsRoad, one.set!);
         const fresh = one.set!.words.filter((word) => !road.progress.known.has(word.id)).length;
         return (
           <>
@@ -236,7 +240,7 @@ function StepBody({
   s: DeskStrings;
 }) {
   const { locale } = useLocale();
-  const stage = road.mine ? CORE[road.mine.stage - 1]! : null;
+  const stage = road.mine ? road.wordsRoad.stages[road.mine.stage - 1]! : null;
   if (step.kind === "review") {
     const words = day?.review?.words ?? [];
     if (words.length === 0) return <p className={styles.text}>{s.doneNote}</p>;
@@ -253,7 +257,8 @@ function StepBody({
   if (step.kind === "words" || step.kind === "more") {
     const set = step.set!;
     const known = set.words.filter((word) => road.progress.known.has(word.id)).length;
-    const freeSet = !isLocked(set) && road.free?.stage === set.stage && !CORE[set.stage - 1]!.free;
+    const freeSet =
+      !isLocked(set) && road.free?.stage === set.stage && !isSetFree(road.wordsRoad, set);
     return (
       <>
         <WordRows set={set} s={s} />
@@ -385,7 +390,7 @@ function Picked({
       <>
         <div className={styles.top} dir="ltr">
           <span className={styles.pic}>
-            <StagePartArt stage={stageN} part={part.part.n} />
+            <PartArt stage={stageN} part={part.part.n} />
           </span>
           <div>
             <b>{part.part.title}</b>
@@ -580,12 +585,12 @@ function Listen({
 
 function WordRows({ set, s }: { set: CoreSet; s: DeskStrings }) {
   const { ready, meaningOf, dir } = useCoreMeanings();
-  const clip = useClips(set.words.map((word) => word.word.toLowerCase()));
+  const clip = useSetClips(set);
   return (
     <ul className={styles.list} dir="ltr">
       {set.words.map((word) => (
         <li key={word.id}>
-          <Listen word={word.word} url={clip(word.word.toLowerCase())} s={s} />
+          <Listen word={word.word} url={clip(word.word)} s={s} />
           <b>{word.word}</b>
           {ready && <span dir={dir}>{meaningOf(word)}</span>}
         </li>
@@ -625,7 +630,8 @@ function Stages({ road, seen, stages, lookOf, onStage, s }: DeskGuideProps & { s
   const mine = Math.min(useWordsRoad().last, road.mineN);
   const n = seen ?? (stages.some((one) => one.n === mine) ? mine : stages[0]!.n);
   const number = useStageNumber();
-  const stage = CORE[n - 1]!;
+  const { stages: all, german } = road.wordsRoad;
+  const stage = all[n - 1]!;
   const known = road.progress.known;
   return (
     <div className={styles.ten}>
@@ -658,9 +664,13 @@ function Stages({ road, seen, stages, lookOf, onStage, s }: DeskGuideProps & { s
         <b>{s.tenTitle(n, locale === "ar" ? stage.titleAr : stage.title)}</b>
       </p>
       <p>
-        {n === mine && known.size > 0
-          ? s.tenNow(Math.round(coverageOf(known)))
-          : s.tenAfter(Math.round(coverageAfterStage(n)))}
+        {german
+          ? n === mine
+            ? s.stageMine
+            : s.words(stage.words.length)
+          : n === mine && known.size > 0
+            ? s.tenNow(Math.round(coverageOf(known)))
+            : s.tenAfter(Math.round(coverageAfterStage(n)))}
       </p>
     </div>
   );

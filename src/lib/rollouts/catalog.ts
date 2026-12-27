@@ -2101,6 +2101,20 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
+  germanSame: {
+    id: "germanSame",
+    audience: "learner",
+    title:
+      "German looks and works like English: the words road, the topics, Home and the daily lessons",
+    description:
+      "While German is the learning language, the words page is the same road with its guide as in English, on the phone and on the laptop, made of the 24 German topics: a topic is a part of a stage with its own picture, played five words at a time, four topics to a stage and two stages to a level. The Topics tab has the same cards, with the German letters first. Home starts with the words box and has the passage and the story or lesson to go on with; the daily tasks are gone from German. «Daily lessons» shows the German lessons. The series and Word Drop are not named anywhere in German.",
+    notes: [
+      "The road has no level test, no jump, no daily review and no grammar stop: those are written for the English words.",
+      "The free topic of each level stays free, and the other topics stay Premium.",
+      "Without this permission German keeps its old pages. It needs germanTrack, phoneVisual, laptopVisual and wordsDesk.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
   lessonLook: {
     id: "lessonLook",
     audience: "learner",

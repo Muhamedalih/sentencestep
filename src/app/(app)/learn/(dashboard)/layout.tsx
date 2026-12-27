@@ -7,6 +7,8 @@ import { DashboardChrome } from "@/components/app/dashboard-chrome";
 import { ViewerLearnSidebar } from "@/components/app/viewer-learn-sidebar";
 import { PhoneSwipeTabs } from "@/components/app/phone-swipe-tabs";
 import { ReportProblemButton } from "@/components/app/report-problem-button";
+import { GermanLook } from "@/components/core-1000/german-look";
+import { hasGermanSame } from "@/lib/core-1000/german-road-server";
 import { isAdmin } from "@/lib/admin/access";
 import { fetchDueCardCount } from "@/lib/cards/queries";
 import { getEffectiveFeatures } from "@/lib/features/queries";
@@ -79,29 +81,31 @@ export default async function LearnDashboardLayout({ children }: { children: Rea
   const askLanguage = isAdminUser && !cookieStore.get(LEARN_LANGUAGE_ASKED_COOKIE)?.value;
 
   return (
-    <div className="app-shell bg-background flex min-h-svh flex-col">
-      <DashboardChrome
-        header={
-          <AppHeader
-            user={user}
-            savedDue={savedDue}
-            learnLanguage={learnLanguage}
-            streak={streak}
-            seriesSection={seriesSection}
-          />
-        }
-        sidebar={<ViewerLearnSidebar />}
-      >
-        {askLanguage && <LearnLanguagePicker />}
-        {learnLanguage === "en" && (
-          <GermanAnnouncement seen={cookieStore.get(GERMAN_SEEN_COOKIE)?.value === "1"} />
-        )}
-        {/* Permission phoneSwipeTabs: on a phone a sideways swipe changes the page's top tabs. */}
-        <PhoneSwipeTabs />
-        {children}
-      </DashboardChrome>
-      {/* Guests have no email to follow up on — see submitProblemReport and problem_reports' RLS insert policy. Phones get the inline buttons instead (see ReportProblemButton). */}
-      {user?.email && <ReportProblemButton size="compact" className="max-sm:hidden" />}
-    </div>
+    <GermanLook on={await hasGermanSame()}>
+      <div className="app-shell bg-background flex min-h-svh flex-col">
+        <DashboardChrome
+          header={
+            <AppHeader
+              user={user}
+              savedDue={savedDue}
+              learnLanguage={learnLanguage}
+              streak={streak}
+              seriesSection={seriesSection}
+            />
+          }
+          sidebar={<ViewerLearnSidebar />}
+        >
+          {askLanguage && <LearnLanguagePicker />}
+          {learnLanguage === "en" && (
+            <GermanAnnouncement seen={cookieStore.get(GERMAN_SEEN_COOKIE)?.value === "1"} />
+          )}
+          {/* Permission phoneSwipeTabs: on a phone a sideways swipe changes the page's top tabs. */}
+          <PhoneSwipeTabs />
+          {children}
+        </DashboardChrome>
+        {/* Guests have no email to follow up on — see submitProblemReport and problem_reports' RLS insert policy. Phones get the inline buttons instead (see ReportProblemButton). */}
+        {user?.email && <ReportProblemButton size="compact" className="max-sm:hidden" />}
+      </div>
+    </GermanLook>
   );
 }

@@ -15,7 +15,15 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { readStageDrawings } from "@/components/words/word-cover-scenes-stages";
 import { createDayMemory } from "@/lib/core-1000/day-memory";
 import type { HomeQuestion, HomeWords } from "@/lib/core-1000/desk-day";
-import { CORE, CORE_SET_SIZE, knownCoreWords, setHref, type CoreSet } from "@/lib/core-1000/model";
+import {
+  CORE_SET_SIZE,
+  isSetFree,
+  knownCoreWords,
+  partOn,
+  setHref,
+  type CoreSet,
+} from "@/lib/core-1000/model";
+import { germanRoadStrings } from "@/lib/core-1000/german-strings";
 import { learnedOnRoad, placeNow } from "@/lib/core-1000/one-road";
 import { saysWhatIsLeft } from "@/lib/phone-visual/head-start";
 import { phoneVisualStrings, type PhoneVisualStrings } from "@/lib/phone-visual/strings";
@@ -88,10 +96,14 @@ export function PhoneWordsBox({
   const userId = useAuthUserId();
   // Once a word was answered here, the read behind the box no longer changes it under the learner's finger.
   const answered = useRef(false);
+  // The review asks English words only: the German box goes straight to the road's next words.
+  const german = Boolean(road.german);
   useLayoutEffect(() => {
-    if (userId) setDay(memory.read(userId, todayLocalISODate()));
-  }, [userId]);
+    if (german) setDay(null);
+    else if (userId) setDay(memory.read(userId, todayLocalISODate()));
+  }, [userId, german]);
   useEffect(() => {
+    if (german) return;
     let live = true;
     void quietCall("homeWords")
       .then((found) => {
@@ -104,7 +116,7 @@ export function PhoneWordsBox({
     return () => {
       live = false;
     };
-  }, [userId]);
+  }, [userId, german]);
   const onAnswer = () => {
     answered.current = true;
     if (userId && day)
@@ -370,13 +382,16 @@ function Next({
 }) {
   const { locale } = useLocale();
   const accountFree = useAccountCoreFree();
+  const road = useWordsRoad();
   const quiet = lead ? undefined : "";
   if (!mine)
     return (
       <>
         <Head title={s.allDone} learned={learned} s={s} styles={styles} />
         <div className={styles.next} data-alone="">
-          <p className={pv.ar}>{s.allDoneNote}</p>
+          <p className={pv.ar}>
+            {road.german ? germanRoadStrings(locale).topicsLeft : s.allDoneNote}
+          </p>
         </div>
         <PvLink
           href={DESK_HREF}
@@ -388,10 +403,10 @@ function Next({
         </PvLink>
       </>
     );
-  const stage = CORE[mine.stage - 1]!;
-  const part = stage.parts[mine.part - 1]!;
-  const premium = !stage.free && !isPremiumUser;
-  const free = premium && accountFree === mine.stage && mine.part === 1 && mine.n === 1;
+  const part = partOn(road, mine);
+  const premium = !isSetFree(road, mine) && !isPremiumUser;
+  const free =
+    !road.german && premium && accountFree === mine.stage && mine.part === 1 && mine.n === 1;
   const locked = premium && !free;
   const toRoad = locked || onlyRoad;
   const fresh = learned === 0 && mine.stage === 1 && mine.part === 1 && mine.n === 1;

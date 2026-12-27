@@ -1,3 +1,5 @@
+import { GermanHomeSame } from "@/components/german/german-home-same";
+import { hasGermanSame, loadGermanTopics } from "@/lib/core-1000/german-road-server";
 import { GermanHomeCards } from "@/components/german/german-home-cards";
 import { getLearnLanguage } from "@/lib/learn-language-server";
 import { cookies } from "next/headers";
@@ -119,6 +121,10 @@ export default async function LearnHomePage({
   // this page is English-only and is skipped entirely for them.
   if ((await getLearnLanguage()) === "de") {
     const germanUser = await getCurrentUser();
+    // Permission germanSame: the English look, on the German road. Without its topics the page below stays.
+    const topics = (await hasGermanSame()) ? await loadGermanTopics(locale ?? null) : [];
+    if (topics.length > 0)
+      return <GermanHomeSame user={germanUser} locale={locale ?? null} topics={topics} />;
     return <GermanHomeCards user={germanUser} locale={locale ?? null} />;
   }
 

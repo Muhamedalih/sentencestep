@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
 import { LinkPendingMarker } from "@/components/app/link-pending-marker";
+import { useGermanLook } from "@/components/core-1000/german-road-context";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useDeferredPrefetch } from "@/hooks/use-deferred-prefetch";
@@ -42,12 +43,13 @@ function Tab({ href, active, children }: { href: string; active: boolean; childr
 export function LaptopHeadTabs({ signedIn, series }: { signedIn: boolean; series: boolean }) {
   const { t, locale } = useLocale();
   const { rollouts } = useFeatures();
+  const german = useGermanLook();
   const pathname = usePathname();
   const tab = useSearchParams().get("tab");
   const s = phoneVisualStrings(locale);
   const { active, tabs } = laptopTabs(pathname, tab, {
     series,
-    seriesWords: signedIn && rollouts.seriesWords,
+    seriesWords: signedIn && rollouts.seriesWords && !german,
     rules: signedIn && rollouts.dailyRule,
   });
   const names: Record<LaptopTabKey, string> = {

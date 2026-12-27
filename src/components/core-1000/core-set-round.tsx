@@ -13,7 +13,7 @@ import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { LadderRound } from "@/components/words/ladder/ladder-round";
 import { useWordProgress } from "@/hooks/use-word-progress";
-import { coreStage, knownCoreWords, setHref, stageHref, stageSets } from "@/lib/core-1000/model";
+import { isSetFree, knownCoreWords, setHref, stageHref, stageSets } from "@/lib/core-1000/model";
 import type { LadderWord } from "@/lib/word-ladder/types";
 
 import { useCoreStrings } from "./use-road-strings";
@@ -33,6 +33,7 @@ export function CoreSetRound({
   set: setNumber,
   review,
   freeStart = false,
+  freeOnly = false,
   voiceId,
   bankFeed,
   todayISO,
@@ -46,6 +47,8 @@ export function CoreSetRound({
   review: boolean;
   /** The set is the free first station of a stage the learner has not paid for (permission wordsFreeStart). */
   freeStart?: boolean;
+  /** The learner has not paid: the round never leads into a Premium topic of the same stage (the German road). */
+  freeOnly?: boolean;
   voiceId: string | null;
   bankFeed: boolean;
   todayISO: string;
@@ -82,7 +85,9 @@ export function CoreSetRound({
   const { note, flush } = useAttemptLog(mode === "exam" ? "exam" : "round");
   const [visitDone, setVisitDone] = useState<ReadonlySet<string>>(() => new Set());
 
-  const stage = coreStage(stageNumber);
+  const stage = wordsRoad.stages[stageNumber - 1] ?? null;
+  // The rounds' scores are kept by stage in this browser: the German stages apart from the English ones.
+  const scoreStage = wordsRoad.german ? 100 + stageNumber : stageNumber;
   const set = stage?.parts[part - 1]?.sets[setNumber - 1] ?? null;
 
   const completed = useMemo(() => {
@@ -101,7 +106,7 @@ export function CoreSetRound({
     // After a hard round (below 60%) the road teaches fewer new words at once: 3 instead of 5; the rest
     // of the set comes in the next round (permission wordsOneRoad).
     const small =
-      rollouts.wordsOneRoad && !review && !freeStart && lastRoundHard(userId, stageNumber);
+      rollouts.wordsOneRoad && !review && !freeStart && lastRoundHard(userId, scoreStage);
     fixed.current =
       review || fresh.length === 0 ? inSet : small ? fresh.slice(0, HARD_ROUND_SIZE) : fresh;
   }
@@ -111,17 +116,19 @@ export function CoreSetRound({
     if (!stage || !set) return null;
     const known = knownCoreWords(completed, passed, wordsRoad);
     for (const word of roundWords ?? []) known.add(word.id);
-    const views = stageSets(stage, completed, known, false);
+    const views = stageSets(stage, completed, known, false).filter(
+      (view) => !freeOnly || isSetFree(wordsRoad, view.set),
+    );
     // A smaller round left words of this set: they come next, on this same set.
     const same = views.find((view) => view.set === set && view.fresh.length > 0);
     if (same) return same;
     return views.find((view) => view.fresh.length > 0 && view.set !== set) ?? null;
-  }, [stage, set, completed, roundWords, passed, wordsRoad]);
+  }, [stage, set, completed, roundWords, passed, wordsRoad, freeOnly]);
 
   // A set that does not exist (a hand-made link) goes back to the road.
   useEffect(() => {
-    if (!set) router.replace(stageHref(stageNumber));
-  }, [set, router, stageNumber]);
+    if (!set) router.replace(wordsRoad.german ? DESK_HREF : stageHref(stageNumber));
+  }, [set, router, stageNumber, wordsRoad]);
 
   const complete = useCallback(
     (wordId: string) => {
@@ -175,7 +182,7 @@ export function CoreSetRound({
       }}
       onNext={() => {
         if (mode === "round")
-          recordRound(userId, stageNumber, score.current.right, score.current.asked);
+          recordRound(userId, scoreStage, score.current.right, score.current.asked);
         flush();
         router.push(
           !next

@@ -334,6 +334,14 @@ export function coverTones(title: string, level: number): Palette {
   );
 }
 
+/** A topic's drawing and its tones for an <svg> of its own (400 x 300); no drawing, only its ground. */
+export function topicDrawing(title: string, level: number): { tones: Palette; scene: ReactNode } {
+  return {
+    tones: coverTones(title, level),
+    scene: hasCoverScene(title) ? SCENES[englishTopicTitle(title)]!() : null,
+  };
+}
+
 function varsOf(p: Palette): CSSProperties {
   return {
     "--wc-bg": p.bg,

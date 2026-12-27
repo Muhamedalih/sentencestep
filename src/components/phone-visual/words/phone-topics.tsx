@@ -4,10 +4,13 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { PlayIcon } from "@/components/core-1000/desk/icons";
+import { LettersArt } from "@/components/german/german-letters-tile";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { TopicPicture } from "@/components/words/map/map-parts";
 import { useWordProgress } from "@/hooks/use-word-progress";
+import { GERMAN_LETTERS_PATH, germanLettersStrings } from "@/lib/german-letters";
+import { useGermanLettersDone } from "@/lib/german-letters-state";
 import { cefrLevelCode } from "@/lib/levels";
 import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 import { spineColor } from "@/lib/words-banner/colors";
@@ -22,6 +25,23 @@ import styles from "./topics.module.css";
 
 const LEVELS = [1, 2, 3] as const;
 
+function LettersCard() {
+  const { locale } = useLocale();
+  const s = phoneVisualStrings(locale);
+  const g = germanLettersStrings(locale);
+  return (
+    <PvCard
+      href={GERMAN_LETTERS_PATH}
+      picture={<LettersArt />}
+      title={g.tileTitle}
+      sub={g.cardTitle}
+      done={useGermanLettersDone()}
+      doneLabel={s.done}
+      lockedLabel={s.locked}
+    />
+  );
+}
+
 /**
  * The topics of the phone's words section (permission phoneVisual): the topic to go on with on its shelf of
  * begun ones, the levels with how much of each is finished, and one kind of card. The series words are the
@@ -33,6 +53,7 @@ export function PhoneTopics({
   initialLevel,
   series,
   saved,
+  letters = false,
 }: {
   /** Published topics, and for an admin the drafts after them. */
   groups: WordGroupSummary[];
@@ -42,6 +63,8 @@ export function PhoneTopics({
   series: { done: number; total: number } | null;
   /** The learner's own words page is open to them. */
   saved: boolean;
+  /** German: the letters lesson is the first card of the first level (permission germanZero). */
+  letters?: boolean;
 }) {
   const { locale } = useLocale();
   const ar = locale === "ar";
@@ -116,6 +139,7 @@ export function PhoneTopics({
         }
       />
       <div className={pv.grid}>
+        {letters && level === 1 && <LettersCard />}
         {shown.map((group) => {
           const locked = !group.isFree && !isPremiumUser;
           const done = locked ? 0 : doneOf(group);

@@ -4,7 +4,7 @@ import { Fragment, type ReactNode, type Ref } from "react";
 
 import { openSet, RECALL_HREF } from "@/components/core-1000/desk/desk-guide";
 import { PlayIcon } from "@/components/core-1000/desk/icons";
-import { useClips } from "@/components/core-1000/desk/use-clips";
+import { useSetClips } from "@/components/core-1000/desk/use-clips";
 import { say } from "@/components/core-1000/core-sheet";
 import type { PartStop } from "@/components/core-1000/road-part";
 import { useCoreMeanings } from "@/components/core-1000/use-core-meanings";
@@ -19,7 +19,7 @@ import {
   type DeskStep,
 } from "@/lib/core-1000/desk-day";
 import { deskStrings } from "@/lib/core-1000/desk-strings";
-import { CORE, setHref, type CoreSet } from "@/lib/core-1000/model";
+import { isSetFree, setHref, type CoreSet } from "@/lib/core-1000/model";
 import { stationCounts } from "@/lib/core-1000/one-road";
 import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 import { stopKey } from "@/lib/word-stops/local";
@@ -163,7 +163,7 @@ function Today({ road, day, plan, isLocked }: RoadDockProps) {
       case "words": {
         const set = step.set!;
         const freeSet =
-          !isLocked(set) && road.free?.stage === set.stage && !CORE[set.stage - 1]!.free;
+          !isLocked(set) && road.free?.stage === set.stage && !isSetFree(road.wordsRoad, set);
         return {
           href: openSet(set, "open"),
           label: freeSet ? d.goFree : freshOf(set) < set.words.length ? d.goOn : d.goWords,
@@ -343,11 +343,11 @@ function Words({ set }: { set: CoreSet }) {
   const { locale } = useLocale();
   const s = phoneVisualStrings(locale).box;
   const { ready, meaningOf, dir } = useCoreMeanings();
-  const clip = useClips(set.words.map((word) => word.word.toLowerCase()));
+  const clip = useSetClips(set);
   return (
     <ul className={styles.words} dir="ltr">
       {set.words.map((word) => {
-        const url = clip(word.word.toLowerCase());
+        const url = clip(word.word);
         return (
           <li key={word.id}>
             <button

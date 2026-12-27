@@ -119,14 +119,19 @@ async function readClips(words: readonly TopicWord[]): Promise<(string | null)[]
   }
 }
 
-/** The clips of the words listed beside the road: word -> url. */
-export async function loadDeskClipsAction(words: unknown): Promise<Record<string, string>> {
+/** The clips of the words listed beside the road: word -> url. `topic`: the German topic they are from. */
+export async function loadDeskClipsAction(
+  words: unknown,
+  topic?: unknown,
+): Promise<Record<string, string>> {
   try {
     if (!Array.isArray(words) || !(await deskOpen())) return {};
+    const german = typeof topic === "string" && /^de-[a-z0-9-]{1,40}$/.test(topic) ? topic : null;
+    const spelling = german ? /^[\p{L}' -]{1,40}$/u : /^[a-z' -]{1,40}$/;
     const asked = words
-      .filter((word): word is string => typeof word === "string" && /^[a-z' -]{1,40}$/.test(word))
+      .filter((word): word is string => typeof word === "string" && spelling.test(word))
       .slice(0, DESK_REVIEW_SIZE);
-    const clips = await readClips(asked.map((word) => ({ word, groupId: null })));
+    const clips = await readClips(asked.map((word) => ({ word, groupId: german })));
     return Object.fromEntries(
       asked.flatMap((word, index) => (clips[index] ? [[word, clips[index]]] : [])),
     );

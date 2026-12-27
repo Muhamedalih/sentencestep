@@ -174,7 +174,7 @@ export function GermanSuggestedCard({
         role="tablist"
         aria-label={s.continueTitle}
         dir={rtl ? "rtl" : "ltr"}
-        className="absolute end-4 top-4 z-20 grid grid-cols-2 rounded-xl border border-white/10 bg-black/45 p-1"
+        className="absolute top-4 right-4 z-20 grid grid-cols-2 rounded-xl border border-white/10 bg-black/45 p-1"
       >
         {(
           [

@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { deskStrings, type DeskStrings } from "@/lib/core-1000/desk-strings";
+import { germanRoadStrings } from "@/lib/core-1000/german-strings";
 import { freeStrings, type FreeStrings } from "@/lib/core-1000/free-strings";
 import type { WordsRoad } from "@/lib/core-1000/model";
 import { boxOfStage } from "@/lib/core-1000/one-road";
@@ -111,7 +112,18 @@ export function useDeskStrings(): DeskStrings {
   const { wordsJumps } = useFeatures().rollouts;
   const road = useWordsRoad();
   return useMemo(() => {
-    const s = deskStrings(locale);
+    const shared = deskStrings(locale);
+    const g = germanRoadStrings(locale);
+    const s = road.german
+      ? {
+          ...shared,
+          newNote: g.newNote(road.words.length),
+          doneNote: g.kept,
+          allDoneNote: g.topicsLeft,
+          restTitleNew: () => shared.restTitle,
+          restNote: g.restNote,
+        }
+      : shared;
     if (!wordsJumps) return s;
     const j = jumpStrings(locale);
     const inLevel = inLevelOf(road);

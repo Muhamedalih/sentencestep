@@ -1,10 +1,13 @@
 import { GermanLettersTile } from "@/components/german/german-letters-tile";
 import { getLearnLanguage, isGermanZeroOpen } from "@/lib/learn-language-server";
+import type { ReactNode } from "react";
 import { BookOpen } from "lucide-react";
 
 import { CoreWordsShelf } from "@/components/words/core-words-shelf";
 import { CoreCardSlot } from "@/components/core-1000/core-card-slot";
 import { DeskHeadSlot, WordsDeskSlot } from "@/components/core-1000/desk/desk-slot";
+import { GermanRoad } from "@/components/core-1000/german-road";
+import { hasGermanSame, loadGermanTopics } from "@/lib/core-1000/german-road-server";
 import { LevelTestOffer } from "@/components/level-test/level-test-offer";
 import { WordsMapView } from "@/components/words/map/words-map-view";
 import { WordsHubHeader } from "@/components/words/words-hub-header";
@@ -105,12 +108,16 @@ export async function WordsHubPage({
     getLocale(),
     getCurrentUser(),
   ]);
+  // German in the English look (permission germanSame): the same pages on the road of the German topics.
+  // Without its topics (a failed read) German keeps its old page.
+  const germanTopics = (await hasGermanSame()) ? await loadGermanTopics(locale) : [];
+  const same = germanTopics.length > 0;
   const bankOpen = features.rollouts.wordBank && Boolean(user);
   const available = {
     core: bankOpen,
     // The Map tab (permission wordsMap) takes the Core tab's place for a signed-in learner.
     map: features.rollouts.wordsMap && Boolean(user),
-    series: features.rollouts.seriesWords && Boolean(user),
+    series: features.rollouts.seriesWords && Boolean(user) && !same,
   };
   const tab = parseListsTab(tabParam, available);
   const tabs = showsTabs(available) ? availableTabs(available) : (["groups"] as const);
@@ -120,23 +127,39 @@ export async function WordsHubPage({
   const todayISO = bankOpen ? await getLearnerToday() : "";
   // From md: up the page opens on the words road, and the topics have their own tab (permission wordsDesk).
   // The phone keeps the page below as it is: its road is on Home.
-  const english = (await getLearnLanguage()) !== "de";
+  const english = same || (await getLearnLanguage()) !== "de";
   const desk = features.rollouts.wordsDesk && english;
   // Permission phoneVisual gives the phone the same two pages under its section tabs.
   const phone = features.rollouts.phoneVisual && english;
   const deskRoad = desk && tab === "groups" && tabParam !== "topics" && tabParam !== "core";
   const phoneRoad = phone && tab === "groups" && tabParam !== "topics" && tabParam !== "core";
-  const deskGroups = desk || phone ? await getWordGroupSummaries(locale ?? undefined) : [];
+  const deskGroups =
+    desk || phone
+      ? same
+        ? await getDraftWordGroupSummaries(locale ?? undefined, "de")
+        : await getWordGroupSummaries(locale ?? undefined)
+      : [];
+  const letters = same && (await isGermanZeroOpen());
+  const onRoad = (page: ReactNode) =>
+    same ? (
+      <GermanRoad topics={germanTopics} letters={letters}>
+        {page}
+      </GermanRoad>
+    ) : (
+      page
+    );
+  // The German road is made of the topics themselves, so none stands beside it.
+  const roadGroups = same ? [] : deskGroups;
   // Permission laptopVisual: the laptop's frame around every tab, whose tabs are in the top bar.
   const laptopLook = features.rollouts.laptopVisual && english;
   if (phoneRoad && deskRoad)
-    return (
+    return onRoad(
       <div
         className={laptopLook ? lap.road : "w-full md:mx-auto md:max-w-7xl md:px-6 md:pt-5 md:pb-4"}
         data-lap={laptopLook ? "" : undefined}
       >
-        <WordsDeskPage groups={deskGroups} series={available.series} phone desk />
-      </div>
+        <WordsDeskPage groups={roadGroups} series={available.series} phone desk />
+      </div>,
     );
 
   let body;
@@ -278,7 +301,7 @@ export async function WordsHubPage({
     const topics = (
       <PhoneTopics
         groups={
-          isAdminUser
+          isAdminUser && !same
             ? [...deskGroups, ...(await getDraftWordGroupSummaries(locale ?? undefined))]
             : deskGroups
         }
@@ -286,13 +309,16 @@ export async function WordsHubPage({
         initialLevel={await viewerChosenLevel()}
         series={available.series && user ? await countSeriesFinished(user.id, locale) : null}
         saved={bankOpen}
+        letters={letters}
       />
     );
     return (
       <PhonePage
         phone={
           phoneRoad ? (
-            <WordsDeskPage groups={deskGroups} series={available.series} phone desk={false} />
+            onRoad(
+              <WordsDeskPage groups={roadGroups} series={available.series} phone desk={false} />,
+            )
           ) : (
             <>
               <SectionTabs active="topics" />

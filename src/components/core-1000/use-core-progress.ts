@@ -30,6 +30,16 @@ import { useWordsRoad } from "./use-words-road";
 const localOf = (userId: string | null, accountLevel: number | null) =>
   userId ? claimCoreLocal(userId, accountLevel) : readCoreLocal(null);
 
+const NO_LOCAL: CoreLocal = {
+  passed: 0,
+  offered: false,
+  celebrated: [],
+  offeredRoad: false,
+  offeredTest: false,
+  road: null,
+  failed: null,
+};
+
 /** Accounts whose result kept here was sent to the account in this tab. */
 const sent = new Set<string>();
 /** Results saved in this tab, for what opens before the sign-in token carries them. */
@@ -76,8 +86,10 @@ function celebratedAt(
 export function useCorePassed(): number | null {
   const accountLevel = useAccountCoreLevel();
   const userId = useAuthUserId();
+  const { german } = useWordsRoad();
   const [local, setLocal] = useState<number | null>(null);
   useEffect(() => setLocal(localOf(userId, accountLevel).passed), [userId, accountLevel]);
+  if (german) return 0;
   if (userId && savedHere.has(userId)) return savedHere.get(userId)!;
   if (accountLevel !== null) return accountLevel;
   return local;
@@ -136,8 +148,14 @@ export function useCoreProgress({
         : stored,
     [stored, onAccount, tested],
   );
-  const completed = useMemo(() => new Set(completedWordIds), [completedWordIds]);
-  const passed = local?.passed ?? 0;
+  const german = Boolean(wordsRoad.german);
+  // On the German road only its own words count, and nothing is counted by the English level or its tests.
+  const completed = useMemo(() => {
+    const all = new Set(completedWordIds);
+    if (!german) return all;
+    return new Set(wordsRoad.words.flatMap((word) => (all.has(word.id) ? [word.id] : [])));
+  }, [completedWordIds, german, wordsRoad]);
+  const passed = german ? 0 : (local?.passed ?? 0);
   const known = useMemo(
     () => knownCoreWords(completed, passed, wordsRoad),
     [completed, passed, wordsRoad],
@@ -145,6 +163,7 @@ export function useCoreProgress({
   const setLocal = useCallback(
     /** `test`: the level test the change came from, kept on the account beside the result. */
     (change: Partial<CoreLocal>, test?: SavedTest) => {
+      if (german) return;
       setLocalState(writeCoreLocal(userId, change));
       if (userId && change.passed !== undefined) {
         sent.add(userId);
@@ -156,11 +175,11 @@ export function useCoreProgress({
         ).catch(() => undefined);
       }
     },
-    [userId, quiet],
+    [userId, quiet, german],
   );
 
   useLayoutEffect(() => {
-    if (!jumps || !isLoaded || !stored || placed) return;
+    if (german || !jumps || !isLoaded || !stored || placed) return;
     if (!userId) {
       const chosen = readProgress().startingLevel ?? 0;
       const place = placeOf({
@@ -214,7 +233,19 @@ export function useCoreProgress({
     return () => {
       live = false;
     };
-  }, [jumps, isLoaded, stored, placed, userId, accountRoad, level, completed, wordsRoad, quiet]);
+  }, [
+    jumps,
+    isLoaded,
+    stored,
+    placed,
+    userId,
+    accountRoad,
+    level,
+    completed,
+    wordsRoad,
+    quiet,
+    german,
+  ]);
 
   /** The message about the new road was read, or the notice about jumping was seen: never again. */
   const seenOnRoad = useCallback(
@@ -232,19 +263,13 @@ export function useCoreProgress({
     [userId, quiet],
   );
 
+  if (german)
+    return { isLoaded, completed, known, local: NO_LOCAL, setLocal, road: null, seenOnRoad };
   return {
     isLoaded: isLoaded && local !== null && (!jumps || placed),
     completed,
     known,
-    local: local ?? {
-      passed: 0,
-      offered: false,
-      celebrated: [],
-      offeredRoad: false,
-      offeredTest: false,
-      road: null,
-      failed: null,
-    },
+    local: local ?? NO_LOCAL,
     setLocal,
     /** Permission wordsJumps: how the learner's place was worked out, null while it is closed. */
     road,

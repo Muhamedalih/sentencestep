@@ -14,6 +14,7 @@ import {
   getLessons,
   getLevelNames,
 } from "@/lib/content";
+import { hasGermanSame } from "@/lib/core-1000/german-road-server";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { isLearnerViewOn } from "@/lib/hybrid/learner-view";
 import { getDictionary, fallbackDictionary } from "@/lib/i18n/dictionary";
@@ -74,11 +75,11 @@ export default async function ModeLessonsPage({ params }: { params: Promise<{ mo
   const { mode } = await params;
   if (!isLearningMode(mode)) notFound();
 
-  // Permission laptopVisual: the daily lessons have one page, beside the stories (German keeps this list).
+  // Permission laptopVisual: the daily lessons have one page, beside the stories (German keeps this list without permission germanSame).
   if (
     mode === "normal" &&
     (await getEffectiveFeatures()).rollouts.laptopVisual &&
-    (await getLearnLanguage()) !== "de"
+    ((await getLearnLanguage()) !== "de" || (await hasGermanSame()))
   )
     redirect("/learn/path");
 

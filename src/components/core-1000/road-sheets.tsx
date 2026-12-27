@@ -8,7 +8,6 @@ import { useUpgradeSwap } from "@/components/billing/use-upgrade-swap";
 import { MapIcon } from "@/components/home-maps/icons";
 import path from "@/components/home-maps/words-path.module.css";
 import { useLocale } from "@/components/providers/locale-provider";
-import { StagePartArt } from "@/components/words/word-cover-scenes-stages";
 import { useQuietCalls } from "@/hooks/use-quiet-calls";
 import { loadCoreWordClipsAction } from "@/lib/core-1000/audio-action";
 import { upgradePhase } from "@/lib/billing/upgrade-swap";
@@ -19,6 +18,8 @@ import { wordsPathStrings } from "@/lib/home-maps/path-strings";
 import { quietCall } from "@/lib/quiet-calls/quiet-call";
 
 import { say } from "./core-sheet";
+import { useClips } from "./desk/use-clips";
+import { PartArt } from "./part-art";
 import type { FreeStart } from "./free-start";
 import { useFreeStrings, useRoadStrings } from "./use-road-strings";
 import styles from "./words-road.module.css";
@@ -80,7 +81,7 @@ function Sheet({
         </button>
         <div className={path.sheetHead}>
           <span className={path.sheetCover}>
-            <StagePartArt stage={part.stage} part={part.n} />
+            <PartArt stage={part.stage} part={part.n} />
           </span>
           <div>
             <b>{title}</b>
@@ -97,12 +98,37 @@ function Sheet({
 function SheetWords({
   words,
   ticked,
+  topic,
 }: {
   words: readonly CoreWord[];
   ticked: ReadonlySet<string>;
+  /** The German topic they are from (permission germanSame). */
+  topic?: string;
 }) {
-  const { locale } = useLocale();
-  const s = wordsPathStrings(locale);
+  return topic ? (
+    <TopicWords words={words} ticked={ticked} topic={topic} />
+  ) : (
+    <CoreWords words={words} ticked={ticked} />
+  );
+}
+
+function TopicWords({
+  words,
+  ticked,
+  topic,
+}: {
+  words: readonly CoreWord[];
+  ticked: ReadonlySet<string>;
+  topic: string;
+}) {
+  const clip = useClips(
+    words.map((word) => word.word),
+    topic,
+  );
+  return <WordButtons words={words} ticked={ticked} clipOf={(word) => clip(word.word)} />;
+}
+
+function CoreWords({ words, ticked }: { words: readonly CoreWord[]; ticked: ReadonlySet<string> }) {
   const [clips, setClips] = useState<Record<string, string>>({});
   const ids = words.map((word) => word.id).join(",");
   const quiet = useQuietCalls();
@@ -116,20 +142,35 @@ function SheetWords({
       live = false;
     };
   }, [ids, quiet]);
+  return <WordButtons words={words} ticked={ticked} clipOf={(word) => clips[word.id]} />;
+}
+
+function WordButtons({
+  words,
+  ticked,
+  clipOf,
+}: {
+  words: readonly CoreWord[];
+  ticked: ReadonlySet<string>;
+  clipOf: (word: CoreWord) => string | undefined;
+}) {
+  const { locale } = useLocale();
+  const s = wordsPathStrings(locale);
   return (
     <div className={path.words} dir="ltr">
       {words.map((word) => {
         const ok = ticked.has(word.id);
+        const clip = clipOf(word);
         return (
           <button
             key={word.id}
             type="button"
             data-ok={ok ? "" : undefined}
-            disabled={!clips[word.id]}
-            onClick={() => say(clips[word.id])}
-            aria-label={clips[word.id] ? s.listen(word.word) : undefined}
+            disabled={!clip}
+            onClick={() => say(clip)}
+            aria-label={clip ? s.listen(word.word) : undefined}
           >
-            {(ok || clips[word.id]) && <i aria-hidden="true">{ok ? "✓" : "♪"}</i>}
+            {(ok || clip) && <i aria-hidden="true">{ok ? "✓" : "♪"}</i>}
             {word.word}
           </button>
         );
@@ -218,7 +259,7 @@ export function SetSheet({
       sub={r.setSub(ar ? part.titleAr : part.title, part.stage)}
       onClose={onClose}
     >
-      <SheetWords words={set.words} ticked={studied} />
+      <SheetWords words={set.words} ticked={studied} topic={set.groupId} />
       {note && (
         <p className={path.why} data-tone="grey">
           {note}
@@ -258,7 +299,7 @@ export function PartListSheet({
       onClose={onClose}
     >
       <div className={styles.list}>
-        <SheetWords words={words} ticked={studied} />
+        <SheetWords words={words} ticked={studied} topic={part.sets[0]?.groupId} />
       </div>
       {locked && (
         <Link href="/upgrade" prefetch={false} className={path.btn} data-tone="blue">
