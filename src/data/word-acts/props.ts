@@ -1,5 +1,5 @@
 /** Things the word pictures are made of. Each one stands on (0, 0), middle of its foot, unless it says otherwise. */
-import { B, C, G, K, M, P, R, S, TN, W, at, ci, el, g, ln, p, rc, tx } from "./kit";
+import { B, C, G, HAIR, K, M, P, R, S, SKIN, TN, W, at, ci, clip, el, g, ln, p, rc, tx } from "./kit";
 
 export const cross = (x: number, y: number, r = 20, c: string = R[0], w = 9) =>
   ln(`M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}`, c, w);
@@ -152,3 +152,44 @@ export const flag = (c: string = R[0], h = 150) => rc(-4, -h, 8, h, W[3], 3) + g
 export const sofa = (c: string = G[1], c2: string = G[2]) => rc(-92, -92, 184, 60, c, 16) + rc(-108, -62, 34, 54, c2, 12) + rc(74, -62, 34, 54, c2, 12) + rc(-76, -48, 152, 32, c, 8) + rc(-80, -18, 160, 12, c2, 4) + rc(-88, -8, 10, 8, W[3]) + rc(78, -8, 10, 8, W[3]);
 export const truck = (c: string = C[0], c2: string = R[0]) =>
   rc(-140, -138, 176, 118, c, 6) + rc(8, -138, 28, 118, C[1], 6) + p("M40 -98H92C100 -98 104 -92 108 -84L122 -54V-20H40z", c2) + p("M54 -86H88L100 -56H54z", S[0]) + rc(-140, -28, 262, 12, M[2], 3) + rc(114, -44, 10, 12, C[0], 3) + wheel(-88, 23) + wheel(76, 23);
+/** Lies along y = 0 with its head to the left, 300 wide. */
+export const bed = (c: string = B[1], c2: string = B[2]) =>
+  rc(-154, -132, 16, 132, W[3], 5) + rc(138, -84, 16, 84, W[3], 5) + rc(-140, -50, 280, 26, W[2]) + rc(-138, -80, 276, 34, C[1], 8) + rc(-130, -106, 74, 32, C[0], 14) + p("M-52 -88C-20 -104 100 -98 138 -84V-34H-52z", c) + p("M-52 -54H138V-34H-52z", c2);
+/** A round plate seen from above, by its middle. */
+export const plate = (r = 90, inside = "") => ci(0, 0, r, "var(--pw,#FFFAF2)") + ci(0, 0, r * 0.98, C[1]) + ci(0, 0, r * 0.72, "var(--pw,#FFFAF2)") + inside;
+/** Fork and knife standing, by the middle. */
+export const fork = (h = 150) => at(0, 0, rc(-4, -10, 8, 85, M[1], 4) + p("M-18 -75H-12V-40H-4V-75H4V-40H12V-75H18V-34C18 -18 8 -10 0 -10S-18 -18 -18 -34z", M[0]), h / 150);
+export const knife = (h = 150) => at(0, 0, rc(-5, 0, 10, 75, M[1], 4) + p("M-5 4V-75C12 -66 16 -30 14 4z", M[0]), h / 150);
+export const steam = (x: number, y: number, n = 3, gap = 30, c: string = S[1]) =>
+  Array.from({ length: n }, (_, i) => g("st", ln(`M${x + (i - (n - 1) / 2) * gap} ${y}c-14 -14 14 -26 0 -44`, c, 6))).join("");
+/** A bulb by the middle of its glass; class on is the lit glass. */
+export const bulb = (r = 60) =>
+  p(`M${-r * 0.4} ${r * 0.7}H${r * 0.4}V${r * 1.05}H${-r * 0.4}z`, M[1]) + rc(-r * 0.32, r * 1.05, r * 0.64, r * 0.2, M[2], r * 0.08) + p(`M${-r * 0.42} ${r * 0.78}C${-r * 0.42} ${r * 0.4} ${-r} ${r * 0.3} ${-r} ${-r * 0.15}A${r} ${r * 0.95} 0 0 1 ${r} ${-r * 0.15}C${r} ${r * 0.3} ${r * 0.42} ${r * 0.4} ${r * 0.42} ${r * 0.78}z`, S[0]) + g("on", p(`M${-r * 0.42} ${r * 0.78}C${-r * 0.42} ${r * 0.4} ${-r} ${r * 0.3} ${-r} ${-r * 0.15}A${r} ${r * 0.95} 0 0 1 ${r} ${-r * 0.15}C${r} ${r * 0.3} ${r * 0.42} ${r * 0.4} ${r * 0.42} ${r * 0.78}z`, "#F3C9A8")) + ln(`M${-r * 0.2} ${r * 0.7}L${-r * 0.3} ${r * 0.05}L0 ${r * 0.25}L${r * 0.3} ${r * 0.05}L${r * 0.2} ${r * 0.7}`, R[0], r * 0.08);
+export const rays = (r: number, len: number, n = 8, c = "#F3C9A8", w = 8, from = 0, to = 360) =>
+  Array.from({ length: n }, (_, i) => g("ry", `<path d="M0 ${-r}V${-r - len}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" transform="rotate(${from + ((to - from) * i) / (to - from === 360 ? n : n - 1)})"/>`)).join("");
+export const fish = (c: string = B[0], c2: string = B[1]) => p("M-70 0C-40 -40 30 -44 62 0C30 44 -40 40 -70 0z", c) + p("M-58 0L-100 -32V32z", c2) + p("M10 -30C30 -26 50 -16 62 0C50 16 30 26 10 30C24 12 24 -12 10 -30z", c2) + ci(40, -8, 5, K);
+export const cat = (c: string = M[1], c2: string = M[2]) => p("M-60 0C-70 -44 -40 -62 0 -62C30 -62 40 -80 42 -100L52 -88H72L82 -102C90 -84 90 -62 74 -52C70 -30 70 -10 66 0z", c) + ln("M-58 -8C-86 -10 -92 -40 -78 -58", c, 11) + ci(56, -76, 3, K) + ci(72, -76, 3, K) + p("M60 -68H68L64 -63z", P[0]) + p("M-20 0C-24 -20 0 -26 10 0z", c2);
+/** Seen from the side, faces right, stands. */
+export const dog = (c: string = W[0], c2: string = W[2]) => p("M-54 -40C-50 -60 -30 -62 0 -60L34 -62C36 -86 46 -98 62 -98C76 -98 80 -88 92 -84C98 -82 96 -70 86 -68C74 -66 70 -62 66 -50C64 -34 58 -30 52 -28V0H38V-24H-30V0H-44V-26C-52 -28 -56 -34 -54 -40z", c) + p("M50 -96C42 -94 36 -78 42 -62C52 -62 56 -78 58 -92z", c2) + ci(70, -86, 3, K) + ci(94, -80, 4, K) + ln("M-52 -46C-66 -52 -72 -66 -68 -78", c, 9) + rc(40, -56, 24, 7, R[0], 3);
+export const chickenLeg = () => ln("M22 22L52 52", C[0], 12) + ci(50, 60, 8, C[0]) + ci(60, 50, 8, C[0]) + p("M-46 -34C-30 -62 20 -56 34 -20C42 4 36 22 26 28C8 36 -24 30 -40 8C-50 -6 -52 -22 -46 -34z", W[1]) + p("M14 -46C28 -40 34 -20 34 -20C42 4 36 22 26 28C18 32 6 32 -6 29C18 18 28 -14 14 -46z", W[2]);
+export const leaf = (c: string = G[0], c2: string = G[1]) => p("M0 0C-30 -10 -34 -50 0 -80C34 -50 30 -10 0 0z", c) + p("M0 0V-80C34 -50 30 -10 0 0z", c2);
+/** Seven boxes of a week with a mark in each: v done, x not, . empty; class wk is one mark. */
+export const week = (marks: string, x = 24, y = 210, w = 46) =>
+  [...marks].map((m, i) => rc(x + i * (w + 4.5), y, w, w + 8, m === "." ? C[1] : C[0], 8) + g("wk", m === "v" ? ln(`M${x + i * (w + 4.5) + w * 0.24} ${y + w * 0.6}L${x + i * (w + 4.5) + w * 0.44} ${y + w * 0.8}L${x + i * (w + 4.5) + w * 0.78} ${y + w * 0.36}`, G[1], 7) : m === "x" ? cross(x + i * (w + 4.5) + w / 2, y + w * 0.58, w * 0.21, R[0], 7) : "")).join("");
+/** A day's page of a calendar, by its middle top. */
+export const dayPage = (n: string | number, on = false, w = 100, h = 118) =>
+  rc(-w / 2, 0, w, h, on ? C[0] : C[1], 10) + p(`M${-w / 2} ${h * 0.28}V10a10 10 0 0 1 10 -10H${w / 2 - 10}a10 10 0 0 1 10 10V${h * 0.28}z`, on ? R[0] : M[1]) + tx(0, h * 0.78, String(n), on ? K : M[2], w * 0.46) + rc(-w * 0.3, -7, 8, 18, M[2], 4) + rc(w * 0.3 - 8, -7, 8, 18, M[2], 4);
+export const hourglass = (full = 0.2) =>
+  g("tp", p("M-70 -138H70C70 -70 12 -60 6 0H-6C-12 -60 -70 -70 -70 -138z", S[0], 'opacity=".6"') + clip("M-62 -138H62C62 -74 10 -58 5 0H-5C-10 -58 -62 -74 -62 -138z", g("s1", rc(-70, -138 * full - 10, 140, 160, "#E38C74")))) + p("M-70 138H70C70 70 12 60 6 0H-6C-12 60 -70 70 -70 138z", S[0], 'opacity=".6"') + g("s2", p("M-62 136H62C58 92 30 62 0 62S-58 92 -62 136z", "#E38C74")) + g("s3", rc(-2, 0, 4, 126, "#E38C74")) + rc(-88, -158, 176, 22, W[1], 7) + rc(-88, 136, 176, 22, W[1], 7) + rc(-84, -138, 9, 276, W[2]) + rc(75, -138, 9, 276, W[2]);
+/** An armchair from the side, to sit in facing right. */
+export const armchair = (c: string = G[1], c2: string = G[2]) => rc(-58, -14, 14, 14, W[3], 3) + rc(42, -14, 14, 14, W[3], 3) + p("M-70 -150C-74 -164 -44 -168 -40 -150L-28 -60H-62z", c2) + rc(-62, -68, 124, 56, c, 12) + rc(-54, -84, 112, 24, c2, 11);
+/** Beach things. */
+export const palm = (h = 200) => at(0, 0, p("M-9 0C-4 -70 4 -130 22 -190L34 -186C18 -120 14 -60 12 0z", W[2]) + [[-88, -168, -30], [-60, -232, 10], [22, -258, 60], [96, -214, 105], [104, -160, 135]].map((q, i) => p(`M28 -190C${28 + (q[0]! - 28) * 0.4} ${-190 + (q[1]! + 190) * 0.9 - 24} ${q[0]! * 0.9} ${q[1]! - 10} ${q[0]} ${q[1]! + 14}C${q[0]! * 0.7 + 8} ${q[1]! + 14} ${28 + (q[0]! - 28) * 0.4} ${-190 + (q[1]! + 190) * 0.8 + 10} 28 -186z`, i % 2 ? G[0] : G[1])).join("") + ci(20, -180, 8, W[3]) + ci(36, -178, 8, W[3]), h / 250);
+export const parasol = (c: string = R[0]) => rc(-4, -170, 8, 170, W[3], 3) + p("M-100 -150C-90 -214 90 -214 100 -150z", c) + p("M-40 -150C-36 -190 -14 -200 0 -199C14 -200 36 -190 40 -150z", C[0]) + ci(0, -200, 6, W[3]);
+/** Head and shoulders from the front, by the chin; grey when it is only there for company. */
+export const bust = (o: { top?: string; hair?: number; skin?: 0 | 1 | 2; cut?: "short" | "long" | "bun" | "beard"; grey?: boolean } = {}) => {
+  const s = o.grey ? M[0] : SKIN[o.skin ?? 0][0], s2 = o.grey ? M[1] : SKIN[o.skin ?? 0][1], h = o.grey ? M[2] : HAIR[o.hair ?? 0]!, t = o.grey ? M[1] : (o.top ?? B[1]);
+  return (o.cut === "long" ? p("M-34 -34C-42 -92 42 -92 34 -34C34 -8 40 4 42 16H-42C-40 4 -34 -8 -34 -34z", h) : o.cut === "bun" ? ci(0, -82, 15, h) : "") +
+    p("M-58 58C-58 12 -20 14 -12 8H12C20 14 58 12 58 58z", t) + p("M12 8C20 14 58 12 58 58H18C26 40 24 20 12 8z", "#0000001c") + p("M-11 -10H11V8C6 18 -6 18 -11 8z", s2) + el(0, -32, 28, 33, s) + ci(-28, -28, 6, s) + ci(28, -28, 6, s) +
+    p(o.cut === "long" ? "M-30 -28C-36 -78 36 -78 30 -28C26 -46 14 -52 4 -58C-8 -48 -26 -46 -30 -28z" : "M-30 -36C-36 -80 36 -80 30 -36C24 -48 16 -54 4 -54C-10 -50 -22 -50 -30 -36z", h) + (o.cut === "beard" ? p("M-29 -28C-29 12 29 12 29 -28C23 -14 13 -14 0 -14S-23 -14 -29 -28z", h) : "");
+};
