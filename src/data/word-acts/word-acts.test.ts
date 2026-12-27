@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { CORE_WORDS } from "@/lib/core-1000/model";
+import { MOVE_NAMES } from "@/lib/word-acts/moves";
+import { pictureChoices } from "@/lib/word-acts/picture-choices";
+import type { LadderWord } from "@/lib/word-ladder/types";
+
+import { PICTURE_PARTS } from "./index";
+import { draw } from "./kit";
+import { WORD_MOVES } from "./word-moves";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+
+test("every file of pictures is on the list, and every part on the list has its file", () => {
+  const files = readdirSync(join(HERE, "parts")).map((name) => name.replace(/\.ts$/, ""));
+  const listed = Object.keys(PICTURE_PARTS).map((id) => id.replace(/^core-(\d+)-(\d)$/, "s$1p$2"));
+  assert.deepEqual([...listed].sort(), [...files].sort());
+});
+
+for (const [topic, load] of Object.entries(PICTURE_PARTS)) {
+  test(`${topic}: one whole picture and one movement for each of its words`, async () => {
+    const [, stage, part] = topic.split("-").map(Number);
+    const words = CORE_WORDS.filter((one) => one.stage === stage && one.part === part).map(
+      (one) => one.word,
+    );
+    const { PICS } = await load();
+    assert.deepEqual(Object.keys(PICS).sort(), [...words].sort());
+    for (const [word, pic] of Object.entries(PICS)) {
+      const svg = draw(pic);
+      assert.ok(svg.length > 200, `${word} is empty`);
+      assert.ok(!/undefined|NaN|\[object/.test(svg), `${word} has a broken value`);
+      const opened = svg.match(/<g[ >]/g)?.length ?? 0;
+      const closed = svg.match(/<\/g>/g)?.length ?? 0;
+      assert.equal(opened, closed, `${word} leaves a group open`);
+      assert.ok(WORD_MOVES.has(word), `${word} has no movement of its own`);
+    }
+  });
+}
+
+test("the movements named for the words exist", () => {
+  const known = new Set<string>(MOVE_NAMES);
+  for (const [word, move] of WORD_MOVES) assert.ok(known.has(move), `${word}: ${move}`);
+});
+
+test("a question of pictures: four different ones, the answer among them, the same each time", async () => {
+  const words = CORE_WORDS.filter((one) => one.stage === 1 && one.part === 2 && one.set === 3).map(
+    (one) => ({ id: one.id, word: one.word, term: one.ar }) as LadderWord,
+  );
+  const { PICS } = await PICTURE_PARTS["core-01-2"]!();
+  const picOf = (id: string) => PICS[id.replace("core-", "")] ?? null;
+  const [first] = words;
+  const choices = pictureChoices(first!, words, picOf, "seed");
+  assert.equal(choices?.length, 4);
+  assert.equal(new Set(choices.map((one) => one.word.id)).size, 4);
+  assert.ok(choices.some((one) => one.word.id === first!.id));
+  assert.deepEqual(choices, pictureChoices(first!, words, picOf, "seed"));
+  // Nothing is asked with pictures when the word, or enough of the others, has none.
+  assert.equal(
+    pictureChoices(first!, words, () => null, "seed"),
+    null,
+  );
+  assert.equal(pictureChoices(first!, words.slice(0, 3), picOf, "seed"), null);
+  // A word with the same meaning is never one of the choices.
+  const twin = words.map((one, i) => (i === 1 ? { ...one, term: first!.term } : one));
+  assert.equal(
+    pictureChoices(first!, twin, picOf, "seed")?.some((one) => one.word.id === twin[1]!.id),
+    false,
+  );
+});

@@ -1,0 +1,154 @@
+/** Things the word pictures are made of. Each one stands on (0, 0), middle of its foot, unless it says otherwise. */
+import { B, C, G, K, M, P, R, S, TN, W, at, ci, el, g, ln, p, rc, tx } from "./kit";
+
+export const cross = (x: number, y: number, r = 20, c: string = R[0], w = 9) =>
+  ln(`M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}`, c, w);
+export const tick = (x: number, y: number, r = 20, c: string = G[0], w = 9) =>
+  ln(`M${x - r} ${y}L${x - r * 0.25} ${y + r * 0.75}L${x + r} ${y - r * 0.7}`, c, w, 'pathLength="1" class="_dr"');
+export const arrow = (x1: number, y1: number, x2: number, y2: number, c = TN, w = 8) => {
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  const q = (d: number) => `${(x2 - Math.cos(a + d) * w * 3).toFixed(1)} ${(y2 - Math.sin(a + d) * w * 3).toFixed(1)}`;
+  return ln(`M${x1} ${y1}L${x2} ${y2}M${q(0.6)}L${x2} ${y2}L${q(-0.6)}`, c, w);
+};
+/** A speech bubble: the tail points down at (0, 0); d mirrors it. */
+export const bubble = (w: number, h: number, inside = "", f: string = C[0], d = 1) =>
+  p(`M${-d * 4} 0C${d * 8} -8 ${d * 12} -18 ${d * 12} -28H${d * 34}C${d * 28} -12 ${d * 14} -2 ${-d * 4} 0z`, f) +
+  rc(d > 0 ? -w * 0.3 : -w * 0.7, -h - 22, w, h, f, Math.min(26, h / 2)) +
+  `<g transform="translate(${d > 0 ? w * 0.2 : -w * 0.2} ${-h / 2 - 22})">${inside}</g>`;
+/** A thought: a cloud with two small puffs towards (0, 0). */
+export const thought = (inside = "", f: string = C[0], d = 1) =>
+  ci(d * 4, -6, 7, f) + ci(d * 18, -26, 11, f) +
+  `<g transform="translate(${d * 60} -104)">` +
+  p("M-78 14C-98 -4 -86 -36 -58 -36C-48 -62 -10 -68 8 -50C30 -68 66 -56 66 -30C92 -24 94 12 70 20C62 44 26 50 8 36C-14 52 -48 48 -56 28C-66 28 -74 22 -78 14z", f) + inside + "</g>";
+export const words = (n: number, w: number, c: string = C[2]) =>
+  Array.from({ length: n }, (_, i) => rc(-w / 2, -((n - 1) * 15) / 2 + i * 15 - 3.5, i === n - 1 && n > 1 ? w * 0.6 : w, 7, c, 3.5)).join("");
+
+/* ---------- outside ---------- */
+export const house = (c: string = R[0], c2: string = R[1], door: string = B[1]) =>
+  rc(44, -196, 22, 50, R[2]) + p("M-84 0V-116L0 -188L84 -116V0z", C[0]) + p("M0 -188L84 -116V0H0z", C[1]) + rc(-84, -9, 168, 9, C[2]) +
+  p("M0 -208L-108 -116L-97 -102L0 -184z", c) + p("M0 -208L108 -116L97 -102L0 -184z", c2) +
+  g("dw", p("M-19 -4V-62A19 19 0 0 1 19 -62V-4z", door) + ci(12, -32, 3, C[0])) + win(-52, -52, 32, 38) + win(52, -52, 32, 38);
+/** A window, by its middle. */
+export const win = (x: number, y: number, w: number, h: number, glass: string = B[0], k = "lit") =>
+  rc(x - w / 2 - 4, y - h / 2 - 4, w + 8, h + 8, "var(--pw,#FFFAF2)", 3) + rc(x - w / 2, y - h / 2, w, h, glass) + `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" fill="#FFDCC2" class="_${k}" opacity="0"/>` +
+  rc(x - 1.5, y - h / 2, 3, h, "var(--pw,#FFFAF2)") + rc(x - w / 2, y - 1.5, w, 3, "var(--pw,#FFFAF2)");
+export const tree = (h = 200, a: string = G[1], b: string = G[2]) =>
+  at(0, 0, rc(-7, -90, 14, 90, "#8A5A44", 5) + p("M0 -200C40 -200 56 -160 51 -118C47 -82 26 -62 0 -62S-47 -82 -51 -118C-56 -160 -40 -200 0 -200z", a) + p("M0 -200C40 -200 56 -160 51 -118C47 -82 26 -62 0 -62z", b), h / 200);
+export const pine = (h = 200) =>
+  at(0, 0, rc(-7, -34, 14, 34, "#8A5A44", 3) + p("M0 -200L58 -26H-58z", G[1]) + p("M0 -200L58 -26H0z", G[2]), h / 200);
+export const bush = (w = 100) =>
+  at(0, 0, p("M-50 0C-60 -34 -36 -52 -14 -46C-4 -68 34 -62 36 -38C54 -34 60 -14 50 0z", G[0]) + p("M4 0C6 -24 20 -38 36 -38C54 -34 60 -14 50 0z", G[1]), w / 100);
+export const flower = (h = 110, c: string = R[0]) =>
+  at(0, 0, ln("M0 0C-4 -30 4 -60 0 -84", G[2], 6) + p("M0 -20C-22 -20 -34 -34 -36 -50C-16 -50 -2 -38 0 -20z", G[1]) + p("M0 -32C18 -32 30 -44 32 -58C14 -58 2 -48 0 -32z", G[0]) +
+    [0, 60, 120, 180, 240, 300].map((a) => `<ellipse cx="0" cy="-102" rx="10" ry="16" fill="${c}" transform="rotate(${a} 0 -88)"/>`).join("") + ci(0, -88, 9, W[1]), h / 110);
+/** Sun, moon, cloud and drop by their middle. */
+export const sun = (r = 40, c = "#E38C74") =>
+  `<g>${ci(0, 0, r, c)}${Array.from({ length: 10 }, (_, i) => `<path d="M0 ${-r * 1.28}V${-r * 1.56}" stroke="${c}" stroke-width="${r * 0.16}" stroke-linecap="round" transform="rotate(${i * 36})"/>`).join("")}</g>`;
+export const moon = (r = 34) => p(`M${r * 0.35} ${-r}A${r} ${r} 0 1 0 ${r} ${r * 0.35}A${r * 0.82} ${r * 0.82} 0 0 1 ${r * 0.35} ${-r}z`, C[1]);
+export const cloud = (w = 120, f: string = S[1]) =>
+  at(0, 0, p("M-46 26C-66 26 -66 -4 -44 -6C-42 -32 -6 -38 4 -18C20 -28 42 -16 40 2C60 2 62 26 42 26z", f), w / 110);
+export const drop = (r = 9, f: string = B[0]) => p(`M0 ${-r * 1.7}C${r * 0.5} ${-r * 0.8} ${r} ${-r * 0.2} ${r} ${r * 0.3}A${r} ${r} 0 0 1 ${-r} ${r * 0.3}C${-r} ${-r * 0.2} ${-r * 0.5} ${-r * 0.8} 0 ${-r * 1.7}z`, f);
+export const flake = (r = 10, c = "var(--pflake,#C4DBE8)") =>
+  ln([0, 60, 120].map((a) => { const x = r * Math.cos((a * Math.PI) / 180), y = r * Math.sin((a * Math.PI) / 180); return `M${(-x).toFixed(1)} ${(-y).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`; }).join(""), c, r * 0.28);
+export const hill = (w: number, h: number, a: string = M[1], b: string = M[2], snow = true) =>
+  p(`M${-w / 2} 0L0 ${-h}L${w / 2} 0z`, a) + p(`M0 ${-h}L${w / 2} 0H${w * 0.06}L${w * 0.1} ${-h * 0.5}z`, b) +
+  (snow ? p(`M0 ${-h}L${w * 0.15} ${-h * 0.7}L${w * 0.07} ${-h * 0.74}L0 ${-h * 0.64}L${-w * 0.07} ${-h * 0.74}L${-w * 0.15} ${-h * 0.7}z`, C[0]) : "");
+const wheel = (x: number, r: number, k = "wh") => `<g transform="translate(${x} ${-r})"><g class="_${k}" style="transform-box:view-box;transform-origin:0 0">${ci(0, 0, r, "#39404E")}${ci(0, 0, r * 0.56, M[0])}${ln(`M${-r * 0.4} 0H${r * 0.4}M0 ${-r * 0.4}V${r * 0.4}`, M[2], 2.5)}</g></g>`;
+/** Faces right, 220 wide. */
+export const car = (c: string = R[0], c2: string = R[1]) =>
+  p("M-106 -22C-110 -52 -104 -62 -78 -66C-62 -92 -46 -104 -16 -104H20C44 -104 56 -90 72 -68C98 -64 108 -56 108 -34V-22C108 -16 104 -14 98 -14H-98C-104 -14 -106 -18 -106 -22z", c) +
+  p("M-106 -22C-108 -36 -108 -44 -104 -50H107C108 -46 108 -40 108 -34V-22C108 -16 104 -14 98 -14H-98C-104 -14 -106 -18 -106 -22z", c2) +
+  p("M-62 -68C-50 -86 -40 -94 -18 -94H-6V-68z", S[0]) + p("M4 -94H18C36 -94 46 -84 58 -68H4z", S[0]) + rc(8, -56, 18, 4, R[2], 2) + rc(98, -52, 10, 12, C[0], 3) + rc(-108, -52, 7, 12, R[2], 2) + wheel(-62, 23) + wheel(64, 23);
+/** Faces right, 280 wide. */
+export const bus = (c: string = B[1], c2: string = B[2]) =>
+  rc(-140, -142, 280, 126, c, 16) + p("M-140 -48H140V-28C140 -20 134 -16 126 -16H-126C-134 -16 -140 -20 -140 -28z", c2) + rc(-126, -128, 50, 46, S[0], 5) + rc(-68, -128, 50, 46, S[0], 5) + rc(-10, -128, 50, 46, S[0], 5) +
+  g("bd", rc(50, -128, 38, 108, S[1], 5) + ln("M69 -126V-22", c2, 3)) + rc(98, -128, 40, 58, S[0], 6) + rc(130, -44, 10, 14, C[0], 3) + wheel(-84, 24) + wheel(20, 24);
+export const road = (x: number, y: number, w: number) => rc(x, y, w, 10, M[3], 5);
+
+/* ---------- home ---------- */
+export const table = (w = 220, h = 96, c: string = W[1], c2: string = W[2]) =>
+  rc(-w / 2, -h, w, 14, c, 5) + rc(-w / 2 + 14, -h + 14, 12, h - 14, c2) + rc(w / 2 - 26, -h + 14, 12, h - 14, c2);
+export const chair = (c: string = W[1], c2: string = W[2]) =>
+  rc(-34, -150, 10, 150, c2, 3) + rc(-34, -150, 10, 66, c, 3) + rc(-34, -78, 72, 12, c, 4) + rc(26, -68, 9, 68, c2, 3) + rc(-22, -140, 6, 62, c2);
+/** Standing open book, 200 wide, by the middle of its foot. */
+export const openBook = (c: string = B[1], l = 4) =>
+  p("M-104 -8L-100 -118C-66 -130 -28 -126 0 -112C28 -126 66 -130 100 -118L104 -8C66 -20 28 -16 0 0C-28 -16 -66 -20 -104 -8z", c) +
+  p("M-96 -18L-92 -124C-62 -134 -28 -130 0 -116V-8C-28 -24 -64 -28 -96 -18z", C[0]) + p("M96 -18L92 -124C62 -134 28 -130 0 -116V-8C28 -24 64 -28 96 -18z", C[1]) +
+  g("li", Array.from({ length: l }, (_, i) => ln(`M-80 ${-108 + i * 20}C-58 ${-114 + i * 20} -34 ${-112 + i * 20} -14 ${-102 + i * 20}`, C[2], 5) + ln(`M80 ${-108 + i * 20}C58 ${-114 + i * 20} 34 ${-112 + i * 20} 14 ${-102 + i * 20}`, C[2], 5)).join(""));
+/** A closed book standing up, 100 x 130. */
+export const book = (c: string = R[0], c2: string = R[1], w = 100, h = 130) =>
+  rc(-w / 2, -h, w, h, c, 6) + rc(-w / 2 + 12, -8, w - 12, 5, C[0]) + p(`M${-w / 2} ${-h + 6}a6 6 0 0 1 6 -6H${-w / 2 + 14}V0H${-w / 2 + 6}a6 6 0 0 1 -6 -6z`, c2) + rc(-w / 2 + 28, -h + 26, w - 42, 9, C[0], 4) + rc(-w / 2 + 28, -h + 42, w - 60, 7, C[1], 3.5);
+/** A key lying to the right, by its ring's middle. */
+export const key = (c: string = W[0], c2: string = W[2]) =>
+  `<path d="M0 -24A24 24 0 1 0 0 24A24 24 0 1 0 0 -24zM0 -11A11 11 0 1 1 0 11A11 11 0 1 1 0 -11z" fill="${c}" fill-rule="evenodd"/>` + rc(22, -5, 74, 11, c, 3) + rc(66, 4, 9, 16, c2, 2) + rc(82, 4, 9, 20, c2, 2);
+/** Phone by its middle. */
+export const phone = (screen = "", w = 84, h = 160, c: string = M[3]) =>
+  rc(-w / 2, -h / 2, w, h, c, 14) + rc(-w / 2 + 6, -h / 2 + 8, w - 12, h - 16, S[0], 9) + screen + rc(-10, -h / 2 + 11, 20, 4, c, 2);
+/** Clock by its middle; class hh hour hand, mh minute hand, turned to h and m. */
+export const clock = (r = 60, h = 9, m = 0, c: string = R[0]) => {
+  const hand = (k: string, a: number, l: number, w: number, f: string) => `<g class="_${k}" style="transform-box:view-box;transform-origin:0 0;transform:rotate(${a}deg)">${ln(`M0 ${r * 0.1}V${-l}`, f, w)}</g>`;
+  return ci(0, 0, r, c) + ci(0, 0, r * 0.84, "var(--pw,#FFFAF2)") + Array.from({ length: 12 }, (_, i) => `<path d="M0 ${-r * 0.74}V${-r * (i % 3 ? 0.67 : 0.6)}" stroke="${M[2]}" stroke-width="${i % 3 ? 2.5 : 4}" stroke-linecap="round" transform="rotate(${i * 30})"/>`).join("") +
+    hand("hh", (h % 12) * 30 + m / 2, r * 0.4, r * 0.1, K) + hand("mh", m * 6, r * 0.6, r * 0.07, K) + ci(0, 0, r * 0.08, R[0]);
+};
+/** A glass of water; class wa is the water. */
+export const glass = (h = 110, full = 0.72) => {
+  const w = h * 0.34;
+  return p(`M${-w} ${-h}H${w}L${w * 0.8} 0H${-w * 0.8}z`, S[0], 'opacity=".5"') + g("wa", p(`M${-w * 0.8 - w * 0.2 * full + 4} ${-h * full}H${w * 0.8 + w * 0.2 * full - 4}L${w * 0.8 - 4} -6H${-w * 0.8 + 4}z`, B[0]) + rc(-w * 0.8 - w * 0.2 * full + 4, -h * full - 2, w * 1.6 + w * 0.4 * full - 8, 6, S[1], 3)) + p(`M${-w} ${-h}H${-w + 7}L${-w * 0.8 + 6} 0H${-w * 0.8}z`, "#ffffff55") + rc(-w - 2, -h - 3, w * 2 + 4, 6, S[1], 3);
+};
+export const cup = (c: string = R[0], c2: string = R[1]) =>
+  ln("M34 -54C62 -56 62 -20 30 -22", c2, 9) + p("M-38 -70H38L32 -12C30 -4 24 0 16 0H-16C-24 0 -30 -4 -32 -12z", c) + p("M14 -70H38L32 -12C30 -4 24 0 16 0H4C12 -20 16 -44 14 -70z", c2) + el(0, -70, 38, 7, W[3]);
+export const milk = () => p("M-34 -96L-22 -124H22L34 -96V0H-34z", "var(--pw,#FFFAF2)") + p("M12 -96L22 -124L34 -96V0H12z", C[1]) + rc(-24, -132, 48, 12, B[1], 3) + rc(-34, -66, 68, 36, B[1]) + p("M12 -66H34V-30H12z", B[2]) + tx(-10, -41, "MILK", "#FFFAF2", 15);
+export const bread = () => p("M-62 0C-72 -14 -72 -44 -60 -52C-66 -72 -34 -80 0 -80S66 -72 60 -52C72 -44 72 -14 62 0z", W[0]) + p("M20 0C34 -20 34 -60 24 -79C48 -77 65 -69 60 -52C72 -44 72 -14 62 0z", W[1]) + ln("M-34 -62L-22 -42M-6 -66L6 -46M24 -62L36 -44", W[2], 6);
+export const cake = () => el(0, -4, 104, 14, M[0]) + rc(-80, -70, 160, 64, P[0], 8) + rc(-80, -42, 160, 10, C[0]) + p("M-80 -62C-80 -78 -72 -84 -60 -84H60C72 -84 80 -78 80 -62C70 -46 60 -46 52 -60C44 -44 30 -44 22 -60C14 -42 -2 -42 -10 -60C-18 -46 -34 -46 -40 -60C-50 -46 -70 -46 -80 -62z", C[0]) + p("M56 -84H60C72 -84 80 -78 80 -62V-14C80 -9 76 -6 72 -6H56z", "#0000001a");
+export const candle = (x: number, y: number) => rc(x - 4, y - 30, 8, 30, B[0], 2) + g("fl", p(`M${x} ${y - 52}C${x + 9} ${y - 42} ${x + 7} ${y - 32} ${x} ${y - 32}S${x - 9} ${y - 42} ${x} ${y - 52}z`, "#E38C74"));
+export const apple = (r = 34, c: string = R[0], c2: string = R[1]) =>
+  at(0, 0, ln("M0 -62C0 -74 4 -82 10 -86", W[3], 6) + p("M4 -72C10 -88 30 -92 42 -86C38 -72 20 -64 4 -72z", G[1]) + p("M0 -62C-12 -72 -42 -72 -44 -40C-46 -14 -24 2 -10 0C-4 -2 4 -2 10 0C24 2 46 -14 44 -40C42 -72 12 -72 0 -62z", c) + p("M14 -67C32 -72 43 -62 44 -40C46 -14 24 2 10 0C24 -14 28 -44 14 -67z", c2), r / 40);
+export const gift = (c: string = B[1], c2: string = B[2], rb: string = R[0]) =>
+  rc(-46, -64, 92, 64, c, 4) + rc(18, -64, 28, 64, c2, 4) + rc(-9, -64, 18, 64, rb) + g("lid", rc(-54, -86, 108, 26, c, 5) + rc(-9, -86, 18, 26, rb) + p("M0 -86C-18 -116 -48 -112 -42 -94C-38 -86 -16 -86 0 -86zM0 -86C18 -116 48 -112 42 -94C38 -86 16 -86 0 -86z", rb) + ci(0, -88, 7, R[2]));
+export const bag = (c: string = W[0], c2: string = W[1]) =>
+  ln("M-24 -108V-126A24 24 0 0 1 24 -126V-108", W[3], 7) + p("M-54 -108H54L48 0H-48z", c) + p("M22 -108H54L48 0H26z", c2);
+export const suitcase = (c: string = R[0], c2: string = R[1]) =>
+  ln("M-20 -92V-108H20V-92", M[2], 7) + rc(-62, -92, 124, 86, c, 10) + rc(28, -92, 34, 86, c2, 10) + rc(-42, -92, 9, 86, c2) + rc(33, -92, 9, 86, R[2]) + ci(-44, -4, 6, K) + ci(44, -4, 6, K);
+export const box = (c: string = W[0], c2: string = W[1], w = 120, h = 90) => rc(-w / 2, -h, w, h, c, 4) + rc(w / 2 - 34, -h, 34, h, c2, 4) + rc(-w / 2 - 6, -h - 8, w + 12, 16, W[2], 4);
+export const coat = (c: string = R[0], c2: string = R[1]) =>
+  p("M-30 -140C-14 -128 14 -128 30 -140L56 -124C68 -110 74 -66 78 -34L56 -28L46 -86V0H-46V-86L-56 -28L-78 -34C-74 -66 -68 -110 -56 -124z", c) + p("M6 -131C14 -132 24 -136 30 -140L56 -124C68 -110 74 -66 78 -34L56 -28L46 -86V0H6z", c2) + p("M-30 -140L-6 -96L0 -110L6 -96L30 -140C14 -128 -14 -128 -30 -140z", R[2]) + [-74, -48, -22].map((y) => ci(-8, y, 4.5, C[0])).join("");
+export const shirt = (c: string = B[1], c2: string = B[2]) =>
+  p("M-26 -132C-14 -118 14 -118 26 -132L62 -118C74 -110 82 -92 88 -74L62 -62L50 -78V0H-50V-78L-62 -62L-88 -74C-82 -92 -74 -110 -62 -118z", c) + p("M14 -123C20 -125 24 -129 26 -132L62 -118C74 -110 82 -92 88 -74L62 -62L50 -78V0H26C34 -40 32 -90 14 -123z", c2) + ln("M-26 -132C-14 -118 14 -118 26 -132", c2, 7);
+export const note = (w = 120, c: string = G[1], c2: string = G[2]) => rc(-w / 2, -w * 0.26, w, w * 0.52, c, 5) + rc(-w / 2 + 6, -w * 0.26 + 6, w - 12, w * 0.52 - 12, G[0], 3) + ci(0, 0, w * 0.15, c2) + tx(0, w * 0.07, "$", C[0], w * 0.2);
+export const paper = (w = 120, h = 150, l = 5) => rc(-w / 2, -h, w, h, C[0], 5) + p(`M${w / 2 - 22} ${-h}L${w / 2} ${-h + 22}H${w / 2 - 22}z`, C[2]) + g("li", Array.from({ length: l }, (_, i) => rc(-w / 2 + 16, -h + 34 + i * 20, i % 3 === 2 ? w * 0.5 : w - 32, 6, C[2], 3)).join(""));
+/** A pen by its tip at (0, 0), leaning right. */
+export const pen = (c: string = R[0], c2: string = R[2]) => `<g transform="rotate(32)">${p("M0 0L-7 -18H7z", C[2]) + p("M0 0L-2.500 -7H2.500z", K) + rc(-7, -96, 14, 78, c) + rc(2, -96, 5, 78, c2) + rc(-7, -106, 14, 12, M[1], 3)}</g>`;
+/** A lens by its middle, handle down right. */
+export const lens = (r = 44) => ln(`M${r * 0.75} ${r * 0.75}L${r * 1.7} ${r * 1.7}`, W[2], r * 0.34) + ci(0, 0, r, S[0], 'opacity=".45"') + `<circle r="${r}" fill="none" stroke="${M[1]}" stroke-width="${r * 0.2}"/>` + ln(`M${-r * 0.55} ${-r * 0.2}A${r * 0.6} ${r * 0.6} 0 0 1 ${-r * 0.1} ${-r * 0.58}`, "#ffffffaa", r * 0.12);
+export const ball = (r = 26, c: string = C[0]) => ci(0, 0, r, c) + p(`M0 ${-r * 0.42}L${r * 0.4} ${-r * 0.13}L${r * 0.25} ${r * 0.34}H${-r * 0.25}L${-r * 0.4} ${-r * 0.13}z`, K) + ln(`M0 ${-r * 0.42}V${-r * 0.96}M${r * 0.4} ${-r * 0.13}L${r * 0.9} ${-r * 0.3}M${r * 0.25} ${r * 0.34}L${r * 0.56} ${r * 0.78}M${-r * 0.25} ${r * 0.34}L${-r * 0.56} ${r * 0.78}M${-r * 0.4} ${-r * 0.13}L${-r * 0.9} ${-r * 0.3}`, K, r * 0.08);
+/** A calendar page: a red head, then what is inside. */
+export const page = (inside = "", w = 200, h = 190, c: string = R[0]) => rc(-w / 2, -h, w, h, C[0], 12) + p(`M${-w / 2} ${-h + 44}V${-h + 12}a12 12 0 0 1 12 -12H${w / 2 - 12}a12 12 0 0 1 12 12V${-h + 44}z`, c) + [-0.28, 0.28].map((x) => rc(x * w - 5, -h - 12, 10, 26, M[1], 5)).join("") + inside;
+/** An eye by its middle; class ey is the iris, lid the lid. */
+export const eye = (w = 200, c: string = B[1]) => {
+  const h = w * 0.27;
+  const d = `M${-w / 2} 0C${-w * 0.28} ${-h * 1.35} ${w * 0.28} ${-h * 1.35} ${w / 2} 0C${w * 0.28} ${h * 1.35} ${-w * 0.28} ${h * 1.35} ${-w / 2} 0z`;
+  return p(d, "var(--pw,#FFFAF2)") + g("ey", ci(0, 0, h * 0.86, c) + ci(0, 0, h * 0.44, "#1E2230") + ci(h * 0.28, -h * 0.3, h * 0.17, "#FFFAF2")) + ln(`M${-w / 2} 0C${-w * 0.28} ${-h * 1.35} ${w * 0.28} ${-h * 1.35} ${w / 2} 0`, W[3], w * 0.05);
+};
+/** An ear by its middle, 90 tall. */
+export const ear = (c = "#E6B898", c2 = "#C98F6B") => p("M-22 34C-34 10 -34 -44 6 -46C40 -46 42 -8 26 8C16 20 18 44 -2 46C-14 46 -18 42 -22 34z", c) + ln("M-14 -4C-14 -34 24 -36 22 -10C20 2 4 4 6 18", c2, 7);
+/** A hand reaching right, palm down, by the middle of the grip; the sleeve goes off to the left. */
+export const hand = (c: string = B[1], skin = "#E6B898", skin2 = "#D3A07E") =>
+  rc(-150, -22, 86, 44, c, 8) + rc(-72, -26, 16, 52, C[0], 5) + p("M-58 -18H-24C-8 -30 10 -30 26 -24C36 -20 34 -8 24 -8H4C22 -6 34 -2 34 8C34 14 28 16 22 15C26 24 20 30 12 28C8 34 -2 34 -8 32C-24 32 -40 24 -58 18z", skin) + ln("M4 -8C12 -7 18 -5 24 -2M22 15C16 13 10 12 4 12", skin2, 3);
+/** A head in profile looking right, 200 tall, standing on its neck. */
+export const profile = (c: string = B[1], c2: string = B[2]) =>
+  at(0, 0, p("M106 372C116 336 112 306 92 274C46 214 44 116 108 62C158 22 250 18 300 62C328 88 336 122 331 152C329 164 335 172 343 186C352 202 366 216 364 227C362 237 344 237 342 242C342 250 352 253 350 262C348 268 342 268 342 271C350 275 350 285 344 289C339 295 348 305 343 319C337 336 306 338 286 336C264 335 256 348 258 372z", c, 'transform="translate(-200 -372)"') + p("M106 372C116 336 112 306 92 274C46 214 44 116 108 62C122 50 140 42 160 38C96 90 92 200 146 268C166 296 168 336 160 372z", c2, 'transform="translate(-200 -372)"'), 0.6);
+export const waves = (n = 3, r = 16, gap = 15, c = TN, w = 7) => Array.from({ length: n }, (_, i) => { const q = r + i * gap, a = q * 0.7; return g("wv", ln(`M${a} ${-a}A${q} ${q} 0 0 1 ${a} ${a}`, c, w)); }).join("");
+/** By its middle. */
+export const heart = (r = 26, c = TN) => at(0, 0, p("M0 26C-34 2 -30 -26 -10 -26C-4 -26 0 -20 0 -16C0 -20 4 -26 10 -26C30 -26 34 2 0 26z", c), r / 26);
+export const star = (r = 20, c = TN) => p(Array.from({ length: 10 }, (_, i) => { const a = (i * Math.PI) / 5 - Math.PI / 2, q = i % 2 ? r * 0.45 : r; return `${i ? "L" : "M"}${(q * Math.cos(a)).toFixed(1)} ${(q * Math.sin(a)).toFixed(1)}`; }).join("") + "z", c);
+/** A four-pointed glint: something shines. */
+export const glint = (r = 14, c = "var(--pw,#FFFAF2)") => p(`M0 ${-r}C${r * 0.16} ${-r * 0.16} ${r * 0.16} ${-r * 0.16} ${r} 0C${r * 0.16} ${r * 0.16} ${r * 0.16} ${r * 0.16} 0 ${r}C${-r * 0.16} ${r * 0.16} ${-r * 0.16} ${r * 0.16} ${-r} 0C${-r * 0.16} ${-r * 0.16} ${-r * 0.16} ${-r * 0.16} 0 ${-r}z`, c);
+export const balloon = (c: string = R[0], c2: string = R[1]) => ln("M0 0C8 -30 -6 -50 0 -76", C[2], 3) + p("M-7 -72L7 -72L0 -82z", c2) + el(0, -130, 42, 52, c) + el(-15, -148, 8, 14, "#ffffff55", 'transform="rotate(20 -15 -148)"');
+/** Thumb up, by the middle of the fist; the sleeve goes down. */
+export const thumb = (c: string = B[1], skin = "#E6B898", skin2 = "#D3A07E") =>
+  p("M-34 -8C-20 -26 -18 -44 -16 -68C-14 -84 12 -82 14 -62C15 -48 10 -34 8 -24H40C54 -24 56 -6 46 -2C58 2 56 20 44 22C52 28 48 42 36 43C42 50 36 60 24 60H-20C-32 60 -38 50 -38 38z", skin) + ln("M46 -2H22M44 22H22M36 43H22", skin2, 4) + rc(-78, -20, 42, 88, C[0], 6) + rc(-140, -26, 66, 100, c, 8);
+/** A flag on a pole, 150 tall; class fl is the cloth. */
+export const flag = (c: string = R[0], h = 150) => rc(-4, -h, 8, h, W[3], 3) + g("fl", p(`M4 ${-h + 4}H78L62 ${-h + 28}L78 ${-h + 52}H4z`, c));
+export const sofa = (c: string = G[1], c2: string = G[2]) => rc(-92, -92, 184, 60, c, 16) + rc(-108, -62, 34, 54, c2, 12) + rc(74, -62, 34, 54, c2, 12) + rc(-76, -48, 152, 32, c, 8) + rc(-80, -18, 160, 12, c2, 4) + rc(-88, -8, 10, 8, W[3]) + rc(78, -8, 10, 8, W[3]);
+export const truck = (c: string = C[0], c2: string = R[0]) =>
+  rc(-140, -138, 176, 118, c, 6) + rc(8, -138, 28, 118, C[1], 6) + p("M40 -98H92C100 -98 104 -92 108 -84L122 -54V-20H40z", c2) + p("M54 -86H88L100 -56H54z", S[0]) + rc(-140, -28, 262, 12, M[2], 3) + rc(114, -44, 10, 12, C[0], 3) + wheel(-88, 23) + wheel(76, 23);
