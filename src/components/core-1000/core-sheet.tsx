@@ -24,16 +24,9 @@ import { useCoreMeanings } from "./use-core-meanings";
 import { useCoreStrings, useFreeStrings } from "./use-road-strings";
 import styles from "./core.module.css";
 
-export function say(word: string, url: string | undefined) {
-  if (url) {
-    void new Audio(url).play().catch(() => undefined);
-    return;
-  }
-  if (!("speechSynthesis" in window)) return;
-  const utterance = new SpeechSynthesisUtterance(word);
-  utterance.lang = "en-US";
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(utterance);
+/** Plays a word's recording. Without one it is silent: the browser's own voice never speaks here. */
+export function say(url: string | null | undefined) {
+  if (url) void new Audio(url).play().catch(() => undefined);
 }
 
 /**
@@ -140,10 +133,11 @@ export function CoreSheet({
                 key={word.id}
                 type="button"
                 data-ok={ok ? "" : undefined}
-                onClick={() => say(word.word, clips[word.id])}
-                aria-label={s.listen(word.word)}
+                disabled={!clips[word.id]}
+                onClick={() => say(clips[word.id])}
+                aria-label={clips[word.id] ? s.listen(word.word) : undefined}
               >
-                <i aria-hidden="true">{ok ? "✓" : "▶"}</i>
+                <i aria-hidden="true">{ok ? "✓" : clips[word.id] ? "▶" : ""}</i>
                 <b>{word.word}</b>
                 <small dir={dir}>{ready ? meaningOf(word) : ""}</small>
               </button>

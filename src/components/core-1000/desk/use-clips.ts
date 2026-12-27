@@ -9,7 +9,7 @@ import { quietCall } from "@/lib/quiet-calls/quiet-call";
 /** Read once in a tab: word -> url, "" when it has no clip. */
 const kept = new Map<string, string>();
 
-/** The ready clips of a few words (nothing is generated). A word without one is said by the browser. */
+/** The ready clips of a few words (nothing is generated). A word without one is silent. */
 export function useClips(words: readonly string[]): (word: string) => string | undefined {
   const [, drawn] = useState(0);
   const quiet = useQuietCalls();

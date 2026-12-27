@@ -556,9 +556,23 @@ function Example({ text }: { text: string }) {
   );
 }
 
-function Listen({ word, url, s }: { word: string; url: string | undefined; s: DeskStrings }) {
+/** Out of sight while the word has no recording, its place kept so the list does not move. */
+function Listen({
+  word,
+  url,
+  s,
+}: {
+  word: string;
+  url: string | null | undefined;
+  s: DeskStrings;
+}) {
   return (
-    <button type="button" aria-label={s.listen(word)} onClick={() => say(word, url)}>
+    <button
+      type="button"
+      aria-label={s.listen(word)}
+      style={url ? undefined : { visibility: "hidden" }}
+      onClick={() => say(url)}
+    >
       <SoundIcon />
     </button>
   );
@@ -584,14 +598,13 @@ function ReviewRows({ day, s }: { day: DeskDay; s: DeskStrings }) {
   const { locale } = useLocale();
   const r = reviewStrings(locale);
   const words = day.review?.words ?? [];
-  const clip = useClips(words.map((word) => word.word));
   return (
     <ul className={styles.list} dir="ltr">
       {words.map((word) => {
         const days = daysUntil(day.todayISO, word.lastOn);
         return (
           <li key={word.word}>
-            <Listen word={word.word} url={clip(word.word)} s={s} />
+            <Listen word={word.word} url={word.audioUrl} s={s} />
             <b>{word.word}</b>
             <span dir={locale === "ar" ? "rtl" : "ltr"}>
               {word.missed ? r.missedLast(days) : r.last(days)}

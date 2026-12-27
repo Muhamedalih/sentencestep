@@ -295,13 +295,15 @@ function Question({
             </p>
           )}
         </div>
-        <button
-          type="button"
-          aria-label={s.listen(question.word)}
-          onClick={() => say(question.word, question.audioUrl ?? undefined)}
-        >
-          <PvIcon name="sound" size={21} width={1.9} />
-        </button>
+        {question.audioUrl && (
+          <button
+            type="button"
+            aria-label={s.listen(question.word)}
+            onClick={() => say(question.audioUrl)}
+          >
+            <PvIcon name="sound" size={21} width={1.9} />
+          </button>
+        )}
       </div>
       {shown ? (
         <div className={styles.answers} data-two="">

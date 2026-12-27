@@ -1,6 +1,5 @@
 "use server";
 
-import { getDefaultPronunciationVoiceId } from "@/lib/admin/voices-queries";
 import {
   DESK_REVIEW_SIZE,
   type DeskDay,
@@ -13,8 +12,8 @@ import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { normalizeMistakeWord } from "@/lib/mistakes/normalize";
 import { easyWordFirst } from "@/lib/phone-visual/head-start";
-import { CORE_FEMALE_VOICE_ID } from "@/lib/voice/german-voice-pair";
-import { lookupCachedWordAudioUrls } from "@/lib/voice/voice-audio";
+import { lookupTopicWordClips } from "@/lib/voice/topic-word-clips";
+import type { TopicWord } from "@/lib/voice/topic-word-pick";
 import { reviewDay } from "@/lib/word-bank/fsrs";
 import { followReviewRows, loadReviewWords, reviewLearner } from "@/lib/word-bank/review-load";
 import { getLearnerToday } from "@/lib/word-mastery/access";
@@ -38,11 +37,14 @@ export async function loadDeskDayAction(): Promise<DeskDay | null> {
     const todayISO = await getLearnerToday();
     const rows = await followReviewRows(userId);
     const day = reviewDay(rows, todayISO, await getWordsRoad());
-    const words = day.due.slice(0, DESK_REVIEW_SIZE).map((item) => ({
+    const due = day.due.slice(0, DESK_REVIEW_SIZE);
+    const clips = await readClips(due);
+    const words = due.map((item, index) => ({
       word: item.word,
       lastOn: item.state.lastOn,
       missed: item.lastOutcome === "missed",
       topicId: isCoreGroupId(item.groupId) ? null : item.groupId,
+      audioUrl: clips[index] ?? null,
     }));
     return {
       todayISO,
@@ -82,8 +84,10 @@ export async function loadHomeWordsAction(): Promise<HomeWords | null> {
     const words = easyFirst
       ? easyWordFirst(due, (word) => missed.has(normalizeMistakeWord(word.word)))
       : due;
-    const clips = await readClips(words.map((word) => word.word));
-    const questions = words.map((word): HomeQuestion => {
+    const clips = await readClips(
+      words.map((word) => ({ word: word.word, groupId: word.topic?.id ?? null })),
+    );
+    const questions = words.map((word, index): HomeQuestion => {
       const wrong = word.meaningOptions.filter((option) => option !== word.term).slice(0, 2);
       return {
         id: word.id,
@@ -95,7 +99,7 @@ export async function loadHomeWordsAction(): Promise<HomeWords | null> {
         sentence: word.sentence,
         topicId: word.topic?.id ?? "",
         topicTitle: word.topic?.title ?? "",
-        audioUrl: word.audioUrl ?? clips[word.word] ?? null,
+        audioUrl: word.audioUrl ?? clips[index] ?? null,
       };
     });
     return { todayISO, done, met, questions };
@@ -105,20 +109,14 @@ export async function loadHomeWordsAction(): Promise<HomeWords | null> {
   }
 }
 
-/** Ready clips of a few words, by word: the words' own woman's voice, else the site's voice. Nothing is generated. */
-async function readClips(words: readonly string[]): Promise<Record<string, string>> {
-  if (words.length === 0) return {};
-  const found = await lookupCachedWordAudioUrls(
-    new Map(words.map((word) => [word, word])),
-    CORE_FEMALE_VOICE_ID,
-  );
-  const rest = words.filter((word) => !found[word]);
-  const voice = rest.length > 0 ? await getDefaultPronunciationVoiceId() : null;
-  if (!voice) return found;
-  return {
-    ...(await lookupCachedWordAudioUrls(new Map(rest.map((word) => [word, word])), voice)),
-    ...found,
-  };
+/** The words' ready clips, in order; none when they cannot be read: a word is then silent, the box still opens. */
+async function readClips(words: readonly TopicWord[]): Promise<(string | null)[]> {
+  try {
+    return await lookupTopicWordClips(words);
+  } catch (error) {
+    console.error("[words-desk] reading the words' clips failed", error);
+    return [];
+  }
 }
 
 /** The clips of the words listed beside the road: word -> url. */
@@ -128,7 +126,10 @@ export async function loadDeskClipsAction(words: unknown): Promise<Record<string
     const asked = words
       .filter((word): word is string => typeof word === "string" && /^[a-z' -]{1,40}$/.test(word))
       .slice(0, DESK_REVIEW_SIZE);
-    return await readClips([...new Set(asked)]);
+    const clips = await readClips(asked.map((word) => ({ word, groupId: null })));
+    return Object.fromEntries(
+      asked.flatMap((word, index) => (clips[index] ? [[word, clips[index]]] : [])),
+    );
   } catch (error) {
     console.error("[words-desk] reading the clips failed", error);
     return {};
