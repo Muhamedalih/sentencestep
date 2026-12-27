@@ -96,6 +96,7 @@ export const es: Dictionary = {
     legalColumn: "Legal",
     privacy: "Privacidad",
     terms: "Términos",
+    wordSources: "Fuentes de las listas de palabras",
     copyright: "SentenceStep. Aprende inglés, una letra a la vez.",
   },
   hero: {

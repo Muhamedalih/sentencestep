@@ -10,19 +10,21 @@ const ORIGIN = "https://sentencestep.com";
 // pages left out; what the public pages add when they are open is tested in public-pages.test.ts.
 const urls = (siteUrl = ORIGIN) => buildSitemap(siteUrl, false).map((entry) => entry.url);
 
-test("buildSitemap: the landing and legal pages, unprefixed and in every support locale", () => {
+test("buildSitemap: the landing, legal and word list pages, unprefixed and in every support locale", () => {
   const expected = [
     "/",
     "/privacy",
     "/terms",
+    "/credits",
     ...SUPPORT_LOCALES.flatMap((locale) => [
       `/${locale}`,
       `/${locale}/privacy`,
       `/${locale}/terms`,
+      `/${locale}/credits`,
     ]),
   ].map((path) => `${ORIGIN}${path}`);
   assert.deepEqual([...urls()].sort(), [...expected].sort());
-  assert.equal(urls().length, (SUPPORT_LOCALES.length + 1) * 3);
+  assert.equal(urls().length, (SUPPORT_LOCALES.length + 1) * 4);
 });
 
 test("buildSitemap: every URL is absolute, unique and without a trailing slash (but the root)", () => {

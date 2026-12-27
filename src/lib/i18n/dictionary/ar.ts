@@ -87,6 +87,7 @@ export const ar: Dictionary = {
     legalColumn: "قانوني",
     privacy: "الخصوصية",
     terms: "الشروط",
+    wordSources: "مصادر قوائم الكلمات",
     copyright: "SentenceStep. تعلّم الإنجليزية حرفًا بحرف.",
   },
   hero: {

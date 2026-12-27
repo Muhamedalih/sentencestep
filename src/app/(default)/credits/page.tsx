@@ -7,8 +7,6 @@ export const dynamic = "force-static";
 
 export const metadata: Metadata = {
   title: "Word list sources",
-  // Out of search results and the sitemap while only Admins see the longer road (wordsLongRoad).
-  robots: { index: false },
 };
 
 /** The unprefixed "/credits" — statically pre-rendered (see src/app/(default)/layout.tsx). */

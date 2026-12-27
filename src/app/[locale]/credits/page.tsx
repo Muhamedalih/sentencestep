@@ -22,8 +22,6 @@ export async function generateMetadata({
   const { locale } = await params;
   return {
     title: pageTitle("Word list sources", isSupportLocale(locale) ? locale : null),
-    // As in src/app/(default)/credits/page.tsx: not for search while only Admins see the longer road.
-    robots: { index: false },
   };
 }
 

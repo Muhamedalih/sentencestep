@@ -243,7 +243,7 @@ test("landingSectionOf: the part of the site a first page belongs to", () => {
 
 test("sitemap: closed adds nothing; open adds the About page, the index and every rule page, in Arabic only", () => {
   const closed = buildSitemap(ORIGIN, false).map((entry) => entry.url);
-  assert.equal(closed.length, (SUPPORT_LOCALES.length + 1) * 3);
+  assert.equal(closed.length, (SUPPORT_LOCALES.length + 1) * 4);
   assert.ok(closed.every((url) => !/\/(grammar|about)/.test(url)));
 
   const open = buildSitemap(ORIGIN, true).map((entry) => entry.url);

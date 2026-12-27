@@ -6,12 +6,12 @@ import { publicRuleSlugs } from "@/lib/public-pages/rule-page-data";
 
 /**
  * The marketing pages that exist both unprefixed and under every support locale ("/", "/ar",
- * "/ar/privacy", ...): the landing page and the two legal pages, all statically pre-rendered (see
- * src/app/(default)/layout.tsx and src/app/[locale]/layout.tsx). The app itself ("/learn/...",
+ * "/ar/privacy", ...): the landing page, the two legal pages and the sources of the word lists, all statically
+ * pre-rendered (see src/app/(default)/layout.tsx and src/app/[locale]/layout.tsx). The app itself ("/learn/...",
  * "/upgrade", the auth pages) is left out on purpose: it is not marketing, and the lesson pages are
  * not worth a crawler's first visit until they carry text of their own.
  */
-const MARKETING_PATHS = ["", "/privacy", "/terms"] as const;
+const MARKETING_PATHS = ["", "/privacy", "/terms", "/credits"] as const;
 
 /** The origin without a trailing slash, so every URL below can be built as `origin + path`. */
 function withoutTrailingSlash(siteUrl: string): string {

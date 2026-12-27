@@ -92,6 +92,7 @@ export const tr: Dictionary = {
     legalColumn: "Yasal",
     privacy: "Gizlilik",
     terms: "Koşullar",
+    wordSources: "Kelime listesi kaynakları",
     copyright: "SentenceStep. İngilizceyi harf harf öğrenin.",
   },
   hero: {

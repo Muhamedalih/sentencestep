@@ -111,6 +111,8 @@ export interface Dictionary {
     legalColumn: string;
     privacy: string;
     terms: string;
+    /** The link to /credits: the published lists the words road was picked with. */
+    wordSources: string;
     copyright: string;
   };
   hero: {

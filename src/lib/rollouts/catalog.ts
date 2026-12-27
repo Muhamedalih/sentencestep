@@ -2018,7 +2018,7 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Nobody goes back. Whoever chose B2 moves once to its new first stage, unless they have been studying where they are; the place they had is kept on the account (user_metadata.words_road.o) and they return to it if this is closed.",
       "The words are Word Lists topics core-11-1 to core-30-4 (scripts/insert-core-1000.ts). They are drafts, which only admins can open: publish them before opening this to anyone else.",
       "A word whose recording is not made yet is read by the learner's own device.",
-      "The word lists the words were picked with are named on /credits, as their terms ask; the end of the road links to it. When this opens to everyone, add the link to the site's footer (site-footer.tsx), put /credits in the sitemap (sitemap.ts) and take `robots` out of its two pages.",
+      "The word lists the words were picked with are named on /credits, as their terms ask; the end of the road and the site's footer link to it, and it is in the sitemap. The page stays also if this is closed again.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
