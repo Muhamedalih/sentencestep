@@ -100,6 +100,10 @@ const css = [
   `html.dark{${vars(DARK)}}`,
   ".lesson-shell{--lesson-underline:#ff3d6e}",
   '.lesson-shell [data-slot="progress"]>div>div{background:#ff3d6e}',
+  // Dictation's streak chip, its praise and its help bar keep the gold they had before the accent turned
+  // (owner, 2026-12-27): what stands inside [data-gold] reads the accent as that gold.
+  "[data-gold]{--accent:oklch(0.78 0.16 75);--accent-foreground:oklch(0.24 0.05 75);--color-accent:var(--accent)}",
+  "html.dark [data-gold]{--accent:oklch(0.78 0.15 75);--accent-foreground:oklch(0.2 0.04 75)}",
 ].join("\n");
 
 export function SparkStyle() {

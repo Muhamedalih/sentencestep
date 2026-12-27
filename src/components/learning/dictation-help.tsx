@@ -344,6 +344,7 @@ export function DictationHelp({
   return (
     <motion.div
       role="group"
+      data-gold=""
       aria-label={prompt}
       dir={dir}
       initial={reduced || !animateIn ? false : { opacity: 0, y: 16, scale: 0.94 }}

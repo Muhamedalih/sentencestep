@@ -39,6 +39,7 @@ import { LaptopLessonPast } from "@/components/laptop-visual/lesson/past";
 import { useLessonFilm } from "@/components/lesson-look/film";
 import { flySentence, takeSentence, type TakenSentence } from "@/components/lesson-look/flight";
 import lookStyles from "@/components/lesson-look/look.module.css";
+import { keepWordInView } from "@/components/lesson-look/word-in-view";
 import { SentenceQuestion } from "@/components/lesson-look/question";
 import { readPastHidden, rememberPastHidden } from "@/lib/laptop-visual/past-hidden";
 import { Progress } from "@/components/ui/progress";
@@ -108,25 +109,6 @@ const OPENING_LESSON_IDS = new Set<string>([
   ...Object.values(OPENING_LESSON_ID),
   ...GERMAN_OPENING_IDS,
 ]);
-
-/**
- * The phone's sentence is longer than its part of the screen: the word being typed is brought back into view.
- * With lessonLook its meaning over it comes along (it stands in the word's own top margin), and so does the room
- * under it for a wrong key; a laptop's row of tools covers the foot of the page.
- */
-function keepWordInView(box: HTMLElement | null, look = false) {
-  const word = box?.querySelector("[data-current-word]");
-  if (!box || !word) return;
-  const frame = box.getBoundingClientRect();
-  const at = word.getBoundingClientRect();
-  const above = look ? 8 + (parseFloat(getComputedStyle(word).marginTop) || 0) : 8;
-  const bar = look ? box.querySelector("[data-look-bar]")?.getBoundingClientRect() : undefined;
-  const floor = bar && bar.height > 0 ? bar.top : frame.bottom;
-  const over = at.bottom + (look ? 36 : 12) - floor;
-  const under = frame.top + above - at.top;
-  if (over > 0) box.scrollTop += over;
-  else if (under > 0) box.scrollTop -= under;
-}
 
 /** The learner's last Dictation on/off choice, remembered per browser so it survives lesson changes (a per-viewer convenience, so localStorage — never the source of truth for anything that matters). */
 // Screens that only appear after the typing (or on request) load on demand: together they were a large share of the
@@ -1266,6 +1248,7 @@ export function LessonSession({
         "bg-background flex min-h-full flex-col lg:h-full",
         openerScene && "relative",
         phoneLook && "max-md:h-full max-md:overflow-hidden",
+        lessonLook && lookStyles.shell,
       )}
       data-laptop-lesson={laptopLook ? "" : undefined}
       data-lesson-look={lessonLook ? "" : undefined}
@@ -1422,7 +1405,13 @@ export function LessonSession({
           list are separate screens that replace the finish screen, never panels stacked
           under it. A flex column so those screens can fill what is left under the brand
           bar (flex-1) on a phone too, where nothing here has a fixed height. */}
-      <div className={cn("flex flex-1 flex-col lg:min-h-0", phoneLook && "max-md:min-h-0")}>
+      <div
+        className={cn(
+          "flex flex-1 flex-col lg:min-h-0",
+          phoneLook && "max-md:min-h-0",
+          lessonLook && lookStyles.fit,
+        )}
+      >
         {finishHeld ? (
           <div key="flame-first" className="flex-1" aria-busy="true" />
         ) : isComplete && todayStep && !previewMode ? (
@@ -1650,6 +1639,7 @@ export function LessonSession({
                 ? "grid gap-0 lg:h-full lg:grid-cols-[var(--story-col-w)_minmax(0,1fr)] lg:items-stretch lg:transition-[grid-template-columns] lg:duration-[420ms] lg:ease-[cubic-bezier(0.32,0.72,0,1)]"
                 : "compact-one-col grid gap-4 lg:h-full lg:grid-cols-[minmax(0,3fr)_minmax(0,7fr)] lg:items-stretch",
               phoneLook && "max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col max-md:gap-0",
+              lessonLook && lookStyles.deck,
             )}
             style={
               laptopLook
@@ -2281,7 +2271,10 @@ export function LessonSession({
                               // translation/stats group below the now top-pinned
                               // header. This class chain is what makes that
                               // height actually reach TypingSentence.
-                              className="lg:flex lg:h-full lg:flex-col"
+                              className={cn(
+                                "lg:flex lg:h-full lg:flex-col",
+                                lessonLook && lookStyles.fill,
+                              )}
                             >
                               {quizQuestion && !asksHere ? (
                                 <StoryWordQuiz

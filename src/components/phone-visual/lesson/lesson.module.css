@@ -47,13 +47,13 @@
   transform: scaleX(var(--share, 0));
   transform-origin: 0 0;
 }
+/* No width of its own, as on a laptop: it must not stick out of the page at the last sentence. */
 .walker {
   position: absolute;
-  right: 0;
   bottom: 4px;
-  left: 0;
-  transform: translateX(calc((var(--n) + var(--share, 0)) / var(--of) * 100%));
-  transition: transform 0.16s linear;
+  left: calc((var(--n) + var(--share, 0)) / var(--of) * 100%);
+  width: 0;
+  transition: left 0.16s linear;
   pointer-events: none;
 }
 .walker > span {
@@ -124,6 +124,8 @@
 }
 /* permission lessonLook: a question leaves the lines above less room, so the top one fades instead of being cut */
 [data-lesson-look][data-asking] .past {
+  /* a third of the row of tools (56px) that is away meanwhile: the sentence does not move for it */
+  flex-basis: calc(33cqh - 18.5px);
   -webkit-mask-image: linear-gradient(transparent, #000 34px);
   mask-image: linear-gradient(transparent, #000 34px);
 }
@@ -176,6 +178,11 @@
   align-items: center;
   gap: 6px;
   padding: 0 10px;
+}
+/* permission lessonLook: Dictation's result puts its buttons here, and the tools wait */
+.tools:has([data-lesson-result]) > button,
+.tools:has([data-lesson-result]) > div > :not([data-lesson-result]) {
+  display: none;
 }
 .tool,
 .toolIcon {

@@ -18,7 +18,7 @@ const ANSWERED_MS = 1250;
  * The word is said once, in the story's voice, and Shift says it again, as in StoryWordQuiz. That one is the
  * same question on a screen of its own, for whoever does not have this look.
  *
- * On a laptop it stands out of the translation's room so that the sentence does not move. Where there is not
+ * On a laptop and a tablet it stands out of the translation's room so that the sentence does not move. Where there is not
  * enough page under it, the whole group is lifted by what is missing, and a long sentence's lines come closer.
  */
 export function SentenceQuestion({
@@ -91,7 +91,9 @@ export function SentenceQuestion({
     const group = block?.closest<HTMLElement>("[data-look-group]");
     const column = block?.closest<HTMLElement>("[data-look-column]");
     if (!block || !options || !group || !column) return;
-    const laptop = window.matchMedia("(min-width: 1024px)").matches;
+    const laptop = window.matchMedia("(min-width: 768px)").matches;
+    // It is measured where it will stand, not where its arrival starts from.
+    const arriving = new DOMMatrixReadOnly(getComputedStyle(block).transform).m42;
     const measure = () => {
       const frame = column.getBoundingClientRect();
       const bar = column.querySelector("[data-look-bar]")?.getBoundingClientRect();
@@ -99,7 +101,7 @@ export function SentenceQuestion({
       const asked = group.querySelector("[data-asked-word]") ?? group;
       return {
         /** What the options lack under them. */
-        over: options.getBoundingClientRect().bottom - floor,
+        over: options.getBoundingClientRect().bottom - arriving - floor,
         /** What is free above the sentence. */
         room: (group.firstElementChild ?? group).getBoundingClientRect().top - frame.top,
         /** How far the page may go before the word asked about, and its meaning over it, leave it. */

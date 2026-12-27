@@ -19,6 +19,7 @@ import { SentenceDiff } from "@/components/learning/sentence-diff";
 import { TapToStartOverlay } from "@/components/learning/typing-sentence";
 import { LaptopLessonNumbers } from "@/components/laptop-visual/lesson/numbers";
 import { LessonBar } from "@/components/lesson-look/bar";
+import { DictationResultRow } from "@/components/lesson-look/dictation-result";
 import lookStyles from "@/components/lesson-look/look.module.css";
 import { useSpokenWord } from "@/components/lesson-look/voice-walk";
 import { usePhoneLesson } from "@/components/phone-visual/lesson/context";
@@ -355,13 +356,19 @@ export function DictationSentence({
   useEffect(() => {
     if (!result && !finished) return;
     const timer = setTimeout(() => {
+      // Permission lessonLook: a sentence longer than its page goes up once, by what its result lacks.
+      const page = letterMode && actionsRef.current?.closest("[data-look-column]");
+      if (page) {
+        page.scrollTo({ top: page.scrollHeight, behavior: reducedMotion ? "auto" : "smooth" });
+        return;
+      }
       actionsRef.current?.scrollIntoView({
         block: "nearest",
         behavior: reducedMotion ? "auto" : "smooth",
       });
     }, 350);
     return () => clearTimeout(timer);
-  }, [result, finished, reducedMotion]);
+  }, [result, finished, reducedMotion, letterMode]);
 
   // --- Word audio on the blanks -------------------------------------------
   // Same clips, same resolve path and same voice rule as a word click in the
@@ -787,6 +794,7 @@ export function DictationSentence({
             ),
       )}
       spokenWord={spokenWord}
+      steadyText={look ? sentence.en : undefined}
       textStyle={textStyle}
       rejection={letterMode ? rejection : null}
       peekWord={letterMode ? peekWord : null}
@@ -838,6 +846,36 @@ export function DictationSentence({
   // when it appears.
   const stuck = letterMode && !finished && (streak?.count ?? 0) >= HELP_AFTER_MISSES;
   const liveStars = dictationStars(capacity, missStarsLost + helps, spent);
+  const help = stuck && (
+    <DictationHelp
+      dir={dir}
+      prompt={t.dictation.stuckPrompt}
+      tidy={tidyHelp}
+      stars={liveStars}
+      maxStars={capacity}
+      showStakes={!practice}
+      starsLabel={t.dictation.starsLabel}
+      lastStarCosts
+      hintStaysOpen
+      stablePrice
+      noStarsLabel={t.dictation.noStars}
+      onShowWord={showWordBlanks ? handleShowWord : undefined}
+      showWordLabel={t.dictation.help}
+      showWordTitle={t.dictation.helpTitle}
+      showingWord={peekWord !== null}
+      costLabel={t.dictation.costLabel}
+      costRecorded={t.dictation.costRecorded}
+      onRiskChange={setAtRisk}
+      onGiveUp={practice || onGiveUp ? handleGiveUp : undefined}
+      giveUpLabel={t.dictation.giveUp}
+      giveUpTitle={t.dictation.giveUpTitle}
+    />
+  );
+  const wrongLetterSaid = (
+    <span className="sr-only" role="status">
+      {rejection ? t.dictation.wrongLetter : ""}
+    </span>
+  );
   const helpStrip = letterMode && (
     <div
       className={cn(
@@ -845,34 +883,8 @@ export function DictationSentence({
         mode === "conversation" ? "mt-3" : "mt-5 justify-center [html[data-keyboard]_&]:mt-2",
       )}
     >
-      <span className="sr-only" role="status">
-        {rejection ? t.dictation.wrongLetter : ""}
-      </span>
-      {stuck && (
-        <DictationHelp
-          dir={dir}
-          prompt={t.dictation.stuckPrompt}
-          tidy={tidyHelp}
-          stars={liveStars}
-          maxStars={capacity}
-          showStakes={!practice}
-          starsLabel={t.dictation.starsLabel}
-          lastStarCosts
-          hintStaysOpen
-          stablePrice
-          noStarsLabel={t.dictation.noStars}
-          onShowWord={showWordBlanks ? handleShowWord : undefined}
-          showWordLabel={t.dictation.help}
-          showWordTitle={t.dictation.helpTitle}
-          showingWord={peekWord !== null}
-          costLabel={t.dictation.costLabel}
-          costRecorded={t.dictation.costRecorded}
-          onRiskChange={setAtRisk}
-          onGiveUp={practice || onGiveUp ? handleGiveUp : undefined}
-          giveUpLabel={t.dictation.giveUp}
-          giveUpTitle={t.dictation.giveUpTitle}
-        />
-      )}
+      {wrongLetterSaid}
+      {help}
     </div>
   );
 
@@ -885,6 +897,28 @@ export function DictationSentence({
   const clean = counted.misses === 0 && counted.helps === 0;
   const stars = dictationStars(capacity, counted.missStarsLost + counted.helps, counted.spent);
   const gift = advanceDictationGift(giftAtStart, counted.missStarsLost + counted.helps > 0);
+  /** What the one-row result (permission lessonLook) says beside the stars. */
+  const resultNotes = () => {
+    const notes: { text: string; tone?: "good" | "bad" }[] = [];
+    if (stars === 0) notes.push({ text: t.dictation.noStars, tone: "bad" });
+    if (attempt > 0) return [...notes, { text: t.dictation.retryNote }];
+    if (counted.misses > 0)
+      notes.push({ text: t.dictation.mistakeCount.replace("{n}", String(counted.misses)) });
+    if (counted.helps > 0)
+      notes.push({ text: t.dictation.helpCount.replace("{n}", String(counted.helps)) });
+    if (gift.earned)
+      notes.push({
+        text: t.dictation.giftEarned.replace("{n}", String(dictationStarCapacity(gift.gifts))),
+        tone: "good",
+      });
+    else if (giftAtStart.gifts < DICTATION_MAX_GIFTS && counted.missStarsLost + counted.helps === 0)
+      notes.push({
+        text: t.dictation.giftProgress
+          .replace("{n}", String(gift.run))
+          .replace("{total}", String(DICTATION_GIFT_EVERY)),
+      });
+    return notes;
+  };
   const finishedPanel = finished && (
     <motion.div
       initial={reducedMotion ? false : { opacity: 0, y: 12 }}
@@ -893,7 +927,7 @@ export function DictationSentence({
       className={cn("flex flex-col gap-5", mode === "conversation" ? "mt-4" : "mt-7")}
       aria-live="polite"
     >
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3" data-gold="">
         <p
           dir={dir}
           className={cn(
@@ -1033,6 +1067,7 @@ export function DictationSentence({
     >
       <p
         dir={dir}
+        data-gold=""
         className={cn(
           "inline-flex w-fit items-center gap-2 rounded-full px-4 py-1.5 text-lg font-bold ring-1",
           result.exact
@@ -1146,7 +1181,63 @@ export function DictationSentence({
     );
   }
 
-  const body: ReactNode = letterMode ? (
+  // Permission lessonLook: the sentence stands where the typing view has it, and stays there from the first blank to
+  // the result. Under it there are two places, kept from the start: the translation's line (what to do, while the
+  // sentence is hidden) and one row (the hint, the help bar or the result).
+  const steady = Boolean(look) && letterMode;
+  const onPhone = steady && Boolean(phoneLesson?.phone) && !phoneLesson?.wide;
+  const steadyBody = steady && (
+    <>
+      {text}
+      <div className={lookStyles.line}>
+        <p
+          className={cn("select-none", lookStyles.translation)}
+          data-own-dir=""
+          data-closed={finished ? "" : undefined}
+          data-unseen={finished ? undefined : ""}
+          aria-hidden={!finished}
+          dir={dir}
+        >
+          {supportText}
+        </p>
+        {!finished && (
+          <p className={lookStyles.listen} dir={dir}>
+            {listenLabel}
+          </p>
+        )}
+      </div>
+      <div className={lookStyles.under} data-look-held={finished || stuck ? "" : undefined}>
+        <div>
+          {!finished && wrongLetterSaid}
+          {finished ? (
+            <DictationResultRow
+              rowRef={actionsRef}
+              clean={clean}
+              stars={stars}
+              capacity={capacity}
+              notes={resultNotes()}
+              streak={onPhone && streakChip}
+              reducedMotion={reducedMotion}
+              onContinue={nextAfterLetters}
+              onRetry={retrySentence}
+              onReplay={() => pronunciationRef.current?.replay()}
+            />
+          ) : (
+            help ||
+            ((practice || anyBlankAudio) && (
+              <p className={lookStyles.hint} dir={dir}>
+                {practice ? t.dictation.retryNote : t.dictation.blankHint}
+              </p>
+            ))
+          )}
+        </div>
+      </div>
+    </>
+  );
+
+  const body: ReactNode = steadyBody ? (
+    steadyBody
+  ) : letterMode ? (
     <>
       {text}
       {finished ? (
@@ -1169,7 +1260,7 @@ export function DictationSentence({
   );
 
   return (
-    <div className="relative lg:flex lg:h-full lg:flex-col">
+    <div className={cn("relative lg:flex lg:h-full lg:flex-col", look && lookStyles.fill)}>
       {tapToStart}
       {mode === "stories" && (
         <StoryHeaderRow
@@ -1182,9 +1273,18 @@ export function DictationSentence({
           className={cn(phoneLesson?.phone && "max-md:hidden", phoneLesson?.laptop && "md:hidden")}
         />
       )}
-      <ToolsRow tag={streakChip}>{audioControls}</ToolsRow>
+      <ToolsRow
+        tag={onPhone ? undefined : streakChip}
+        className={look ? lookStyles.corner : undefined}
+      >
+        {audioControls}
+      </ToolsRow>
       <div
-        className={cn("lg:flex lg:flex-1 lg:flex-col lg:justify-center", look && lookStyles.group)}
+        className={cn(
+          "lg:flex lg:flex-1 lg:flex-col lg:justify-center",
+          look && lookStyles.group,
+          steady && lookStyles.steady,
+        )}
         data-len={look ? sentenceLength(sentence.en) : undefined}
       >
         {body}
