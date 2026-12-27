@@ -191,6 +191,8 @@ export interface Man {
   /** The body leans forward, degrees. */
   lean?: number;
   head?: number;
+  /** A child: a bigger head on a small body (scale the whole figure down too). */
+  child?: boolean;
   /** Behind the body, drawn from the hips (a backpack). */
   back?: string;
   /** Between the body and the near arm, drawn from the hips. */
@@ -254,7 +256,7 @@ export const man = (o: Man = {}): string => {
   const far = arm(k + "c", k + "d", f ? -29 : 3, c, f ? top : shade ? top : top2, f ? s1 : s2, o.hold2);
   const near = arm(k + "a", k + "b", f ? 29 : -2, f ? [-a[0], -a[1]] : a, top, s1, o.hold);
   const upper = (o.back ?? "") + at(0, 0, neck + body + dress) ;
-  const headAt = `<g transform="translate(${f ? 0 : 1} -131) rotate(${o.head ?? 0})">${head}</g>`;
+  const headAt = `<g transform="translate(${f ? 0 : 1} ${o.child ? -138 : -131}) rotate(${o.head ?? 0})${o.child ? " scale(1.36)" : ""}">${head}</g>`;
   // The far arm of a front figure swings the other way, so both arms open outwards with the same numbers.
   return g(k, leg(k + "n", k + "o", f ? -13 : -2, f ? [-n[0], -n[1]] : n, f ? lower : lower2) + leg(k + "l", k + "m", f ? 13 : 2, l, lower) +
     `<g transform="translate(0 -148)"><g class="${names(k + "t")}" style="transform-box:view-box;transform-origin:0 0;transform:rotate(${o.lean ?? 0}deg)"><g transform="translate(0 148)">${f ? "" : shade ? `<g style="filter:brightness(.86)">${far}</g>` : far}</g>${upper}${headAt}${o.chest ?? ""}<g transform="translate(0 148)">${f ? far : ""}${near}</g></g></g>`, [0, 0]);

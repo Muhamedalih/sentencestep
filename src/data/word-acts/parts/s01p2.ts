@@ -26,7 +26,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".pg", FROM(0, 40), 420), A(s, ".dy", DROP(50), 380, 420, 190), 2150),
   },
   month: {
-    svg: () => g("pg", at(200, 372, page("", 320, 320))) + tx(200, 88, "JANUARY", "#FFFAF2", 27) + Array.from({ length: 31 }, (_, i) => g("dy", rc(56 + (i % 7) * 42, 112 + Math.floor(i / 7) * 50, 36, 42, i % 7 === 6 ? P[0] : C[1], 6) + tx(74 + (i % 7) * 42, 140 + Math.floor(i / 7) * 50, String(i + 1), K, 17))).join(""),
+    svg: () => g("pg", at(200, 372, page("", 320, 320)) + tx(200, 88, "JANUARY", "#FFFAF2", 27)) + Array.from({ length: 31 }, (_, i) => g("dy", rc(56 + (i % 7) * 42, 112 + Math.floor(i / 7) * 50, 36, 42, i % 7 === 6 ? P[0] : C[1], 6) + tx(74 + (i % 7) * 42, 140 + Math.floor(i / 7) * 50, String(i + 1), K, 17))).join(""),
     play: (s) => (A(s, ".pg", FROM(0, 40), 420), A(s, ".dy", POP, 240, 420, 48), 2200),
   },
   person: {
