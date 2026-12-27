@@ -1,6 +1,7 @@
 import { LearnSidebar } from "@/components/app/learn-sidebar";
 import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
+import { hasGermanSame } from "@/lib/core-1000/german-road-server";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLearnLanguage, isGermanOpen } from "@/lib/learn-language-server";
 import { viewerHasSeriesSection } from "@/lib/passages/series-viewer";
@@ -20,7 +21,10 @@ export async function ViewerLearnSidebar() {
   // costs nothing (the pages check the same rule: see canOpenLibrary).
   const libraryOpen = isAdminUser || (features.rollouts.libraryGift && (await hasPremiumAccess()));
 
-  const seriesSection = await viewerHasSeriesSection();
+  const [seriesSection, germanSame] = await Promise.all([
+    viewerHasSeriesSection(),
+    hasGermanSame(),
+  ]);
 
   return (
     <LearnSidebar
@@ -34,7 +38,7 @@ export async function ViewerLearnSidebar() {
       rulesEnabled={Boolean(user) && features.rollouts.dailyRule}
       videoEnabled={features.rollouts.videoDictation}
       videoLocked={learnLanguage === "de"}
-      wordDropEnabled={features.rollouts.wordDrop}
+      wordDropEnabled={features.rollouts.wordDrop && !germanSame}
       contactInstagram={features.rollouts.contactInstagram}
       wordBankEnabled={Boolean(user) && (features.rollouts.wordBank || features.personalCards.page)}
       wordsHub={features.rollouts.wordsPage}

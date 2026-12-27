@@ -26,10 +26,11 @@ export function useCoreMeanings(): {
   dir: "rtl" | "ltr";
 } {
   const { locale } = useLocale();
-  const { long } = useWordsRoad();
+  const { long, german } = useWordsRoad();
   const quiet = useQuietCalls();
   const own = !locale || locale === "ar";
-  const other: SupportLocale | null = !own ? locale : long ? "ar" : null;
+  // The German road brings each word with its meaning in the learner's language.
+  const other: SupportLocale | null = german ? null : !own ? locale : long ? "ar" : null;
   const [read, setRead] = useState<{
     locale: SupportLocale;
     meanings: Readonly<Record<string, string>> | null;
@@ -62,8 +63,8 @@ export function useCoreMeanings(): {
       ready,
       meanings,
       meaningOf: (word) => meanings?.[word.id] ?? word.ar,
-      dir: meanings && !own ? "ltr" : "rtl",
+      dir: (meanings || german) && !own ? "ltr" : "rtl",
     }),
-    [ready, meanings, own],
+    [ready, meanings, own, german],
   );
 }

@@ -11,7 +11,7 @@ import { stopHref } from "@/components/home-maps/path-items";
 import { LevelInfo, LevelTabs } from "@/components/road-jump/levels";
 import { useRoadJumps } from "@/components/road-jump/use-road-jumps";
 import { useFeatures } from "@/components/providers/feature-provider";
-import { CORE, knownInStage, setHref } from "@/lib/core-1000/model";
+import { isSetFree, knownInStage, setHref } from "@/lib/core-1000/model";
 import { boxOfStage } from "@/lib/core-1000/one-road";
 
 import { DeskGuide } from "./desk-guide";
@@ -54,7 +54,7 @@ export function WordsDesk({
     progress,
     mine,
     premium: isPremiumUser,
-    canStudy: mine !== null && (CORE[mine.stage - 1]!.free || isPremiumUser),
+    canStudy: mine !== null && (isSetFree(wordsRoad, mine) || isPremiumUser),
     root: page,
     finishedNow: tests.finished,
     quiet: tests.finishing,
@@ -137,7 +137,7 @@ export function WordsDesk({
         groups={groups}
         menu={(close) => (
           <>
-            {!jumps.open && (
+            {!jumps.open && !wordsRoad.german && (
               <button
                 type="button"
                 onClick={() => {
@@ -180,15 +180,17 @@ export function WordsDesk({
                 ready={day !== undefined}
                 lookOf={lookOf}
                 jumpAt={
-                  jumps.open
-                    ? elsewhere
-                      ? null
-                      : (jumps.nextStage ?? (jumps.finished ? null : mineN))
-                    : (local.passed > 0 || studied.size > 0) && !isLockedStage(plan!, mineN)
-                      ? mineN
-                      : null
+                  wordsRoad.german
+                    ? null
+                    : jumps.open
+                      ? elsewhere
+                        ? null
+                        : (jumps.nextStage ?? (jumps.finished ? null : mineN))
+                      : (local.passed > 0 || studied.size > 0) && !isLockedStage(plan!, mineN)
+                        ? mineN
+                        : null
                 }
-                canCheck={!jumps.open}
+                canCheck={!jumps.open && !wordsRoad.german}
                 ended={!elsewhere}
                 bubble={bubble}
                 happy={over}
@@ -220,7 +222,7 @@ export function WordsDesk({
               seen={seen}
               lookOf={lookOf}
               onStage={(n) => (n === mineN ? map.current?.toMine() : map.current?.toStage(n))}
-              onTest={jumps.open ? jumps.jumpStage : testAgain}
+              onTest={wordsRoad.german ? undefined : jumps.open ? jumps.jumpStage : testAgain}
               examples={stopExamples}
               isLocked={isLocked}
             />

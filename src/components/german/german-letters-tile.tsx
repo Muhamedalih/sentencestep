@@ -9,7 +9,7 @@ import { germanLettersStrings } from "@/lib/german-letters";
 import { useGermanLettersDone } from "@/lib/german-letters-state";
 
 /** Four flat letter blocks, drawn like the topic covers (soft ground, muted colours, no outlines). */
-function LettersArt() {
+export function LettersArt() {
   const blocks = [
     { x: 38, y: 78, r: -8, fill: "#4a5a96", text: "Ä" },
     { x: 118, y: 52, r: 6, fill: "#e07a5f", text: "Ö" },

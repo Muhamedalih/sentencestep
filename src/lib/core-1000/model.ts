@@ -60,6 +60,8 @@ export interface CoreSet {
   /** 1 to 20 within its stage (the number on the road). */
   index: number;
   words: CoreWord[];
+  /** The topic it is played in, where that is not a part of «الأساس» (the German road). */
+  groupId?: string;
 }
 
 export interface CorePart {
@@ -68,6 +70,10 @@ export interface CorePart {
   title: string;
   titleAr: string;
   groupId: string;
+  /** Open to everyone or not by itself, whatever its stage (the German road). */
+  free?: boolean;
+  /** Its own cover instead of the stage's drawing (the German road). */
+  cover?: { title: string; level: number; coverUrl: string | null };
   sets: CoreSet[];
 }
 
@@ -147,7 +153,20 @@ export interface WordsRoad {
   levels: readonly RoadBox[];
   /** The stages each level box holds. */
   boxes: Readonly<Partial<Record<RoadBox, readonly number[]>>>;
+  /** The road of the German topics (lib/core-1000/german-road.ts): no test, no jump and no share of our texts. */
+  german?: boolean;
 }
+
+/** The part a set belongs to. */
+export const partOn = (road: WordsRoad, at: { stage: number; part: number }): CorePart =>
+  road.stages[at.stage - 1]!.parts[at.part - 1]!;
+
+/** Whether a part is open to a learner who has not paid. */
+export const isPartFree = (stage: CoreStage, part: CorePart): boolean => part.free ?? stage.free;
+
+/** Whether the stage part a set is in is open to a learner who has not paid. */
+export const isSetFree = (road: WordsRoad, at: { stage: number; part: number }): boolean =>
+  isPartFree(road.stages[at.stage - 1]!, partOn(road, at));
 
 const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_unused, i) => from + i);
@@ -274,8 +293,8 @@ export function currentStage(known: ReadonlySet<string>, road: WordsRoad): CoreS
 }
 
 /** Where a set is played: its part's topic, that set only. */
-export function setHref(set: { stage: number; part: number; n: number }): string {
-  return `/learn/word-lists/${coreGroupId(set.stage, set.part)}?set=${set.n}`;
+export function setHref(set: { stage: number; part: number; n: number; groupId?: string }): string {
+  return `/learn/word-lists/${set.groupId ?? coreGroupId(set.stage, set.part)}?set=${set.n}`;
 }
 
 export function stageHref(n: number): string {

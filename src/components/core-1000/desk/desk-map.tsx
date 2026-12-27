@@ -22,6 +22,7 @@ import { deskNode } from "./desk-road";
 import { Emblem } from "./emblem";
 import { Flame } from "./flame";
 import { useDeskStrings } from "../use-road-strings";
+import { useWordsRoad } from "../use-words-road";
 import styles from "./desk.module.css";
 
 /** A drawing of 400 x 300 on the road: how large, and where its badge's middle comes. */
@@ -71,13 +72,14 @@ const StageView = memo(function StageView({
   const s = useDeskStrings();
   const ar = locale === "ar";
   const dir = ar ? "rtl" : "ltr";
+  const { german } = useWordsRoad();
   const { n } = stage.plan.stage;
   const looks: Record<StageLook, string> = {
     skip: s.stageSkipped,
     done: s.stageDone,
     now: s.stageMine,
     premium: s.stagePremium,
-    later: s.stageLater,
+    later: german ? s.words(stage.plan.stage.words.length) : s.stageLater,
   };
   return (
     <section

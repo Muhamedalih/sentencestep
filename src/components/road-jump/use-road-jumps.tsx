@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation";
 
 import { CorePlacement } from "@/components/core-1000/core-placement";
+import { useGermanRoad } from "@/components/core-1000/german-road-context";
 import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
@@ -22,7 +23,7 @@ import type { useCoreProgress } from "@/components/core-1000/use-core-progress";
 import { SparkAlone } from "./climb";
 import { JumpDialog } from "./jump-dialog";
 import { leap } from "./leap";
-import { JumpNotice } from "./levels";
+import { JumpNotice, LettersNotice } from "./levels";
 import { LevelDone, NewRoadSheet } from "./road-messages";
 import jump from "./jump.module.css";
 import styles from "./levels.module.css";
@@ -85,7 +86,10 @@ export function useRoadJumps({
   const j = jumpStrings(locale);
   const router = useRouter();
   const wordsRoad = useWordsRoad();
-  const open = useFeatures().rollouts.wordsJumps;
+  const wordsJumps = useFeatures().rollouts.wordsJumps;
+  const german = useGermanRoad();
+  // The German road has the levels on top and no jump: the questions of a jump are English.
+  const open = wordsJumps || german !== null;
   const { isLoaded, completed, local, setLocal, road, seenOnRoad } = progress;
 
   const stage = mine?.stage ?? wordsRoad.last + 1;
@@ -153,13 +157,13 @@ export function useRoadJumps({
 
   const ask = useCallback(
     (whole: boolean) => {
-      if (finished) return;
+      if (finished || german) return;
       setNotice(false);
       setMessage(false);
       if (ar) setAsked(jumpTarget(stage, whole, wordsRoad));
       else setShort(stage);
     },
-    [ar, finished, stage, wordsRoad],
+    [ar, finished, german, stage, wordsRoad],
   );
   const pass = (to: number) => {
     const passed = passProven(to, proven ?? []);
@@ -267,18 +271,21 @@ export function useRoadJumps({
     nextStage: finished || oneStageLeft ? null : stage + 1,
     oneStageLeft,
     jumpStage: () => ask(false),
-    jumpLevel: ar || oneStageLeft ? () => ask(ar) : undefined,
-    jumpEnd: stage === wordsRoad.last ? () => ask(false) : undefined,
-    notice:
-      open && notice && view === own && !finished ? (
-        <JumpNotice
-          onGo={() => ask(false)}
-          onClose={() => {
-            setNotice(false);
-            setToast(true);
-          }}
-        />
-      ) : null,
+    jumpLevel: !german && (ar || oneStageLeft) ? () => ask(ar) : undefined,
+    jumpEnd: !german && stage === wordsRoad.last ? () => ask(false) : undefined,
+    notice: german ? (
+      german.letters && view === own && own === 1 ? (
+        <LettersNotice />
+      ) : null
+    ) : open && notice && view === own && !finished ? (
+      <JumpNotice
+        onGo={() => ask(false)}
+        onClose={() => {
+          setNotice(false);
+          setToast(true);
+        }}
+      />
+    ) : null,
     dialogs,
   };
 }

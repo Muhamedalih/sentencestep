@@ -285,6 +285,11 @@
   font-weight: 800;
   white-space: nowrap;
 }
+/* the same button as a link */
+.link {
+  display: grid;
+  place-items: center;
+}
 .x {
   width: 36px;
   height: 44px;

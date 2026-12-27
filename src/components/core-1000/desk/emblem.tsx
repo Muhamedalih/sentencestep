@@ -1,5 +1,6 @@
-import { Children, isValidElement, useId, type ReactNode } from "react";
+import { Children, isValidElement, useId, type CSSProperties, type ReactNode } from "react";
 
+import { useGermanRoad } from "@/components/core-1000/german-road-context";
 import {
   stagePartScene,
   stagePartTones,
@@ -26,18 +27,28 @@ export function Emblem({
   transform: string;
 }) {
   const id = `badge${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const scene = stagePartScene(stage, part);
+  // On the German road a part is a topic: its own cover's drawing, which was made for a square and ends with the badge.
+  const german = useGermanRoad();
+  const cover = german?.road.stages[stage - 1]?.parts[part - 1]?.cover;
+  const drawing = german && cover ? german.draw(cover.title, cover.level) : null;
+  const scene = drawing ? drawing.scene : stagePartScene(stage, part);
+  const tones = drawing ? drawing.tones : stagePartTones(stage, part);
+  const vars = drawing
+    ? (Object.fromEntries(
+        Object.entries(drawing.tones).map(([tone, colour]) => [`--wc-${tone}`, colour]),
+      ) as CSSProperties)
+    : stagePartVars(stage, part);
   const shapes = isValidElement<{ children?: ReactNode }>(scene)
     ? Children.toArray(scene.props.children)
     : [scene];
   return (
-    <g style={stagePartVars(stage, part)} transform={transform}>
+    <g style={vars} transform={transform}>
       <clipPath id={id}>
         <circle cx="200" cy="158" r="168" />
       </clipPath>
-      <circle cx="200" cy="158" r="168" fill={stagePartTones(stage, part).bg} />
+      <circle cx="200" cy="158" r="168" fill={tones.bg} />
       {shapes.map((shape, index) =>
-        isGround(shape) ? (
+        drawing || isGround(shape) ? (
           <g key={index} clipPath={`url(#${id})`}>
             {shape}
           </g>

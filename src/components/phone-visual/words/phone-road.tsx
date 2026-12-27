@@ -23,7 +23,13 @@ import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { useLocale } from "@/components/providers/locale-provider";
 import { LevelInfo, LevelTabs } from "@/components/road-jump/levels";
 import { useRoadJumps } from "@/components/road-jump/use-road-jumps";
-import { CORE, coverageAfterStage, coverageOf, knownInStage } from "@/lib/core-1000/model";
+import {
+  coverageAfterStage,
+  coverageOf,
+  isPartFree,
+  isSetFree,
+  knownInStage,
+} from "@/lib/core-1000/model";
 import type { CorePart } from "@/lib/core-1000/model";
 import { boxOfStage, learnedOnRoad } from "@/lib/core-1000/one-road";
 
@@ -77,7 +83,7 @@ export function PhoneWordsRoad({
     progress,
     mine,
     premium: isPremiumUser,
-    canStudy: mine !== null && (CORE[mine.stage - 1]!.free || isPremiumUser),
+    canStudy: mine !== null && (isSetFree(wordsRoad, mine) || isPremiumUser),
     root,
     finishedNow: tests.finished,
     quiet: tests.finishing,
@@ -132,7 +138,7 @@ export function PhoneWordsRoad({
   }, [plan, sel, at]);
 
   const lookOf = (n: number): StageLook => {
-    const stage = CORE[n - 1]!;
+    const stage = wordsRoad.stages[n - 1]!;
     if (n === mineN) return "now";
     if (knownInStage(stage, known) === stage.words.length)
       return knownInStage(stage, studied) === stage.words.length ? "done" : "skip";
@@ -297,7 +303,9 @@ export function PhoneWordsRoad({
     <div ref={page} className={styles.page} aria-label={s.label}>
       <div className={styles.where} aria-live="off">
         <b dir="auto">{s.where(line)}</b>
-        <span dir="auto">{ar ? CORE[line - 1]!.titleAr : CORE[line - 1]!.title}</span>
+        <span dir="auto">
+          {ar ? wordsRoad.stages[line - 1]!.titleAr : wordsRoad.stages[line - 1]!.title}
+        </span>
         <em dir="auto">
           {isLoaded && (learned > 0 || own.mine?.stage === 1) ? s.total(learned) : ""}
         </em>
@@ -349,27 +357,33 @@ export function PhoneWordsRoad({
                   look === "now"
                     ? fresh
                       ? s.from(stage.stage.words.length)
-                      : s.understand(Math.round(coverageOf(known)))
+                      : wordsRoad.german
+                        ? s.mine
+                        : s.understand(Math.round(coverageOf(known)))
                     : look === "skip"
                       ? s.skipped
                       : look === "done"
                         ? s.done
-                        : s.understandAfter(Math.round(coverageAfterStage(n)))
+                        : wordsRoad.german
+                          ? s.later(stage.stage.words.length)
+                          : s.understandAfter(Math.round(coverageAfterStage(n)))
                 }
                 action={
-                  jumps.open
-                    ? look === "now" && !jumps.finished
-                      ? { label: s.jump, run: jumps.jumpStage }
-                      : null
-                    : look === "now"
-                      ? fresh
-                        ? { label: s.test, run: tests.testAgain }
-                        : ownLocked
-                          ? null
-                          : { label: s.jump, run: () => tests.jump(n) }
-                      : look === "skip" && n <= local.passed
-                        ? { label: s.check, run: () => tests.check(n) }
+                  wordsRoad.german
+                    ? null
+                    : jumps.open
+                      ? look === "now" && !jumps.finished
+                        ? { label: s.jump, run: jumps.jumpStage }
                         : null
+                      : look === "now"
+                        ? fresh
+                          ? { label: s.test, run: tests.testAgain }
+                          : ownLocked
+                            ? null
+                            : { label: s.jump, run: () => tests.jump(n) }
+                        : look === "skip" && n <= local.passed
+                          ? { label: s.check, run: () => tests.check(n) }
+                          : null
                 }
                 onFold={look === "now" ? null : () => toggle(n)}
                 flame={
@@ -401,7 +415,7 @@ export function PhoneWordsRoad({
           })}
         {plan && (
           <div className={styles.end} dir={ar ? "rtl" : "ltr"}>
-            {!jumps.open && (
+            {!jumps.open && !wordsRoad.german && (
               <button type="button" onClick={tests.testAgain}>
                 {r.placeAgain}
               </button>
@@ -430,7 +444,7 @@ export function PhoneWordsRoad({
         <PartListSheet
           part={listed}
           studied={studied}
-          locked={!CORE[listed.stage - 1]!.free && !isPremiumUser}
+          locked={!isPartFree(wordsRoad.stages[listed.stage - 1]!, listed) && !isPremiumUser}
           onClose={() => setListed(null)}
         />
       )}

@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { LinkPendingMarker } from "@/components/app/link-pending-marker";
 import { TabInk } from "@/components/app/tab-ink";
+import { useGermanLook } from "@/components/core-1000/german-road-context";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useDeferredPrefetch } from "@/hooks/use-deferred-prefetch";
@@ -36,6 +37,8 @@ function Tab({ href, active, children }: { href: string; active: boolean; childr
 export function SectionTabs({ active }: { active: SectionTab }) {
   const { locale } = useLocale();
   const { rollouts } = useFeatures();
+  // German has no series, and Word Drop's words are English (permission germanSame).
+  const german = useGermanLook();
   const s = phoneVisualStrings(locale).tabs;
   const group: { key: SectionTab; href: string; name: string }[] =
     active === "stories" || active === "lessons"
@@ -46,7 +49,9 @@ export function SectionTabs({ active }: { active: SectionTab }) {
       : active === "texts" || active === "series"
         ? [
             { key: "texts", href: "/learn/passages", name: s.texts },
-            { key: "series", href: "/learn/passages/series", name: s.series },
+            ...(german
+              ? []
+              : [{ key: "series" as const, href: "/learn/passages/series", name: s.series }]),
           ]
         : [
             { key: "road", href: "/learn/word-lists", name: s.road },
@@ -54,7 +59,7 @@ export function SectionTabs({ active }: { active: SectionTab }) {
             ...(rollouts.dailyRule
               ? [{ key: "rules" as const, href: "/learn/rules", name: s.rules }]
               : []),
-            ...(rollouts.wordDrop
+            ...(rollouts.wordDrop && !german
               ? [{ key: "drop" as const, href: "/learn/word-drop", name: s.drop }]
               : []),
           ];

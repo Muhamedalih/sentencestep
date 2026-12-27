@@ -58,7 +58,7 @@ export function useFreeStart({
 }): { free: FreeStart | undefined; start: (passed: number) => Promise<void> } {
   const { rollouts } = useFeatures();
   const wordsRoad = useWordsRoad();
-  const open = rollouts.wordsFreeStart && !isPremiumUser;
+  const open = rollouts.wordsFreeStart && !isPremiumUser && !wordsRoad.german;
   /** Permissions levelTest and wordsJumps: the station moves with a newer result until its words are learned. */
   const follows = rollouts.levelTest || rollouts.wordsJumps;
   const userId = useAuthUserId();

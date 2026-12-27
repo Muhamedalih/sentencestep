@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { StopState } from "@/components/home-maps/path-items";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
-import { knownCoreWords, type CorePart, type CoreStage } from "@/lib/core-1000/model";
+import { isPartFree, knownCoreWords, type CorePart, type CoreStage } from "@/lib/core-1000/model";
 import {
   boxOfStage,
   layoutRoad,
@@ -117,7 +117,6 @@ export function useRoad({
   const plan = useMemo<RoadStagePlan[] | null>(() => {
     if (!isLoaded) return null;
     return wordsRoad.stages.map((stage) => {
-      const locked = !stage.free && !isPremiumUser;
       const stations = layout.byStage.get(stage.n) ?? [];
       const box = boxOfStage(stage.n, wordsRoad);
       // The topics that share no word with «الأساس» end their level's last stage.
@@ -131,6 +130,7 @@ export function useRoad({
       return {
         stage,
         parts: stage.parts.map((part) => {
+          const locked = !isPartFree(stage, part) && !isPremiumUser;
           const places = partPlaces(
             part,
             mine,

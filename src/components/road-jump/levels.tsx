@@ -1,12 +1,15 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
+import Link from "next/link";
 
 import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { MapIcon } from "@/components/home-maps/icons";
 import { useLocale } from "@/components/providers/locale-provider";
 import { roadLevelCode } from "@/lib/levels";
 import type { RoadBox } from "@/lib/core-1000/one-road";
+import { GERMAN_LETTERS_PATH, germanLettersStrings } from "@/lib/german-letters";
+import { useGermanLettersDone } from "@/lib/german-letters-state";
 import { jumpStrings, levelName } from "@/lib/road-jump/strings";
 
 import { JumpIcon } from "./icons";
@@ -43,7 +46,7 @@ export function LevelTabs({
   onPick: (box: RoadBox) => void;
 }) {
   const { locale } = useLocale();
-  const { levels } = useWordsRoad();
+  const { levels, german } = useWordsRoad();
   const j = jumpStrings(locale);
   return (
     <div
@@ -69,7 +72,7 @@ export function LevelTabs({
               {roadLevelCode(box)}
               {box < own || finished ? (
                 <MapIcon name="check" size={14} />
-              ) : box > own ? (
+              ) : box > own && !german ? (
                 <MapIcon name="lock" size={14} />
               ) : null}
             </b>
@@ -95,12 +98,13 @@ export function LevelInfo({
   oneStageLeft: boolean;
 }) {
   const { locale } = useLocale();
+  const { german } = useWordsRoad();
   const j = jumpStrings(locale);
   const [code, mine] = [roadLevelCode(view), roadLevelCode(own)];
   const [title, text] =
     view < own
       ? [j.behindTitle(code), j.behind(mine)]
-      : view === own + 1
+      : view === own + 1 && !german
         ? [j.aboveTitle(mine), oneStageLeft ? j.aboveOne(code, mine) : j.above(code, mine)]
         : [j.farTitle(code, roadLevelCode((view - 1) as RoadBox)), j.far];
   return (
@@ -178,6 +182,24 @@ export function JumpNotice({ onGo, onClose }: { onGo: () => void; onClose: () =>
       <button type="button" className={styles.x} aria-label={j.close} onClick={onClose}>
         <MapIcon name="close" size={18} />
       </button>
+    </div>
+  );
+}
+
+/** The German letters, before the first words (permission germanZero): gone once the lesson was finished or skipped. */
+export function LettersNotice() {
+  const { locale } = useLocale();
+  const s = germanLettersStrings(locale);
+  if (useGermanLettersDone()) return null;
+  return (
+    <div className={styles.lead} dir={locale === "ar" ? "rtl" : "ltr"}>
+      <div>
+        <b>{s.cardTitle}</b>
+        <small>{s.cardBody}</small>
+      </div>
+      <Link href={GERMAN_LETTERS_PATH} prefetch={false} className={`${styles.go} ${styles.link}`}>
+        {s.popupStart}
+      </Link>
     </div>
   );
 }

@@ -77,7 +77,8 @@ export function useRoadTests({
   // once, whatever they did before (they can skip it, which keeps stage 0 as their result).
   const checked = useRef(false);
   useEffect(() => {
-    if (!isLoaded || checked.current) return;
+    // The German road has no test, and a stage's finish page is written for the English texts.
+    if (!isLoaded || checked.current || wordsRoad.german) return;
     checked.current = true;
     const fresh = wordsRoad.stages.filter(
       (one) =>

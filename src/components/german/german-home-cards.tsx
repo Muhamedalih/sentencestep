@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 
 import { CardSkeleton } from "@/components/app/home-engagement";
 import type { LessonStatsMap } from "@/components/app/home-hero";
+import { germanPassageCard } from "@/components/german/passages-slot";
 import { GermanSuggestedCard } from "@/components/german/suggested-card";
 import { PassagesSectionCard } from "@/components/home-cards/section-cards";
 import { StatsPanel } from "@/components/home-cards/stats-panel";
@@ -21,10 +22,7 @@ import type { ProgressState } from "@/lib/progress/types";
 import { loadStreakCalendar } from "@/lib/features/home-engagement";
 import { addDays } from "@/lib/features/streak-freeze";
 import type { SupportLocale } from "@/lib/i18n/locales";
-import { openablePassages } from "@/lib/passages/access";
 import type { PassagesHomeData } from "@/lib/passages/home-card";
-import { homeCardPick } from "@/lib/passages/progress";
-import { fetchGermanPassageSummaries, fetchPassageProgress } from "@/lib/passages/queries";
 import { fetchProgressCached } from "@/lib/progress/cached";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { fetchLessonSentenceStats } from "@/lib/supabase/queries/content";
@@ -34,45 +32,6 @@ import type { CurrentUser } from "@/lib/supabase/auth";
 
 /** The week strip looks back this many days, like the English Home's. */
 const STRIP_LOOKBACK_DAYS = 6;
-
-async function germanPassageCard(
-  userId: string | null,
-  canOpenPremium: boolean,
-): Promise<PassagesHomeData | null> {
-  try {
-    const [summaries, progress] = await Promise.all([
-      fetchGermanPassageSummaries(),
-      userId ? fetchPassageProgress(userId) : Promise.resolve([]),
-    ]);
-    // A Premium passage opens for subscribers and admins only, like the English ones.
-    const pick = homeCardPick(
-      openablePassages(summaries, canOpenPremium),
-      new Map(progress.map((entry) => [entry.passageId, entry])),
-    );
-    if (!pick) return null;
-    const { passage } = pick;
-    return {
-      mode: pick.mode,
-      sectionsDone: pick.sectionsDone,
-      passage: {
-        id: passage.id,
-        order: passage.order,
-        level: passage.level,
-        tone: passage.tone,
-        title: passage.title,
-        titleAr: passage.titleAr,
-        summary: passage.summary,
-        summaryAr: passage.summaryAr,
-        minutes: passage.estimatedMinutes,
-        sectionCount: passage.sectionCount,
-        posterUrl: passage.posterUrl,
-      },
-    };
-  } catch (error) {
-    console.error("[german-home] passage card failed", error);
-    return null;
-  }
-}
 
 async function PassagesSlot({ data }: { data: Promise<PassagesHomeData | null> }) {
   const resolved = await data;

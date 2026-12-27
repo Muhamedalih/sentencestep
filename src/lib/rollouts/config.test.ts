@@ -299,6 +299,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     lessonLook: false,
     lessonFilm: false,
     sceneTypedPart: false,
+    germanSame: false,
     storyLessonLaptop: false,
     levelTest: false,
     wordsJumps: false,
@@ -621,6 +622,15 @@ test("the new inside of a story's lesson needs the phone's look, and the filming
   const closed = evaluateRollouts(defaultRolloutConfig(), learner);
   assert.equal(closed.lessonLook, false);
   assert.equal(closed.lessonFilm, false);
+});
+
+test("German in the English look needs German and the look's own pages: Admins only by default", () => {
+  const open = evaluateRollouts(defaultRolloutConfig(), admin);
+  assert.equal(withRolloutDependencies(open).germanSame, true);
+  for (const closed of ["germanTrack", "phoneVisual", "laptopVisual", "wordsDesk"] as const) {
+    assert.equal(withRolloutDependencies({ ...open, [closed]: false }).germanSame, false, closed);
+  }
+  assert.equal(evaluateRollouts(defaultRolloutConfig(), learner).germanSame, false);
 });
 
 test("the story lesson on a laptop opens alone: it needs no other permission and opens none", () => {

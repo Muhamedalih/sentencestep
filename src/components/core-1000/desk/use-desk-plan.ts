@@ -51,10 +51,15 @@ export function useDeskPlan({ plan, mine, studied, wordsRoad }: Road): DeskPlanN
       plan?.[set.stage - 1]?.parts[set.part - 1]?.places[set.n - 1]?.locked ?? false,
     [plan],
   );
+  // The day's review asks English words only: on the German road only what was met today counts.
+  const own = useMemo(
+    () => (day && wordsRoad.german ? { ...day, review: null } : day),
+    [day, wordsRoad],
+  );
   const today = useMemo(
     () =>
       deskPlan({
-        day: day ?? null,
+        day: own ?? null,
         mine,
         studied,
         stopAfter: (set) =>
@@ -63,7 +68,7 @@ export function useDeskPlan({ plan, mine, studied, wordsRoad }: Road): DeskPlanN
         locked: isLocked,
         road: wordsRoad,
       }),
-    [day, mine, studied, plan, isLocked, wordsRoad],
+    [own, mine, studied, plan, isLocked, wordsRoad],
   );
-  return { day, today, isLocked };
+  return { day: own, today, isLocked };
 }
