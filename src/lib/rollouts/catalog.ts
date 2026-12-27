@@ -1700,6 +1700,19 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "A word counts as right the first time unless it was picked wrong in the second part or paired wrong first.",
     ],
   },
+  wordActs: {
+    id: "wordActs",
+    audience: "learner",
+    title:
+      "Words rounds and the scene's last step: a quiet stage where the word acts out its meaning",
+    description:
+      "A round of words and the last step of a series scene («Closing the scene») get one look, on the phone and on the laptop: a quiet stage, almost black in dark mode and cream in light mode. The word stands large on a thin line, its letters move the way it means, and beside it a drawn picture of the meaning builds itself and moves. The question and its answers are one row under the line, without boxes. The steps, the recordings, what counts as learned and the order of a round are the same as before; every second word is asked with four pictures instead of four meanings.",
+    notes: [
+      "The pictures are drawn in code (src/data/word-acts), one for each meaning the words road teaches, and only the part being played is loaded. A word that has no picture yet shows its letters alone.",
+      "The scene's last step also needs sceneWordsCalm; the words round needs wordLadder.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
   payPagesV2: {
     id: "payPagesV2",
     audience: "learner",

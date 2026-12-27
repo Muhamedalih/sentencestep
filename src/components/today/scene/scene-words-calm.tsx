@@ -6,10 +6,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Volume2, X } from "lucide-react";
 
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { usePronunciationSettings } from "@/components/providers/pronunciation-settings-provider";
 import { useTypingSoundSettings } from "@/components/providers/typing-sound-settings-provider";
 import { finishTodayWords } from "@/components/today/today-words-runner";
+import { SceneStage, type SceneStageView } from "@/components/word-acts/stage-scene";
 import { MatchScreen } from "@/components/words/ladder/match-screen";
 import { useKeySoundMuted } from "@/hooks/use-key-sound-muted";
 import { useWordsRoundTracking } from "@/hooks/use-words-round-tracking";
@@ -51,6 +53,8 @@ export function SceneWordsCalm({
   const { locale, dir } = useLocale();
   const s = sceneCalmStrings(locale);
   const router = useRouter();
+  // Permission wordActs: the same three parts on the quiet stage; each screen goes on when it is asked to.
+  const onStage = useFeatures().rollouts.wordActs;
   const reducedMotion = useReducedMotion() ?? false;
   const seed = useMemo(() => cards.map((entry) => entry.word.id).join(","), [cards]);
   const ids = useMemo(() => cards.map((entry) => entry.word.id), [cards]);
@@ -193,6 +197,10 @@ export function SceneWordsCalm({
       setPicks((queue) => withCalmRetry(queue, pickPosition));
     }
     const later = (fn: () => void, ms: number) => timersRef.current.push(window.setTimeout(fn, ms));
+    if (onStage) {
+      later(() => play(pickCard.lineAudioUrl ?? pickCard.word.audioUrl), right ? 420 : 900);
+      return;
+    }
     later(
       () => {
         if (pickCard.lineAudioUrl) {
@@ -248,16 +256,20 @@ export function SceneWordsCalm({
 
   // ── The end: straight on to Today's finish page («لحظة التوهّج», the look of every finish page),
   // which shows how many were right the first time and the words.
-  useEffect(() => {
-    if (stage !== "close" || finishedRef.current) return;
-    finishedRef.current = true;
-    tracking.finish();
+  // On the quiet stage the scene closes with its own page first, and goes on from its button.
+  const leaveScene = useCallback(() => {
     finishTodayWords(
       { total: cards.length, clean: cards.length - missedRef.current.size },
       router,
       cards.map((entry) => ({ text: entry.word.word, meaning: entry.word.term })),
     );
-  }, [stage, cards, router, tracking]);
+  }, [cards, router]);
+  useEffect(() => {
+    if (stage !== "close" || finishedRef.current) return;
+    finishedRef.current = true;
+    tracking.finish();
+    if (!onStage) leaveScene();
+  }, [stage, tracking, onStage, leaveScene]);
 
   // ── Progress: one bar per part.
   const firsts = picks.filter((item) => !item.retry);
@@ -275,6 +287,54 @@ export function SceneWordsCalm({
       : stage === "pick"
         ? `pick:${pickPosition}:${pick?.wordId ?? ""}`
         : stage;
+
+  if (onStage) {
+    const cardsOf = (list: readonly string[]) => list.map((id) => byId.get(id)!);
+    const view: SceneStageView =
+      stage === "meet" && meetCard
+        ? {
+            kind: "meet",
+            key: screenKey,
+            card: meetCard,
+            choices: cardsOf(meaningChoices),
+            chosen: meaningChosen,
+            onChoose: chooseMeaning,
+            onNext: nextMeet,
+          }
+        : stage === "pick" && pick && pickCard
+          ? {
+              kind: "pick",
+              key: screenKey,
+              card: pickCard,
+              choices: cardsOf(calmChoices(pick.wordId, ids, `${seed}:${pickPosition}`)),
+              chosen,
+              onChoose: choose,
+              onNext: goOnFromPick,
+            }
+          : stage === "match" && canMatch
+            ? {
+                kind: "match",
+                key: screenKey,
+                match: {
+                  words: matchWords,
+                  seed: `${seed}:match`,
+                  voiceId: null,
+                  onPair,
+                  onDone: () => setStage("close"),
+                },
+              }
+            : stage === "close"
+              ? { kind: "close", key: screenKey, onNext: leaveScene }
+              : null;
+    return (
+      <SceneStage
+        cards={cards}
+        progress={progress}
+        view={view}
+        onSay={(entry) => play(entry.word.audioUrl)}
+      />
+    );
+  }
 
   return (
     <div className="h-app relative flex w-full flex-col">

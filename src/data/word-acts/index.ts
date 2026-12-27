@@ -1,0 +1,14 @@
+import type { Pic } from "./kit";
+
+/**
+ * The word pictures (permission wordActs), one file per part of the road, loaded only when a round needs
+ * it. A word that is not drawn yet is shown by its letters alone. How to draw one: docs/word-acts.md.
+ */
+export const PICTURE_PARTS: Readonly<
+  Record<string, () => Promise<{ PICS: Readonly<Record<string, Pic>> }>>
+> = {
+  "core-01-1": () => import("./parts/s01p1"),
+  "core-01-2": () => import("./parts/s01p2"),
+  "core-01-3": () => import("./parts/s01p3"),
+  "core-01-4": () => import("./parts/s01p4"),
+};

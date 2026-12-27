@@ -3,3 +3,8 @@ node_modules
 coverage
 public
 .claude
+# Drawings written by hand, one word a line: src/data/word-acts
+src/data/word-acts/parts
+src/data/word-acts/props.ts
+src/data/word-acts/kit.ts
+src/lib/word-acts/moves.ts

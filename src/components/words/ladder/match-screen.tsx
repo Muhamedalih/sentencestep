@@ -26,31 +26,19 @@ function centerOf(element: Element | null): AnswerOrigin | null {
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
 }
 
-type TileState = "idle" | "picked" | "right" | "wrong" | "done";
+export type TileState = "idle" | "picked" | "right" | "wrong" | "done";
 
-/**
- * The matching screen of a words round (permission wordsMatch): the round's words on the left,
- * their meanings shuffled on the right. A word and a meaning are tapped in either order (the word
- * is spoken when tapped). A right pair turns green with a soft bell that climbs a little with each
- * pair, the last one complete; a wrong pair shakes red with a soft low note. When every pair is
- * matched the round moves on.
- */
-export function MatchScreen({
-  words,
-  seed,
-  voiceId,
-  onPair,
-  onDone,
-}: {
+export interface MatchProps {
   words: LadderWord[];
   seed: string;
   voiceId: string | null;
   /** Each pair tried: right or wrong, the word that was paired, and where (for the flame's spark). */
   onPair: (correct: boolean, wordId: string, from: AnswerOrigin | null) => void;
   onDone: () => void;
-}) {
-  const { dir } = useLocale();
-  const reducedMotion = useReducedMotion() ?? false;
+}
+
+/** The rules of the matching, whatever the board looks like (the quiet stage draws its own, see word-acts). */
+export function useMatchBoard({ words, seed, voiceId, onPair, onDone }: MatchProps) {
   const sound = useTypingSoundSettings();
   const { muted } = useKeySoundMuted();
   const volume = sound.enabled && !muted ? sound.volume : 0;
@@ -172,6 +160,22 @@ export function MatchScreen({
     if ((side === "word" ? pickedWord : pickedMeaning) === id) return "picked";
     return "idle";
   };
+
+  return { meanings, stateOf, pickWord, pickMeaning, wordRefs, meaningRefs };
+}
+
+/**
+ * The matching screen of a words round (permission wordsMatch): the round's words on the left,
+ * their meanings shuffled on the right. A word and a meaning are tapped in either order (the word
+ * is spoken when tapped). A right pair turns green with a soft bell that climbs a little with each
+ * pair, the last one complete; a wrong pair shakes red with a soft low note. When every pair is
+ * matched the round moves on.
+ */
+export function MatchScreen(props: MatchProps) {
+  const { dir } = useLocale();
+  const reducedMotion = useReducedMotion() ?? false;
+  const { words } = props;
+  const { meanings, stateOf, pickWord, pickMeaning, wordRefs, meaningRefs } = useMatchBoard(props);
 
   const tile = (word: LadderWord, side: "word" | "meaning") => {
     const state = stateOf(word.id, side);

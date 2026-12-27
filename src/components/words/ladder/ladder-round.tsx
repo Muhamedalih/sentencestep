@@ -11,6 +11,7 @@ import {
   type RefObject,
 } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Volume2, X } from "lucide-react";
 
@@ -48,6 +49,13 @@ import {
   usePhoneRound,
   type PhoneScreen,
 } from "@/components/phone-visual/round/round";
+import {
+  CORRECT_DELAY_MS,
+  WRONG_DELAY_MS,
+  useLetterTiles,
+} from "@/components/words/ladder/use-letter-tiles";
+import { StageRoundEnd, StageScreen } from "@/components/word-acts/stage-round";
+import { StageFrame, StageTop, stageClass } from "@/components/word-acts/stage";
 import { WordPosBadge } from "@/components/words/word-pos-badge";
 import { Button } from "@/components/ui/button";
 import { useEnterToContinue } from "@/hooks/use-enter-to-continue";
@@ -68,7 +76,6 @@ import {
   streakFlameOnScreen,
 } from "@/lib/streak-flame/signal";
 import { todayLocalISODate } from "@/lib/progress/streak";
-import { scrambleLetters } from "@/lib/word-ladder/options";
 import {
   shouldAskRoundsRating,
   withFinishedRound,
@@ -94,6 +101,7 @@ import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 import { ladderStrings, type LadderStrings } from "@/lib/word-ladder/strings";
 import type { LadderWord } from "@/lib/word-ladder/types";
 import { formatIpa } from "@/lib/word-lists-ipa";
+import { useActs } from "@/lib/word-acts/use-acts";
 import { wordPictureUrl } from "@/lib/word-pictures";
 import type { WordOutcome } from "@/lib/word-mastery/schedule";
 import { BLANK_TOKEN } from "@/types/word-lists";
@@ -144,9 +152,6 @@ export interface LadderRoundProps {
   single?: boolean;
 }
 
-/** After a choice: how long the answer stays on screen before the next screen (a miss stays longer, to be read). */
-const CORRECT_DELAY_MS = 650;
-const WRONG_DELAY_MS = 1400;
 /** The bar of a one-word round: learning, then the typed test. */
 const SINGLE_PHASES: readonly LadderPhase[] = ["learn", "type"];
 const EXAM_PHASES: readonly LadderPhase[] = ["type"];
@@ -249,6 +254,10 @@ export function LadderRound({
   const examInBox = useFeatures().rollouts.examInBox;
   // Permission wordPictures: a small drawing above a word on the screen where it is met.
   const wordPictures = useFeatures().rollouts.wordPictures;
+  // Permission wordActs: the round on the quiet stage, where each word acts out its meaning.
+  const onStage = useFeatures().rollouts.wordActs;
+  const acts = useActs(words, onStage);
+  const router = useRouter();
   const byId = useMemo(() => new Map(words.map((word) => [word.id, word])), [words]);
   const seed = useMemo(
     () => `${group.id}:${words.map((word) => word.id).join(",")}`,
@@ -522,10 +531,13 @@ export function LadderRound({
       const { card: current, word: target, runs: all, pos: at, reach: furthest } = live.current;
       if (!current || !target) return;
       answered(correct);
+      // The quiet stage shows the word itself after every answer and goes on when it is asked to.
+      const goOn = onStage ? () => {} : advance;
+      const missed = onStage ? () => {} : setTypedWrong;
       if (at < furthest) {
         // A look back at a screen already played: nothing is counted or reported twice.
-        if (correct) advance();
-        else setTypedWrong(written.trim().slice(0, 40));
+        if (correct) goOn();
+        else missed(written.trim().slice(0, 40));
         return;
       }
       const previous = all[target.id]!;
@@ -549,10 +561,10 @@ export function LadderRound({
         if (again) setQueue((state) => scheduleRetry(state, at, again));
       }
       if (correct && !previous.typedRight) onWordComplete(target.id);
-      if (correct) advance();
-      else setTypedWrong(written.trim().slice(0, 40));
+      if (correct) goOn();
+      else missed(written.trim().slice(0, 40));
     },
-    [advance, answered, exam, onWordComplete, report, review],
+    [advance, answered, exam, onStage, onWordComplete, report, review],
   );
 
   const step: LadderCardStep | null = card?.step ?? null;
@@ -622,9 +634,96 @@ export function LadderRound({
       kokoroVoiceId={speaker}
       contentType="word"
       contentId={word.id}
-      compact={phone}
+      compact={phone || onStage}
     />
   );
+
+  const ratingModal = (
+    <LadderRatingModal
+      open={ratingOpen}
+      language={language}
+      onRated={() => {
+        writeRoundsRatingState(withRated(readRoundsRatingState(language)), language);
+        setRatingOpen(false);
+      }}
+      onSkip={() => {
+        writeRoundsRatingState(withSkip(readRoundsRatingState(language)), language);
+        setRatingOpen(false);
+      }}
+    />
+  );
+
+  // The pages that are not the round's own (an exam's score, a review's, the free start's) keep their look.
+  const ownEnd = !exam && !(review && reviewFinish) && !endPage;
+  if (onStage && (!finished || ownEnd))
+    return (
+      <SharedInputProvider>
+        <div
+          className={stageClass()}
+          data-end={finished ? "" : undefined}
+          onPointerDownCapture={(event) => {
+            lastPointer.current = { x: event.clientX, y: event.clientY, at: Date.now() };
+          }}
+        >
+          <SharedInputHost />
+          {!finished && audio && <ShiftReplayHint />}
+          <StageTop
+            href={backHref}
+            leave={s.back}
+            segments={phases.map((phase) => phaseShare(queue, pos, phase))}
+            count={finished ? undefined : `${pos + 1}/${queue.length}`}
+            onBack={pos > 0 ? stepBack : null}
+            onForward={pos < reach ? stepForward : null}
+            backLabel={s.previousScreen}
+            forwardLabel={s.nextScreen}
+          >
+            {!finished && wordsMatch && <AnswerStreakFlame ref={flameRef} />}
+            {!finished && settings}
+          </StageTop>
+          {finishShown ? (
+            <StageRoundEnd
+              words={words}
+              runs={runs}
+              acts={acts}
+              number={number}
+              done={done}
+              total={total}
+              title={group.title}
+              supportTitle={group.supportTitle}
+              bankFeed={bankFeed}
+              voiceId={voiceId}
+              hasNext={next !== null}
+              onNext={next ? onNext : () => router.push(backHref)}
+              onExam={single ? null : onExam}
+              mixed={mixed}
+            />
+          ) : card && word ? (
+            <StageScreen
+              key={`${pos}:${card.wordId}:${card.step}`}
+              card={card}
+              word={word}
+              words={words}
+              acts={acts}
+              label={stepLabel}
+              asksPictures={!card.retry && stepIndex % 2 === 0}
+              seed={seed}
+              last={pos + 1 >= queue.length}
+              match={{ words: matchWords, seed, voiceId, onPair: paired, onDone: advance }}
+              inputRef={inputRef}
+              willReturn={!exam && retryOf(card) !== null}
+              onSay={replay}
+              onAnswered={answered}
+              onSettled={settle}
+              onTyped={typed}
+              onNext={advance}
+            />
+          ) : (
+            <StageFrame />
+          )}
+        </div>
+        {ratingModal}
+      </SharedInputProvider>
+    );
 
   return (
     <SharedInputProvider>
@@ -891,18 +990,7 @@ export function LadderRound({
           </AnimatePresence>
         </div>
       </div>
-      <LadderRatingModal
-        open={ratingOpen}
-        language={language}
-        onRated={() => {
-          writeRoundsRatingState(withRated(readRoundsRatingState(language)), language);
-          setRatingOpen(false);
-        }}
-        onSkip={() => {
-          writeRoundsRatingState(withSkip(readRoundsRatingState(language)), language);
-          setRatingOpen(false);
-        }}
-      />
+      {ratingModal}
     </SharedInputProvider>
   );
 }
@@ -1268,75 +1356,17 @@ export function LettersScreen({
   onSettled: (correct: boolean) => void;
   phone?: PhoneScreen | null;
 }) {
-  const waits = phone !== null;
   const { dir } = useLocale();
   const reducedMotion = useReducedMotion() ?? false;
-  // The letters to choose from are small, so a German noun's capital does not give its first letter
-  // away; the first place then writes it as the word does.
-  const small = word.word.toLowerCase();
-  const tiles = useMemo(() => scrambleLetters(small, seed), [small, seed]);
-  const [placed, setPlaced] = useState<number[]>([]);
-  const [result, setResult] = useState<"right" | "wrong" | null>(null);
-  const placedRef = useRef<number[]>([]);
-  const resultRef = useRef<"right" | "wrong" | null>(null);
-  const timer = useRef<number | undefined>(undefined);
+  const { tiles, placed, result, place, remove, small } = useLetterTiles({
+    word,
+    seed,
+    onAnswered,
+    onSettled,
+    waits: phone !== null,
+  });
   const settled = useRef(onSettled);
   settled.current = onSettled;
-  const answeredRef = useRef(onAnswered);
-  answeredRef.current = onAnswered;
-
-  const update = useCallback((nextPlaced: number[]) => {
-    placedRef.current = nextPlaced;
-    setPlaced(nextPlaced);
-  }, []);
-
-  const place = useCallback(
-    (tile: number) => {
-      if (resultRef.current || placedRef.current.includes(tile)) return;
-      const nextPlaced = [...placedRef.current, tile];
-      update(nextPlaced);
-      if (nextPlaced.length < tiles.length) return;
-      const right = nextPlaced.map((index) => tiles[index]).join("") === small;
-      resultRef.current = right ? "right" : "wrong";
-      setResult(resultRef.current);
-      answeredRef.current(right);
-      if (waits) return;
-      timer.current = window.setTimeout(
-        () => settled.current(right),
-        right ? CORRECT_DELAY_MS : WRONG_DELAY_MS,
-      );
-    },
-    [tiles, update, waits, small],
-  );
-
-  const remove = useCallback(
-    (from: number) => {
-      if (resultRef.current) return;
-      update(placedRef.current.slice(0, from));
-    },
-    [update],
-  );
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.key === "Backspace") {
-        event.preventDefault();
-        remove(Math.max(0, placedRef.current.length - 1));
-        return;
-      }
-      if (!/^[a-zA-Z]$/.test(event.key)) return;
-      const letter = event.key.toLowerCase();
-      const index = tiles.findIndex((tile, i) => tile === letter && !placedRef.current.includes(i));
-      if (index !== -1) {
-        event.preventDefault();
-        place(index);
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [place, remove, tiles]);
 
   const grids = (
     <>
