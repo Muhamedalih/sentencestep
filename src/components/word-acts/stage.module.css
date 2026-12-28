@@ -451,17 +451,6 @@ button.act {
 .tile[data-s="other"] {
   opacity: 0.42;
 }
-.tile[data-s="picked"] {
-  background: var(--btn);
-  color: var(--btx);
-}
-.tile[data-s="gone"] {
-  opacity: 0.28;
-}
-.tile[data-s="missed"] {
-  box-shadow: inset 0 0 0 2px var(--bad);
-  animation: shake 0.42s ease-out;
-}
 .pics {
   top: calc(var(--u) * 28);
 }
@@ -643,48 +632,127 @@ button.act {
   opacity: 0.22;
 }
 
-/* ── the matching: five words on the stage, their meanings under the line ── */
-.five {
+/* ── the matching: every word on a line that is cut in its middle, the meanings on the other halves ── */
+.join {
+  --row: 112;
+  --cut: calc(var(--u) * 80);
   position: absolute;
   z-index: 2;
-  top: calc(var(--u) * 28);
-  right: calc(var(--u) * -4);
-  bottom: calc(var(--u) * 16);
-  left: calc(var(--u) * -4);
+  top: calc(var(--u) * 88);
+  right: var(--side);
+  bottom: calc(var(--u) * 96);
+  left: var(--side);
   display: flex;
-  flex-wrap: wrap;
-  align-content: center;
   align-items: center;
   justify-content: center;
-  gap: calc(var(--u) * 12) calc(var(--u) * 18);
 }
-.five button {
-  padding: calc(var(--u) * 6) calc(var(--u) * 8);
-  border-radius: calc(var(--u) * 16);
+.join.plain {
+  --cut: calc(var(--u) * 44);
 }
-.five .act {
-  --f: 31;
-  margin: 0;
+.join > div {
+  position: relative;
+  width: min(100%, calc(var(--u) * 440));
+  height: min(100%, calc(var(--u) * var(--row) * var(--n)));
 }
-.five button[data-s="picked"] {
+.half,
+.cut {
+  position: absolute;
+  top: calc(100% / var(--n) * var(--r));
+  height: calc(100% / var(--n) - var(--u) * 18);
+}
+.half {
+  display: flex;
+  width: calc((100% - var(--cut)) / 2);
+  align-items: flex-end;
+  padding: 0 calc(var(--u) * 9) calc(var(--u) * 11);
+  border-bottom: 2px solid color-mix(in srgb, var(--wi) 42%, transparent);
+  border-radius: calc(var(--u) * 14) calc(var(--u) * 14) 0 0;
   background: var(--hv);
-  box-shadow: inset 0 0 0 2px var(--ln);
+  color: var(--wi);
+  transition:
+    background 0.2s,
+    box-shadow 0.2s,
+    color 0.2s;
 }
-.five button[data-s="right"],
-.five button[data-s="gone"] {
-  --wi: var(--tone);
-  color: var(--tone);
+.ofWord {
+  left: 0;
+  justify-content: flex-end;
 }
-.five button[data-s="missed"] {
+.ofMeaning {
+  z-index: 1;
+  right: 0;
+  justify-content: flex-start;
+  font-size: max(14.5px, calc(var(--u) * 16.5));
+  font-weight: 700;
+  line-height: 1.25;
+}
+.ofMeaning[data-long] {
+  font-size: max(13px, calc(var(--u) * 14.5));
+}
+.ofMeaning span {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.half .act {
+  --f: 24;
+  --w: 106;
+  margin: 0;
+  line-height: 1.05;
+}
+.half[data-s="picked"] {
+  background: var(--btn);
+  color: var(--btx);
+}
+.half[data-s="right"] {
+  z-index: 3;
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 26%, transparent);
+}
+.half[data-s="home"] {
+  border-color: var(--ok);
+  background: transparent;
+}
+.half[data-s="missed"] {
+  box-shadow: inset 0 0 0 2px var(--bad);
+  color: var(--bad);
   animation: shake 0.42s ease-out;
+  transition: none;
 }
-.meanings .tile {
-  min-height: calc(var(--u) * 48);
-  padding: 2px calc(var(--u) * 6);
-  font-size: calc(var(--u) * 16);
+.cut {
+  left: calc((100% - var(--cut)) / 2);
+  width: var(--cut);
 }
-.meanings .tile:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
+.cut::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--ok);
+  content: "";
+  transform: scaleX(0);
+  transition: transform 0.38s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.cut[data-closed]::after {
+  transform: none;
+}
+.cut .pix {
+  position: absolute;
+  bottom: calc(var(--u) * -5);
+  left: 50%;
+  width: calc(var(--u) * 74);
+  margin: 0 0 0 calc(var(--u) * -37);
+}
+.tick {
+  position: absolute;
+  bottom: calc(var(--u) * 11);
+  left: 50%;
+  width: calc(var(--u) * 24);
+  height: calc(var(--u) * 24);
+  margin-left: calc(var(--u) * -12);
+  color: var(--ok);
+  animation: come 0.35s ease-out both;
 }
 
 /* ── the scene's own line over the word, or alone and big with the word missing ── */
@@ -1301,18 +1369,11 @@ button.act {
   .tiles[data-n="3"] {
     grid-template-columns: repeat(3, 1fr);
   }
-  .tiles[data-n="5"] {
-    grid-template-columns: repeat(5, 1fr);
-  }
-  .tile,
-  .meanings .tile {
+  .tile {
     min-height: calc(var(--u) * 74);
     padding: calc(var(--u) * 4) calc(var(--u) * 46);
     box-shadow: none;
     font-size: max(17px, calc(var(--u) * 23));
-  }
-  .meanings .tile {
-    padding: calc(var(--u) * 4) calc(var(--u) * 14);
   }
   .tile + .tile::before {
     position: absolute;
@@ -1343,9 +1404,6 @@ button.act {
   .tile[data-s="right"] kbd {
     background: #ffffff2b;
     color: #fff;
-  }
-  .meanings .tile:last-child:nth-child(odd) {
-    grid-column: auto;
   }
   .pics {
     top: calc(var(--u) * 50);
@@ -1417,19 +1475,43 @@ button.act {
   .btn[data-quiet] {
     min-width: calc(var(--u) * 130);
   }
-  .five {
-    top: calc(var(--u) * 10);
-    right: calc(var(--u) * 8);
-    bottom: calc(var(--u) * 22);
-    left: calc(var(--u) * 8);
-    gap: calc(var(--u) * 26) calc(var(--u) * 46);
+  .join {
+    --row: 102;
+    --cut: calc(var(--u) * 150);
+    top: calc(var(--u) * 114);
   }
-  .five button {
-    padding: calc(var(--u) * 8) calc(var(--u) * 14);
+  .join.plain {
+    --cut: calc(var(--u) * 84);
   }
-  .five .act {
-    --f: 60;
-    --w: 1000;
+  .join > div {
+    width: calc(var(--u) * 930);
+  }
+  .half {
+    padding: 0 calc(var(--u) * 20) calc(var(--u) * 13);
+  }
+  .half:not([data-s]):hover {
+    background: color-mix(in srgb, var(--wi) 13%, transparent);
+  }
+  .half .act {
+    --f: 46;
+    --w: 340;
+  }
+  .ofMeaning {
+    font-size: calc(var(--u) * 27);
+  }
+  .ofMeaning[data-long] {
+    font-size: calc(var(--u) * 23);
+  }
+  .cut .pix {
+    bottom: calc(var(--u) * -8);
+    width: calc(var(--u) * 106);
+    margin-left: calc(var(--u) * -53);
+  }
+  .tick {
+    bottom: calc(var(--u) * 14);
+    width: calc(var(--u) * 34);
+    height: calc(var(--u) * 34);
+    margin-left: calc(var(--u) * -17);
   }
   .quote {
     top: calc(var(--u) * 12);
@@ -1711,9 +1793,13 @@ button.act {
   .end,
   .pop,
   .caret,
-  .tile[data-s="missed"],
-  .five button[data-s="missed"] {
+  .half[data-s="missed"],
+  .tick {
     animation: none;
+  }
+  .half,
+  .cut::after {
+    transition: none;
   }
   .act .k,
   .act .c,

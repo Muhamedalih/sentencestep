@@ -7,10 +7,16 @@ in cream in light mode. Used by the words round (`LadderRound`, needs `wordLadde
 
 - **Writing** (`stage-spelling.tsx`): the written word never leaves the screen. The slips are marked, stay long
   enough to be read, then the right letters take their place, and a line says what was wrong (`spelling.ts`).
+- **The matching** (`stage-match.tsx`): every word stands on a line that is cut in its middle, the mixed meanings
+  on the other halves. The right meaning crosses over, the line closes and the picture builds itself in the cut (a
+  tick where the words have no pictures). The rules are `useMatchBoard`'s, the same as the ordinary matching.
 - **The page after a round** (`stage-finish.tsx`): the words on the staircase, the days in a row in the corner,
   and always a way on (`setAfter` in `src/lib/core-1000/next-set.ts`). No flame page and no pop-up over it.
 - **The subscribe page** (`stage-subscribe.tsx`): only after «أكمل», on the day's first round and when a topic was
   just finished (`wordsPageMayShow`); the figures and the way to pay are those of the subscribe pop-up.
+
+A picture that stands still is set to the **end** of its movement (`Picture` in `stage.tsx`), because some are
+drawn as the movement begins.
 
 | What                                   | Where                                                     |
 | -------------------------------------- | --------------------------------------------------------- |

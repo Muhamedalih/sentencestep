@@ -22,6 +22,8 @@ export interface StageStrings {
   pickMeaning: string;
   pickWord: string;
   match: string;
+  /** The board of the matching is complete. */
+  matched: string;
   sceneDone: string;
   goOn: string;
 }
@@ -44,6 +46,7 @@ const AR: StageStrings = {
   pickMeaning: "اختر معناها",
   pickWord: "اختر الكلمة الناقصة",
   match: "طابِق الكلمة بمعناها",
+  matched: "اكتملت",
   sceneDone: "انتهى المشهد",
   goOn: "كمّل",
 };
@@ -65,6 +68,7 @@ const EN: StageStrings = {
   pickMeaning: "Choose its meaning",
   pickWord: "Choose the missing word",
   match: "Match each word with its meaning",
+  matched: "Complete",
   sceneDone: "The scene is over",
   goOn: "Go on",
 };
@@ -86,6 +90,7 @@ const ES: StageStrings = {
   pickMeaning: "Elige su significado",
   pickWord: "Elige la palabra que falta",
   match: "Une cada palabra con su significado",
+  matched: "Completado",
   sceneDone: "La escena ha terminado",
   goOn: "Continuar",
 };
@@ -107,6 +112,7 @@ const TR: StageStrings = {
   pickMeaning: "Anlamını seç",
   pickWord: "Eksik kelimeyi seç",
   match: "Her kelimeyi anlamıyla eşleştir",
+  matched: "Tamamlandı",
   sceneDone: "Sahne bitti",
   goOn: "Devam et",
 };

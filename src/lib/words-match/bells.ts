@@ -66,6 +66,14 @@ export function pairStep(matched: number, total: number): 1 | 2 | 3 | 4 {
   return Math.min(4, Math.max(1, step)) as 1 | 2 | 3 | 4;
 }
 
+/**
+ * The same, counted from the last pair back: with five pairs the bells are 1, 1, 2, 3, 4, so only the pair that
+ * completes the board sounds complete (the quiet stage's matching, permission wordActs).
+ */
+export function pairStepFromLast(matched: number, total: number): 1 | 2 | 3 | 4 {
+  return Math.min(4, Math.max(1, matched + 4 - total)) as 1 | 2 | 3 | 4;
+}
+
 /** The bell of a right pair. `volume` is the typing sound volume (0 to 1). */
 export function playPairBell(step: 1 | 2 | 3 | 4, volume: number = DEFAULT_VOLUME): void {
   const ctx = audio();

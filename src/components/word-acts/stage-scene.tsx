@@ -5,7 +5,7 @@ import { useReducedMotion } from "framer-motion";
 
 import { useLocale } from "@/components/providers/locale-provider";
 import type { MatchProps } from "@/components/words/ladder/match-screen";
-import { StageMatch } from "@/components/word-acts/stage-round";
+import { StageMatch } from "@/components/word-acts/stage-match";
 import { cn } from "@/lib/utils";
 import { appear } from "@/lib/word-acts/calm";
 import { stageStrings } from "@/lib/word-acts/strings";
@@ -122,7 +122,9 @@ export function SceneStage({
           </Low>
         </StageFrame>
       )}
-      {view?.kind === "match" && <StageMatch key={view.key} {...view.match} eye={t.match} />}
+      {view?.kind === "match" && (
+        <StageMatch key={view.key} {...view.match} eye={t.match} next={t.next} />
+      )}
       {view?.kind === "close" && (
         <StageFrame key={view.key}>
           <StageEnd

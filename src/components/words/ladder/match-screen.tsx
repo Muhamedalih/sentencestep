@@ -9,7 +9,7 @@ import { useTypingSoundSettings } from "@/components/providers/typing-sound-sett
 import { useKeySoundMuted } from "@/hooks/use-key-sound-muted";
 import { cn } from "@/lib/utils";
 import type { LadderWord } from "@/lib/word-ladder/types";
-import { pairStep, playPairBell, playPairMiss } from "@/lib/words-match/bells";
+import { pairStep, pairStepFromLast, playPairBell, playPairMiss } from "@/lib/words-match/bells";
 import { shuffledMeanings } from "@/lib/words-match/meanings";
 
 import type { AnswerOrigin } from "@/components/words/ladder/answer-streak-flame";
@@ -37,8 +37,14 @@ export interface MatchProps {
   onDone: () => void;
 }
 
-/** The rules of the matching, whatever the board looks like (the quiet stage draws its own, see word-acts). */
-export function useMatchBoard({ words, seed, voiceId, onPair, onDone }: MatchProps) {
+/**
+ * The rules of the matching, whatever the board looks like. The quiet stage draws its own (`onStage`, see
+ * word-acts/stage-match): there the finished board stays, and its button calls onDone.
+ */
+export function useMatchBoard(
+  { words, seed, voiceId, onPair, onDone }: MatchProps,
+  onStage = false,
+) {
   const sound = useTypingSoundSettings();
   const { muted } = useKeySoundMuted();
   const volume = sound.enabled && !muted ? sound.volume : 0;
@@ -105,7 +111,7 @@ export function useMatchBoard({ words, seed, voiceId, onPair, onDone }: MatchPro
         if (doneRef.current.has(wordId)) return;
         doneRef.current.add(wordId);
         const count = doneRef.current.size;
-        playPairBell(pairStep(count, words.length), volume);
+        playPairBell((onStage ? pairStepFromLast : pairStep)(count, words.length), volume);
         try {
           navigator.vibrate?.(10);
         } catch {}
@@ -114,7 +120,8 @@ export function useMatchBoard({ words, seed, voiceId, onPair, onDone }: MatchPro
           setFlash((current) => (current?.word === wordId ? null : current));
           setMatched((done) => (done.includes(wordId) ? done : [...done, wordId]));
         }, PAIR_GREEN_MS);
-        if (count === words.length) later(() => live.current.onDone(), PAIR_GREEN_MS + DONE_MS);
+        if (count === words.length && !onStage)
+          later(() => live.current.onDone(), PAIR_GREEN_MS + DONE_MS);
       } else {
         playPairMiss(volume);
         try {
@@ -128,7 +135,7 @@ export function useMatchBoard({ words, seed, voiceId, onPair, onDone }: MatchPro
         );
       }
     },
-    [volume, words.length],
+    [volume, words.length, onStage],
   );
 
   const busy = flash !== null && !flash.right;
