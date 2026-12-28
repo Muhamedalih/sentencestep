@@ -24,4 +24,8 @@ export const LATE_PARTS: Readonly<
   "core-22-2": () => import("./parts/s22p2"),
   "core-22-3": () => import("./parts/s22p3"),
   "core-22-4": () => import("./parts/s22p4"),
+  "core-23-1": () => import("./parts/s23p1"),
+  "core-23-2": () => import("./parts/s23p2"),
+  "core-23-3": () => import("./parts/s23p3"),
+  "core-23-4": () => import("./parts/s23p4"),
 };
