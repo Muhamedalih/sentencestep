@@ -2,12 +2,18 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Gift, LogOut, SunMoon } from "lucide-react";
+import { Gift, LogOut, Send, SunMoon } from "lucide-react";
 
 import { BTN2, INPUT, Panel } from "@/components/admin/console/ui";
 import { useTheme } from "@/hooks/use-theme";
 import { toolMatches, toolsFor } from "@/lib/admin/console-nav";
 import { signOut } from "@/lib/supabase/auth-actions";
+
+/** The sections the phone's bar has no room for. */
+const PHONE_SECTIONS = [
+  { href: "/admin/premium", label: "البريميوم", Icon: Gift },
+  { href: "/admin/messages", label: "الرسائل المرسلة", Icon: Send },
+];
 
 /** Every page used now and then, found by its Arabic or its English name. */
 export function ToolsList({ fullAdmin }: { fullAdmin: boolean }) {
@@ -19,15 +25,17 @@ export function ToolsList({ fullAdmin }: { fullAdmin: boolean }) {
 
   return (
     <>
-      {fullAdmin && (
-        <Link
-          href="/admin/premium"
-          className="bg-card border-border flex min-h-[54px] items-center gap-2.5 rounded-2xl border px-4 font-bold lg:hidden"
-        >
-          <Gift aria-hidden="true" className="size-5" />
-          <span>البريميوم</span>
-        </Link>
-      )}
+      {fullAdmin &&
+        PHONE_SECTIONS.map(({ href, label, Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className="bg-card border-border flex min-h-[54px] items-center gap-2.5 rounded-2xl border px-4 font-bold lg:hidden"
+          >
+            <Icon aria-hidden="true" className="size-5" />
+            <span>{label}</span>
+          </Link>
+        ))}
       <input
         type="search"
         value={typed}

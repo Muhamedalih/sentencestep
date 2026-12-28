@@ -1,9 +1,9 @@
 /**
- * The admin console's map (approved mock-up of 2026-12-24): six sections for what is used every day,
+ * The admin console's map (approved mock-up of 2026-12-24): the sections used every day,
  * and every other page under "tools". Dependency-free, so the side menu, the phone's bar, the tools
  * page and the tests share it.
  */
-export type SectionId = "home" | "premium" | "payments" | "inbox" | "video" | "tools";
+export type SectionId = "home" | "premium" | "payments" | "inbox" | "video" | "messages" | "tools";
 
 export interface ConsoleSection {
   id: SectionId;
@@ -13,7 +13,7 @@ export interface ConsoleSection {
   href: string;
   /** The routes that belong to it, besides `href`. */
   owns: readonly string[];
-  /** In the phone's bottom bar (Premium is not: it sits on Home and in "المزيد"). */
+  /** In the phone's bottom bar. The others (Premium, the sent messages) are on top of "المزيد". */
   onPhoneBar: boolean;
   /** /admin/video/* is the only part of the console served with YouTube in its CSP, so it needs a full page load. */
   fullLoad?: boolean;
@@ -60,6 +60,14 @@ export const CONSOLE_SECTIONS: readonly ConsoleSection[] = [
     owns: ["/admin/video"],
     onPhoneBar: true,
     fullLoad: true,
+  },
+  {
+    id: "messages",
+    label: "الرسائل المرسلة",
+    shortLabel: "المرسلة",
+    href: "/admin/messages",
+    owns: [],
+    onPhoneBar: false,
   },
   {
     id: "tools",
@@ -151,7 +159,7 @@ function under(pathname: string, route: string): boolean {
   return pathname === route || pathname.startsWith(`${route}/`);
 }
 
-/** Which section a page belongs to. Everything that is not one of the first five is a tool. */
+/** Which section a page belongs to. Everything that is in none of the others is a tool. */
 export function sectionOf(pathname: string): SectionId {
   if (pathname === "/admin") return "home";
   const found = CONSOLE_SECTIONS.find((section) =>

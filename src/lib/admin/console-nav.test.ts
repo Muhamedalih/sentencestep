@@ -41,6 +41,7 @@ test("a page belongs to its section, and anything else is a tool", () => {
   assert.equal(sectionOf("/admin/ratings"), "inbox");
   assert.equal(sectionOf("/admin/video"), "video");
   assert.equal(sectionOf("/admin/video/factory"), "video");
+  assert.equal(sectionOf("/admin/messages/vodafone"), "messages");
   assert.equal(sectionOf("/admin/content/new"), "tools");
 });
 
