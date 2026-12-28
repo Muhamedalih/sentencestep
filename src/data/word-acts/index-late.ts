@@ -40,4 +40,8 @@ export const LATE_PARTS: Readonly<
   "core-26-2": () => import("./parts/s26p2"),
   "core-26-3": () => import("./parts/s26p3"),
   "core-26-4": () => import("./parts/s26p4"),
+  "core-27-1": () => import("./parts/s27p1"),
+  "core-27-2": () => import("./parts/s27p2"),
+  "core-27-3": () => import("./parts/s27p3"),
+  "core-27-4": () => import("./parts/s27p4"),
 };
