@@ -18,13 +18,12 @@ import { TopicPicture } from "@/components/words/map/map-parts";
 import { checkText } from "@/components/words-final/check-text";
 import { CheckIcon } from "@/components/words-final/icons";
 import { DESK_WIDTH, deskBend, deskLanding } from "@/lib/core-1000/desk-layout";
-import { finalStrings } from "@/lib/words-final/strings";
 
 import type { DeskNode, DeskRoad, DeskStage } from "./desk-road";
 import { deskNode } from "./desk-road";
 import { Emblem } from "./emblem";
 import { Flame } from "./flame";
-import { useDeskStrings } from "../use-road-strings";
+import { useDeskStrings, useFinalStrings } from "../use-road-strings";
 import { useWordsRoad } from "../use-words-road";
 import styles from "./desk.module.css";
 
@@ -187,6 +186,7 @@ function Place({
   onPick: (key: string) => void;
 }) {
   const { locale } = useLocale();
+  const f = useFinalStrings();
   const s = useDeskStrings();
   const ar = locale === "ar";
   const { item, state, spot } = node;
@@ -244,7 +244,7 @@ function Place({
   }
   if (item.kind === "check") {
     const { check } = item;
-    const text = checkText(finalStrings(locale), check, s.partSkipped);
+    const text = checkText(f, check, s.partSkipped);
     // The cup is wider than a stop.
     const off = check.check.kind === "stop" ? 0 : spot.side === "left" ? -9 : spot.side ? 9 : 0;
     return (

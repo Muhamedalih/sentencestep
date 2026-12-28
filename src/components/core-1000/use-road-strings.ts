@@ -15,6 +15,7 @@ import { roadLevelCode } from "@/lib/levels";
 import { stageInLevel, stagesInLevel } from "@/lib/road-jump/place";
 import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 import { jumpStrings } from "@/lib/road-jump/strings";
+import { finalStrings, type FinalStrings } from "@/lib/words-final/strings";
 
 import { useWordsRoad } from "./use-words-road";
 
@@ -27,6 +28,22 @@ export function useStageNumber(): (stage: number) => number {
 const same = (stage: number) => stage;
 const inLevelOf = (road: WordsRoad) => (stage: number) =>
   stageInLevel(Math.min(stage, road.last), road);
+
+/** The texts of the lesson, the review stop and the stage's exam (permission wordsFinal), with the stage's number as the road says it. */
+export function useFinalStrings(): FinalStrings {
+  const { locale } = useLocale();
+  const number = useStageNumber();
+  return useMemo(() => {
+    const t = finalStrings(locale);
+    return {
+      ...t,
+      eyeStageExam: (n) => t.eyeStageExam(number(n)),
+      stageTitle: (n) => t.stageTitle(number(n)),
+      stageEnd: (n) => t.stageEnd(number(n)),
+      stageEndPlace: (n) => t.stageEndPlace(number(n)),
+    };
+  }, [locale, number]);
+}
 
 /** The texts of the words road; with permission wordsJumps its stages are counted in each level, and none was «tested». */
 export function useRoadStrings(): RoadStrings {

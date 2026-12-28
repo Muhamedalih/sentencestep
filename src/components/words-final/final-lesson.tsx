@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useRouter } from "next/navigation";
 
 import type { useAttemptLog } from "@/components/core-1000/use-attempt-log";
+import { useFinalStrings } from "@/components/core-1000/use-road-strings";
 import { useLocale } from "@/components/providers/locale-provider";
 import { FINISH_SETTLED_MS } from "@/components/word-acts/stage-finish";
 import { LadderRatingModal } from "@/components/words/ladder/ladder-rating-modal";
@@ -29,7 +30,6 @@ import { KIND_OF } from "@/lib/words-final/facts";
 import { EXTRA_HREF, checkHref, type RoadCheck } from "@/lib/words-final/places";
 import { examCards, lessonCards } from "@/lib/words-final/queue";
 import { KEPT_DAYS, remembered } from "@/lib/words-final/stairs";
-import { finalStrings } from "@/lib/words-final/strings";
 import type { LessonReview, OldItem } from "@/lib/words-final/types";
 
 import { FinalRun, examIds, type Run, type RunState } from "./final-run";
@@ -92,7 +92,7 @@ export function FinalLesson({
   endPage?: ReactNode;
 }) {
   const { locale } = useLocale();
-  const t = finalStrings(locale);
+  const t = useFinalStrings();
   const router = useRouter();
   const items = review?.items ?? NO_ITEMS;
   const fresh = useMemo(() => words.map((word) => word.id), [words]);

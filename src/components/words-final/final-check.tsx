@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAttemptLog } from "@/components/core-1000/use-attempt-log";
 import { DESK_HREF } from "@/components/core-1000/use-words-home";
 import { useWordsRoad } from "@/components/core-1000/use-words-road";
+import { useFinalStrings } from "@/components/core-1000/use-road-strings";
 import { useLocale } from "@/components/providers/locale-provider";
 import { stageClass } from "@/components/word-acts/stage";
 import { daysBetween } from "@/lib/features/streak-freeze";
@@ -17,7 +18,6 @@ import { checkKey, resultId } from "@/lib/words-final/places";
 import { stageExamCards, stopCards } from "@/lib/words-final/queue";
 import { SAVED_DAYS, readSavedExam, saveExam, type SavedExam } from "@/lib/words-final/saved-exam";
 import { KEPT_DAYS, remembered, type How } from "@/lib/words-final/stairs";
-import { finalStrings } from "@/lib/words-final/strings";
 import type { CheckData, OldItem } from "@/lib/words-final/types";
 
 import { FinalRun, type Run, type RunState } from "./final-run";
@@ -80,7 +80,7 @@ function CheckRun({
   part: string;
 }) {
   const { locale } = useLocale();
-  const t = finalStrings(locale);
+  const t = useFinalStrings();
   const router = useRouter();
   const road = useWordsRoad();
   const { check } = data;
