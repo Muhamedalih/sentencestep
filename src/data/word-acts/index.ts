@@ -32,5 +32,9 @@ export const PICTURE_PARTS: Readonly<
   "core-06-2": () => import("./parts/s06p2"),
   "core-06-3": () => import("./parts/s06p3"),
   "core-06-4": () => import("./parts/s06p4"),
+  "core-07-1": () => import("./parts/s07p1"),
+  "core-07-2": () => import("./parts/s07p2"),
+  "core-07-3": () => import("./parts/s07p3"),
+  "core-07-4": () => import("./parts/s07p4"),
   ...LATE_PARTS,
 };
