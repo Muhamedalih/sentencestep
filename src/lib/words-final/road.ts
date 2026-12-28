@@ -11,7 +11,7 @@ import type { FinalDay } from "@/lib/words-final/types";
 export interface PartCheck {
   check: RoadCheck;
   key: string;
-  /** "skip": the part was counted by a test, so none of its words are the review's yet. */
+  /** "skip": the part was counted by a test, and hardly any of its words are the review's yet. */
   state: "done" | "ready" | "off" | "skip" | "lock";
   /** The lesson it opens after, by the number the road draws on it. */
   after: number;
@@ -24,6 +24,9 @@ export interface PartCheck {
   /** The learner chose «later»: it is not offered again by itself. */
   later: boolean;
 }
+
+/** A part the learner jumped over asks something only when enough of the words before it were really learned. */
+const LEAST = { stop: 10, exam: 20 } as const;
 
 export function partCheck({
   stage,
@@ -46,15 +49,16 @@ export function partCheck({
   const result = day?.checks[key] ?? null;
   const asks = day?.asks[key] ?? 0;
   const reached = places.every((place) => place.fresh.length === 0);
+  const jumped = places.every((place) => place.state === "skip");
   const state = result
     ? "done"
     : last.locked
       ? "lock"
       : !reached
         ? "off"
-        : asks > 0
+        : asks >= (jumped ? LEAST[check.kind] : 1)
           ? "ready"
-          : places.every((place) => place.state === "skip")
+          : jumped
             ? "skip"
             : "off";
   return {

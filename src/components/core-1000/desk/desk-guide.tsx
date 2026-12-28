@@ -36,14 +36,13 @@ import { daysUntil } from "@/lib/word-bank/shelves";
 import { stopKey } from "@/lib/word-stops/local";
 import { checkHref } from "@/lib/words-final/places";
 import { checkMinutes, type PartCheck } from "@/lib/words-final/road";
-import { finalStrings } from "@/lib/words-final/strings";
 
 import type { StageLook } from "./desk-map";
 import type { DeskNode } from "./desk-road";
 import { Flame } from "./flame";
 import { BackIcon, PlayIcon, SoundIcon, TickIcon } from "./icons";
 import { useSetClips } from "./use-clips";
-import { useDeskStrings, useStageNumber } from "../use-road-strings";
+import { useDeskStrings, useFinalStrings, useStageNumber } from "../use-road-strings";
 import { useWordsRoad } from "../use-words-road";
 import styles from "./desk.module.css";
 
@@ -139,6 +138,7 @@ function First({ mine, onTest, s }: { mine: CoreSet; onTest?: () => void; s: Des
 
 function Today({ road, day, plan, examples, isLocked, s }: DeskGuideProps & { s: DeskStrings }) {
   const { locale } = useLocale();
+  const f = useFinalStrings();
   const ar = locale === "ar";
   // A step looked at before its turn; the turn's own step otherwise.
   const [view, setView] = useState<number | null>(null);
@@ -174,7 +174,7 @@ function Today({ road, day, plan, examples, isLocked, s }: DeskGuideProps & { s:
           </>
         );
       case "check":
-        return checkText(finalStrings(locale), one.check!, s.partSkipped).title;
+        return checkText(f, one.check!, s.partSkipped).title;
       case "more": {
         const fresh = one.set!.words.filter((word) => !road.progress.known.has(word.id)).length;
         return fresh < one.set!.words.length ? s.stepWords(fresh) : s.stepMore;
@@ -252,6 +252,7 @@ function StepBody({
   s: DeskStrings;
 }) {
   const { locale } = useLocale();
+  const f = useFinalStrings();
   const stage = road.mine ? road.wordsRoad.stages[road.mine.stage - 1]! : null;
   if (step.kind === "review") {
     const words = day?.review?.words ?? [];
@@ -310,9 +311,7 @@ function StepBody({
   if (step.kind === "check")
     return (
       <>
-        <p className={styles.text}>
-          {checkText(finalStrings(locale), step.check!, s.partSkipped).line}
-        </p>
+        <p className={styles.text}>{checkText(f, step.check!, s.partSkipped).line}</p>
         <div className={styles.space} />
         <CheckGo check={step.check!} s={s} />
       </>
@@ -359,6 +358,7 @@ function Picked({
   s,
 }: DeskGuideProps & { node: DeskNode; s: DeskStrings }) {
   const { locale } = useLocale();
+  const f = useFinalStrings();
   const ar = locale === "ar";
   const { item, part } = node;
   const stageN = part.part.stage;
@@ -453,7 +453,7 @@ function Picked({
       </>
     );
   } else if (item.kind === "check") {
-    const text = checkText(finalStrings(locale), item.check, s.partSkipped);
+    const text = checkText(f, item.check, s.partSkipped);
     body = (
       <>
         <div className={styles.top} dir="ltr">
@@ -544,8 +544,7 @@ function Picked({
 
 /** Into a stop or an exam that is open, or once more into one that is done. */
 function CheckGo({ check, s }: { check: PartCheck; s: DeskStrings }) {
-  const { locale } = useLocale();
-  const t = finalStrings(locale);
+  const t = useFinalStrings();
   if (check.state === "lock") return <Go href={UPGRADE_HREF}>{s.goPremium}</Go>;
   if (check.state !== "ready" && check.state !== "done") return null;
   const again = check.check.kind === "stop" ? t.stopAgain : t.examAgain;

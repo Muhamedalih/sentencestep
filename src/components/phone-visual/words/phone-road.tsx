@@ -17,7 +17,11 @@ import { FreeViewSwitch } from "@/components/core-1000/free-start";
 import { PartListSheet } from "@/components/core-1000/road-sheets";
 import { RoadSources } from "@/components/core-1000/road-sources";
 import { useRoad } from "@/components/core-1000/use-road";
-import { usePhoneRoadStrings, useRoadStrings } from "@/components/core-1000/use-road-strings";
+import {
+  useFinalStrings,
+  usePhoneRoadStrings,
+  useRoadStrings,
+} from "@/components/core-1000/use-road-strings";
 import { useRoadTests } from "@/components/core-1000/use-road-tests";
 import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { checkText } from "@/components/words-final/check-text";
@@ -34,7 +38,6 @@ import {
 import type { CorePart } from "@/lib/core-1000/model";
 import { boxOfStage, learnedOnRoad } from "@/lib/core-1000/one-road";
 import { MINE_HREF } from "@/lib/words-final/places";
-import { finalStrings } from "@/lib/words-final/strings";
 
 import { PvIcon } from "../icons";
 import { PvLink } from "../pv-link";
@@ -69,6 +72,7 @@ export function PhoneWordsRoad({
   startingLevel,
 }: WordsDeskProps) {
   const { locale } = useLocale();
+  const f = useFinalStrings();
   const ar = locale === "ar";
   const s = usePhoneRoadStrings();
   const r = useRoadStrings();
@@ -308,7 +312,7 @@ export function PhoneWordsRoad({
   );
   const kept = day?.final?.kept ?? 0;
   const here = checkNow
-    ? checkText(finalStrings(locale), checkNow, "").title
+    ? checkText(f, checkNow, "").title
     : turn?.kind === "rest"
       ? s.herePremium
       : fresh
@@ -327,7 +331,7 @@ export function PhoneWordsRoad({
         </span>
         {isLoaded && kept > 0 ? (
           <PvLink href={MINE_HREF} className={styles.kept}>
-            <bdi>{finalStrings(locale).keptShort(kept)}</bdi>
+            <bdi>{f.keptShort(kept)}</bdi>
             <PvIcon name="down" size={15} width={2.6} />
           </PvLink>
         ) : (

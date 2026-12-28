@@ -415,6 +415,13 @@ test("a stop waits for its lessons, opens, keeps its result, and is put off with
   // Until the day is read nothing is offered, and a part counted by a test has nothing to ask.
   assert.equal(ask(placesOf(2, 0), null)!.state, "off");
   assert.equal(ask(placesOf(2, 0, "skip"), finalDay({ asks: {} }))!.state, "skip");
+  // Enough of the words before a jumped-over part were learned: its stop asks them. An exam of a few words is no exam.
+  assert.equal(ask(placesOf(2, 0, "skip"), finalDay())!.state, "ready");
+  assert.equal(ask(placesOf(2, 0, "skip"), finalDay({ asks: { "stop:1-2": 4 } }))!.state, "skip");
+  const jumpedExam = (asks: number) =>
+    ask(placesOf(4, 0, "skip"), finalDay({ asks: { "exam:1": asks } }), [], 4)!.state;
+  assert.deepEqual([jumpedExam(8), jumpedExam(20)], ["skip", "ready"]);
+  assert.equal(ask(placesOf(4, 0), finalDay({ asks: { "exam:1": 8 } }), [], 4)!.state, "ready");
   const exam = ask(
     placesOf(4, 0),
     finalDay({ checks: { "exam:1": { right: 17, of: 20 } } }),

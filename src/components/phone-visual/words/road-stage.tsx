@@ -10,11 +10,15 @@ import { checkText } from "@/components/words-final/check-text";
 import { CheckIcon } from "@/components/words-final/icons";
 import type { CorePart, CoreStage } from "@/lib/core-1000/model";
 import { deskStrings } from "@/lib/core-1000/desk-strings";
-import { finalStrings } from "@/lib/words-final/strings";
 
 import { PvIcon } from "../icons";
 import { HEAD_HEIGHT, type PhoneNode, type PhonePart, type PhoneStage } from "./road-layout";
-import { usePhoneRoadStrings, useStageNumber } from "@/components/core-1000/use-road-strings";
+import {
+  useDeskStrings,
+  useFinalStrings,
+  usePhoneRoadStrings,
+  useStageNumber,
+} from "@/components/core-1000/use-road-strings";
 import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import styles from "./road.module.css";
 
@@ -124,6 +128,8 @@ function Place({
   onPick: (key: string) => void;
 }) {
   const { locale } = useLocale();
+  const f = useFinalStrings();
+  const { partSkipped } = useDeskStrings();
   const s = usePhoneRoadStrings();
   const d = deskStrings(locale);
   const { item, state } = node;
@@ -174,7 +180,7 @@ function Place({
     );
   if (item.kind === "check") {
     const { check } = item;
-    const text = checkText(finalStrings(locale), check, d.partSkipped);
+    const text = checkText(f, check, partSkipped);
     return (
       <>
         <button

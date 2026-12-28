@@ -11,12 +11,10 @@ import { stopHref } from "@/components/home-maps/path-items";
 import { LevelInfo, LevelTabs } from "@/components/road-jump/levels";
 import { useRoadJumps } from "@/components/road-jump/use-road-jumps";
 import { useFeatures } from "@/components/providers/feature-provider";
-import { useLocale } from "@/components/providers/locale-provider";
 import { checkText } from "@/components/words-final/check-text";
 import { isSetFree, knownInStage, setHref } from "@/lib/core-1000/model";
 import { boxOfStage } from "@/lib/core-1000/one-road";
 import { checkHref } from "@/lib/words-final/places";
-import { finalStrings } from "@/lib/words-final/strings";
 
 import { DeskGuide } from "./desk-guide";
 import { DeskHead } from "./desk-head";
@@ -24,7 +22,7 @@ import { DeskMap, type DeskBubble, type DeskMapHandle, type StageLook } from "./
 import { buildDeskRoad, deskNode } from "./desk-road";
 import type { WordsDeskProps } from "./desk-slot";
 import { useDeskPlan } from "./use-desk-plan";
-import { useDeskStrings, useRoadStrings } from "../use-road-strings";
+import { useDeskStrings, useFinalStrings, useRoadStrings } from "../use-road-strings";
 import styles from "./desk.module.css";
 
 const HERE = () => true;
@@ -44,7 +42,7 @@ export function WordsDesk({
   startingLevel,
   series,
 }: WordsDeskProps) {
-  const { locale } = useLocale();
+  const f = useFinalStrings();
   const s = useDeskStrings();
   const r = useRoadStrings();
   const laptop = useFeatures().rollouts.laptopVisual;
@@ -118,7 +116,7 @@ export function WordsDesk({
     if (turn?.kind === "check") {
       const { check, asks } = turn.check!;
       return {
-        label: checkText(finalStrings(locale), turn.check!, s.partSkipped).title,
+        label: checkText(f, turn.check!, s.partSkipped).title,
         small: s.words(asks),
         href: checkHref(check),
       };
@@ -138,7 +136,7 @@ export function WordsDesk({
       small: s.words(fresh),
       href: setHref(turn.set!),
     };
-  }, [day, mine, turn, s, locale, known, free]);
+  }, [day, mine, turn, s, f, known, free]);
 
   const levels = isLoaded && jumps.open && (
     <LevelTabs
