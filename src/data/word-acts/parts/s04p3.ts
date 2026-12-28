@@ -60,7 +60,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".b", FROM(30, 0), 380, 60), A(s, ".gl", SHOW, 200, 200), walk(s, "a", -90, 700, 300, 3), bend(s, ".aa", [10, 10, 100, 86, 98, 92], 1300, 700), A(s, ".fb", POP, 420, 1100), A(s, ".fb", SHAKE(5), 400, 1500), A(s, ".bh", [RO(0), RO(0, { offset: 0.3 }), N].map((k) => k), 700, 1000), 2050),
   },
   mistake: {
-    svg: () => g("pp", rc(46, 44, 308, 320, C[0], 8) + tx(200, 132, "2 + 2 = 4", K, 52) + tx(158, 214, "3 + 3 =", K, 52) + tx(200, 306, "4 + 1 = 5", K, 52)) + g("bd", tx(300, 214, "7", K, 52)) + g("ci", ln("M330 188C330 156 264 158 264 196S330 236 332 194", TN, 9, 'pathLength="1" class="_dr"')) + g("x", cross(370, 196, 0.1, R[0], 0.1)) + tick(334, 90, 12, G[1], 8) + tick(334, 330, 12, G[1], 8),
+    svg: () => g("pp", rc(46, 44, 308, 320, C[0], 8) + tx(200, 132, "2 + 2 = 4", K, 52) + tx(158, 214, "3 + 3 =", K, 52) + tx(200, 306, "4 + 1 = 5", K, 52) + tick(334, 90, 12, G[1], 8) + tick(334, 330, 12, G[1], 8)) + g("bd", tx(300, 214, "7", K, 52)) + g("ci", ln("M330 188C330 156 264 158 264 196S330 236 332 194", TN, 9, 'pathLength="1" class="_dr"')),
     play: (s) => (A(s, ".pp", FROM(0, 40), 380, 60), A(s, ".bd", POP, 320, 600), A(s, ".ci .dr", DRAW, 520, 1050), A(s, ".bd", SHAKE(5), 480, 1550), 2100),
   },
   luck: {
@@ -97,7 +97,7 @@ export const PICS: Record<string, Pic> = {
   },
   lucky: {
     svg: () => at(150, 372, man({ k: "a", top: B[1], a: [16, 16], c: [-18, 20], l: [20, 4], n: [-22, 16] }), 0.98) + g("pt", p("M286 372L278 344L296 332L318 346L334 334L350 348L342 372z", W[1]) + p("M278 344L296 332L318 346L306 356z", W[2]) + p("M262 372L272 360L284 372zM346 372L362 358L372 372z", W[1]) + p("M296 372C300 352 330 352 334 372z", "#6B4A35") + at(316, 352, leaf(G[0], G[1]), 0.6, 0.6, 50) + at(312, 350, leaf(G[0], G[1]), 0.6, 0.6, -20)) + g("fp", at(312, 372, plant(), 0.62), undefined, 'opacity="0"') + g("cv", at(64, 96, clover(36))) + g("wv", ln("M292 60V120M312 40V140M332 60V120", TN, 8, 'stroke-dasharray="14 14"')),
-    play: (s) => (walk(s, "a", -90, 1000, 60, 4), A(s, ".fp", [{ transform: "translateY(-420px)", opacity: 1 }, { transform: "none", opacity: 1, offset: 0.96 }, { transform: "none", opacity: 0 }], 560, 750, 0, "ease-in"), A(s, ".wv", SHOW, 200, 1150), A(s, ".pt", [SC(0.7, 0.3, { opacity: 0 }), { transform: "none", opacity: 1 }], 200, 1290), A(s, ".at", [N, RO(-12), RO(-12), N], 700, 1250), A(s, ".cv", POP, 420, 1700), 2200),
+    play: (s) => (walk(s, "a", -90, 1000, 60, 4), A(s, ".fp", [{ transform: "translateY(-340px)", opacity: 0 }, { transform: "translateY(-320px)", opacity: 1, offset: 0.06 }, { transform: "none", opacity: 1, offset: 0.96 }, { transform: "none", opacity: 0 }], 560, 750, 0, "ease-in"), A(s, ".wv", SHOW, 200, 1150), A(s, ".pt", [SC(0.7, 0.3, { opacity: 0 }), { transform: "none", opacity: 1 }], 200, 1290), A(s, ".at", [N, RO(-12), RO(-12), N], 700, 1250), A(s, ".cv", POP, 420, 1700), 2200),
   },
   alone: {
     svg: () => at(120, 372, bench(), 1.12) + at(124, 398, man({ k: "a", top: M[2], top2: M[3], a: [30, 60], c: [34, 56], l: [88, -84], n: [84, -80], lean: 12, head: 26 }), 0.94) + g("lp", at(330, 372, lampPost(300), 1)) + g("lt", p("M330 60L250 372H392z", "#F3C9A8", 'opacity=".13"')) + g("lf", at(230, 366, leaf("#A5835A", "#8D6D49"), 0.4, 0.4, 80)) + g("lf", at(290, 370, leaf("#A5835A", "#8D6D49"), 0.4, 0.4, -70)),

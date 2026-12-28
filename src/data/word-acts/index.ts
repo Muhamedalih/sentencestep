@@ -24,5 +24,9 @@ export const PICTURE_PARTS: Readonly<
   "core-04-2": () => import("./parts/s04p2"),
   "core-04-3": () => import("./parts/s04p3"),
   "core-04-4": () => import("./parts/s04p4"),
+  "core-05-1": () => import("./parts/s05p1"),
+  "core-05-2": () => import("./parts/s05p2"),
+  "core-05-3": () => import("./parts/s05p3"),
+  "core-05-4": () => import("./parts/s05p4"),
   ...LATE_PARTS,
 };
