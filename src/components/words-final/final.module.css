@@ -688,6 +688,10 @@
   .cells .art {
     max-width: calc(var(--u) * 138);
   }
+  /* A stop's words stand in two rows, between the score and the number that grew. */
+  .mid .cells {
+    grid-template-columns: repeat(5, calc(var(--u) * 116));
+  }
   .cells[data-many] {
     gap: calc(var(--u) * 8) calc(var(--u) * 10);
     grid-template-columns: repeat(10, calc(var(--u) * 98));
