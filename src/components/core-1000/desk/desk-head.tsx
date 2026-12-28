@@ -41,6 +41,7 @@ export function DeskHead({
 }) {
   const { locale } = useLocale();
   const s = deskStrings(locale);
+  const f = finalStrings(locale);
   const wordsRoad = useWordsRoad();
   const jumping = useFeatures().rollouts.wordsJumps;
   const { isLoaded, known, completed } = useCoreProgress({ fromSession: true });
@@ -75,11 +76,11 @@ export function DeskHead({
         !isLoaded || learned === 0 ? null : kept > 0 ? (
           <>
             <Link href={MINE_HREF} prefetch={false}>
-              {finalStrings(locale).head(learned, kept)}
+              {f.head(learned, kept)}
             </Link>
             {ten && (
               <Link href={EXTRA_HREF} prefetch={false} className={styles.ten}>
-                {finalStrings(locale).ten}
+                {f.ten}
               </Link>
             )}
           </>
@@ -87,7 +88,28 @@ export function DeskHead({
           s.learned(learned)
         )
       }
-      more={menu && <Menu label={s.menu}>{menu}</Menu>}
+      more={
+        menu && (
+          <Menu label={s.menu}>
+            {(close) => (
+              <>
+                {/* The same two as in the line above the road, which a narrow window has no room for. */}
+                {kept > 0 && (
+                  <Link href={MINE_HREF} prefetch={false} onClick={close}>
+                    {f.mine}
+                  </Link>
+                )}
+                {ten && (
+                  <Link href={EXTRA_HREF} prefetch={false} onClick={close}>
+                    {f.ten}
+                  </Link>
+                )}
+                {menu(close)}
+              </>
+            )}
+          </Menu>
+        )
+      }
     />
   );
 }
