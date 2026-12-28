@@ -1,3 +1,4 @@
+import { LATE_PARTS } from "./index-late";
 import type { Pic } from "./kit";
 
 /**
@@ -15,4 +16,9 @@ export const PICTURE_PARTS: Readonly<
   "core-02-2": () => import("./parts/s02p2"),
   "core-02-3": () => import("./parts/s02p3"),
   "core-02-4": () => import("./parts/s02p4"),
+  "core-03-1": () => import("./parts/s03p1"),
+  "core-03-2": () => import("./parts/s03p2"),
+  "core-03-3": () => import("./parts/s03p3"),
+  "core-03-4": () => import("./parts/s03p4"),
+  ...LATE_PARTS,
 };
