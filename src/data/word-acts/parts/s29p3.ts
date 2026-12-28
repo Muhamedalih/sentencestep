@@ -1,7 +1,7 @@
 /* Stage 29, part 3: journeys, places and sights */
 import { A, at, B, bend, C, ci, clip, el, FROM, G, g, HAIR, HIDE, K, ln, M, man, N, p, POP, R, rc, RO, S, SC, SHOW, SKIN, T, TN, tx, W, WIPE, type Pic } from "../kit";
-import { boat, box, briefcase, bubble, bush, bust, car, cross, dog, drop, face, flag, leaf, phone, pin, plane, plant, profile, sofa, star, sun, thumb, tick, tower, train, waves } from "../props";
-import { flagOf, handshake, painting, scales, stone, tie } from "../props-late";
+import { boat, box, briefcase, bubble, bush, bust, car, cross, dog, drop, face, flag, foot, helmet, leaf, phone, pin, plane, plant, profile, sofa, star, sun, thumb, tick, tower, train, waves } from "../props";
+import { flagOf, handshake, painting, scales, stone, theatre, tie } from "../props-late";
 
 const O = (o: string) => (k: Keyframe) => ({ ...k, transformOrigin: o });
 
@@ -41,7 +41,7 @@ export const PICS: Record<string, Pic> = {
   },
   spacious: {
     svg: () => p("M20 40H380V330H20z", C[1]) + p("M20 40L70 80V292L20 330zM380 40L330 80V292L380 330z", C[2]) + rc(70, 80, 260, 212, C[0]) + p("M20 330L70 292H330L380 330V350H20z", W[1]) + [104, 204].map((x) => rc(x - 6, 102, 96, 160, "#FFFDF8", 2) + rc(x, 108, 84, 148, S[0]) + ln(`M${x + 42} 108V256M${x} 160H${x + 84}`, "#FFFDF8", 5)).join("") + g("me", at(200, 330, man({ f: true, k: "a", top: R[0], top2: R[1], hair: 0, a: [-84, -4], c: [-84, -4] }), 0.34)) + g("ax", ln("M96 312H150M250 312H304", R[0], 7) + p("M104 298L82 312L104 326zM296 298L318 312L296 326z", R[0])) + g("ay", ln("M354 96V280", R[0], 7) + p("M340 104L354 82L368 104zM340 272L354 294L368 272z", R[0])),
-    play: (s) => (A(s, ".me", [SC(0.8), N].map(O("50% 100%")), 400, 0), bend(s, ".aa", [70, 70, 0], 700, 100), bend(s, ".ac", [70, 70, 0], 700, 100), A(s, ".ax", [SC(0.2, 1), SC(1.06, 1), N].map(O("50% 50%")), 640, 560), A(s, ".ay", [SC(1, 0.1), SC(1, 1.05), N].map(O("50% 50%")), 640, 900), 1640),
+    play: (s) => (A(s, ".me", [SC(0.8), N].map(O("50% 100%")), 400, 0), bend(s, ".aa", [0, 0], 700, 100), bend(s, ".ac", [0, 0], 700, 100), A(s, ".ax", [SC(0.2, 1), SC(1.06, 1), N].map(O("50% 50%")), 640, 560), A(s, ".ay", [SC(1, 0.1), SC(1, 1.05), N].map(O("50% 50%")), 640, 900), 1640),
   },
   impervious: {
     svg: () => g("me", at(200, 372, man({ f: true, k: "a", top: G[1], top2: G[2], cut: "long", hair: 1, a: [-34, 96], c: [-34, 96] }), 1.02)) + [[62, 118, 1], [338, 118, -1], [56, 262, 1], [344, 262, -1]].map((v, i) => g("w" + i, at(v[0]!, v[1]!, bubble(104, 66, at(0, 2, thumb(R[0]), 0.34, -0.34, 180), "#FFFDF8", v[2]!)))).join(""),
@@ -89,7 +89,7 @@ export const PICS: Record<string, Pic> = {
   },
   panorama: {
     svg: () => g("vi", clip("M8 120C130 84 270 84 392 120V262C270 226 130 226 8 262z", rc(0, 80, 400, 190, S[0]) + p("M0 168L46 122L84 156L128 112L176 164L214 138L256 168L306 108L352 150L400 124V190H0z", M[0]) + p("M0 176H400V280H0z", B[1]) + p("M0 172C40 160 74 168 92 190C70 214 30 232 0 236z", G[1]) + p("M400 166C350 158 316 170 306 190C330 214 366 230 400 236z", G[1]) + [16, 34, 52].map((x, i) => rc(x, 158 + i * 6, 12, 20, "#FFFDF8")).join("") + [342, 360, 378].map((x, i) => rc(x, 172 - i * 5, 12, 20, "#FFFDF8")).join("") + ln("M120 206H146M178 196H200M230 212H262M150 226H176", "#C6DDEC", 4) + g("bo", at(206, 206, boat(R[0]), 0.3)))) + g("ar", ln("M66 66C150 44 250 44 334 66", TN, 8) + p("M74 48L46 72L82 82zM326 48L354 72L318 82z", TN)) + rc(110, 344, 180, 28, W[1], 3) + rc(100, 336, 200, 12, W[2], 3) + g("me", at(200, 338, man({ f: true, k: "a", top: R[0], top2: R[1], a: [-84, -4], c: [-84, -4], chest: at(1, -131, el(0, 0, 24, 28, HAIR[0]!)) }), 0.37)),
-    play: (s) => (A(s, ".vi", [{ clipPath: "inset(0 40% 0 40%)" }, { clipPath: "inset(0 0% 0 0%)" }], 900, 200, 0, "ease-in-out"), A(s, ".ar", [SC(0.2, 1), SC(0.2, 1), SC(1.04, 1), N].map(O("50% 50%")), 1100, 60), bend(s, ".aa", [70, 70, 0], 900, 100), bend(s, ".ac", [70, 70, 0], 900, 100), A(s, ".bo", [T(-40, 0), N], 1600, 60), 1700),
+    play: (s) => (A(s, ".vi", [{ clipPath: "inset(0 40% 0 40%)" }, { clipPath: "inset(0 0% 0 0%)" }], 900, 200, 0, "ease-in-out"), A(s, ".ar", [SC(0.2, 1), SC(0.2, 1), SC(1.04, 1), N].map(O("50% 50%")), 1100, 60), bend(s, ".aa", [0, 0], 900, 100), bend(s, ".ac", [0, 0], 900, 100), A(s, ".bo", [T(-40, 0), N], 1600, 60), 1700),
   },
   pinnacle: {
     svg: () => p("M20 372L98 236L128 262L188 116H212L270 238L300 212L380 372z", M[1]) + p("M212 116L270 238L300 212L380 372H236L252 300L214 220z", M[2]) + p("M188 116H212L240 176L218 164L204 184L186 162L166 172z", "#FFFDF8") + g("me", at(200, 118, man({ f: true, k: "a", top: R[0], top2: R[1], cut: "bun", hair: 1, a: [-152, -12], c: [-152, -12] }), 0.29)) + g("md", at(300, 92, p("M-26 -66H-6L6 -18H-10zM26 -66H6L-6 -18H10z", B[1]) + ci(0, 6, 30, W[1]) + ci(0, 6, 22, "#F3C9A8") + star(14, W[2]).replace("<path", '<path transform="translate(0 6)"'))),
