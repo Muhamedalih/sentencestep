@@ -1,6 +1,11 @@
 "use client";
 
-import { HARD_ROUND_SIZE, lastRoundHard, recordRound } from "@/lib/core-1000/easy-rounds";
+import {
+  HARD_ROUND_SIZE,
+  HARD_SHARE,
+  lastRoundHard,
+  recordRound,
+} from "@/lib/core-1000/easy-rounds";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -14,6 +19,7 @@ import { useFeatures } from "@/components/providers/feature-provider";
 import { LadderRound } from "@/components/words/ladder/ladder-round";
 import { useWordProgress } from "@/hooks/use-word-progress";
 import { isSetFree, knownCoreWords, setHref, stageHref, stageSets } from "@/lib/core-1000/model";
+import { setAfter } from "@/lib/core-1000/next-set";
 import type { LadderWord } from "@/lib/word-ladder/types";
 
 import { useCoreStrings } from "./use-road-strings";
@@ -34,6 +40,7 @@ export function CoreSetRound({
   review,
   freeStart = false,
   freeOnly = false,
+  premium = false,
   voiceId,
   bankFeed,
   todayISO,
@@ -49,6 +56,8 @@ export function CoreSetRound({
   freeStart?: boolean;
   /** The learner has not paid: the round never leads into a Premium topic of the same stage (the German road). */
   freeOnly?: boolean;
+  /** Every stage is open to the learner: an old lesson played again may lead into a Premium one. */
+  premium?: boolean;
   voiceId: string | null;
   bankFeed: boolean;
   todayISO: string;
@@ -98,11 +107,14 @@ export function CoreSetRound({
 
   // The round's words, fixed once the progress is read.
   const fixed = useRef<LadderWord[] | null>(null);
+  // Every word of the round was known before it.
+  const repeat = useRef(false);
   if (isLoaded && set && fixed.current === null) {
     const known = knownCoreWords(new Set(completedWordIds), passed, wordsRoad);
     const ids = new Set(set.words.map((word) => word.id));
     const inSet = words.filter((word) => ids.has(word.id));
     const fresh = inSet.filter((word) => !known.has(word.id));
+    repeat.current = fresh.length === 0;
     // After a hard round (below 60%) the road teaches fewer new words at once: 3 instead of 5; the rest
     // of the set comes in the next round (permission wordsOneRoad).
     const small =
@@ -116,6 +128,17 @@ export function CoreSetRound({
     if (!stage || !set) return null;
     const known = knownCoreWords(completed, passed, wordsRoad);
     for (const word of roundWords ?? []) known.add(word.id);
+    // Permission wordActs: the page after a round always has a way on, also after an old lesson.
+    if (rollouts.wordActs && !freeOnly)
+      return setAfter({
+        road: wordsRoad,
+        stage,
+        set,
+        completed,
+        known,
+        repeat: repeat.current,
+        premium,
+      });
     const views = stageSets(stage, completed, known, false).filter(
       (view) => !freeOnly || isSetFree(wordsRoad, view.set),
     );
@@ -123,7 +146,7 @@ export function CoreSetRound({
     const same = views.find((view) => view.set === set && view.fresh.length > 0);
     if (same) return same;
     return views.find((view) => view.fresh.length > 0 && view.set !== set) ?? null;
-  }, [stage, set, completed, roundWords, passed, wordsRoad, freeOnly]);
+  }, [stage, set, completed, roundWords, passed, wordsRoad, freeOnly, premium, rollouts.wordActs]);
 
   // A set that does not exist (a hand-made link) goes back to the road.
   useEffect(() => {
@@ -163,7 +186,26 @@ export function CoreSetRound({
       bankFeed={bankFeed}
       todayISO={todayISO}
       onWordComplete={complete}
-      next={next ? { number: next.set.index, firstWord: next.fresh[0]!.word } : null}
+      next={
+        next
+          ? {
+              number: next.set.index,
+              firstWord: next.fresh[0]!.word,
+              // After a hard round the next one teaches fewer words (see `small` above).
+              count: () => {
+                const { right, asked } = score.current;
+                const hard =
+                  rollouts.wordsOneRoad &&
+                  next.set.stage === stageNumber &&
+                  asked > 0 &&
+                  right / asked < HARD_SHARE;
+                return hard ? Math.min(HARD_ROUND_SIZE, next.fresh.length) : next.fresh.length;
+              },
+              newTopic: next.set.stage !== stageNumber || next.set.part !== part,
+            }
+          : null
+      }
+      repeat={repeat.current}
       endPage={
         freeStart ? (
           <FreeStartEnd

@@ -1,7 +1,16 @@
 "use client";
 
-import { Fragment, useActionState, useEffect, useId, useRef, useState } from "react";
+import {
+  Fragment,
+  useActionState,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { ReactNode } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -93,9 +102,17 @@ export interface UpgradeModalRequest {
   startAt?: "pay";
   /** Permission subscribePopupV2: what the pop-up opened after, and the word round's own result when it was one. */
   popup?: { moment: PopupMoment; result: WordsResult | null };
+  /** The offer as a page on the quiet stage (permission wordActs), after a word round's «Continue». */
+  page?: boolean;
   /** Not a pop-up but a lock page with the offer on it (see LockedOffer): what is locked there and the way back. */
   lockPage?: { kind: GateKind; label: string; back: { label: string; href: string } };
 }
+
+/** Only for the page after a word round on the quiet stage; its ground is drawn while it loads. */
+const StageSubscribe = dynamic(
+  () => import("@/components/word-acts/stage-subscribe").then((all) => all.StageSubscribe),
+  { ssr: false, loading: () => null },
+);
 
 const initialState: CheckoutActionState = {};
 const PLAN_NAME_KEYS = { "1m": "plan1m", "3m": "plan3m", "6m": "plan6m" } as const;
@@ -177,6 +194,8 @@ function egpPerMonth(plan: PlanView): number {
 /** Starts the pop-up's own reads; whoever opens the pop-up calls it (a press on the mouse already does, a moment before the click). */
 export function startUpgradeModalLoad(
   request: UpgradeModalRequest,
+  /** Read before anything is shown: the view is counted when it is (recordSubscribePageView). */
+  ahead = false,
 ): Promise<UpgradeModalData | null> {
   return loadUpgradeModal(
     request.search,
@@ -185,6 +204,7 @@ export function startUpgradeModalLoad(
     request.popup
       ? { opened: request.popup.moment, ownResult: request.popup.result !== null }
       : null,
+    ahead,
   );
 }
 
@@ -210,6 +230,10 @@ export function UpgradeModal({
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<UpgradeModalData | null>(null);
+  // As a page: the offer fills the screen, and the way to pay is the usual window standing on it.
+  const [step, setStep] = useState<"offer" | "pay">("offer");
+  const page = request.page === true;
+  const pageOffer = page && step === "offer";
   // The new look (permission subscribePopupV2), whatever opened the pop-up: what the server prepared decides.
   const v2 = data ? data.popupV2 !== null : !request.variant && rollouts.subscribePopupV2;
   // Black Friday, the subscribe reminder and the new look share one frame, in the middle of every screen.
@@ -316,16 +340,18 @@ export function UpgradeModal({
     <div
       className={cn(
         "fixed inset-0 z-[60] flex justify-center",
-        framed
-          ? "items-center bg-black/65 p-4 backdrop-blur-md"
-          : "items-end bg-black/70 backdrop-blur-sm sm:items-center sm:p-4",
+        page
+          ? cn("items-center bg-[#f4f0e7] dark:bg-[#101217]", !pageOffer && "p-4")
+          : framed
+            ? "items-center bg-black/65 p-4 backdrop-blur-md"
+            : "items-end bg-black/70 backdrop-blur-sm sm:items-center sm:p-4",
         // Above the finish page (GlowFinish, 90), under the ratings (100) and the day's flame (200).
         (request.popup || v2) && "z-[95]",
         !dimmed && !data && "opacity-0",
         fromSheet && (data ? "animate-in fade-in duration-200" : "pointer-events-none opacity-0"),
       )}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget && !page) onClose();
       }}
     >
       {data ? (
@@ -335,20 +361,28 @@ export function UpgradeModal({
           aria-modal="true"
           aria-labelledby={titleId}
           tabIndex={-1}
-          className={cn(
-            "animate-in fade-in slide-in-from-bottom-6 relative max-h-[94dvh] w-full overflow-y-auto rounded-t-[26px] border border-[#2a2c37] bg-[#16171d] px-5 pt-7 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-white duration-200 outline-none sm:rounded-[26px] sm:px-[22px]",
-            framed ? cn("zoom-in-95 slide-in-from-bottom-2", SUBSCRIBE_FRAME) : "max-w-[470px]",
-            fromSheet && "upgrade-grow",
-          )}
+          className={
+            pageOffer
+              ? "size-full outline-none"
+              : cn(
+                  "animate-in fade-in slide-in-from-bottom-6 relative max-h-[94dvh] w-full overflow-y-auto rounded-t-[26px] border border-[#2a2c37] bg-[#16171d] px-5 pt-7 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-white duration-200 outline-none sm:rounded-[26px] sm:px-[22px]",
+                  framed
+                    ? cn("zoom-in-95 slide-in-from-bottom-2", SUBSCRIBE_FRAME)
+                    : "max-w-[470px]",
+                  fromSheet && "upgrade-grow",
+                )
+          }
         >
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={s.close}
-            className="absolute top-4 right-4 z-10 grid size-9 place-items-center rounded-full border border-[#2f313d] bg-[#1b1c23] text-[#d6d7e0] transition-colors outline-none hover:bg-[#23252e] focus-visible:ring-2 focus-visible:ring-white"
-          >
-            <X className="size-[18px]" aria-hidden="true" />
-          </button>
+          {!pageOffer && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={s.close}
+              className="absolute top-4 right-4 z-10 grid size-9 place-items-center rounded-full border border-[#2f313d] bg-[#1b1c23] text-[#d6d7e0] transition-colors outline-none hover:bg-[#23252e] focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <X className="size-[18px]" aria-hidden="true" />
+            </button>
+          )}
           <UpgradeContent
             key={request.search + request.next}
             data={data}
@@ -357,6 +391,7 @@ export function UpgradeModal({
             titleId={titleId}
             rowDir={locale === "ar" ? "rtl" : "ltr"}
             onClose={onClose}
+            onStep={setStep}
           />
         </div>
       ) : (
@@ -534,6 +569,7 @@ export function UpgradeContent({
   titleId,
   rowDir,
   onClose,
+  onStep,
 }: {
   data: UpgradeModalData;
   request: UpgradeModalRequest;
@@ -541,6 +577,8 @@ export function UpgradeContent({
   titleId: string;
   rowDir: "rtl" | "ltr";
   onClose: () => void;
+  /** Told which step is drawn. */
+  onStep?: (step: "offer" | "pay") => void;
 }) {
   const { t, locale, displayLocale } = useLocale();
   const formId = useId();
@@ -551,6 +589,7 @@ export function UpgradeContent({
   const [step, setStep] = useState<"offer" | "pay">(
     request.startAt === "pay" && data.signedIn && !request.variant && !popup ? "pay" : "offer",
   );
+  useLayoutEffect(() => onStep?.(step), [onStep, step]);
   const [progress, setProgress] = useState<GateProgress | null>(null);
   const [state, formAction, pending] = useActionState(startCheckout, initialState);
   useClarityPlans(pending, state.error);
@@ -661,17 +700,17 @@ export function UpgradeContent({
         />
       </div>
     );
-    const cta = (label: { signedIn: ReactNode; guest: string }) =>
+    const cta = (label: { signedIn: ReactNode; guest: string }, look = small) =>
       data.signedIn ? (
         <button
           type="button"
           // A page is read from its top; only a window takes the focus to its button.
-          autoFocus={!lockPage}
+          autoFocus={!lockPage && !request.page}
           onClick={() => {
             press();
             setStep("pay");
           }}
-          className={small}
+          className={look}
         >
           <span dir="auto">{label.signedIn}</span>
         </button>
@@ -679,10 +718,25 @@ export function UpgradeContent({
         <Link
           href={upgradeSignInHref(reminder ? null : (request.next ?? data.next))}
           onClick={press}
-          className={small}
+          className={look}
         >
           <span dir="auto">{label.guest}</span>
         </Link>
+      );
+    if (popup && request.page)
+      return (
+        <StageSubscribe
+          plans={data.plans}
+          popup={popup}
+          result={request.popup?.result ?? null}
+          egpUnit={s.egpUnit}
+          titleId={titleId}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          onLater={onClose}
+          closeLabel={s.close}
+          cta={cta}
+        />
       );
     return popup ? (
       <SubscribePopupV2Offer

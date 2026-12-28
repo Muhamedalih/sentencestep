@@ -88,6 +88,8 @@ export function LadderGroup({
   const partMode = station ? 1 : initialPart;
   const [view, setView] = useState<"topic" | "round" | "exam">("topic");
   const [active, setActive] = useState<RoundPlan<LadderWord> | null>(null);
+  // A finished round picked again: every word of it is known already.
+  const [replay, setReplay] = useState(false);
   const [runKey, setRunKey] = useState(0);
   // Phase 1 of the words plan (permission wordsOneRoad): every answer, sent once when the round ends.
   const { note, flush } = useAttemptLog(view === "exam" ? "exam" : station ? "station" : "round");
@@ -129,6 +131,7 @@ export function LadderGroup({
         ? planPart(words, partMode, done)
         : pickRound(words, initialRound!, done);
     if (!picked) return;
+    setReplay(picked.words.every((word) => done.has(word.id)));
     setActive(picked);
     setRunKey((key) => key + 1);
     setView("round");
@@ -136,6 +139,7 @@ export function LadderGroup({
 
   const start = useCallback((next: RoundPlan<LadderWord> | null) => {
     if (!next) return;
+    setReplay(false);
     setActive(next);
     setRunKey((key) => key + 1);
     setView("round");
@@ -194,7 +198,16 @@ export function LadderGroup({
         bankFeed={bankFeed}
         todayISO={todayISO}
         onWordComplete={complete}
-        next={plan ? { number: plan.number, firstWord: plan.words[0]!.word } : null}
+        next={
+          plan
+            ? {
+                number: plan.number,
+                firstWord: plan.words[0]!.word,
+                count: () => plan.words.length,
+              }
+            : null
+        }
+        repeat={replay}
         onAnswer={note}
         onNext={() => {
           flush();

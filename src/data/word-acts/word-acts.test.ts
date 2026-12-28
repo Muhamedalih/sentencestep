@@ -5,13 +5,11 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { CORE_WORDS } from "@/lib/core-1000/model";
-import { MOVE_NAMES } from "@/lib/word-acts/moves";
 import { pictureChoices } from "@/lib/word-acts/picture-choices";
 import type { LadderWord } from "@/lib/word-ladder/types";
 
 import { PICTURE_PARTS } from "./index";
 import { draw } from "./kit";
-import { WORD_MOVES } from "./word-moves";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -22,7 +20,7 @@ test("every file of pictures is on the list, and every part on the list has its 
 });
 
 for (const [topic, load] of Object.entries(PICTURE_PARTS)) {
-  test(`${topic}: one whole picture and one movement for each of its words`, async () => {
+  test(`${topic}: one whole picture for each of its words`, async () => {
     const [, stage, part] = topic.split("-").map(Number);
     const words = CORE_WORDS.filter((one) => one.stage === stage && one.part === part).map(
       (one) => one.word,
@@ -37,7 +35,6 @@ for (const [topic, load] of Object.entries(PICTURE_PARTS)) {
       const opened = svg.match(/<g[ >]/g)?.length ?? 0;
       const closed = svg.match(/<\/g>/g)?.length ?? 0;
       assert.equal(opened, closed, `${word} leaves a group open`);
-      assert.ok(WORD_MOVES.has(word), `${word} has no movement of its own`);
       // A movement of "the ball" must not also move somebody's leg that happens to have the same name.
       const limbs = new Set(
         [
@@ -57,11 +54,6 @@ for (const [topic, load] of Object.entries(PICTURE_PARTS)) {
     assert.deepEqual(clash, [], "a thing has the name of an arm or a leg");
   });
 }
-
-test("the movements named for the words exist", () => {
-  const known = new Set<string>(MOVE_NAMES);
-  for (const [word, move] of WORD_MOVES) assert.ok(known.has(move), `${word}: ${move}`);
-});
 
 test("a question of pictures: four different ones, the answer among them, the same each time", async () => {
   const words = CORE_WORDS.filter((one) => one.stage === 1 && one.part === 2 && one.set === 3).map(

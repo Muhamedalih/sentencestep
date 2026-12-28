@@ -27,7 +27,7 @@ export const PICS: Record<string, Pic> = {
   },
   know: {
     svg: () => g("hd", at(190, 372, profile(), 1.72)) + g("cd", rc(112, 106, 148, 96, C[0], 10) + rc(124, 118, 44, 56, S[1], 5) + clip("M124 118h44v56h-44z", at(146, 146, `<circle r="13" fill="#C98F6B"/>` + p("M-24 40C-24 20 24 20 24 40z", R[0]) + p("M-13 -4C-14 -20 14 -20 13 -4C6 -10 -6 -10 -13 -4z", W[3])))) + g("nm", tx(212, 150, "Omar", K, 24)) + g("tk", tick(212, 178, 13, G[1], 7)),
-    play: (s) => (A(s, ".hd", FROM(0, 50), 460), A(s, ".cd", POP, 420, 480), A(s, ".nm", WIPE("l"), 420, 1000), A(s, ".tk", SHOW, 80, 1480), A(s, ".tk .dr", DRAW, 340, 1500), A(s, ".cd", [N, SC(1.07), N], 380, 1800), 2200),
+    play: (s) => (A(s, ".hd", FROM(0, 50), 460), A(s, ".cd", POP, 420, 480), A(s, ".nm", FROM(-14, 0), 420, 1000), A(s, ".tk", SHOW, 80, 1480), A(s, ".tk .dr", DRAW, 340, 1500), A(s, ".cd", [N, SC(1.07), N], 380, 1800), 2200),
   },
   think: {
     svg: () => g("hd", at(130, 372, profile(), 1.2)) + g("th", at(196, 214, thought(g("cl", at(-4, -18, cloud(92, B[0]))) + [-30, -6, 18].map((x, i) => g("dp", at(x, 22 + (i % 2) * 8, drop(6, B[0])))).join("")), 1.42)),

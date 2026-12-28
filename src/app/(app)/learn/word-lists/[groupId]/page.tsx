@@ -218,6 +218,7 @@ export default async function WordGroupPracticePage({
           set={coreSet}
           review={rawReview === "1"}
           freeStart={freeStart}
+          premium={features.rollouts.wordActs && (wordsAccess ?? (await getWordsAccess())).premium}
           voiceId={voiceId ?? null}
           bankFeed={Boolean(user) && features.rollouts.wordBank}
           todayISO={todayISO}

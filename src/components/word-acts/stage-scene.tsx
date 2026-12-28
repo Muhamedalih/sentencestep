@@ -1,15 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 
 import { useLocale } from "@/components/providers/locale-provider";
 import type { MatchProps } from "@/components/words/ladder/match-screen";
 import { StageMatch } from "@/components/word-acts/stage-round";
 import { cn } from "@/lib/utils";
-import { playMove, type MoveName } from "@/lib/word-acts/moves";
+import { appear } from "@/lib/word-acts/calm";
 import { stageStrings } from "@/lib/word-acts/strings";
-import { useActs } from "@/lib/word-acts/use-acts";
 import type { SceneWordCard } from "@/lib/today/scene";
 import { sceneCalmStrings } from "@/lib/today/scene-calm-strings";
 import { sceneStrings } from "@/lib/today/scene-strings";
@@ -55,8 +54,8 @@ export type SceneStageView =
   | null;
 
 /**
- * «ختام المشهد» on the quiet stage (permission wordActs): the scene's own line over its word, the word acting
- * out its meaning once it is answered, and at the end the words of the scene, each acting in its turn.
+ * «ختام المشهد» on the quiet stage (permission wordActs): the scene's own line over its word, the word warming
+ * up in colour once it is answered, and at the end the words of the scene.
  */
 export function SceneStage({
   cards,
@@ -72,8 +71,6 @@ export function SceneStage({
   const { locale, dir } = useLocale();
   const s = sceneCalmStrings(locale);
   const t = stageStrings(locale);
-  const words = useMemo(() => cards.map((card) => card.word), [cards]);
-  const acts = useActs(words, true);
 
   return (
     <div className={stageClass(true)} data-end={view?.kind === "close" ? "" : undefined}>
@@ -91,9 +88,7 @@ export function SceneStage({
             <StageWord
               text={view.card.word.word}
               pic={null}
-              move={acts.move(view.card.word.word)}
-              acting={view.chosen !== null}
-              slow={view.chosen !== null && !sameMeaning(view.choices, view.chosen, view.card)}
+              told={view.chosen !== null}
               onSay={() => onSay(view.card)}
               sayLabel={s.listen}
             />
@@ -113,12 +108,7 @@ export function SceneStage({
       {view?.kind === "pick" && (
         <StageFrame key={view.key} eye={t.pickWord}>
           <Up>
-            <Blank
-              card={view.card}
-              full={view.chosen !== null}
-              slow={view.chosen !== null && view.chosen !== view.card.word.id}
-              move={acts.move(view.card.word.word)}
-            />
+            <Blank card={view.card} full={view.chosen !== null} />
           </Up>
           <Low>
             <Tiles
@@ -132,9 +122,7 @@ export function SceneStage({
           </Low>
         </StageFrame>
       )}
-      {view?.kind === "match" && (
-        <StageMatch key={view.key} {...view.match} eye={t.match} acts={acts} />
-      )}
+      {view?.kind === "match" && <StageMatch key={view.key} {...view.match} eye={t.match} />}
       {view?.kind === "close" && (
         <StageFrame key={view.key}>
           <StageEnd
@@ -144,8 +132,6 @@ export function SceneStage({
               id: card.word.id,
               text: card.word.word,
               meaning: card.word.term,
-              pic: null,
-              move: acts.move(card.word.word),
               onSay: () => onSay(card),
             }))}
           >
@@ -158,29 +144,14 @@ export function SceneStage({
   );
 }
 
-function sameMeaning(choices: SceneWordCard[], chosen: string, card: SceneWordCard) {
-  const one = choices.find((choice) => choice.word.id === chosen);
-  return one?.word.term.trim() === card.word.term.trim();
-}
-
-/** The scene's line, big, with the word missing; once picked, the word stands in its place and acts there. */
-function Blank({
-  card,
-  full,
-  slow,
-  move,
-}: {
-  card: SceneWordCard;
-  full: boolean;
-  slow: boolean;
-  move: MoveName;
-}) {
+/** The scene's line, big, with the word missing; once picked, the word appears in its place. */
+function Blank({ card, full }: { card: SceneWordCard; full: boolean }) {
   const { dir } = useLocale();
   const still = useReducedMotion() ?? false;
   const wordRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    if (full && !still && wordRef.current) playMove(wordRef.current, move, slow);
-  }, [full, still, move, slow]);
+    if (full && !still && wordRef.current) appear(wordRef.current, 700);
+  }, [full, still]);
   const [before, after = ""] = card.blanked.split(BLANK_TOKEN);
   return (
     <div>
@@ -192,11 +163,7 @@ function Blank({
       >
         {before}
         <span ref={wordRef} className={css.gap} data-full={full ? "" : undefined}>
-          {full ? (
-            Array.from(card.word.word).map((letter, index) => <i key={index}>{letter}</i>)
-          ) : (
-            <i>&nbsp;</i>
-          )}
+          {full ? card.word.word : <>&nbsp;</>}
         </span>
         {after}
         <small className={css.hint} dir={dir}>

@@ -54,7 +54,12 @@ import {
   WRONG_DELAY_MS,
   useLetterTiles,
 } from "@/components/words/ladder/use-letter-tiles";
-import { StageRoundEnd, StageScreen } from "@/components/word-acts/stage-round";
+import {
+  FINISH_SETTLED_MS,
+  StageRoundEnd,
+  type StageStreak,
+} from "@/components/word-acts/stage-finish";
+import { StageScreen } from "@/components/word-acts/stage-round";
 import { StageFrame, StageTop, stageClass } from "@/components/word-acts/stage";
 import { WordPosBadge } from "@/components/words/word-pos-badge";
 import { Button } from "@/components/ui/button";
@@ -68,6 +73,11 @@ import { languageOfContentId } from "@/lib/learn-language";
 import { splitAroundWord } from "@/lib/passages/text";
 import { cn } from "@/lib/utils";
 import { recordBankWordAction } from "@/lib/word-bank/actions";
+import {
+  askSubscribePage,
+  subscribePageComing,
+  type WordsFinished,
+} from "@/lib/billing/lesson-finished";
 import { lightStreakForWordsAction } from "@/lib/streak-flame/actions";
 import {
   afterStreakFlame,
@@ -126,8 +136,13 @@ export interface LadderRoundProps {
   todayISO: string;
   /** A word was typed right: the topic's progress and the visit's own count are updated by the parent. */
   onWordComplete: (wordId: string) => void;
-  /** The round that follows this one (its number and first word), or null when the topic is finished. */
-  next: { number: number; firstWord: string } | null;
+  /**
+   * The round that follows this one (its number and first word), or null when the topic is finished. The
+   * quiet stage (permission wordActs) also says how many new words it has, and whether its topic is another.
+   */
+  next: { number: number; firstWord: string; count?: () => number; newTopic?: boolean } | null;
+  /** Every word of the round was known before it (an old lesson played again). */
+  repeat?: boolean;
   onNext: () => void;
   /** "round" is the five steps; "exam" is the test after it: every word heard and typed once, then a score. */
   mode?: "round" | "exam" | "review";
@@ -231,6 +246,7 @@ export function LadderRound({
   roundLabel,
   mixed = false,
   single = false,
+  repeat = false,
   reviewFinish,
   endPage,
 }: LadderRoundProps) {
@@ -257,6 +273,10 @@ export function LadderRound({
   // Permission wordActs: the round on the quiet stage, where each word acts out its meaning.
   const onStage = useFeatures().rollouts.wordActs;
   const acts = useActs(words, onStage);
+  // The pages that are not the round's own (an exam's score, a review's, the free start's) keep their look.
+  const ownEnd = !exam && !(review && reviewFinish) && !endPage;
+  // The quiet stage has one page at the end, with the day's streak on it: no page of the flame before it.
+  const stageEnd = onStage && ownEnd;
   const router = useRouter();
   const byId = useMemo(() => new Map(words.map((word) => [word.id, word])), [words]);
   const seed = useMemo(
@@ -363,16 +383,18 @@ export function LadderRound({
     () =>
       finished &&
       !exam &&
+      !stageEnd &&
       streakFlame &&
       flameFirst &&
       (streakFlameOnScreen() || !flameSeenOn(todayLocalISODate())),
-    [finished, exam, streakFlame, flameFirst],
+    [finished, exam, stageEnd, streakFlame, flameFirst],
   );
   const [flameSettled, setFlameSettled] = useState(false);
   const finishShown = finished && (!waitForFlame || flameSettled);
 
   // Permission streakFlame: a finished round lights the day's streak (once), and the flame shows.
   const flameAsked = useRef(false);
+  const [stageStreak, setStageStreak] = useState<StageStreak | null>(null);
   useEffect(() => {
     if (!finished || exam || !streakFlame || flameAsked.current) return;
     flameAsked.current = true;
@@ -381,7 +403,8 @@ export function LadderRound({
     const cap = window.setTimeout(settle, 4000);
     lightStreakForWordsAction(todayISO)
       .then((lit) => {
-        if (lit) announceStreakLit({ ...lit, todayISO });
+        if (stageEnd) setStageStreak(lit && lit.days > 0 ? lit : null);
+        else if (lit?.lit) announceStreakLit({ days: lit.days, frozen: lit.frozen, todayISO });
         window.clearTimeout(cap);
         afterStreakFlame(settle);
       })
@@ -389,14 +412,42 @@ export function LadderRound({
         window.clearTimeout(cap);
         settle();
       });
-  }, [finished, exam, streakFlame]);
+  }, [finished, exam, stageEnd, streakFlame]);
 
-  // The rating card is offered a moment after the finish page is on screen (after the flame).
+  // The rating card is offered a moment after the finish page is on screen (after the flame), and on the
+  // quiet stage once that page stands still, unless the subscribe page is to come after «Continue».
+  const ratingAsked = useRef(false);
+  const [leaving, setLeaving] = useState<"no" | "asked" | "blank">("no");
+  const stays = leaving === "no";
   useEffect(() => {
-    if (!finishShown || exam || !askRef.current) return;
-    const timer = window.setTimeout(() => setRatingOpen(true), 1100);
+    if (!finishShown || exam || !stays || !askRef.current || ratingAsked.current) return;
+    const timer = window.setTimeout(
+      () => {
+        if (stageEnd && subscribePageComing()) return;
+        ratingAsked.current = true;
+        setRatingOpen(true);
+      },
+      stageEnd ? FINISH_SETTLED_MS : 1100,
+    );
     return () => window.clearTimeout(timer);
-  }, [finishShown, exam]);
+  }, [finishShown, exam, stays, stageEnd]);
+
+  // The quiet stage's «Continue»: the subscribe page first when it is its time (never after the rating
+  // card, one thing is enough), then the next lesson. After that page the stage stays empty until the
+  // lesson opens, so the finish page does not flash by again.
+  const goOnFromStage = useCallback(
+    (result: WordsFinished) => {
+      setLeaving("asked");
+      const go = (shown: boolean) => {
+        if (shown) setLeaving("blank");
+        if (next) onNext();
+        else router.push(backHref);
+      };
+      if (ratingAsked.current) go(false);
+      else askSubscribePage(result, go);
+    },
+    [next, onNext, router, backHref],
+  );
 
   // Permission wordsMatch: the flame beside the counter, and where the last answer was tapped (its
   // spark flies from there; a typed answer's flies from the typing line).
@@ -653,8 +704,6 @@ export function LadderRound({
     />
   );
 
-  // The pages that are not the round's own (an exam's score, a review's, the free start's) keep their look.
-  const ownEnd = !exam && !(review && reviewFinish) && !endPage;
   if (onStage && (!finished || ownEnd))
     return (
       <SharedInputProvider>
@@ -680,20 +729,28 @@ export function LadderRound({
             {!finished && wordsMatch && <AnswerStreakFlame ref={flameRef} />}
             {!finished && settings}
           </StageTop>
-          {finishShown ? (
+          {finishShown && leaving === "blank" ? (
+            <StageFrame />
+          ) : finishShown ? (
             <StageRoundEnd
               words={words}
               runs={runs}
               acts={acts}
-              number={number}
               done={done}
               total={total}
               title={group.title}
               supportTitle={group.supportTitle}
               bankFeed={bankFeed}
               voiceId={voiceId}
-              hasNext={next !== null}
-              onNext={next ? onNext : () => router.push(backHref)}
+              repeat={repeat}
+              streak={stageStreak}
+              next={
+                next && {
+                  count: next.count ?? (() => words.length),
+                  newTopic: next.newTopic ?? false,
+                }
+              }
+              onNext={goOnFromStage}
               onExam={single ? null : onExam}
               mixed={mixed}
             />
@@ -710,7 +767,6 @@ export function LadderRound({
               last={pos + 1 >= queue.length}
               match={{ words: matchWords, seed, voiceId, onPair: paired, onDone: advance }}
               inputRef={inputRef}
-              willReturn={!exam && retryOf(card) !== null}
               onSay={replay}
               onAnswered={answered}
               onSettled={settle}

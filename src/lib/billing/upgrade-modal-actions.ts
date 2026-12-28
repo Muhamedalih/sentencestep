@@ -49,6 +49,8 @@ export async function loadUpgradeModal(
   variant: UpgradeModalVariant = "upgrade",
   /** Permission subscribePopupV2: what the pop-up opens after, and whether a word round's result is already in it. */
   popup: { opened: string; ownResult: boolean } | null = null,
+  /** Read before anything is shown (the subscribe page after a word round): counted by recordSubscribePageView instead. */
+  ahead = false,
 ): Promise<UpgradeModalData | null> {
   const params = paramsOf(search);
   const read = await readUpgradeModal({
@@ -57,6 +59,7 @@ export async function loadUpgradeModal(
     ownResult: popup?.ownResult ?? false,
   });
   if (!read) return null;
+  if (ahead) return read.data;
 
   const opened = parsePopupMoment(popup?.opened);
   // Counted like a view of the plans page, with `surface` telling the pop-up apart from the page;
@@ -76,6 +79,24 @@ export async function loadUpgradeModal(
   after(() => track({ name: "UPGRADE_VIEWED", category: "PREMIUM", properties }, read.userId));
 
   return read.data;
+}
+
+/** The subscribe page after a word round is on screen: counted as the pop-up that opened there before it. */
+export async function recordSubscribePageView(): Promise<void> {
+  const user = await getCurrentUser();
+  await track(
+    {
+      name: "UPGRADE_VIEWED",
+      category: "PREMIUM",
+      properties: {
+        surface: "subscribe_reminder",
+        ...parseStripSource("subscribe_reminder"),
+        look: "v2",
+        opened: "words",
+      },
+    },
+    user?.id ?? null,
+  );
 }
 
 /**
