@@ -1537,6 +1537,9 @@ button.act {
   .quote.big[data-long] {
     font-size: calc(var(--u) * 36);
   }
+  .quote.big[data-long="most"] {
+    font-size: calc(var(--u) * 31);
+  }
   .fh {
     top: calc(var(--u) * 74);
     right: auto;
@@ -1746,6 +1749,12 @@ button.act {
     --f: 66;
     --w: 900;
     line-height: 1.1;
+  }
+  .cards[data-long] {
+    gap: calc(var(--u) * 40) calc(var(--u) * 60);
+  }
+  .cards[data-long] .act {
+    --f: 52;
   }
   .cards small {
     margin: calc(var(--u) * 16) 0 0;
