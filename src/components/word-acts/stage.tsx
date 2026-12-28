@@ -72,7 +72,8 @@ export function StageTop({
   href,
   leave,
   segments,
-  weights,
+  small = 0,
+  toned = false,
   count,
   onBack = null,
   onForward = null,
@@ -83,8 +84,10 @@ export function StageTop({
   href: string;
   leave: string;
   segments: readonly number[];
-  /** How long each segment is beside the others; all the same without it. */
-  weights?: readonly number[];
+  /** The first segments are short marks of their own: done, the one now (any share under 1), or to come. */
+  small?: number;
+  /** In the stage's colour. */
+  toned?: boolean;
   count?: string;
   onBack?: (() => void) | null;
   onForward?: (() => void) | null;
@@ -100,11 +103,15 @@ export function StageTop({
       <div
         className={css.segments}
         data-thin={segments.length > 8 ? "" : undefined}
+        data-toned={toned ? "" : undefined}
         aria-hidden="true"
       >
         {segments.map((share, index) => (
-          <i key={index} style={weights && { flexGrow: weights[index] }}>
-            <u style={{ transform: `scaleX(${share})` }} />
+          <i
+            key={index}
+            data-small={index >= small ? undefined : share > 0 && share < 1 ? "now" : ""}
+          >
+            <u style={{ transform: `scaleX(${index < small ? Math.ceil(share) : share})` }} />
           </i>
         ))}
       </div>
@@ -495,7 +502,7 @@ export function GoOn({ label, onGo, after }: { label: string; onGo: () => void; 
 export interface TileOption {
   key: string;
   label: string;
-  /** Shown instead of the label (a question asked in pictures). */
+  /** Stands over the label (a question asked in pictures): few pictures say their word alone. */
   pic?: Pic | null;
 }
 
@@ -532,12 +539,14 @@ export function Tiles({
   const chars = Math.max(
     ...options.flatMap((option) => option.label.split(/\s+/).map((piece) => piece.length)),
   );
+  const longest = Math.max(...options.map((option) => option.label.length));
   return (
     <div
       className={cn(css.tiles, css.come, pictures && css.pics)}
       style={{ "--chars": chars } as CSSProperties}
       data-n={options.length}
       data-long={!pictures && chars > 14 ? "" : undefined}
+      data-small={pictures && longest > 14 ? "" : undefined}
       dir="ltr"
     >
       {options.map((option, index) => {
@@ -557,13 +566,17 @@ export function Tiles({
             data-s={state}
             data-press=""
             disabled={chosen !== null}
-            aria-label={pictures ? String(index + 1) : undefined}
             onMouseDown={keepFocus}
             onClick={() => onPick(option.key)}
           >
             <kbd aria-hidden="true">{index + 1}</kbd>
             {pictures && option.pic ? (
-              <Picture pic={option.pic} />
+              <>
+                <Picture pic={option.pic} />
+                <small dir={dir}>
+                  <span>{option.label}</span>
+                </small>
+              </>
             ) : (
               <span dir={dir}>{option.label}</span>
             )}

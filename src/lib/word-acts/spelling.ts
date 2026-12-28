@@ -48,6 +48,20 @@ export function compareSpelling(word: string, written: string): LetterOp[] {
   return ops;
 }
 
+/**
+ * The same, for the eye: when fewer than half of the letters are right there is nothing to put right letter
+ * by letter, and the whole word takes the place of what was written.
+ */
+export function readSpelling(word: string, written: string): LetterOp[] {
+  const ops = compareSpelling(word, written);
+  const right = ops.filter((op) => op.kind === "right").length;
+  return right * 2 < Array.from(word).length ? [{ kind: "swap", letter: word, written }] : ops;
+}
+
+/** The whole word was another one (see readSpelling). */
+export const isWhole = (ops: readonly LetterOp[]): boolean =>
+  ops.length === 1 && Array.from(ops[0]!.letter).length > 1;
+
 /** The one letter to name, or how many are wrong when there are more. Null when every letter is right. */
 export type Slip =
   | { kind: "swap"; letter: string; written: string }

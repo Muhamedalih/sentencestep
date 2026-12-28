@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 
 import { FinalCheck } from "@/components/words-final/final-check";
-import { topicName } from "@/lib/billing/words-result";
 import { getWordsRoad } from "@/lib/core-1000/road-server";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
@@ -30,12 +29,5 @@ export default async function ReviewStopPage({
   const [todayISO, locale] = await Promise.all([getLearnerToday(), getLocale()]);
   const data = await loadCheck({ userId, todayISO, locale, check });
   if (!data) redirect("/learn/word-lists");
-  return (
-    <FinalCheck
-      data={data}
-      userId={userId}
-      todayISO={todayISO}
-      part={topicName({ title: part!.title, supportTitle: part!.titleAr }, locale)}
-    />
-  );
+  return <FinalCheck data={data} userId={userId} todayISO={todayISO} />;
 }

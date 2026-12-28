@@ -134,6 +134,18 @@
   transform-origin: 0 50%;
   transition: transform 0.4s cubic-bezier(0.3, 0.7, 0.2, 1);
 }
+.segments[data-toned] u {
+  background: var(--tone);
+}
+.segments [data-small] {
+  flex: 0 0 calc(var(--u) * 26);
+}
+.segments [data-small] u {
+  background: var(--ok);
+}
+.segments [data-small="now"] u {
+  opacity: 0.45;
+}
 .count {
   display: flex;
   flex: none;
@@ -345,6 +357,10 @@ button.act {
 .act.fixed:not(.seen) .c b {
   color: var(--tone);
 }
+/* a word written in another's place: at the end it is simply the word */
+.act.fixed:not(.seen) .c[data-whole] b {
+  color: inherit;
+}
 /* measures the finished word, so its size is right from the first letter on */
 .act.probe {
   position: absolute;
@@ -458,17 +474,40 @@ button.act {
 .tile[data-s="other"] {
   opacity: 0.42;
 }
+/* four pictures, each over its meaning: a still picture alone says only the simplest words */
 .pics {
-  top: calc(var(--u) * 28);
+  top: calc(var(--u) * 22);
 }
 .pics .tile {
-  height: calc(var(--u) * 94);
+  height: calc(var(--u) * 104);
   min-height: 0;
-  padding: calc(var(--u) * 8);
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: calc(var(--u) * 6) calc(var(--u) * 6) calc(var(--u) * 4);
 }
 .pics .pix {
   width: auto;
-  height: 100%;
+  height: calc(var(--u) * 57);
+}
+.pics small {
+  display: grid;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  align-content: center;
+  font-size: min(calc(var(--u) * 16), calc(100cqw / (var(--chars) * 0.6)));
+  font-weight: 700;
+  line-height: 1.25;
+}
+.pics[data-small] small {
+  font-size: min(max(12px, calc(var(--u) * 13.5)), calc(100cqw / (var(--chars) * 0.6)));
+}
+.pics small span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-wrap: balance;
 }
 .pics .tile[data-s="right"] {
   background: var(--pl);
@@ -1416,11 +1455,20 @@ button.act {
     color: #fff;
   }
   .pics {
-    top: calc(var(--u) * 50);
+    top: calc(var(--u) * 42);
   }
   .pics .tile {
-    height: calc(var(--u) * 126);
-    padding: calc(var(--u) * 8);
+    height: calc(var(--u) * 144);
+    padding: calc(var(--u) * 6) calc(var(--u) * 16);
+  }
+  .pics .pix {
+    height: calc(var(--u) * 88);
+  }
+  .pics small {
+    font-size: min(calc(var(--u) * 20), calc(100cqw / (var(--chars) * 0.6)));
+  }
+  .pics[data-small] small {
+    font-size: min(calc(var(--u) * 17), calc(100cqw / (var(--chars) * 0.6)));
   }
   .pics .pix {
     width: auto;

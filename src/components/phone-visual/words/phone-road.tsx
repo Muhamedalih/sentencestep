@@ -37,7 +37,7 @@ import {
 } from "@/lib/core-1000/model";
 import type { CorePart } from "@/lib/core-1000/model";
 import { boxOfStage, learnedOnRoad } from "@/lib/core-1000/one-road";
-import { MINE_HREF } from "@/lib/words-final/places";
+import { EXTRA_HREF, MINE_HREF } from "@/lib/words-final/places";
 
 import { PvIcon } from "../icons";
 import { PvLink } from "../pv-link";
@@ -320,15 +320,36 @@ export function PhoneWordsRoad({
         : freeHere
           ? s.hereFree
           : s.here;
+  // What the place holds (permission wordsFinal): the day's warm-up and the new words, or the stop's.
+  const final = day?.final;
+  const newWords = turn?.set?.words.filter((word) => !known.has(word.id)).length ?? 0;
+  const warm = (turn?.set && final?.warm[turn.set.stage]) || 0;
+  const holds = !final
+    ? null
+    : checkNow
+      ? checkNow.check.kind === "stop"
+        ? f.stopHolds(checkNow.asks)
+        : f.words(checkNow.asks)
+      : turn?.set && newWords > 0
+        ? warm > 0
+          ? f.lessonWarm(warm, newWords)
+          : f.lessonFresh(turn.set.index, newWords)
+        : null;
   const ownLocked = plan?.[mineN - 1]?.parts.every((part) => part.places.at(-1)!.locked) ?? true;
 
   return (
     <div ref={page} className={styles.page} aria-label={s.label}>
       <div className={styles.where} aria-live="off">
         <b dir="auto">{s.where(line)}</b>
-        <span dir="auto">
-          {ar ? wordsRoad.stages[line - 1]!.titleAr : wordsRoad.stages[line - 1]!.title}
-        </span>
+        {final?.ten && !elsewhere ? (
+          <PvLink href={EXTRA_HREF} className={styles.ten} aria-label={f.ten}>
+            <bdi>{f.tenShort}</bdi>
+          </PvLink>
+        ) : (
+          <span dir="auto">
+            {ar ? wordsRoad.stages[line - 1]!.titleAr : wordsRoad.stages[line - 1]!.title}
+          </span>
+        )}
         {isLoaded && kept > 0 ? (
           <PvLink href={MINE_HREF} className={styles.kept}>
             <bdi>{f.keptShort(kept)}</bdi>
@@ -382,6 +403,7 @@ export function PhoneWordsRoad({
                 onPick={onPick}
                 onList={setListed}
                 here={n === hereN && day !== undefined ? here : null}
+                holds={holds}
                 note={
                   look === "now"
                     ? fresh

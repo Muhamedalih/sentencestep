@@ -32,8 +32,8 @@ import {
 } from "@/lib/word-ladder/sequence";
 import { ladderStrings } from "@/lib/word-ladder/strings";
 import type { LadderWord } from "@/lib/word-ladder/types";
-import { afterMiss, type FinalCard } from "@/lib/words-final/queue";
-import type { How } from "@/lib/words-final/stairs";
+import { stays, type How } from "@/lib/words-final/memory";
+import { afterMiss, typedAgain, type FinalCard } from "@/lib/words-final/queue";
 import type { FinalStrings } from "@/lib/words-final/strings";
 import type { OldItem } from "@/lib/words-final/types";
 
@@ -77,9 +77,12 @@ export function FinalRun({
   items,
   fresh,
   exam,
+  kept = 0,
+  lesson = 0,
   voiceId,
   backHref,
   top,
+  oldEye = "",
   examEye,
   ending,
   onOld,
@@ -95,10 +98,16 @@ export function FinalRun({
   /** The lesson's new words. */
   fresh: LadderWord[];
   exam: "lesson" | "stage";
+  /** Words that had stayed with the learner before this run. */
+  kept?: number;
+  /** The lesson's number on the road; its old words are its warm-up. */
+  lesson?: number;
   voiceId: string | null;
   backHref: string;
-  /** How far the run is: one bar or more, and how long each is beside the others. */
-  top: (run: RunState) => { segments: number[]; weights?: number[] };
+  /** How far the run is (see StageTop). */
+  top: (run: RunState) => { segments: number[]; small?: number; toned?: boolean };
+  /** Over an old word outside a lesson, and over an exam's. */
+  oldEye?: string;
   examEye: string;
   /** The page of the end is on screen and its lesson is being left: nothing is drawn. */
   ending?: boolean;
@@ -192,20 +201,17 @@ export function FinalRun({
     if (!again) misses.current = how === "miss" ? misses.current + 1 : 0;
     onOld?.(item, how, again);
     answer((now) => (again ? {} : { old: { ...now.old, [item.word.id]: how } }), how !== "miss");
-    // It was heard as the card opened; a forgotten one is heard once more beside its letters.
-    if (how === "miss" && !card?.gap) replay();
   };
   const onTyped = (one: LadderWord, right: boolean) => {
     const again = card?.again === true;
     ring(right);
     onExam?.(one, right, again);
     answer((now) => (again ? {} : { score: { ...now.score, [one.id]: right } }), right);
-    if (!right && !card?.gap) replay();
   };
 
   const screen = () => {
     if (!card) return <StageFrame />;
-    const common = { t, inputRef, sayLabel: s.listen, onSay: replay, onNext: next };
+    const common = { t, s, inputRef, onSay: replay, onNext: next };
     const key = `${pos}:${card.wordId}:${card.step}`;
     if (card.step === "back") {
       const item = itemOf.get(card.wordId);
@@ -219,6 +225,17 @@ export function FinalRun({
           pic={acts.pic(item.word.id)}
           gap={card.gap === true && canStandMissing(item.word)}
           again={card.again === true}
+          eye={oldEye}
+          warm={
+            exam === "lesson" ? { at: items.indexOf(item) + 1, of: items.length, lesson } : null
+          }
+          count={
+            kept +
+            items.filter(
+              (one) =>
+                one !== item && !one.kept && stays(state.old[one.word.id] ?? "miss", one.age),
+            ).length
+          }
           hint={!card.again && misses.current >= GENTLE_AFTER}
           onNear={() => volume > 0 && tone(NEAR_NOTE, 0.25, 0.05 * volume)}
           onAnswer={(how) => onBack(item, how)}
@@ -235,6 +252,7 @@ export function FinalRun({
           gap={card.gap === true && canStandMissing(word)}
           again={card.again === true}
           eye={examEye}
+          blank={!card.again ? t.fixLater : typedAgain(queue, card) ? t.missedInStop : t.anotherDay}
           slots={
             exam === "lesson" ? (
               <Slots ids={examIds(queue)} score={state.score} now={word.id} />
@@ -291,7 +309,7 @@ export function FinalRun({
     return page(card.step, { ...state, acts, next, goTo, restart });
   };
 
-  const { segments, weights } = top(state);
+  const { segments, small, toned } = top(state);
   const covered = card?.step === "cover" || card?.step === "welcome";
   const quiet = card?.gap === true && answeredAt !== pos;
   const speaks = word !== undefined && card !== undefined && card.step !== "match";
@@ -308,7 +326,7 @@ export function FinalRun({
       >
         <SharedInputHost />
         {speaks && !quiet && <ShiftReplayHint />}
-        <StageTop href={backHref} leave={s.back} segments={segments} weights={weights}>
+        <StageTop href={backHref} leave={s.back} segments={segments} small={small} toned={toned}>
           {word && (
             <LessonSettings
               ref={settingsRef}

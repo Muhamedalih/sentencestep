@@ -117,7 +117,7 @@ export function WordsDesk({
       const { check, asks } = turn.check!;
       return {
         label: checkText(f, turn.check!, s.partSkipped).title,
-        small: s.words(asks),
+        small: check.kind === "stop" ? f.stopHolds(asks) : f.words(asks),
         href: checkHref(check),
       };
     }
@@ -131,9 +131,15 @@ export function WordsDesk({
         href: stopHref(turn.stop!.topicId, turn.stop!.n),
       };
     const fresh = turn.set!.words.filter((word) => !known.has(word.id)).length;
+    const warm = day?.final?.warm[turn.set!.stage] ?? 0;
     return {
       label: free && !free.done && free.stage === turn.set!.stage ? s.bubbleFree : s.bubbleStart,
-      small: s.words(fresh),
+      // Permission wordsFinal: the day's first lesson says its warm-up, the others their number.
+      small: !day?.final
+        ? s.words(fresh)
+        : warm > 0
+          ? f.lessonWarm(warm, fresh)
+          : f.lessonFresh(turn.set!.index, fresh),
       href: setHref(turn.set!),
     };
   }, [day, mine, turn, s, f, known, free]);
@@ -158,6 +164,7 @@ export function WordsDesk({
         series={series}
         groups={groups}
         kept={day?.final?.kept}
+        ten={day?.final?.ten}
         menu={(close) => (
           <>
             {!jumps.open && !wordsRoad.german && (

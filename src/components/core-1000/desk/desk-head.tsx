@@ -10,7 +10,7 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { deskStrings } from "@/lib/core-1000/desk-strings";
 import { currentStage, knownCoreWords } from "@/lib/core-1000/model";
 import { learnedOnRoad } from "@/lib/core-1000/one-road";
-import { MINE_HREF } from "@/lib/words-final/places";
+import { EXTRA_HREF, MINE_HREF } from "@/lib/words-final/places";
 import { finalStrings } from "@/lib/words-final/strings";
 import type { WordGroupSummary } from "@/types/word-lists";
 
@@ -26,6 +26,7 @@ export function DeskHead({
   series,
   groups,
   kept = 0,
+  ten = false,
   menu,
 }: {
   active: DeskTab | null;
@@ -33,6 +34,8 @@ export function DeskHead({
   groups: readonly WordGroupSummary[];
   /** Words that stayed with the learner (permission wordsFinal): the number then opens «كلماتي». */
   kept?: number;
+  /** Ten words can be asked again, for a learner who wants them (permission wordsFinal). */
+  ten?: boolean;
   /** What the «⋯» button opens (the road only). */
   menu?: (close: () => void) => ReactNode;
 }) {
@@ -70,9 +73,16 @@ export function DeskHead({
       }
       sum={
         !isLoaded || learned === 0 ? null : kept > 0 ? (
-          <Link href={MINE_HREF} prefetch={false}>
-            {finalStrings(locale).head(learned, kept)}
-          </Link>
+          <>
+            <Link href={MINE_HREF} prefetch={false}>
+              {finalStrings(locale).head(learned, kept)}
+            </Link>
+            {ten && (
+              <Link href={EXTRA_HREF} prefetch={false} className={styles.ten}>
+                {finalStrings(locale).ten}
+              </Link>
+            )}
+          </>
         ) : (
           s.learned(learned)
         )

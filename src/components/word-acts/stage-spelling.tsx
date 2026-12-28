@@ -20,7 +20,7 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { useLetterTiles } from "@/components/words/ladder/use-letter-tiles";
 import { useWordTypingEngine } from "@/hooks/use-word-typing-engine";
 import { cn } from "@/lib/utils";
-import { compareSpelling, slipOf, type LetterOp } from "@/lib/word-acts/spelling";
+import { isWhole, readSpelling, slipOf, type LetterOp } from "@/lib/word-acts/spelling";
 import { stageStrings } from "@/lib/word-acts/strings";
 import { formatIpa } from "@/lib/word-lists-ipa";
 
@@ -60,10 +60,15 @@ const FIXED_MS = 3000;
 const JUDGE_MS = 200;
 
 /** "writing", then "seen" (what is right and wrong), "fixed" (corrected in place) and "told". */
-type Phase = "writing" | "seen" | "fixed" | "told";
+export type Phase = "writing" | "seen" | "fixed" | "told";
 
 /** Walks a finished word through its phases. `onFixed`: the right letters are taking their places now. */
-function useSpellingPhase(ops: readonly LetterOp[] | null, onFixed: () => void): Phase {
+export function useSpellingPhase(
+  ops: readonly LetterOp[] | null,
+  onFixed: () => void,
+  /** How long a right word is seen before it is told. */
+  rightMs = RIGHT_MS,
+): Phase {
   const [phase, setPhase] = useState<Phase>("writing");
   const fixed = useRef(onFixed);
   fixed.current = onFixed;
@@ -78,9 +83,9 @@ function useSpellingPhase(ops: readonly LetterOp[] | null, onFixed: () => void):
           fixed.current();
         }, FIX_MS),
       );
-    timers.push(window.setTimeout(() => setPhase("told"), right ? RIGHT_MS : FIXED_MS));
+    timers.push(window.setTimeout(() => setPhase("told"), right ? rightMs : FIXED_MS));
     return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [ops]);
+  }, [ops, rightMs]);
   return phase;
 }
 
@@ -98,7 +103,7 @@ function withLetters(text: string, a: string, b: string): ReactNode {
 }
 
 /** Over the stage: what was written, and the one thing that was wrong with it. */
-function SlipLine({ ops }: { ops: readonly LetterOp[] }) {
+export function SlipLine({ ops }: { ops: readonly LetterOp[] }) {
   const { locale } = useLocale();
   const dir = useTextDir();
   const t = stageStrings(locale);
@@ -118,16 +123,20 @@ function SlipLine({ ops }: { ops: readonly LetterOp[] }) {
           op.kind === "right" ? op.letter : <u key={index}>{op.written || "_"}</u>,
         )}
       </bdi>
-      <i aria-hidden="true" />
-      <span>
-        {slip.kind === "swap"
-          ? withLetters(t.slipSwap, slip.letter, slip.written)
-          : slip.kind === "missing"
-            ? withLetters(t.slipMissing, slip.letter, "")
-            : slip.kind === "extra"
-              ? withLetters(t.slipExtra, "", slip.written)
-              : t.slipMany(slip.count)}
-      </span>
+      {!isWhole(ops) && (
+        <>
+          <i aria-hidden="true" />
+          <span>
+            {slip.kind === "swap"
+              ? withLetters(t.slipSwap, slip.letter, slip.written)
+              : slip.kind === "missing"
+                ? withLetters(t.slipMissing, slip.letter, "")
+                : slip.kind === "extra"
+                  ? withLetters(t.slipExtra, "", slip.written)
+                  : t.slipMany(slip.count)}
+          </span>
+        </>
+      )}
     </span>
   );
 }
@@ -136,7 +145,8 @@ function SlipLine({ ops }: { ops: readonly LetterOp[] }) {
  * The word on the line, from its first letter to its correction: `children` while it is being written, then
  * the letters themselves. One element from the start to the end, so nothing ever vanishes.
  */
-function WrittenWord({
+export function WrittenWord({
+  className,
   text,
   written,
   ops,
@@ -146,6 +156,7 @@ function WrittenWord({
   onTap,
   children,
 }: {
+  className?: string;
   text: string;
   written: string;
   ops: readonly LetterOp[] | null;
@@ -184,7 +195,7 @@ function WrittenWord({
   }, [ops, phase]);
 
   return (
-    <div ref={placeRef} className={css.word} onClick={onTap}>
+    <div ref={placeRef} className={cn(css.word, className)} onClick={onTap}>
       <span
         ref={wordRef}
         className={cn(
@@ -214,6 +225,7 @@ function WrittenWord({
                 <i
                   key={index}
                   className={css.c}
+                  data-whole={isWhole(ops) ? "" : undefined}
                   aria-hidden="true"
                   ref={(node) => {
                     if (node) cells.current.set(index, node);
@@ -362,7 +374,7 @@ export function StageLetters({
 }
 
 /** What was written, compared with the word, a moment after its last letter. */
-function useJudged(written: string | null, word: string): readonly LetterOp[] | null {
+export function useJudged(written: string | null, word: string): readonly LetterOp[] | null {
   const [judged, setJudged] = useState(false);
   const done = written !== null;
   useEffect(() => {
@@ -371,7 +383,7 @@ function useJudged(written: string | null, word: string): readonly LetterOp[] | 
     return () => window.clearTimeout(timer);
   }, [done]);
   return useMemo(
-    () => (judged && written !== null ? compareSpelling(word, written) : null),
+    () => (judged && written !== null ? readSpelling(word, written) : null),
     [judged, written, word],
   );
 }

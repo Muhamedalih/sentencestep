@@ -19,7 +19,7 @@ export interface SavedExam {
   score: Record<string, boolean>;
 }
 
-const keyOf = (userId: string, stage: number) => `looma:stage-exam:${userId}:${stage}`;
+const keyOf = (userId: string, stage: number) => `looma:stage-exam-2:${userId}:${stage}`;
 /** Older than this, the words have moved on: a new exam is asked instead. */
 export const SAVED_DAYS = 14;
 

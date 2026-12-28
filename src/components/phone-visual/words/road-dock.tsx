@@ -10,7 +10,11 @@ import type { PartStop } from "@/components/core-1000/road-part";
 import { useCoreMeanings } from "@/components/core-1000/use-core-meanings";
 import type { Road } from "@/components/core-1000/use-road";
 import { stopHref } from "@/components/home-maps/path-items";
-import { useDeskStrings, useFinalStrings } from "@/components/core-1000/use-road-strings";
+import {
+  useDeskStrings,
+  useFinalStrings,
+  useSetNumber,
+} from "@/components/core-1000/use-road-strings";
 import { useLocale } from "@/components/providers/locale-provider";
 import { TopicPicture } from "@/components/words/map/map-parts";
 import { checkText } from "@/components/words-final/check-text";
@@ -270,6 +274,7 @@ function Picked({
   const ar = locale === "ar";
   const s = phoneVisualStrings(locale);
   const d = deskStrings(locale);
+  const number = useSetNumber();
   const { item, part } = node;
 
   if (item.kind === "set") {
@@ -283,7 +288,7 @@ function Picked({
         <Head
           picture={<PartEmblem stage={part.part.stage} part={part.part.n} />}
           title={part.part.title}
-          sub={`${ar ? `${part.part.titleAr} · ` : ""}${s.road.partAt(set.n, part.places.length)}`}
+          sub={`${ar ? `${part.part.titleAr} · ` : ""}${number.name?.(set) ?? s.road.partAt(set.n, part.places.length)}`}
           onClose={onClose}
         />
         <Words set={set} />

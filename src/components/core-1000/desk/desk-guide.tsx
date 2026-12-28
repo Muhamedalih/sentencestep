@@ -42,7 +42,7 @@ import type { DeskNode } from "./desk-road";
 import { Flame } from "./flame";
 import { BackIcon, PlayIcon, SoundIcon, TickIcon } from "./icons";
 import { useSetClips } from "./use-clips";
-import { useDeskStrings, useFinalStrings, useStageNumber } from "../use-road-strings";
+import { useDeskStrings, useFinalStrings, useSetNumber, useStageNumber } from "../use-road-strings";
 import { useWordsRoad } from "../use-words-road";
 import styles from "./desk.module.css";
 
@@ -360,6 +360,7 @@ function Picked({
   const { locale } = useLocale();
   const f = useFinalStrings();
   const ar = locale === "ar";
+  const number = useSetNumber();
   const { item, part } = node;
   const stageN = part.part.stage;
   let body: ReactNode;
@@ -387,7 +388,11 @@ function Picked({
           <div>
             <b>{part.part.title}</b>
             <small dir={ar ? "rtl" : "ltr"} style={{ textAlign: "left" }}>
-              {s.setSub(ar ? part.part.titleAr : s.stage(stageN), set.n, stageN)}
+              {number.name
+                ? [...(ar ? [part.part.titleAr] : []), number.name(set), s.stage(stageN)].join(
+                    " · ",
+                  )
+                : s.setSub(ar ? part.part.titleAr : s.stage(stageN), set.n, stageN)}
             </small>
           </div>
         </div>

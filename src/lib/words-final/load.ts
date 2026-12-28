@@ -4,7 +4,6 @@ import type { WordsRoad } from "@/lib/core-1000/model";
 import { getWordsRoad } from "@/lib/core-1000/road-server";
 import { TIMEZONE_COOKIE, localISODateInTimeZone } from "@/lib/features/learner-date";
 import { getEffectiveFeatures } from "@/lib/features/queries";
-import { daysBetween } from "@/lib/features/streak-freeze";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { fetchTypedAnswers } from "@/lib/supabase/queries/word-attempts";
@@ -13,16 +12,26 @@ import { followReviewRows, readLadderWords } from "@/lib/word-bank/review-load";
 import { addDaysISO } from "@/lib/word-mastery/schedule";
 import {
   factsOf,
+  NO_FACTS,
   keptCount,
+  lastKept,
   lastWon,
-  onStairs,
   squareOf,
   wordsById,
   type AnswerRow,
   type Facts,
 } from "@/lib/words-final/facts";
-import { oldWords, pickCheck, pickExtra, pickLesson, type OldWord } from "@/lib/words-final/pick";
+import {
+  EXTRA_WORDS,
+  oldWords,
+  pickCheck,
+  pickExtra,
+  pickLesson,
+  warmUpLeft,
+  type OldWord,
+} from "@/lib/words-final/pick";
 import { checkAfter, checkKey, type RoadCheck } from "@/lib/words-final/places";
+import { stopSentence } from "@/lib/words-final/sentence";
 import type { CheckData, FinalDay, LessonReview, MyMemory, OldItem } from "@/lib/words-final/types";
 
 /** The signed-in learner the final lesson is open to (permission wordsFinal), or null. */
@@ -55,7 +64,7 @@ async function readFacts(userId: string, rows: readonly ReviewRow[]): Promise<Fa
     );
   } catch (error) {
     console.error("[words-final] reading the answers failed", error);
-    return { byWord: new Map(), checks: {} };
+    return NO_FACTS;
   }
 }
 
@@ -63,32 +72,20 @@ async function readFacts(userId: string, rows: readonly ReviewRow[]): Promise<Fa
 async function readMemory(userId: string, todayISO: string) {
   const [rows, road] = await Promise.all([followReviewRows(userId), getWordsRoad()]);
   const facts = await readFacts(userId, rows);
-  return { rows, road, facts, words: oldWords(rows, todayISO, road) };
+  return { rows, road, facts, words: oldWords(rows, todayISO, road, facts) };
 }
 
 async function toItems(
   picked: readonly OldWord[],
   facts: Facts,
-  todayISO: string,
   locale: SupportLocale | null,
 ): Promise<OldItem[]> {
   const words = await readLadderWords(picked, locale);
   return picked.flatMap((one, at): OldItem[] => {
     const word = words[at];
     if (!word) return [];
-    const fact = facts.byWord.get(one.word);
-    return [
-      {
-        word,
-        gap: Math.max(0, daysBetween(fact?.lastOn ?? one.firstOn, todayISO)),
-        best: fact?.best ?? 0,
-        kept: Boolean(fact?.keptOn),
-        hard: one.hard,
-        missed: fact ? fact.lastHow === "miss" : one.missed,
-        alone: one.alone,
-        help: one.help,
-      },
-    ];
+    const missedFirst = facts.byWord.get(one.word)?.missedFirst ?? false;
+    return [{ word, age: one.age, kept: one.kept, missedFirst }];
   });
 }
 
@@ -97,20 +94,20 @@ export async function loadLessonReview(args: {
   userId: string;
   todayISO: string;
   locale: SupportLocale | null;
+  stage: number;
   /** Bank words (lowercase) of the lesson itself. */
   fresh: ReadonlySet<string>;
   /** An old lesson opened again: only its own words. */
   again: boolean;
 }): Promise<LessonReview> {
-  const { words, facts } = await readMemory(args.userId, args.todayISO);
-  const pick = args.again
-    ? { words: [], welcome: null, more: false }
-    : pickLesson(words, args.todayISO, args.fresh);
-  const items = await toItems(pick.words, facts, args.todayISO, args.locale);
+  const { todayISO, stage, fresh } = args;
+  const { words, facts } = await readMemory(args.userId, todayISO);
+  const left = args.again ? 0 : warmUpLeft(words, facts, todayISO);
+  const pick = pickLesson(words, { todayISO, stage, left, fresh });
+  const items = await toItems(pick.words, facts, args.locale);
   return {
     items,
     welcome: items.length > 0 ? pick.welcome : null,
-    more: pick.more,
     kept: keptCount(facts),
     checks: facts.checks,
   };
@@ -124,8 +121,8 @@ export async function loadCheck(args: {
   check: RoadCheck;
 }): Promise<CheckData | null> {
   const { words, facts, road } = await readMemory(args.userId, args.todayISO);
-  const picked = pickCheck(words, args.todayISO, args.check, road);
-  const items = await toItems(picked, facts, args.todayISO, args.locale);
+  const picked = pickCheck(words, args.todayISO, args.check);
+  const items = await toItems(picked, facts, args.locale);
   if (items.length === 0) return null;
   return {
     check: args.check,
@@ -137,6 +134,7 @@ export async function loadCheck(args: {
             squareOf(facts.byWord.get(word.word.toLowerCase())),
           )
         : null,
+    sentence: args.check.kind === "stop" ? stopSentence(args.check, words, args.locale) : null,
   };
 }
 
@@ -147,8 +145,8 @@ export async function loadExtra(args: {
   locale: SupportLocale | null;
 }): Promise<CheckData> {
   const { words, facts } = await readMemory(args.userId, args.todayISO);
-  const items = await toItems(pickExtra(words, args.todayISO), facts, args.todayISO, args.locale);
-  return { check: null, items, kept: keptCount(facts), squares: null };
+  const items = await toItems(pickExtra(words, args.todayISO), facts, args.locale);
+  return { check: null, items, kept: keptCount(facts), squares: null, sentence: null };
 }
 
 /** For the words map: the stops done and the ones that wait, and how many words stayed. */
@@ -161,22 +159,29 @@ function finalDay(
 ): FinalDay {
   const stages: Record<number, number> = {};
   const asks: Record<string, number> = {};
-  let before = 0;
+  const warm: Record<number, number> = {};
+  const left = warmUpLeft(words, facts, todayISO);
   for (const stage of road.stages) {
-    const until = before + stage.words.length;
-    const own = words.filter(
-      (one) => one.place !== null && one.place > before && one.place <= until,
-    );
-    before = until;
+    const first = pickLesson(words, { todayISO, stage: stage.n, left }).words.length;
+    if (first > 0) warm[stage.n] = first;
+    const own = words.filter((one) => one.road?.stage === stage.n);
     if (own.length === 0) continue;
-    stages[stage.n] = own.filter((one) => facts.byWord.get(one.word)?.keptOn).length;
+    stages[stage.n] = own.filter((one) => one.kept).length;
     for (const part of stage.parts) {
       const check = checkAfter(stage, part.n);
       if (check && !facts.checks[checkKey(check)])
-        asks[checkKey(check)] = pickCheck(words, todayISO, check, road).length;
+        asks[checkKey(check)] = pickCheck(words, todayISO, check).length;
     }
   }
-  return { learned: rows.length, kept: keptCount(facts), checks: facts.checks, stages, asks };
+  return {
+    learned: rows.length,
+    kept: keptCount(facts),
+    checks: facts.checks,
+    stages,
+    asks,
+    warm,
+    ten: pickExtra(words, todayISO).length === EXTRA_WORDS,
+  };
 }
 
 /** What the words map shows of the learner's memory, with the bank's rows it was read from. */
@@ -188,7 +193,8 @@ export async function loadFinalDay(
   return { rows, day: finalDay(rows, facts, words, todayISO, road) };
 }
 
-/** Words from a mistake to memory that «كلماتي» shows. */
+/** Words that stayed, and words from a mistake to memory, that «كلماتي» shows. */
+const LATEST_SHOWN = 5;
 const WON_SHOWN = 6;
 
 export async function loadMyMemory(args: {
@@ -198,13 +204,16 @@ export async function loadMyMemory(args: {
 }): Promise<MyMemory> {
   const { rows, facts, words } = await readMemory(args.userId, args.todayISO);
   const won = lastWon(facts, WON_SHOWN);
-  const place = new Map(words.map((one) => [one.word, one]));
-  const read = await readLadderWords(
-    won.flatMap((one) => place.get(one.word) ?? []),
-    args.locale,
-  );
-  const terms = new Map(
-    read.flatMap((word) => (word ? [[word.word.toLowerCase(), word.term]] : [])),
+  const latest = lastKept(facts, LATEST_SHOWN);
+  const bank = new Map(words.map((one) => [one.word, one]));
+  const wanted = [...new Set([...latest, ...won.map((one) => one.word)])];
+  const read = new Map(
+    (
+      await readLadderWords(
+        wanted.flatMap((word) => bank.get(word) ?? []),
+        args.locale,
+      )
+    ).flatMap((word) => (word ? [[word.word.toLowerCase(), word] as const] : [])),
   );
   const monthAgoISO = addDaysISO(args.todayISO, -30);
   const since = rows.reduce(
@@ -216,7 +225,8 @@ export async function loadMyMemory(args: {
     learned: rows.length,
     kept: keptCount(facts),
     monthAgo: since <= monthAgoISO ? keptCount(facts, monthAgoISO) : null,
-    stairs: onStairs(facts),
-    won: won.map((one) => ({ ...one, term: terms.get(one.word) ?? null })),
+    latest: latest.flatMap((word) => read.get(word) ?? []),
+    won: won.map((one) => ({ ...one, term: read.get(one.word)?.term ?? null })),
+    ten: pickExtra(words, args.todayISO).length === EXTRA_WORDS,
   };
 }
