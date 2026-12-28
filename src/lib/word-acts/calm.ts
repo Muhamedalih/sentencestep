@@ -39,6 +39,32 @@ export function glideFrom(node: HTMLElement, from: DOMRect): void {
   );
 }
 
+/** A meaning crosses over, whole, to its word's row. */
+export function crossTo(node: HTMLElement, from: DOMRect): Animation {
+  const to = node.getBoundingClientRect();
+  return node.animate(
+    [
+      { transform: `translate(${from.left - to.left}px,${from.top - to.top}px)` },
+      { transform: "none" },
+    ],
+    { duration: 560, easing: "cubic-bezier(.5,.05,.2,1)" },
+  );
+}
+
+/** The meaning that stood there fades where it was and is back in the row that became free. */
+export function stepAside(node: HTMLElement, from: DOMRect): Animation {
+  const was = `translateY(${from.top - node.getBoundingClientRect().top}px)`;
+  return node.animate(
+    [
+      { transform: was, opacity: 1 },
+      { transform: was, opacity: 0, offset: 0.4 },
+      { transform: "none", opacity: 0, offset: 0.41 },
+      { transform: "none", opacity: 1 },
+    ],
+    { duration: 560, easing: "ease-out" },
+  );
+}
+
 /** A word without a picture answers with its colour alone: it warms up once and cools down. */
 export function warmUp(word: HTMLElement): void {
   word.animate(

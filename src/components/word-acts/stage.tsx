@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -43,10 +44,19 @@ export function stageClass(serif = false): string {
   return cn("h-app w-full", css.stage, serif && css.serif);
 }
 
-export function StageFrame({ children, eye }: { children?: ReactNode; eye?: ReactNode }) {
+export function StageFrame({
+  children,
+  eye,
+  bare = false,
+}: {
+  children?: ReactNode;
+  eye?: ReactNode;
+  /** The screen draws its own lines. */
+  bare?: boolean;
+}) {
   return (
     <div className={css.frame}>
-      <div className={css.line} />
+      {!bare && <div className={css.line} />}
       {eye && (
         <p className={css.eye} dir="auto">
           {eye}
@@ -130,10 +140,20 @@ export function playPicture(box: Element | null, pic: Pic, slow = false): number
   return ms / SLOW;
 }
 
-/** A finished picture. */
+/**
+ * A finished picture. Some are drawn as their movement begins (the eye of "see" is closed) and only the
+ * movement finishes them, so a picture that stands still is set to the end of it. Playing starts it afresh.
+ */
 export function Picture({ pic, boxRef }: { pic: Pic; boxRef?: React.Ref<HTMLDivElement> }) {
   const html = useMemo(() => ({ __html: draw(pic) }), [pic]);
-  return <div ref={boxRef} className={css.pix} dangerouslySetInnerHTML={html} />;
+  const own = useRef<HTMLDivElement>(null);
+  useImperativeHandle(boxRef, () => own.current!, []);
+  useLayoutEffect(() => {
+    playPicture(own.current, pic);
+    const svg = own.current?.querySelector("svg");
+    svg?.getAnimations({ subtree: true }).forEach((one) => one.finish());
+  }, [pic, html]);
+  return <div ref={own} className={css.pix} dangerouslySetInnerHTML={html} />;
 }
 
 /** The letters of a word at the size that fits the word's place. */

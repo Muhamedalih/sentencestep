@@ -3,12 +3,7 @@
 import { useState, type RefObject } from "react";
 
 import { useLocale } from "@/components/providers/locale-provider";
-import {
-  useMatchBoard,
-  type MatchProps,
-  type TileState,
-} from "@/components/words/ladder/match-screen";
-import { cn } from "@/lib/utils";
+import type { MatchProps } from "@/components/words/ladder/match-screen";
 import { pictureChoices } from "@/lib/word-acts/picture-choices";
 import { stageStrings } from "@/lib/word-acts/strings";
 import type { Acts } from "@/lib/word-acts/use-acts";
@@ -18,7 +13,6 @@ import type { LadderWord } from "@/lib/word-ladder/types";
 
 import {
   GoOn,
-  Letters,
   Low,
   SayButton,
   StageFrame,
@@ -26,10 +20,10 @@ import {
   Tiles,
   Told,
   Up,
-  keepFocus,
   stageCss as css,
   type ScreenProps,
 } from "./stage";
+import { StageMatch } from "./stage-match";
 import { StageLetters, StageType } from "./stage-spelling";
 
 /**
@@ -73,7 +67,8 @@ export function StageScreen({
   const { locale } = useLocale();
   const s = ladderStrings(locale);
   const t = stageStrings(locale);
-  if (card.step === "match") return <StageMatch {...match} eye={label} />;
+  if (card.step === "match")
+    return <StageMatch {...match} eye={label} next={last ? t.finish : t.next} picOf={acts.pic} />;
   const screen: ScreenProps = {
     s,
     word,
@@ -200,86 +195,5 @@ function StageChoice({
         {chosen !== null && <GoOn label={next} onGo={() => onSettled(right)} />}
       </Low>
     </StageFrame>
-  );
-}
-
-const stateName = (state: TileState) =>
-  state === "idle" ? undefined : state === "wrong" ? "missed" : state === "done" ? "gone" : state;
-
-/** The round's words on the stage, their meanings under the line; a word that is matched changes colour. */
-export function StageMatch({ eye, ...props }: MatchProps & { eye: string }) {
-  const { dir } = useLocale();
-  const { meanings, stateOf, pickWord, pickMeaning, wordRefs, meaningRefs } = useMatchBoard(props);
-  return (
-    <StageFrame eye={eye}>
-      <Up>
-        <div className={css.five} dir="ltr">
-          {props.words.map((word) => (
-            <MatchWord
-              key={word.id}
-              text={word.word}
-              state={stateOf(word.id, "word")}
-              onPick={() => pickWord(word)}
-              buttonRef={(node) => {
-                if (node) wordRefs.current.set(word.id, node);
-                else wordRefs.current.delete(word.id);
-              }}
-            />
-          ))}
-        </div>
-      </Up>
-      <Low>
-        <div className={cn(css.tiles, css.meanings)} data-n={meanings.length} dir="ltr">
-          {meanings.map((word) => {
-            const state = stateOf(word.id, "meaning");
-            return (
-              <button
-                key={word.id}
-                ref={(node) => {
-                  if (node) meaningRefs.current.set(word.id, node);
-                  else meaningRefs.current.delete(word.id);
-                }}
-                type="button"
-                className={css.tile}
-                data-s={stateName(state)}
-                data-press=""
-                disabled={state === "done"}
-                aria-pressed={state === "picked"}
-                onMouseDown={keepFocus}
-                onClick={() => pickMeaning(word)}
-              >
-                <span dir={dir}>{word.term}</span>
-              </button>
-            );
-          })}
-        </div>
-      </Low>
-    </StageFrame>
-  );
-}
-
-function MatchWord({
-  text,
-  state,
-  onPick,
-  buttonRef,
-}: {
-  text: string;
-  state: TileState;
-  onPick: () => void;
-  buttonRef: (node: HTMLButtonElement | null) => void;
-}) {
-  return (
-    <button
-      ref={buttonRef}
-      type="button"
-      data-s={stateName(state)}
-      disabled={state === "done"}
-      aria-pressed={state === "picked"}
-      onMouseDown={keepFocus}
-      onClick={onPick}
-    >
-      <Letters text={text} />
-    </button>
   );
 }

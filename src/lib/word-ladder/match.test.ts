@@ -17,7 +17,7 @@ import {
   recordAnswer,
   resetAnswerStreakForTests,
 } from "@/lib/words-match/answer-streak";
-import { pairStep } from "@/lib/words-match/bells";
+import { pairStep, pairStepFromLast } from "@/lib/words-match/bells";
 import { shuffledMeanings } from "@/lib/words-match/meanings";
 
 const word = (id: string, term = `${id}-ar`): SteppedWord & { term: string } => ({
@@ -74,6 +74,14 @@ test("the bells climb to the complete one on the last pair, with 3 or 4 pairs", 
     [1, 2, 3].map((n) => pairStep(n, 3)),
     [2, 3, 4],
   );
+});
+
+test("on the quiet stage the bells are counted from the last pair, so only it sounds complete", () => {
+  const steps = (n: number) =>
+    Array.from({ length: n }, (_, index) => pairStepFromLast(index + 1, n));
+  assert.deepEqual(steps(5), [1, 1, 2, 3, 4]);
+  assert.deepEqual(steps(4), [1, 2, 3, 4]);
+  assert.deepEqual(steps(3), [2, 3, 4]);
 });
 
 test("the flame: grows with right answers in a row, full from 4, out at a wrong one or a long pause", () => {
