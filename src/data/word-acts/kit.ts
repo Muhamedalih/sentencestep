@@ -72,7 +72,10 @@ export const clip = (d: string, h: string) => {
 /* ---------- moving ---------- */
 type Keys = Keyframe[] & { drop?: boolean };
 const Q = (s: Element, q: string) =>
-  Array.from(s.querySelectorAll<SVGElement>(q.replace(/\.([a-zA-Z])/g, "._$1")));
+  // A thing inside a thing of the same name is carried along; moved on its own as well, it would go twice as far.
+  Array.from(s.querySelectorAll<SVGElement>(q.replace(/\.([a-zA-Z])/g, "._$1"))).filter(
+    (e, _, all) => !all.some((o) => o !== e && o.contains(e)),
+  );
 const an = (e: Element, keys: Keys, o: KeyframeAnimationOptions) => {
   // An arm or a leg is drawn with an angle of its own: "none" means that angle, so the movement ends on the drawing.
   const own = (e as SVGElement).style?.transform;
