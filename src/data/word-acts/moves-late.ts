@@ -1,4 +1,36 @@
 import type { MoveName } from "@/lib/word-acts/moves";
 
 /** How the letters of the words of stages 18 to 30 move (see word-moves.ts, which adds them). */
-export const LATE_MOVES: Partial<Record<MoveName, string>> = {};
+export const LATE_MOVES: Partial<Record<MoveName, string>> = {
+  grow: "enterprise corporation profitable margin utilize",
+  meet: "merger partnership cooperate negotiate integrate merge",
+  come: "supplier import applicant employ recruit",
+  write: "publisher qualification compensation guideline employment",
+  spin: "manufacture sector modify stock",
+  stairs: "manufacturer procedure implement supervisor",
+  swap: "retailer commerce transfer reform",
+  run: "competitor incentive",
+  rise: "investor prosperity productive undertake",
+  heavy: "executive labor estate capital",
+  part: "headquarters delegate assign strategic",
+  talk: "conference negotiation consultant",
+  appear: "merchandise entrepreneur equip install",
+  drop: "commission earnings pension bargain",
+  open: "corporate allowance scheme",
+  balance: "venture cope",
+  focus: "supervise candidate monitor",
+  warm: "sponsor retirement employer wealthy",
+  blink: "publicity payment",
+  tone: "marketing dedicate",
+  nod: "competent trainee affordable fulfill",
+  pulse: "wage bonus dedication requirement",
+  wave: "personnel flexible resource",
+  bounce: "economical flexibility",
+  tight: "efficiency",
+  go: "export purchase facilitate",
+  tip: "bankrupt adjustment",
+  down: "recession execute",
+  hit: "costly tackle assemble",
+  flip: "rental",
+  first: "initiative",
+};
