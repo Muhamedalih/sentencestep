@@ -52,13 +52,11 @@ const AR = {
   bubbleStart: "ابدأ",
   bubbleFree: "ابدأ مجاناً",
   bubblePremium: "للمشتركين",
-  bubbleTomorrow: "غداً من هنا",
   words: arWords,
   twoMinutes: "دقيقتان",
   back: "عد إلى موضعك",
   // the guide
   plan: "خطة اليوم",
-  planDone: "أنهيت خطة اليوم",
   about: (n: number) => `نحو ${arMinutes(n)}`,
   stepReview: (n: number) => `راجع ${arWordsAcc(n)}`,
   stepReviewDone: "راجعت كلمات اليوم",
@@ -82,10 +80,6 @@ const AR = {
   restTitleNew: (n: number) => `المرحلة ${n} للمشتركين.`,
   restNote: (left: number, stage: number) =>
     `بقيت ${left} كلمة في المرحلة ${stage}، ومعها محطات القواعد والمواضيع.`,
-  doneBoth: (reviewed: number, fresh: number) =>
-    `ثبّتّ ${arWordsAcc(reviewed)} وتعلّمت ${fresh} جديدة.`,
-  doneNew: "تعلّمت كلماتك الجديدة.",
-  doneReview: "ثبّتّ كلمات اليوم.",
   doneNote: "تعود كلمات اليوم للمراجعة قبل أن تنساها، ومكانك محفوظ على الطريق.",
   allDone: "أكملت الطريق كله",
   allDoneNote: "عرفت كلمات «الأساس» كلها. تبقى المراجعة اليومية والمواضيع.",
@@ -184,12 +178,10 @@ const EN: DeskStrings = {
   bubbleStart: "Start",
   bubbleFree: "Start free",
   bubblePremium: "Premium",
-  bubbleTomorrow: "Tomorrow from here",
   words: (n) => plural(n, "word"),
   twoMinutes: "2 min",
   back: "Back to your place",
   plan: "Today's plan",
-  planDone: "Today's plan is done",
   about: (n) => `about ${n} min`,
   stepReview: (n) => `Review ${plural(n, "word")}`,
   stepReviewDone: "Today's words reviewed",
@@ -213,10 +205,6 @@ const EN: DeskStrings = {
   restTitleNew: (n) => `Stage ${n} is Premium.`,
   restNote: (left, stage) =>
     `${left} words are left in stage ${stage}, with its grammar stops and topics.`,
-  doneBoth: (reviewed, fresh) =>
-    `You kept ${plural(reviewed, "word")} and learned ${fresh} new ones.`,
-  doneNew: "You learned your new words.",
-  doneReview: "You reviewed today's words.",
   doneNote: "Today's words come back before you forget them, and your place on the road is kept.",
   allDone: "You finished the whole road",
   allDoneNote: "You know every word of it. The daily review and the topics are still here.",

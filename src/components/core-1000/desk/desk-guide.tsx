@@ -13,7 +13,6 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { TopicPicture } from "@/components/words/map/map-parts";
 import {
   DESK_REVIEW_SIZE,
-  setsLearnedToday,
   type DeskDay,
   type DeskPlan,
   type DeskStep,
@@ -166,8 +165,10 @@ function Today({ road, day, plan, examples, isLocked, s }: DeskGuideProps & { s:
             <bdi>{one.stop!.title.length < 19 ? one.stop!.title : s.stepRuleShort}</bdi>
           </>
         );
-      case "more":
-        return s.stepMore;
+      case "more": {
+        const fresh = one.set!.words.filter((word) => !road.progress.known.has(word.id)).length;
+        return fresh < one.set!.words.length ? s.stepWords(fresh) : s.stepMore;
+      }
       case "rest":
         return s.stepRest;
     }
@@ -183,7 +184,7 @@ function Today({ road, day, plan, examples, isLocked, s }: DeskGuideProps & { s:
   return (
     <>
       <div className={styles.gHead}>
-        <h2>{!road.mine && over ? s.allDone : over ? s.planDone : s.plan}</h2>
+        <h2>{over ? s.allDone : s.plan}</h2>
         {!over && left > 0 && <span>{s.about(left)}</span>}
       </div>
       {steps.length > 0 && (
@@ -220,7 +221,7 @@ function Today({ road, day, plan, examples, isLocked, s }: DeskGuideProps & { s:
             s={s}
           />
         ) : (
-          <Over road={road} day={day} plan={plan} isLocked={isLocked} s={s} />
+          <Over day={day} s={s} />
         )}
       </div>
     </>
@@ -266,12 +267,12 @@ function StepBody({
         <Go href={openSet(set, step.done ? "done" : "open")} quiet={step.done}>
           {step.done
             ? s.setReview
-            : step.kind === "more"
-              ? s.goMore
-              : freeSet
-                ? s.goFree
-                : known > 0
-                  ? s.goOn
+            : freeSet
+              ? s.goFree
+              : known > 0
+                ? s.goOn
+                : step.kind === "more"
+                  ? s.goMore
                   : s.goWords}
         </Go>
       </>
@@ -310,50 +311,20 @@ function StepBody({
   );
 }
 
-/** The day's plan is finished: what it gave, and five more words for whoever wants them. */
-function Over({
-  road,
-  day,
-  plan,
-  isLocked,
-  s,
-}: Pick<DeskGuideProps, "road" | "day" | "plan" | "isLocked"> & { s: DeskStrings }) {
-  const learned = setsLearnedToday(day?.metToday ?? [], road.studied, road.wordsRoad).reduce(
-    (sum, set) => sum + set.words.length,
-    0,
-  );
-  const reviewed = plan.steps[0]?.kind === "review" ? (day?.review?.reviewed ?? 0) : 0;
-  if (!road.mine)
-    return (
-      <>
-        <p className={styles.text}>{s.allDoneNote}</p>
-        {(day?.review?.words.length ?? 0) > 0 && (
-          <>
-            <div className={styles.space} />
-            <Go href={RECALL_HREF} quiet>
-              {s.stepReview(day!.review!.words.length)}
-            </Go>
-          </>
-        )}
-      </>
-    );
+/** Every word of the road is learned: what is left is the review and the topics. */
+function Over({ day, s }: Pick<DeskGuideProps, "day"> & { s: DeskStrings }) {
+  const words = day?.review?.words.length ?? 0;
   return (
     <>
-      <p className={styles.text}>
-        <b>
-          {learned > 0 && reviewed > 0
-            ? s.doneBoth(reviewed, learned)
-            : learned > 0
-              ? s.doneNew
-              : s.doneReview}
-        </b>
-        <br />
-        {s.doneNote}
-      </p>
-      <div className={styles.space} />
-      <Go href={openSet(road.mine, isLocked(road.mine) ? "locked" : "open")} quiet>
-        {isLocked(road.mine) ? s.goPremium : s.stepMore}
-      </Go>
+      <p className={styles.text}>{s.allDoneNote}</p>
+      {words > 0 && (
+        <>
+          <div className={styles.space} />
+          <Go href={RECALL_HREF} quiet>
+            {s.stepReview(words)}
+          </Go>
+        </>
+      )}
     </>
   );
 }

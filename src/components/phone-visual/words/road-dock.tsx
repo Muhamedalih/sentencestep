@@ -32,6 +32,8 @@ import { PartEmblem } from "./road-stage";
 import styles from "./road.module.css";
 
 const UPGRADE_HREF = "/upgrade";
+/** Steps that fit side by side on a phone. */
+const STEPS_SHOWN = 3;
 
 export interface RoadDockProps {
   road: Road;
@@ -51,8 +53,8 @@ export interface RoadDockProps {
 
 /**
  * The guide of the phone's words road, in thumb's reach above the bottom bar: today's three short steps and
- * the button of the one whose turn it is; the place touched on the road; or, away from the learner's own
- * place, one slim button back to it.
+ * the button of the one whose turn it is, which after them is always the next words; the place touched on
+ * the road; or, away from the learner's own place, one slim button back to it.
  */
 export function RoadDock(props: RoadDockProps) {
   const { locale } = useLocale();
@@ -127,12 +129,13 @@ function Today({ road, day, plan, isLocked }: RoadDockProps) {
   const step = steps[at] ?? null;
   const freshOf = (set: CoreSet) =>
     set.words.filter((word) => !road.progress.known.has(word.id)).length;
+  const begun = (set: CoreSet) => freshOf(set) < set.words.length;
 
   if (!step)
     return (
       <>
         <p className={styles.over}>
-          <bdi>{road.mine ? s.dock.done : `${d.allDone}. ${d.allDoneNote}`}</bdi>
+          <bdi>{`${d.allDone}. ${d.allDoneNote}`}</bdi>
         </p>
         <Go href="/learn" quiet>
           {s.dock.home}
@@ -151,7 +154,7 @@ function Today({ road, day, plan, isLocked }: RoadDockProps) {
       case "rule":
         return s.dock.rule;
       case "more":
-        return s.dock.more;
+        return begun(one.set!) ? s.dock.words(freshOf(one.set!)) : s.dock.more;
       case "rest":
         return s.dock.rest;
     }
@@ -166,7 +169,7 @@ function Today({ road, day, plan, isLocked }: RoadDockProps) {
           !isLocked(set) && road.free?.stage === set.stage && !isSetFree(road.wordsRoad, set);
         return {
           href: openSet(set, "open"),
-          label: freeSet ? d.goFree : freshOf(set) < set.words.length ? d.goOn : d.goWords,
+          label: freeSet ? d.goFree : begun(set) ? d.goOn : d.goWords,
           time: d.minutes(4),
         };
       }
@@ -177,20 +180,26 @@ function Today({ road, day, plan, isLocked }: RoadDockProps) {
           time: d.twoMinutes,
         };
       case "more":
-        return { href: openSet(step.set!, "open"), label: d.goMore, time: d.minutes(4) };
+        return {
+          href: openSet(step.set!, "open"),
+          label: begun(step.set!) ? d.goOn : d.goMore,
+          time: d.minutes(4),
+        };
       case "rest":
         return { href: UPGRADE_HREF, label: d.goPremium, time: undefined };
     }
   };
   const go = button();
+  // A fourth step (more words after the rule) takes the place of the first one, long done by then.
+  const from = Math.max(0, Math.min(at, steps.length - STEPS_SHOWN));
   return (
     <>
-      <ol className={styles.mini} aria-label={s.dock.plan} data-n={steps.length}>
-        {steps.map((one, index) => (
+      <ol className={styles.mini} aria-label={s.dock.plan}>
+        {steps.slice(from, from + STEPS_SHOWN).map((one) => (
           <li
             key={one.kind}
-            data-s={one.done ? "done" : index === at ? "on" : undefined}
-            aria-current={index === at ? "step" : undefined}
+            data-s={one.done ? "done" : one === step ? "on" : undefined}
+            aria-current={one === step ? "step" : undefined}
           >
             {one.done && <PvIcon name="tick" size={14} width={3.4} />}
             <span dir="auto">{name(one)}</span>

@@ -62,7 +62,6 @@ export function WordsDesk({
 
   const { day, today, isLocked } = useDeskPlan(own);
   const turn = today.steps[today.at] ?? null;
-  const over = today.at >= today.steps.length;
   const rule = turn?.kind === "rule" ? turn.stop! : null;
 
   const road = useMemo(() => {
@@ -99,7 +98,6 @@ export function WordsDesk({
 
   const bubble = useMemo<DeskBubble | null>(() => {
     if (day === undefined || !mine) return null;
-    if (over) return { label: s.bubbleTomorrow };
     if (!turn || turn.kind === "review") return { label: s.bubbleHere };
     if (turn.kind === "rest") return { label: s.bubblePremium, href: "/upgrade" };
     if (turn.kind === "rule")
@@ -114,7 +112,7 @@ export function WordsDesk({
       small: s.words(fresh),
       href: setHref(turn.set!),
     };
-  }, [day, mine, over, turn, s, known, free]);
+  }, [day, mine, turn, s, known, free]);
 
   const levels = isLoaded && jumps.open && (
     <LevelTabs
@@ -193,7 +191,7 @@ export function WordsDesk({
                 canCheck={!jumps.open && !wordsRoad.german}
                 ended={!elsewhere}
                 bubble={bubble}
-                happy={over}
+                happy={turn?.kind === "more"}
                 sel={sel}
                 onPick={onPick}
                 onHere={() => setSel(null)}

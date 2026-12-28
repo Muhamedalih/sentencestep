@@ -144,20 +144,36 @@ test("the grammar stop follows the words; a skipped one is not asked for again",
     });
   assert.deepEqual(kinds(after("open")), ["words+", "rule"]);
   assert.equal(after("open").at, 1);
-  assert.deepEqual(kinds(after("done")), ["words+", "rule+"]);
+  assert.deepEqual(kinds(after("done")), ["words+", "rule+", "more"]);
   assert.equal(after("done").at, 2);
+  assert.equal(after("done").steps[2]!.set, two);
   assert.deepEqual(kinds(after("skipped")), ["words+", "more"]);
   assert.equal(after("skipped").steps[1]!.set, two);
 });
 
-test("a second set learned today finishes the day", () => {
-  const [one, two, three] = SETS as [CoreSet, CoreSet, CoreSet];
-  const p = plan({
-    day: day({ metToday: met(one, two) }),
-    mine: three,
-    studied: ids(one, two),
-  });
-  assert.deepEqual(kinds(p), ["words+", "more+"]);
+test("a day has no limit: after any number of sets the next one is the learner's turn", () => {
+  for (const count of [1, 2, 3, 7, 20]) {
+    const learned = SETS.slice(0, count);
+    for (const state of [null, "done", "skipped"]) {
+      const p = plan({
+        day: day({ metToday: met(...learned) }),
+        mine: SETS[count]!,
+        studied: ids(...learned),
+        stops: new Map(state ? [[learned.at(-1)!, state]] : []),
+      });
+      assert.deepEqual(
+        kinds(p),
+        state === "done" ? ["words+", "rule+", "more"] : ["words+", "more"],
+      );
+      assert.equal(p.steps[p.at]!.set, SETS[count]);
+    }
+  }
+});
+
+test("the plan is over only when no word of the road is left", () => {
+  const last = SETS[199]!;
+  const p = plan({ day: day({ metToday: met(last) }), mine: null, studied: ids(last) });
+  assert.deepEqual(kinds(p), ["words+"]);
   assert.equal(p.at, p.steps.length);
 });
 
@@ -175,6 +191,18 @@ test("locked words are never offered as a step to do", () => {
       }),
     ),
     ["words+", "rest"],
+  );
+  assert.deepEqual(
+    kinds(
+      plan({
+        day: day({ metToday: met(one) }),
+        mine: two,
+        studied: ids(one),
+        stops: new Map([[one, "done"]]),
+        locked: (set) => set !== one,
+      }),
+    ),
+    ["words+", "rule+", "rest"],
   );
 });
 
