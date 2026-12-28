@@ -29,6 +29,7 @@ for (const [topic, load] of Object.entries(PICTURE_PARTS)) {
     );
     const { PICS } = await load();
     assert.deepEqual(Object.keys(PICS).sort(), [...words].sort());
+    const clash: string[] = [];
     for (const [word, pic] of Object.entries(PICS)) {
       const svg = draw(pic);
       assert.ok(svg.length > 200, `${word} is empty`);
@@ -37,7 +38,23 @@ for (const [topic, load] of Object.entries(PICTURE_PARTS)) {
       const closed = svg.match(/<\/g>/g)?.length ?? 0;
       assert.equal(opened, closed, `${word} leaves a group open`);
       assert.ok(WORD_MOVES.has(word), `${word} has no movement of its own`);
+      // A movement of "the ball" must not also move somebody's leg that happens to have the same name.
+      const limbs = new Set(
+        [
+          ...svg.matchAll(
+            /<g class="_(\w+)" style="transform-box:view-box;transform-origin:0 0;transform:rotate/g,
+          ),
+        ].map((m) => m[1]),
+      );
+      const others = [
+        ...svg.matchAll(
+          /<g class="([\w ]+)"(?! style="transform-box:view-box;transform-origin:0 0;transform:rotate)/g,
+        ),
+      ].flatMap((m) => m[1]!.split(" ").map((x) => x.slice(1)));
+      const both = others.filter((x) => limbs.has(x));
+      if (both.length) clash.push(`${word}: ${both.join(" ")}`);
     }
+    assert.deepEqual(clash, [], "a thing has the name of an arm or a leg");
   });
 }
 

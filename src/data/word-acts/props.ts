@@ -1,5 +1,5 @@
 /** Things the word pictures are made of. Each one stands on (0, 0), middle of its foot, unless it says otherwise. */
-import { B, C, G, HAIR, K, M, P, R, S, SKIN, TN, W, at, ci, clip, el, g, ln, p, rc, tx } from "./kit";
+import { B, C, G, HAIR, K, M, P, R, S, SKIN, TN, W, at, ci, clip, el, g, ln, man, p, rc, tx } from "./kit";
 
 export const cross = (x: number, y: number, r = 20, c: string = R[0], w = 9) =>
   ln(`M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}`, c, w);
@@ -384,3 +384,39 @@ export const towel = (c: string = B[0], c2: string = B[1], w = 130, h = 210) => 
 export const lift = (inside = "", no = "10") => rc(-112, -270, 224, 270, M[2], 5) + rc(-90, -226, 180, 226, C[2]) + clip("M-90 -226H90V0H-90z", inside + g("d1", rc(-90, -226, 90, 226, M[0]) + rc(-7, -226, 7, 226, M[1])) + g("d2", rc(0, -226, 90, 226, M[0]) + rc(0, -226, 7, 226, M[1]))) + rc(-36, -262, 72, 30, K, 4) + g("no", tx(0, -238, no, "#F08080", 27));
 /** Tomatoes on a stick, 170 tall. */
 export const tomatoes = () => rc(-3, -176, 6, 176, W[1]) + ln("M0 0C-14 -60 14 -100 0 -160M0 -60C-22 -70 -34 -84 -38 -100M0 -92C22 -100 34 -116 38 -130", G[1], 6) + [[-30, -118, 0.4, -50], [36, -142, 0.4, 40], [4, -160, 0.42, 0], [-26, -60, 0.4, -80], [28, -74, 0.4, 80]].map((q) => at(q[0]!, q[1]!, leaf(), q[2]!, q[2]!, q[3]!)).join("") + [[-34, -84, 15], [32, -112, 14], [-14, -42, 15], [16, -58, 13]].map((q) => ci(q[0]!, q[1]!, q[2]!, R[0]) + ln(`M${q[0]! - 7} ${q[1]! - q[2]! + 3}h14`, G[2], 4)).join("");
+/* ---------- from stage 6 on ---------- */
+/** A piece of the map from [longitude, latitude] corners, its box's top left at (0, 0), w wide. */
+export const land = (q: number[][], w: number, c: string, extra = "") => { const lx = Math.min(...q.map((a) => a[0]!)), hx = Math.max(...q.map((a) => a[0]!)), hy = Math.max(...q.map((a) => a[1]!)), k = w / (hx - lx); return p(q.map((a, i) => `${i ? "L" : "M"}${((a[0]! - lx) * k).toFixed(1)} ${((hy - a[1]!) * k * 1.18).toFixed(1)}`).join("") + "z", c, `stroke="${c}" stroke-width="5" stroke-linejoin="round" ${extra}`); };
+export const EGYPT = [[25, 31.6], [27.5, 31.1], [29, 30.8], [31, 31.5], [32.3, 31.2], [34.2, 31.3], [34.9, 29.5], [34.3, 27.8], [33, 29.4], [32.5, 29.9], [33.5, 27.8], [35.5, 24], [36.9, 22], [25, 22]];
+export const TEXAS = [[-103, 36.5], [-100, 36.5], [-100, 34.5], [-97, 33.8], [-94.5, 33.6], [-94, 31], [-93.8, 29.7], [-97, 28], [-97.3, 26], [-99.3, 27], [-101, 29.7], [-103, 29], [-104.7, 30], [-106.5, 31.8], [-103, 32]];
+export const USA = [[-124.7, 48.4], [-123, 49], [-95, 49], [-88, 48], [-84, 46.5], [-82.5, 45.3], [-83, 42], [-79, 43], [-76, 44.5], [-71, 45.2], [-69, 47.4], [-67, 45], [-70, 43.5], [-70, 41.7], [-74, 40.5], [-76, 37], [-75.5, 35.2], [-78, 34], [-81, 32], [-81.3, 30], [-80, 27], [-80.5, 25.2], [-82, 27], [-83, 29.5], [-85, 29.7], [-89, 30.3], [-90, 29.2], [-94, 29.6], [-97, 28], [-97.3, 26], [-99.3, 27], [-101, 29.7], [-103, 29], [-104.7, 30], [-106.5, 31.8], [-108, 31.4], [-111, 31.4], [-114.8, 32.5], [-117.2, 32.5], [-118.5, 34], [-120.6, 34.6], [-122.4, 37.5], [-124, 40], [-124.5, 43]];
+/** A castle with two towers, 280 wide, 250 tall. */
+export const castle = (c: string = M[1], c2: string = M[2]) => { const teeth = (x: number, y: number, n: number, f: string) => Array.from({ length: n }, (_, i) => rc(x + i * 18, y - 12, 11, 13, f)).join(""); return rc(-90, -130, 180, 130, c) + teeth(-86, -130, 10, c) + [-120, 74].map((x) => rc(x, -200, 48, 200, c2) + teeth(x - 1, -200, 3, c2) + rc(x + 19, -160, 10, 30, K, 5) + rc(x + 19, -100, 10, 30, K, 5)).join("") + rc(-30, -190, 60, 80, c) + teeth(-28, -190, 4, c) + rc(-5, -166, 10, 28, K, 5) + p("M-28 0V-52A28 28 0 0 1 28 -52V0z", W[3]) + ln("M-14 0V-72M0 0V-80M14 0V-72M-27 -30H27", W[1], 4); };
+/** A quill by its tip at (0, 0), leaning right. */
+export const quill = (c: string = "var(--pw,#FFFAF2)", c2: string = C[2]) => `<g transform="rotate(30)">${p("M0 0L-5 -40H5z", W[3]) + p("M-4 -36C-44 -90 -34 -160 10 -196C34 -150 34 -84 4 -36z", c) + p("M0 -36C8 -90 12 -140 10 -196C34 -150 34 -84 4 -36z", c2) + ln("M0 -30C6 -90 10 -140 9 -186", W[1], 4)}</g>`;
+/** A judge's hammer by the middle of its head, handle down right. */
+export const gavel = (c: string = W[1], c2: string = W[2]) => `<g transform="rotate(-38)">${rc(-8, 10, 16, 160, c2, 7) + rc(-62, -30, 124, 60, c, 8) + rc(-62, 6, 124, 24, c2, 8) + rc(-74, -36, 22, 72, W[3], 6) + rc(52, -36, 22, 72, W[3], 6)}</g>`;
+/** Scales standing, 250 tall; classes bm the beam, pl and pr the pans. t is what lies in the left, u in the right pan. */
+export const scales = (t = "", u = "", c: string = W[1], c2: string = W[2]) => { const pan = (x: number, k: string, inn: string) => g(k, ln(`M${x} -212L${x - 38} -122M${x} -212L${x + 38} -122`, c2, 4) + at(x, -124, inn) + p(`M${x - 48} -124H${x + 48}C${x + 42} -94 ${x - 42} -94 ${x - 48} -124z`, c), [x, -212]); return rc(-54, -12, 108, 12, c2, 4) + rc(-7, -230, 14, 222, c) + ci(0, -236, 14, c2) + pan(-96, "pl", t) + pan(96, "pr", u) + g("bm", ln("M-98 -212H98", c2, 11), [0, -212]); };
+/** A dove flying to the left with a green twig, by its middle; class wg the wing. */
+export const dove = () => p("M-70 -6C-60 -34 -20 -40 10 -22C40 -6 70 0 112 -20C104 4 92 14 78 20C96 24 104 34 104 46C70 48 50 40 30 36C-10 44 -56 36 -70 -6z", "var(--pdove,#F5EBDD)") + p("M10 36C50 44 80 46 104 46C104 34 96 24 78 20C60 30 30 34 10 36z", C[2]) + ci(-54, -10, 5, K) + p("M-68 -8L-92 -2L-68 6z", "#D98055") + g("wg", p("M-14 -14C-20 -80 20 -116 72 -128C60 -76 60 -30 26 2C10 8 -8 4 -14 -14z", "var(--pdove,#F5EBDD)") + p("M26 2C46 -30 52 -76 72 -128C80 -80 70 -30 26 2z", C[2]), [4, 0]) + ln("M-86 -2C-104 6 -116 20 -122 38", G[2], 5) + [[-100, 4, 200], [-112, 16, 250], [-118, 32, 190], [-104, 12, 130]].map((q) => at(q[0]!, q[1]!, leaf(), 0.32, 0.32, q[2]!)).join("");
+/** A tank, faces right, 260 wide. */
+export const tank = (c: string = G[2], c2: string = "#2F5A4B") => rc(28, -112, 120, 13, c2, 5) + p("M-60 -86L-46 -126H36L54 -86z", c) + rc(-14, -138, 34, 14, c2, 4) + p("M-122 -52L-100 -88H100L126 -52z", c) + rc(-124, -54, 250, 54, M[3], 27) + [-92, -46, 0, 46, 92].map((x) => ci(x, -27, 18, M[1]) + ci(x, -27, 7, M[3])).join("");
+/** A soldier standing at attention from the front, 290 tall. */
+export const soldier = (c: string = G[2], c2: string = "#2F5A4B", skin: 0 | 1 | 2 = 0) => man({ f: true, k: "sd", top: c, top2: c2, legs: c2, legs2: "#27493D", skin, cut: "bald", a: [-6, -4], c: [-6, -4] }) + p("M-33 -262C-34 -314 34 -314 33 -262z", c2) + rc(-38, -266, 76, 9, c, 4);
+/** A closed ballot box, 180 x 120, by its foot. */
+export const ballotBox = (c: string = B[1], c2: string = B[2], t = "VOTE") => rc(-90, -112, 180, 112, c, 5) + rc(48, -112, 42, 112, c2, 5) + rc(-98, -126, 196, 18, c2, 4) + rc(-44, -122, 88, 8, K, 4) + tx(-20, -44, t, "#FFFAF2", 38);
+/** A lectern with two microphones, 150 tall. */
+export const lectern = (c: string = W[1], c2: string = W[2]) => p("M-62 -150H62L48 0H-48z", c) + p("M20 -150H62L48 0H14z", c2) + rc(-72, -160, 144, 15, c2, 4) + ln("M-20 -160L-30 -200M20 -160L30 -200", M[2], 5) + ci(-31, -204, 9, M[3]) + ci(31, -204, 9, M[3]) + star(0) + at(-10, -80, star(24, C[0]));
+/** Two weights on a bar, by the middle; 180 wide. */
+export const dumbbell = (c: string = M[3], c2: string = M[2]) => rc(-46, -7, 92, 14, M[1], 4) + [-1, 1].map((d) => rc(d * 58 - 11, -44, 22, 88, c, 6) + rc(d * 80 - 9, -32, 18, 64, c2, 6)).join("");
+/** Headphones by the middle of the band, 160 wide. */
+export const headphones = (c: string = R[0], c2: string = R[1]) => `<path d="M-68 26V-6A68 68 0 0 1 68 -6V26" fill="none" stroke="${M[3]}" stroke-width="13" stroke-linecap="round"/>` + rc(-88, 6, 32, 66, c, 13) + rc(56, 6, 32, 66, c2, 13);
+/** A guitar standing, by its foot; 270 tall. */
+export const guitar = (c: string = W[0], c2: string = W[1]) => rc(-9, -232, 18, 130, W[3], 3) + rc(-15, -270, 30, 42, W[2], 6) + p("M0 0C-54 0 -74 -34 -58 -66C-50 -82 -44 -90 -46 -104C-46 -128 -26 -138 0 -138S46 -128 46 -104C44 -90 50 -82 58 -66C74 -34 54 0 0 0z", c) + p("M12 0C60 -10 74 -36 58 -66C50 -82 44 -90 46 -104C46 -128 26 -138 12 -138C30 -120 26 -96 32 -76C42 -44 36 -16 12 0z", c2) + ci(0, -82, 21, W[3]) + rc(-20, -38, 40, 9, W[3], 3) + ln("M-4 -36V-250M4 -36V-250", C[0], 2);
+/** One piece of a puzzle, s wide, by its middle; knobs on the right and the top. */
+export const piece = (s = 90, c: string = B[1]) => { const h = s / 2, k = s * 0.17; return p(`M${-h} ${-h}H${-k}A${k} ${k} 0 1 1 ${k} ${-h}H${h}V${-k}A${k} ${k} 0 1 1 ${h} ${k}V${h}H${k}A${k} ${k} 0 1 0 ${-k} ${h}H${-h}V${k}A${k} ${k} 0 1 0 ${-h} ${-k}z`, c); };
+/** A big stamp: a word in a tilted frame, by its middle. */
+export const stamp = (t: string, c: string = R[0], z = 40, w = 230) => `<g transform="rotate(-11)">${`<rect x="${-w / 2}" y="-34" width="${w}" height="68" rx="9" fill="${C[0]}" stroke="${c}" stroke-width="8"/>` + tx(0, z * 0.36, t, c, z)}</g>`;
+/** A plate with a loaf cut open: a sandwich, by its foot. */
+export const sandwich = () => p("M-56 -34C-56 -66 56 -66 56 -34z", W[1]) + p("M-62 -32C-40 -20 -20 -36 0 -26S44 -36 62 -28L58 -22H-58z", G[1]) + rc(-54, -24, 108, 8, R[0], 3) + rc(-56, -17, 112, 17, W[0], 7);

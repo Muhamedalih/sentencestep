@@ -71,8 +71,8 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (["cr", "lt"].forEach((q) => A(s, "." + q, [T(-330, 0), T(8, 0, { offset: 0.8 }), N], 1100, 80, 0, "cubic-bezier(.2,.6,.3,1)")), A(s, ".l1", [{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }], 1300, 1050), A(s, ".l2", [{ opacity: 0 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 1 }], 1300, 1050), 2450),
   },
   team: {
-    svg: () => [[70, "short", 0], [156, "curly", 1], [244, "bun", 0], [330, "short", 2]].map((q, i) => g("pp", at(q[0] as number, 372, man({ k: "abde"[i], f: true, bare: true, top: R[0], legs: C[0], cut: q[1] as "short", skin: q[2] as 0, hair: i % 2, a: [-142, -8], c: [-142, -8] }), 0.86) + tx(q[0] as number, 214, String(i + 7), "#FFFAF2", 34))).join("") + g("bl", at(200, 340, ball(32))),
-    play: (s) => (A(s, ".pp", FROM(0, 50), 420, 60, 130), A(s, ".pp", [N, T(0, -20), N, T(0, -20), N], 1100, 950), A(s, ".bl", DROP(200), 620, 700), 2200),
+    svg: () => [[70, "short", 0], [156, "curly", 1], [244, "bun", 0], [330, "short", 2]].map((q, i) => g("pp", at(q[0] as number, 372, man({ k: "abde"[i], f: true, bare: true, top: R[0], legs: C[0], cut: q[1] as "short", skin: q[2] as 0, hair: i % 2, a: [-142, -8], c: [-142, -8] }), 0.86) + tx(q[0] as number, 214, String(i + 7), "#FFFAF2", 34))).join("") + g("gb", at(200, 340, ball(32))),
+    play: (s) => (A(s, ".pp", FROM(0, 50), 420, 60, 130), A(s, ".pp", [N, T(0, -20), N, T(0, -20), N], 1100, 950), A(s, ".gb", DROP(200), 620, 700), 2200),
   },
   group: {
     svg: () => [[104, "long", 1, R[0]], [296, "short", 0, G[1]]].map((q, i) => g("pp", at(q[0] as number, 210, bust({ cut: q[1] as "long", hair: q[2] as 0, top: q[3] as string, skin: i as 0 }), 1.12))).join("") + g("tb", el(200, 286, 168, 52, W[1]) + p("M32 286C32 330 368 330 368 286V300C368 346 32 346 32 300z", W[2])) + g("pr", rc(150, 262, 46, 30, C[0], 2) + rc(206, 270, 50, 30, C[0], 2) + ln("M158 272H188M158 281H180M214 281H246M214 290H236", C[2], 4)) + [[110, "bun", 0, B[1]], [290, "short", 1, P[1]]].map((q) => g("pp", at(q[0] as number, 372, p("M-64 0C-64 -58 -24 -54 -14 -60H14C24 -54 64 -58 64 0z", q[3] as string) + rc(-11, -74, 22, 22, SKIN[0][1]) + el(0, -98, 29, 34, HAIR[q[2] as number]!) + (q[1] === "bun" ? ci(0, -128, 13, HAIR[0]) : "")))).join("") + g("rg", `<ellipse cx="200" cy="232" rx="196" ry="150" fill="none" stroke="${TN}" stroke-width="7" pathLength="1" class="_dr"/>`),
@@ -99,7 +99,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (walk(s, "a", -90, 1000, 100, 4), walk(s, "b", -90, 1000, 100, 4), A(s, ".a", SHOW, 160, 100), A(s, ".b", SHOW, 160, 100), A(s, ".ab", [RO(-34), RO(-46), RO(-26), RO(-46), RO(-34)], 1000, 1150), A(s, ".bb", [RO(-34), RO(-46), RO(-26), RO(-46), RO(-34)], 1000, 1150), 2250),
   },
   wait: {
-    svg: () => rc(262, 34, 12, 338, M[1], 4) + g("sg", rc(220, 30, 96, 82, B[1], 10) + tx(268, 66, "BUS", "#FFFAF2", 27) + rc(236, 78, 64, 18, C[0], 4)) + rc(24, 296, 108, 12, W[1], 4) + rc(34, 308, 10, 64, W[3]) + rc(112, 308, 10, 64, W[3]) + at(176, 372, man({ top: G[1], top2: G[2], a: [20, 122], c: [4, 12], l: [6, 2], n: [-6, 8], head: 14 }), 1.02) + g("ck", at(352, 190, clock(42, 8, 10))),
-    play: (s) => (A(s, ".mh", [RO(-14), RO(-14), RO(6), RO(6), N], 2200, 100), A(s, ".mm", [RO(0), RO(0)], 10), bend(s, ".ma", [6, 6, 20], 700, 500), bend(s, ".mb", [14, 14, 122], 700, 500), A(s, ".ck .mh", [RO(-360), RO(60)], 2000, 150, 0, "linear"), 2400),
+    svg: () => rc(262, 34, 12, 338, M[1], 4) + g("sg", rc(220, 30, 96, 82, B[1], 10) + tx(268, 66, "BUS", "#FFFAF2", 27) + rc(236, 78, 64, 18, C[0], 4)) + rc(24, 296, 108, 12, W[1], 4) + rc(34, 308, 10, 64, W[3]) + rc(112, 308, 10, 64, W[3]) + at(176, 372, man({ k: "q", top: G[1], top2: G[2], a: [20, 122], c: [4, 12], l: [6, 2], n: [-6, 8], head: 14 }), 1.02) + g("ck", at(352, 190, clock(42, 8, 10))),
+    play: (s) => (A(s, ".qh", [RO(-14), RO(-14), RO(6), RO(6), N], 2200, 100), bend(s, ".qa", [6, 6, 20], 700, 500), bend(s, ".qb", [14, 14, 122], 700, 500), A(s, ".ck .mh", [RO(-360), RO(60)], 2000, 150, 0, "linear"), 2400),
   },
 };
