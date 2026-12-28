@@ -19,7 +19,8 @@ const LANGUAGES: NudgeLanguage[] = ["ar", "es", "tr", "en"];
 test("checkoutGiftEmail: own language first, the English once, the number, and an escaped name", () => {
   for (const language of LANGUAGES) {
     const email = checkoutGiftEmail({ origin: ORIGIN, displayName: "<b>Sara</b>", language });
-    assert.ok(email.html.includes("+964 770 822 8706"), language);
+    assert.ok(email.html.includes('<span dir="ltr">+964 770 822 8706</span>'), language);
+    assert.ok(email.text.includes("\n\u200e+964 770 822 8706\n"), language);
     assert.ok(email.html.includes("https://wa.me/9647708228706?text="), language);
     assert.equal(email.html.includes("<b>Sara"), false, language);
     assert.equal(email.text.split(GIFT_COPY.en.close).length - 1, 1, language);

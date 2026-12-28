@@ -1,6 +1,11 @@
 import type { NudgeLanguage } from "@/lib/email/nudges/copy";
 import { GIFT_COPY } from "@/lib/email/nudges/gift-copy";
 import type { PaidClaimMethod } from "@/lib/email/nudges/not-received-select";
+import {
+  WHATSAPP_PHONE,
+  WHATSAPP_PHONE_TEXT,
+  WHATSAPP_URL,
+} from "@/lib/email/nudges/owner-whatsapp";
 import { escapeHtml, renderEmailLayout } from "@/lib/email/templates/layout";
 import type { EmailContent } from "@/lib/email/templates/layout";
 
@@ -11,9 +16,6 @@ import type { EmailContent } from "@/lib/email/templates/layout";
  * It carries the same gift days as the unfinished-payment email (gift-copy.ts), when they are still open to
  * this learner. An answer to their own message about a payment, so it has no unsubscribe link.
  */
-const PHONE = "+964 770 822 8706";
-const WHATSAPP = "https://wa.me/9647708228706";
-
 interface NotReceivedCopy {
   subject: string;
   preview: string;
@@ -185,7 +187,7 @@ function parts(input: NotReceivedEmailInput, language: NudgeLanguage) {
     c,
     intro: c.intro(c.amount[input.method](input.amount), method),
     checks: c.checks[input.method],
-    whatsapp: `${WHATSAPP}?text=${encodeURIComponent(c.message(method, input.reference))}`,
+    whatsapp: `${WHATSAPP_URL}?text=${encodeURIComponent(c.message(method, input.reference))}`,
     upgrade: `${input.origin}/upgrade`,
   };
 }
@@ -216,7 +218,7 @@ function blockHtml(input: NotReceivedEmailInput, language: NudgeLanguage): strin
     }
     ${p(escapeHtml(c.taken))}
     ${p(`<a href="${url}" style="display:inline-block;background-color:#5b45e0;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 24px;border-radius:10px;">${escapeHtml(c.button)}</a>`, 8)}
-    ${p(`<a href="${url}" style="color:#1a1a2e;text-decoration:none;font-weight:600;"><span dir="ltr">${PHONE}</span></a>`, 16)}
+    ${p(`<a href="${url}" style="color:#1a1a2e;text-decoration:none;font-weight:600;"><span dir="ltr">${WHATSAPP_PHONE}</span></a>`, 16)}
     ${p(`${escapeHtml(c.sender)}<br />SentenceStep`, 0)}
     </div>`;
 }
@@ -233,7 +235,7 @@ function blockText(input: NotReceivedEmailInput, language: NudgeLanguage): strin
     ...(input.gift
       ? [[gift.giftTitle, ...gift.gifts.map(([plan, days]) => `🎁 ${plan}: ${days}`)].join("\n")]
       : []),
-    `${c.taken}\n${PHONE}\n${whatsapp}`,
+    `${c.taken}\n${WHATSAPP_PHONE_TEXT}\n${whatsapp}`,
     `${c.sender}\nSentenceStep`,
   ].join("\n\n");
 }
