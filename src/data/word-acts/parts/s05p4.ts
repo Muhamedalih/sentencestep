@@ -66,7 +66,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".vs", FROM(0, -60), 560, 100), A(s, ".gl", [SC(0, 0), SC(1.2), SC(0.4), N], 900, 700, 200), 1850),
   },
   apartment: {
-    svg: () => rc(60, 34, 280, 338, C[1]) + rc(270, 34, 70, 338, C[2]) + rc(48, 24, 304, 18, W[2], 3) + [66, 146, 306].map((y) => [82, 164, 246].map((x) => win(x, y, 56, 50, B[1])).join("")).join("") + g("ap", rc(74, 218, 252, 84, R[0], 4) + rc(84, 226, 232, 68, "#F3C9A8", 3) + at(150, 292, sofa(G[1], G[2]), 0.36) + at(226, 292, floorLamp(R[0]), 0.24) + at(280, 292, table(52, 26)) + at(280, 266, plant(), 0.14)),
+    svg: () => rc(60, 34, 280, 338, C[1]) + rc(270, 34, 70, 338, C[2]) + rc(48, 24, 304, 18, W[2], 3) + [66, 146, 306].map((y) => [96, 172, 246].map((x) => win(x, y, 56, 50, B[1])).join("")).join("") + g("ap", rc(74, 218, 252, 84, R[0], 4) + rc(84, 226, 232, 68, "#F3C9A8", 3) + at(150, 292, sofa(G[1], G[2]), 0.36) + at(226, 292, floorLamp(R[0]), 0.24) + at(280, 292, table(52, 26)) + at(280, 266, plant(), 0.14)),
     play: (s) => (A(s, ".ap", [{ opacity: 0, transform: "scale(.9)" }, { opacity: 1, transform: "scale(1.12)" }, { opacity: 1, transform: "scale(1.12)" }, { opacity: 1, transform: "none" }].map((k) => ({ ...k, transformOrigin: "50% 50%" })), 1300, 400, 0, IO), 1800),
   },
   rent: {
