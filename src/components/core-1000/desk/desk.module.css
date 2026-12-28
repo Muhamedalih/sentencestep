@@ -536,9 +536,12 @@
 .badge svg {
   width: 28px;
 }
-/* ten words again, beside the number (permission wordsFinal) */
+/* ten words again, beside the number (permission wordsFinal); a box of its own, or its first Arabic letter
+   joins the last one of the line before it */
 .sum .ten {
+  display: inline-block;
   padding: 5px 12px;
+  margin-block: -5px;
   margin-inline-start: 12px;
   border-radius: 10px;
   box-shadow: inset 0 0 0 1px var(--ln);
