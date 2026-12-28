@@ -530,6 +530,7 @@ export function Tiles({
       className={cn(css.tiles, css.come, pictures && css.pics)}
       style={{ "--chars": chars } as CSSProperties}
       data-n={options.length}
+      data-long={!pictures && chars > 14 ? "" : undefined}
       dir="ltr"
     >
       {options.map((option, index) => {
