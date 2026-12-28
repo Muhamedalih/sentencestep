@@ -10,7 +10,7 @@ const burn = (k: string) => at(142, 372, man({ f: true, k, top: SKIN[0][0], top2
 export const PICS: Record<string, Pic> = {
   ambitious: {
     svg: () => [0, 1, 2, 3, 4].map((i) => g("st", rc(20 + i * 60, 330 - i * 46, 62, 42 + i * 46, i % 2 ? B[2] : B[1], 2) + rc(20 + i * 60, 330 - i * 46, 62, 7, B[0], 2))).join("") + rc(320, 146, 62, 226, B[1], 2) + rc(320, 146, 62, 7, B[0], 2) + g("ch", at(350, 146, armchair(R[0], R[1]), 0.42) + at(350, 44, crown(W[0], W[1]), 0.42)) + g("up", at(224, 192, man({ k: "a", ...suit, top: R[0], top2: R[1], cut: "bun", hair: 1, a: [60, 20], c: [-30, 30], l: [52, -58], n: [-18, 10], lean: 10 }), 0.58)),
-    play: (s) => (A(s, ".st", RISE, 300, 60, 90), A(s, ".ch", POP, 400, 520), walk(s, "a", 0, 1300, 700, 5, 0.6), A(s, ".up", [T(-180, 138, { opacity: 0 }), T(-168, 130, { opacity: 1, offset: 0.08 }), N], 1300, 700, 0, "linear"), 2050),
+    play: (s) => (A(s, ".st", RISE, 300, 60, 90), A(s, ".ch", POP, 400, 520), walk(s, "a", 0, 1300, 700, 5, 0.6), A(s, ".up", [T(-180, 138, { opacity: 0 }), T(-168, 130, { opacity: 1, offset: 0.08 }), N ], 1300, 700, 0, "linear"), 2050),
   },
   stubborn: {
     svg: () => at(286, 372, g("dk", donkey(), [40, 0]), 1.04) + at(86, 372, man({ k: "a", top: R[0], top2: R[1], cut: "cap", hair: 1, a: [92, -6], c: [86, 2], l: [40, 0], n: [6, 0], lean: -20 }), 0.9) + g("rp", ln("M146 138L178 224", W[0], 6)),
@@ -33,7 +33,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".ps", FROM(0, -30), 420, 60), A(s, ".a", SHOW, 200, 60), A(s, ".a", [RO(0), RO(4), RO(-2), RO(4), RO(-2), N], 1500, 400, 0, IO), bend(s, ".aa", [56, 70, 48, 70, 48, 56], 1500, 400), A(s, ".ds", [T(-40, 0), T(-10, 0), T(-26, 0), T(6, 0), N], 1500, 400, 0, IO), 1950),
   },
   selfish: {
-    svg: () => at(112, 372, man({ k: "a", child: true, top: R[0], top2: R[1], hair: 0, a: [40, 44], c: [36, 50], head: -8, lean: -4 }), 0.92, -0.92) + g("ck", at(86, 262, cake(), 0.62)) + at(294, 372, man({ k: "z", child: true, top: B[1], top2: B[2], hair: 1, a: [56, 26], c: [50, 32], head: 14 }), 0.84, -0.84) + g("pl", at(224, 262, el(0, 0, 36, 9, C[1]) + el(0, -2, 22, 5, C[2]))),
+    svg: () => at(30, 0, at(112, 372, man({ k: "a", child: true, top: R[0], top2: R[1], hair: 0, a: [40, 44], c: [36, 50], head: -8, lean: -4 }), 0.92, -0.92) + g("ck", at(86, 262, cake(), 0.62)) + at(294, 372, man({ k: "z", child: true, top: B[1], top2: B[2], hair: 1, a: [56, 26], c: [50, 32], head: 14 }), 0.84, -0.84) + g("pl", at(224, 262, el(0, 0, 36, 9, C[1]) + el(0, -2, 22, 5, C[2])))),
     play: (s) => (A(s, ".z", FROM(24, 0), 340, 60), A(s, ".pl", FROM(24, 0), 340, 60), A(s, ".ck", [T(80, 0), T(80, 0, { offset: 0.35 }), T(-6, 0, { offset: 0.8 }), N], 1100, 60, 0, IO), A(s, ".a", [RO(0), RO(0), RO(-5), N], 900, 700), bend(s, ".zh", [0, 0, 14], 700, 1050), bend(s, ".aa", [56, 60, 40], 1000, 60), 1850),
   },
   cruel: {
@@ -45,7 +45,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".hp", [{ clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0 0 0 0)" }], 700, 60, 0, "ease-out"), bend(s, ".aa", [-110, -110, -58], 1000, 200), bend(s, ".ac", [-110, -110, -58], 1000, 200), A(s, ".cn", (i) => [T(i ? 60 : -60, -60, { opacity: 0 }), N], 520, 900, 180), A(s, ".cn", (i) => [N, T(i ? -10 : 10, 6), N], 500, 1500), 2000),
   },
   impatient: {
-    svg: () => g("ck", at(276, 104, clock(66, 11, 55))) + at(118, 372, man({ k: "a", child: true, top: R[0], top2: R[1], hair: 1, a: [60, 70], c: [56, 76], l: [6, -30], n: [-6, 0], head: -14 }), 0.92) + g("gf", at(256, 372, gift(B[1], R[0]), 1.06)) + g("ar", ln("M276 14A90 90 0 0 1 366 104", TN, 9) + ln("M348 88L366 106L384 88", TN, 9)),
+    svg: () => at(-38, 0, g("ck", at(276, 104, clock(66, 11, 55))) + at(118, 372, man({ k: "a", child: true, top: R[0], top2: R[1], hair: 1, a: [60, 70], c: [56, 76], l: [6, -30], n: [-6, 0], head: -14 }), 0.92) + g("gf", at(256, 372, gift(B[1], R[0]), 1.06)) + g("ar", ln("M276 14A90 90 0 0 1 366 104", TN, 9) + ln("M348 88L366 106L384 88", TN, 9))),
     play: (s) => (A(s, ".gf", SHOW, 200, 60), A(s, ".ck", SHOW, 200, 60), A(s, ".al", [RO(0), RO(24), RO(0), RO(24), RO(0), RO(24), N].map((k) => k), 1500, 200), A(s, ".gf", [RO(0), RO(-3), RO(3), RO(-3), RO(3), N], 900, 500), A(s, ".ar", [RO(-90, { opacity: 0 }), RO(-60, { opacity: 1, offset: 0.2 }), N].map(O("0 100%")), 900, 500), bend(s, ".aa", [60, 76, 52, 76, 60], 1300, 400), 1900),
   },
   shy: {
@@ -57,7 +57,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".a", FROM(0, 24), 340, 60), [0, 1, 2, 3].forEach((i) => A(s, ".o" + i, POP, 380, 350 + i * 230)), A(s, ".ls", SHOW, 420, 1100), bend(s, ".aa", [-10, -120, -104, -116], 1100, 200), bend(s, ".ac", [-10, -120, -104, -116], 1100, 200), A(s, ".ht", POP, 380, 1450), 1900),
   },
   bold: {
-    svg: () => p("M14 372V232H120L132 262L112 300L126 340L116 372z", M[1]) + p("M14 232H120L132 262H14z", G[1]) + p("M390 372V262H290L276 288L296 322L282 372z", M[2]) + p("M390 262H290L276 288H390z", G[1]) + at(204, 206, man({ k: "a", top: R[0], top2: R[1], cut: "long", hair: 1, l: [70, -30], n: [-58, -30], a: [120, 10], c: [-60, 20], lean: 10 }), 0.72) + g("ln", ln("M92 176C104 154 116 140 132 128M72 206C80 190 86 180 92 172", TN, 8)),
+    svg: () => at(12, 26, p("M14 372V232H120L132 262L112 300L126 340L116 372z", M[1]) + p("M14 232H120L132 262H14z", G[1]) + p("M390 372V262H290L276 288L296 322L282 372z", M[2]) + p("M390 262H290L276 288H390z", G[1]) + at(204, 206, man({ k: "a", top: R[0], top2: R[1], cut: "long", hair: 1, l: [70, -30], n: [-58, -30], a: [120, 10], c: [-60, 20], lean: 10 }), 0.72) + g("ln", ln("M92 176C104 154 116 140 132 128M72 206C80 190 86 180 92 172", TN, 8)), 0.93),
     play: (s) => (A(s, ".a", [T(-150, 24, { opacity: 0 }), T(-130, 24, { opacity: 1, offset: 0.15 }), T(-104, 24, { offset: 0.4 }), T(-40, -40, { offset: 0.75 }), N], 1500, 60, 0, "ease-in-out"), bend(s, ".al", [-20, 20, -20, 30, 70], 1500, 60), bend(s, ".an", [20, -20, 20, -30, -58], 1500, 60), bend(s, ".aa", [-20, 20, -20, 60, 120], 1500, 60), A(s, ".ln", WIPE("l"), 420, 1350), 1850),
   },
   cautious: {
@@ -69,7 +69,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".cr", [T(-300, 0), T(14, 0, { offset: 0.8 }), N], 760, 60, 0, "ease-in"), A(s, ".gt", [RO(-20), RO(-20, { offset: 0.5 }), RO(6), N], 1100, 160), A(s, ".bg", [{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1.2)", opacity: 1, offset: 0.6 }, { transform: "none", opacity: 1 }].map(O("50% 50%")), 340, 660), A(s, ".pl", [T(0, 0), T(3, 0), T(-3, 0), N], 400, 700), A(s, ".ph", POP, 380, 1200), 1700),
   },
   sensitive: {
-    svg: () => g("sn", at(326, 82, sun(46))) + g("ry", ln("M286 122L246 162M272 92L222 118M304 142L284 190", TN, 8)) + g("wh", burn("a")) + g("rd", clip("M142 0H300V206H142z", burn("z").replaceAll(SKIN[0][0], "#DE7F70").replaceAll(SKIN[0][1], R[0]))) + g("cm", at(330, 372, rc(-28, -112, 56, 92, "#FFFAF2", 8, `stroke="${C[2]}" stroke-width="3"`) + rc(-28, -84, 56, 40, B[1]) + rc(-16, -20, 32, 20, B[2], 3) + ci(0, -64, 11, "#FFFAF2"))),
+    svg: () => at(-42, 0, g("sn", at(326, 82, sun(46))) + g("ry", ln("M286 122L246 162M272 92L222 118M304 142L284 190", TN, 8)) + g("wh", burn("a")) + g("rd", clip("M142 0H300V206H142z", burn("z").replaceAll(SKIN[0][0], "#DE7F70").replaceAll(SKIN[0][1], R[0]))) + g("cm", at(330, 372, rc(-28, -112, 56, 92, "#FFFAF2", 8, `stroke="${C[2]}" stroke-width="3"`) + rc(-28, -84, 56, 40, B[1]) + rc(-16, -20, 32, 20, B[2], 3) + ci(0, -64, 11, "#FFFAF2")))),
     play: (s) => (A(s, ".sn", POP, 420, 60), A(s, ".ry", SHOW, 340, 450), A(s, ".ry", [{ opacity: 1 }, { opacity: 0.3 }, { opacity: 1 }, { opacity: 0.3 }, { opacity: 1 }], 1100, 800), A(s, ".rd", SHOW, 800, 650), A(s, ".cm", POP, 380, 1550), 2000),
   },
   mature: {
@@ -89,8 +89,8 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".dg", FROM(50, 0), 360, 60), A(s, ".dg", [T(0, 0), T(-6, -4), N, T(-6, -4), N], 700, 450), walk(s, "a", -150, 1500, 500, 7, 1), A(s, ".ln", SHOW, 300, 1300), 2050),
   },
   witty: {
-    svg: () => rc(10, 40, 250, 160, W[2], 5) + rc(20, 50, 230, 140, "#2F5E50", 2) + tx(100, 140, "1+1=", "#FFFAF2", 54) + g("an", tx(210, 140, "11", P[0], 54)) + at(328, 372, man({ k: "a", child: true, top: R[0], top2: R[1], hair: 0, a: [132, 10], c: [-10, 20], head: -8 }), 0.96, -0.96) + g("ha", at(172, 282, bubble(112, 60, tx(0, 12, "Ha ha", K, 32)), 1)) + [[60, 1, "short", B[1]], [138, 3, "long", G[1]]].map((q, i) => g("y" + i, at(q[0] as number, 330, bust({ hair: q[1] as number, cut: q[2] as "long", top: q[3] as string }), 0.74))).join(""),
-    play: (s) => (A(s, ".a", FROM(30, 0), 340, 60), A(s, ".an", WIPE("l"), 420, 500), bend(s, ".aa", [120, 138, 126, 136, 132], 700, 350), A(s, ".ha", POP, 420, 1000), [0, 1].forEach((i) => A(s, ".y" + i, [T(0, 0), T(0, -9), T(0, 0), T(0, -9), T(0, 0), T(0, -7), N], 900, 1050 + i * 60)), 2050),
+    svg: () => rc(10, 40, 250, 160, W[2], 5) + rc(20, 50, 230, 140, "#2F5E50", 2) + tx(100, 140, "1+1=", "#FFFAF2", 54) + g("anz", tx(210, 140, "11", P[0], 54)) + at(328, 372, man({ k: "a", child: true, top: R[0], top2: R[1], hair: 0, a: [132, 10], c: [-10, 20], head: -8 }), 0.96, -0.96) + g("ha", at(172, 282, bubble(112, 60, tx(0, 12, "Ha ha", K, 32)), 1)) + [[60, 1, "short", B[1]], [138, 3, "long", G[1]]].map((q, i) => g("y" + i, at(q[0] as number, 330, bust({ hair: q[1] as number, cut: q[2] as "long", top: q[3] as string }), 0.74))).join(""),
+    play: (s) => (A(s, ".a", FROM(30, 0), 340, 60), A(s, ".anz", WIPE("l"), 420, 500), bend(s, ".aa", [120, 138, 126, 136, 132], 700, 350), A(s, ".ha", POP, 420, 1000), [0, 1].forEach((i) => A(s, ".y" + i, [T(0, 0), T(0, -9), T(0, 0), T(0, -9), T(0, 0), T(0, -7), N], 900, 1050 + i * 60)), 2050),
   },
   eager: {
     svg: () => [[74, 0], [200, 1], [326, 2]].map((q) => { const i = q[1]!; return at(q[0]!, 334, man({ f: true, k: "y" + i, child: true, top: [B[1], R[0], G[1]][i]!, hair: [1, 0, 3][i]!, skin: ([0, 0, 1] as const)[i]!, cut: (["short", "long", "curly"] as const)[i]!, a: [-172, 0], c: [-14, 20] }), 0.84); }).join("") + [74, 200, 326].map((x) => at(x, 372, table(108, 82, W[1], W[2])) + at(x - 8, 290, openBook(B[1], 2), 0.3)).join(""),
