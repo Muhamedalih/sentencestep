@@ -1,6 +1,6 @@
 /* Stage 1, part 1: verbs you cannot do without */
-import { A, B, C, DRAW, DROP, FROM, G, K, M, N, NO, P, POP, R, RISE, RO, S, SC, SHOW, T, TN, W, WIPE, at, bend, ci, clip, dr, g, ln, man, p, rc, tx, walk, type Pic } from "../kit";
-import { apple, bag, bubble, bus, candle, clock, coat, flake, gift, glass, hand, house, key, lens, milk, openBook, paper, pen, phone, profile, table, thought, tick, waves, words, book, cloud, drop } from "../props";
+import { A, at, B, bend, C, ci, clip, dr, DRAW, DROP, FROM, G, g, K, ln, M, man, N, NO, P, p, POP, R, rc, RISE, RO, S, SC, SHOW, T, TN, tx, W, walk, WIPE, type Pic } from "../kit";
+import { apple, bag, book, bubble, bus, candle, clock, cloud, coat, drop, flake, gift, glass, hand, house, key, lens, milk, openBook, paper, pen, phone, profile, table, thought, tick, waves, words } from "../props";
 
 const baguette = p("M-15 0C-18 -70 -16 -150 0 -170C16 -150 18 -70 15 0z", W[0]) + p("M4 -167C16 -150 18 -70 15 0H5C9 -60 10 -120 4 -167z", W[1]) + ln("M-9 -130L7 -142M-10 -96L9 -109M-10 -62L10 -75", W[2], 5);
 
@@ -45,7 +45,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".ph", FROM(80, 40), 520, 200), bend(s, ".ma", 0, 520, 200), bend(s, ".mb", 10, 520, 200), A(s, ".mh", [RO(-14), RO(-14, { offset: 0.3 }), N], 800, 500), A(s, ".sl", WIPE("l"), 500, 1200), A(s, ".ph", [N, SC(1.08), N], 420, 1700), 2150),
   },
   want: {
-    svg: () => rc(214, 176, 178, 14, W[1], 4) + p("M236 190h16l-16 30zM354 190h16v30z", W[2]) + g("gl", at(292, 176, glass(118, 0.7), 1)) + at(132, 372, man({ top: R[0], top2: R[1], legs: B[2], legs2: B[3], a: [142, 12], c: [128, 16], l: [6, 0], n: [-14, 22], head: -14 }), 0.84),
+    svg: () => at(-51, 0, rc(214, 176, 178, 14, W[1], 4) + p("M236 190h16l-16 30zM354 190h16v30z", W[2]) + g("gl", at(292, 176, glass(118, 0.7), 1)) + at(132, 372, man({ top: R[0], top2: R[1], legs: B[2], legs2: B[3], a: [142, 12], c: [128, 16], l: [6, 0], n: [-14, 22], head: -14 }), 0.84)),
     play: (s) => (A(s, ".gl", DROP(60), 420), bend(s, ".ma", [0, 120, 156, 130, 158, 142], 1900, 500), bend(s, ".mc", [0, 110, 140, 116, 140, 128], 1900, 540), A(s, ".m", [N, NO(0.3), T(0, -26, { offset: 0.45 }), NO(0.6), T(0, -30, { offset: 0.78 }), N], 1900, 500), A(s, ".wa", [SC(1), SC(1, 1.04), N], 700, 2000), 2500),
   },
   give: {
@@ -53,7 +53,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".gf", [T(-34, 0, { opacity: 1 }), T(-34, 0, { offset: 0.35, opacity: 1 }), T(28, -4, { offset: 0.8, opacity: 1 }), T(22, 0, { opacity: 1 })], 1500, 300), bend(s, ".ma", [40, 40, 66, 58], 1500, 300), bend(s, ".wa", [16, 16, 62, 56], 1500, 300), bend(s, ".wc", [10, 10, 56, 50], 1500, 340), A(s, ".wh", [N, RO(-7), N], 600, 1650), 2250),
   },
   use: {
-    svg: () => at(236, 372, paper(230, 262, 0)) + rc(142, 142, 120, 9, C[2], 4) + rc(142, 164, 86, 9, C[2], 4) + dr("M146 262C160 220 176 226 170 256C166 280 186 276 194 246C200 226 212 236 208 258C206 276 226 268 240 250C252 236 262 244 262 260", B[1], 8) + g("pn", at(262, 260, pen(), 1.25) + at(276, 178, hand(R[0]), 1.15, -1.15, -8)),
+    svg: () => at(-86, 0, at(236, 372, paper(230, 262, 0)) + rc(142, 142, 120, 9, C[2], 4) + rc(142, 164, 86, 9, C[2], 4) + dr("M146 262C160 220 176 226 170 256C166 280 186 276 194 246C200 226 212 236 208 258C206 276 226 268 240 250C252 236 262 244 262 260", B[1], 8) + g("pn", at(262, 260, pen(), 1.25) + at(276, 178, hand(R[0]), 1.15, -1.15, -8))),
     play: (s) => (A(s, ".pn", [T(90, 60, { opacity: 0 }), T(-116, 2, { opacity: 1, offset: 0.24 }), T(-92, -34, { offset: 0.34 }), T(-88, 10, { offset: 0.44 }), T(-66, -22, { offset: 0.56 }), T(-52, 6, { offset: 0.7 }), T(-22, -8, { offset: 0.86 }), N], 2200, 100), A(s, ".dr", DRAW, 1650, 640, 0, "linear"), 2350),
   },
   find: {
@@ -77,7 +77,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".qh", [T(0, -10), N], 420, 100), A(s, ".lp", RISE, 380, 200), bend(s, ".qb", [40, 48, 36, 50, 38, 48, 36, 42], 1700, 500), bend(s, ".qd", [30, 38, 26, 40, 28, 38, 26, 34], 1700, 560), A(s, ".hh", [RO(210), RO(240)], 1100, 200), 2250),
   },
   feel: {
-    svg: () => g("wn", rc(222, 46, 156, 196, "var(--pw,#FFFAF2)", 5) + rc(232, 56, 136, 176, B[3]) + rc(210, 238, 180, 13, W[0], 4)) + [[256, 88, 10], [312, 74, 12], [340, 132, 10], [276, 150, 13], [318, 196, 11], [248, 204, 9]].map((f) => g("fk", at(f[0]!, f[1]!, flake(f[2]!)))).join("") + g("op", p("M232 56L176 82V252L232 232z", "var(--pw,#FFFAF2)") + p("M224 70L184 88V238L224 222z", B[0])) + at(120, 372, man({ top: B[0], top2: B[1], a: [-20, 150], c: [-8, 138], l: [4, 6], n: [-4, 8], head: 10, lean: 4 }), 1.02),
+    svg: () => at(-44, 0, g("wn", rc(222, 46, 156, 196, "var(--pw,#FFFAF2)", 5) + rc(232, 56, 136, 176, B[3]) + rc(210, 238, 180, 13, W[0], 4)) + [[256, 88, 10], [312, 74, 12], [340, 132, 10], [276, 150, 13], [318, 196, 11], [248, 204, 9]].map((f) => g("fk", at(f[0]!, f[1]!, flake(f[2]!)))).join("") + g("op", p("M232 56L176 82V252L232 232z", "var(--pw,#FFFAF2)") + p("M224 70L184 88V238L224 222z", B[0])) + at(120, 372, man({ top: B[0], top2: B[1], a: [-20, 150], c: [-8, 138], l: [4, 6], n: [-4, 8], head: 10, lean: 4 }), 1.02)),
     play: (s) => (A(s, ".op", [SC(0.02, 1), SC(1.1, 1, { offset: 0.7 }), N], 500, 100), A(s, ".fk", [T(30, -40, { opacity: 0 }), T(0, 0, { opacity: 1, offset: 0.5 }), T(-14, 10, { opacity: 1, offset: 0.8 }), { transform: "none", opacity: 1 }], 1500, 500, 90), bend(s, ".ma", 6, 420, 700), bend(s, ".mb", 14, 420, 700), bend(s, ".mc", 6, 420, 740), bend(s, ".md", 14, 420, 740), A(s, ".m", Array.from({ length: 15 }, (_, i) => T(i % 2 ? 3.5 : -3.5, 0)).concat([N]), 1200, 1150), 2400),
   },
   try: {

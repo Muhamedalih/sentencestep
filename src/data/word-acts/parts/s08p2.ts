@@ -1,6 +1,6 @@
 /* Stage 8, part 2: people and what is between them */
 import { A, at, B, bend, C, ci, clip, DROP, el, FROM, G, g, HAIR, IO, K, ln, M, man, N, P, p, POP, R, rc, RISE, RO, S, SC, SHAKE, SHOW, SKIN, T, TN, tx, W, walk, WIPE, type Pic } from "../kit";
-import { arrow, baby, backOf, badge, bust, car, chair, cross, cup, drop, envelope, fence, gem, glint, gown, heart, house, leaf, lock, palm, parasol, pin, pot, sandwich, shakeHands, span, store } from "../props";
+import { arrow, baby, backOf, badge, bust, car, chair, clothes, cross, cup, drop, envelope, fence, gem, glint, gown, heart, house, leaf, lock, palm, parasol, pin, pot, sandwich, shakeHands, span, store } from "../props";
 
 const rings = (x: number, y: number, s = 1) => at(x, y, `<circle cx="-17" cy="0" r="27" fill="none" stroke="${W[0]}" stroke-width="9"/><circle cx="17" cy="0" r="27" fill="none" stroke="${C[2]}" stroke-width="9"/><path d="M-1 -21.500A27 27 0 0 1 9.500 4" fill="none" stroke="${W[0]}" stroke-width="9"/>`, s);
 /** Wedding clothes on the standing groom. */
@@ -88,7 +88,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".c", FROM(0, 20), 460, 60, 100), A(s, ".cf", FROM(0, -30), 700, 450), A(s, ".a", FROM(-30, 0), 520, 700), A(s, ".b", FROM(30, 0), 520, 700), A(s, ".ah", [N, T(0, 5), T(0, 5), N], 900, 1250), A(s, ".bh", [N, T(0, 5), T(0, 5), N], 900, 1250), 2200),
   },
   kiss: {
-    svg: () => at(246, 372, chair(W[1], W[2]), 1.0) + g("ga", at(238, 446, man({ k: "a", cut: "bun", hair: 2, top: P[1], legs: P[1], legs2: "#A9635F", a: [34, 60], c: [30, 66], l: [88, -88], n: [84, -84] }), 1.04)) + g("kd", at(190, 372, man({ k: "b", cut: "short", hair: 0, top: B[1], child: true, a: [74, 10], c: [60, 20], lean: 9, head: -4 }), 0.72)) + g("ht", at(252, 78, heart(24)) + at(292, 46, heart(15))),
+    svg: () => at(-57, 0, at(246, 372, chair(W[1], W[2]), 1.0) + g("ga", at(238, 446, man({ k: "a", cut: "bun", hair: 2, top: P[1], legs: P[1], legs2: "#A9635F", a: [34, 60], c: [30, 66], l: [88, -88], n: [84, -84] }), 1.04)) + g("kd", at(190, 372, man({ k: "b", cut: "short", hair: 0, top: B[1], child: true, a: [74, 10], c: [60, 20], lean: 9, head: -4 }), 0.72)) + g("ht", at(252, 78, heart(24)) + at(292, 46, heart(15)))),
     play: (s) => (A(s, ".ga", SHOW, 300, 60), walk(s, "b", -110, 900, 60, 5), A(s, ".kd", [N, T(-16, 0), T(-16, 0), T(3, 0), N], 1100, 500, 0, IO), A(s, ".ht", [T(0, 50, { opacity: 0 }), { transform: "none", opacity: 1 }], 560, 1350), 1950),
   },
   surprise: {

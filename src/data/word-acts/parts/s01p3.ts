@@ -1,5 +1,5 @@
 /* Stage 1, part 3: words that describe */
-import { A, B, C, DRAW, DROP, FROM, G, IO, K, M, N, NO, P, POP, R, RISE, RO, S, SC, SHOW, T, TN, W, WIPE, at, bend, ci, clip, el, g, ln, man, p, rc, tx, walk, type Pic } from "../kit";
+import { A, at, B, bend, C, ci, clip, DRAW, DROP, el, FROM, G, g, IO, K, ln, M, man, N, NO, P, p, POP, R, rc, RISE, RO, S, SC, SHOW, T, TN, tx, W, walk, WIPE, type Pic } from "../kit";
 import { arrow, balloon, bubble, bus, clock, cloud, cross, drop, flag, glass, glint, hill, milk, page, paper, phone, profile, shirt, star, sun, thumb, tick, win } from "../props";
 
 const elephant = (a: string = M[1], b: string = M[2]) =>
@@ -10,7 +10,7 @@ const kid = (o: Parameters<typeof man>[0], s = 0.62) => `<g transform="scale(${s
 
 export const PICS: Record<string, Pic> = {
   good: {
-    svg: () => g("th", at(222, 214, thumb(), 1.7)),
+    svg: () => at(51, 0, g("th", at(222, 214, thumb(), 1.7))),
     play: (s) => (A(s, ".th", [`translate(-60px,130px) rotate(-38deg)`, `translate(0,-16px) rotate(7deg)`, "none"].map((transform, i) => ({ transform, opacity: i ? 1 : 0 })), 640, 100, 0, "ease-out"), A(s, ".th", [N, RO(-5), N, RO(-5), N], 900, 850), 1850),
   },
   bad: {

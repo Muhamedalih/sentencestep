@@ -24,7 +24,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".lg", SHOW, 340, 60), A(s, ".m2", SHOW, 340, 400), A(s, ".mu", SHOW, 340, 550), A(s, ".mu", [N, SC(1.16, 1.02), N, SC(1.1, 1.01), N].map((k) => ({ ...k, transformOrigin: "50% 50%" })), 900, 850), A(s, ".bt", [{ opacity: 0 }, { opacity: 1 }, { opacity: 0.2 }, { opacity: 1 }], 800, 950), A(s, ".ou", POP, 380, 1400), 1850),
   },
   breath: {
-    svg: () => clip("M0 -20H400V372H0z", g("a", at(168, 516, man({ f: true, k: "a", cut: "short", hair: 0, top: B[1], a: [-14, 8], c: [-14, 8] }), 1.66))) + g("lg", at(168, 240, lungs("#E3A59C", P[0]), 1.0)) + g("ai", `<path d="M388 50C350 30 330 80 290 62S236 70 214 88" fill="none" stroke="${S[1]}" stroke-width="11" stroke-linecap="round"/><path d="M392 104C360 90 340 126 306 112S256 108 236 108" fill="none" stroke="${S[1]}" stroke-width="9" stroke-linecap="round"/>` + p("M218 68L194 98L230 102z", S[1])),
+    svg: () => at(-49, 0, clip("M0 -20H400V372H0z", g("a", at(168, 516, man({ f: true, k: "a", cut: "short", hair: 0, top: B[1], a: [-14, 8], c: [-14, 8] }), 1.66))) + g("lg", at(168, 240, lungs("#E3A59C", P[0]), 1.0)) + g("ai", `<path d="M388 50C350 30 330 80 290 62S236 70 214 88" fill="none" stroke="${S[1]}" stroke-width="11" stroke-linecap="round"/><path d="M392 104C360 90 340 126 306 112S256 108 236 108" fill="none" stroke="${S[1]}" stroke-width="9" stroke-linecap="round"/>` + p("M218 68L194 98L230 102z", S[1]))),
     play: (s) => (A(s, ".a", SHOW, 340, 60), A(s, ".lg", SHOW, 340, 350), A(s, ".ai", WIPE("r"), 900, 500, 0, IO), A(s, ".lu", [SC(0.86, 0.9), SC(1.16, 1.1), SC(1.16, 1.1), N].map((k) => ({ ...k, transformOrigin: "50% 20%" })), 1500, 500, 0, IO), A(s, ".a", [N, T(0, -7), T(0, -7), N], 1500, 500, 0, IO), 2050),
   },
   cancer: {

@@ -1,6 +1,6 @@
 /* Stage 2, part 4: colours, the week, the year, places and first words */
 import { A, at, B, bend, C, ci, clip, DROP, el, FROM, G, g, HAIR, IO, K, ln, M, man, N, P, p, POP, R, rc, RISE, RO, S, SC, SHOW, SKIN, T, TN, tx, W, walk, WIPE, type Pic } from "../kit";
-import { armchair, arrow, bubble, bust, car, cat, clock, coat, flag, flake, flower, glass, hill, house, moon, openBook, pine, sun, tree, words } from "../props";
+import { armchair, arrow, bubble, bust, car, cat, clock, coat, flag, flake, flower, glass, hill, house, moon, openBook, pine, sun, tree, week, words } from "../props";
 
 const DAYS = "SMTWTFS";
 /** The week in a row, one day of it raised, and what happens on that day above it. */
@@ -95,7 +95,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".m", FROM(0, 40), 420, 60), bend(s, ".ma", [7, 22], 480, 450), bend(s, ".mb", [-5, -124], 480, 450), bend(s, ".mc", [-7, 22], 10, 0), bend(s, ".md", [5, 124], 480, 450), A(s, ".bb", POP, 440, 950), A(s, ".mh", [N, RO(8), RO(8), N], 900, 1300), 2250),
   },
   hello: {
-    svg: () => at(142, 372, man({ f: true, top: B[1], a: [-138, -24], c: [-10, 8] }), 1.12) + g("bb", at(310, 92, bubble(130, 78, tx(0, 15, "Hi!", K, 44)))),
+    svg: () => at(-45, 0, at(142, 372, man({ f: true, top: B[1], a: [-138, -24], c: [-10, 8] }), 1.12) + g("bb", at(310, 92, bubble(130, 78, tx(0, 15, "Hi!", K, 44))))),
     play: (s) => (A(s, ".m", FROM(0, 40), 420, 60), bend(s, ".ma", [-7, 138], 420, 420), bend(s, ".mb", [-5, 50, -4, 50, -4, 24], 1400, 700), A(s, ".bb", POP, 440, 900), 2200),
   },
   let: {

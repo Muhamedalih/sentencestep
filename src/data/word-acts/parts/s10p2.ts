@@ -6,7 +6,7 @@ const head = (x: number, y: number, i: number, s = 0.5) => at(x, y, bust({ cut: 
 
 export const PICS: Record<string, Pic> = {
   issue: {
-    svg: () => g("e", at(150, 214, globe(118))) + g("th", at(318, 366, thermo(0.86, R[0], 250), 1.15)) + g("w", at(236, 88, warn(50))),
+    svg: () => at(-71, 0, g("e", at(150, 214, globe(118))) + g("th", at(318, 366, thermo(0.86, R[0], 250), 1.15)) + g("w", at(236, 88, warn(50)))),
     play: (s) => (A(s, ".e", POP, 440, 60), A(s, ".th", SHOW, 300, 350), A(s, ".lv", [SC(1, 0.25), N].map((k) => ({ ...k, transformOrigin: "50% 100%" })), 1000, 500, 0, IO), A(s, ".w", POP, 440, 1250), A(s, ".e", [N, RO(-3), RO(3), N], 500, 1500), 2000),
   },
   policy: {

@@ -54,7 +54,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".a", SHOW, 380, 60), A(s, ".br", POP, 480, 500), A(s, ".br", [N, SC(1.07), N, SC(1.07), N], 900, 1000), A(s, ".mo", POP, 380, 900), A(s, ".ht", POP, 380, 1300), 1950),
   },
   emotional: {
-    svg: () => g("a", at(168, 372, man({ k: "a", cut: "long", hair: 0, top: R[0], a: [84, 30], c: [70, 44], lean: 7, head: 14 }), 1.0)) + g("b", at(236, 372, man({ k: "b", cut: "short", hair: 1, top: B[1], a: [70, 40], c: [84, 24], lean: 7, head: 14 }), 1.04, -1.04)) + g("cs", at(334, 372, suitcase(W[1], W[2]), 0.86)) + g("dp", at(172, 126, drop(9)) + at(232, 124, drop(9)) + at(164, 164, drop(7)) + at(242, 160, drop(7))) + g("ht", at(200, 34, heart(24))),
+    svg: () => at(-48, 0, g("a", at(168, 372, man({ k: "a", cut: "long", hair: 0, top: R[0], a: [84, 30], c: [70, 44], lean: 7, head: 14 }), 1.0)) + g("b", at(236, 372, man({ k: "b", cut: "short", hair: 1, top: B[1], a: [70, 40], c: [84, 24], lean: 7, head: 14 }), 1.04, -1.04)) + g("cs", at(334, 372, suitcase(W[1], W[2]), 0.86)) + g("dp", at(172, 126, drop(9)) + at(232, 124, drop(9)) + at(164, 164, drop(7)) + at(242, 160, drop(7))) + g("ht", at(200, 34, heart(24)))),
     play: (s) => (A(s, ".cs", SHOW, 280, 60), A(s, ".a", FROM(-60, 0), 560, 60), A(s, ".b", FROM(60, 0), 560, 60), bend(s, ".aa", [20, 60, 84], 600, 350), bend(s, ".ba", [20, 60, 70], 600, 350), A(s, ".dp", [T(0, -18, { opacity: 0 }), T(0, 0, { opacity: 1 }), T(0, 12, { opacity: 0.3 }), { transform: "none", opacity: 1 }], 900, 950), A(s, ".ht", POP, 380, 1450), 1950),
   },
   positive: {
@@ -82,7 +82,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".rr .dr", DRAW, 1300, 60, 0, IO), A(s, ".no", POP, 420, 1200), A(s, ".tk .dr", DRAW, 360, 1450), 1900),
   },
   independent: {
-    svg: () => g("wl", ln("M318 0V62", M[2], 6) + p("M264 96C264 52 372 52 372 96z", R[0]) + at(318, 122, bulb(24))) + g("la", ln("M150 372L212 122M262 372L224 122M164 316H254M176 266H246M188 216H240", W[1], 11) + rc(192, 114, 52, 12, W[2], 3)) + g("a", at(214, 316, man({ k: "a", cut: "bun", hair: 0, top: G[1], a: [146, -6], c: [124, 0], l: [12, 0], n: [-8, 0], head: -14 }), 0.92)) + g("gl", at(318, 126, rays(38, 16, 7, "#F3C9A8", 7, 90, 270))),
+    svg: () => at(-61, 0, g("wl", ln("M318 0V62", M[2], 6) + p("M264 96C264 52 372 52 372 96z", R[0]) + at(318, 122, bulb(24))) + g("la", ln("M150 372L212 122M262 372L224 122M164 316H254M176 266H246M188 216H240", W[1], 11) + rc(192, 114, 52, 12, W[2], 3)) + g("a", at(214, 316, man({ k: "a", cut: "bun", hair: 0, top: G[1], a: [146, -6], c: [124, 0], l: [12, 0], n: [-8, 0], head: -14 }), 0.92)) + g("gl", at(318, 126, rays(38, 16, 7, "#F3C9A8", 7, 90, 270)))),
     play: (s) => (A(s, ".wl", SHOW, 280, 60), A(s, ".la", FROM(-40, 0), 380, 60), A(s, ".a", [T(-14, 60, { opacity: 0 }), T(-14, 56, { opacity: 1 }), T(-7, 28), T(-7, 28), N], 900, 400, 0, IO), bend(s, ".aa", [60, 60, 146], 800, 700), bend(s, ".ac", [40, 40, 124], 800, 700), A(s, ".on", [{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], 1400, 100), A(s, ".gl", POP, 400, 1500), 1950),
   },
   likely: {

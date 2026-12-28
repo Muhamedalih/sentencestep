@@ -68,7 +68,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".su", POP, 360, 60), A(s, ".dw", [N, { transform: "scaleX(.24)" }].map((k) => ({ ...k, transformOrigin: "0 50%" })), 360, 250), walk(s, "a", -110, 800, 500, 5, 1), walk(s, "b", 60, 700, 400, 4, 1), A(s, ".fb", [T(-50, 60, { opacity: 0 }), T(-40, 40, { opacity: 1, offset: 0.2 }), T(0, -30, { offset: 0.5 }), T(34, 20, { offset: 0.75 }), N], 1100, 1100, 0, IO), 2250),
   },
   abroad: {
-    svg: () => g("gl", at(200, 228, globe(140))) + g("a", at(286, 226, pin(0.5, B[1], B[2]))) + g("b", at(122, 168, pin(0.62))) + g("pa", `<path d="M286 222C290 60 150 30 122 160" fill="none" stroke="${TN}" stroke-width="9" stroke-dasharray="3 17" stroke-linecap="round"/>`) + g("pl", at(208, 74, plane(), 0.66, -0.66, 8)) + g("cp", at(52, 78, gradCap(), 0.62)),
+    svg: () => at(52, 0, g("gl", at(200, 228, globe(140))) + g("a", at(286, 226, pin(0.5, B[1], B[2]))) + g("b", at(122, 168, pin(0.62))) + g("pa", `<path d="M286 222C290 60 150 30 122 160" fill="none" stroke="${TN}" stroke-width="9" stroke-dasharray="3 17" stroke-linecap="round"/>`) + g("pl", at(208, 74, plane(), 0.66, -0.66, 8)) + g("cp", at(52, 78, gradCap(), 0.62))),
     play: (s) => (A(s, ".gl", POP, 480, 60), A(s, ".a", DROP(40), 380, 450), A(s, ".pa", WIPE("r"), 1000, 750, 0, "linear"), A(s, ".pl", [T(84, 110, { opacity: 0 }), T(74, 60, { opacity: 1, offset: 0.2 }), T(40, 8, { offset: 0.6 }), N], 1000, 750, 0, "linear"), A(s, ".b", DROP(40), 380, 1500), A(s, ".cp", POP, 380, 1700), 2150),
   },
   upstairs: {

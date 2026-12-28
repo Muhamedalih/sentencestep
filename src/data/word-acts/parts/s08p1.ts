@@ -90,7 +90,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".a", SHOW, 280, 60), A(s, ".ar", [SC(1, 0, { opacity: 0 }), { transform: "none", opacity: 1 }].map((k) => ({ ...k, transformOrigin: "50% 0" })), 800, 450, 0, IO), A(s, ".no", POP, 440, 1250), 1750),
   },
   height: {
-    svg: () => g("rl", at(286, 372, ruler(330), 1.0)) + g("a", at(150, 372, man({ f: true, k: "a", cut: "short", hair: 0, top: B[1], a: [-9, -5], c: [-9, -5] }), 1.04)) + g("br", rc(104, 62, 204, 11, R[0], 4)) + g("no", at(326, 78, rc(-12, -28, 86, 42, R[0], 7) + tx(31, 3, "1.70", "#FFFAF2", 30))),
+    svg: () => at(-44, 0, g("rl", at(286, 372, ruler(330), 1.0)) + g("a", at(150, 372, man({ f: true, k: "a", cut: "short", hair: 0, top: B[1], a: [-9, -5], c: [-9, -5] }), 1.04)) + g("br", rc(104, 62, 204, 11, R[0], 4)) + g("no", at(326, 78, rc(-12, -28, 86, 42, R[0], 7) + tx(31, 3, "1.70", "#FFFAF2", 30)))),
     play: (s) => (A(s, ".rl", RISE, 480, 60), A(s, ".a", FROM(-40, 0), 420, 300), A(s, ".br", [T(0, -50, { opacity: 0 }), T(0, 6, { opacity: 1 }), { transform: "none", opacity: 1 }], 520, 800), A(s, ".no", POP, 420, 1300), 1800),
   },
   length: {

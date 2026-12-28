@@ -75,7 +75,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".rd", WIPE("b"), 1000, 60, 0, "linear"), A(s, ".km", SHOW, 320, 800), A(s, ".vw", [SC(0.4, 0.4, { opacity: 0 }), { transform: "none", opacity: 1 }].map((k) => ({ ...k, transformOrigin: "0% 80%" })), 520, 1050), A(s, ".ht", POP, 420, 1550), 2020),
   },
   pointless: {
-    svg: () => g("a", at(94, 372, man({ k: "a", cut: "short", hair: 0, top: R[0], a: [84, 34], c: [70, 50], lean: 5 }), 1.0)) + g("wl", at(306, 372, bricks(4, 12, 36, 27), 1)) + g("b0", rc(146, 66, 80, 60, C[0], 16) + p("M158 116L136 134L176 122z", C[0]) + ln("M162 88H210M162 106H194", C[2], 6)) + g("wv", ln("M222 156C190 160 178 184 186 212", TN, 9) + p("M170 206L190 232L204 202z", TN)),
+    svg: () => at(-57, 0, g("a", at(94, 372, man({ k: "a", cut: "short", hair: 0, top: R[0], a: [84, 34], c: [70, 50], lean: 5 }), 1.0)) + g("wl", at(306, 372, bricks(4, 12, 36, 27), 1)) + g("b0", rc(146, 66, 80, 60, C[0], 16) + p("M158 116L136 134L176 122z", C[0]) + ln("M162 88H210M162 106H194", C[2], 6)) + g("wv", ln("M222 156C190 160 178 184 186 212", TN, 9) + p("M170 206L190 232L204 202z", TN))),
     play: (s) => (A(s, ".wl", SHOW, 340, 60), A(s, ".a", SHOW, 340, 60), A(s, ".wv", WIPE("t"), 420, 1500), A(s, ".b0", [T(-30, 30, { opacity: 0 }), T(0, 0, { opacity: 1 }), T(4, 0), T(-34, 40), T(0, 0)], 1300, 600, 0, IO), bend(s, ".aa", [60, 84, 64, 84], 1100, 500), 1980),
   },
   beneficial: {
