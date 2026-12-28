@@ -7,66 +7,66 @@ import { LATE_MOVES } from "./moves-late";
  * gets one of a few calm moves.
  */
 const BY_MOVE: Partial<Record<MoveName, string>> = {
-  go: "go car start turn buy back news street road bus train drive walk send push throw follow enter river video trip continue manage weekly truck ship bike distance length shift lead quit quickly process step abroad release domestic pass cross direct",
-  come: "come front station bring arrive return pull class customer waiter guest invite future event country serve provide relative stranger client hire apply colleague finally instead join source obtain gather eventually",
-  run: "run play late team foot finish fast war avoid fight rush hurry",
-  rise: "child young house morning son daughter adult boss top hope city company price full proud climb build hill mountain star history university building elevator apartment government power leader improve increase level culture religion develop rise raise appear grow internet hundred million height average double salary success promote product clinic career marriage create value progress upstairs concert achieve establish emerge growth income budget contribute collect cake highly easily",
-  grow: "big great parent body expensive large tree flower knowledge education garden size nation community society experience lot amount decade become rich thousand birth born wedding nature stage population economy major wide",
+  go: "go car start turn buy back news street road bus train drive walk send push throw follow enter river video trip continue manage weekly truck ship bike distance length shift lead quit quickly process step abroad release domestic pass cross direct dad tour",
+  come: "come front station bring arrive return pull class customer waiter guest invite future event country serve provide relative stranger client hire apply colleague finally instead join source obtain gather eventually guy visitor greet",
+  run: "run play late team foot finish fast war avoid fight rush hurry hero",
+  rise: "child young house morning son daughter adult boss top hope city company price full proud climb build hill mountain star history university building elevator apartment government power leader improve increase level culture religion develop rise raise appear grow internet hundred million height average double salary success promote product clinic career marriage create value progress upstairs concert achieve establish emerge growth income budget contribute collect cake highly easily engineer winner camp ceremony award rescue",
+  grow: "big great parent body expensive large tree flower knowledge education garden size nation community society experience lot amount decade become rich thousand birth born wedding nature stage population economy major wide pride praise",
   shrink:
-    "small little hungry cheap short past disappear poor diet quarter single minor limit tiny",
+    "small little hungry cheap short past disappear poor diet quarter single minor limit tiny complaint",
   stairs:
-    "high life month year often age Sunday Monday Tuesday Thursday Friday plan project job office stand college stairs require tower effort series basic twice",
-  jump: "take want happy birthday easy laugh pick jump joke win succeed vacation strong surprise goal exercise immediately sport react sudden surprising escape",
+    "high life month year often age Sunday Monday Tuesday Thursday Friday plan project job office stand college stairs require tower effort series basic twice farmer adventure",
+  jump: "take want happy birthday easy laugh pick jump joke win succeed vacation strong surprise goal exercise immediately sport react sudden surprising escape shock scare fantastic",
   bounce:
-    "try eat boy kid town smile nice funny excited skill gift shirt weekend chance type club gym popular button tool couple count fit player celebrate positive encourage fun toy kick",
-  wave: "water listen hello show hand hair sea beach fish peace sound flag boat breathe crowd dance festival freedom climate perform act reflect international national physical surface rope string",
+    "try eat boy kid town smile nice funny excited skill gift shirt weekend chance type club gym popular button tool couple count fit player celebrate positive encourage fun toy kick fan comedy celebration joy advertisement",
+  wave: "water listen hello show hand hair sea beach fish peace sound flag boat breathe crowd dance festival freedom climate perform act reflect international national physical surface rope string teenager musician entertainment",
   shake:
-    "feel need bad wash hate winter never question hard hurt cold problem cry loud dangerous nervous fear break warn argue noise owner brave screen fever interview deal suddenly party crisis shake impossible",
-  hit: "stop important wrong reason happen hit touch mistake cut sale discount law crime decision matter machine kill enemy blame injury judge ball occur force knock destroy stone",
+    "feel need bad wash hate winter never question hard hurt cold problem cry loud dangerous nervous fear break warn argue noise owner brave screen fever interview deal suddenly party crisis shake impossible soldier frighten crash",
+  hit: "stop important wrong reason happen hit touch mistake cut sale discount law crime decision matter machine kill enemy blame injury judge ball occur force knock destroy stone bother disturb",
   heavy:
-    "able man stay pain worker heavy carry teach desk blanket army power century engine weak factory weigh weight funeral slowly negative tax load drag thick metal pile",
-  drop: "get put money food bag sleep place receive sit bill drop rain ground snow cash roof floor bathroom sink shelf rent appointment prison court lose reduce fail result delete attack edge dozen dollar extra blood rest downstairs record decline significant lie bottom",
+    "able man stay pain worker heavy carry teach desk blanket army power century engine weak factory weigh weight funeral slowly negative tax load drag thick metal pile battle competition",
+  drop: "get put money food bag sleep place receive sit bill drop rain ground snow cash roof floor bathroom sink shelf rent appointment prison court lose reduce fail result delete attack edge dozen dollar extra blood rest downstairs record decline significant lie bottom king prize",
   float:
-    "free holiday baby wish travel calm air bird island paper dress wonder expect plane bridge favorite retire space environment emotional cloud smoke dust",
-  spin: "world key hour again season change earth science coin language period during system direction technology industry invent produce mix film global efficient complex circle clock",
-  lean: "help bed away left arm trouble suggest apologize advice case useful trust duty anyway therefore attitude flat spread",
+    "free holiday baby wish travel calm air bird island paper dress wonder expect plane bridge favorite retire space environment emotional cloud smoke dust scientist dream",
+  spin: "world key hour again season change earth science coin language period during system direction technology industry invent produce mix film global efficient complex circle clock expert",
+  lean: "help bed away left arm trouble suggest apologize advice case useful trust duty anyway therefore attitude flat spread drama",
   swing:
-    "door decide earn park mood luck lucky wind note clothes towel yard risk vote sign cinema perhaps depend despite control approach likely confusing loose chain hopefully",
-  open: "open book room window lunch box story mouth beautiful page menu fridge gate wallet accept allow map file program theater private wake article magazine newspaper feature hole",
+    "door decide earn park mood luck lucky wind note clothes towel yard risk vote sign cinema perhaps depend despite control approach likely confusing loose chain hopefully doubt suppose",
+  open: "open book room window lunch box story mouth beautiful page menu fridge gate wallet accept allow map file program theater private wake article magazine newspaper feature hole actor magic",
   close:
-    "close soon safe cover refuse secret password protect hug marry contain involve ensure personal shut lock pack",
-  part: "different part market side library deny border area divide half piece separate independent department thin",
-  meet: "friend family same people pay meet group brother sister neighbor husband wife meeting hold catch glad introduce member tradition connect support partner pair together kiss belong audience besides social committee mostly row",
-  far: "leave long way after airport far email reach miss field describe shoe until imagine region museum outside remove foreign rarely",
+    "close soon safe cover refuse secret password protect hug marry contain involve ensure personal shut lock pack trap",
+  part: "different part market side library deny border area divide half piece separate independent department thin confuse",
+  meet: "friend family same people pay meet group brother sister neighbor husband wife meeting hold catch glad introduce member tradition connect support partner pair together kiss belong audience besides social committee mostly row wonderful",
+  far: "leave long way after airport far email reach miss field describe shoe until imagine region museum outside remove foreign rarely debate",
   tight:
-    "keep near slow afraid promise attention remain patient neck nearby position almost similar appropriate suitable prevent responsible obvious tight",
-  fade: "forget old night die empty alone sky cancel ancient hide affect shadow",
+    "keep near slow afraid promise attention remain patient neck nearby position almost similar appropriate suitable prevent responsible obvious tight upset",
+  fade: "forget old night die empty alone sky cancel ancient hide affect shadow inform",
   appear:
-    "know think find remember thing new girl idea fact whole surprised example receipt photo oven pocket cash realize present recent notice percent skin model discover character theory exist planet identify indicate picture item",
+    "know think find remember thing new girl idea fact whole surprised example receipt photo oven pocket cash realize present recent notice percent skin model discover character theory exist planet identify indicate picture item officer description incident announce",
   focus:
-    "see look understand moment today real eye face choose cat dog information subject text recognize purpose interest camera center pill task tooth nose exactly examine research detail observe evidence focus particular determine select specific clearly carefully",
+    "see look understand moment today real eye face choose cat dog information subject text recognize purpose interest camera center pill task tooth nose exactly examine research detail observe evidence focus particular determine select specific clearly carefully reporter specialist refer murder",
   blink:
-    "ready phone light police sometimes hospital computer mirror glass guess situation battery electricity famous seem probably aware pretend smart",
-  tone: "give tell mean name right good like white black red green blue head quiet dark angry main clear practice color type citizen state natural fill common app modern condition various shape dirty cool bottle dish",
-  warm: "home mother father day cook breakfast dinner summer kitchen love restaurant warm hot visit kind care sun fire enjoy coat lamp bedroom memory mind energy perfect farm own human art painting quality essential interesting familiar general effective burn fresh sweet comfortable gentle bright",
+    "ready phone light police sometimes hospital computer mirror glass guess situation battery electricity famous seem probably aware pretend smart topic survive",
+  tone: "give tell mean name right good like white black red green blue head quiet dark angry main clear practice color type citizen state natural fill common app modern condition various shape dirty cool bottle dish impress occasion expression tone",
+  warm: "home mother father day cook breakfast dinner summer kitchen love restaurant warm hot visit kind care sun fire enjoy coat lamp bedroom memory mind energy perfect farm own human art painting quality essential interesting familiar general effective burn fresh sweet comfortable gentle bright mom pleasure happiness express lovely",
   write:
-    "make use write learn read clean teacher student date still word letter report list check fix lesson homework test pen sentence schedule line point post data address employee design title policy issue original",
+    "make use write learn read clean teacher student date still word letter report list check fix lesson homework test pen sentence schedule line point post data address employee design title policy issue original writer lawyer artist survey",
   first:
-    "ask early before begin wall daily local village include bone responsibility factor simply",
-  last: "last yesterday end ago course delay later final complete conclude completely nearly",
-  swap: "next move week sell tomorrow corner card worry weather mention order reply effect form usual choice prefer borrow lend spend game adapt totally",
-  talk: "say call talk speak hear answer message explain busy discuss conversation chat whisper president truth polite honest ear cough actually author sing opinion claim campaign political",
+    "ask early before begin wall daily local village include bone responsibility factor simply politician contest",
+  last: "last yesterday end ago course delay later final complete conclude completely nearly excellent",
+  swap: "next move week sell tomorrow corner card worry weather mention order reply effect form usual choice prefer borrow lend spend game adapt totally propose",
+  talk: "say call talk speak hear answer message explain busy discuss conversation chat whisper president truth polite honest ear cough actually author sing opinion claim campaign political secretary speech discussion response request",
   pulse:
-    "time live minute now heart always wait health number special worried feeling shout voice while charge healthy nurse service benefit especially song music mental constant impressive powerful truly seriously currently",
-  nod: "work sure person school woman already please let doctor agree true believe manager possible simple thank sorry study admit seller rule consider correct available offer respect staff treat certainly indeed behave prove official legal professional represent assume behavior election institution organization agency definitely absolutely handle generally",
-  tip: "drink cup coffee tea careful fall wear sofa prepare add medicine maybe unlikely bowl",
+    "time live minute now heart always wait health number special worried feeling shout voice while charge healthy nurse service benefit especially song music mental constant impressive powerful truly seriously currently appreciate contact danger victim",
+  nod: "work sure person school woman already please let doctor agree true believe manager possible simple thank sorry study admit seller rule consider correct available offer respect staff treat certainly indeed behave prove official legal professional represent assume behavior election institution organization agency definitely absolutely handle generally lady suggestion explanation",
+  tip: "drink cup coffee tea careful fall wear sofa prepare add medicine maybe unlikely bowl silly",
   balance:
-    "table chair middle Wednesday shop business cost bank account animal watch plate compare normal total measure relationship match advantage otherwise fair equal reasonable maintain fairly slightly",
-  sink: "Saturday hotel tired sick sad bored necessary illness stomach temporary lazy unfortunately",
-  flip: "strange repeat ticket organize solve since search save share trade contract method role episode view aspect properly",
-  rough: "complain cause rude serious waste permanent ugly wild wood extremely",
-  down: "depth death dig bend pour",
-  back: "heal recover forgive respond replace previous relax opposite recently",
+    "table chair middle Wednesday shop business cost bank account animal watch plate compare normal total measure relationship match advantage otherwise fair equal reasonable maintain fairly slightly statement",
+  sink: "Saturday hotel tired sick sad bored necessary illness stomach temporary lazy unfortunately awful disaster",
+  flip: "strange repeat ticket organize solve since search save share trade contract method role episode view aspect properly crazy trick",
+  rough: "complain cause rude serious waste permanent ugly wild wood extremely scream terrible",
+  down: "depth death dig bend pour criticize",
+  back: "heal recover forgive respond replace previous relax opposite recently regret",
 };
 
 export const WORD_MOVES: ReadonlyMap<string, MoveName> = new Map(
