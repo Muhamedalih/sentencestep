@@ -21,11 +21,11 @@ const NOW_ROOM_FIRST = 58;
 const PART_MIN = 416;
 
 export interface DeskPartShape {
-  /** Places, grammar stops and topics standing on the part. */
+  /** Everything standing on the part. */
   items: number;
   /** The place the learner is at, when it is one of them. */
   now: number | null;
-  /** The last one is a topic: its name goes beside it, since the road leaves under it. */
+  /** The last one has a name (a topic, a stop, an exam): it goes beside it, since the road leaves under it. */
   topicLast: boolean;
 }
 

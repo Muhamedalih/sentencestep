@@ -1,0 +1,74 @@
+import type { CoreStage } from "@/lib/core-1000/model";
+import type { RoadPlace } from "@/lib/core-1000/one-road";
+import { checkAfter, checkKey, type CheckResult, type RoadCheck } from "@/lib/words-final/places";
+import type { FinalDay } from "@/lib/words-final/types";
+
+/**
+ * A review stop or a stage's exam as the words road draws it (permission wordsFinal). It opens when the
+ * lessons before it are learned, waits in its place for as long as the learner likes, and never closes the
+ * road behind it. Pure and client-safe.
+ */
+export interface PartCheck {
+  check: RoadCheck;
+  key: string;
+  /** "skip": the part was counted by a test, so none of its words are the review's yet. */
+  state: "done" | "ready" | "off" | "skip" | "lock";
+  /** The lesson it opens after, by the number the road draws on it. */
+  after: number;
+  /** Words it asks, once it is open. */
+  asks: number;
+  result: CheckResult | null;
+  /** Of a stage: its words that stayed with the learner, of all its words. */
+  kept: number;
+  of: number;
+  /** The learner chose «later»: it is not offered again by itself. */
+  later: boolean;
+}
+
+export function partCheck({
+  stage,
+  part,
+  places,
+  day,
+  later,
+}: {
+  stage: CoreStage;
+  part: number;
+  places: readonly RoadPlace[];
+  /** Null until the day is read: what waits is then not known yet. */
+  day: FinalDay | null;
+  later: ReadonlySet<string>;
+}): PartCheck | null {
+  const check = checkAfter(stage, part);
+  const last = places.at(-1);
+  if (!check || !last) return null;
+  const key = checkKey(check);
+  const result = day?.checks[key] ?? null;
+  const asks = day?.asks[key] ?? 0;
+  const reached = places.every((place) => place.fresh.length === 0);
+  const state = result
+    ? "done"
+    : last.locked
+      ? "lock"
+      : !reached
+        ? "off"
+        : asks > 0
+          ? "ready"
+          : places.every((place) => place.state === "skip")
+            ? "skip"
+            : "off";
+  return {
+    check,
+    key,
+    state,
+    after: last.set.n,
+    asks,
+    result,
+    kept: day?.stages[stage.n] ?? 0,
+    of: stage.words.length,
+    later: later.has(key),
+  };
+}
+
+/** About how long a stop or an exam takes: four words a minute. */
+export const checkMinutes = ({ asks }: PartCheck) => Math.max(2, Math.round(asks / 4));

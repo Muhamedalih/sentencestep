@@ -72,6 +72,7 @@ export function StageTop({
   href,
   leave,
   segments,
+  weights,
   count,
   onBack = null,
   onForward = null,
@@ -82,6 +83,8 @@ export function StageTop({
   href: string;
   leave: string;
   segments: readonly number[];
+  /** How long each segment is beside the others; all the same without it. */
+  weights?: readonly number[];
   count?: string;
   onBack?: (() => void) | null;
   onForward?: (() => void) | null;
@@ -94,9 +97,13 @@ export function StageTop({
       <Link href={href} className={css.leave} aria-label={leave}>
         <X strokeWidth={2.1} aria-hidden="true" />
       </Link>
-      <div className={css.segments} aria-hidden="true">
+      <div
+        className={css.segments}
+        data-thin={segments.length > 8 ? "" : undefined}
+        aria-hidden="true"
+      >
         {segments.map((share, index) => (
-          <i key={index}>
+          <i key={index} style={weights && { flexGrow: weights[index] }}>
             <u style={{ transform: `scaleX(${share})` }} />
           </i>
         ))}

@@ -450,7 +450,7 @@ export function JumpDialog({
               target={over}
               answered={answered}
               total={jump.questions.length}
-              returns={signedIn && rollouts.wordsReview}
+              returns={signedIn && (rollouts.wordsReview || rollouts.wordsFinal)}
               canStudy={canStudy}
               onGo={() => onClose(passed)}
               onLesson={onLesson}

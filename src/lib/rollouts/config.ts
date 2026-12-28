@@ -267,6 +267,13 @@ export function withRolloutDependencies(
       access.core1000 &&
       access.wordBank &&
       access.todaySession,
+    wordsFinal:
+      access.wordsFinal &&
+      phoneVisual &&
+      wordsDesk &&
+      access.wordActs &&
+      access.wordBank &&
+      access.todaySession,
   };
 }
 

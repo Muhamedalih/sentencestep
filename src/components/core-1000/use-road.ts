@@ -20,6 +20,7 @@ import {
 import { isLastOfLevel } from "@/lib/road-jump/place";
 import type { MapWordStops } from "@/lib/word-stops/load";
 import { readLocalStops, stopKey, type LocalStops } from "@/lib/word-stops/local";
+import type { PartCheck } from "@/lib/words-final/road";
 import type { WordGroupSummary } from "@/types/word-lists";
 
 import { useFreeStart } from "./free-start";
@@ -32,6 +33,8 @@ export interface RoadPartPlan {
   places: RoadPlace[];
   stops: PartStop[];
   topics: PartTopic[];
+  /** The review stop or the stage's exam the part ends with (permission wordsFinal, see useDeskPlan). */
+  check?: PartCheck | null;
 }
 
 export interface RoadStagePlan {

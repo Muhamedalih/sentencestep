@@ -6,8 +6,11 @@ import { Emblem } from "@/components/core-1000/desk/emblem";
 import type { RoadStagePlan } from "@/components/core-1000/use-road";
 import { useLocale } from "@/components/providers/locale-provider";
 import { TopicPicture } from "@/components/words/map/map-parts";
+import { checkText } from "@/components/words-final/check-text";
+import { CheckIcon } from "@/components/words-final/icons";
 import type { CorePart, CoreStage } from "@/lib/core-1000/model";
 import { deskStrings } from "@/lib/core-1000/desk-strings";
+import { finalStrings } from "@/lib/words-final/strings";
 
 import { PvIcon } from "../icons";
 import { HEAD_HEIGHT, type PhoneNode, type PhonePart, type PhoneStage } from "./road-layout";
@@ -169,6 +172,34 @@ function Place({
         )}
       </>
     );
+  if (item.kind === "check") {
+    const { check } = item;
+    const text = checkText(finalStrings(locale), check, d.partSkipped);
+    return (
+      <>
+        <button
+          {...shared}
+          style={spot}
+          data-check={check.check.kind}
+          aria-label={`${text.title}: ${text.note}`}
+        >
+          {state !== "now" && <CheckIcon kind={check.check.kind} done={state === "done"} />}
+        </button>
+        {state !== "now" && (
+          <span
+            className={styles.label}
+            style={{
+              top: node.y - 19,
+              ...beside(node, width, check.check.kind === "exam" ? 52 : 46),
+            }}
+          >
+            <bdi>{text.title}</bdi>
+            <small dir="auto">{text.note}</small>
+          </span>
+        )}
+      </>
+    );
+  }
   const { group, title } = item.topic;
   return (
     <>
@@ -251,7 +282,6 @@ function Sign({
 export const OpenStage = memo(function OpenStage({
   plan,
   view,
-  look,
   before,
   width,
   selected,
@@ -265,7 +295,6 @@ export const OpenStage = memo(function OpenStage({
 }: {
   plan: RoadStagePlan;
   view: PhoneStage;
-  look: StageLook;
   before: StageLook | null;
   width: number;
   selected: string | null;
@@ -364,7 +393,7 @@ export const OpenStage = memo(function OpenStage({
           <bdi>{here}</bdi>
         </span>
       )}
-      {look === "now" && flame}
+      {flame}
     </section>
   );
 });

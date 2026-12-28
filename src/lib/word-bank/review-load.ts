@@ -15,10 +15,10 @@ import { loadSpellingChecks } from "@/lib/word-ladder/load";
 import type { LadderWord } from "@/lib/word-ladder/types";
 import { getFreeSetGroup, getWordGroupById } from "@/lib/word-lists";
 
-/** The signed-in learner the review is open to (permission wordsReview), or null. */
+/** The signed-in learner the review is open to (permission wordsReview), or null. The final lesson has its own. */
 export async function reviewLearner(): Promise<string | null> {
   const [features, user] = await Promise.all([getEffectiveFeatures(), getCurrentUser()]);
-  return features.rollouts.wordsReview && user ? user.id : null;
+  return features.rollouts.wordsReview && !features.rollouts.wordsFinal && user ? user.id : null;
 }
 
 /**
@@ -76,13 +76,22 @@ export async function loadReviewWords(args: {
     args.todayISO,
     await getWordsRoad(),
   );
-  const pool = day.due.slice(0, POOL);
-  if (pool.length === 0) return [];
-  const groupIds = [...new Set(pool.map((item) => item.groupId))];
+  return (await readLadderWords(day.due.slice(0, POOL), args.locale))
+    .flatMap((word) => word ?? [])
+    .slice(0, REVIEW_ROUND_SIZE);
+}
+
+/** Words of the bank with their topic, sound and meanings, in the order asked; null for one that cannot be read. */
+export async function readLadderWords(
+  items: readonly { word: string; groupId: string }[],
+  locale: SupportLocale | null,
+): Promise<(LadderWord | null)[]> {
+  if (items.length === 0) return [];
+  const groupIds = [...new Set(items.map((item) => item.groupId))];
   const [checks, defaultVoiceId, groups] = await Promise.all([
     loadSpellingChecks(),
     getDefaultPronunciationVoiceId(),
-    Promise.all(groupIds.map((id) => readGroup(id, args.locale ?? undefined))),
+    Promise.all(groupIds.map((id) => readGroup(id, locale ?? undefined))),
   ]);
   const byGroup = new Map<string, Map<string, LadderWord>>();
   await Promise.all(
@@ -101,7 +110,5 @@ export async function loadReviewWords(args: {
       );
     }),
   );
-  return pool
-    .flatMap((item) => byGroup.get(item.groupId)?.get(item.word) ?? [])
-    .slice(0, REVIEW_ROUND_SIZE);
+  return items.map((item) => byGroup.get(item.groupId)?.get(item.word) ?? null);
 }

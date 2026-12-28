@@ -14,9 +14,10 @@ import { normalizeMistakeWord } from "@/lib/mistakes/normalize";
 import { easyWordFirst } from "@/lib/phone-visual/head-start";
 import { lookupTopicWordClips } from "@/lib/voice/topic-word-clips";
 import type { TopicWord } from "@/lib/voice/topic-word-pick";
-import { reviewDay } from "@/lib/word-bank/fsrs";
+import { reviewDay, type ReviewRow } from "@/lib/word-bank/fsrs";
 import { followReviewRows, loadReviewWords, reviewLearner } from "@/lib/word-bank/review-load";
 import { getLearnerToday } from "@/lib/word-mastery/access";
+import { finalLearner, loadFinalDay } from "@/lib/words-final/load";
 
 /** Whether this visitor has the words page with a guide: the laptop's (wordsDesk) or the phone's (phoneVisual). */
 async function deskOpen(): Promise<boolean> {
@@ -29,9 +30,20 @@ async function deskLearner(): Promise<string | null> {
   return (await deskOpen()) ? reviewLearner() : null;
 }
 
+/** The words first met on a day. */
+const metOn = (rows: readonly ReviewRow[], todayISO: string): string[] =>
+  rows.filter((row) => row.firstSeenOn === todayISO).map((row) => row.word);
+
 /** The learner's day for the plan beside the road (permission wordsDesk). Quiet: null on any failure. */
 export async function loadDeskDayAction(): Promise<DeskDay | null> {
   try {
+    // Permission wordsFinal: the old words come back inside the lessons, and the road has their stops.
+    const finalId = (await deskOpen()) ? await finalLearner() : null;
+    if (finalId) {
+      const todayISO = await getLearnerToday();
+      const { rows, day } = await loadFinalDay(finalId, todayISO);
+      return { todayISO, review: null, metToday: metOn(rows, todayISO), final: day };
+    }
     const userId = await deskLearner();
     if (!userId) return null;
     const todayISO = await getLearnerToday();
@@ -49,7 +61,7 @@ export async function loadDeskDayAction(): Promise<DeskDay | null> {
     return {
       todayISO,
       review: words.length > 0 || day.reviewed > 0 ? { reviewed: day.reviewed, words } : null,
-      metToday: rows.filter((row) => row.firstSeenOn === todayISO).map((row) => row.word),
+      metToday: metOn(rows, todayISO),
     };
   } catch (error) {
     console.error("[words-desk] reading the day failed", error);
@@ -63,6 +75,13 @@ export async function loadDeskDayAction(): Promise<DeskDay | null> {
  */
 export async function loadHomeWordsAction(): Promise<HomeWords | null> {
   try {
+    // Permission wordsFinal: a word is asked again in its lesson, typed, never on Home.
+    const finalId = (await deskOpen()) ? await finalLearner() : null;
+    if (finalId) {
+      const todayISO = await getLearnerToday();
+      const met = metOn(await followReviewRows(finalId), todayISO).length;
+      return { todayISO, done: 0, met, questions: [] };
+    }
     const userId = await deskLearner();
     if (!userId) return null;
     const [todayISO, locale] = await Promise.all([getLearnerToday(), getLocale()]);
@@ -71,7 +90,7 @@ export async function loadHomeWordsAction(): Promise<HomeWords | null> {
       DESK_REVIEW_SIZE,
       reviewDay(rows, todayISO, await getWordsRoad()).reviewed,
     );
-    const met = rows.filter((row) => row.firstSeenOn === todayISO).length;
+    const met = metOn(rows, todayISO).length;
     if (done >= DESK_REVIEW_SIZE) return { todayISO, done, met, questions: [] };
     const due = (await loadReviewWords({ userId, todayISO, locale, rows }))
       .filter((word) => word.meaningOptions.length >= 3)

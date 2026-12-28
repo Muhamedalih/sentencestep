@@ -12,6 +12,8 @@ import type { Road } from "@/components/core-1000/use-road";
 import { stopHref } from "@/components/home-maps/path-items";
 import { useLocale } from "@/components/providers/locale-provider";
 import { TopicPicture } from "@/components/words/map/map-parts";
+import { checkText } from "@/components/words-final/check-text";
+import { CheckIcon } from "@/components/words-final/icons";
 import {
   DESK_REVIEW_SIZE,
   type DeskDay,
@@ -23,6 +25,9 @@ import { isSetFree, setHref, type CoreSet } from "@/lib/core-1000/model";
 import { stationCounts } from "@/lib/core-1000/one-road";
 import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 import { stopKey } from "@/lib/word-stops/local";
+import { checkHref } from "@/lib/words-final/places";
+import { checkMinutes } from "@/lib/words-final/road";
+import { finalStrings } from "@/lib/words-final/strings";
 
 import { PvIcon } from "../icons";
 import { PvLink } from "../pv-link";
@@ -153,6 +158,8 @@ function Today({ road, day, plan, isLocked }: RoadDockProps) {
         return s.dock.words((!one.done && freshOf(one.set!)) || one.set!.words.length);
       case "rule":
         return s.dock.rule;
+      case "check":
+        return checkText(finalStrings(locale), one.check!, d.partSkipped).title;
       case "more":
         return begun(one.set!) ? s.dock.words(freshOf(one.set!)) : s.dock.more;
       case "rest":
@@ -178,6 +185,12 @@ function Today({ road, day, plan, isLocked }: RoadDockProps) {
           href: stopHref(step.stop!.topicId, step.stop!.n),
           label: d.goRule,
           time: d.twoMinutes,
+        };
+      case "check":
+        return {
+          href: checkHref(step.check!.check),
+          label: checkText(finalStrings(locale), step.check!, d.partSkipped).title,
+          time: d.minutes(checkMinutes(step.check!)),
         };
       case "more":
         return {
@@ -305,6 +318,40 @@ function Picked({
         <Go href={locked ? UPGRADE_HREF : stopHref(stop.topicId, stop.n)} quiet={!locked}>
           {locked ? d.goPremium : s.dock.openRule}
         </Go>
+      </>
+    );
+  }
+  if (item.kind === "check") {
+    const { check } = item;
+    const t = finalStrings(locale);
+    const text = checkText(t, check, d.partSkipped);
+    const { state } = check;
+    return (
+      <>
+        <Head
+          picture={
+            <span className={styles.check} data-s={state}>
+              <CheckIcon kind={check.check.kind} done={state === "done"} />
+            </span>
+          }
+          title={text.title}
+          sub={text.note}
+          onClose={onClose}
+        />
+        {text.line !== text.note && (
+          <p className={styles.note}>
+            <bdi>{text.line}</bdi>
+          </p>
+        )}
+        {state === "lock" ? (
+          <Go href={UPGRADE_HREF}>{d.goPremium}</Go>
+        ) : state === "ready" ? (
+          <Go href={checkHref(check.check)}>{t.start}</Go>
+        ) : state === "done" ? (
+          <Go href={checkHref(check.check)} quiet>
+            {check.check.kind === "stop" ? t.stopAgain : t.examAgain}
+          </Go>
+        ) : null}
       </>
     );
   }

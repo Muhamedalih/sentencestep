@@ -61,8 +61,9 @@ export async function logWordAttemptsAction(attempts: WordAttempt[]): Promise<nu
       source: one.source,
     }));
   if (rows.length === 0) return 0;
-  // Permission wordsReview: the round's words get their next FSRS day, once, after the answer is sent.
-  if (features.rollouts.wordsReview) after(() => followReviewRows(user.id));
+  // Permissions wordsReview and wordsFinal: the round's words get their next FSRS day, once, after the answer is sent.
+  if (features.rollouts.wordsReview || features.rollouts.wordsFinal)
+    after(() => followReviewRows(user.id));
   try {
     const supabase = await createClient();
     const { error } = await supabase.from("word_attempts").insert(rows);

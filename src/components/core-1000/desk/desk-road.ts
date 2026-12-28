@@ -8,12 +8,22 @@ import {
 } from "@/lib/core-1000/desk-layout";
 import type { CoreSet } from "@/lib/core-1000/model";
 import type { RoadPlace } from "@/lib/core-1000/one-road";
+import type { PartCheck } from "@/lib/words-final/road";
 
 /** What stands on the laptop's road (permission wordsDesk), and how each thing looks. */
 export type DeskItem =
   | { kind: "set"; place: RoadPlace }
   | { kind: "stop"; stop: PartStop; before: RoadPlace }
-  | { kind: "topic"; topic: PartTopic; before: RoadPlace };
+  | { kind: "topic"; topic: PartTopic; before: RoadPlace }
+  | { kind: "check"; check: PartCheck; before: RoadPlace };
+
+/** Where the learner stands: a set, unless a grammar stop, a review stop or an exam comes before it. */
+export interface RoadAt {
+  set: CoreSet | null;
+  stop: PartStop | null;
+  /** The key of a review stop or an exam (permission wordsFinal). */
+  check?: string | null;
+}
 
 export type DeskState = "done" | "skip" | "now" | "lock" | "off";
 
@@ -39,12 +49,15 @@ export interface DeskStage {
 export interface DeskRoad {
   stages: DeskStage[];
   height: number;
-  /** Where the learner stands: a set, or the grammar stop of the day's plan. Null once the road is done. */
+  /** Where the learner stands. Null once the road is done. */
   now: DeskNode | null;
 }
 
-/** The places of a part in road order: five sets, its grammar stops between them, its topics at the end. */
-export function itemsOf({ places, stops, topics }: RoadPartPlan): DeskItem[] {
+/**
+ * The places of a part in road order: five sets, its grammar stops between them, its review stop, its
+ * topics, and at the end of a stage its exam.
+ */
+export function itemsOf({ places, stops, topics, check }: RoadPartPlan): DeskItem[] {
   const items: DeskItem[] = [];
   for (const place of places) {
     items.push({ kind: "set", place });
@@ -52,14 +65,18 @@ export function itemsOf({ places, stops, topics }: RoadPartPlan): DeskItem[] {
       if (stop.after === place.set.n) items.push({ kind: "stop", stop, before: place });
   }
   const before = places.at(-1)!;
+  if (check?.check.kind === "stop") items.push({ kind: "check", check, before });
   for (const topic of topics) items.push({ kind: "topic", topic, before });
+  if (check?.check.kind === "exam") items.push({ kind: "check", check, before });
   return items;
 }
 
-export const isNow = (item: DeskItem, at: { set: CoreSet | null; stop: PartStop | null }) =>
-  at.stop
-    ? item.kind === "stop" && item.stop.topicId === at.stop.topicId && item.stop.n === at.stop.n
-    : item.kind === "set" && item.place.set === at.set;
+export const isNow = (item: DeskItem, at: RoadAt) =>
+  at.check
+    ? item.kind === "check" && item.check.key === at.check
+    : at.stop
+      ? item.kind === "stop" && item.stop.topicId === at.stop.topicId && item.stop.n === at.stop.n
+      : item.kind === "set" && item.place.set === at.set;
 
 export function stateOf(item: DeskItem): DeskState {
   if (item.kind === "set") {
@@ -71,6 +88,7 @@ export function stateOf(item: DeskItem): DeskState {
     if (item.before.state === "skip") return "skip";
     return item.before.locked ? "lock" : "off";
   }
+  if (item.kind === "check") return item.check.state === "ready" ? "off" : item.check.state;
   return item.topic.state === "done" ? "done" : item.topic.state === "skipped" ? "skip" : "off";
 }
 
@@ -81,11 +99,8 @@ function litAfter(node: DeskNode): "done" | "skip" | null {
   return state === "done" || state === "skip" ? state : null;
 }
 
-/** The whole road as it is drawn, with the learner at `at` (a set, or a grammar stop before it). */
-export function buildDeskRoad(
-  plan: readonly RoadStagePlan[],
-  at: { set: CoreSet | null; stop: PartStop | null },
-): DeskRoad {
+/** The whole road as it is drawn, with the learner at `at`. */
+export function buildDeskRoad(plan: readonly RoadStagePlan[], at: RoadAt): DeskRoad {
   let top = 0;
   let now: DeskNode | null = null;
   let before: DeskNode | null = null;
@@ -98,7 +113,7 @@ export function buildDeskRoad(
         return {
           items: items.length,
           now: at_ < 0 ? null : at_,
-          topicLast: items.at(-1)?.kind === "topic",
+          topicLast: items.at(-1)?.kind === "topic" || items.at(-1)?.kind === "check",
         };
       }),
     );

@@ -11,8 +11,12 @@ import { stopHref } from "@/components/home-maps/path-items";
 import { LevelInfo, LevelTabs } from "@/components/road-jump/levels";
 import { useRoadJumps } from "@/components/road-jump/use-road-jumps";
 import { useFeatures } from "@/components/providers/feature-provider";
+import { useLocale } from "@/components/providers/locale-provider";
+import { checkText } from "@/components/words-final/check-text";
 import { isSetFree, knownInStage, setHref } from "@/lib/core-1000/model";
 import { boxOfStage } from "@/lib/core-1000/one-road";
+import { checkHref } from "@/lib/words-final/places";
+import { finalStrings } from "@/lib/words-final/strings";
 
 import { DeskGuide } from "./desk-guide";
 import { DeskHead } from "./desk-head";
@@ -40,6 +44,7 @@ export function WordsDesk({
   startingLevel,
   series,
 }: WordsDeskProps) {
+  const { locale } = useLocale();
   const s = useDeskStrings();
   const r = useRoadStrings();
   const laptop = useFeatures().rollouts.laptopVisual;
@@ -47,7 +52,14 @@ export function WordsDesk({
   const own = useRoad({ groups, isPremiumUser, wordStops, startingLevel });
   const { progress, mine, mineN, free, plan, studied } = own;
   const { isLoaded, known, local } = progress;
-  const tests = useRoadTests({ road: own, startingLevel, freeView, offerHere: HERE });
+  const { day, today, plan: full, isLocked, examFirst } = useDeskPlan(own);
+  const tests = useRoadTests({
+    road: own,
+    startingLevel,
+    freeView,
+    offerHere: HERE,
+    hold: examFirst,
+  });
 
   const [page, setPage] = useState<HTMLDivElement | null>(null);
   const jumps = useRoadJumps({
@@ -60,16 +72,21 @@ export function WordsDesk({
     quiet: tests.finishing,
   });
 
-  const { day, today, isLocked } = useDeskPlan(own);
   const turn = today.steps[today.at] ?? null;
   const rule = turn?.kind === "rule" ? turn.stop! : null;
+  const checkNow = turn?.kind === "check" ? turn.check!.key : null;
 
   const road = useMemo(() => {
     const shown = jumps.open
-      ? plan?.filter((one) => boxOfStage(one.stage.n, wordsRoad) === jumps.view)
-      : plan;
-    return shown ? buildDeskRoad(shown, { set: mine, stop: rule }) : null;
-  }, [plan, mine, rule, jumps.open, jumps.view, wordsRoad]);
+      ? full?.filter((one) => boxOfStage(one.stage.n, wordsRoad) === jumps.view)
+      : full;
+    if (!shown) return null;
+    // The exam of a level's last stage stands in the level before the learner's own.
+    const check = shown.some((one) => one.parts.some((part) => part.check?.key === checkNow))
+      ? checkNow
+      : null;
+    return buildDeskRoad(shown, { set: mine, stop: rule, check });
+  }, [full, mine, rule, checkNow, jumps.open, jumps.view, wordsRoad]);
   const elsewhere = jumps.open && jumps.view !== jumps.own;
   const [sel, setSel] = useState<string | null>(null);
   const [seen, setSeen] = useState<number | null>(null);
@@ -97,7 +114,16 @@ export function WordsDesk({
   );
 
   const bubble = useMemo<DeskBubble | null>(() => {
-    if (day === undefined || !mine) return null;
+    if (day === undefined) return null;
+    if (turn?.kind === "check") {
+      const { check, asks } = turn.check!;
+      return {
+        label: checkText(finalStrings(locale), turn.check!, s.partSkipped).title,
+        small: s.words(asks),
+        href: checkHref(check),
+      };
+    }
+    if (!mine) return null;
     if (!turn || turn.kind === "review") return { label: s.bubbleHere };
     if (turn.kind === "rest") return { label: s.bubblePremium, href: "/upgrade" };
     if (turn.kind === "rule")
@@ -112,7 +138,7 @@ export function WordsDesk({
       small: s.words(fresh),
       href: setHref(turn.set!),
     };
-  }, [day, mine, turn, s, known, free]);
+  }, [day, mine, turn, s, locale, known, free]);
 
   const levels = isLoaded && jumps.open && (
     <LevelTabs
@@ -133,6 +159,7 @@ export function WordsDesk({
         active="road"
         series={series}
         groups={groups}
+        kept={day?.final?.kept}
         menu={(close) => (
           <>
             {!jumps.open && !wordsRoad.german && (

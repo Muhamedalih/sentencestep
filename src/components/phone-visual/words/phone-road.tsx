@@ -20,6 +20,7 @@ import { useRoad } from "@/components/core-1000/use-road";
 import { usePhoneRoadStrings, useRoadStrings } from "@/components/core-1000/use-road-strings";
 import { useRoadTests } from "@/components/core-1000/use-road-tests";
 import { useWordsRoad } from "@/components/core-1000/use-words-road";
+import { checkText } from "@/components/words-final/check-text";
 import { useLocale } from "@/components/providers/locale-provider";
 import { LevelInfo, LevelTabs } from "@/components/road-jump/levels";
 import { useRoadJumps } from "@/components/road-jump/use-road-jumps";
@@ -32,7 +33,11 @@ import {
 } from "@/lib/core-1000/model";
 import type { CorePart } from "@/lib/core-1000/model";
 import { boxOfStage, learnedOnRoad } from "@/lib/core-1000/one-road";
+import { MINE_HREF } from "@/lib/words-final/places";
+import { finalStrings } from "@/lib/words-final/strings";
 
+import { PvIcon } from "../icons";
+import { PvLink } from "../pv-link";
 import { RoadDock } from "./road-dock";
 import { layoutPhoneStage, stageNodes, type PhoneNode, type PhoneStage } from "./road-layout";
 import { FoldedStage, OpenStage, type StageLook } from "./road-stage";
@@ -71,10 +76,17 @@ export function PhoneWordsRoad({
   const own = useRoad({ groups, isPremiumUser, wordStops, startingLevel });
   const { progress, mine, mineN, plan, studied, free } = own;
   const { isLoaded, known, local } = progress;
-  const tests = useRoadTests({ road: own, startingLevel, freeView, offerHere: onPhone });
-  const { day, today, isLocked } = useDeskPlan(own);
+  const { day, today, plan: full, isLocked, examFirst } = useDeskPlan(own);
+  const tests = useRoadTests({
+    road: own,
+    startingLevel,
+    freeView,
+    offerHere: onPhone,
+    hold: examFirst,
+  });
   const turn = today.steps[today.at] ?? null;
   const rule = turn?.kind === "rule" ? turn.stop! : null;
+  const checkNow = turn?.kind === "check" ? turn.check! : null;
   const fresh = studied.size === 0 && local.passed === 0 && progress.completed.size === 0;
 
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
@@ -114,27 +126,34 @@ export function PhoneWordsRoad({
     return () => watch.disconnect();
   }, []);
 
-  const at = useMemo(() => ({ set: mine, stop: rule }), [mine, rule]);
+  // The exam of a finished stage stands in that stage, one before the learner's own (and in another level's
+  // list of stages after a level's last one: they stay at their set then).
+  const checkStage = checkNow?.check.stage ?? null;
+  const checkSeen =
+    checkStage !== null && (!jumps.open || boxOfStage(checkStage, wordsRoad) === jumps.own);
+  const hereN = checkSeen ? checkStage : mineN;
+  const checkKey = checkSeen ? checkNow!.key : null;
+  const at = useMemo(() => ({ set: mine, stop: rule, check: checkKey }), [mine, rule, checkKey]);
   const stages = useMemo<(PhoneStage | null)[] | null>(
     () =>
-      plan && width > 0
-        ? plan.map((one) =>
-            one.stage.n === mineN || opened.has(one.stage.n)
-              ? layoutPhoneStage(one, at, width, one.stage.n === plan.length)
+      full && width > 0
+        ? full.map((one) =>
+            one.stage.n === mineN || one.stage.n === hereN || opened.has(one.stage.n)
+              ? layoutPhoneStage(one, at, width, one.stage.n === full.length)
               : null,
           )
         : null,
-    [plan, width, mineN, opened, at],
+    [full, width, mineN, hereN, opened, at],
   );
   const now = useMemo<PhoneNode | null>(
-    () => stages?.[mineN - 1]?.nodes.find((node) => node.state === "now") ?? null,
-    [stages, mineN],
+    () => stages?.[hereN - 1]?.nodes.find((node) => node.state === "now") ?? null,
+    [stages, hereN],
   );
   const picked = useMemo(() => {
-    if (!plan || !sel) return null;
-    const stage = plan[Number(sel.split("-")[0]) - 1];
+    if (!full || !sel) return null;
+    const stage = full[Number(sel.split("-")[0]) - 1];
     return stage ? (stageNodes(stage, at).find((node) => node.key === sel) ?? null) : null;
-  }, [plan, sel, at]);
+  }, [full, sel, at]);
 
   const lookOf = (n: number): StageLook => {
     const stage = wordsRoad.stages[n - 1]!;
@@ -287,8 +306,16 @@ export function PhoneWordsRoad({
   const freeHere = Boolean(
     turn?.set && free && !free.done && free.stage === turn.set.stage && !isLocked(turn.set),
   );
-  const here =
-    turn?.kind === "rest" ? s.herePremium : fresh ? s.hereFirst : freeHere ? s.hereFree : s.here;
+  const kept = day?.final?.kept ?? 0;
+  const here = checkNow
+    ? checkText(finalStrings(locale), checkNow, "").title
+    : turn?.kind === "rest"
+      ? s.herePremium
+      : fresh
+        ? s.hereFirst
+        : freeHere
+          ? s.hereFree
+          : s.here;
   const ownLocked = plan?.[mineN - 1]?.parts.every((part) => part.places.at(-1)!.locked) ?? true;
 
   return (
@@ -298,9 +325,16 @@ export function PhoneWordsRoad({
         <span dir="auto">
           {ar ? wordsRoad.stages[line - 1]!.titleAr : wordsRoad.stages[line - 1]!.title}
         </span>
-        <em dir="auto">
-          {isLoaded && (learned > 0 || own.mine?.stage === 1) ? s.total(learned) : ""}
-        </em>
+        {isLoaded && kept > 0 ? (
+          <PvLink href={MINE_HREF} className={styles.kept}>
+            <bdi>{finalStrings(locale).keptShort(kept)}</bdi>
+            <PvIcon name="down" size={15} width={2.6} />
+          </PvLink>
+        ) : (
+          <em dir="auto">
+            {isLoaded && (learned > 0 || own.mine?.stage === 1) ? s.total(learned) : ""}
+          </em>
+        )}
       </div>
 
       <div ref={setWorld} className={styles.world}>
@@ -326,9 +360,9 @@ export function PhoneWordsRoad({
             {!elsewhere && jumps.notice}
           </div>
         )}
-        {plan &&
+        {full &&
           stages?.map((view, index) => {
-            const stage = plan[index]!;
+            const stage = full[index]!;
             const n = stage.stage.n;
             if (jumps.open && boxOfStage(n, wordsRoad) !== jumps.view) return null;
             const look = lookOf(n);
@@ -338,13 +372,12 @@ export function PhoneWordsRoad({
                 key={n}
                 plan={stage}
                 view={view}
-                look={look}
                 before={before}
                 width={width}
                 selected={sel}
                 onPick={onPick}
                 onList={setListed}
-                here={n === mineN && day !== undefined ? here : null}
+                here={n === hereN && day !== undefined ? here : null}
                 note={
                   look === "now"
                     ? fresh
@@ -377,9 +410,9 @@ export function PhoneWordsRoad({
                           ? { label: s.check, run: () => tests.check(n) }
                           : null
                 }
-                onFold={look === "now" ? null : () => toggle(n)}
+                onFold={look === "now" || n === hereN ? null : () => toggle(n)}
                 flame={
-                  now && n === mineN ? (
+                  now && n === hereN ? (
                     <div
                       className={styles.flame}
                       data-flame=""

@@ -16,11 +16,14 @@ import { DESK_HREF, useWide } from "@/components/core-1000/use-words-home";
 import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
+import { FinalLesson } from "@/components/words-final/final-lesson";
 import { LadderRound } from "@/components/words/ladder/ladder-round";
 import { useWordProgress } from "@/hooks/use-word-progress";
 import { isSetFree, knownCoreWords, setHref, stageHref, stageSets } from "@/lib/core-1000/model";
 import { setAfter } from "@/lib/core-1000/next-set";
 import type { LadderWord } from "@/lib/word-ladder/types";
+import { checkAfter, checkKey } from "@/lib/words-final/places";
+import type { LessonReview } from "@/lib/words-final/types";
 
 import { useCoreStrings } from "./use-road-strings";
 
@@ -44,6 +47,7 @@ export function CoreSetRound({
   voiceId,
   bankFeed,
   todayISO,
+  finalReview = null,
 }: {
   group: { id: string; title: string; supportTitle?: string; level: number };
   /** The whole part's words (25): the meaning choices are drawn from all of them. */
@@ -61,6 +65,8 @@ export function CoreSetRound({
   voiceId: string | null;
   bankFeed: boolean;
   todayISO: string;
+  /** The old words the lesson starts with (permission wordsFinal); null when the learner's words are not followed. */
+  finalReview?: LessonReview | null;
 }) {
   const s = useCoreStrings();
   const router = useRouter();
@@ -91,7 +97,9 @@ export function CoreSetRound({
   // The round's first answers, kept for the jump offer (two easy rounds in a row).
   const score = useRef({ right: 0, asked: 0 });
   // Phase 1 of the words plan: every answer of the round, sent once when the round ends.
-  const { note, flush } = useAttemptLog(mode === "exam" ? "exam" : "round");
+  const { note, put, flush } = useAttemptLog(mode === "exam" ? "exam" : "round");
+  // The page may be drawn again while the lesson runs: its old words stay the ones it opened with.
+  const [oldWords] = useState(finalReview);
   const [visitDone, setVisitDone] = useState<ReadonlySet<string>>(() => new Set());
 
   const stage = wordsRoad.stages[stageNumber - 1] ?? null;
@@ -173,6 +181,66 @@ export function CoreSetRound({
     (word) => !roundIds.has(word.id) && knownNow.has(word.id),
   ).length;
 
+  const freeEnd = freeStart ? (
+    <FreeStartEnd
+      words={set.words.filter((word) => roundIds.has(word.id))}
+      stage={stageNumber}
+      left={stage.words.filter((word) => !knownAfter.has(word.id)).length}
+      next={next?.set ?? null}
+      backHref={roadHref}
+    />
+  ) : undefined;
+  /** The round's score is kept and its answers are sent, before the page is left. */
+  const leave = () => {
+    if (mode === "round") recordRound(userId, scoreStage, score.current.right, score.current.asked);
+    flush();
+  };
+  const goNext = () => {
+    leave();
+    router.push(
+      !next
+        ? roadHref
+        : next.set === set
+          ? `${setHref(set)}&more=${Date.now()}`
+          : setHref(next.set),
+    );
+  };
+
+  if (rollouts.wordsFinal) {
+    // The stop or the exam that stands after this part, when this very lesson finished it.
+    const place = oldWords && !repeat.current ? checkAfter(stage, part) : null;
+    const before = place?.kind === "exam" ? stage.words : inPart;
+    const opened =
+      place &&
+      !(checkKey(place) in oldWords!.checks) &&
+      before.every((word) => knownAfter.has(word.id));
+    return (
+      <FinalLesson
+        words={roundWords}
+        review={oldWords}
+        group={group}
+        done={doneOutside}
+        total={inPart.length}
+        voiceId={voiceId}
+        bankFeed={bankFeed}
+        todayISO={todayISO}
+        repeat={repeat.current}
+        check={opened ? place : null}
+        hasNext={next !== null}
+        put={put}
+        onWordComplete={complete}
+        onScore={(right) => {
+          score.current.asked += 1;
+          if (right) score.current.right += 1;
+        }}
+        onLeave={leave}
+        onNext={goNext}
+        backHref={roadHref}
+        endPage={freeEnd}
+      />
+    );
+  }
+
   return (
     <LadderRound
       key={`${mode}:${runKey}`}
@@ -206,34 +274,13 @@ export function CoreSetRound({
           : null
       }
       repeat={repeat.current}
-      endPage={
-        freeStart ? (
-          <FreeStartEnd
-            words={set.words.filter((word) => roundIds.has(word.id))}
-            stage={stageNumber}
-            left={stage.words.filter((word) => !knownAfter.has(word.id)).length}
-            next={next?.set ?? null}
-            backHref={roadHref}
-          />
-        ) : undefined
-      }
+      endPage={freeEnd}
       onAnswer={(correct, wordId, step) => {
         score.current.asked += 1;
         if (correct) score.current.right += 1;
         note(correct, wordId, step);
       }}
-      onNext={() => {
-        if (mode === "round")
-          recordRound(userId, scoreStage, score.current.right, score.current.asked);
-        flush();
-        router.push(
-          !next
-            ? roadHref
-            : next.set === set
-              ? `${setHref(set)}&more=${Date.now()}`
-              : setHref(next.set),
-        );
-      }}
+      onNext={goNext}
       onExam={() => {
         flush();
         setMode("exam");

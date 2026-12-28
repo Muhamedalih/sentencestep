@@ -11,6 +11,8 @@ import { PartArt } from "@/components/core-1000/part-art";
 import { stopHref } from "@/components/home-maps/path-items";
 import { useLocale } from "@/components/providers/locale-provider";
 import { TopicPicture } from "@/components/words/map/map-parts";
+import { checkText } from "@/components/words-final/check-text";
+import { CheckIcon } from "@/components/words-final/icons";
 import {
   DESK_REVIEW_SIZE,
   type DeskDay,
@@ -32,6 +34,9 @@ import { stationCounts } from "@/lib/core-1000/one-road";
 import { reviewStrings } from "@/lib/word-bank/review-strings";
 import { daysUntil } from "@/lib/word-bank/shelves";
 import { stopKey } from "@/lib/word-stops/local";
+import { checkHref } from "@/lib/words-final/places";
+import { checkMinutes, type PartCheck } from "@/lib/words-final/road";
+import { finalStrings } from "@/lib/words-final/strings";
 
 import type { StageLook } from "./desk-map";
 import type { DeskNode } from "./desk-road";
@@ -49,6 +54,7 @@ const MINUTES: Record<DeskStep<PartStop>["kind"], number> = {
   review: 1,
   words: 4,
   rule: 2,
+  check: 3,
   more: 4,
   rest: 0,
 };
@@ -140,7 +146,9 @@ function Today({ road, day, plan, examples, isLocked, s }: DeskGuideProps & { s:
   const over = at >= steps.length;
   const shown = view ?? at;
   const step = steps[shown] ?? null;
-  const left = steps.reduce((sum, one) => sum + (one.done ? 0 : MINUTES[one.kind]), 0);
+  const minutes = (one: DeskStep<PartStop>) =>
+    one.check ? checkMinutes(one.check) : MINUTES[one.kind];
+  const left = steps.reduce((sum, one) => sum + (one.done ? 0 : minutes(one)), 0);
 
   const title = (one: DeskStep<PartStop>): ReactNode => {
     switch (one.kind) {
@@ -165,6 +173,8 @@ function Today({ road, day, plan, examples, isLocked, s }: DeskGuideProps & { s:
             <bdi>{one.stop!.title.length < 19 ? one.stop!.title : s.stepRuleShort}</bdi>
           </>
         );
+      case "check":
+        return checkText(finalStrings(locale), one.check!, s.partSkipped).title;
       case "more": {
         const fresh = one.set!.words.filter((word) => !road.progress.known.has(word.id)).length;
         return fresh < one.set!.words.length ? s.stepWords(fresh) : s.stepMore;
@@ -177,6 +187,7 @@ function Today({ road, day, plan, examples, isLocked, s }: DeskGuideProps & { s:
     review: s.oneMinute,
     words: s.minutes(4),
     rule: s.twoMinutes,
+    check: s.minutes(MINUTES.check),
     more: s.minutes(4),
     rest: s.premium,
   };
@@ -204,7 +215,7 @@ function Today({ road, day, plan, examples, isLocked, s }: DeskGuideProps & { s:
               >
                 <i>{one.done ? <TickIcon /> : index + 1}</i>
                 <span>{title(one)}</span>
-                <em>{time[one.kind]}</em>
+                <em>{one.check ? s.minutes(minutes(one)) : time[one.kind]}</em>
               </button>
             </li>
           ))}
@@ -296,6 +307,16 @@ function StepBody({
       </>
     );
   }
+  if (step.kind === "check")
+    return (
+      <>
+        <p className={styles.text}>
+          {checkText(finalStrings(locale), step.check!, s.partSkipped).line}
+        </p>
+        <div className={styles.space} />
+        <CheckGo check={step.check!} s={s} />
+      </>
+    );
   return (
     <>
       {stage && (
@@ -431,6 +452,32 @@ function Picked({
         </div>
       </>
     );
+  } else if (item.kind === "check") {
+    const text = checkText(finalStrings(locale), item.check, s.partSkipped);
+    body = (
+      <>
+        <div className={styles.top} dir="ltr">
+          <span className={styles.badge} data-s={item.check.state}>
+            <CheckIcon kind={item.check.check.kind} done={item.check.state === "done"} />
+          </span>
+          <div>
+            <b>{text.title}</b>
+            <small dir={ar ? "rtl" : "ltr"} style={{ textAlign: "left" }}>
+              {text.note}
+            </small>
+          </div>
+        </div>
+        {text.line !== text.note && (
+          <p className={styles.text} style={{ marginTop: 12 }}>
+            {text.line}
+          </p>
+        )}
+        <div className={styles.body}>
+          <div className={styles.space} />
+          <CheckGo check={item.check} s={s} />
+        </div>
+      </>
+    );
   } else {
     const { group, title } = item.topic;
     const counts = stationCounts(group.wordIds, road.completed, road.wordsRoad);
@@ -492,6 +539,20 @@ function Picked({
       </button>
       {body}
     </>
+  );
+}
+
+/** Into a stop or an exam that is open, or once more into one that is done. */
+function CheckGo({ check, s }: { check: PartCheck; s: DeskStrings }) {
+  const { locale } = useLocale();
+  const t = finalStrings(locale);
+  if (check.state === "lock") return <Go href={UPGRADE_HREF}>{s.goPremium}</Go>;
+  if (check.state !== "ready" && check.state !== "done") return null;
+  const again = check.check.kind === "stop" ? t.stopAgain : t.examAgain;
+  return (
+    <Go href={checkHref(check.check)} quiet={check.state === "done"}>
+      {check.state === "done" ? again : t.start}
+    </Go>
   );
 }
 
