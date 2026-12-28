@@ -206,7 +206,8 @@ export function CoreSetRound({
     );
   };
 
-  if (rollouts.wordsFinal) {
+  // The German road keeps the lesson it has.
+  if (rollouts.wordsFinal && !wordsRoad.german) {
     // The stop or the exam that stands after this part, when this very lesson finished it.
     const place = oldWords && !repeat.current ? checkAfter(stage, part) : null;
     const before = place?.kind === "exam" ? stage.words : inPart;

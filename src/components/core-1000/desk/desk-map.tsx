@@ -34,6 +34,8 @@ const ART_X = 108;
 const ART_Y = 272;
 const SIGN_X = 496;
 const SIGN_X_FLIP = 28;
+/** The drawing steps aside where a review stop's name stands between it and the road. */
+const ART_ASIDE = 56;
 
 /** The place the learner stood at when this tab last drew the road, so the flame walks on from it. */
 const LAST_KEY = "ss.wordsDesk.at";
@@ -101,7 +103,7 @@ const StageView = memo(function StageView({
             key={index}
             stage={n}
             part={index + 1}
-            transform={`translate(${(box.flip ? SIGN_X_FLIP : SIGN_X) + ART_X - 200 * ART} ${box.y + ART_Y - 158 * ART}) scale(${ART})`}
+            transform={`translate(${(box.flip ? SIGN_X_FLIP : SIGN_X + (stage.plan.parts[index]?.check ? ART_ASIDE : 0)) + ART_X - 200 * ART} ${box.y + ART_Y - 158 * ART}) scale(${ART})`}
           />
         ))}
         {stage.roads.map((road) => (
