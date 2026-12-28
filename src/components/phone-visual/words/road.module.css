@@ -37,6 +37,18 @@
   font-style: normal;
   font-weight: 700;
 }
+.kept {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  gap: 3px;
+  color: var(--pv-ink);
+  font-weight: 700;
+}
+.kept svg {
+  rotate: -90deg;
+  opacity: 0.7;
+}
 .world {
   min-height: calc(100dvh - 160px);
   overflow-x: clip;
@@ -366,6 +378,34 @@
 .place[data-kind="topic"][data-s="done"] {
   border-color: var(--pv-ok);
 }
+/* Permission wordsFinal: a review stop, and the cup of a stage's exam. */
+.place[data-kind="check"] {
+  border-radius: 19px;
+}
+.place[data-kind="check"] svg {
+  width: 30px;
+}
+.place[data-check="exam"] {
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  border-radius: 50%;
+}
+.place[data-check="exam"] svg {
+  width: 38px;
+}
+.place[data-kind="check"][data-s="now"] {
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 5px var(--pv-gr),
+    0 6px 0 var(--pv-ge);
+}
+.place[data-check="stop"][data-s="now"] {
+  border-radius: 23px;
+}
 .place[aria-pressed="true"] {
   outline: 3px solid var(--pv-ink);
   outline-offset: 4px;
@@ -383,6 +423,7 @@
   color: var(--pv-sub);
   font-size: 13px;
   font-weight: 550;
+  text-wrap: balance;
 }
 .here {
   position: absolute;
@@ -560,6 +601,20 @@
   place-items: center;
   background: var(--pv-sf2);
   font-weight: 800;
+}
+.check {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  background: var(--pv-sf2);
+}
+.check[data-s="done"] {
+  background: var(--pv-ok);
+  color: #fff;
+}
+.pickedArt .check svg {
+  width: 26px;
+  height: 26px;
 }
 .pickedHead b {
   display: block;

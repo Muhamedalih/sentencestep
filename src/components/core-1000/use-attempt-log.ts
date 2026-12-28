@@ -37,24 +37,26 @@ export function useAttemptLog(source: WordAttempt["source"]) {
     };
   }, [flush]);
 
-  const note = useCallback(
-    (correct: boolean, wordId: string | null, step: string | null) => {
+  /** An answer of a kind, and from a part of the round, the caller names (permission wordsFinal). */
+  const put = useCallback(
+    (wordId: string, kind: WordAttempt["kind"], ok: boolean, from: WordAttempt["source"]) => {
       const now = Date.now();
-      if (wordId) {
-        attempts.current.push({
-          wordId,
-          kind: attemptKind(step),
-          ok: correct,
-          ms: lastAt.current === null ? null : now - lastAt.current,
-          source,
-        });
-      }
+      const ms = lastAt.current === null ? null : now - lastAt.current;
+      attempts.current.push({ wordId, kind, ok, ms, source: from });
       lastAt.current = now;
     },
-    [source],
+    [],
   );
 
-  return { note, flush };
+  const note = useCallback(
+    (correct: boolean, wordId: string | null, step: string | null) => {
+      if (wordId) put(wordId, attemptKind(step), correct, source);
+      else lastAt.current = Date.now();
+    },
+    [put, source],
+  );
+
+  return { note, put, flush };
 }
 
 /** The kind of question a ladder step is, as word_attempts keeps it. */

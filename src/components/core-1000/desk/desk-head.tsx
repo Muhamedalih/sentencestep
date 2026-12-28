@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 
 import { useCoreProgress } from "@/components/core-1000/use-core-progress";
 import { useWordsRoad } from "@/components/core-1000/use-words-road";
@@ -9,6 +10,8 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { deskStrings } from "@/lib/core-1000/desk-strings";
 import { currentStage, knownCoreWords } from "@/lib/core-1000/model";
 import { learnedOnRoad } from "@/lib/core-1000/one-road";
+import { MINE_HREF } from "@/lib/words-final/places";
+import { finalStrings } from "@/lib/words-final/strings";
 import type { WordGroupSummary } from "@/types/word-lists";
 
 import { DeskHeadFrame, type DeskTab } from "./desk-head-frame";
@@ -22,11 +25,14 @@ export function DeskHead({
   active,
   series,
   groups,
+  kept = 0,
   menu,
 }: {
   active: DeskTab | null;
   series: boolean;
   groups: readonly WordGroupSummary[];
+  /** Words that stayed with the learner (permission wordsFinal): the number then opens «كلماتي». */
+  kept?: number;
   /** What the «⋯» button opens (the road only). */
   menu?: (close: () => void) => ReactNode;
 }) {
@@ -62,7 +68,15 @@ export function DeskHead({
             }
           : undefined
       }
-      sum={isLoaded && learned > 0 ? s.learned(learned) : null}
+      sum={
+        !isLoaded || learned === 0 ? null : kept > 0 ? (
+          <Link href={MINE_HREF} prefetch={false}>
+            {finalStrings(locale).head(learned, kept)}
+          </Link>
+        ) : (
+          s.learned(learned)
+        )
+      }
       more={menu && <Menu label={s.menu}>{menu}</Menu>}
     />
   );

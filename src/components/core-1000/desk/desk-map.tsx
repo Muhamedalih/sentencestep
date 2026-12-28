@@ -15,7 +15,10 @@ import Link from "next/link";
 import { MapIcon } from "@/components/home-maps/icons";
 import { useLocale } from "@/components/providers/locale-provider";
 import { TopicPicture } from "@/components/words/map/map-parts";
+import { checkText } from "@/components/words-final/check-text";
+import { CheckIcon } from "@/components/words-final/icons";
 import { DESK_WIDTH, deskBend, deskLanding } from "@/lib/core-1000/desk-layout";
+import { finalStrings } from "@/lib/words-final/strings";
 
 import type { DeskNode, DeskRoad, DeskStage } from "./desk-road";
 import { deskNode } from "./desk-road";
@@ -171,7 +174,7 @@ const StageView = memo(function StageView({
   );
 });
 
-/** A set, a grammar stop or a topic on the road. */
+/** A set, a grammar stop, a topic, a review stop or an exam on the road. */
 function Place({
   node,
   pressed,
@@ -232,6 +235,38 @@ function Place({
             aria-hidden="true"
           >
             {item.stop.title}
+          </span>
+        )}
+      </>
+    );
+  }
+  if (item.kind === "check") {
+    const { check } = item;
+    const text = checkText(finalStrings(locale), check, s.partSkipped);
+    // The cup is wider than a stop.
+    const off = check.check.kind === "stop" ? 0 : spot.side === "left" ? -9 : spot.side ? 9 : 0;
+    return (
+      <>
+        <button
+          {...common}
+          data-check={check.check.kind}
+          aria-label={`${text.title}: ${text.note}`}
+        >
+          {state !== "now" && <CheckIcon kind={check.check.kind} done={state === "done"} />}
+        </button>
+        {state !== "now" && (
+          <span
+            className={styles.name}
+            data-side={spot.side ?? undefined}
+            style={{
+              left: spot.x + off,
+              top: spot.side ? spot.y - 19 : spot.y + 44 + Math.abs(off),
+            }}
+            dir={ar ? "rtl" : "ltr"}
+            aria-hidden="true"
+          >
+            {text.title}
+            <small>{text.note}</small>
           </span>
         )}
       </>

@@ -26,6 +26,7 @@ export function useRoadTests({
   startingLevel,
   freeView,
   offerHere,
+  hold = false,
 }: {
   road: Road;
   /** profiles.starting_level: where the level test begins (permission levelTest). */
@@ -34,6 +35,8 @@ export function useRoadTests({
   freeView: boolean | null;
   /** The road is on screen, so the level test may be offered on it. Asked once the progress is known. */
   offerHere: () => boolean;
+  /** Nothing opens by itself yet: the finished stage's exam comes first (permission wordsFinal). */
+  hold?: boolean;
 }): {
   testAgain: () => void;
   /** A counted stage's quick check. */
@@ -78,7 +81,7 @@ export function useRoadTests({
   const checked = useRef(false);
   useEffect(() => {
     // The German road has no test, and a stage's finish page is written for the English texts.
-    if (!isLoaded || checked.current || wordsRoad.german) return;
+    if (!isLoaded || hold || checked.current || wordsRoad.german) return;
     checked.current = true;
     const fresh = wordsRoad.stages.filter(
       (one) =>
@@ -106,6 +109,7 @@ export function useRoadTests({
     else if (oneRoadEasy(userId)) setEasyOffer(oneRoadEasy(userId));
   }, [
     isLoaded,
+    hold,
     known,
     progress.completed,
     local,

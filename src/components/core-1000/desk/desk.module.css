@@ -492,6 +492,54 @@
   border-color: #2f9e63;
   box-shadow: 0 5px 0 #20724a;
 }
+/* Permission wordsFinal: a review stop, and the cup of a stage's exam. */
+.node[data-kind="check"] {
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border-radius: 19px;
+}
+.node[data-kind="check"] svg {
+  width: 30px;
+}
+.node[data-kind="check"][data-check="exam"] {
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  border-radius: 50%;
+}
+.node[data-kind="check"][data-check="exam"] svg {
+  width: 38px;
+}
+.node[data-kind="check"][data-s="now"] {
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+}
+.node[data-check="stop"][data-s="now"] {
+  border-radius: 25px;
+}
+.badge {
+  display: grid;
+  flex: none;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border-radius: 17px;
+  background: var(--gn);
+  color: var(--gi);
+}
+.badge[data-s="done"] {
+  background: #2f9e63;
+  color: #fff;
+}
+.badge svg {
+  width: 28px;
+}
+.sum a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .pic {
   position: relative;
   display: block;

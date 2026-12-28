@@ -302,6 +302,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     germanSame: false,
     wordActs: false,
     sceneActs: false,
+    wordsFinal: false,
     storyLessonLaptop: false,
     levelTest: false,
     wordsJumps: false,
@@ -452,6 +453,7 @@ test("the sentence bank lives inside Today's box: it is never open without Today
       videoNews: true,
       dailyScene: true,
       wordsReview: true,
+      wordsFinal: true,
     },
     {
       ...before,
@@ -467,6 +469,7 @@ test("the sentence bank lives inside Today's box: it is never open without Today
       videoNews: true,
       dailyScene: true,
       wordsReview: true,
+      wordsFinal: true,
     },
   );
   assert.equal(before.sentenceBank, true);
@@ -690,6 +693,23 @@ test("the day's review needs the words road and the words bank: Admins only by d
     assert.equal(withRolloutDependencies({ ...open, [closed]: false }).wordsReview, false, closed);
   }
   assert.equal(evaluateRollouts(defaultRolloutConfig(), learner).wordsReview, false);
+});
+
+test("the final words lesson needs both words pages, the quiet stage and the bank: Admins only by default", () => {
+  const open = evaluateRollouts(defaultRolloutConfig(), admin);
+  assert.equal(withRolloutDependencies(open).wordsFinal, true);
+  for (const closed of [
+    "phoneVisual",
+    "wordsDesk",
+    "wordActs",
+    "wordBank",
+    "wordsOneRoad",
+    "core1000",
+    "todaySession",
+  ] as const) {
+    assert.equal(withRolloutDependencies({ ...open, [closed]: false }).wordsFinal, false, closed);
+  }
+  assert.equal(evaluateRollouts(defaultRolloutConfig(), learner).wordsFinal, false);
 });
 
 test("hybrid offers: Admins only by default, and never open without Today's session", () => {

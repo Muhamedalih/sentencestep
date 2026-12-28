@@ -1,7 +1,11 @@
-import { isNow, itemsOf, stateOf, type DeskItem } from "@/components/core-1000/desk/desk-road";
-import type { PartStop } from "@/components/core-1000/road-part";
+import {
+  isNow,
+  itemsOf,
+  stateOf,
+  type DeskItem,
+  type RoadAt,
+} from "@/components/core-1000/desk/desk-road";
 import type { RoadPartPlan, RoadStagePlan } from "@/components/core-1000/use-road";
-import type { CoreSet } from "@/lib/core-1000/model";
 
 /** Heights of the approved mock-up (reports/site-visual-mobile-v2-2026-12-23.html). */
 export const HEAD_HEIGHT = 118;
@@ -49,10 +53,7 @@ const curve = (a: Point, b: Point) => {
 const litOf = (state: string): RoadLit => (state === "done" || state === "skip" ? state : null);
 
 /** The places of one stage, by key, with the learner at `at`. */
-export function stageNodes(
-  plan: RoadStagePlan,
-  at: { set: CoreSet | null; stop: PartStop | null },
-): Omit<PhoneNode, "x" | "y">[] {
+export function stageNodes(plan: RoadStagePlan, at: RoadAt): Omit<PhoneNode, "x" | "y">[] {
   return plan.parts.flatMap((part) =>
     itemsOf(part).map((item, index) => ({
       key: `${plan.stage.n}-${part.part.n}-${index}`,
@@ -69,7 +70,7 @@ export function stageNodes(
  */
 export function layoutPhoneStage(
   plan: RoadStagePlan,
-  at: { set: CoreSet | null; stop: PartStop | null },
+  at: RoadAt,
   width: number,
   last: boolean,
 ): PhoneStage {

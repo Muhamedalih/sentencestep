@@ -332,7 +332,7 @@ function Hopper({ first, still }: { first: boolean; still: boolean }) {
 }
 
 /** The last seven days as seven small steps; today's rises when the climb is over, if this round lit it. */
-function DayStairs({
+export function DayStairs({
   streak,
   settled,
   label,

@@ -1,0 +1,664 @@
+import type { SupportLocale } from "@/lib/i18n/locales";
+
+/** Every word of the final lesson, its review stop and its stage exam (permission wordsFinal). */
+export interface FinalStrings {
+  /** The staircase's five steps. */
+  stairs: readonly [string, string, string, string, string];
+  /** "after ..." some days. */
+  after: (days: number) => string;
+  /** "last time, ... ago". */
+  lastTime: (days: number) => string;
+  /** "comes back in ...". */
+  backIn: (days: number) => string;
+
+  /** What each screen asks. */
+  eyeBack: string;
+  eyeStop: string;
+  eyeMeet: string;
+  eyeMeaning: string;
+  eyeMatch: string;
+  eyeExam: string;
+  eyeStageExam: (stage: number) => string;
+  eyeLetters: string;
+  eyeAgain: string;
+  eyeAgainNow: string;
+  hardWord: string;
+  /** Under the meaning of a word typed a second time. */
+  seenJustNow: string;
+  typeHere: string;
+
+  helpLetter: string;
+  anotherLetter: string;
+  showWord: string;
+  confirm: string;
+  dontRemember: string;
+  next: string;
+  gotIt: string;
+
+  /** After an old word. */
+  close: string;
+  alone: string;
+  slip: string;
+  helped: string;
+  missed: string;
+  isBack: string;
+  comesSoon: string;
+  kindMissed: string;
+  kindHelped: string;
+  /** A word missed before and typed alone today. */
+  won: string;
+  /** After an exam's word. */
+  fromMemory: string;
+  corrected: string;
+  wrote: string;
+  oneLetter: string;
+  fixLater: string;
+
+  /** The end of the review. */
+  backEndEye: string;
+  stayed: (count: number) => string;
+  allAgain: string;
+  /** How long after the last time the words were typed, from the shortest to the longest. */
+  backEndNote: (from: number, to: number, missed: boolean) => string;
+  /** Beside the big number. */
+  keptNow: (count: number) => string;
+  keptPlus: (count: number) => string;
+  toNewWords: string;
+
+  /** The covers. */
+  coverLine: (words: number) => string;
+  coverTitle: string;
+  start: string;
+  later: string;
+  stopTitle: string;
+  stopDone: (part: string) => string;
+  stopLine: (words: number) => string;
+  stageDone: (lessons: number, words: number) => string;
+  stageTitle: (stage: number) => string;
+  stageLine: (words: number) => string;
+  stagePause: string;
+  stageGoOn: (left: number) => string;
+  resume: string;
+
+  /** The results. */
+  examEnd: string;
+  /** "of 5", beside the big number. */
+  of: (total: number) => string;
+  firstTime: string;
+  fixed: (count: number) => string;
+  comesBackFirst: string;
+  waiting: string;
+  ten: string;
+  newLesson: string;
+  nextLesson: string;
+  toWords: string;
+  examAgain: string;
+  stopEndNote: (from: number, to: number) => string;
+  lesson: (n: number) => string;
+  goOnRoad: string;
+  extraTitle: string;
+  extraEmpty: string;
+  stageEnd: (stage: number) => string;
+  stageEndNote: (words: number) => string;
+  squareIn: string;
+  squareSoon: string;
+  squareNew: string;
+
+  /** After days away. */
+  welcome: string;
+  /** Around the number of words still known, {n}. */
+  welcomeKnown: (total: number) => string;
+  welcomeNote: string;
+
+  /** On the words map. */
+  head: (learned: number, kept: number) => string;
+  opensAfter: (lesson: number) => string;
+  whenYouLike: string;
+  examOpens: string;
+  examWaits: string;
+  stopAgain: string;
+  /** The number of words that stayed, on the phone's narrow line. */
+  keptShort: (kept: number) => string;
+  score: (right: number, total: number) => string;
+  stageEndPlace: (stage: number) => string;
+  stageKept: (kept: number, total: number) => string;
+
+  /** «كلماتي». */
+  mine: string;
+  monthAgo: (count: number) => string;
+  /** Before there is a month to compare with: out of all the words learned. */
+  learnedAll: (learned: number) => string;
+  fromMistake: string;
+  wonFrom: (from: "miss" | "help", days: number) => string;
+  wonNow: (days: number) => string;
+  empty: string;
+}
+
+/** Days as people say them: days up to two weeks, then weeks, months, a year. */
+type Unit = "day" | "week" | "month" | "year";
+export function spanOf(days: number): { unit: Unit; n: number } {
+  const n = Math.max(1, Math.round(days));
+  if (n < 14 && n !== 7) return { unit: "day", n };
+  if (n < 28) return { unit: "week", n: Math.round(n / 7) };
+  if (n < 345) return { unit: "month", n: Math.max(1, Math.round(n / 30)) };
+  return { unit: "year", n: Math.max(1, Math.round(n / 365)) };
+}
+
+/** Arabic counts: one, two, a few (3 to 10) and many. */
+const ar3 = (n: number, one: string, two: string, few: string, many: string) =>
+  n === 1 ? one : n === 2 ? two : `${n} ${n % 100 >= 3 && n % 100 <= 10 ? few : many}`;
+
+const AR_UNITS: Record<Unit, [string, string, string, string]> = {
+  day: ["يوم واحد", "يومين", "أيام", "يوماً"],
+  week: ["أسبوع", "أسبوعين", "أسابيع", "أسبوعاً"],
+  month: ["شهر", "شهرين", "أشهر", "شهراً"],
+  year: ["سنة", "سنتين", "سنوات", "سنة"],
+};
+const arSpan = (days: number) => {
+  const { unit, n } = spanOf(days);
+  return ar3(n, ...AR_UNITS[unit]);
+};
+const arWords = (n: number) => ar3(n, "كلمة واحدة", "كلمتان", "كلمات", "كلمة");
+
+const AR: FinalStrings = {
+  stairs: ["3 أيام", "أسبوع", "أسبوعان", "شهر", "شهران"],
+  after: (days) => `بعد ${arSpan(days)}`,
+  lastTime: (days) => (days < 1 ? "رأيتها اليوم" : `آخر مرة قبل ${arSpan(days)}`),
+  backIn: (days) => `تعود بعد ${arSpan(days)}`,
+  eyeBack: "كلمة تعود إليك",
+  eyeStop: "محطة المراجعة",
+  eyeMeet: "كلمة جديدة",
+  eyeMeaning: "ما معنى هذه الكلمة؟",
+  eyeMatch: "طابِق الكلمة بمعناها",
+  eyeExam: "اختبار الكتابة",
+  eyeStageExam: (stage) => `اختبار المرحلة ${stage}`,
+  eyeLetters: "تصحيح: رتّب حروفها، ثم اكتبها",
+  eyeAgain: "اكتبها من جديد",
+  eyeAgainNow: "اكتبها الآن من جديد",
+  hardWord: "كلمة صعبة",
+  seenJustNow: "رأيتها قبل قليل",
+  typeHere: "اكتب الكلمة",
+  helpLetter: "ساعدني بحرف",
+  anotherLetter: "حرف آخر",
+  showWord: "أرني الكلمة",
+  confirm: "تأكيد",
+  dontRemember: "لا أتذكّرها",
+  next: "التالي",
+  gotIt: "فهمتها",
+  close: "قريب جداً: حرف واحد فقط",
+  alone: "تذكّرتها وحدك",
+  slip: "تذكّرتها، وصحّحت حرفاً",
+  helped: "كتبتها بمساعدة بسيطة",
+  missed: "لا بأس، نكتبها مرة أخرى بعد قليل",
+  isBack: "رجعت إليك",
+  comesSoon: "تعود إليك قريباً",
+  kindMissed: "من عرف كلمة ثم نسيها، يستعيدها أسرع من أول مرة.",
+  kindHelped: "المرة القادمة قد تكتبها بلا مساعدة.",
+  won: "أخطأت فيها من قبل، واليوم كتبتها وحدك",
+  fromMemory: "كتبتها من الذاكرة",
+  corrected: "صحّحتها",
+  wrote: "كتبتَ",
+  oneLetter: "حرف واحد فقط:",
+  fixLater: "لا بأس، تصحّحها بعد الاختبار",
+  backEndEye: "نتيجة المراجعة",
+  stayed: (n) =>
+    ar3(n, "كلمة واحدة بقيت معك", "كلمتان بقيتا معك", "كلمات بقيت معك", "كلمة بقيت معك"),
+  allAgain: "كتبتها كلها من جديد",
+  backEndNote: (from, to, missed) =>
+    `${to < 1 ? "كتبتها من الذاكرة" : from === to ? `بعد ${arSpan(to)} من آخر مرة` : to <= 10 && from >= 1 ? `بعد ${from} إلى ${to} أيام من آخر مرة` : `بعد مدة تصل إلى ${arSpan(to)}`}${missed ? "، وما نسيته كتبته من جديد" : ""}`,
+  keptNow: (n) =>
+    n >= 3 && n % 100 >= 3 && n % 100 <= 10 ? "كلمات بقيت معك حتى الآن" : "كلمة بقيت معك حتى الآن",
+  keptPlus: (n) =>
+    n === 1 ? "زادت كلمة اليوم" : n === 2 ? "زادت كلمتين اليوم" : `${n} منها اليوم`,
+  toNewWords: "إلى الكلمات الجديدة",
+  coverLine: (n) =>
+    n === 5 ? "كلماتك الخمس، من الذاكرة" : n === 1 ? "كلمتك، من الذاكرة" : "كلماتك، من الذاكرة",
+  coverTitle: "اختبار الكتابة",
+  start: "ابدأ",
+  later: "لاحقاً",
+  stopTitle: "محطة المراجعة",
+  stopDone: (part) => `أكملت «${part}»`,
+  stopLine: (n) => `${arWords(n)} من دروسك السابقة، داخل جمل`,
+  stageDone: (lessons, words) =>
+    `أكملت ${ar3(lessons, "درساً", "درسين", "دروس", "درساً")} و${arWords(words)}`,
+  stageTitle: (stage) => `اختبار المرحلة ${stage}`,
+  stageLine: (n) => `${arWords(n)}: نصفها من الصوت، ونصفها في جمل`,
+  stagePause: "يمكنك التوقف والإكمال متى أردت",
+  stageGoOn: (n) => `بقيت لك ${ar3(n, "كلمة واحدة", "كلمتان", "كلمات", "كلمة")}`,
+  resume: "أكمل",
+  examEnd: "نتيجة اختبار الكتابة",
+  of: (n) => `من ${n}`,
+  firstTime: "كلها من أول مرة",
+  fixed: (n) =>
+    n === 1
+      ? "وكلمة صحّحتها وكتبتها"
+      : n === 2
+        ? "وكلمتان صحّحتهما وكتبتهما"
+        : `و${n} صحّحتها وكتبتها`,
+  comesBackFirst: "تعود بعد 3 أيام، في بداية درسك",
+  waiting: "عندك كلمات حان وقتها",
+  ten: "راجع 10 كلمات",
+  newLesson: "درس جديد",
+  nextLesson: "الدرس التالي",
+  toWords: "العودة إلى الكلمات",
+  examAgain: "أعد الاختبار",
+  stopEndNote: (from, to) =>
+    to < 1
+      ? "كتبتها وحدك من الذاكرة"
+      : from === to
+        ? `كتبتها وحدك بعد ${arSpan(to)}`
+        : to <= 10 && from >= 1
+          ? `كتبتها وحدك بعد ${from} إلى ${to} أيام`
+          : `كتبتها وحدك بعد مدة تصل إلى ${arSpan(to)}`,
+  lesson: (n) => `الدرس ${n}`,
+  goOnRoad: "أكمل الطريق",
+  extraTitle: "مراجعة إضافية",
+  extraEmpty: "لا توجد كلمات حان وقتها الآن",
+  stageEnd: (stage) => `نتيجة اختبار المرحلة ${stage}`,
+  stageEndNote: (n) =>
+    n === 100 ? "كلمات المرحلة المئة، كل مربع كلمة" : "كلمات المرحلة، كل مربع كلمة",
+  squareIn: "بقيت معك",
+  squareSoon: "تعود إليك قريباً",
+  squareNew: "جديدة، دورها في الأيام القادمة",
+  welcome: "أهلاً بعودتك",
+  welcomeKnown: (n) =>
+    `ما زلت تتذكّر نحو {n} من ${n} ${n % 100 >= 3 && n % 100 <= 10 ? "كلمات" : "كلمة"}`,
+  welcomeNote: "نبدأ بكلمات تعرفها جيداً",
+  head: (learned, kept) =>
+    `${ar3(learned, "كلمة تعلّمتها", "كلمتان تعلّمتهما", "كلمات تعلّمتها", "كلمة تعلّمتها")} · ${kept} بقيت معك`,
+  opensAfter: (n) => `تنفتح بعد الدرس ${n}`,
+  whenYouLike: "تنتظرك متى أردت",
+  examOpens: "ينفتح بعد آخر درس في المرحلة",
+  examWaits: "ينتظرك متى أردت",
+  stopAgain: "أعد المحطة",
+  keptShort: (n) => `${n} بقيت معك`,
+  score: (right, total) => `${right} من ${total}`,
+  stageEndPlace: (stage) => `نهاية المرحلة ${stage}`,
+  stageKept: (kept, total) => `${kept} من ${total} كلمة بقيت معك`,
+  mine: "كلماتي",
+  monthAgo: (n) => `قبل شهر كانت ${n}`,
+  learnedAll: (n) =>
+    `من ${ar3(n, "كلمة تعلّمتها", "كلمتين تعلّمتهما", "كلمات تعلّمتها", "كلمة تعلّمتها")}`,
+  fromMistake: "من الخطأ إلى الحفظ",
+  wonFrom: (from, days) =>
+    `${from === "miss" ? "نسيتها" : "احتجت مساعدة"} ${days < 1 ? "اليوم" : `قبل ${arSpan(days)}`}`,
+  wonNow: (days) => `ثم كتبتها وحدك بعد ${arSpan(days)}`,
+  empty: "هنا تظهر الكلمات التي تكتبها وحدك بعد 3 أيام أو أكثر من تعلّمها.",
+};
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const EN_UNITS: Record<Unit, [string, string]> = {
+  day: ["day", "days"],
+  week: ["week", "weeks"],
+  month: ["month", "months"],
+  year: ["year", "years"],
+};
+const enSpan = (days: number) => {
+  const { unit, n } = spanOf(days);
+  return plural(n, ...EN_UNITS[unit]);
+};
+
+const EN: FinalStrings = {
+  stairs: ["3 days", "1 week", "2 weeks", "1 month", "2 months"],
+  after: (days) => `After ${enSpan(days)}`,
+  lastTime: (days) => (days < 1 ? "Seen today" : `Last time: ${enSpan(days)} ago`),
+  backIn: (days) => `Comes back in ${enSpan(days)}`,
+  eyeBack: "A word comes back",
+  eyeStop: "Review stop",
+  eyeMeet: "A new word",
+  eyeMeaning: "What does this word mean?",
+  eyeMatch: "Match each word with its meaning",
+  eyeExam: "Writing exam",
+  eyeStageExam: (stage) => `Stage ${stage} exam`,
+  eyeLetters: "Fix it: put its letters in order, then type it",
+  eyeAgain: "Type it again",
+  eyeAgainNow: "Now type it again",
+  hardWord: "Hard word",
+  seenJustNow: "You saw it a moment ago",
+  typeHere: "Type the word",
+  helpLetter: "Give me a letter",
+  anotherLetter: "Another letter",
+  showWord: "Show the word",
+  confirm: "Check",
+  dontRemember: "I don't remember",
+  next: "Next",
+  gotIt: "Got it",
+  close: "Very close: just one letter",
+  alone: "You remembered it by yourself",
+  slip: "You remembered it and fixed a letter",
+  helped: "You wrote it with a little help",
+  missed: "No problem, we'll write it again soon",
+  isBack: "It's back with you",
+  comesSoon: "Comes back to you soon",
+  kindMissed: "A word you once knew comes back faster than the first time.",
+  kindHelped: "Next time you may write it without help.",
+  won: "You missed it before, and today you wrote it by yourself",
+  fromMemory: "Written from memory",
+  corrected: "You fixed it",
+  wrote: "You wrote",
+  oneLetter: "Just one letter:",
+  fixLater: "No problem, you'll fix it after the exam",
+  backEndEye: "Review result",
+  stayed: (n) => `${plural(n, "word", "words")} stayed with you`,
+  allAgain: "You wrote them all again",
+  backEndNote: (from, to, missed) =>
+    `${to < 1 ? "Written from memory" : from === to ? `${enSpan(to)} after the last time` : to < 14 && from >= 1 ? `${from} to ${to} days after the last time` : `Up to ${enSpan(to)} after the last time`}${missed ? ", and you rewrote what you forgot" : ""}`,
+  keptNow: (n) => `${n === 1 ? "word has" : "words have"} stayed with you so far`,
+  keptPlus: (n) => (n < 3 ? `+${n} today` : `${n} of them today`),
+  toNewWords: "To the new words",
+  coverLine: (n) => (n === 1 ? "Your word, from memory" : `Your ${n} words, from memory`),
+  coverTitle: "Writing exam",
+  start: "Start",
+  later: "Later",
+  stopTitle: "Review stop",
+  stopDone: (part) => `You finished “${part}”`,
+  stopLine: (n) => `${plural(n, "word", "words")} from your earlier lessons, inside sentences`,
+  stageDone: (lessons, words) =>
+    `You finished ${plural(lessons, "lesson", "lessons")} and ${plural(words, "word", "words")}`,
+  stageTitle: (stage) => `Stage ${stage} exam`,
+  stageLine: (n) => `${plural(n, "word", "words")}: half from their sound, half in sentences`,
+  stagePause: "You can stop and go on whenever you like",
+  stageGoOn: (n) => `${plural(n, "word", "words")} left`,
+  resume: "Go on",
+  examEnd: "Writing exam result",
+  of: (n) => `of ${n}`,
+  firstTime: "All of them the first time",
+  fixed: (n) => (n === 1 ? "And one you fixed and wrote" : `And ${n} you fixed and wrote`),
+  comesBackFirst: "They come back in 3 days, at the start of your lesson",
+  waiting: "Some of your words are due",
+  ten: "Review 10 words",
+  newLesson: "New lesson",
+  nextLesson: "Next lesson",
+  toWords: "Back to the words",
+  examAgain: "Exam again",
+  stopEndNote: (from, to) =>
+    to < 1
+      ? "Written by yourself, from memory"
+      : from === to
+        ? `Written by yourself after ${enSpan(to)}`
+        : to < 14 && from >= 1
+          ? `Written by yourself after ${from} to ${to} days`
+          : `Written by yourself after up to ${enSpan(to)}`,
+  lesson: (n) => `Lesson ${n}`,
+  goOnRoad: "Continue the road",
+  extraTitle: "Extra review",
+  extraEmpty: "None of your words are due now",
+  stageEnd: (stage) => `Stage ${stage} exam result`,
+  stageEndNote: (n) => `The stage's ${n} words, each square is a word`,
+  squareIn: "stayed with you",
+  squareSoon: "come back to you soon",
+  squareNew: "new, their turn is in the next days",
+  welcome: "Welcome back",
+  welcomeKnown: (n) => `You still remember about {n} of ${plural(n, "word", "words")}`,
+  welcomeNote: "We start with words you know well",
+  head: (learned, kept) => `${plural(learned, "word", "words")} learned · ${kept} stayed with you`,
+  opensAfter: (n) => `Opens after lesson ${n}`,
+  whenYouLike: "Ready whenever you are",
+  examOpens: "Opens after the last lesson of the stage",
+  examWaits: "Waits for you, whenever you like",
+  stopAgain: "Do the stop again",
+  keptShort: (n) => `${n} stayed`,
+  score: (right, total) => `${right} of ${total}`,
+  stageEndPlace: (stage) => `End of stage ${stage}`,
+  stageKept: (kept, total) => `${kept} of ${plural(total, "word", "words")} stayed with you`,
+  mine: "My words",
+  monthAgo: (n) => `A month ago: ${n}`,
+  learnedAll: (n) => `of ${plural(n, "word", "words")} learned`,
+  fromMistake: "From mistake to memory",
+  wonFrom: (from, days) =>
+    `${from === "miss" ? "Forgotten" : "Needed help"} ${days < 1 ? "today" : `${enSpan(days)} ago`}`,
+  wonNow: (days) => `Then written by yourself after ${enSpan(days)}`,
+  empty: "Words you write by yourself 3 or more days after learning them show up here.",
+};
+
+const ES_UNITS: Record<Unit, [string, string]> = {
+  day: ["día", "días"],
+  week: ["semana", "semanas"],
+  month: ["mes", "meses"],
+  year: ["año", "años"],
+};
+const esSpan = (days: number) => {
+  const { unit, n } = spanOf(days);
+  return plural(n, ...ES_UNITS[unit]);
+};
+
+const ES: FinalStrings = {
+  stairs: ["3 días", "1 semana", "2 semanas", "1 mes", "2 meses"],
+  after: (days) => `Después de ${esSpan(days)}`,
+  lastTime: (days) => (days < 1 ? "Vista hoy" : `Última vez: hace ${esSpan(days)}`),
+  backIn: (days) => `Vuelve en ${esSpan(days)}`,
+  eyeBack: "Una palabra vuelve a ti",
+  eyeStop: "Parada de repaso",
+  eyeMeet: "Palabra nueva",
+  eyeMeaning: "¿Qué significa esta palabra?",
+  eyeMatch: "Une cada palabra con su significado",
+  eyeExam: "Examen de escritura",
+  eyeStageExam: (stage) => `Examen de la etapa ${stage}`,
+  eyeLetters: "Corrige: ordena sus letras y luego escríbela",
+  eyeAgain: "Escríbela otra vez",
+  eyeAgainNow: "Ahora escríbela otra vez",
+  hardWord: "Palabra difícil",
+  seenJustNow: "La viste hace un momento",
+  typeHere: "Escribe la palabra",
+  helpLetter: "Dame una letra",
+  anotherLetter: "Otra letra",
+  showWord: "Ver la palabra",
+  confirm: "Comprobar",
+  dontRemember: "No la recuerdo",
+  next: "Siguiente",
+  gotIt: "Entendido",
+  close: "Muy cerca: solo una letra",
+  alone: "La recordaste sin ayuda",
+  slip: "La recordaste y corregiste una letra",
+  helped: "La escribiste con un poco de ayuda",
+  missed: "No pasa nada, la escribimos otra vez enseguida",
+  isBack: "Ha vuelto contigo",
+  comesSoon: "Vuelve a ti pronto",
+  kindMissed: "Una palabra que ya sabías se recupera más rápido que la primera vez.",
+  kindHelped: "La próxima vez quizá la escribas sin ayuda.",
+  won: "Antes la fallaste y hoy la escribiste sin ayuda",
+  fromMemory: "Escrita de memoria",
+  corrected: "La corregiste",
+  wrote: "Escribiste",
+  oneLetter: "Solo una letra:",
+  fixLater: "No pasa nada, la corriges después del examen",
+  backEndEye: "Resultado del repaso",
+  stayed: (n) => (n === 1 ? "1 palabra sigue contigo" : `${n} palabras siguen contigo`),
+  allAgain: "Las escribiste todas otra vez",
+  backEndNote: (from, to, missed) =>
+    `${to < 1 ? "Escritas de memoria" : from === to ? `${esSpan(to)} después de la última vez` : to < 14 && from >= 1 ? `De ${from} a ${to} días después de la última vez` : `Hasta ${esSpan(to)} después de la última vez`}${missed ? ", y reescribiste lo que olvidaste" : ""}`,
+  keptNow: (n) =>
+    n === 1 ? "palabra sigue contigo hasta ahora" : "palabras siguen contigo hasta ahora",
+  keptPlus: (n) => (n < 3 ? `+${n} hoy` : `${n} de ellas hoy`),
+  toNewWords: "A las palabras nuevas",
+  coverLine: (n) => (n === 1 ? "Tu palabra, de memoria" : `Tus ${n} palabras, de memoria`),
+  coverTitle: "Examen de escritura",
+  start: "Empezar",
+  later: "Más tarde",
+  stopTitle: "Parada de repaso",
+  stopDone: (part) => `Has terminado «${part}»`,
+  stopLine: (n) => `${plural(n, "palabra", "palabras")} de tus lecciones anteriores, en frases`,
+  stageDone: (lessons, words) =>
+    `Has terminado ${plural(lessons, "lección", "lecciones")} y ${plural(words, "palabra", "palabras")}`,
+  stageTitle: (stage) => `Examen de la etapa ${stage}`,
+  stageLine: (n) =>
+    `${plural(n, "palabra", "palabras")}: la mitad por su sonido, la mitad en frases`,
+  stagePause: "Puedes parar y seguir cuando quieras",
+  stageGoOn: (n) => (n === 1 ? "Te queda 1 palabra" : `Te quedan ${n} palabras`),
+  resume: "Seguir",
+  examEnd: "Resultado del examen",
+  of: (n) => `de ${n}`,
+  firstTime: "Todas a la primera",
+  fixed: (n) =>
+    n === 1 ? "Y una que corregiste y escribiste" : `Y ${n} que corregiste y escribiste`,
+  comesBackFirst: "Vuelven en 3 días, al empezar tu lección",
+  waiting: "Algunas de tus palabras ya tocan",
+  ten: "Repasar 10 palabras",
+  newLesson: "Lección nueva",
+  nextLesson: "Siguiente lección",
+  toWords: "Volver a las palabras",
+  examAgain: "Repetir examen",
+  stopEndNote: (from, to) =>
+    to < 1
+      ? "Escritas sin ayuda, de memoria"
+      : from === to
+        ? `Escritas sin ayuda después de ${esSpan(to)}`
+        : to < 14 && from >= 1
+          ? `Escritas sin ayuda después de ${from} a ${to} días`
+          : `Escritas sin ayuda hasta ${esSpan(to)} después`,
+  lesson: (n) => `Lección ${n}`,
+  goOnRoad: "Seguir el camino",
+  extraTitle: "Repaso extra",
+  extraEmpty: "Ninguna de tus palabras toca ahora",
+  stageEnd: (stage) => `Resultado de la etapa ${stage}`,
+  stageEndNote: (n) => `Las ${n} palabras de la etapa, cada cuadro es una palabra`,
+  squareIn: "siguen contigo",
+  squareSoon: "vuelven a ti pronto",
+  squareNew: "nuevas, les toca en los próximos días",
+  welcome: "Qué bueno verte otra vez",
+  welcomeKnown: (n) => `Todavía recuerdas unas {n} de ${plural(n, "palabra", "palabras")}`,
+  welcomeNote: "Empezamos con palabras que sabes bien",
+  head: (learned, kept) =>
+    `${plural(learned, "palabra aprendida", "palabras aprendidas")} · ${kept} siguen contigo`,
+  opensAfter: (n) => `Se abre después de la lección ${n}`,
+  whenYouLike: "Te espera cuando quieras",
+  examOpens: "Se abre tras la última lección de la etapa",
+  examWaits: "Te espera, cuando quieras",
+  stopAgain: "Repetir la parada",
+  keptShort: (n) => `${n} se quedaron`,
+  score: (right, total) => `${right} de ${total}`,
+  stageEndPlace: (stage) => `Fin de la etapa ${stage}`,
+  stageKept: (kept, total) => `${kept} de ${plural(total, "palabra", "palabras")} siguen contigo`,
+  mine: "Mis palabras",
+  monthAgo: (n) => `Hace un mes: ${n}`,
+  learnedAll: (n) => `de ${n} palabras aprendidas`,
+  fromMistake: "Del error a la memoria",
+  wonFrom: (from, days) =>
+    `${from === "miss" ? "La olvidaste" : "Necesitaste ayuda"} ${days < 1 ? "hoy" : `hace ${esSpan(days)}`}`,
+  wonNow: (days) => `Luego la escribiste sin ayuda, ${esSpan(days)} después`,
+  empty: "Aquí aparecen las palabras que escribes sin ayuda 3 días o más después de aprenderlas.",
+};
+
+const TR_UNITS: Record<Unit, string> = { day: "gün", week: "hafta", month: "ay", year: "yıl" };
+const trSpan = (days: number) => {
+  const { unit, n } = spanOf(days);
+  return `${n} ${TR_UNITS[unit]}`;
+};
+
+const TR: FinalStrings = {
+  stairs: ["3 gün", "1 hafta", "2 hafta", "1 ay", "2 ay"],
+  after: (days) => `${trSpan(days)} sonra`,
+  lastTime: (days) => (days < 1 ? "Bugün gördün" : `Son kez ${trSpan(days)} önce`),
+  backIn: (days) => `${trSpan(days)} sonra döner`,
+  eyeBack: "Bir kelime sana dönüyor",
+  eyeStop: "Tekrar durağı",
+  eyeMeet: "Yeni kelime",
+  eyeMeaning: "Bu kelime ne demek?",
+  eyeMatch: "Kelimeyi anlamıyla eşleştir",
+  eyeExam: "Yazma sınavı",
+  eyeStageExam: (stage) => `${stage}. aşama sınavı`,
+  eyeLetters: "Düzelt: harflerini sırala, sonra yaz",
+  eyeAgain: "Yeniden yaz",
+  eyeAgainNow: "Şimdi yeniden yaz",
+  hardWord: "Zor kelime",
+  seenJustNow: "Az önce gördün",
+  typeHere: "Kelimeyi yaz",
+  helpLetter: "Bir harf ver",
+  anotherLetter: "Bir harf daha",
+  showWord: "Kelimeyi göster",
+  confirm: "Kontrol et",
+  dontRemember: "Hatırlamıyorum",
+  next: "Sonraki",
+  gotIt: "Anladım",
+  close: "Çok yakın: yalnızca bir harf",
+  alone: "Kendin hatırladın",
+  slip: "Hatırladın ve bir harfi düzelttin",
+  helped: "Küçük bir yardımla yazdın",
+  missed: "Sorun değil, birazdan yeniden yazacağız",
+  isBack: "Sana geri döndü",
+  comesSoon: "Yakında sana döner",
+  kindMissed: "Bir kez bilinen kelime, ilk seferden daha hızlı geri gelir.",
+  kindHelped: "Bir dahaki sefere yardımsız yazabilirsin.",
+  won: "Daha önce yanlış yazmıştın, bugün kendin yazdın",
+  fromMemory: "Ezberden yazdın",
+  corrected: "Düzelttin",
+  wrote: "Yazdığın",
+  oneLetter: "Yalnızca bir harf:",
+  fixLater: "Sorun değil, sınavdan sonra düzeltirsin",
+  backEndEye: "Tekrar sonucu",
+  stayed: (n) => `${n} kelime sende kaldı`,
+  allAgain: "Hepsini yeniden yazdın",
+  backEndNote: (from, to, missed) =>
+    `${to < 1 ? "Ezberden yazdın" : from === to ? `Son seferden ${trSpan(to)} sonra` : to < 14 && from >= 1 ? `Son seferden ${from} ile ${to} gün sonra` : `Son seferden en çok ${trSpan(to)} sonra`}${missed ? ", unuttuklarını yeniden yazdın" : ""}`,
+  keptNow: () => "kelime şimdiye kadar sende kaldı",
+  keptPlus: (n) => (n < 3 ? `Bugün +${n}` : `${n} tanesi bugün`),
+  toNewWords: "Yeni kelimelere",
+  coverLine: (n) => (n === 1 ? "Kelimen, ezberden" : `${n} kelimen, ezberden`),
+  coverTitle: "Yazma sınavı",
+  start: "Başla",
+  later: "Sonra",
+  stopTitle: "Tekrar durağı",
+  stopDone: (part) => `“${part}” bitti`,
+  stopLine: (n) => `Önceki derslerinden ${n} kelime, cümle içinde`,
+  stageDone: (lessons, words) => `${lessons} ders ve ${words} kelime bitti`,
+  stageTitle: (stage) => `${stage}. aşama sınavı`,
+  stageLine: (n) => `${n} kelime: yarısı sesinden, yarısı cümlede`,
+  stagePause: "İstediğin zaman durup devam edebilirsin",
+  stageGoOn: (n) => `${n} kelime kaldı`,
+  resume: "Devam et",
+  examEnd: "Yazma sınavı sonucu",
+  of: (n) => `/ ${n}`,
+  firstTime: "Hepsi ilk seferde",
+  fixed: (n) => `Ve ${n} kelimeyi düzeltip yazdın`,
+  comesBackFirst: "3 gün sonra dersinin başında dönerler",
+  waiting: "Zamanı gelen kelimelerin var",
+  ten: "10 kelime tekrar et",
+  newLesson: "Yeni ders",
+  nextLesson: "Sonraki ders",
+  toWords: "Kelimelere dön",
+  examAgain: "Sınavı tekrarla",
+  stopEndNote: (from, to) =>
+    to < 1
+      ? "Ezberden, kendin yazdın"
+      : from === to
+        ? `${trSpan(to)} sonra kendin yazdın`
+        : to < 14 && from >= 1
+          ? `${from} ile ${to} gün sonra kendin yazdın`
+          : `${trSpan(to)} sonrasına kadar kendin yazdın`,
+  lesson: (n) => `${n}. ders`,
+  goOnRoad: "Yola devam et",
+  extraTitle: "Ek tekrar",
+  extraEmpty: "Şu an zamanı gelen kelimen yok",
+  stageEnd: (stage) => `${stage}. aşama sınavı sonucu`,
+  stageEndNote: (n) => `Aşamanın ${n} kelimesi, her kare bir kelime`,
+  squareIn: "sende kaldı",
+  squareSoon: "yakında sana döner",
+  squareNew: "yeni, sırası önümüzdeki günlerde",
+  welcome: "Yeniden hoş geldin",
+  welcomeKnown: (n) => `${n} kelimeden yaklaşık {n} tanesini hâlâ hatırlıyorsun`,
+  welcomeNote: "İyi bildiğin kelimelerle başlıyoruz",
+  head: (learned, kept) => `${learned} kelime öğrendin · ${kept} sende kaldı`,
+  opensAfter: (n) => `${n}. dersten sonra açılır`,
+  whenYouLike: "İstediğin zaman seni bekler",
+  examOpens: "Aşamanın son dersinden sonra açılır",
+  examWaits: "İstediğin zaman seni bekliyor",
+  stopAgain: "Durağı tekrarla",
+  keptShort: (n) => `${n} kaldı`,
+  score: (right, total) => `${right} / ${total}`,
+  stageEndPlace: (stage) => `${stage}. aşamanın sonu`,
+  stageKept: (kept, total) => `${total} kelimeden ${kept} tanesi sende kaldı`,
+  mine: "Kelimelerim",
+  monthAgo: (n) => `Bir ay önce: ${n}`,
+  learnedAll: (n) => `öğrendiğin ${n} kelimeden`,
+  fromMistake: "Hatadan hafızaya",
+  wonFrom: (from, days) =>
+    `${days < 1 ? "Bugün" : `${trSpan(days)} önce`} ${from === "miss" ? "unutmuştun" : "yardım aldın"}`,
+  wonNow: (days) => `Sonra ${trSpan(days)} sonra kendin yazdın`,
+  empty: "Öğrendikten 3 gün veya daha sonra kendin yazdığın kelimeler burada görünür.",
+};
+
+const ALL: Record<SupportLocale, FinalStrings> = { ar: AR, es: ES, tr: TR };
+
+/** English is what a learner with no support language reads. */
+export const finalStrings = (locale: SupportLocale | null): FinalStrings =>
+  locale ? ALL[locale] : EN;

@@ -32,7 +32,7 @@ export function DeskHeadFrame({
   series: boolean;
   locale: SupportLocale | null;
   notes?: Partial<Record<DeskTab, string>>;
-  sum?: string | null;
+  sum?: ReactNode;
   more?: ReactNode;
 }) {
   const s = deskStrings(locale);

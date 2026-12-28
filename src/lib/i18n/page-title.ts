@@ -34,6 +34,8 @@ const SPANISH_TITLES = {
   "Today's scene": "Escena de hoy",
   "Word Drop": "Word Drop",
   "Today's review · Words": "Repaso de hoy · Palabras",
+  "Review stop · Words": "Parada de repaso · Palabras",
+  "Stage exam · Words": "Examen de la etapa · Palabras",
   "Review All Words · Word Lists": "Repasar todas las palabras · Listas de palabras",
   "Today's session · Words": "Sesión de hoy · Palabras",
   "Word · Words": "Palabra · Palabras",

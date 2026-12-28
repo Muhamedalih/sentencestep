@@ -33,6 +33,7 @@ import type { SmartPracticeConfig } from "@/lib/word-mastery/smart";
 import { lookupCachedAudioUrl } from "@/lib/voice/voice-audio";
 import { resolveWordGroupPlaybackVoiceId } from "@/lib/voice/word-group-playback-voice";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
+import { loadLessonReview } from "@/lib/words-final/load";
 
 /**
  * Full-screen practice route, deliberately outside the "(dashboard)" route
@@ -201,6 +202,21 @@ export default async function WordGroupPracticePage({
     const core = parseCoreGroupId(group.id);
     if (core && features.rollouts.core1000) {
       const coreSet = /^[1-5]$/.test(rawSet ?? "") ? Number(rawSet) : 1;
+      // The old words the lesson starts with (permission wordsFinal). A lesson opens without them too.
+      const setWords = coreStage(core.stage)?.parts[core.part - 1]?.sets[coreSet - 1]?.words ?? [];
+      const finalReview =
+        features.rollouts.wordsFinal && user && !freeStart
+          ? await loadLessonReview({
+              userId: user.id,
+              todayISO,
+              locale,
+              fresh: new Set(setWords.map((word) => word.word.toLowerCase())),
+              again: rawReview === "1",
+            }).catch((error: unknown) => {
+              console.error("[words-final] the lesson's old words could not be read", error);
+              return null;
+            })
+          : null;
       return (
         <CoreSetRound
           // «ابدأ جولة جديدة» opens the part's next set on this same page (only ?set= changes), so the
@@ -222,6 +238,7 @@ export default async function WordGroupPracticePage({
           voiceId={voiceId ?? null}
           bankFeed={Boolean(user) && features.rollouts.wordBank}
           todayISO={todayISO}
+          finalReview={finalReview}
         />
       );
     }

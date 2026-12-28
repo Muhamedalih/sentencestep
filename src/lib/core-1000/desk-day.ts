@@ -1,5 +1,7 @@
 import type { CoreSet, WordsRoad } from "@/lib/core-1000/model";
 import type { ReviewCardWord } from "@/lib/word-bank/review-types";
+import type { PartCheck } from "@/lib/words-final/road";
+import type { FinalDay } from "@/lib/words-final/types";
 
 /**
  * The day's plan of the laptop's words page (permission wordsDesk): review a few words, learn the next
@@ -18,6 +20,8 @@ export interface DeskDay {
   review: { reviewed: number; words: ReviewCardWord[] } | null;
   /** Words met for the first time today, lowercase. */
   metToday: string[];
+  /** Permission wordsFinal: the old words come back inside the lessons, so there is no review of its own. */
+  final?: FinalDay;
 }
 
 /** One question of the Home box: what a word means. */
@@ -42,7 +46,7 @@ export interface HomeWords {
   questions: HomeQuestion[];
 }
 
-export type DeskStepKind = "review" | "words" | "rule" | "more" | "rest";
+export type DeskStepKind = "review" | "words" | "rule" | "check" | "more" | "rest";
 
 export interface DeskStep<Stop> {
   kind: DeskStepKind;
@@ -51,6 +55,8 @@ export interface DeskStep<Stop> {
   set?: CoreSet;
   /** The grammar stop of a "rule" step. */
   stop?: Stop;
+  /** The review stop or the stage's exam of a "check" step (permission wordsFinal). */
+  check?: PartCheck;
 }
 
 export interface DeskPlan<Stop> {
@@ -83,6 +89,7 @@ export function deskPlan<Stop extends { state: string }>({
   mine,
   studied,
   stopAfter,
+  checkAfter = () => null,
   locked,
   road,
 }: {
@@ -93,6 +100,8 @@ export function deskPlan<Stop extends { state: string }>({
   studied: ReadonlySet<string>;
   /** The grammar stop standing right after a set. */
   stopAfter: (set: CoreSet) => Stop | null;
+  /** The review stop or the exam standing right after a set (permission wordsFinal). */
+  checkAfter?: (set: CoreSet) => PartCheck | null;
   locked: (set: CoreSet) => boolean;
   /** The road this learner is on: nothing after its last set is planned. */
   road: WordsRoad;
@@ -107,6 +116,10 @@ export function deskPlan<Stop extends { state: string }>({
   const learned = setsLearnedToday(day?.metToday ?? [], studied, road);
   const last = learned.at(-1) ?? null;
   const today = last ?? mine;
+  // The stop or the exam before the learner's place, left on an earlier day, comes first.
+  const behind = last ? null : mine ? before(mine, road) : (setsOf(road).at(-1) ?? null);
+  const left = behind ? checkAfter(behind) : null;
+  if (left && offered(left)) steps.push({ kind: "check", done: false, check: left });
   if (today && !last && locked(today)) steps.push({ kind: "rest", done: false });
   else if (today) {
     steps.push({ kind: "words", done: last !== null, set: today });
@@ -114,8 +127,11 @@ export function deskPlan<Stop extends { state: string }>({
     // A stop the learner skipped is not asked for again.
     const rule = stop && stop.state !== "skipped" && (last === null || stop.state !== "off");
     if (rule) steps.push({ kind: "rule", done: stop.state === "done", stop });
+    const check = last ? checkAfter(last) : null;
+    const asked = check !== null && (check.state === "done" || offered(check));
+    if (asked) steps.push({ kind: "check", done: check.state === "done", check });
     // However much was learned today, the next set is always there to go on with.
-    if (!rule || (last && stop.state === "done")) {
+    if ((!rule || (last && stop.state === "done")) && (!asked || check.state === "done")) {
       const next = last ? mine : after(today, road);
       if (next && locked(next)) steps.push({ kind: "rest", done: false });
       else if (next) steps.push({ kind: "more", done: false, set: next });
@@ -123,6 +139,15 @@ export function deskPlan<Stop extends { state: string }>({
   }
   const at = steps.findIndex((step) => !step.done);
   return { steps, at: at < 0 ? steps.length : at };
+}
+
+/** It is open, and the learner did not put it off. */
+const offered = (check: PartCheck) => check.state === "ready" && !check.later;
+
+/** The set before one on the road, or null at its start. */
+function before(set: CoreSet, road: WordsRoad): CoreSet | null {
+  const sets = setsOf(road);
+  return sets[sets.indexOf(set) - 1] ?? null;
 }
 
 /** The set that follows on the road, or null at its end. */

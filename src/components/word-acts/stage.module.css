@@ -115,6 +115,9 @@
   flex: 1;
   gap: calc(var(--u) * 6);
 }
+.segments[data-thin] {
+  gap: calc(var(--u) * 2.5);
+}
 .segments i {
   height: calc(var(--u) * 5);
   flex: 1;
