@@ -1,0 +1,6 @@
+import type { Pic } from "./kit";
+
+/** The pictures of the second half of the road, stages 18 to 30 (see index.ts, which adds them). */
+export const LATE_PARTS: Readonly<
+  Record<string, () => Promise<{ PICS: Readonly<Record<string, Pic>> }>>
+> = {};
