@@ -56,7 +56,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".tv", SHOW, 340, 60), A(s, ".a", FROM(-20, 0), 380, 400), A(s, ".b", FROM(20, 0), 380, 600), A(s, ".bb", POP, 420, 1050), A(s, ".br", POP, 420, 1350), A(s, ".a", [N, T(0, 2), N, T(0, 2), N], 800, 1000), 1850),
   },
   magic: {
-    svg: () => g("rg", at(200, 288, ring(), 1.9)) + g("gw", at(200, 206, rays(58, 26, 9, TN, 8, 170, 370))) + g("s", at(74, 108, star(24, TN))) + g("s", at(330, 92, star(28, TN))) + g("s", at(58, 238, star(17, TN))) + g("s", at(350, 226, star(20, TN))) + g("s", at(112, 44, star(14, TN))) + g("s", at(292, 30, star(15, TN))) + g("sw", `<path d="M96 300C40 260 60 190 130 200S250 150 330 170" fill="none" stroke="${P[0]}" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round"/>`),
+    svg: () => g("rg", at(200, 288, ring(), 1.9)) + g("gw", at(200, 206, rays(58, 26, 9, TN, 8, -100, 100))) + g("s", at(74, 108, star(24, TN))) + g("s", at(330, 92, star(28, TN))) + g("s", at(58, 238, star(17, TN))) + g("s", at(350, 226, star(20, TN))) + g("s", at(112, 44, star(14, TN))) + g("s", at(292, 30, star(15, TN))) + g("sw", `<path d="M96 300C40 260 60 190 130 200S250 150 330 170" fill="none" stroke="${P[0]}" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round"/>`),
     play: (s) => (A(s, ".rg", POP, 460, 60), A(s, ".gw", [SC(0.4, 0.4, { opacity: 0 }), SC(1.12, 1.12, { opacity: 1 }), SC(0.94), N].map((k) => ({ ...k, transformOrigin: "50% 50%" })), 800, 500), A(s, ".sw", WIPE("l"), 700, 700), A(s, ".s", [SC(0, 0, { opacity: 0 }), SC(1.3, 1.3, { opacity: 1 }), SC(0.8), N].map((k) => ({ ...k, transformOrigin: "50% 50%" })), 620, 750, 110), 1950),
   },
   trick: {

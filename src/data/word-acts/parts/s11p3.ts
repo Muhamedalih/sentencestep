@@ -20,7 +20,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".cp", POP, 420, 60), A(s, ".pl", SHOW, 300, 350), A(s, ".q", (i) => [T(0, -110, { opacity: 0 }), T(0, -80, { opacity: 1, offset: 0.15 }), T([20, 0, -30][i]!, 60, { opacity: 1, offset: 0.6 }), T([20, 0, -30][i]!, 66, { opacity: 0, offset: 0.66 }), T(0, -60, { opacity: 0, offset: 0.72 }), { transform: "none", opacity: 1 }], 1100, 450, 150), A(s, ".ht", POP, 380, 1500), 1950),
   },
   smart: {
-    svg: () => g("a", at(166, 372, portrait({ hair: 1, cut: "long", mouth: "smile", eyes: "open", shirt: R[0] }), 0.98) + at(166, 224, glasses(K, "#ffffff22"), 0.7)) + g("bk", at(334, 372, `<g>${rc(-56, -34, 112, 34, B[1], 4) + rc(-50, -66, 104, 32, G[1], 4) + rc(-54, -98, 100, 32, W[0], 4)}</g>`)) + g("bu", at(320, 118, bulb(42)) + at(320, 96, rays(58, 18, 9, "#F3C9A8", 8, 150, 390))),
+    svg: () => g("a", at(166, 372, portrait({ hair: 1, cut: "long", mouth: "smile", eyes: "open", shirt: R[0] }), 0.98) + at(166, 224, glasses(K, "#ffffff22"), 0.7)) + g("bk", at(334, 372, `<g>${rc(-56, -34, 112, 34, B[1], 4) + rc(-50, -66, 104, 32, G[1], 4) + rc(-54, -98, 100, 32, W[0], 4)}</g>`)) + g("bu", at(320, 118, bulb(42)) + at(320, 96, rays(58, 18, 9, "#F3C9A8", 8, -120, 120))),
     play: (s) => (A(s, ".a", SHOW, 340, 60), A(s, ".bk", DROP(60), 420, 350), A(s, ".bu", POP, 440, 850), A(s, ".on", [{ opacity: 0 }, { opacity: 1 }, { opacity: 0.2 }, { opacity: 1 }], 600, 1150), 1800),
   },
   tight: {
