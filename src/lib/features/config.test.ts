@@ -521,6 +521,7 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       sceneTypedPart: false,
       germanSame: false,
       wordActs: false,
+      sceneActs: false,
       storyLessonLaptop: false,
       levelTest: false,
       wordsJumps: false,

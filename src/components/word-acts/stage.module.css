@@ -422,6 +422,7 @@ button.act {
   min-height: calc(var(--u) * 62);
   align-items: center;
   justify-content: center;
+  container-type: inline-size;
   padding: calc(var(--u) * 4) calc(var(--u) * 10);
   border-radius: calc(var(--u) * 18);
   box-shadow: inset 0 0 0 1px var(--ln);
@@ -434,6 +435,9 @@ button.act {
     background 0.18s,
     opacity 0.25s,
     color 0.18s;
+}
+.tile > span {
+  font-size: min(1em, calc(100cqw / (var(--chars) * 0.62)));
 }
 .tile kbd {
   display: none;
@@ -699,6 +703,9 @@ button.act {
   --w: 106;
   margin: 0;
   line-height: 1.05;
+}
+.plain .half .act {
+  --w: 124;
 }
 .half[data-s="picked"] {
   background: var(--btn);
@@ -1492,7 +1499,8 @@ button.act {
   .half:not([data-s]):hover {
     background: color-mix(in srgb, var(--wi) 13%, transparent);
   }
-  .half .act {
+  .half .act,
+  .plain .half .act {
     --f: 46;
     --w: 340;
   }

@@ -137,6 +137,8 @@ export function StageMatch({
       onMouseDown: keepFocus,
     };
   };
+  // Without a picture in the round (German, some topics) the cut is narrower and the long words get its room.
+  const plain = !picOf || words.every((word) => !picOf(word.id));
   const inRow = (row: number) => ({ "--r": row }) as CSSProperties;
 
   return (
@@ -152,7 +154,7 @@ export function StageMatch({
         )
       }
     >
-      <div className={cn(css.join, !picOf && css.plain)} dir="ltr">
+      <div className={cn(css.join, plain && css.plain)} dir="ltr">
         <div style={{ "--n": words.length } as CSSProperties}>
           {words.map((word, row) => {
             const own = joined[word.id];

@@ -173,6 +173,7 @@ export const ROLLOUT_IDS = [
   "sceneTypedPart",
   "germanSame",
   "wordActs",
+  "sceneActs",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];
