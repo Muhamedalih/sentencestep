@@ -22,6 +22,8 @@ export interface PopupDay {
   shown: number;
   /** Already shown today after a lesson, story, text, video or chapter. */
   lesson: boolean;
+  /** Already shown today after a word round. */
+  words: boolean;
 }
 
 /** The learner's own date (their device's clock), as YYYY-MM-DD. */
@@ -32,7 +34,7 @@ export function popupToday(now: Date): string {
 
 /** What this browser remembers of today; a new day, or anything unreadable, starts from nothing. */
 export function readPopupDay(stored: string | null, today: string): PopupDay {
-  const fresh: PopupDay = { day: today, shown: 0, lesson: false };
+  const fresh: PopupDay = { day: today, shown: 0, lesson: false, words: false };
   if (!stored) return fresh;
   try {
     const value = JSON.parse(stored) as Partial<PopupDay> | null;
@@ -42,6 +44,7 @@ export function readPopupDay(stored: string | null, today: string): PopupDay {
       day: today,
       shown: Number.isFinite(shown) && shown > 0 ? Math.floor(shown) : 0,
       lesson: value.lesson === true,
+      words: value.words === true,
     };
   } catch {
     return fresh;
@@ -60,7 +63,16 @@ export function afterPopupShown(day: PopupDay, moment: PopupMoment): PopupDay {
     ...day,
     shown: day.shown + 1,
     lesson: day.lesson || moment === "lesson",
+    words: day.words || moment === "words",
   };
+}
+
+/**
+ * Whether the subscribe page comes after «Continue» of a word round on the quiet stage (permission
+ * wordActs): on the day's first round, and whenever a topic has just been finished.
+ */
+export function wordsPageMayShow(day: PopupDay, topicDone: boolean): boolean {
+  return day.shown < POPUPS_PER_DAY && (topicDone || !day.words);
 }
 
 /** How long the finish page (GlowFinish) is left alone: its own motion ends by then and the result has been read. */

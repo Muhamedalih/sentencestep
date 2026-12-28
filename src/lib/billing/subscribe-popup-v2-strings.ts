@@ -23,6 +23,8 @@ export interface SubscribePopupV2Strings {
   cta: string;
   signInCta: string;
   once: string;
+  /** The page after a word round: not now, on to the next lesson. */
+  laterGoOn: string;
   /** Step two. {plan}: the plan's name. */
   summary: string;
   summaryNote: string;
@@ -55,6 +57,7 @@ const ar: SubscribePopupV2Strings = {
   cta: "اشترك {plan}",
   signInCta: "سجّل الدخول واشترك",
   once: "تدفع مرة واحدة، ولا يوجد تجديد تلقائي",
+  laterGoOn: "لاحقًا، أكمل الدرس",
   summary: "اشتراك {plan}",
   summaryNote: "دفعة واحدة، بدون تجديد تلقائي",
   payByCard: "ادفع {amount} بالبطاقة",
@@ -82,6 +85,7 @@ const en: SubscribePopupV2Strings = {
   cta: "Subscribe for {plan}",
   signInCta: "Sign in and subscribe",
   once: "You pay once. Nothing renews by itself",
+  laterGoOn: "Later, on with the lesson",
   summary: "{plan} plan",
   summaryNote: "One payment, no auto-renewal",
   payByCard: "Pay {amount} by card",
@@ -110,6 +114,7 @@ const es: SubscribePopupV2Strings = {
   cta: "Suscríbete por {plan}",
   signInCta: "Inicia sesión y suscríbete",
   once: "Pagas una vez, sin renovación automática",
+  laterGoOn: "Más tarde, seguir con la lección",
   summary: "Plan de {plan}",
   summaryNote: "Un solo pago, sin renovación automática",
   payByCard: "Paga {amount} con tarjeta",
@@ -134,6 +139,7 @@ const tr: SubscribePopupV2Strings = {
   cta: "{plan}lık abone ol",
   signInCta: "Giriş yap ve abone ol",
   once: "Bir kez ödersin, otomatik yenileme yok",
+  laterGoOn: "Sonra, derse devam et",
   summary: "{plan}lık abonelik",
   summaryNote: "Tek ödeme, otomatik yenileme yok",
   payByCard: "Kartla {amount} öde",

@@ -6,7 +6,7 @@ import { UpgradeModal, startUpgradeModalLoad } from "@/components/billing/upgrad
 import type { UpgradeModalRequest } from "@/components/billing/upgrade-modal";
 import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { guestStillInIntro } from "@/lib/billing/guest-intro";
-import { LESSON_FINISHED_EVENT } from "@/lib/billing/lesson-finished";
+import { LESSON_FINISHED_EVENT, type FinishedDetail } from "@/lib/billing/lesson-finished";
 import { afterInstallInvite } from "@/lib/install-app/entry-hold";
 import type { UpgradeModalData } from "@/lib/billing/upgrade-modal-data";
 
@@ -109,7 +109,12 @@ export function TimedPopupHost({
       );
     }
     // After a finished lesson: a moment later, so the learner first sees their own result.
-    const onFinished = () => timers.push(window.setTimeout(open, 1600));
+    // Not over a word round's page on the quiet stage, which lets nothing open by itself.
+    const onFinished = (event: Event) => {
+      const detail = (event as CustomEvent<FinishedDetail | null>).detail;
+      if (detail?.kind === "words" && detail.waits) return;
+      timers.push(window.setTimeout(open, 1600));
+    };
     window.addEventListener(LESSON_FINISHED_EVENT, onFinished);
     return () => {
       window.removeEventListener(LESSON_FINISHED_EVENT, onFinished);

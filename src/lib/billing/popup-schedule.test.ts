@@ -15,6 +15,7 @@ import {
   popupToday,
   readPopupDay,
   watchFinish,
+  wordsPageMayShow,
 } from "./popup-schedule";
 import type { FinishWatch, PopupMoment } from "./popup-schedule";
 import { subscribeReminderOpen } from "./subscribe-reminder";
@@ -51,10 +52,30 @@ test("the pop-up's day: the first opening, every word round, one other finish, t
   assert.equal(day(Array<PopupMoment>(9).fill("words")).filter(Boolean).length, POPUPS_PER_DAY);
 });
 
+test("the page after «Continue»: the day's first word round and a finished topic, three in all", () => {
+  let state = readPopupDay(null, TODAY);
+  const round = (topicDone: boolean) => {
+    const show = wordsPageMayShow(state, topicDone);
+    if (show) state = afterPopupShown(state, "words");
+    return show;
+  };
+  assert.deepEqual(
+    [false, false, true, false, true, true].map((topicDone) => round(topicDone)),
+    [true, false, true, false, true, false],
+  );
+  // The site's own opening does not take the first round's place.
+  assert.equal(wordsPageMayShow(afterPopupShown(readPopupDay(null, TODAY), "open"), false), true);
+});
+
 test("the pop-up's day is kept as text, and a new day or anything unreadable starts over", () => {
   const stored = JSON.stringify(afterPopupShown(readPopupDay(null, TODAY), "lesson"));
-  assert.deepEqual(readPopupDay(stored, TODAY), { day: TODAY, shown: 1, lesson: true });
-  const fresh = { day: "2026-12-23", shown: 0, lesson: false };
+  assert.deepEqual(readPopupDay(stored, TODAY), {
+    day: TODAY,
+    shown: 1,
+    lesson: true,
+    words: false,
+  });
+  const fresh = { day: "2026-12-23", shown: 0, lesson: false, words: false };
   assert.deepEqual(readPopupDay(stored, "2026-12-23"), fresh);
   for (const bad of ["", "null", "7", "{", '{"day":"2026-12-23","shown":"x"}'])
     assert.deepEqual(readPopupDay(bad, "2026-12-23"), fresh, bad);

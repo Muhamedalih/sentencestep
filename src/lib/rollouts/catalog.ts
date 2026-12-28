@@ -1690,10 +1690,12 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     id: "wordActs",
     audience: "learner",
     title:
-      "Words rounds and the scene's last step: a quiet stage where the word acts out its meaning",
+      "Words rounds and the scene's last step: a quiet stage where the word and its picture come together",
     description:
-      "A round of words and the last step of a series scene («Closing the scene») get one look, on the phone and on the laptop: a quiet stage, almost black in dark mode and cream in light mode. The word stands large on a thin line, its letters move the way it means, and beside it a drawn picture of the meaning builds itself and moves. The question and its answers are one row under the line, without boxes. The steps, the recordings, what counts as learned and the order of a round are the same as before; every second word is asked with four pictures instead of four meanings.",
+      "A round of words and the last step of a series scene («Closing the scene») get one look, on the phone and on the laptop: a quiet stage, almost black in dark mode and cream in light mode. The word rises once from a thin line and then stands still, while a drawn picture of its meaning builds itself beside it. A misspelled word stays on screen: the wrong letters are marked, then corrected in place, with a line that says what was wrong. The question and its answers are one row under the line, without boxes. The steps, the recordings, what counts as learned and the order of a round are the same as before; every second word is asked with four pictures instead of four meanings.",
     notes: [
+      "After a round there is one page: its words stand on the staircase with their pictures, the days in a row are a small staircase in the corner (no separate flame page), and «Continue» is always there, also after an old lesson.",
+      "The subscribe offer never opens by itself on that page. After «Continue» it comes as a page of its own, on the day's first words round and when a topic was just finished (three a day at most, never to subscribers); «Later» goes straight on to the next lesson. It needs subscribePopupV2.",
       "The pictures are drawn in code (src/data/word-acts), one for each meaning the words road teaches, and only the part being played is loaded. A word that has no picture yet shows its letters alone.",
       "The scene's last step also needs sceneWordsCalm; the words round needs wordLadder.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",

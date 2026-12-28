@@ -14,11 +14,22 @@ import Link from "next/link";
 import { useReducedMotion } from "framer-motion";
 import { Check, ChevronLeft, ChevronRight, Volume2, X } from "lucide-react";
 
+import { useLocale } from "@/components/providers/locale-provider";
 import { draw, type Pic } from "@/data/word-acts/kit";
 import { useEnterToContinue } from "@/hooks/use-enter-to-continue";
 import { splitAroundWord } from "@/lib/passages/text";
 import { cn } from "@/lib/utils";
-import { playMove, riseIn, type MoveName } from "@/lib/word-acts/moves";
+import {
+  PICTURE_AFTER_GLIDE,
+  PICTURE_AFTER_RISE,
+  appear,
+  glideFrom,
+  riseFromLine,
+  warmUp,
+} from "@/lib/word-acts/calm";
+import type { LadderStrings } from "@/lib/word-ladder/strings";
+import type { LadderWord } from "@/lib/word-ladder/types";
+import { formatIpa } from "@/lib/word-lists-ipa";
 
 import css from "./stage.module.css";
 
@@ -125,7 +136,7 @@ export function Picture({ pic, boxRef }: { pic: Pic; boxRef?: React.Ref<HTMLDivE
   return <div ref={boxRef} className={css.pix} dangerouslySetInnerHTML={html} />;
 }
 
-/** The letters of a word, each one able to move, at the size that fits the word's place. */
+/** The letters of a word at the size that fits the word's place. */
 export function Letters({
   text,
   wordRef,
@@ -139,7 +150,13 @@ export function Letters({
   const ref = wordRef ?? own;
   const ems = useEms(ref, text);
   return (
-    <span ref={ref} className={cn(css.act, className)} style={ems} aria-label={text} lang="en">
+    <span
+      ref={ref}
+      className={cn(css.act, className)}
+      style={{ "--ems": ems } as CSSProperties}
+      aria-label={text}
+      lang="en"
+    >
       {Array.from(text).map((letter, index) => (
         <i key={index} aria-hidden="true">
           {letter}
@@ -150,7 +167,7 @@ export function Letters({
 }
 
 /** How wide the word is in its own ems: the css divides its place by it. */
-function useEms(ref: React.RefObject<HTMLElement | null>, text: string): CSSProperties {
+export function useEms(ref: React.RefObject<HTMLElement | null>, text: string): number {
   const [ems, setEms] = useState(() => Math.max(1, text.length) * 0.58);
   useLayoutEffect(() => {
     const measure = () => {
@@ -167,89 +184,113 @@ function useEms(ref: React.RefObject<HTMLElement | null>, text: string): CSSProp
       here = false;
     };
   }, [ref, text]);
-  return { "--ems": ems } as CSSProperties;
+  return ems;
 }
 
 /**
- * The word standing on the line. It rises in alone; when `acting` turns on its picture comes to stand
- * beside it (the word glides to its new place) and both move: the letters act the meaning, the picture
- * shows it. A tap says the word again and, once it has acted, plays it again.
+ * Brings the picture to the word when `shown` turns on. A word that stood alone until then glides aside,
+ * whole, and the picture appears and builds itself; when both are there from the start, the picture begins
+ * a moment after the word has started to rise.
+ */
+export function usePictureArrival({
+  shown,
+  pic,
+  slow = false,
+}: {
+  shown: boolean;
+  pic: Pic | null;
+  slow?: boolean;
+}) {
+  const still = useReducedMotion() ?? false;
+  const placeRef = useRef<HTMLDivElement>(null);
+  const picRef = useRef<HTMLDivElement>(null);
+  // Where the word stands before its picture comes; null when they come together.
+  const from = useRef<DOMRect | null>(null);
+  useLayoutEffect(() => {
+    const place = placeRef.current;
+    if (shown || !place) return;
+    const measure = () => (from.current = place.getBoundingClientRect());
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(place);
+    return () => watch.disconnect();
+  }, [shown]);
+  useLayoutEffect(() => {
+    if (!shown || still) return;
+    const place = placeRef.current;
+    const box = picRef.current;
+    const glides = place !== null && from.current !== null;
+    if (glides) glideFrom(place, from.current!);
+    if (!box || !pic) return;
+    box.style.opacity = "0";
+    const timer = window.setTimeout(
+      () => {
+        box.style.opacity = "";
+        appear(box);
+        playPicture(box, pic, slow);
+      },
+      glides ? PICTURE_AFTER_GLIDE : PICTURE_AFTER_RISE,
+    );
+    return () => {
+      window.clearTimeout(timer);
+      box.style.opacity = "";
+    };
+  }, [shown, still, pic, slow]);
+  const replay = useCallback(() => {
+    if (!still && pic) playPicture(picRef.current, pic);
+  }, [still, pic]);
+  return { placeRef, picRef, replay };
+}
+
+/**
+ * The word standing on the line. It comes up from behind the line, whole, and stays. When `told` turns on
+ * its picture comes to stand beside it (at once when the word is told from the start, else the word glides
+ * aside for it); a word without a picture warms up in colour. A tap says the word and plays its picture again.
  */
 export function StageWord({
   text,
   pic,
-  move,
-  acting,
+  told,
   slow = false,
   onSay,
   sayLabel,
 }: {
   text: string;
   pic: Pic | null;
-  move: MoveName;
-  acting: boolean;
+  told: boolean;
   slow?: boolean;
   onSay?: () => void;
   sayLabel: string;
 }) {
   const still = useReducedMotion() ?? false;
   const wordRef = useRef<HTMLSpanElement>(null);
-  const placeRef = useRef<HTMLButtonElement>(null);
-  const picRef = useRef<HTMLDivElement>(null);
-  const before = useRef<DOMRect | null>(null);
-  const shown = acting && pic !== null;
+  const shown = told && pic !== null;
+  const { placeRef, picRef, replay } = usePictureArrival({ shown, pic, slow });
 
   useLayoutEffect(() => {
-    if (wordRef.current && !still) riseIn(wordRef.current);
+    if (wordRef.current && !still) riseFromLine(wordRef.current);
   }, [text, still]);
-
-  const act = useCallback(() => {
-    if (still) return;
-    if (wordRef.current) playMove(wordRef.current, move, slow);
-    if (pic) playPicture(picRef.current, pic, slow);
-  }, [still, move, slow, pic]);
-
-  const ready = useRef(act);
-  ready.current = act;
-  useLayoutEffect(() => {
-    const place = placeRef.current;
-    const from = before.current;
-    if (shown && !still && place && from && from.width > 0) {
-      const to = place.getBoundingClientRect();
-      if (to.width > 0)
-        place.animate(
-          [
-            {
-              transform: `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width})`,
-            },
-            { transform: "none" },
-          ],
-          { duration: 420, easing: "cubic-bezier(.22,.9,.28,1)" },
-        );
-    }
-    if (acting) ready.current();
-  }, [acting, shown, still]);
-  // Where the word stands now, for the glide when its picture comes.
-  useLayoutEffect(() => {
-    if (!shown) before.current = placeRef.current?.getBoundingClientRect() ?? null;
-  });
+  const plain = told && pic === null;
+  useEffect(() => {
+    if (plain && !still && wordRef.current) warmUp(wordRef.current);
+  }, [plain, still]);
 
   return (
     <div className={cn(css.cast, shown && css.withPic)} dir="ltr">
       {shown && <Picture pic={pic} boxRef={picRef} />}
-      <button
-        ref={placeRef}
-        type="button"
-        className={css.word}
-        aria-label={`${text}: ${sayLabel}`}
-        onMouseDown={keepFocus}
-        onClick={() => {
-          onSay?.();
-          if (acting) act();
-        }}
-      >
-        <Letters text={text} wordRef={wordRef} />
-      </button>
+      <div ref={placeRef} className={css.word}>
+        <button
+          type="button"
+          aria-label={`${text}: ${sayLabel}`}
+          onMouseDown={keepFocus}
+          onClick={() => {
+            onSay?.();
+            if (shown) replay();
+          }}
+        >
+          <Letters text={text} wordRef={wordRef} />
+        </button>
+      </div>
     </div>
   );
 }
@@ -285,6 +326,10 @@ export function SayButton({
   );
 }
 
+/** What is under the line appears where it stands, one thing after the other. */
+const softAfter = (after: number | null) =>
+  after === null ? undefined : ({ "--after": `${after}ms` } as CSSProperties);
+
 /** What the word means, how it sounds, and its speaker. */
 export function MeaningRow({
   term,
@@ -292,20 +337,26 @@ export function MeaningRow({
   ipa,
   sayLabel,
   onSay,
+  after = 0,
+  quiet = false,
 }: {
   term: string;
   dir: "rtl" | "ltr";
   ipa?: string | null;
+  /** Its sound in letters keeps its place but is not shown yet. */
+  quiet?: boolean;
   sayLabel: string;
   onSay: () => void;
+  /** Milliseconds before it appears; null = it is there already. */
+  after?: number | null;
 }) {
   return (
-    <div className={cn(css.meaning, css.come)}>
+    <div className={cn(css.meaning, after !== null && css.soft)} style={softAfter(after)}>
       <p dir={dir} data-long={term.length > 16 ? "" : undefined}>
         {term}
       </p>
       <div className={css.ipa} dir="ltr">
-        {ipa && <span>{ipa}</span>}
+        {ipa && <span data-quiet={quiet ? "" : undefined}>{ipa}</span>}
         <SayButton label={sayLabel} onSay={onSay} />
       </div>
     </div>
@@ -318,14 +369,16 @@ export function Sentence({
   word,
   note,
   dir,
+  after,
 }: {
   text: string;
   word: string;
   note?: string;
   dir: "rtl" | "ltr";
+  after: number;
 }) {
   return (
-    <div className={cn(css.text, css.come)}>
+    <div className={cn(css.text, css.soft)} style={softAfter(after)}>
       <p dir="ltr" lang="en">
         <Marked text={text} word={word} />
       </p>
@@ -333,6 +386,7 @@ export function Sentence({
     </div>
   );
 }
+
 export function Marked({ text, word }: { text: string; word: string }) {
   const parts = splitAroundWord(text, word);
   if (!parts) return text;
@@ -345,33 +399,69 @@ export function Marked({ text, word }: { text: string; word: string }) {
   );
 }
 
+/**
+ * The direction a line in the learner's language is read in. The site's own arrangement stays left to right
+ * in Arabic too (useLocale().dir), but an Arabic line that opens with a number or closes with a stop needs its own.
+ */
+export function useTextDir(): "rtl" | "ltr" {
+  return useLocale().locale === "ar" ? "rtl" : "ltr";
+}
+
+/** What every screen of a words round is given. */
+export interface ScreenProps {
+  s: LadderStrings;
+  word: LadderWord;
+  pic: Pic | null;
+  /** What the screen asks. */
+  eye: string;
+  /** Says the word in this step's voice. */
+  onSay: () => void;
+  /** The label of the way on. */
+  next: string;
+}
+
+/** The word's meaning, sound and sentence, once it has been met or written. */
+export function Told({
+  s,
+  word,
+  onSay,
+  after,
+}: Pick<ScreenProps, "s" | "word" | "onSay"> & { after: number }) {
+  const dir = useTextDir();
+  return (
+    <>
+      <MeaningRow
+        term={word.term}
+        dir={dir}
+        ipa={formatIpa(word.ipa)}
+        sayLabel={s.listen}
+        onSay={onSay}
+        after={after}
+      />
+      <Sentence
+        text={word.sentence}
+        word={word.word}
+        note={word.definition}
+        dir={dir}
+        after={after + 220}
+      />
+    </>
+  );
+}
+
 /** The way on; Enter does the same. */
-export function GoOn({
-  label,
-  onGo,
-  children,
-}: {
-  label: string;
-  onGo: () => void;
-  /** A second, quieter button. */
-  children?: ReactNode;
-}) {
+export function GoOn({ label, onGo, after }: { label: string; onGo: () => void; after?: number }) {
   useEnterToContinue(true, onGo);
   return (
-    <div className={cn(css.go, css.come)}>
-      {children}
+    <div
+      className={cn(css.go, after === undefined ? css.come : css.soft)}
+      style={softAfter(after ?? null)}
+    >
       <button type="button" className={css.btn} onMouseDown={keepFocus} onClick={onGo}>
         <span dir="auto">{label}</span>
         <kbd aria-hidden="true">Enter</kbd>
       </button>
     </div>
-  );
-}
-export function QuietButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button type="button" className={css.btn} data-quiet="" onClick={onClick}>
-      <span dir="auto">{label}</span>
-    </button>
   );
 }
 
@@ -454,7 +544,7 @@ export function Tiles({
   );
 }
 
-/** The last page: the words in a row, each acting in its turn, over and over. */
+/** The scene's last page: its words appear one after the other and stay. A tap says one. */
 export function StageEnd({
   eyebrow,
   title,
@@ -463,66 +553,19 @@ export function StageEnd({
 }: {
   eyebrow?: string;
   title: string;
-  words: readonly {
-    id: string;
-    text: string;
-    meaning: string;
-    pic: Pic | null;
-    move: MoveName;
-    onSay?: () => void;
-  }[];
+  words: readonly { id: string; text: string; meaning: string; onSay: () => void }[];
   children: ReactNode;
 }) {
-  const still = useReducedMotion() ?? false;
-  const listRef = useRef<HTMLUListElement>(null);
-  const live = useRef(words);
-  live.current = words;
-  const act = useCallback((index: number) => {
-    const row = listRef.current?.children[index];
-    const word = live.current[index];
-    if (!row || !word) return 0;
-    const letters = row.querySelector<HTMLElement>("[data-word]")?.firstElementChild;
-    if (letters) playMove(letters as HTMLElement, word.move);
-    return word.pic ? playPicture(row, word.pic) : 0;
-  }, []);
-  useEffect(() => {
-    if (still) return;
-    let timer = 0;
-    let index = 0;
-    const next = () => {
-      const count = live.current.length;
-      if (count === 0) return;
-      const ms = document.hidden ? 1000 : act(index);
-      index = (index + 1) % count;
-      timer = window.setTimeout(next, Math.max(1500, ms + 250));
-    };
-    timer = window.setTimeout(next, 700);
-    return () => window.clearTimeout(timer);
-  }, [still, act]);
   return (
     <div className={css.end}>
       <div className={css.head}>
         {eyebrow && <p dir="auto">{eyebrow}</p>}
         <h2 dir="auto">{title}</h2>
       </div>
-      <ul
-        ref={listRef}
-        className={css.cards}
-        style={{ "--n": Math.max(1, words.length) } as CSSProperties}
-        dir="ltr"
-      >
+      <ul className={css.cards} dir="ltr">
         {words.map((word, index) => (
-          <li key={word.id}>
-            {word.pic && <Picture pic={word.pic} />}
-            <button
-              type="button"
-              data-word=""
-              aria-label={word.text}
-              onClick={() => {
-                word.onSay?.();
-                if (!still) act(index);
-              }}
-            >
+          <li key={word.id} className={css.soft} style={softAfter(300 + index * 160)}>
+            <button type="button" aria-label={word.text} onClick={word.onSay}>
               <Letters text={word.text} />
             </button>
             <small dir="auto">{word.meaning}</small>

@@ -10,7 +10,7 @@ export const DATA = join(ROOT, "src/data/word-acts").replaceAll("\\", "/");
 /** One folder of pictures per checkout, outside the repository. */
 export const OUT = join(tmpdir(), "word-acts", basename(ROOT));
 mkdirSync(OUT, { recursive: true });
-/** Stages from here on belong to the second half of the road, which has its own list, moves and things. */
+/** Stages from here on belong to the second half of the road, which has its own list and things. */
 export const LATE_FROM = 18;
 export const COLOURS = {
   dark: "background:#101217;--tone:#f2828a;color:#f4efe4",

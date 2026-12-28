@@ -10,6 +10,14 @@ export interface StageStrings {
   listen: string;
   back: string;
   forward: string;
+  /** After a written answer. `wrote` stands before what was written. */
+  wrote: string;
+  /** The one mistake; {a} is the word's letter, {b} the written one. */
+  slipSwap: string;
+  slipMissing: string;
+  slipExtra: string;
+  slipMany: (count: number) => string;
+  allRight: string;
   /** The scene's parts. */
   pickMeaning: string;
   pickWord: string;
@@ -27,6 +35,12 @@ const AR: StageStrings = {
   listen: "استمع",
   back: "الشاشة السابقة",
   forward: "الشاشة التالية",
+  wrote: "كتبتَ",
+  slipSwap: "الصحيح {a} وليس {b}",
+  slipMissing: "ينقصها الحرف {a}",
+  slipExtra: "الحرف {b} زائد",
+  slipMany: (n) => `الخطأ في ${n === 2 ? "حرفين" : n <= 10 ? `${n} حروف` : `${n} حرفًا`}`,
+  allRight: "صحيح، كل الحروف في مكانها",
   pickMeaning: "اختر معناها",
   pickWord: "اختر الكلمة الناقصة",
   match: "طابِق الكلمة بمعناها",
@@ -42,6 +56,12 @@ const EN: StageStrings = {
   listen: "Listen",
   back: "The screen before",
   forward: "The next screen",
+  wrote: "You wrote",
+  slipSwap: "It is {a}, not {b}",
+  slipMissing: "The letter {a} is missing",
+  slipExtra: "The letter {b} is one too many",
+  slipMany: (n) => `${n} letters are wrong`,
+  allRight: "Right, every letter is in place",
   pickMeaning: "Choose its meaning",
   pickWord: "Choose the missing word",
   match: "Match each word with its meaning",
@@ -57,6 +77,12 @@ const ES: StageStrings = {
   listen: "Escuchar",
   back: "La pantalla anterior",
   forward: "La pantalla siguiente",
+  wrote: "Escribiste",
+  slipSwap: "Es {a}, no {b}",
+  slipMissing: "Falta la letra {a}",
+  slipExtra: "Sobra la letra {b}",
+  slipMany: (n) => `Hay ${n} letras mal`,
+  allRight: "Correcto, todas las letras en su sitio",
   pickMeaning: "Elige su significado",
   pickWord: "Elige la palabra que falta",
   match: "Une cada palabra con su significado",
@@ -72,6 +98,12 @@ const TR: StageStrings = {
   listen: "Dinle",
   back: "Önceki ekran",
   forward: "Sonraki ekran",
+  wrote: "Yazdığın",
+  slipSwap: "{b} değil, {a}",
+  slipMissing: "{a} harfi eksik",
+  slipExtra: "{b} harfi fazla",
+  slipMany: (n) => `${n} harf yanlış`,
+  allRight: "Doğru, bütün harfler yerinde",
   pickMeaning: "Anlamını seç",
   pickWord: "Eksik kelimeyi seç",
   match: "Her kelimeyi anlamıyla eşleştir",

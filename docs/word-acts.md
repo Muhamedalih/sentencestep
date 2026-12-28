@@ -1,15 +1,21 @@
 # Words that act (permission `wordActs`)
 
-The quiet stage («مسرح هادئ»): the word is the picture. It stands big on one thin line, its letters move the
-way its meaning does, and in the words round a drawn picture of it stands beside it. Night colours in dark
-mode, the same arrangement in cream in light mode. Used by the words round (`LadderRound`, needs `wordLadder`)
-and by the series' «ختام المشهد» (`SceneWordsCalm`, needs `sceneWordsCalm`; letters only, in the reading font).
+The quiet stage («مسرح هادئ»): the word rises once from one thin line, in one piece, and never moves again; in
+the words round a drawn picture of it builds itself beside it. Night colours in dark mode, the same arrangement
+in cream in light mode. Used by the words round (`LadderRound`, needs `wordLadder`) and by the series' «ختام
+المشهد» (`SceneWordsCalm`, needs `sceneWordsCalm`; the words only, in the reading font).
+
+- **Writing** (`stage-spelling.tsx`): the written word never leaves the screen. The slips are marked, stay long
+  enough to be read, then the right letters take their place, and a line says what was wrong (`spelling.ts`).
+- **The page after a round** (`stage-finish.tsx`): the words on the staircase, the days in a row in the corner,
+  and always a way on (`setAfter` in `src/lib/core-1000/next-set.ts`). No flame page and no pop-up over it.
+- **The subscribe page** (`stage-subscribe.tsx`): only after «أكمل», on the day's first round and when a topic was
+  just finished (`wordsPageMayShow`); the figures and the way to pay are those of the subscribe pop-up.
 
 | What                                   | Where                                                     |
 | -------------------------------------- | --------------------------------------------------------- |
 | Screens and css                        | `src/components/word-acts/`                               |
-| Letter moves, texts, loading           | `src/lib/word-acts/`                                      |
-| Which word makes which move            | `src/data/word-acts/word-moves.ts`                        |
+| The word's entrance, texts, loading    | `src/lib/word-acts/`                                      |
 | Drawing kit, things, one file per part | `src/data/word-acts/kit.ts`, `props.ts`, `parts/sSSpP.ts` |
 
 What is asked, what comes back and what is recorded is unchanged: the stage only draws it. Every second
@@ -17,10 +23,10 @@ question of meaning asks with pictures instead, when four of the round's words h
 
 ## Two halves, two sessions
 
-| Half  | Stages   | Its own files                                                                      |
-| ----- | -------- | ---------------------------------------------------------------------------------- |
-| First | 1 to 17  | `parts/s01..s17`, `index.ts`, `word-moves.ts`, `props.ts`, `kit.ts`, this document |
-| Late  | 18 to 30 | `parts/s18..s30`, `index-late.ts`, `moves-late.ts`, `props-late.ts`                |
+| Half  | Stages   | Its own files                                                     |
+| ----- | -------- | ----------------------------------------------------------------- |
+| First | 1 to 17  | `parts/s01..s17`, `index.ts`, `props.ts`, `kit.ts`, this document |
+| Late  | 18 to 30 | `parts/s18..s30`, `index-late.ts`, `props-late.ts`                |
 
 Each half writes only its own files, so the two never meet in a conflict. The late half may use everything in
 `kit.ts` and `props.ts` but does not change them: a thing it is missing goes to `props-late.ts`.
@@ -53,7 +59,7 @@ node scripts/word-acts/tidy.mjs s18p1 s18p2                           writes the
 node scripts/word-acts/sheet.mjs a s18p1 dark                         the finished drawings
 node scripts/word-acts/sheet.mjs b s18p1 light
 node scripts/word-acts/sheet.mjs c s18p1 dark f merger,supplier       eight moments of each movement
-node scripts/word-acts/add.mjs 18 "rise: climb grow" "drop: fall"     puts the stage on the list, letters' moves
+node scripts/word-acts/add.mjs 18                                     puts the stage on the list
 node node_modules/tsx/dist/cli.mjs --test src/data/word-acts/word-acts.test.ts
 ```
 
@@ -61,9 +67,6 @@ The pictures are saved outside the repository; each tool prints where. Open them
 in dark and in light, and at the moments of every movement that is not a plain "comes in". Fix and look again.
 A file starts with any `import { A } from "../kit";` line (`tidy` writes the real ones) and exports `PICS`,
 its keys being the words exactly as the road writes them. Good examples: `s03p1.ts` to `s03p4.ts`.
-
-`add.mjs` knows the movements in `src/lib/word-acts/moves.ts` and no others. The movement is chosen by meaning
-too, and a set of five should not all move the same way.
 
 ## Traps
 
@@ -81,4 +84,4 @@ too, and a set of five should not all move the same way.
 - Capital text of size 50 is about 34 wide a letter: measure before it leaves its paper.
 - `parts`, `props.ts` and `kit.ts` are not run through prettier.
 
-A word with no picture yet is shown by its letters alone, so a stage can go live part by part.
+A word with no picture yet is shown without one, so a stage can go live part by part.

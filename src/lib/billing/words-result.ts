@@ -1,4 +1,4 @@
-import type { FinishedDetail } from "@/lib/billing/lesson-finished";
+import type { WordsFinished } from "@/lib/billing/lesson-finished";
 import type { SupportLocale } from "@/lib/i18n/locales";
 
 /**
@@ -23,7 +23,7 @@ export function wordsFinished(round: {
   done: number;
   total: number;
   mixed: boolean;
-}): FinishedDetail {
+}): WordsFinished {
   const { title, done, total, mixed } = round;
   return {
     kind: "words",
