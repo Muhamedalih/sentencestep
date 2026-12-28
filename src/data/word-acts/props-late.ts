@@ -2,7 +2,7 @@
  * More ready-made things for the word pictures, drawn for stages 18 to 30. Same rules as props.ts: drawn
  * around x = 0, things that stand stand on y = 0, colours from the kit only.
  */
-import { type Man, B, C, G, HAIR, K, M, P, R, S, SKIN, TN, W, at, ci, el, g, ln, man, p, rc, tx } from "./kit";
+import { type Man, B, C, G, HAIR, K, M, P, R, S, SKIN, TN, W, at, ci, clip, el, g, ln, man, p, rc, tx } from "./kit";
 import { chair, note, star } from "./props";
 
 /** A factory with a saw roof, 240 wide; class ck is the chimney. */
@@ -164,3 +164,77 @@ export const mask = (c: string = "#FFFDF8") => rc(-3, 30, 7, 70, W[2], 3) + p("M
 export const bouquet = () => p("M-26 -40L0 20L26 -40z", C[0]) + p("M4 -40H26L0 20z", C[1]) + [[-20, -50, R[0]], [0, -62, P[0]], [20, -50, R[0]], [-8, -40, "#FFFDF8"], [12, -36, P[0]]].map((q) => [0, 72, 144, 216, 288].map((a) => `<g transform="translate(${q[0]} ${q[1]}) rotate(${a})">${el(0, -7, 5, 7, q[2] as string)}</g>`).join("") + ci(q[0] as number, q[1] as number, 4, W[0])).join("") + rc(-8, 0, 16, 7, R[1], 2);
 /** A garden wall, by its foot. */
 export const wall = (w = 60, h = 160) => rc(-w / 2, -h, w, h, W[1]) + Array.from({ length: Math.floor(h / 26) }, (_, r) => ln(`M${-w / 2} ${-h + 26 + r * 26}H${w / 2}M${r % 2 ? -w / 6 : w / 6} ${-h + r * 26}V${-h + 26 + r * 26}`, W[2], 3)).join("") + rc(-w / 2 - 5, -h - 10, w + 10, 12, W[2], 2);
+/** A pocket calculator, 150 x 230; class cs is what the screen says. */
+export const calculator = (t = "0") => rc(-75, -230, 150, 230, B[3], 12) + rc(-61, -216, 122, 46, S[0], 5) + g("cs", tx(0, -181, t, K, 34)) + [0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => rc(-61 + c * 32, -156 + r * 37, 26, 28, c === 3 ? "#D98055" : r === 3 && c === 2 ? G[0] : "#FFFAF2", 5)).join("")).join("");
+/** A kitchen scale, 190 x 96; t is what it shows (class ws). */
+export const weighing = (t: string) => rc(-95, -96, 190, 16, M[0], 6) + rc(-18, -82, 36, 14, M[2]) + p("M-78 -70H78L92 0H-92z", B[1]) + p("M30 -70H78L92 0H44z", B[2]) + rc(-52, -56, 104, 42, S[0], 5) + g("ws", tx(0, -23, t, K, 34));
+/** An iron weight. */
+export const weight = (t: string, s = 1) => at(0, 0, `<path d="M-16 -76A16 16 0 1 1 16 -76" fill="none" stroke="${M[2]}" stroke-width="10"/>` + p("M-32 -72H32L46 0H-46z", M[3]) + p("M10 -72H32L46 0H20z", "#3D4755") + tx(0, -24, t, "#FFFAF2", 30), s);
+/** The double thread of life, standing, 2w wide. */
+export const dna = (h = 300, w = 34, turns = 1.5) => {
+  const n = 48;
+  const pt = (i: number, q: number) => [q * w * Math.cos((i / n) * turns * 2 * Math.PI), -h + (i / n) * h] as const;
+  const path = (q: number) => "M" + Array.from({ length: n + 1 }, (_, i) => pt(i, q).map((v) => v.toFixed(1)).join(" ")).join("L");
+  const cols = [R[0], G[1], "#D98055", S[1]];
+  return Array.from({ length: 15 }, (_, j) => { const i = 1.6 + j * 3.2; const a = pt(i, 1); return Math.abs(a[0]) < 6 ? "" : g("rg", ln(`M${a[0].toFixed(1)} ${a[1].toFixed(1)}H0`, cols[j % 4]!, 6) + ln(`M0 ${a[1].toFixed(1)}H${(-a[0]).toFixed(1)}`, cols[(j + 1) % 4]!, 6)); }).join("") + ln(path(1), B[0], 9) + ln(path(-1), B[1], 9);
+};
+/** A disc store: three discs on each other, 130 x 150. */
+export const store3 = (c: string = B[1], c2: string = B[2]) => [0, 1, 2].map((i) => g("ds", at(0, -i * 48, p("M-65 -44V-8C-65 14 65 14 65 -8V-44z", c) + p("M20 -30V6C46 4 65 -2 65 -8V-44z", c2) + el(0, -44, 65, 17, i === 2 ? B[0] : c2) + ci(-44, -14, 5, S[0])))).join("");
+/** Sunglasses by the nose, 150 wide. */
+export const shades = () => p("M-76 -18H76V-8H-76z", K) + p("M-74 -14H-10C-8 18 -22 30 -42 30S-76 14 -74 -14zM10 -14H74C76 14 62 30 42 30S8 18 10 -14z", K) + p("M-64 -8H-46L-60 14C-66 6 -66 0 -64 -8zM20 -8H38L24 14C18 6 18 0 20 -8z", "#5B6072");
+/** A lab microscope, 130 x 190. */
+export const microscope = () => rc(-60, -16, 120, 16, M[3], 5) + p("M16 -16C74 -40 70 -128 14 -138L22 -156C98 -140 104 -40 44 -16z", M[2]) + rc(-50, -58, 86, 9, M[3], 3) + `<g transform="translate(6 -124) rotate(18)">${rc(-15, -58, 30, 66, B[1], 4) + rc(-10, -78, 20, 22, M[3], 3) + rc(-9, 8, 18, 22, M[1], 2) + rc(-15, -58, 9, 66, B[2], 4)}</g>`;
+/** A big wheel of wood by its middle; it can turn. */
+export const woodWheel = (r = 80) => ci(0, 0, r, W[2]) + ci(0, 0, r * 0.8, W[1]) + ln(`M${-r * 0.8} 0H${r * 0.8}M0 ${-r * 0.8}V${r * 0.8}M${-r * 0.56} ${-r * 0.56}L${r * 0.56} ${r * 0.56}M${r * 0.56} ${-r * 0.56}L${-r * 0.56} ${r * 0.56}`, W[2], r * 0.1) + ci(0, 0, r * 0.2, W[3]);
+/** A bucket with water in it (0..1), 100 x 100. */
+export const bucket = (full = 0.8, c: string = M[1], c2: string = M[2]) => ln("M-46 -96C-40 -140 40 -140 46 -96", M[2], 5) + p("M-50 -98H50L38 0H-38z", c) + p("M16 -98H50L38 0H12z", c2) + clip("M-40 -88H40L31 -8H-31z", rc(-50, -88, 100, 90, M[3]) + g("bw", rc(-50, -8 - 80 * full, 100, 100, B[0]) + rc(-50, -8 - 80 * full, 100, 7, S[0]), [0, -8]));
+/** A germ by its middle: a ball with knobs. */
+export const germ = (r = 30, c: string = G[1], c2: string = G[2]) => [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => { const a = (i * 40 * Math.PI) / 180; const q = (k: number) => `${(r * k * Math.cos(a)).toFixed(1)} ${(r * k * Math.sin(a)).toFixed(1)}`; return ln(`M0 0L${q(1.32)}`, c, r * 0.15) + `<circle cx="${(r * 1.38 * Math.cos(a)).toFixed(1)}" cy="${(r * 1.38 * Math.sin(a)).toFixed(1)}" r="${(r * 0.17).toFixed(1)}" fill="${c}"/>`; }).join("") + ci(0, 0, r, c) + ci(-r * 0.3, -r * 0.25, r * 0.24, c2) + ci(r * 0.35, r * 0.1, r * 0.18, c2) + ci(-r * 0.05, r * 0.45, r * 0.15, c2);
+/** A jar of pills, 90 x 140, with a lid. */
+export const pillJar = (c: string = "#D98055", c2: string = "#B9683F") => rc(-42, -112, 84, 112, c, 9) + rc(20, -112, 22, 112, c2, 9) + rc(-42, -84, 84, 54, "#FFFAF2") + rc(-34, -62, 24, 9, R[0]) + rc(-26.500, -69.500, 9, 24, R[0]) + ln("M0 -66H32M0 -52H24", M[1], 4) + g("lid", rc(-48, -140, 96, 30, "#FFFAF2", 5) + ln("M-32 -134V-116M-16 -134V-116M0 -134V-116M16 -134V-116M32 -134V-116", C[2], 4));
+/** A capsule lying, by its middle, 60 long. */
+export const capsule = (c: string = R[0], c2: string = "#FFFAF2", t = "") => p("M0 -14H-18C-36 -14 -36 14 -18 14H0z", c) + p("M0 -14H18C36 -14 36 14 18 14H0z", c2) + ln("M-18 -7H-6", "#FFFFFF77", 4) + (t ? tx(16, 9, t, K, 24) : "");
+/** A syringe by the tip of its needle, needle to the left, 200 long. */
+export const syringe = (c: string = G[0]) => ln("M0 0H46", M[0], 4) + rc(44, -7, 14, 14, M[1]) + rc(56, -16, 90, 32, S[0], 4) + rc(58, -13, 52, 26, c, 2) + g("pg", rc(110, -13, 7, 26, K) + rc(116, -3, 58, 6, M[2]) + rc(170, -18, 9, 36, M[2], 3)) + rc(143, -24, 8, 48, M[1], 2);
+/** A tooth by its middle, 110 x 140. */
+export const tooth = () => p("M-52 -46C-48 -78 -16 -64 0 -58C16 -64 48 -78 52 -46C56 -14 40 6 36 34C32 66 18 74 12 40C8 18 -8 18 -12 40C-18 74 -32 66 -36 34C-40 6 -56 -14 -52 -46z", "#FFFDF8") + p("M30 -66C42 -68 50 -62 52 -46C56 -14 40 6 36 34C33 56 26 66 20 60C30 30 40 -30 30 -66z", "#EADCC8");
+/** The lungs with the windpipe, by the middle, 190 x 190. */
+export const lungs = (c: string = P[0], c2: string = P[1], c3 = c, c4 = c2) => rc(-9, -96, 18, 64, S[0], 5) + [0, 1, 2, 3].map((i) => rc(-9, -88 + i * 14, 18, 4, S[2])).join("") + g("lg", p("M-14 -34C-24 -64 -46 -70 -62 -40C-86 6 -96 52 -86 84C-76 98 -40 82 -18 64C-10 50 -10 0 -14 -34z", c) + p("M-14 -34C-18 -46 -24 -56 -32 -58C-30 -10 -36 40 -60 86C-44 82 -30 74 -18 64C-10 50 -10 0 -14 -34z", c2)) + g("lg", p("M14 -34C24 -64 46 -70 62 -40C86 6 96 52 86 84C76 98 40 82 18 64C10 50 10 0 14 -34z", c3) + p("M62 -40C86 6 96 52 86 84C80 92 66 92 52 86C74 60 74 0 62 -40z", c4)) + ln("M0 -36L-34 -6L-52 34M-34 -6L-30 40M0 -36L34 -6L52 34M34 -6L30 40", S[0], 7);
+/** A body from the neck to the hips seen from the front, 190 x 260, to show what is inside. */
+export const torso = (c: string = SKIN[0][0], c2: string = SKIN[0][1]) => p("M-24 -270H24V-236C36 -222 82 -220 94 -192L104 -120H76L72 0H-72L-76 -120H-104L-94 -192C-82 -220 -36 -222 -24 -236z", c) + p("M24 -270V-236C36 -222 82 -220 94 -192L104 -120H76L72 0H40C52 -80 56 -150 12 -226V-270z", c2) + ln("M-76 -120L-70 -170M76 -120L70 -170", c2, 4);
+/** The brain from the side, by its middle, 130 x 96. */
+export const brain = (c: string = P[0], c2: string = P[1]) => p("M-62 8C-72 -20 -50 -42 -30 -40C-16 -56 14 -56 26 -44C50 -46 68 -22 62 2C66 22 44 34 26 30L20 48H4L2 34C-20 42 -40 38 -44 28C-56 28 -64 20 -62 8z", c) + ln("M-44 28C-36 20 -28 22 -22 14M-30 -40C-32 -28 -24 -22 -14 -24M26 -44C18 -36 20 -24 30 -20M2 34C6 22 0 12 -10 8M-50 -8C-40 -12 -32 -6 -32 4M62 2C50 0 44 6 42 16M4 -30C8 -16 4 -4 -8 -6M22 2C30 -4 40 -6 46 -14", c2, 5);
+/** A bare forearm with a fist, from the left edge to the right, by the middle of its wrist; 250 long. */
+export const forearm = (skin: string = SKIN[0][0], skin2: string = SKIN[0][1]) => p("M-190 -40C-120 -46 -60 -30 0 -24H20C34 -40 78 -44 92 -30C104 -18 104 20 92 32C78 46 40 44 22 28H0C-60 32 -120 44 -190 40z", skin) + p("M-190 16C-120 18 -60 14 0 10H22C40 30 78 30 98 14C98 22 96 28 92 32C78 46 40 44 22 28H0C-60 32 -120 44 -190 40z", skin2) + ln("M58 -14H94M60 2H98M58 18H92", skin2, 4);
+/** A mask over mouth and nose, for face(), by the face's middle. */
+export const faceMask = (c: string = S[0], c2: string = S[1]) => ln("M-60 22L-84 6M60 22L84 6", c, 5) + p("M-62 18C-30 12 -14 4 0 4S30 12 62 18C62 60 44 94 0 98C-44 94 -62 60 -62 18z", c) + ln("M-52 40C-20 34 20 34 52 40M-46 60C-18 56 18 56 46 60", c2, 4);
+/** Tap with a cross handle, pouring at (0, 0) from the right. */
+export const tap = (c: string = M[1], c2: string = M[2]) => p("M96 -72H22C-8 -72 -18 -50 -18 -20H12C12 -34 16 -42 28 -42H96z", c) + rc(52, -96, 12, 26, c2) + rc(32, -104, 52, 12, c2, 6) + rc(-24, -22, 42, 14, c2, 3);
+/** A tiger's head from the front, by its middle, 190 wide. */
+export const tiger = () => ci(-62, -66, 26, "#D98055") + ci(62, -66, 26, "#D98055") + ci(-62, -64, 13, K) + ci(62, -64, 13, K) + p("M0 -88C52 -92 90 -56 90 -6C90 44 52 86 0 88C-52 86 -90 44 -90 -6C-90 -56 -52 -92 0 -88z", "#D98055") + p("M40 -80C74 -66 90 -40 90 -6C90 44 52 86 0 88C52 60 66 -20 40 -80z", "#B9683F") + p("M-88 6C-70 0 -52 16 -40 34C-24 14 24 14 40 34C52 16 70 0 88 6C82 52 46 86 0 88C-46 86 -82 52 -88 6z", "#FFFAF2") + p("M-7 -88H7L4 -44H-4zM-34 -82L-22 -84L-14 -52zM34 -82L22 -84L14 -52zM-90 -14L-58 -14L-86 0zM90 -14L58 -14L86 0zM-86 -38L-56 -30L-88 -24zM86 -38L56 -30L88 -24zM-84 24L-56 26L-78 38zM84 24L56 26L78 38zM-70 54L-46 48L-58 66zM70 54L46 48L58 66z", K) + p("M-50 -12C-42 -26 -24 -24 -18 -6C-28 0 -42 0 -50 -12zM50 -12C42 -26 24 -24 18 -6C28 0 42 0 50 -12z", "#FFFAF2") + ci(-32, -12, 8, G[1]) + ci(32, -12, 8, G[1]) + ci(-32, -12, 4, K) + ci(32, -12, 4, K) + p("M-15 20H15L0 38z", R[1]) + ln("M0 38V48C-6 58 -20 58 -26 50M0 48C6 58 20 58 26 50", K, 4);
+/** A panda sitting, from the front, 110 x 150. */
+export const panda = () => el(0, -48, 44, 50, "#FFFDF8") + p("M10 -98C40 -92 46 -20 24 -4C40 -30 34 -76 10 -98z", "#EADCC8") + ci(-29, -139, 13, K) + ci(29, -139, 13, K) + el(-36, -14, 21, 15, K) + el(36, -14, 21, 15, K) + p("M-40 -84C-60 -70 -58 -40 -36 -36C-26 -40 -26 -56 -28 -82zM40 -84C60 -70 58 -40 36 -36C26 -40 26 -56 28 -82z", K) + el(0, -112, 42, 34, "#FFFDF8") + p("M14 -144C46 -136 50 -92 14 -80C34 -96 32 -130 14 -144z", "#EADCC8") + el(-17, -113, 11, 14, K, 'transform="rotate(24 -17 -113)"') + el(17, -113, 11, 14, K, 'transform="rotate(-24 17 -113)"') + ci(-15, -114, 3.6, "#FFFDF8") + ci(15, -114, 3.6, "#FFFDF8") + el(0, -97, 7, 4.6, K) + ln("M0 -93V-88M-6 -86C-3 -83 3 -83 6 -86", K, 3);
+/** A polar bear walking left, 250 x 115. */
+export const polarBear = () => p("M-20 -40H8V0H-22zM52 -44H78V0H50z", "#D8D3C8") + p("M-92 -46C-94 -84 -56 -104 -10 -98C34 -114 84 -98 98 -58C104 -38 102 -18 100 0H66C68 -20 60 -32 46 -36C16 -26 -16 -28 -38 -36C-42 -24 -42 -10 -42 0H-76C-76 -20 -84 -30 -92 -46z", "#FFFDF8") + ci(-86, -108, 9, "#EADCC8") + p("M-66 -104C-88 -114 -108 -100 -118 -88L-142 -80C-150 -74 -148 -64 -138 -64L-114 -58C-94 -48 -72 -58 -62 -72z", "#FFFDF8") + ci(-142, -74, 6, K) + ci(-114, -88, 3.6, K) + ln("M-138 -65L-120 -64", M[1], 3);
+/** A turtle of the sea, swimming right, by its middle, 180 wide. */
+export const turtle = () => p("M30 24C40 60 20 84 -4 86C2 64 -2 44 4 22zM-50 14C-64 32 -78 36 -88 34C-82 20 -72 6 -58 0z", G[0]) + p("M56 -10C72 -26 96 -20 96 -2C96 12 76 16 58 10z", G[0]) + ci(82, -6, 3.6, K) + el(0, 0, 66, 36, G[1]) + p("M-66 0C-60 48 60 48 66 0C40 18 -40 18 -66 0z", C[1]) + ln("M-30 -30L-20 -4L-44 12M20 -34L26 -6L-20 -4M26 -6L50 8", G[2], 5);
+/** An ear of wheat, h tall. */
+export const wheat = (h = 150, c: string = W[0], c2: string = W[1]) => ln(`M0 0C-4 ${-h * 0.4} 0 ${-h * 0.7} 0 ${-h + 20}`, c2, 5) + [0, 1, 2, 3, 4].map((i) => el(-9, -h + 26 + i * 15, 6, 11, c, `transform="rotate(-24 -9 ${-h + 26 + i * 15})"`) + el(9, -h + 26 + i * 15, 6, 11, c2, `transform="rotate(24 9 ${-h + 26 + i * 15})"`)).join("") + el(0, -h + 10, 6, 12, c);
+/** A round basket, 110 x 70, open at the top; inside is drawn behind its rim. */
+export const basket = (inside = "") => inside + p("M-55 -62H55L42 0H-42z", W[1]) + p("M22 -62H55L42 0H18z", W[2]) + ln("M-50 -42H50M-46 -22H46M-28 -62L-22 0M0 -62V0M28 -62L22 0", W[3], 3) + rc(-60, -70, 120, 12, W[2], 6);
+/** A ship seen from above, its bow up, 56 x 150, by its middle. */
+export const shipTop = (c: string = R[0]) => p("M0 -76C22 -56 28 -40 28 -20V66C28 74 -28 74 -28 66V-20C-28 -40 -22 -56 0 -76z", c) + p("M0 -62C16 -46 21 -34 21 -18V60H-21V-18C-21 -34 -16 -46 0 -62z", R[2]) + [[-19, -24, B[0]], [1, -24, C[0]], [-19, -2, G[1]], [1, -2, "#D98055"], [-19, 20, C[0]], [1, 20, B[0]]].map((q) => rc(q[0] as number, q[1] as number, 18, 19, q[2] as string)).join("") + rc(-19, 44, 38, 14, "#FFFAF2", 2);
+/** A bat hanging by its feet, 60 tall. */
+export const bat = (c: string = K, c2: string = M[3]) => p("M0 0C-20 6 -22 34 -12 52L-4 40L0 58L4 40L12 52C22 34 20 6 0 0z", c2) + el(0, 28, 7, 20, c) + ci(0, 50, 8, c) + p("M-7 52L-9 64L-2 57zM7 52L9 64L2 57z", c);
+/** An owl from the front, 74 x 96. */
+export const owl = (c: string = W[0], c2: string = W[2]) => p("M-34 -84L-26 -96L-12 -88H12L26 -96L34 -84C42 -50 38 -10 0 0C-38 -10 -42 -50 -34 -84z", c) + p("M-34 -66C-44 -40 -38 -14 -14 -4C-26 -20 -30 -44 -34 -66zM34 -66C44 -40 38 -14 14 -4C26 -20 30 -44 34 -66z", c2) + ci(-15, -68, 15, "#FFFAF2") + ci(15, -68, 15, "#FFFAF2") + g("ow", ci(-14, -68, 7.5, K) + ci(14, -68, 7.5, K)) + p("M-5 -60H5L0 -48z", "#D98055") + ln("M-12 -36L-8 -32L-4 -36M4 -36L8 -32L12 -36M-6 -24L-2 -20L2 -24", c2, 3);
+/** A cooking pot, 170 x 100; class lq is what is in it. */
+export const pot = (c: string = B[1], c2: string = B[2]) => rc(-108, -76, 30, 12, M[3], 5) + rc(78, -76, 30, 12, M[3], 5) + p("M-85 -92H85V-24C85 0 70 0 60 0H-60C-70 0 -85 0 -85 -24z", c) + p("M40 -92H85V-24C85 0 70 0 60 0H26C40 -20 42 -60 40 -92z", c2);
+/** A mixer: a jug on a motor, 130 x 250; inside is drawn from the middle of the jug's foot. */
+export const blender = (inside = "") => p("M-52 0L-44 -66H44L52 0z", M[3]) + p("M20 -66H44L52 0H28z", "#3D4755") + ci(0, -30, 13, R[0]) + rc(-36, -76, 72, 12, M[2], 3) + p("M-40 -76L-56 -226H56L40 -76z", S[0]) + clip("M-37 -80L-49 -200H49L37 -80z", `<g transform="translate(0 -80)">${inside}</g>`) + p("M-46 -212H-36L-26 -92H-34z", "#FFFFFF77") + ln("M54 -204C92 -204 88 -116 46 -118", S[1], 9) + rc(-60, -238, 120, 16, M[3], 5) + rc(-16, -250, 32, 14, M[2], 4);
+/** A jug, its spout to the right, by the middle of its foot, 120 x 150. */
+export const jug = (c: string = S[1]) => ln("M-46 -118C-92 -118 -88 -40 -42 -42", S[1], 10) + p("M-50 -146H40L62 -154L48 -120C52 -70 48 -30 42 0H-42C-50 -40 -54 -100 -50 -146z", S[0]) + p("M-50 -104H48C51 -66 48 -30 42 0H-42C-48 -34 -51 -70 -50 -104z", c);
+/** A car's tyre by its middle. */
+export const tyre = (r = 90) => ci(0, 0, r, K) + Array.from({ length: 24 }, (_, i) => `<rect x="${-r * 0.05}" y="${-r * 1.05}" width="${r * 0.1}" height="${r * 0.2}" rx="2" fill="${K}" transform="rotate(${i * 15})"/>`).join("") + `<circle r="${r * 0.8}" fill="none" stroke="#4B4A56" stroke-width="${r * 0.06}"/>` + ci(0, 0, r * 0.56, M[1]) + ci(0, 0, r * 0.47, M[0]) + [0, 72, 144, 216, 288].map((a) => `<path d="M${-r * 0.09} 0V${-r * 0.44}H${r * 0.09}V0z" fill="${M[2]}" transform="rotate(${a})"/>`).join("") + ci(0, 0, r * 0.13, M[3]);
+/** A wooden spoon, its bowl at the foot (0, 0), h tall. */
+export const spoon = (h = 170, c: string = W[0], c2: string = W[1]) => rc(-5, -h, 10, h - 14, c, 5) + el(0, -12, 17, 24, c) + el(2, -12, 11, 17, c2);
