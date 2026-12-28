@@ -159,7 +159,7 @@ function Blank({ card, full }: { card: SceneWordCard; full: boolean }) {
     <div>
       <p
         className={cn(css.quote, css.big, css.come)}
-        data-long={card.blanked.length > 110 ? "" : undefined}
+        data-long={card.blanked.length > 200 ? "most" : card.blanked.length > 110 ? "" : undefined}
         dir="ltr"
         lang="en"
       >

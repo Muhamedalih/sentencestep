@@ -1537,6 +1537,9 @@ button.act {
   .quote.big[data-long] {
     font-size: calc(var(--u) * 36);
   }
+  .quote.big[data-long="most"] {
+    font-size: calc(var(--u) * 31);
+  }
   .fh {
     top: calc(var(--u) * 74);
     right: auto;
@@ -1569,13 +1572,14 @@ button.act {
     transform: translateX(calc(var(--u) * -22));
   }
   .tr {
+    container-type: inline-size;
     height: calc(var(--u) * (96 + var(--i) * 44));
     justify-content: flex-start;
     padding: calc(var(--u) * 13) calc(var(--u) * 17);
     border-radius: calc(var(--u) * 14) calc(var(--u) * 14) calc(var(--u) * 5) calc(var(--u) * 5);
   }
   .tr b {
-    font-size: calc(var(--u) * min(29, 160 / var(--ems)));
+    font-size: min(calc(var(--u) * 29), calc((100cqw - var(--u) * 33) / var(--ems)));
     line-height: calc(var(--u) * 33);
   }
   .tr small {
@@ -1746,10 +1750,49 @@ button.act {
     --w: 900;
     line-height: 1.1;
   }
+  .cards[data-long] {
+    gap: calc(var(--u) * 40) calc(var(--u) * 60);
+  }
+  .cards[data-long] .act {
+    --f: 52;
+  }
   .cards small {
     margin: calc(var(--u) * 16) 0 0;
     font-size: max(16px, calc(var(--u) * 21));
     text-align: center;
+  }
+
+  /* A topic's round stands beside its picture (permission wordsSplit): the stage has 65% of the window,
+     so it is drawn for 1000 units instead of 1280 and its words get the room that is left. */
+  :global(.words-split) .stage {
+    --u: max(0.6px, min(65vw / 1000, 100svh / 720));
+  }
+  :global(.words-split) .act {
+    --w: 820;
+  }
+  :global(.words-split) .withPic .act {
+    --w: 460;
+  }
+  :global(.words-split) .typing .act {
+    --w: 690;
+  }
+  :global(.words-split) .half .act {
+    --w: 300;
+  }
+  :global(.words-split) .plain .half .act {
+    --w: 330;
+  }
+  :global(.words-split) .tiles:not(.pics) .tile {
+    padding: calc(var(--u) * 4) calc(var(--u) * 12) calc(var(--u) * 4) calc(var(--u) * 46);
+  }
+  :global(.words-split) .tiles[data-long] {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  :global(.words-split) .tiles[data-long] .tile {
+    min-height: calc(var(--u) * 64);
+  }
+  :global(.words-split) .tiles[data-long] .tile:nth-child(odd)::before {
+    display: none;
   }
 }
 

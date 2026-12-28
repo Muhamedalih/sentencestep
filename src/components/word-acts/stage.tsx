@@ -537,6 +537,7 @@ export function Tiles({
       className={cn(css.tiles, css.come, pictures && css.pics)}
       style={{ "--chars": chars } as CSSProperties}
       data-n={options.length}
+      data-long={!pictures && chars > 14 ? "" : undefined}
       dir="ltr"
     >
       {options.map((option, index) => {
@@ -588,13 +589,15 @@ export function StageEnd({
   words: readonly { id: string; text: string; meaning: string; onSay: () => void }[];
   children: ReactNode;
 }) {
+  // Long words on a laptop: a little smaller, so they stand in two rows and not in three.
+  const letters = words.reduce((sum, word) => sum + word.text.length, 0);
   return (
     <div className={css.end}>
       <div className={css.head}>
         {eyebrow && <p dir="auto">{eyebrow}</p>}
         <h2 dir="auto">{title}</h2>
       </div>
-      <ul className={css.cards} dir="ltr">
+      <ul className={css.cards} data-long={letters > 40 ? "" : undefined} dir="ltr">
         {words.map((word, index) => (
           <li key={word.id} className={css.soft} style={softAfter(300 + index * 160)}>
             <button type="button" aria-label={word.text} onClick={word.onSay}>
