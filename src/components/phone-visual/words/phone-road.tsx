@@ -73,7 +73,6 @@ export function PhoneWordsRoad({
   const { isLoaded, known, local } = progress;
   const tests = useRoadTests({ road: own, startingLevel, freeView, offerHere: onPhone });
   const { day, today, isLocked } = useDeskPlan(own);
-  const over = today.at >= today.steps.length;
   const turn = today.steps[today.at] ?? null;
   const rule = turn?.kind === "rule" ? turn.stop! : null;
   const fresh = studied.size === 0 && local.passed === 0 && progress.completed.size === 0;
@@ -288,15 +287,8 @@ export function PhoneWordsRoad({
   const freeHere = Boolean(
     turn?.set && free && !free.done && free.stage === turn.set.stage && !isLocked(turn.set),
   );
-  const here = over
-    ? s.hereTomorrow
-    : turn?.kind === "rest"
-      ? s.herePremium
-      : fresh
-        ? s.hereFirst
-        : freeHere
-          ? s.hereFree
-          : s.here;
+  const here =
+    turn?.kind === "rest" ? s.herePremium : fresh ? s.hereFirst : freeHere ? s.hereFree : s.here;
   const ownLocked = plan?.[mineN - 1]?.parts.every((part) => part.places.at(-1)!.locked) ?? true;
 
   return (
@@ -398,7 +390,7 @@ export function PhoneWordsRoad({
                         } as CSSProperties
                       }
                     >
-                      <Flame face={over ? "happy" : "idle"} />
+                      <Flame face={turn?.kind === "more" ? "happy" : "idle"} />
                     </div>
                   ) : null
                 }

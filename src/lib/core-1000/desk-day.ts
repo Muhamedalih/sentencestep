@@ -3,7 +3,8 @@ import type { ReviewCardWord } from "@/lib/word-bank/review-types";
 
 /**
  * The day's plan of the laptop's words page (permission wordsDesk): review a few words, learn the next
- * five, then the grammar stop that follows them (or five more). Nothing about it is stored: what is done
+ * five, then the grammar stop that follows them, and five more for as long as the learner wants: a day has
+ * no limit. Nothing about it is stored: what is done
  * today is read from the learner's own bank rows. Pure and client-safe.
  */
 
@@ -54,7 +55,7 @@ export interface DeskStep<Stop> {
 
 export interface DeskPlan<Stop> {
   steps: DeskStep<Stop>[];
-  /** The step whose turn it is; the number of steps once the day is done. */
+  /** The step whose turn it is; the number of steps once the whole road is learned. */
   at: number;
 }
 
@@ -111,12 +112,12 @@ export function deskPlan<Stop extends { state: string }>({
     steps.push({ kind: "words", done: last !== null, set: today });
     const stop = stopAfter(today);
     // A stop the learner skipped is not asked for again.
-    if (stop && stop.state !== "skipped" && (last === null || stop.state !== "off"))
-      steps.push({ kind: "rule", done: stop.state === "done", stop });
-    else {
+    const rule = stop && stop.state !== "skipped" && (last === null || stop.state !== "off");
+    if (rule) steps.push({ kind: "rule", done: stop.state === "done", stop });
+    // However much was learned today, the next set is always there to go on with.
+    if (!rule || (last && stop.state === "done")) {
       const next = last ? mine : after(today, road);
       if (next && locked(next)) steps.push({ kind: "rest", done: false });
-      else if (last && learned.length > 1) steps.push({ kind: "more", done: true, set: last });
       else if (next) steps.push({ kind: "more", done: false, set: next });
     }
   }
