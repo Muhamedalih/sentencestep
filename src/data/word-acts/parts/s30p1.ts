@@ -1,6 +1,6 @@
 /* Stage 30, part 1: ambition and good work */
 import { A, at, B, bend, C, ci, clip, dr, DRAW, el, G, g, HIDE, K, ln, M, man, N, p, POP, R, rc, RISE, RO, S, SC, SHOW, SKIN, T, TN, tx, W, WIPE, type Pic } from "../kit";
-import { bulb, bus, bust, chair, chefHat, clock, cloud, coat, cross, drop, hand, helmet, house, key, openBook, pen, rays, shirt, star, sun, tick, tree, trophy } from "../props";
+import { bulb, bus, bust, chair, chefHat, clock, cloud, cross, drop, hand, helmet, house, key, openBook, pen, rays, star, sun, tick, tree, trophy } from "../props";
 import { capitol, crown, gavel, headset, passport, seated, throne, tie, tyre, woodWheel } from "../props-late";
 
 const O = (o: string) => (k: Keyframe) => ({ ...k, transformOrigin: o });
@@ -58,7 +58,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".me", [T(-250, 116), T(-190, 92), T(-120, 62), T(-60, 26), N], 1200, 40, 0, "linear"), bend(s, ".al", [20, -20, 20, -20, 0], 1200, 40), bend(s, ".an", [-20, 20, -20, 20, 0], 1200, 40), A(s, ".tr", WIPE("l"), 1200, 60, 0, "linear"), A(s, ".fl", [T(0, -70, { opacity: 0 }), T(0, 6), N], 320, 1220), A(s, ".fo", [T(-40, 14, { opacity: 0 }), N], 700, 1060), 1780),
   },
   collaborator: {
-    svg: () => g("bk", at(200, 300, openBook(B[1], 0), 1.7, 1.75)) + g("t0", dr("M50 176C80 166 110 168 144 180M50 206C80 196 110 198 144 210M50 236C76 228 96 228 116 232", B[1], 8)) + g("t1", dr("M350 176C320 166 290 168 256 180M350 206C320 196 290 198 256 210M350 236C324 228 304 228 284 232", R[0], 8)) + clip("M0 0H400V390H0z", g("h0", at(96, 304, at(0, 0, hand(B[1]), 1, 1, -38) + at(36, -66, pen(B[1], B[2]), 0.8, 0.8, 160))) + g("h1", at(304, 304, at(0, 0, hand(R[0]), 1, -1, 38) + at(-36, -66, pen(R[0], R[1]), 0.8, -0.8, -160)))),
+    svg: () => at(6, 0, g("bk", at(200, 300, openBook(B[1], 0), 1.7, 1.75)) + g("t0", dr("M50 176C80 166 110 168 144 180M50 206C80 196 110 198 144 210M50 236C76 228 96 228 116 232", B[1], 8)) + g("t1", dr("M350 176C320 166 290 168 256 180M350 206C320 196 290 198 256 210M350 236C324 228 304 228 284 232", R[0], 8)) + clip("M0 0H400V390H0z", g("h0", at(96, 304, at(0, 0, hand(B[1]), 1, 1, -38) + at(36, -66, pen(B[1], B[2]), 0.8, 0.8, 160))) + g("h1", at(304, 304, at(0, 0, hand(R[0]), 1, -1, 38) + at(-36, -66, pen(R[0], R[1]), 0.8, -0.8, -160)))), 0.97),
     play: (s) => (A(s, ".bk", RISE, 300, 40), A(s, ".h0", [T(-60, 60, { opacity: 0 }), T(-70, -62, { opacity: 1 }), T(18, -58), T(-70, -30), T(18, -28), T(-60, 0), N], 1300, 260, 0, "linear"), A(s, ".h1", [T(60, 60, { opacity: 0 }), T(70, -62, { opacity: 1 }), T(-18, -58), T(70, -30), T(-18, -28), T(60, 0), N], 1300, 260, 0, "linear"), A(s, ".t0", DRAW, 1050, 480, 0, "linear"), A(s, ".t1", DRAW, 1050, 480, 0, "linear"), 1720),
   },
   shortlist: {
@@ -78,7 +78,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".me", [T(150, 0), T(150, 0), T(100, 0), T(50, 0), N], 1500, 60, 0, "ease-in"), bend(s, ".al", [-14, -14, -34, 0, -34, 0], 1500, 60), bend(s, ".an", [16, 16, 34, 0, 34, 0], 1500, 60), A(s, ".cr", [T(-34, -146), T(-20, -170), T(0, -60), N], 800, 40, 0, "ease-in-out"), 1700),
   },
   prevail: {
-    svg: () => g("bo", ln("M172 250L146 300H190L162 360M252 250L226 300H270L242 360", S[0], 10)) + g("su", at(200, 176, rays(84, 40, 14, "#E38C74", 11)) + ci(200, 176, 70, "#D98055")) + g("c0", at(82, 250, cloud(190, M[2])) + at(66, 134, cloud(130, M[3]))) + g("c1", at(318, 262, cloud(190, M[2])) + at(338, 140, cloud(130, M[3]))),
+    svg: () => at(28, 44, g("bo", ln("M172 250L146 300H190L162 360M252 250L226 300H270L242 360", S[0], 10)) + g("su", at(200, 176, rays(84, 40, 14, "#E38C74", 11)) + ci(200, 176, 70, "#D98055")) + g("c0", at(82, 250, cloud(190, M[2])) + at(66, 134, cloud(130, M[3]))) + g("c1", at(318, 262, cloud(190, M[2])) + at(338, 140, cloud(130, M[3]))), 0.88),
     play: (s) => (A(s, ".c0", [T(96, -30), T(96, -30), T(90, -28), N], 1500, 60, 0, "ease-in-out"), A(s, ".c1", [T(-96, -30), T(-96, -30), T(-90, -28), N], 1500, 60, 0, "ease-in-out"), A(s, ".bo", [{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 0, offset: 0.95 }, { opacity: 0 }], 1700, 60), A(s, ".su", [SC(0.5), SC(0.5), SC(0.8), SC(1.05), N].map(O("50% 50%")), 1500, 260), A(s, ".bo", HIDE, 60, 1700), 1780),
   },
   competence: {
@@ -86,7 +86,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".me", RISE, 340, 40), bend(s, ".aa", [-40, -52, -40, -52, -40], 900, 460), bend(s, ".ab", [110, 128, 106, 128, 106], 900, 460), A(s, ".gv", [N, RO(40), RO(-4), RO(40), RO(-4), N], 900, 460), A(s, ".ok", POP, 360, 1340), 1740),
   },
   attainment: {
-    svg: () => [0, 1, 2, 3].map((k) => g("s" + k, Array.from({ length: [2, 4, 6, 8][k]! }, (_, i) => rc(16 + k * 92 + ((i * 5 + k) % 3) * 3, 372 - (i + 1) * 21, 84, 19, [R[0], B[1], G[0], "#D98055", "#8E5C78"][(i + k * 2) % 5]!, 3) + rc(24 + k * 92 + ((i * 5 + k) % 3) * 3, 372 - (i + 1) * 21 + 5, 8, 9, "#FFFDF8")).join(""))).join("") + g("me", at(318, 252, seated({ k: "a", child: true, top: R[0], top2: R[1], hair: 0, head: 22, a: [40, 62], c: [50, 52] }, "none", "none"), 0.74) + at(372, 152, openBook(B[1], 0), 0.3, 0.3, 14)) + g("ar", ln("M30 262L216 78", TN, 11) + p("M196 66L236 58L228 98z", TN)),
+    svg: () => at(-10, 7, [0, 1, 2, 3].map((k) => g("s" + k, Array.from({ length: [2, 4, 6, 8][k]! }, (_, i) => rc(16 + k * 92 + ((i * 5 + k) % 3) * 3, 372 - (i + 1) * 21, 84, 19, [R[0], B[1], G[0], "#D98055", "#8E5C78"][(i + k * 2) % 5]!, 3) + rc(24 + k * 92 + ((i * 5 + k) % 3) * 3, 372 - (i + 1) * 21 + 5, 8, 9, "#FFFDF8")).join(""))).join("") + g("me", at(318, 252, seated({ k: "a", child: true, top: R[0], top2: R[1], hair: 0, head: 22, a: [40, 62], c: [50, 52] }, "none", "none"), 0.74) + at(372, 152, openBook(B[1], 0), 0.3, 0.3, 14)) + g("ar", ln("M30 262L216 78", TN, 11) + p("M196 66L236 58L228 98z", TN)), 0.98),
     play: (s) => (A(s, ".s0", RISE, 300, 40), A(s, ".s1", RISE, 340, 260), A(s, ".s2", RISE, 380, 520), A(s, ".s3", RISE, 420, 800), A(s, ".me", [T(-276, 126), T(-276, 116), T(-184, 84), T(-184, 74), T(-92, 42), T(-92, 32), T(0, -10), N], 1300, 200), A(s, ".ar", WIPE("l"), 420, 1260), 1720),
   },
   versatility: {
@@ -114,7 +114,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".ho", RISE, 340, 40), [0, 1, 2].forEach((i) => A(s, ".t" + i, POP, 280, 340 + i * 220)), A(s, ".no", [T(0, 0, { opacity: 0 }), T(-4, 0, { opacity: 1 }), T(5, 0), T(-5, 0), T(4, 0), N], 620, 1000), A(s, ".x", POP, 320, 1300), 1660),
   },
   expertise: {
-    svg: () => g("pi", ln("M20 90H120V214H376M20 330H376M300 90V330M300 90H376", M[1], 34) + ln("M20 82H128V206H292V90M20 322H376M308 82H376", M[0], 7) + [[62, 90], [340, 90], [62, 330], [348, 330], [348, 214]].map((v) => rc(v[0]! - 10, v[1]! - 23, 20, 46, M[2], 3)).join("") + ci(300, 214, 30, M[2])) + g("ga", ci(120, 214, 42, M[3]) + ci(120, 214, 33, "#FFFDF8") + p("M120 214L143 191A33 33 0 0 1 153 214z", R[0])) + g("nd0", ln("M120 214L106 190", K, 6), [120, 214]) + g("va", at(300, 150, ci(0, 0, 40, "none", `stroke="${R[0]}" stroke-width="13"`) + ln("M-34 0H34M0 -34V34", R[0], 10) + ci(0, 0, 10, R[1])), [300, 150]) + g("dr", at(62, 372, drop(13, B[0]))) + g("me", at(206, 372, man({ k: "a", top: B[1], top2: B[2], hair: 1, cut: "bun", a: [104, -8], c: [84, 4], chest: at(1, -131, helmet("#D98055"), 0.5) }), 0.94)),
+    svg: () => at(6, 0, g("pi", ln("M20 90H120V214H376M20 330H376M300 90V330M300 90H376", M[1], 34) + ln("M20 82H128V206H292V90M20 322H376M308 82H376", M[0], 7) + [[62, 90], [340, 90], [62, 330], [348, 330], [348, 214]].map((v) => rc(v[0]! - 10, v[1]! - 23, 20, 46, M[2], 3)).join("") + ci(300, 214, 30, M[2])) + g("ga", ci(120, 214, 42, M[3]) + ci(120, 214, 33, "#FFFDF8") + p("M120 214L143 191A33 33 0 0 1 153 214z", R[0])) + g("nd0", ln("M120 214L106 190", K, 6), [120, 214]) + g("va", at(300, 150, ci(0, 0, 40, "none", `stroke="${R[0]}" stroke-width="13"`) + ln("M-34 0H34M0 -34V34", R[0], 10) + ci(0, 0, 10, R[1])), [300, 150]) + g("dr", at(62, 372, drop(13, B[0]))) + g("me", at(206, 372, man({ k: "a", top: B[1], top2: B[2], hair: 1, cut: "bun", a: [104, -8], c: [84, 4], chest: at(1, -131, helmet("#D98055"), 0.5) }), 0.94)), 0.98),
     play: (s) => (A(s, ".me", [T(-50, 0, { opacity: 0 }), N], 380, 40), A(s, ".va", [RO(0), RO(0), RO(100), RO(80), RO(190), RO(180)], 1300, 300), bend(s, ".aa", [104, 104, 88, 112, 90], 1300, 300), bend(s, ".ac", [84, 84, 98, 78, 96], 1300, 300), A(s, ".nd0", [RO(100), RO(100), RO(60), RO(40), RO(-6), RO(0)], 1400, 300), A(s, ".dr", [T(0, -26, { opacity: 1 }), T(0, 6, { opacity: 0 }), T(0, -26, { opacity: 1 }), T(0, 6, { opacity: 0 })], 1000, 60), A(s, ".dr", HIDE, 60, 1060), 1760),
   },
 };

@@ -16,11 +16,11 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".dr", DRAW, 1300, 60, 0, IO), A(s, ".t2", POP, 460, 1200), 1750),
   },
   accuracy: {
-    svg: () => g("wt", at(200, 268, weight("1 kg", 1.7))) + at(200, 372, weighing(""), 1.08) + g("n1", tx(200, 348, "1.20", K, 38)) + g("n2", tx(200, 348, "1.00", K, 38)) + g("ok", at(330, 230, tick(0, 0, 40, G[0], 15))),
+    svg: () => at(-38, 0, g("wt", at(200, 268, weight("1 kg", 1.7))) + at(200, 372, weighing(""), 1.08) + g("n1", tx(200, 348, "1.20", K, 38)) + g("n2", tx(200, 348, "1.00", K, 38)) + g("ok", at(330, 230, tick(0, 0, 40, G[0], 15)))),
     play: (s) => (A(s, ".wt", DROP(150), 520, 60), A(s, ".n1", [{ opacity: 0 }, { opacity: 0, offset: 0.28 }, { opacity: 1, offset: 0.3 }, { opacity: 1, offset: 0.68 }, { opacity: 0, offset: 0.7 }, { opacity: 0 }], 1700, 60), A(s, ".n2", [{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1, offset: 0.72 }, { opacity: 1 }], 1700, 60), A(s, ".ok .dr", DRAW, 420, 1350), 1850),
   },
   calculation: {
-    svg: () => at(164, 376, calculator(""), 1.5) + g("n1", tx(164, 104, "60 ÷ 5", K, 44)) + g("n2", tx(164, 104, "= 12", K, 50)) + g("hd", `<g transform="translate(296 330) rotate(38) scale(-1 1)">${rc(-120, -20, 62, 40, R[0], 3) + rc(-60, -23, 11, 46, "#FFFAF2", 2) + p("M-50 -18H-8C4 -18 8 -11 6 -7H58C69 -7 69 7 58 7H14C14 20 0 26 -14 26H-50z", SKIN[0][0]) + p("M6 -7H14C16 0 16 4 14 7H4z", SKIN[0][1])}</g>`),
+    svg: () => at(-12, -19, at(164, 376, calculator(""), 1.5) + g("n1", tx(164, 104, "60 ÷ 5", K, 44)) + g("n2", tx(164, 104, "= 12", K, 50)) + g("hd", `<g transform="translate(296 330) rotate(38) scale(-1 1)">${rc(-120, -20, 62, 40, R[0], 3) + rc(-60, -23, 11, 46, "#FFFAF2", 2) + p("M-50 -18H-8C4 -18 8 -11 6 -7H58C69 -7 69 7 58 7H14C14 20 0 26 -14 26H-50z", SKIN[0][0]) + p("M6 -7H14C16 0 16 4 14 7H4z", SKIN[0][1])}</g>`), 0.94),
     play: (s) => (A(s, ".n1", [{ clipPath: "inset(0 100% 0 0)", opacity: 1 }, { clipPath: "inset(0 60% 0 0)", offset: 0.2, opacity: 1 }, { clipPath: "inset(0 0 0 0)", offset: 0.45, opacity: 1 }, { clipPath: "inset(0 0 0 0)", offset: 0.68, opacity: 1 }, { clipPath: "inset(0 0 0 0)", offset: 0.7, opacity: 0 }, { clipPath: "inset(0 0 0 0)", opacity: 0 }], 1700, 60), A(s, ".n2", POP, 380, 1300), A(s, ".hd", [T(20, 20), T(-60, -70, { offset: 0.15 }), T(-50, -60, { offset: 0.22 }), T(-10, -30, { offset: 0.38 }), T(0, -20, { offset: 0.45 }), T(12, 12, { offset: 0.6 }), T(-4, -4, { offset: 0.68 }), N ], 1700, 60), 1850),
   },
   measurement: {
@@ -36,7 +36,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".dm", WIPE("l"), 600, 60), A(s, ".n2", [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], 1100, 400), A(s, ".nm", POP, 460, 1420), 1900),
   },
   proportion: {
-    svg: () => { const sl = (a: number, c: string) => { const r = (d: number) => [150 * Math.sin((d * Math.PI) / 180), -150 * Math.cos((d * Math.PI) / 180)].map((v) => v.toFixed(1)).join(" "); return p(`M0 0L${r(a)}A150 150 0 0 1 ${r(a + 45)}z`, c); }; const top = (a: number) => `<g transform="rotate(${a + 22})">${ci(-14, -104, 13, R[1]) + ci(18, -118, 12, R[1]) + ci(0, -64, 11, R[1]) + ci(20, -78, 5, G[1]) + ci(-28, -126, 5, G[1])}</g>`; const one = (i: number) => `<g transform="scale(1.09)">${sl(i * 45, W[2])}</g>` + sl(i * 45, "#E3A77E") + top(i * 45); return at(156, 170, g("eat", [3, 4, 5, 6, 7].map(one).join(""))) + g("bn", at(328, 378, bin(M[2], M[3]), 1)) + g("wst", at(176, 154, [0, 1, 2].map(one).join(""))); },
+    svg: () => { const sl = (a: number, c: string) => { const r = (d: number) => [150 * Math.sin((d * Math.PI) / 180), -150 * Math.cos((d * Math.PI) / 180)].map((v) => v.toFixed(1)).join(" "); return p(`M0 0L${r(a)}A150 150 0 0 1 ${r(a + 45)}z`, c); }; const top = (a: number) => `<g transform="rotate(${a + 22})">${ci(-14, -104, 13, R[1]) + ci(18, -118, 12, R[1]) + ci(0, -64, 11, R[1]) + ci(20, -78, 5, G[1]) + ci(-28, -126, 5, G[1])}</g>`; const one = (i: number) => `<g transform="scale(1.09)">${sl(i * 45, W[2])}</g>` + sl(i * 45, "#E3A77E") + top(i * 45); return at(25, 19, at(156, 170, g("eat", [3, 4, 5, 6, 7].map(one).join(""))) + g("bn", at(328, 378, bin(M[2], M[3]), 1)) + g("wst", at(176, 154, [0, 1, 2].map(one).join(""))), 0.94); },
     play: (s) => (A(s, ".eat", SHOW, 200, 60), A(s, ".wst", [T(-20, 16, { opacity: 0 }), T(-20, 16, { opacity: 1, offset: 0.2 }), T(-20, 16, { offset: 0.4 }), N], 1100, 60, 0, IO), A(s, ".bn", FROM(50, 0), 460, 900), 1800),
   },
   systematic: {
@@ -64,7 +64,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".mo", SHAKE(4), 700, 60), bend(s, ".aa", [40, 40, 142], 900, 100), A(s, ".vl", [T(-10, 110), T(-10, 110, { offset: 0.4 }), N], 900, 100, 0, IO), A(s, ".ry", POP, 420, 950), A(s, ".no", POP, 460, 1300), 1900),
   },
   technical: {
-    svg: () => at(236, 218, plane("var(--pw,#FFFAF2)", B[1]), 1.42) + g("pn", p("M262 208H316V248H262z", K) + ln("M272 248C270 268 262 266 262 282M290 248C290 264 284 262 284 276", R[0], 5) + ci(262, 284, 5, M[1]) + ci(284, 278, 5, M[1])) + at(356, 380, man({ k: "a", top: "#D98055", top2: "#B9683F", legs: B[3], legs2: "#26405F", cut: "cap", hair: 1, a: [128, 6], c: [20, 80], head: -14, hold: at(0, 22, spanner(), 0.6) }), 0.6, -0.6) + g("wn", at(330, 88, p("M0 -46L50 40H-50z", R[0]) + rc(-5, -18, 10, 32, "#FFFAF2", 4) + ci(0, 26, 6, "#FFFAF2"))) + g("ck", at(58, 74, clock(44, 10, 30))),
+    svg: () => at(-5, 15, at(236, 218, plane("var(--pw,#FFFAF2)", B[1]), 1.42) + g("pn", p("M262 208H316V248H262z", K) + ln("M272 248C270 268 262 266 262 282M290 248C290 264 284 262 284 276", R[0], 5) + ci(262, 284, 5, M[1]) + ci(284, 278, 5, M[1])) + at(356, 380, man({ k: "a", top: "#D98055", top2: "#B9683F", legs: B[3], legs2: "#26405F", cut: "cap", hair: 1, a: [128, 6], c: [20, 80], head: -14, hold: at(0, 22, spanner(), 0.6) }), 0.6, -0.6) + g("wn", at(330, 88, p("M0 -46L50 40H-50z", R[0]) + rc(-5, -18, 10, 32, "#FFFAF2", 4) + ci(0, 26, 6, "#FFFAF2"))) + g("ck", at(58, 74, clock(44, 10, 30))), 0.94),
     play: (s) => (A(s, ".pn", SHOW, 300, 200), A(s, ".wn", POP, 380, 450), A(s, ".mh", [RO(-360), N], 1300, 500, 0, "linear"), A(s, ".hh", [RO(-30), N], 1300, 500, 0, "linear"), bend(s, ".ab", [30, -10, 26, -10, 20, 6], 1500, 300), 1900),
   },
   technological: {
@@ -88,7 +88,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".ds", [T(0, -40, { opacity: 0 }), N], 340, 60, 150), [0, 1, 2].forEach((i) => A(s, ".k" + i, [T(0, 0, { opacity: 0 }), T(0, 0, { opacity: 1, offset: 0.2 }), { transform: `translate(${[126, 0, -126][i]}px,90px) scale(.4)`, opacity: 1, offset: 0.75 }, { transform: `translate(${[126, 0, -126][i]}px,110px) scale(.2)`, opacity: 0, offset: 0.8 }, T(0, -40, { opacity: 0, offset: 0.82 }), { transform: "none", opacity: 1 }].map(O("50% 100%")), 1300, 420 + i * 130)), 2000),
   },
   manual: {
-    svg: () => p("M66 372C66 326 334 326 334 372z", K).replaceAll(K, M[3]) + g("st", rc(190, 226, 20, 124, M[1]) + p("M150 352C160 306 240 306 250 352z", K) + p("M168 226C156 160 176 130 200 130S244 160 232 226z", M[3]) + ln("M184 158V196M200 158V196M216 158V196M184 177H216", "#FFFAF2", 5), [200, 352]) + g("hd", at(196, 120, hand(B[1]), 1.5) + "") + g("no", ln("M312 70V150M340 70V150M368 70V150M312 110H368", TN, 7)),
+    svg: () => at(37, 15, p("M66 372C66 326 334 326 334 372z", K).replaceAll(K, M[3]) + g("st", rc(190, 226, 20, 124, M[1]) + p("M150 352C160 306 240 306 250 352z", K) + p("M168 226C156 160 176 130 200 130S244 160 232 226z", M[3]) + ln("M184 158V196M200 158V196M216 158V196M184 177H216", "#FFFAF2", 5), [200, 352]) + g("hd", at(196, 120, hand(B[1]), 1.5) + "") + g("no", ln("M312 70V150M340 70V150M368 70V150M312 110H368", TN, 7)), 0.96),
     play: (s) => (A(s, ".st", [RO(0), RO(-14), RO(-14), RO(14), RO(14), N], 1800, 60), A(s, ".hd", [T(0, 0), T(-56, 4), T(-56, 4), T(56, 4), T(56, 4), N], 1800, 60), 1950),
   },
   mechanical: {

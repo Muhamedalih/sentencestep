@@ -8,8 +8,8 @@ const over = "#D98055";
 
 export const PICS: Record<string, Pic> = {
   recruit: {
-    svg: () => [58, 142, 226].map((x) => g("so", at(x, 372, man({ f: true, k: "s", top: G[2], legs: G[2], shoe: K, cut: "bald", a: [-5, 3], c: [-5, 3] }), 0.98) + at(x, 82, helmet(G[1]), 0.62))).join("") + at(326, 372, man({ f: true, k: "a", top: R[0], a: [-5, 3], c: [-5, 3] }), 0.98) + g("hm", at(326, 82, helmet(G[1]), 0.62)),
-    play: (s) => (A(s, ".so", FROM(0, 30), 380, 60, 130), A(s, ".a", [T(110, 0, { opacity: 0 }), { transform: "none", opacity: 1 }], 800, 500, 0, "ease-out"), A(s, ".hm", DROP(90), 520, 1250), A(s, ".a", [N, SC(1, 0.97), N], 260, 1700), 2050),
+    svg: () => [58, 142, 226].map((x) => g("so", at(x, 372, man({ f: true, k: "v", top: G[2], legs: G[2], shoe: K, cut: "bald", a: [-5, 3], c: [-5, 3] }), 0.98) + at(x, 82, helmet(G[1]), 0.62))).join("") + at(326, 372, man({ f: true, k: "a", top: R[0], a: [-5, 3], c: [-5, 3] }), 0.98) + g("hm", at(326, 82, helmet(G[1]), 0.62)),
+    play: (s) => (A(s, ".so", FROM(0, 30), 380, 60, 130), A(s, ".a", [T(110, 0, { opacity: 0 }), { transform: "none", opacity: 1 }], 800, 500, 0, "ease-out"), A(s, ".hm", DROP(90), 520, 1250), A(s, ".a", [N, SC(1, 0.97), N ], 260, 1700), 2050),
   },
   candidate: {
     svg: () => at(74, 372, seated({ k: "a", ...suit, a: [40, 40], c: [44, 36], chest: lapel(), hair: 1 }, W[1], W[2]), 0.98) + at(228, 372, table(150, 100, W[1], W[2])) + at(336, 372, seated({ k: "z", top: G[1], top2: G[2], cut: "bun", hair: 2, a: [52, 46], c: [30, 80] }, B[3], "#26405F"), 0.98, -0.98) + g("cv", at(214, 208, rc(-58, -148, 116, 148, "var(--pw,#FFFAF2)", 6) + rc(-46, -134, 44, 50, S[0], 3) + ci(-24, -114, 11, B[1]) + p("M-42 -84C-42 -102 -6 -102 -6 -84z", B[1]) + rc(8, -128, 40, 8, C[2], 4) + rc(8, -110, 30, 8, C[2], 4) + [-68, -50, -32].map((y, i) => rc(-46, y, i === 2 ? 56 : 92, 8, C[2], 4)).join(""))),
@@ -72,7 +72,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".pg", POP, 420, 60), A(s, ".st .nt", DROP(70), 280, 350, 60), A(s, ".pl", POP, 340, 1050), A(s, ".bn", DROP(110), 540, 1250), A(s, ".gl", POP, 320, 1700, 90), 2150),
   },
   incentive: {
-    svg: () => g("mv", at(140, 372, man({ k: "a", top: B[1], top2: B[2], a: [54, 78], c: [-44, 72], l: [50, -10], n: [-34, 52], lean: 14, back: ln("M-6 -30L-34 -128C10 -170 90 -176 160 -160", W[2], 7) }), 1.04)) + g("cr", g("sw", ln("M334 88V150", C[2], 4) + at(334, 176, note(96)), [334, 88])),
+    svg: () => at(-32, 0, g("mv", at(140, 372, man({ k: "a", top: B[1], top2: B[2], a: [54, 78], c: [-44, 72], l: [50, -10], n: [-34, 52], lean: 14, back: ln("M-6 -30L-34 -128C10 -170 90 -176 160 -160", W[2], 7) }), 1.04)) + g("cr", g("sw", ln("M334 88V150", C[2], 4) + at(334, 176, note(96)), [334, 88]))),
     play: (s) => (A(s, ".mv", [T(-150, 0), N], 1800, 60, 0, "ease-out"), walk(s, "a", 0, 1800, 60, 9, 1), A(s, ".cr", [T(-150, 0), N], 1800, 60, 0, "ease-out"), A(s, ".sw", [RO(14), RO(-10), RO(10), RO(-8), RO(6), RO(-3), N], 1900, 60), 2000),
   },
   personnel: {
@@ -96,7 +96,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".su", POP, 380, 60), bend(s, ".ab", [36, 54, 36, 54, 36, 54, 44], 1700, 100), bend(s, ".ad", [50, 30, 50, 30, 50, 30, 36], 1700, 100), A(s, ".pp", [T(-90, -20, { opacity: 0 }), { transform: "none", opacity: 1 }], 260, 250, 125), A(s, ".tk .dr", DRAW, 340, 1750), 2200),
   },
   efficiency: {
-    svg: () => { const w = (deg: number) => { const a = ((deg - 90) * Math.PI) / 180; return deg >= 360 ? ci(0, 0, 50, R[0], 'opacity=".85"') : p(`M0 0V-50A50 50 0 ${deg > 180 ? 1 : 0} 1 ${(50 * Math.cos(a)).toFixed(1)} ${(50 * Math.sin(a)).toFixed(1)}z`, G[0]); }; const f = (d: number, c: string) => ci(0, 0, 66, c) + ci(0, 0, 55, "var(--pw,#FFFAF2)") + w(d) + ln("M0 0V-42", K, 6) + ci(0, 0, 6, K); return g("a", at(82, 104, f(360, M[1]))) + g("b1", at(212, 142, box(W[0], W[1], 76, 58))) + ln("M20 200H380", C[2], 4, 'stroke-dasharray="4 14"') + g("b", at(82, 296, f(90, G[1]))) + [[212, 334], [296, 334], [212, 268], [296, 268]].map((q) => g("b2", at(q[0]!, q[1]!, box(W[0], W[1], 76, 58)))).join("") + g("up", arrow(378, 336, 378, 220, TN, 13)); },
+    svg: () => { const w = (deg: number) => { const a = ((deg - 90) * Math.PI) / 180; return deg >= 360 ? ci(0, 0, 50, R[0], 'opacity=".85"') : p(`M0 0V-50A50 50 0 ${deg > 180 ? 1 : 0} 1 ${(50 * Math.cos(a)).toFixed(1)} ${(50 * Math.sin(a)).toFixed(1)}z`, G[0]); }; const f = (d: number, c: string) => ci(0, 0, 66, c) + ci(0, 0, 55, "var(--pw,#FFFAF2)") + w(d) + ln("M0 0V-42", K, 6) + ci(0, 0, 6, K); return at(-10, 4, g("a", at(82, 104, f(360, M[1]))) + g("b1", at(212, 142, box(W[0], W[1], 76, 58))) + ln("M20 200H380", C[2], 4, 'stroke-dasharray="4 14"') + g("b", at(82, 296, f(90, G[1]))) + [[212, 334], [296, 334], [212, 268], [296, 268]].map((q) => g("b2", at(q[0]!, q[1]!, box(W[0], W[1], 76, 58)))).join("") + g("up", arrow(378, 336, 378, 220, TN, 13)), 0.99); },
     play: (s) => (A(s, ".a", POP, 380, 60), A(s, ".b1", DROP(40), 420, 700), A(s, ".b", POP, 380, 1000), A(s, ".b2", DROP(40), 300, 1200, 110), A(s, ".up", FROM(0, 50), 380, 1700), 2150),
   },
   delegate: {

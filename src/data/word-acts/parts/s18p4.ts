@@ -4,7 +4,7 @@ import { arrow, bed, box, bubble, bulb, camera, car, cloud, coin, cross, cup, do
 import { bike, ladder, passport, spanner, wheelchair } from "../props-late";
 
 const over = "#D98055";
-const spin = (s: Element, q: string, from: number, ms: number, w = 0) => A(s, q, [RO(from), N], ms, w, 0, "cubic-bezier(.3,.3,.4,1)");
+const spin = (s: Element, q: string, from: number, ms: number, w = 0) => A(s, q, [RO(from), N ], ms, w, 0, "cubic-bezier(.3,.3,.4,1)");
 
 export const PICS: Record<string, Pic> = {
   implement: {
@@ -68,8 +68,8 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".tp", [T(0, -110, { opacity: 0 }), T(0, -110, { opacity: 1, offset: 0.2 }), T(0, -110, { offset: 0.55 }), N], 1300, 60, 0, IO), A(s, ".l0", [{ transform: "translate(-50px,0) rotate(-24deg)", opacity: 0 }, { transform: "none", opacity: 1 }], 520, 350), A(s, ".l1", [{ transform: "translate(50px,0) rotate(24deg)", opacity: 0 }, { transform: "none", opacity: 1 }], 520, 500), A(s, ".br", [SC(0, 1), N].map((k) => ({ ...k, transformOrigin: "50% 50%" })), 320, 900), A(s, ".dr", FROM(50, -40), 380, 1250), A(s, ".sc", FROM(0, -20), 320, 1450, 100), 2050),
   },
   install: {
-    svg: () => g("ac", rc(130, 34, 250, 92, "var(--pw,#FFFAF2)", 14) + p("M130 92H380V112a14 14 0 0 1 -14 14H144a14 14 0 0 1 -14 -14z", C[1]) + rc(150, 104, 210, 9, M[2], 4) + ci(354, 62, 7, G[0]) + rc(156, 54, 60, 7, C[2], 3)) + g("wv", ln("M230 146C222 164 238 178 228 198M284 146C276 164 292 178 282 198M338 146C330 164 346 178 336 198", S[1], 8)) + at(92, 372, ladder(150)) + at(92, 282, man({ k: "a", top: over, top2: "#B9683F", legs: B[1], legs2: B[2], cut: "cap", a: [112, 14], c: [92, 30], l: [6, -6], n: [-8, 4] }), 0.86),
-    play: (s) => (A(s, ".ac", [T(0, 60, { opacity: 0 }), T(0, 40, { opacity: 1, offset: 0.3 }), T(0, -4, { offset: 0.85 }), N], 900, 150, 0, IO), bend(s, ".aa", [80, 80, 112, 104, 112, 104, 112], 1300, 150), A(s, ".wv", [T(0, -20, { opacity: 0 }), T(0, 6, { opacity: 1 }), T(0, -6, { opacity: 0.4 }), { transform: "none", opacity: 1 }], 850, 1200), 2100),
+    svg: () => g("acz", rc(130, 34, 250, 92, "var(--pw,#FFFAF2)", 14) + p("M130 92H380V112a14 14 0 0 1 -14 14H144a14 14 0 0 1 -14 -14z", C[1]) + rc(150, 104, 210, 9, M[2], 4) + ci(354, 62, 7, G[0]) + rc(156, 54, 60, 7, C[2], 3)) + g("wv", ln("M230 146C222 164 238 178 228 198M284 146C276 164 292 178 282 198M338 146C330 164 346 178 336 198", S[1], 8)) + at(92, 372, ladder(150)) + at(92, 282, man({ k: "a", top: over, top2: "#B9683F", legs: B[1], legs2: B[2], cut: "cap", a: [112, 14], c: [92, 30], l: [6, -6], n: [-8, 4] }), 0.86),
+    play: (s) => (A(s, ".acz", [T(0, 60, { opacity: 0 }), T(0, 40, { opacity: 1, offset: 0.3 }), T(0, -4, { offset: 0.85 }), N], 900, 150, 0, IO), bend(s, ".aa", [80, 80, 112, 104, 112, 104, 112], 1300, 150), A(s, ".wv", [T(0, -20, { opacity: 0 }), T(0, 6, { opacity: 1 }), T(0, -6, { opacity: 0.4 }), { transform: "none", opacity: 1 }], 850, 1200), 2100),
   },
   equip: {
     svg: () => rc(70, 20, 260, 118, W[2], 6) + rc(80, 30, 240, 98, G[2], 3) + ln("M104 58H190M104 80H168", C[0], 6) + tx(258, 94, "2 + 3", C[0], 36) + [66, 200, 334].map((x) => at(x, 372, table(112, 92, W[0], W[1]))).join("") + [66, 200, 334].map((x) => g("cm", at(x, 280, monitor(words(3, 100, "#FFFAF2"), B[1]), 0.48))).join(""),
