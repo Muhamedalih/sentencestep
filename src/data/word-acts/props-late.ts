@@ -326,3 +326,11 @@ export const sweater = (c: string = R[0], c2: string = R[1]) => p("M-32 -168H32L
 export const iceberg = () => p("M-70 0L-44 -58L-14 -72L10 -104L44 -56L72 0z", "#FFFDF8") + p("M10 -104L44 -56L72 0H20L0 -50z", S[0]);
 /** A gas cooker from the front on its foot, 150 x 190; the flame of the burner is not drawn. */
 export const cooker = (c: string = C[0], c2: string = C[1]) => rc(-75, -170, 150, 170, c, 6) + rc(30, -170, 45, 170, c2, 6) + rc(-80, -180, 160, 14, M[2], 4) + rc(-56, -118, 112, 88, M[3], 6) + rc(-46, -108, 92, 56, "#1F2B45", 4) + rc(-40, -132, 80, 7, M[1], 3) + [-48, -16, 16, 48].map((x) => ci(x, -150, 7, M[3])).join("") + ln("M-52 -186H-16M16 -186H52", K, 7);
+/** An empty outline of something that is only supposed, dashed: `d` is the path. */
+export const guess = (d: string, c: string = TN, w = 7) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="13 11" stroke-linecap="round" stroke-linejoin="round"/>`;
+/** A small painting in its frame, by its middle. */
+export const painting = (w = 60, h = 46, a: string = S[0], b: string = B[1], c: string = W[2]) => rc(-w / 2, -h / 2, w, h, c, 2) + rc(-w / 2 + 5, -h / 2 + 5, w - 10, h - 10, a) + p(`M${-w / 2 + 5} ${h / 2 - 5}L${-w * 0.12} ${-h * 0.12}L${w * 0.1} ${h * 0.16}L${w * 0.24} ${-h * 0.02}L${w / 2 - 5} ${h / 2 - 5}z`, b);
+/** A warning triangle by its middle, about 2r wide. */
+export const warn = (r = 30, c: string = R[0]) => at(0, 0, p("M0 -30L34 28H-34z", c) + `<path d="M0 -30L34 28H-34z" fill="none" stroke="${c}" stroke-width="9" stroke-linejoin="round"/>` + ln("M0 -10V8", "#FFFAF2", 8) + ci(0, 20, 4.5, "#FFFAF2"), r / 34);
+/** A bull on its feet, head right, 230 wide, 140 tall. */
+export const bull = (c: string = "#45434F", c2: string = "#33313C") => ln("M-88 -84C-112 -80 -108 -44 -104 -26", c, 6) + p("M-88 -60C-94 -104 -40 -110 0 -110C30 -112 50 -132 82 -122C104 -118 118 -96 122 -74C124 -60 112 -54 102 -58C94 -48 84 -46 74 -50C66 -40 52 -38 42 -36L40 0H20L16 -36H-36L-42 0H-62L-66 -40C-80 -44 -86 -50 -88 -60z", c) + p("M-66 -40C-20 -50 20 -44 42 -36L40 0H20L16 -36H-36L-42 0H-62z", c2) + ln("M84 -120C90 -140 106 -146 118 -142M74 -122C70 -140 58 -148 46 -146", C[0], 9) + ci(96, -94, 5, "#FFFAF2") + `<circle cx="120" cy="-60" r="8" fill="none" stroke="${M[0]}" stroke-width="4"/>`;
