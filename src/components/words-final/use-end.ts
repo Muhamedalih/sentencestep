@@ -9,7 +9,7 @@ import { lightStreakForWordsAction } from "@/lib/streak-flame/actions";
 import { recordBankWordAction } from "@/lib/word-bank/actions";
 import type { LadderWord } from "@/lib/word-ladder/types";
 import type { WordOutcome } from "@/lib/word-mastery/schedule";
-import type { How } from "@/lib/words-final/stairs";
+import type { How } from "@/lib/words-final/memory";
 
 /** What was finished lights the learner's day, once. */
 export function useDayStreak(finished: boolean): StageStreak | null {

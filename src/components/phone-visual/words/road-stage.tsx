@@ -17,6 +17,7 @@ import {
   useDeskStrings,
   useFinalStrings,
   usePhoneRoadStrings,
+  useSetNumber,
   useStageNumber,
 } from "@/components/core-1000/use-road-strings";
 import { useWordsRoad } from "@/components/core-1000/use-words-road";
@@ -132,6 +133,7 @@ function Place({
   const { partSkipped } = useDeskStrings();
   const s = usePhoneRoadStrings();
   const d = deskStrings(locale);
+  const number = useSetNumber();
   const { item, state } = node;
   const shared = {
     type: "button" as const,
@@ -150,7 +152,11 @@ function Place({
       <button
         {...shared}
         style={spot}
-        aria-label={d.setLabel(set.n, set.words.map((word) => word.word).join(", "))}
+        aria-label={
+          number.name
+            ? `${number.name(set)}: ${set.words.map((word) => word.word).join(", ")}`
+            : d.setLabel(set.n, set.words.map((word) => word.word).join(", "))
+        }
       >
         {state === "now" ? null : state === "done" ? (
           <PvIcon name="tick" size={30} width={3.4} />
@@ -159,7 +165,7 @@ function Place({
         ) : state === "lock" ? (
           <PvIcon name="lock" size={24} width={2} />
         ) : (
-          set.n
+          number.of(set)
         )}
       </button>
     );
@@ -294,6 +300,7 @@ export const OpenStage = memo(function OpenStage({
   onPick,
   onList,
   here,
+  holds,
   note,
   action,
   onFold,
@@ -308,6 +315,8 @@ export const OpenStage = memo(function OpenStage({
   onList: (part: CorePart) => void;
   /** The words beside the learner's place, when it is on this stage. */
   here: string | null;
+  /** Under them: what the place holds (permission wordsFinal). */
+  holds: string | null;
   note: string;
   action: { label: string; run: () => void } | null;
   /** Null: the learner's own stage stays open. */
@@ -391,12 +400,21 @@ export const OpenStage = memo(function OpenStage({
         <span
           className={styles.here}
           data-side={now.x > width / 2 ? "left" : "right"}
+          data-holds={holds ? "" : undefined}
           style={{
-            top: now.y - 19,
             ...(now.x > width / 2 ? { right: width - now.x + 58 } : { left: now.x + 58 }),
+            // Two lines need more room than some phones have on that side: the lower one may break.
+            ...(holds
+              ? { top: now.y, maxWidth: Math.max(now.x, width - now.x) - 64 }
+              : { top: now.y - 19 }),
           }}
         >
           <bdi>{here}</bdi>
+          {holds && (
+            <small>
+              <bdi>{holds}</bdi>
+            </small>
+          )}
         </span>
       )}
       {flame}

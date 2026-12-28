@@ -1,32 +1,27 @@
 import { CORE_WORDS } from "@/lib/core-1000/model";
 import type { WordsRoad } from "@/lib/core-1000/model";
 import { daysBetween } from "@/lib/features/streak-freeze";
-import { grade, groupOfRow, recallChance } from "@/lib/word-bank/fsrs";
+import { groupOfRow, recallChance } from "@/lib/word-bank/fsrs";
 import type { ReviewRow } from "@/lib/word-bank/fsrs";
+import { NO_FACTS, type Facts } from "@/lib/words-final/facts";
+import { KEPT_DAYS } from "@/lib/words-final/memory";
 import type { RoadCheck } from "@/lib/words-final/places";
 
 /**
- * Which old words come back, and in what order (permission wordsFinal). The rules were tried on a model of
- * forgetting over the whole road (reports/words-final-v4-2026-12-28): every word is typed at least twice
- * after its first day, and the first word asked is nearly always one the learner knows. Pure; server only,
- * so the model never reaches the browser.
+ * Which old words come back, and in what order (permission wordsFinal): 3 at the start of the day's first
+ * lesson, 10 at a stop, 20 in a stage's exam, always from the learner's own road, of the stage they are in
+ * and the one before. A word leaves the warm-up once it has stayed. The rules were tried on a model of
+ * forgetting (reports/words-final-v5-2026-12-28). Pure; server only, so the model never reaches the browser.
  */
 
-/** Old words at the start of a lesson, and forgotten ones on top of them. */
-export const LESSON_OLD = 5;
-export const LESSON_FORGOTTEN = 3;
-/** Days without a word after which the learner is welcomed back, with the words they surely know first. */
+export const WARM_UP = 3;
+export const STOP_WORDS = 10;
+export const EXAM_WORDS = 20;
+export const EXTRA_WORDS = 10;
+/** Days without a word after which the learner is welcomed back, with the words they surely know. */
 export const AWAY_DAYS = 5;
-/** Words waiting from which ten more are offered after a lesson. */
-export const EXTRA_FROM = 10;
-export const EXTRA_SIZE = 10;
-/** More words waiting than this is a pile: the ones still remembered come first, before they are lost too. */
-const PILE = 20;
-/** The day after the very first lesson, two of its words come back: the first proof that they stayed. */
-const FIRST_DAY_BACK = 2;
-/** A word this long is typed wrong clearly more often than the rest. */
-const HARD_LETTERS = 8;
-const HARD_MISSES = 2;
+/** Of the words asked together, one in this many at most is a forgotten one (and at least one is). */
+const FORGOTTEN_SHARE = 4;
 
 export interface OldWord {
   word: string;
@@ -34,62 +29,62 @@ export interface OldWord {
   /** The chance (0 to 1) that it is remembered today. */
   chance: number;
   due: boolean;
-  /** Days it was asked on after its first one. */
-  times: number;
-  /** Its last answer was wrong. */
-  missed: boolean;
+  /** Its last answer in a review was wrong. */
+  forgotten: boolean;
+  /** It stayed with the learner. */
+  kept: boolean;
+  /** Days since it was learned. */
+  age: number;
   firstOn: string;
   lastOn: string;
-  /** Days since it was last asked. */
-  gap: number;
-  hard: boolean;
-  /** Days until it comes back, typed alone today, and typed with help or one letter off. */
-  alone: number;
-  help: number;
-  /** Its place on the road (1 for the first word of stage 1), or null for a topic's word. */
-  place: number | null;
+  /** Its stage, part and place on the road, when it was learned there (or in one of the road's topics). */
+  road: { stage: number; part: number; place: number } | null;
 }
 
-const PLACE = new Map(CORE_WORDS.map((word, index) => [word.word.toLowerCase(), index + 1]));
+const PLACE = new Map(
+  CORE_WORDS.map((word, index) => [
+    word.word.toLowerCase(),
+    { stage: word.stage, part: word.part, place: index + 1 },
+  ]),
+);
 
 /** Every word of the bank the review can ask, as it stands today. The rows' FSRS states are up to date. */
-export function oldWords(rows: readonly ReviewRow[], todayISO: string, road: WordsRoad): OldWord[] {
+export function oldWords(
+  rows: readonly ReviewRow[],
+  todayISO: string,
+  road: WordsRoad,
+  facts: Facts = NO_FACTS,
+): OldWord[] {
   return rows.flatMap((row): OldWord[] => {
     const groupId = groupOfRow(row, road);
     if (!groupId || !row.fsrs) return [];
-    const until = (outcome: "clean" | "assisted") =>
-      Math.max(1, daysBetween(todayISO, grade(row.fsrs, outcome, todayISO, row.misses).dueOn));
-    const seenAgain = row.lastReviewedOn > row.firstSeenOn ? 1 : 0;
+    const fact = facts.byWord.get(row.word);
+    // A word met only in a story is the learner's too, but the road did not teach it.
+    const own = row.lessonId?.startsWith("wordlist:") || facts.taught.has(row.word);
     return [
       {
         word: row.word,
         groupId,
         chance: recallChance(row.fsrs, todayISO),
         due: row.fsrs.dueOn <= todayISO,
-        times: Math.max(seenAgain, row.fsrs.reps - 1),
-        missed: row.lastOutcome === "missed",
+        forgotten: fact?.forgotten ?? false,
+        kept: Boolean(fact?.keptOn),
+        age: Math.max(0, daysBetween(row.firstSeenOn, todayISO)),
         firstOn: row.firstSeenOn,
         lastOn: row.lastReviewedOn,
-        gap: Math.max(0, daysBetween(row.lastReviewedOn, todayISO)),
-        hard: row.misses >= HARD_MISSES || row.word.length >= HARD_LETTERS,
-        alone: until("clean"),
-        help: until("assisted"),
-        place: PLACE.get(row.word) ?? null,
+        road: own ? (PLACE.get(row.word) ?? null) : null,
       },
     ];
   });
 }
 
-/** Never asked again first, then asked once, then the rest; of each, the likeliest forgotten. */
-const weakest = (a: OldWord, b: OldWord) =>
-  Math.min(a.times, 2) - Math.min(b.times, 2) ||
-  a.chance - b.chance ||
-  a.word.localeCompare(b.word);
+const bySpelling = (a: OldWord, b: OldWord) => a.word.localeCompare(b.word);
 /** The surest first. */
-const surest = (a: OldWord, b: OldWord) => b.chance - a.chance || a.word.localeCompare(b.word);
-/** With a pile waiting: still never asked first, but of those the ones not lost yet. */
-const savable = (a: OldWord, b: OldWord) =>
-  Math.min(a.times, 2) - Math.min(b.times, 2) || surest(a, b);
+const surest = (a: OldWord, b: OldWord) => b.chance - a.chance || bySpelling(a, b);
+const weakest = (a: OldWord, b: OldWord) => a.chance - b.chance || bySpelling(a, b);
+/** Lesson by lesson, the oldest first (a lesson is five places of the road). */
+const lessonOf = (one: OldWord) => Math.ceil((one.road?.place ?? 0) / 5);
+const byLesson = (a: OldWord, b: OldWord) => lessonOf(a) - lessonOf(b) || weakest(a, b);
 
 /** An easy word first and an easy word last, the hardest between them. */
 export function easyEnds(words: readonly OldWord[]): OldWord[] {
@@ -97,113 +92,86 @@ export function easyEnds(words: readonly OldWord[]): OldWord[] {
   return sorted.length > 2 ? [sorted[0]!, ...sorted.slice(2), sorted[1]!] : sorted;
 }
 
+/**
+ * `count` words of a pool: a few forgotten ones; then those whose turn has come (learned three days ago or
+ * more, and not typed alone since), lesson by lesson; then the newer ones; then the ones that stayed, the
+ * weakest first. Words of today come only when there are no others.
+ */
+function choose(pool: readonly OldWord[], count: number, todayISO: string): OldWord[] {
+  const forgotten = pool
+    .filter((one) => one.forgotten && one.lastOn < todayISO)
+    .sort(byLesson)
+    .slice(0, Math.max(1, Math.floor(count / FORGOTTEN_SHARE)));
+  const turn = (one: OldWord) => {
+    if (one.lastOn >= todayISO) return 5;
+    if (one.forgotten) return 4;
+    if (one.kept) return 3;
+    return one.age >= KEPT_DAYS ? 1 : 2;
+  };
+  const rest = pool
+    .filter((one) => !forgotten.includes(one))
+    .sort((a, b) => turn(a) - turn(b) || (turn(a) === 3 ? weakest(a, b) : byLesson(a, b)));
+  return easyEnds([...forgotten, ...rest].slice(0, count));
+}
+
+/** The road's words of a stage and of the one before it. */
+const near = (all: readonly OldWord[], stage: number) =>
+  all.filter((one) => one.road && (one.road.stage === stage || one.road.stage === stage - 1));
+
+/** How many old words the learner's next lesson takes: none once this day has had its first lesson. */
+export function warmUpLeft(all: readonly OldWord[], facts: Facts, todayISO: string): number {
+  const learned = all.some((one) => one.road && one.firstOn >= todayISO);
+  if (learned || facts.lessonOn === todayISO) return 0;
+  return Math.max(0, WARM_UP - (facts.asked?.on === todayISO ? facts.asked.count : 0));
+}
+
 export interface LessonPick {
   words: OldWord[];
   /** After AWAY_DAYS or more: about how many of the learner's words they still know, and of how many. */
   welcome: { known: number; of: number } | null;
-  /** More words wait than the lesson takes: ten more can be offered after it. */
-  more: boolean;
 }
 
-/** The old words of a lesson that teaches `fresh`. */
+/** The warm-up of a lesson of `stage` that teaches `fresh`. */
 export function pickLesson(
   all: readonly OldWord[],
-  todayISO: string,
-  fresh: ReadonlySet<string> = new Set(),
+  {
+    todayISO,
+    stage,
+    left,
+    fresh = new Set(),
+  }: { todayISO: string; stage: number; left: number; fresh?: ReadonlySet<string> },
 ): LessonPick {
-  const pool = all.filter((one) => !fresh.has(one.word) && one.lastOn < todayISO);
-  const due = pool.filter((one) => one.due);
+  const pool = near(all, stage).filter((one) => !fresh.has(one.word) && one.lastOn < todayISO);
+  if (left <= 0 || pool.length === 0) return { words: [], welcome: null };
   const lastOn = all.reduce((last, one) => (one.lastOn > last ? one.lastOn : last), "");
-  const away = lastOn !== "" && daysBetween(lastOn, todayISO) >= AWAY_DAYS;
-  if (away && due.length > 0) {
-    const words = [...due].sort(surest).slice(0, LESSON_OLD);
-    return {
-      words,
-      welcome: {
-        known: Math.round(all.reduce((sum, one) => sum + one.chance, 0)),
-        of: all.length,
-      },
-      more: due.length - words.length >= EXTRA_FROM,
-    };
-  }
-  const forgotten = due
-    .filter((one) => one.missed && one.times > 0)
-    .sort((a, b) => b.lastOn.localeCompare(a.lastOn) || surest(a, b))
-    .slice(0, LESSON_FORGOTTEN);
-  const rest = due
-    .filter((one) => !forgotten.includes(one))
-    .sort(due.length > PILE ? savable : weakest)
-    .slice(0, LESSON_OLD);
-  const words = [...forgotten, ...rest];
-  if (words.length < FIRST_DAY_BACK && isSecondDay(all, todayISO))
-    words.push(
-      ...pool
-        .filter((one) => !words.includes(one))
-        .sort((a, b) => Number(a.missed) - Number(b.missed) || surest(a, b))
-        .slice(0, FIRST_DAY_BACK - words.length),
-    );
-  return { words: easyEnds(words), welcome: null, more: due.length - words.length >= EXTRA_FROM };
+  if (daysBetween(lastOn, todayISO) < AWAY_DAYS)
+    return { words: choose(pool, left, todayISO), welcome: null };
+  return {
+    words: [...pool].sort(surest).slice(0, left),
+    welcome: {
+      known: Math.round(all.reduce((sum, one) => sum + one.chance, 0)),
+      of: all.length,
+    },
+  };
 }
-
-/** Everything the learner knows was met on one earlier day, and nothing was asked since. */
-function isSecondDay(all: readonly OldWord[], todayISO: string): boolean {
-  const first = all[0]?.firstOn;
-  return (
-    first !== undefined &&
-    first < todayISO &&
-    all.every((one) => one.firstOn === first && one.times === 0 && one.lastOn < todayISO)
-  );
-}
-
-/** Words of a stage's exam: 20 in the first, then 30 to 40. */
-const EXAM_FIRST = 20;
-const EXAM_MIN = 30;
-const EXAM_MAX = 40;
-const STOP_MIN = 10;
-const STOP_MAX = 20;
 
 /**
- * The words of a review stop (everything learned up to its place) or of a stage's exam (the stage's own
- * words): what is due, then what was already asked again once, then the rest, today's own words last. There
- * are always words, so a learner who takes ten lessons in a day finds the stop open like any other.
+ * The words of a review stop (up to its place on the road) or of a stage's exam (the stage's own). There are
+ * always words, so a learner who takes ten lessons in a day finds the stop open like any other.
  */
-export function pickCheck(
-  all: readonly OldWord[],
-  todayISO: string,
-  check: RoadCheck,
-  road: WordsRoad,
-): OldWord[] {
-  const stage = road.stages[check.stage - 1];
-  if (!stage) return [];
-  const before = road.stages.slice(0, check.stage - 1).reduce((n, one) => n + one.words.length, 0);
-  const until =
+export function pickCheck(all: readonly OldWord[], todayISO: string, check: RoadCheck): OldWord[] {
+  const pool =
     check.kind === "exam"
-      ? before + stage.words.length
-      : before +
-        stage.parts
-          .slice(0, check.part)
-          .reduce((n, part) => n + part.sets.reduce((m, set) => m + set.words.length, 0), 0);
-  const from = check.kind === "exam" ? before + 1 : 1;
-  const turn = (one: OldWord) => (one.lastOn >= todayISO ? 3 : one.due ? 0 : one.times > 0 ? 1 : 2);
-  const mine = all.filter((one) => one.place !== null && one.place >= from && one.place <= until);
-  const first = mine.filter((one) => turn(one) === 0).length > PILE ? savable : weakest;
-  const pool = mine.sort((a, b) => turn(a) - turn(b) || first(a, b));
-  // A word asked only once since its first day is owed a second time, due or not.
-  const owed = pool.filter((one) => turn(one) === 0 || (turn(one) === 1 && one.times === 1)).length;
-  const [min, max] =
-    check.kind === "stop"
-      ? [STOP_MIN, isFirstStop(check) ? STOP_MIN : STOP_MAX]
-      : check.stage === 1
-        ? [EXAM_FIRST, EXAM_FIRST]
-        : [EXAM_MIN, EXAM_MAX];
-  return easyEnds(pool.slice(0, Math.min(max, Math.max(min, owed))));
+      ? all.filter((one) => one.road?.stage === check.stage)
+      : near(all, check.stage).filter(
+          ({ road }) => road!.stage < check.stage || road!.part <= check.part,
+        );
+  return choose(pool, check.kind === "exam" ? EXAM_WORDS : STOP_WORDS, todayISO);
 }
 
-/** The first stop of the road stays small: it is where a learner meets the stops. */
-const isFirstStop = ({ stage, part }: { stage: number; part: number }) => stage === 1 && part === 2;
-
-/** Ten more of what waits. */
+/** Ten more, for a learner who asks for them: of all their words, also the stories', the ones due first. */
 export function pickExtra(all: readonly OldWord[], todayISO: string): OldWord[] {
-  const due = all.filter((one) => one.due && one.lastOn < todayISO);
-  return easyEnds([...due].sort(due.length > PILE ? savable : weakest).slice(0, EXTRA_SIZE));
+  const pool = all.filter((one) => one.lastOn < todayISO);
+  pool.sort((a, b) => Number(b.due) - Number(a.due) || weakest(a, b));
+  return easyEnds(pool.slice(0, EXTRA_WORDS));
 }

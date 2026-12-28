@@ -5,18 +5,12 @@ import type { SquareState, Won } from "@/lib/words-final/facts";
 /** An old word as the lesson, the stop and the exam ask it (permission wordsFinal). */
 export interface OldItem {
   word: LadderWord;
-  /** Days since it was last typed. */
-  gap: number;
-  /** The longest time it was typed alone after, before today. */
-  best: number;
+  /** Days since it was learned. */
+  age: number;
   /** It already counts among the words that stayed. */
   kept: boolean;
-  hard: boolean;
-  /** Its last answer was wrong. */
-  missed: boolean;
-  /** Days until it comes back: typed alone, and with help or a letter put right. */
-  alone: number;
-  help: number;
+  /** It was typed wrong on the day it was learned. */
+  missedFirst: boolean;
 }
 
 /** The old words a lesson starts with. */
@@ -24,12 +18,25 @@ export interface LessonReview {
   items: OldItem[];
   /** After days away: about how many words are still known, and of how many. */
   welcome: { known: number; of: number } | null;
-  /** Ten more words can be offered after the lesson. */
-  more: boolean;
   /** Words that have stayed with the learner so far. */
   kept: number;
   /** The stops and exams done, by key (see checkKey). */
   checks: Readonly<Record<string, CheckResult>>;
+}
+
+/** A word of a stop's sentence with the marks around it, and the lesson the learner learned it in. */
+export interface SentencePiece {
+  text: string;
+  before: string;
+  after: string;
+  /** The word as it was learned, its stage, and its lesson's number there. */
+  lesson?: { word: string; stage: number; n: number };
+}
+
+/** The whole sentence a stop ends with. */
+export interface StopSentence {
+  pieces: SentencePiece[];
+  meaning: string;
 }
 
 /** A review stop, a stage's exam, or ten more words (no check). */
@@ -39,6 +46,8 @@ export interface CheckData {
   kept: number;
   /** A stage exam's hundred words, in road order, as they stood before it. */
   squares: SquareState[] | null;
+  /** What a stop ends with; null for the others, and for a learner who learned none of its words here. */
+  sentence: StopSentence | null;
 }
 
 /** What the words map says of the learner's memory. */
@@ -51,15 +60,21 @@ export interface FinalDay {
   stages: Readonly<Record<number, number>>;
   /** Words each stop and exam not done yet would ask, by key; none for one the learner is not near. */
   asks: Readonly<Record<string, number>>;
+  /** Old words the next lesson starts with, by the lesson's stage; none once the day has had its first. */
+  warm: Readonly<Record<number, number>>;
+  /** Ten words can be asked again, for a learner who wants them. */
+  ten: boolean;
 }
 
-/** «كلماتي»: what stayed, now and a month ago, on which step, and what went from a mistake to memory. */
+/** «كلماتي»: what stayed, now and a month ago, the latest of them, and what went from a mistake to memory. */
 export interface MyMemory {
   todayISO: string;
   learned: number;
   kept: number;
   /** The words that had stayed a month ago; null when the learner's first answer is newer. */
   monthAgo: number | null;
-  stairs: number[];
+  /** The last words that stayed, the newest first. */
+  latest: LadderWord[];
   won: ({ word: string; term: string | null } & Won)[];
+  ten: boolean;
 }

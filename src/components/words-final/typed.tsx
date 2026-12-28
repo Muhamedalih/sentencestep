@@ -6,10 +6,10 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
   type ReactNode,
   type RefObject,
 } from "react";
+import { useReducedMotion } from "framer-motion";
 
 import { SharedInput } from "@/components/learning/shared-input";
 import {
@@ -19,29 +19,44 @@ import {
   SayButton,
   StageFrame,
   StageWord,
+  Told,
   Up,
   keepFocus,
   stageCss,
-  useEms,
   usePictureArrival,
   useTextDir,
 } from "@/components/word-acts/stage";
+import {
+  SlipLine,
+  WrittenWord,
+  useJudged,
+  useSpellingPhase,
+} from "@/components/word-acts/stage-spelling";
 import type { Pic } from "@/data/word-acts/kit";
 import { splitAroundWord } from "@/lib/passages/text";
 import { cn } from "@/lib/utils";
+import type { LadderStrings } from "@/lib/word-ladder/strings";
 import type { LadderWord } from "@/lib/word-ladder/types";
-import { lettersKept, nearMiss, sameWord, type How } from "@/lib/words-final/stairs";
+import {
+  lettersKept,
+  nearMiss,
+  remembered,
+  sameWord,
+  stays,
+  type How,
+} from "@/lib/words-final/memory";
 import type { FinalStrings } from "@/lib/words-final/strings";
 import type { OldItem } from "@/lib/words-final/types";
 
-import { Climb } from "./climb";
 import css from "./final.module.css";
 import { TickIcon } from "./icons";
+import { Counted } from "./screens";
 
 /**
  * The two typing screens of the final lesson (permission wordsFinal): an old word, with help to ask for, and
  * a word of an exam, without. The word is typed on the line and never leaves it: a right one turns green
- * there and its picture comes to stand beside it.
+ * there and its picture comes to stand beside it; a wrong one is put right there letter by letter, the same
+ * way in every screen (components/word-acts/stage-spelling.tsx).
  */
 
 /** Letters given before the word itself is shown. */
@@ -53,58 +68,15 @@ const isLong = (term: string) => term.length > 16;
 
 export interface TypedProps {
   t: FinalStrings;
+  s: LadderStrings;
   word: LadderWord;
   pic: Pic | null;
   /** The word stands missing in its sentence; its sound comes only after the answer. */
   gap: boolean;
   again: boolean;
   inputRef: RefObject<HTMLInputElement | null>;
-  sayLabel: string;
   onSay: () => void;
   onNext: () => void;
-}
-
-/** What is being typed on the line, at the size that fits the finished word. */
-function LineWord({
-  text,
-  target,
-  writing,
-  right,
-}: {
-  text: string;
-  target: string;
-  writing: boolean;
-  right: boolean;
-}) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const probe = useRef<HTMLSpanElement>(null);
-  const own = useEms(probe, target);
-  const [long, setLong] = useState(0);
-  useLayoutEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    const ems = node.offsetWidth / parseFloat(getComputedStyle(node).fontSize);
-    if (Number.isFinite(ems)) setLong(ems);
-  }, [text]);
-  return (
-    <>
-      <span
-        ref={ref}
-        className={stageCss.act}
-        data-s={right ? "right" : undefined}
-        style={{ "--ems": writing ? Math.max(own + 0.12, long) : own } as CSSProperties}
-        lang="en"
-      >
-        {Array.from(text).map((letter, index) => (
-          <i key={index}>{letter}</i>
-        ))}
-        {writing && <span className={stageCss.caret} />}
-      </span>
-      <span ref={probe} className={cn(stageCss.act, stageCss.probe)} aria-hidden="true">
-        {target}
-      </span>
-    </>
-  );
 }
 
 /** The sentence the word is missing from. */
@@ -124,70 +96,19 @@ function Missing({ word }: { word: LadderWord }) {
 export const canStandMissing = (word: LadderWord): boolean =>
   splitAroundWord(word.sentence, word.word) !== null;
 
-/** The line and what stands on it, from the first letter to the answer. */
-function OnTheLine({
-  word,
-  pic,
-  gap,
-  text,
-  state,
-  fixed,
-  sayLabel,
-  onSay,
-  onFocus,
-}: Pick<TypedProps, "word" | "pic" | "gap" | "sayLabel" | "onSay"> & {
-  text: string;
-  state: "writing" | "right" | "told" | "wrong";
-  fixed: boolean;
-  onFocus: () => void;
-}) {
-  const told = state === "told";
-  const { placeRef, picRef, replay } = usePictureArrival({ shown: told, pic });
-  if (state === "wrong")
-    return (
-      <div className={fixed ? css.fixed : undefined}>
-        <StageWord text={word.word} pic={pic} told slow onSay={onSay} sayLabel={sayLabel} />
-      </div>
-    );
-  return (
-    <div
-      className={cn(
-        stageCss.cast,
-        told ? pic && stageCss.withPic : cn(stageCss.typing, css.typing, gap && css.column),
-      )}
-      dir="ltr"
-      onClick={
-        state === "writing"
-          ? onFocus
-          : () => {
-              onSay();
-              if (told) replay();
-            }
-      }
-    >
-      {told ? (
-        pic && <Picture key="picture" pic={pic} boxRef={picRef} />
-      ) : gap ? (
-        <Missing key="sentence" word={word} />
-      ) : (
-        <SayButton key="ear" label={sayLabel} onSay={onSay} big="over" />
-      )}
-      <div key="word" ref={placeRef} className={cn(stageCss.word, css.typed)}>
-        <LineWord
-          text={text}
-          target={word.word}
-          writing={state === "writing"}
-          right={state !== "writing"}
-        />
-      </div>
-    </div>
-  );
-}
-
-/** The rules of typing one word: what is on the line, and when it is seen, then told. */
-function useTyped(word: LadderWord, first: string, inputRef: RefObject<HTMLInputElement | null>) {
+/**
+ * One word being typed: what is on the line, then what was wrong with it, then the word itself. `blank`: the
+ * word was asked for, nothing was written, so there is nothing to put right.
+ */
+function useTyped(
+  { word, gap, inputRef, onSay }: Pick<TypedProps, "word" | "gap" | "inputRef" | "onSay">,
+  first: string,
+) {
   const [text, setText] = useState(first);
-  const [state, setState] = useState<"writing" | "right" | "told" | "wrong">("writing");
+  const [done, setDone] = useState<string | null>(null);
+  const ops = useJudged(done || null, word.word);
+  // A word heard before it was typed is heard once more as its right letters come.
+  const phase = useSpellingPhase(ops, gap ? quiet : onSay, SEEN_MS);
   const focus = useCallback(() => inputRef.current?.focus({ preventScroll: true }), [inputRef]);
   useEffect(() => {
     // Android raises its keyboard only for a focus that really moves, and the one input of the round may
@@ -197,14 +118,86 @@ function useTyped(word: LadderWord, first: string, inputRef: RefObject<HTMLInput
       input.blur();
     focus();
   }, [focus, inputRef]);
-  useEffect(() => {
-    if (state !== "right") return;
-    const timer = window.setTimeout(() => setState("told"), SEEN_MS);
-    return () => window.clearTimeout(timer);
-  }, [state]);
-  return { text, setText, state, setState, focus, max: word.word.length + MAX_EXTRA };
+  const blank = done === "";
+  return {
+    text,
+    setText,
+    focus,
+    blank,
+    ops,
+    phase,
+    wrong: done !== null && !sameWord(word.word, done),
+    told: blank || phase === "told",
+    writing: done === null,
+    /** Ends the typing: the word itself when it is right, else what was written. */
+    finish: (written: string) => {
+      const right = sameWord(word.word, written);
+      setDone(right ? word.word : written.trim().replace(/[‘’´`]/g, "'"));
+      if (right) setText(word.word);
+      if (!written && !gap) onSay();
+    },
+  };
+}
+type Typing = ReturnType<typeof useTyped>;
+const quiet = () => {};
+
+/** The line and what stands on it, from the first letter to the answer. */
+function OnTheLine({
+  word,
+  pic,
+  gap,
+  typed,
+  sayLabel,
+  onSay,
+}: Pick<TypedProps, "word" | "pic" | "gap" | "onSay"> & { typed: Typing; sayLabel: string }) {
+  const { told, ops, phase, writing, wrong, text } = typed;
+  const { placeRef, picRef, replay } = usePictureArrival({
+    shown: told && !typed.blank,
+    pic,
+    slow: wrong,
+  });
+  if (typed.blank)
+    return <StageWord text={word.word} pic={pic} told slow onSay={onSay} sayLabel={sayLabel} />;
+  return (
+    <div
+      className={cn(
+        stageCss.cast,
+        told ? pic && stageCss.withPic : cn(stageCss.typing, css.typing, gap && css.column),
+      )}
+      dir="ltr"
+      onClick={writing ? typed.focus : undefined}
+    >
+      {told ? (
+        pic && <Picture key="picture" pic={pic} boxRef={picRef} />
+      ) : gap ? (
+        <Missing key="sentence" word={word} />
+      ) : (
+        <SayButton key="ear" label={sayLabel} onSay={onSay} big="over" />
+      )}
+      <WrittenWord
+        key="word"
+        className={cn(css.typed, ops && !wrong && css.right)}
+        text={word.word}
+        written={text}
+        ops={ops}
+        phase={phase}
+        placeRef={placeRef}
+        onTap={() => {
+          if (!told) return;
+          onSay();
+          replay();
+        }}
+      >
+        {Array.from(text).map((letter, index) => (
+          <i key={index}>{letter}</i>
+        ))}
+        {writing && <span className={stageCss.caret} />}
+      </WrittenWord>
+    </div>
+  );
 }
 
+/** It stays until the word is told, so a phone's keyboard does not close over the correction. */
 function Field({
   typed,
   label,
@@ -213,7 +206,7 @@ function Field({
   onSend,
   onRight,
 }: {
-  typed: ReturnType<typeof useTyped>;
+  typed: Typing;
   label: string;
   target: string;
   inputRef: RefObject<HTMLInputElement | null>;
@@ -221,22 +214,21 @@ function Field({
   /** The word is whole: it is taken at once, without Enter. */
   onRight: () => void;
 }) {
-  const writing = typed.state === "writing";
-  if (!writing && typed.state !== "right") return null;
+  if (typed.told) return null;
   return (
     <SharedInput
       inputRef={inputRef}
       value={typed.text}
       onChange={(event) => {
-        if (!writing) return;
-        const text = event.target.value.slice(0, typed.max);
+        if (!typed.writing) return;
+        const text = event.target.value.slice(0, target.length + MAX_EXTRA);
         typed.setText(text);
         if (sameWord(target, text)) onRight();
       }}
       onKeyDown={(event) => {
         if (event.key !== "Enter") return;
         event.preventDefault();
-        if (writing && !event.repeat) onSend();
+        if (typed.writing && !event.repeat) onSend();
       }}
       onPaste={(event) => event.preventDefault()}
       dir="ltr"
@@ -284,23 +276,88 @@ function TwoWays({
   );
 }
 
+/** «بقيت معك»: the tick comes down, then the one number that never goes down grows. */
+function Stayed({
+  t,
+  item,
+  count,
+  grows,
+}: {
+  t: FinalStrings;
+  item: OldItem;
+  /** The words that stayed, this one among them. */
+  count: number;
+  grows: boolean;
+}) {
+  const still = useReducedMotion() ?? false;
+  const [shown, setShown] = useState(grows && !still ? count - 1 : count);
+  const mark = useRef<HTMLParagraphElement>(null);
+  const number = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (still) return;
+    const move = mark.current?.animate(
+      [
+        { opacity: 0, transform: "scale(1.5)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 360, delay: 260, easing: "cubic-bezier(.2,.9,.3,1)", fill: "backwards" },
+    );
+    return () => move?.cancel();
+  }, [still]);
+  useEffect(() => {
+    if (still || !grows) return;
+    const timer = window.setTimeout(() => {
+      setShown(count);
+      number.current?.animate(
+        [
+          { transform: "translateY(-45%)", opacity: 0 },
+          { transform: "none", opacity: 1 },
+        ],
+        { duration: 280, easing: "ease-out" },
+      );
+    }, 760);
+    return () => window.clearTimeout(timer);
+  }, [still, grows, count]);
+  return (
+    <>
+      <p ref={mark} className={css.stay}>
+        <TickIcon />
+        {t.stayed}
+      </p>
+      <p className={css.win}>{t.stayedNow(item.age, item.missedFirst)}</p>
+      <p className={css.count}>
+        <Counted text={t.countNow(count)} n={shown} numberRef={number} />
+      </p>
+    </>
+  );
+}
+
 /** An old word that comes back: typed from its sound and meaning, or into its sentence. */
 export function TypedOld({
   t,
+  s,
   item,
   word,
   pic,
   gap,
   again,
+  eye,
+  warm,
+  count,
   hint,
   inputRef,
-  sayLabel,
   onSay,
   onNear,
   onAnswer,
   onNext,
 }: TypedProps & {
   item: OldItem;
+  /** Over the line of a stop, or of ten more words. */
+  eye: string;
+  /** A lesson's warm-up: which of its words this is, and the lesson that follows; null elsewhere. */
+  warm: { at: number; of: number; lesson: number } | null;
+  /** The words that had stayed before this one. */
+  count: number;
   /** Two words in a row were forgotten: this one opens with its first letter. */
   hint: boolean;
   onNear: () => void;
@@ -310,49 +367,60 @@ export function TypedOld({
   const spelled = word.word;
   const most = Math.min(HELP_LETTERS, spelled.length - 1);
   const [given, setGiven] = useState(hint ? Math.min(1, most) : 0);
-  const typed = useTyped(word, spelled.slice(0, given), inputRef);
+  const typed = useTyped({ word, gap, inputRef, onSay }, spelled.slice(0, given));
   const [kept, setKept] = useState<readonly boolean[] | null>(null);
   const [how, setHow] = useState<How | null>(null);
 
-  const finish = (right: boolean) => {
+  const finish = (written: string) => {
+    const right = sameWord(spelled, written);
     const result: How = !right ? "miss" : given > 0 ? "help" : kept ? "slip" : "alone";
     setHow(result);
-    typed.setState(right ? "right" : "wrong");
-    if (right) typed.setText(spelled);
+    typed.finish(written);
     onAnswer(result);
   };
   const send = () => {
-    const wrote = typed.text.trim();
-    if (!wrote) return typed.focus();
-    if (sameWord(spelled, wrote)) return finish(true);
-    if (!kept && nearMiss(spelled, wrote)) {
-      setKept(lettersKept(spelled, wrote));
+    const written = typed.text.trim();
+    if (!written) return typed.focus();
+    if (!kept && nearMiss(spelled, written)) {
+      setKept(lettersKept(spelled, written));
       onNear();
       return typed.focus();
     }
-    finish(false);
+    finish(written);
   };
   const help = () => {
-    if (given >= most) return finish(false);
+    if (given >= most) return finish("");
     setGiven(given + 1);
     typed.setText(spelled.slice(0, given + 1));
     typed.focus();
   };
 
-  const eye: ReactNode =
-    how === null ? (
-      kept ? (
-        t.close
-      ) : again ? (
-        t.eyeAgainNow
+  const asked: ReactNode = kept ? (
+    t.close
+  ) : again ? (
+    warm ? (
+      t.eyeWarmAgain
+    ) : (
+      t.eyeAgainNow
+    )
+  ) : warm ? (
+    <>
+      <b>{t.warm}</b> · {warm.at} {t.of(warm.of)}
+    </>
+  ) : (
+    eye
+  );
+  // What was forgotten is typed again before the end, once; after that it waits for another day.
+  const missed = again ? t.anotherDay : warm ? t.missedInLesson : t.missedInStop;
+  const answered = (how: How) =>
+    how === "miss" ? (
+      typed.ops ? (
+        <SlipLine ops={typed.ops} />
+      ) : typed.blank ? (
+        missed
       ) : (
-        <>
-          {gap ? t.eyeStop : t.eyeBack}
-          {item.hard && <span className={css.eyeTag}>{t.hardWord}</span>}
-        </>
+        asked
       )
-    ) : how === "miss" ? (
-      t.missed
     ) : again ? (
       t.isBack
     ) : how === "alone" ? (
@@ -362,20 +430,21 @@ export function TypedOld({
     ) : (
       t.helped
     );
-  const climbs = !again && (how === "alone" || how === "slip");
   return (
-    <StageFrame eye={eye}>
+    <StageFrame eye={how === null ? asked : answered(how)}>
+      {how === null && warm?.at === 1 && !again && !kept && (
+        <p className={css.lead} dir={dir}>
+          {t.warmLine(warm.of, warm.lesson)}
+        </p>
+      )}
       <Up>
         <OnTheLine
           word={word}
           pic={pic}
           gap={gap}
-          text={typed.text}
-          state={typed.state}
-          fixed={false}
-          sayLabel={sayLabel}
+          typed={typed}
+          sayLabel={s.listen}
           onSay={onSay}
-          onFocus={typed.focus}
         />
       </Up>
       <Field
@@ -384,53 +453,58 @@ export function TypedOld({
         target={spelled}
         inputRef={inputRef}
         onSend={send}
-        onRight={() => finish(true)}
+        onRight={() => finish(spelled)}
       />
       <Low>
-        {how === null ? (
+        {how === null || !typed.told ? (
           <>
             <div className={css.under} dir={dir}>
               <Mean word={word} />
-              <p className={css.sub}>{again ? t.seenJustNow : t.lastTime(item.gap)}</p>
-              {kept && <Pattern word={spelled} kept={kept} />}
+              {how === null && (
+                <p className={css.sub}>{again ? t.seenJustNow : t.learnedAgo(item.age)}</p>
+              )}
+              {how === null && kept && <Pattern word={spelled} kept={kept} />}
             </div>
-            <TwoWays
-              quiet={given >= most ? t.showWord : given === 0 ? t.helpLetter : t.anotherLetter}
-              onQuiet={help}
-              main={t.confirm}
-              onMain={send}
-            />
+            {how === null && (
+              <TwoWays
+                quiet={given >= most ? t.showWord : given === 0 ? t.helpLetter : t.anotherLetter}
+                onQuiet={help}
+                main={t.confirm}
+                onMain={send}
+              />
+            )}
           </>
         ) : (
-          (typed.state === "told" || typed.state === "wrong") && (
-            <>
-              <div
-                className={cn(css.under, stageCss.soft)}
-                data-low={climbs && /[gjpqy]/.test(word.word) ? "" : undefined}
-                dir={dir}
-              >
-                {climbs ? (
-                  <>
-                    <p className={css.win}>
-                      {item.gap < 1 ? t.fromMemory : item.missed ? t.won : t.after(item.gap)}
-                    </p>
-                    <Climb from={item.best} to={Math.max(item.best, item.gap)} steps={t.stairs} />
-                    <p className={css.sub}>{t.backIn(how === "alone" ? item.alone : item.help)}</p>
-                  </>
-                ) : (
-                  <>
-                    <Mean word={word} />
-                    <p className={css.sub}>
-                      {how === "help" && !again ? t.backIn(item.help) : t.comesSoon}
-                    </p>
-                    {how === "miss" && <p className={css.kind}>{t.kindMissed}</p>}
-                    {how === "help" && !again && <p className={css.kind}>{t.kindHelped}</p>}
-                  </>
-                )}
-              </div>
-              <GoOn label={t.next} onGo={onNext} />
-            </>
-          )
+          <>
+            <div
+              className={cn(css.under, stageCss.soft)}
+              data-low={/[gjpqy]/.test(spelled) ? "" : undefined}
+              dir={dir}
+            >
+              {!again && stays(how, item.age) ? (
+                <Stayed
+                  t={t}
+                  item={item}
+                  count={item.kept ? count : count + 1}
+                  grows={!item.kept}
+                />
+              ) : (
+                <>
+                  <Mean word={word} />
+                  <p className={css.sub}>
+                    {!again && remembered(how)
+                      ? t.fromMemory
+                      : how === "miss" && typed.ops
+                        ? missed
+                        : t.anotherDay}
+                  </p>
+                  {how === "miss" && <p className={css.kind}>{t.kindMissed}</p>}
+                  {how === "help" && !again && <p className={css.kind}>{t.kindHelped}</p>}
+                </>
+              )}
+            </div>
+            <GoOn label={t.next} onGo={onNext} />
+          </>
         )}
       </Low>
     </StageFrame>
@@ -475,33 +549,32 @@ export function Slots({
 /** A word of an exam: no help, and what was wrong is put right after the exam. */
 export function TypedExam({
   t,
+  s,
   word,
   pic,
   gap,
   again,
   eye,
+  blank,
   slots,
   inputRef,
-  sayLabel,
   onSay,
   onAnswer,
   onNext,
 }: TypedProps & {
   eye: string;
+  /** What is said when nothing was written: when the word comes again. */
+  blank: string;
   /** The lesson's five words, drawn under the title. */
   slots: ReactNode;
   onAnswer: (right: boolean) => void;
 }) {
   const dir = useTextDir();
-  const typed = useTyped(word, "", inputRef);
-  const [wrote, setWrote] = useState<string | null>(null);
-  const right = typed.state === "right" || typed.state === "told";
+  const typed = useTyped({ word, gap, inputRef, onSay }, "");
+  const { writing, wrong, told, ops } = typed;
   const finish = (written: string) => {
-    const ok = sameWord(word.word, written);
-    setWrote(written);
-    typed.setState(ok ? "right" : "wrong");
-    if (ok) typed.setText(word.word);
-    onAnswer(ok);
+    typed.finish(written);
+    onAnswer(sameWord(word.word, written));
   };
   const send = () => {
     const written = typed.text.trim();
@@ -509,19 +582,28 @@ export function TypedExam({
     else typed.focus();
   };
   return (
-    <StageFrame eye={again ? t.eyeAgain : <span className={css.exam}>{eye}</span>}>
+    <StageFrame
+      eye={
+        wrong && ops ? (
+          <SlipLine ops={ops} />
+        ) : typed.blank ? (
+          blank
+        ) : again ? (
+          t.eyeAgain
+        ) : (
+          <span className={css.exam}>{eye}</span>
+        )
+      }
+    >
       {!again && slots && <div className={css.eyeSlots}>{slots}</div>}
       <Up>
         <OnTheLine
           word={word}
           pic={pic}
           gap={gap}
-          text={typed.text}
-          state={typed.state}
-          fixed
-          sayLabel={sayLabel}
+          typed={typed}
+          sayLabel={s.listen}
           onSay={onSay}
-          onFocus={typed.focus}
         />
       </Up>
       <Field
@@ -533,31 +615,19 @@ export function TypedExam({
         onRight={() => finish(word.word)}
       />
       <Low>
-        <div className={css.under} dir={dir}>
-          <Mean word={word} />
-          <p className={css.sub} role="status">
-            {wrote === null ? null : right ? (
-              again ? (
-                t.corrected
-              ) : (
-                t.fromMemory
-              )
-            ) : wrote ? (
-              <>
-                {nearMiss(word.word, wrote) && `${t.oneLetter} `}
-                {t.wrote}{" "}
-                <s lang="en" dir="ltr">
-                  {wrote}
-                </s>
-              </>
-            ) : again ? (
-              t.comesSoon
-            ) : (
-              t.fixLater
+        {wrong && told ? (
+          <Told s={s} word={word} onSay={onSay} after={typed.blank ? 0 : 500} />
+        ) : (
+          <div className={css.under} dir={dir}>
+            <Mean word={word} />
+            {!writing && !wrong && (
+              <p className={css.sub} role="status">
+                {again ? t.corrected : t.fromMemory}
+              </p>
             )}
-          </p>
-        </div>
-        {wrote === null ? (
+          </div>
+        )}
+        {writing ? (
           <TwoWays
             quiet={t.dontRemember}
             onQuiet={() => finish("")}
@@ -565,7 +635,7 @@ export function TypedExam({
             onMain={send}
           />
         ) : (
-          typed.state !== "right" && <GoOn label={t.next} onGo={onNext} />
+          told && <GoOn label={t.next} onGo={onNext} />
         )}
       </Low>
     </StageFrame>

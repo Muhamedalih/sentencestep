@@ -7,7 +7,7 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { deskStrings, type DeskStrings } from "@/lib/core-1000/desk-strings";
 import { germanRoadStrings } from "@/lib/core-1000/german-strings";
 import { freeStrings, type FreeStrings } from "@/lib/core-1000/free-strings";
-import type { WordsRoad } from "@/lib/core-1000/model";
+import type { CoreSet, WordsRoad } from "@/lib/core-1000/model";
 import { boxOfStage } from "@/lib/core-1000/one-road";
 import { roadStrings, type RoadStrings } from "@/lib/core-1000/road-strings";
 import { coreStrings, type CoreStrings } from "@/lib/core-1000/strings";
@@ -29,6 +29,30 @@ const same = (stage: number) => stage;
 const inLevelOf = (road: WordsRoad) => (stage: number) =>
   stageInLevel(Math.min(stage, road.last), road);
 
+const inPart = (set: CoreSet) => set.n;
+const inStage = (set: CoreSet) => set.index;
+/**
+ * The number the road draws on a lesson: its place in the part, or in the whole stage with permission
+ * wordsFinal, where the lesson, the stop and its sentence all name it («الدرس 10»). `name` is how it is said
+ * in a line, null where the road counts parts.
+ */
+export function useSetNumber(): {
+  of: (set: CoreSet) => number;
+  name: ((set: CoreSet) => string) | null;
+} {
+  const { wordsFinal } = useFeatures().rollouts;
+  const { locale } = useLocale();
+  const { german } = useWordsRoad();
+  const final = wordsFinal && !german;
+  return useMemo(
+    () =>
+      final
+        ? { of: inStage, name: (set) => finalStrings(locale).lesson(set.index) }
+        : { of: inPart, name: null },
+    [final, locale],
+  );
+}
+
 /** The texts of the lesson, the review stop and the stage's exam (permission wordsFinal), with the stage's number as the road says it. */
 export function useFinalStrings(): FinalStrings {
   const { locale } = useLocale();
@@ -41,6 +65,7 @@ export function useFinalStrings(): FinalStrings {
       stageTitle: (n) => t.stageTitle(number(n)),
       stageEnd: (n) => t.stageEnd(number(n)),
       stageEndPlace: (n) => t.stageEndPlace(number(n)),
+      stage: (n) => t.stage(number(n)),
     };
   }, [locale, number]);
 }

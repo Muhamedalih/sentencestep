@@ -8,7 +8,6 @@ export type FinalStep =
   | "welcome"
   /** An old word, typed from memory; help can be asked for. */
   | "back"
-  | "backEnd"
   | "meet"
   | "ask"
   | "match"
@@ -17,7 +16,9 @@ export type FinalStep =
   | "type"
   /** A missed exam word: its letters in order, before it is typed again. */
   | "letters"
-  | "end";
+  | "end"
+  /** After a stop's result: a whole sentence of the learner's own words. */
+  | "sentence";
 
 export interface FinalCard {
   step: FinalStep;
@@ -82,22 +83,22 @@ export function lessonCards({
   return [
     ...(welcome && old.length > 0 ? [plain("welcome")] : []),
     ...old.map((wordId): FinalCard => ({ step: "back", wordId })),
-    ...(old.length > 0 ? [plain("backEnd")] : []),
     ...learnCards(fresh),
     ...(match ? [plain("match")] : []),
     ...examCards(fresh),
   ];
 }
 
-/** A review stop: words in their sentences, with help. Ten more words after a lesson are the same, heard. */
+/** A review stop: words in their sentences, with help. Ten more words are the same, heard. */
 export function stopCards(
   words: readonly string[],
-  { cover, gap }: { cover: boolean; gap: boolean },
+  { cover, gap, sentence }: { cover: boolean; gap: boolean; sentence: boolean },
 ) {
   return [
     ...(cover ? [plain("cover")] : []),
     ...words.map((wordId): FinalCard => ({ step: "back", wordId, ...(gap ? { gap } : {}) })),
     plain("end"),
+    ...(sentence ? [plain("sentence")] : []),
   ];
 }
 
@@ -118,17 +119,30 @@ export function stageExamCards(words: readonly string[]): FinalCard[] {
 /** Times a word can be typed in one exam: its answer, the correction, and one more. */
 const EXAM_GOES = 3;
 
+/** An exam's word missed at this card is typed once more in this same exam. */
+export const typedAgain = (queue: readonly FinalCard[], card: FinalCard): boolean =>
+  !card.again ||
+  queue.filter((one) => one.step === "type" && one.wordId === card.wordId).length < EXAM_GOES;
+
 const insert = (queue: readonly FinalCard[], at: number, card: FinalCard): FinalCard[] => [
   ...queue.slice(0, at),
   card,
   ...queue.slice(at),
 ];
 
+const endOf = (queue: readonly FinalCard[]) => queue.findIndex((card) => card.step === "end");
+/** Where a lesson's old words are typed again: after the exam and everything it put right. */
+function closing(queue: readonly FinalCard[]): number {
+  let at = endOf(queue);
+  while (at > 0 && queue[at - 1]!.step === "back" && queue[at - 1]!.again) at--;
+  return at;
+}
+
 /**
- * The queue after a wrong answer at `at`. An old word is typed again before the review ends, and before its
- * last word when that is still ahead, so the end is one the learner knows. A question comes back three
- * screens later, always before the exam. In a lesson's exam a missed word gets its letters and is typed
- * again after the others; in a stage's exam it is typed again at the end.
+ * The queue after a wrong answer at `at`. An old word is typed again right before the result: at the end of
+ * the lesson it opened, or of its stop. A question comes back three screens later, always before the exam.
+ * In a lesson's exam a missed word gets its letters and is typed again after the others; in a stage's exam
+ * it is typed again at the end.
  */
 export function afterMiss(
   queue: readonly FinalCard[],
@@ -137,13 +151,9 @@ export function afterMiss(
 ): FinalCard[] {
   const card = queue[at];
   if (!card) return [...queue];
-  if (card.step === "back") {
-    const end = queue.findIndex((one, i) => i > at && one.step !== "back");
-    // Missed again on its second go: it was shown twice, and it is due tomorrow.
-    if (end < 0 || card.again) return [...queue];
-    const last = end - 1;
-    return insert(queue, last - at > 1 ? last : end, { ...card, again: true });
-  }
+  // Missed again on its second go: it was shown twice, and it comes back another day.
+  if (card.step === "back")
+    return card.again ? [...queue] : insert(queue, endOf(queue), { ...card, again: true });
   if (card.step === "ask") {
     if (card.again) return [...queue];
     const limit = queue.findIndex((one, i) => i > at && one.step === "cover");
@@ -154,16 +164,15 @@ export function afterMiss(
   }
   if (card.step === "type") {
     const again: FinalCard = { ...card, again: true };
-    const goes = queue.filter((one) => one.step === "type" && one.wordId === card.wordId).length;
     // Written wrong again although it was just shown: once more at the end, then it waits for its next day.
-    if (card.again && goes >= EXAM_GOES) return [...queue];
-    if (exam === "stage" || card.again) return insert(queue, queue.length - 1, again);
+    if (!typedAgain(queue, card)) return [...queue];
+    if (exam === "stage" || card.again) return insert(queue, closing(queue), again);
     const first = queue.findIndex((one, i) => i > at && one.step === "type" && one.again);
-    const withLetters = insert(queue, first < 0 ? queue.length - 1 : first, {
+    const withLetters = insert(queue, first < 0 ? closing(queue) : first, {
       step: "letters",
       wordId: card.wordId,
     });
-    return insert(withLetters, withLetters.length - 1, again);
+    return insert(withLetters, closing(withLetters), again);
   }
   return [...queue];
 }

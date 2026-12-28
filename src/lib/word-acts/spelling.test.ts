@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { compareSpelling, slipOf } from "./spelling";
+import { compareSpelling, isWhole, readSpelling, slipOf } from "./spelling";
 
 const kinds = (word: string, written: string) =>
   compareSpelling(word, written)
@@ -35,4 +35,18 @@ test("one wrong letter is named, more are counted", () => {
   assert.deepEqual(slip("enterprise", "enterpise"), { kind: "missing", letter: "r" });
   assert.deepEqual(slip("look", "loook"), { kind: "extra", written: "o" });
   assert.deepEqual(slip("climb", "clmib"), { kind: "many", count: 2 });
+});
+
+test("a word that has little to do with the right one is replaced whole, not letter by letter", () => {
+  assert.deepEqual(readSpelling("regard", "table"), [
+    { kind: "swap", letter: "regard", written: "table" },
+  ]);
+  assert.ok(isWhole(readSpelling("regard", "table")));
+  assert.deepEqual(
+    readSpelling("assumption", "assumtion"),
+    compareSpelling("assumption", "assumtion"),
+  );
+  assert.equal(isWhole(readSpelling("assumption", "assumtion")), false);
+  // One letter of a one-letter word is a letter, not a word.
+  assert.equal(isWhole(readSpelling("I", "a")), false);
 });

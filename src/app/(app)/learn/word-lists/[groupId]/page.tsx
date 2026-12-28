@@ -210,6 +210,7 @@ export default async function WordGroupPracticePage({
               userId: user.id,
               todayISO,
               locale,
+              stage: core.stage,
               fresh: new Set(setWords.map((word) => word.word.toLowerCase())),
               again: rawReview === "1",
             }).catch((error: unknown) => {

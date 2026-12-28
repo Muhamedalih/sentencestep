@@ -1,5 +1,5 @@
 /* The final words lesson (permission wordsFinal), on the quiet stage: every length is the approved mock-up's own
-   (reports/words-final-v4-2026-12-28) times the stage's --u, and every colour is the stage's. */
+   (reports/words-final-v5-2026-12-28) times the stage's --u, and every colour is the stage's. */
 
 /* one card, as high as the stage */
 .screen {
@@ -33,22 +33,20 @@
   align-items: flex-end;
   justify-content: center;
 }
-.typed [data-s="right"] {
+/* a right word stays green; a wrong one is put right by the stage itself */
+.right > span {
   color: var(--ok);
-  transition: color 0.3s;
 }
-.fixed {
-  --wi: var(--tone);
-}
-.eyeTag {
-  display: inline-block;
-  padding: 0 calc(var(--u) * 9);
-  margin-inline-start: calc(var(--u) * 6);
-  border-radius: calc(var(--u) * 8);
-  box-shadow: inset 0 0 0 1.5px var(--tone);
-  color: var(--tone);
-  font-size: max(13px, calc(var(--u) * 14));
-  font-weight: 700;
+/* under «إحماء»: what the warm-up is, on its first word */
+.lead {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--u) * 80);
+  right: var(--side);
+  left: var(--side);
+  color: var(--sub);
+  font-size: max(13.5px, calc(var(--u) * 14.5));
+  text-align: center;
 }
 .exam {
   color: var(--tone);
@@ -81,15 +79,40 @@
   font-weight: 550;
   line-height: 1.6;
 }
-.sub s {
-  color: var(--bad);
-  font-weight: 700;
+/* «بقيت معك» */
+.stay {
+  display: flex;
+  align-items: center;
+  color: var(--ok);
+  font-size: calc(var(--u) * 27);
+  font-weight: 800;
+  gap: calc(var(--u) * 9);
+  line-height: 1.4;
+}
+.stay svg {
+  width: calc(var(--u) * 28);
+  height: calc(var(--u) * 28);
 }
 .win {
-  padding: 0 calc(var(--u) * 6);
+  margin-top: calc(var(--u) * 4);
   font-size: max(15px, calc(var(--u) * 17));
   font-weight: 700;
-  line-height: 1.5;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.count {
+  margin-top: calc(var(--u) * 10);
+  color: var(--sub);
+  font-size: max(14.5px, calc(var(--u) * 16));
+}
+.count b {
+  display: inline-block;
+  min-width: 1.3em;
+  color: var(--wi);
+  font-size: calc(var(--u) * 25);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 .kind {
   max-width: calc(var(--u) * 330);
@@ -117,44 +140,6 @@
   min-width: 0;
   flex: 1;
   padding: 0 calc(var(--u) * 8);
-}
-
-/* ── the staircase of one word: the longest time it was remembered over ── */
-.climb {
-  width: 100%;
-  margin: calc(var(--u) * 6) 0 calc(var(--u) * 2);
-}
-.climb svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.climb path {
-  fill: none;
-  stroke: var(--tr);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 5;
-}
-.climb path[data-done] {
-  stroke: var(--ok);
-}
-.climb circle {
-  fill: var(--ok);
-  stroke: var(--bg);
-  stroke-width: 3;
-}
-.climb p {
-  display: grid;
-  color: var(--sub);
-  font-size: max(12px, calc(var(--u) * 13));
-  grid-template-columns: repeat(5, 1fr);
-  line-height: 1.5;
-}
-.climb [data-on] {
-  color: var(--ok);
-  font-weight: 800;
 }
 
 /* ── the exam's words, one mark each ── */
@@ -202,20 +187,8 @@
   left: var(--side);
 }
 
-/* ── a cover: the whole screen in the button's colour ── */
-.covered.covered {
-  --bg: #1d1a22;
-  --wi: #fff;
-  --sub: #ffffffc7;
-  --tone: #fff;
-  --ln: #ffffff57;
-  --btn: #fff;
-  --btx: #1d1a22;
-  --tr: #ffffff40;
-  --fi: #fff;
-  --hv: #ffffff1c;
-}
-:global(.dark) .covered.covered {
+/* ── a cover: black on cream in the light, the stage's own night in the dark ── */
+:global(html:not(.dark)) .covered.covered {
   --bg: #f3efe4;
   --wi: #1b1a16;
   --sub: #1b1a16cc;
@@ -253,6 +226,7 @@
 }
 .cover p {
   color: var(--sub);
+  white-space: pre-line;
   font-size: max(15px, calc(var(--u) * 17));
   line-height: 1.6;
   text-wrap: balance;
@@ -309,14 +283,6 @@
   flex-direction: column;
   justify-content: center;
   gap: calc(var(--u) * 8);
-}
-.lesson {
-  display: grid;
-  gap: calc(var(--u) * 6);
-}
-.cap {
-  color: var(--sub);
-  font-size: max(13px, calc(var(--u) * 14));
 }
 .cells {
   display: grid;
@@ -434,6 +400,63 @@
   font-weight: 700;
   line-height: 1.6;
 }
+.back b {
+  font-size: calc(var(--u) * 24);
+  font-weight: 900;
+}
+
+/* ── the whole sentence: each learned word in green over the lesson it came from ── */
+.whole {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  font-family: var(--font-quote);
+  font-size: calc(var(--u) * 27);
+  font-weight: 600;
+  gap: calc(var(--u) * 12) calc(var(--u) * 10);
+  line-height: 1.25;
+}
+.whole > span {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.whole b {
+  color: var(--ok);
+  font-weight: inherit;
+}
+.whole small {
+  color: var(--sub);
+  font-family: var(--font-sans, inherit);
+  font-size: max(12px, calc(var(--u) * 13));
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.means {
+  margin-top: calc(var(--u) * 22);
+  opacity: 0;
+  transform: translateY(calc(var(--u) * 12));
+  visibility: hidden;
+}
+.means[data-open] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.35s ease-out,
+    transform 0.35s ease-out;
+  visibility: visible;
+}
+.means .mean {
+  font-size: calc(var(--u) * 22);
+  line-height: 1.55;
+  text-wrap: balance;
+}
+.means .sub {
+  margin-top: calc(var(--u) * 8);
+  white-space: pre-line;
+}
 .day {
   display: flex;
   min-height: calc(var(--u) * 36);
@@ -522,15 +545,17 @@
 }
 .rows {
   display: grid;
+  align-items: center;
   margin: calc(var(--u) * 26) 0 calc(var(--u) * 8);
-  gap: calc(var(--u) * 9);
+  gap: calc(var(--u) * 9) calc(var(--u) * 10);
+  grid-template-columns: minmax(calc(var(--u) * 62), max-content) 1fr minmax(
+      calc(var(--u) * 30),
+      max-content
+    );
 }
 .rows p {
-  display: grid;
-  align-items: center;
+  display: contents;
   font-size: max(13.5px, calc(var(--u) * 15));
-  gap: calc(var(--u) * 10);
-  grid-template-columns: calc(var(--u) * 78) 1fr calc(var(--u) * 34);
 }
 .rows i {
   overflow: hidden;
@@ -582,6 +607,10 @@
   font-weight: 800;
 }
 
+.tenMore {
+  margin-top: calc(var(--u) * 26);
+}
+
 /* ── a laptop ── */
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
   .sen {
@@ -622,8 +651,25 @@
   .sub {
     font-size: max(14.5px, calc(var(--u) * 18));
   }
+  .stay {
+    font-size: calc(var(--u) * 32);
+  }
+  /* The two short lines stand as one, where there is room for it. */
   .win {
-    font-size: calc(var(--u) * 21);
+    margin-top: 0;
+    font-size: calc(var(--u) * 20);
+    white-space: normal;
+  }
+  .count {
+    margin-top: calc(var(--u) * 4);
+    font-size: calc(var(--u) * 18);
+  }
+  .count b {
+    font-size: calc(var(--u) * 28);
+  }
+  .lead {
+    top: calc(var(--u) * 92);
+    font-size: max(14px, calc(var(--u) * 17));
   }
   .kind {
     max-width: none;
@@ -640,10 +686,6 @@
     min-width: calc(var(--u) * 190);
     flex: none;
     padding: 0 calc(var(--u) * 22);
-  }
-  .climb {
-    width: calc(var(--u) * 330);
-    margin: calc(var(--u) * 2) 0 0;
   }
   .exam {
     font-size: calc(var(--u) * 20);
@@ -722,6 +764,21 @@
   .back {
     font-size: calc(var(--u) * 19);
   }
+  .back b {
+    font-size: calc(var(--u) * 28);
+  }
+  .whole {
+    max-width: calc(var(--u) * 980);
+    margin: 0 auto;
+    font-size: calc(var(--u) * 42);
+    gap: calc(var(--u) * 14) calc(var(--u) * 16);
+  }
+  .whole small {
+    font-size: calc(var(--u) * 16);
+  }
+  .means .mean {
+    font-size: calc(var(--u) * 30);
+  }
   .day {
     font-size: calc(var(--u) * 17);
   }
@@ -764,7 +821,15 @@
   }
   .rows p {
     font-size: calc(var(--u) * 17);
-    grid-template-columns: calc(var(--u) * 100) 1fr calc(var(--u) * 40);
+  }
+  .mine .cells {
+    gap: calc(var(--u) * 8);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .tenMore {
+    width: max-content;
+    margin-inline: auto;
+    grid-column: 1 / -1;
   }
   .mine h2 {
     font-size: calc(var(--u) * 20);
@@ -791,7 +856,8 @@
 :global(html[data-keyboard]) .pattern {
   margin-top: 0;
 }
-:global(html[data-keyboard]) .eyeSlots {
+:global(html[data-keyboard]) .eyeSlots,
+:global(html[data-keyboard]) .lead {
   top: calc(var(--u) * 78);
 }
 :global(html[data-keyboard]) .slots i {
@@ -801,6 +867,9 @@
 @media (prefers-reduced-motion: reduce) {
   .steps button,
   .steps i {
+    transition: none;
+  }
+  .means[data-open] {
     transition: none;
   }
 }

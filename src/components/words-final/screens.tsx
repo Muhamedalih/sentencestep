@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { useReducedMotion } from "framer-motion";
 
 import { tone } from "@/components/level-test/sounds";
@@ -22,6 +22,7 @@ import type { Acts } from "@/lib/word-acts/use-acts";
 import type { LadderWord } from "@/lib/word-ladder/types";
 import type { SquareState } from "@/lib/words-final/facts";
 import type { FinalStrings } from "@/lib/words-final/strings";
+import type { StopSentence } from "@/lib/words-final/types";
 
 import css from "./final.module.css";
 
@@ -34,6 +35,26 @@ const ems = (word: string) => ({ "--ems": Math.max(1, word.length) * 0.6 }) as C
 export function useVolume(): number {
   const sound = useTypingSoundSettings();
   return sound.enabled ? sound.volume : 0;
+}
+
+/** A line with one number that stands out, where the sentence puts it ({n}). */
+export function Counted({
+  text,
+  n,
+  numberRef,
+}: {
+  text: string;
+  n: number;
+  numberRef?: Ref<HTMLElement>;
+}) {
+  const [before, after] = text.split("{n}");
+  return (
+    <>
+      {before}
+      <b ref={numberRef}>{n}</b>
+      {after}
+    </>
+  );
 }
 
 /** A cover: what comes now, and the way into it. `later` leaves it for another time. */
@@ -102,7 +123,7 @@ export function ResultPage({
   quiet = null,
 }: {
   eye: string;
-  title: ReactNode;
+  title?: ReactNode;
   note: string;
   children: ReactNode;
   main: string;
@@ -116,7 +137,7 @@ export function ResultPage({
     <StageFrame bare>
       <div className={css.page} dir={dir}>
         <p className={css.exam}>{eye}</p>
-        <h2>{title}</h2>
+        {title && <h2>{title}</h2>}
         <p className={css.sub}>{note}</p>
         {children}
       </div>
@@ -134,6 +155,67 @@ export function ResultPage({
         </div>
       </div>
     </StageFrame>
+  );
+}
+
+/**
+ * The last page of a stop: a whole sentence the learner has not seen, read alone first, then with its
+ * meaning. Every coloured word carries the lesson it was learned in. What comes keeps its room from the
+ * start, so the sentence never moves.
+ */
+export function SentencePage({
+  t,
+  sentence,
+  stage,
+  main,
+  onMain,
+}: {
+  t: FinalStrings;
+  sentence: StopSentence;
+  /** The stop's stage: its own words name their lesson, older ones their stage. */
+  stage: number;
+  main: string;
+  onMain: () => void;
+}) {
+  const dir = useTextDir();
+  const volume = useVolume();
+  const [open, setOpen] = useState(false);
+  const learned = sentence.pieces.flatMap(({ lesson }) => lesson ?? []);
+  const lessons = new Set(learned.map((one) => `${one.stage}:${one.n}`)).size;
+  const show = () => {
+    if (volume > 0) tone(NOTES[3]!, 0.3, 0.06 * volume);
+    setOpen(true);
+  };
+  return (
+    <ResultPage
+      eye={t.sentence}
+      note={open ? t.sentenceWords : t.sentenceAlone}
+      main={open ? main : t.sentenceShow}
+      onMain={open ? onMain : show}
+    >
+      <div className={css.mid}>
+        <p className={css.whole} lang="en" dir="ltr">
+          {sentence.pieces.map(({ before, text, after, lesson }, index) => (
+            <span key={index}>
+              <span>
+                {before}
+                {lesson ? <b>{text}</b> : text}
+                {after}
+              </span>
+              {lesson && (
+                <small dir={dir} lang="">
+                  {lesson.stage === stage ? t.lesson(lesson.n) : t.stage(lesson.stage)}
+                </small>
+              )}
+            </span>
+          ))}
+        </p>
+        <div className={css.means} data-open={open ? "" : undefined} aria-live="polite">
+          <p className={css.mean}>{sentence.meaning}</p>
+          <p className={css.sub}>{t.sentenceProof(learned.length, lessons)}</p>
+        </div>
+      </div>
+    </ResultPage>
   );
 }
 

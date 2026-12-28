@@ -4,6 +4,18 @@ import { confusableWith } from "@/lib/core-1000/confusable";
 import { seededShuffle } from "@/lib/word-ladder/random";
 import type { LadderWord } from "@/lib/word-ladder/types";
 
+/** The word stands written in its own picture. */
+export function saysItself(pic: Pic, word: string): boolean {
+  const written = pic.svg().match(/<text[^>]*>.*?<\/text>/gs) ?? [];
+  return written.some((text) =>
+    text
+      .replace(/<[^>]*>/g, "")
+      .toLowerCase()
+      .split(/[^a-z']+/)
+      .includes(word.toLowerCase()),
+  );
+}
+
 export interface PictureChoice {
   word: LadderWord;
   pic: Pic;
@@ -12,7 +24,8 @@ export interface PictureChoice {
 /**
  * «Which picture shows the word?»: the word's own picture and three of the round's other words', in a
  * seeded order; null when there are not enough. A word whose meaning could pass for this one's (see
- * confusable.ts), or that has the same meaning, is never offered.
+ * confusable.ts), or that has the same meaning, is never offered. A picture that has its own word written
+ * in it (a «stop» sign) gives the answer away: such a word is asked by its meaning alone.
  */
 export function pictureChoices(
   word: LadderWord,
@@ -22,7 +35,7 @@ export function pictureChoices(
   size = 4,
 ): PictureChoice[] | null {
   const own = picOf(word.id);
-  if (!own) return null;
+  if (!own || saysItself(own, word.word)) return null;
   const stage = CORE_WORDS.find((entry) => entry.id === word.id)?.stage ?? 0;
   const alike = confusableWith(word.word, stage);
   const others = seededShuffle(words, `${seed}:pictures`).flatMap((other) => {

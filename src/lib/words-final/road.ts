@@ -65,7 +65,7 @@ export function partCheck({
     check,
     key,
     state,
-    after: last.set.n,
+    after: last.set.index,
     asks,
     result,
     kept: day?.stages[stage.n] ?? 0,

@@ -27,28 +27,27 @@ import {
 import { MATCH_MIN_WORDS, matchableWords } from "@/lib/word-ladder/sequence";
 import type { LadderWord } from "@/lib/word-ladder/types";
 import { KIND_OF } from "@/lib/words-final/facts";
-import { EXTRA_HREF, checkHref, type RoadCheck } from "@/lib/words-final/places";
+import { checkHref, type RoadCheck } from "@/lib/words-final/places";
 import { examCards, lessonCards } from "@/lib/words-final/queue";
-import { KEPT_DAYS, remembered } from "@/lib/words-final/stairs";
+import { stays } from "@/lib/words-final/memory";
 import type { LessonReview, OldItem } from "@/lib/words-final/types";
 
 import { FinalRun, examIds, type Run, type RunState } from "./final-run";
 import css from "./final.module.css";
-import { Cover, DayLine, ExamSteps, KeptTotal, ResultPage, WordCells } from "./screens";
+import { Counted, Cover, DayLine, ExamSteps, ResultPage } from "./screens";
 import { Slots } from "./typed";
 import { OUTCOME_OF, useBankReport, useDayStreak } from "./use-end";
 
-/** Of the lesson's bar, the review is one part and the rest the other: as long as their screens. */
-const REVIEW_SHARE = [6, 17];
 const NO_ITEMS: OldItem[] = [];
 
 /**
- * A words lesson (permission wordsFinal): the old words that are due, the new ones, and the writing exam.
- * It ends on the exam's result, whose way on is the stop this lesson opened, ten more words when many are
- * due, or the next lesson.
+ * A words lesson (permission wordsFinal): the day's warm-up of three old words, the new ones, and the
+ * writing exam. It ends on the exam's result, whose way on is always the road's next step: the stop or the
+ * exam this lesson opened, else the next lesson.
  */
 export function FinalLesson({
   words,
+  number,
   review,
   group,
   done,
@@ -68,6 +67,8 @@ export function FinalLesson({
   endPage,
 }: {
   words: LadderWord[];
+  /** The lesson's number on the road. */
+  number: number;
   /** Null for a learner whose words are not followed (a guest, the free first lesson, the German road). */
   review: LessonReview | null;
   group: { id: string; title: string; supportTitle?: string };
@@ -133,7 +134,7 @@ export function FinalLesson({
   const [leaving, setLeaving] = useState<"no" | "asked" | "blank">("no");
   const rate = useRef<boolean | null>(null);
   const rated = useRef(false);
-  const stays = ended && leaving === "no";
+  const standing = ended && leaving === "no";
   useEffect(() => {
     if (!ended) return;
     tracking.finish();
@@ -144,14 +145,14 @@ export function FinalLesson({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the lesson is over
   }, [ended]);
   useEffect(() => {
-    if (!stays || !rate.current || rated.current) return;
+    if (!standing || !rate.current || rated.current) return;
     const timer = window.setTimeout(() => {
       if (subscribePageComing()) return;
       rated.current = true;
       setRatingOpen(true);
     }, FINISH_SETTLED_MS);
     return () => window.clearTimeout(timer);
-  }, [stays]);
+  }, [standing]);
 
   /** On to `go`: the subscribe page first when it is its time (never after the rating card). */
   const leave = (go: () => void) => {
@@ -183,29 +184,18 @@ export function FinalLesson({
   const result = (run: Run) => {
     if (endPage) return endPage;
     const right = words.filter((word) => run.score[word.id]).length;
-    const more = review?.more === true;
-    const again = {
-      label: t.examAgain,
-      onQuiet: () => {
-        examOnly.current = true;
-        run.restart(examCards(fresh));
-      },
-    };
+    const today = items.filter(
+      (item) => !item.kept && stays(run.old[item.word.id] ?? "miss", item.age),
+    ).length;
+    const kept = (review?.kept ?? 0) + today;
     const order = new Map(examIds(run.queue).map((id, at) => [id, at]));
     const shown = [...words].sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
-    const [main, onMain, quiet] = check
+    const [main, onMain] = check
       ? ([
           check.kind === "stop" ? t.stopTitle : t.stageTitle(check.stage),
           to(checkHref(check)),
-          again,
         ] as const)
-      : more
-        ? ([
-            t.ten,
-            to(EXTRA_HREF),
-            { label: hasNext ? t.newLesson : t.toWords, onQuiet: () => leave(onNext) },
-          ] as const)
-        : ([hasNext ? t.nextLesson : t.toWords, onNext, again] as const);
+      : ([hasNext ? t.nextLesson : t.toWords, onNext] as const);
     return (
       <ResultPage
         eye={t.examEnd}
@@ -217,41 +207,21 @@ export function FinalLesson({
         note={right === words.length ? t.firstTime : t.fixed(words.length - right)}
         main={main}
         onMain={() => leave(onMain)}
-        quiet={quiet}
+        quiet={{
+          label: t.examAgain,
+          onQuiet: () => {
+            examOnly.current = true;
+            run.restart(examCards(fresh));
+          },
+        }}
       >
         <ExamSteps words={shown} score={run.score} acts={run.acts} />
-        <p className={css.back}>{!check && more ? t.waiting : t.comesBackFirst}</p>
-        <DayLine streak={streak} />
-      </ResultPage>
-    );
-  };
-
-  const reviewEnd = (run: Run) => {
-    const up = items.filter((item) => remembered(run.old[item.word.id] ?? "miss"));
-    const plus = up.filter((item) => item.gap >= KEPT_DAYS && !item.kept).length;
-    const kept = (review?.kept ?? 0) + plus;
-    const gaps = (up.length > 0 ? up : items).map((item) => item.gap);
-    const ids = new Set(up.map((item) => item.word.id));
-    return (
-      <ResultPage
-        eye={t.backEndEye}
-        title={up.length > 0 ? t.stayed(up.length) : t.allAgain}
-        note={t.backEndNote(
-          Math.min(...gaps),
-          Math.max(...gaps),
-          up.length > 0 && items.some((item) => run.old[item.word.id] === "miss"),
+        {kept > 0 && (
+          <p className={css.back}>
+            <Counted text={t.keptAfter(kept, today)} n={kept} />
+          </p>
         )}
-        main={t.toNewWords}
-        onMain={run.next}
-      >
-        <div className={css.mid}>
-          <WordCells
-            words={items.map((item) => item.word)}
-            up={(id) => ids.has(id)}
-            acts={run.acts}
-          />
-        </div>
-        {kept > 0 && <KeptTotal t={t} count={kept} plus={plus} />}
+        <DayLine streak={streak} />
       </ResultPage>
     );
   };
@@ -268,14 +238,21 @@ export function FinalLesson({
         backHref={backHref}
         examEye={t.eyeExam}
         ending={leaving === "blank"}
+        kept={review?.kept}
+        lesson={number}
         top={(run) => {
-          const over = run.queue.findIndex((card) => card.step === "backEnd");
-          const last = run.queue.length - 1;
-          const share = (from: number, until: number) =>
-            Math.min(1, Math.max(0, (run.pos - from) / Math.max(1, until - from)));
-          return over < 0
-            ? { segments: [share(0, last)] }
-            : { segments: [share(0, over + 1), share(over + 1, last)], weights: REVIEW_SHARE };
+          // One short mark for each word of the warm-up, and a bar for the lesson.
+          const first = run.queue.findIndex((card) => card.step !== "welcome");
+          const old = run.queue.filter((card) => card.step === "back" && !card.again).length;
+          const at = run.pos - first;
+          const share = (at - old) / Math.max(1, run.queue.length - 1 - first - old);
+          return {
+            small: old,
+            segments: [
+              ...Array.from({ length: old }, (_, i) => (at > i ? 1 : at === i ? 0.5 : 0)),
+              Math.max(0, share),
+            ],
+          };
         }}
         onState={onState}
         onOld={(item, how, again) => {
@@ -301,13 +278,11 @@ export function FinalLesson({
           step === "welcome" && review?.welcome ? (
             <Cover
               above={t.welcome}
-              title={<Known text={t.welcomeKnown(review.welcome.of)} n={review.welcome.known} />}
+              title={<Counted text={t.welcomeKnown(review.welcome.of)} n={review.welcome.known} />}
               lines={[t.welcomeNote]}
               start={t.start}
               onStart={run.next}
             />
-          ) : step === "backEnd" ? (
-            reviewEnd(run)
           ) : step === "cover" ? (
             <Cover
               above={t.coverLine(words.length)}
@@ -334,18 +309,6 @@ export function FinalLesson({
           setRatingOpen(false);
         }}
       />
-    </>
-  );
-}
-
-/** «About 49 of 60 words»: the number stands out where the sentence puts it. */
-function Known({ text, n }: { text: string; n: number }) {
-  const [before, after] = text.split("{n}");
-  return (
-    <>
-      {before}
-      <b>{n}</b>
-      {after}
     </>
   );
 }

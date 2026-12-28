@@ -1,29 +1,32 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { useAttemptLog } from "@/components/core-1000/use-attempt-log";
+import { useCorePassed } from "@/components/core-1000/use-core-progress";
 import { DESK_HREF } from "@/components/core-1000/use-words-home";
 import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import { useFinalStrings } from "@/components/core-1000/use-road-strings";
 import { useLocale } from "@/components/providers/locale-provider";
 import { stageClass } from "@/components/word-acts/stage";
+import { useWordProgress } from "@/hooks/use-word-progress";
 import { daysBetween } from "@/lib/features/streak-freeze";
-import type { CoreSet } from "@/lib/core-1000/model";
+import { isSetFree, knownCoreWords, setHref } from "@/lib/core-1000/model";
+import { setAfter } from "@/lib/core-1000/next-set";
 import type { LadderWord } from "@/lib/word-ladder/types";
 import { KIND_OF, type SquareState } from "@/lib/words-final/facts";
 import { putLater } from "@/lib/words-final/later";
-import { checkKey, resultId } from "@/lib/words-final/places";
+import { checkKey, resultId, type RoadCheck } from "@/lib/words-final/places";
 import { stageExamCards, stopCards } from "@/lib/words-final/queue";
 import { SAVED_DAYS, readSavedExam, saveExam, type SavedExam } from "@/lib/words-final/saved-exam";
-import { KEPT_DAYS, remembered, type How } from "@/lib/words-final/stairs";
+import { KEPT_DAYS, remembered, stays, type How } from "@/lib/words-final/memory";
 import type { CheckData, OldItem } from "@/lib/words-final/types";
 
 import { FinalRun, type Run, type RunState } from "./final-run";
 import css from "./final.module.css";
 import { CupIcon, LoopIcon } from "./icons";
-import { Cover, DayLine, KeptTotal, ResultPage, Squares, WordCells } from "./screens";
+import { Cover, DayLine, KeptTotal, ResultPage, SentencePage, Squares, WordCells } from "./screens";
 import { OUTCOME_OF, useBankReport, useDayStreak } from "./use-end";
 
 const NO_WORDS: LadderWord[] = [];
@@ -37,13 +40,10 @@ export function FinalCheck({
   data: opened,
   userId,
   todayISO,
-  part,
 }: {
   data: CheckData;
   userId: string;
   todayISO: string;
-  /** The name of the part a stop stands after, in the learner's language. */
-  part?: string;
 }) {
   // The page may be drawn again while the exam runs: its words stay the ones it opened with.
   const [data] = useState(opened);
@@ -61,9 +61,7 @@ export function FinalCheck({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the page opens
   }, []);
   if (saved === "reading") return <div className={stageClass()} aria-busy="true" />;
-  return (
-    <CheckRun data={data} saved={saved} userId={userId} todayISO={todayISO} part={part ?? ""} />
-  );
+  return <CheckRun data={data} saved={saved} userId={userId} todayISO={todayISO} />;
 }
 
 function CheckRun({
@@ -71,13 +69,11 @@ function CheckRun({
   saved,
   userId,
   todayISO,
-  part,
 }: {
   data: CheckData;
   saved: SavedExam | null;
   userId: string;
   todayISO: string;
-  part: string;
 }) {
   const { locale } = useLocale();
   const t = useFinalStrings();
@@ -88,7 +84,7 @@ function CheckRun({
   const [items] = useState<OldItem[]>(() => {
     if (!saved) return data.items;
     const later = Math.max(0, daysBetween(saved.on, todayISO));
-    return saved.items.map((item) => ({ ...item, gap: item.gap + later }));
+    return saved.items.map((item) => ({ ...item, age: item.age + later }));
   });
   const squares = saved?.squares ?? data.squares;
   const kept = saved?.kept ?? data.kept;
@@ -100,7 +96,11 @@ function CheckRun({
     return {
       queue: exam
         ? (saved?.queue ?? stageExamCards(ids))
-        : stopCards(ids, { cover: check !== null, gap: check !== null }),
+        : stopCards(ids, {
+            cover: check !== null,
+            gap: check !== null,
+            sentence: data.sentence !== null,
+          }),
       pos: 0,
       old: {},
       score: saved?.score ?? {},
@@ -111,9 +111,10 @@ function CheckRun({
   const streak = useDayStreak(ended);
   const written = useRef(false);
 
-  const leave = () => {
+  const nextHref = useNextLesson(check);
+  const leave = (href = DESK_HREF) => {
     flush();
-    router.push(DESK_HREF);
+    router.push(href);
   };
   const putOff = () => {
     if (check) putLater(userId, checkKey(check));
@@ -125,7 +126,7 @@ function CheckRun({
     exam ? (id in run.score ? (run.score[id] ? "alone" : "miss") : null) : (run.old[id] ?? null);
   const summary = (run: Pick<RunState, "old" | "score">) => {
     const up = items.filter((item) => remembered(howOf(run, item.word.id) ?? "miss"));
-    const plus = up.filter((item) => item.gap >= KEPT_DAYS && !item.kept).length;
+    const plus = up.filter((item) => item.age >= KEPT_DAYS && !item.kept).length;
     return { up, plus };
   };
 
@@ -163,14 +164,9 @@ function CheckRun({
     });
   };
 
-  const sets = useMemo(() => {
-    const byWord = new Map<string, CoreSet>();
-    for (const one of road.stages)
-      for (const each of one.parts)
-        for (const set of each.sets)
-          for (const word of set.words) byWord.set(word.word.toLowerCase(), set);
-    return byWord;
-  }, [road]);
+  const onward = nextHref
+    ? { label: t.nextLesson, go: () => leave(nextHref) }
+    : { label: t.goOnRoad, go: () => leave() };
 
   const cover = (run: Run) => {
     const later = { label: t.later, onLater: putOff };
@@ -194,9 +190,9 @@ function CheckRun({
     return (
       <Cover
         icon={<LoopIcon />}
-        above={part ? t.stopDone(part) : undefined}
+        above={check?.kind === "stop" ? t.partDone(check.part) : undefined}
         title={t.stopTitle}
-        lines={[t.stopLine(items.length)]}
+        lines={[t.stopLine(items.length, data.sentence !== null)]}
         start={t.start}
         onStart={run.next}
         later={later}
@@ -220,7 +216,7 @@ function CheckRun({
         const how = item ? howOf(run, item.word.id) : null;
         if (!item || how === null) return before;
         if (how === "miss") return "soon";
-        return item.kept || item.gap >= KEPT_DAYS ? "in" : before;
+        return item.kept || stays(how, item.age) ? "in" : before;
       });
       return (
         <ResultPage
@@ -228,35 +224,28 @@ function CheckRun({
           title={title}
           note={t.stageEndNote(squares.length)}
           main={t.goOnRoad}
-          onMain={leave}
+          onMain={() => leave()}
         >
           <Squares t={t} squares={after} />
           <DayLine streak={streak} />
         </ResultPage>
       );
     }
-    const gaps = up.map((item) => item.gap);
-    const lessons = byLesson(items, sets);
+    const ages = up.map((item) => item.age);
     return (
       <ResultPage
         eye={check ? t.stopTitle : t.extraTitle}
         title={title}
-        note={up.length > 0 ? t.stopEndNote(Math.min(...gaps), Math.max(...gaps)) : t.allAgain}
-        main={t.goOnRoad}
-        onMain={leave}
+        note={up.length > 0 ? t.stopEndNote(Math.min(...ages), Math.max(...ages)) : t.allAgain}
+        main={data.sentence ? t.next : onward.label}
+        onMain={data.sentence ? run.next : onward.go}
       >
         <div className={css.mid}>
-          {(lessons ?? [{ n: 0, words: items.map((item) => item.word) }]).map((one, at, all) => (
-            <div key={one.n} className={css.lesson}>
-              {one.n > 0 && <p className={css.cap}>{t.lesson(one.n)}</p>}
-              <WordCells
-                words={one.words}
-                up={(id) => ids.has(id)}
-                acts={run.acts}
-                first={at * (all[0]?.words.length ?? 0)}
-              />
-            </div>
-          ))}
+          <WordCells
+            words={items.map((item) => item.word)}
+            up={(id) => ids.has(id)}
+            acts={run.acts}
+          />
         </div>
         {kept + plus > 0 && <KeptTotal t={t} count={kept + plus} plus={plus} />}
         <DayLine streak={streak} />
@@ -274,10 +263,14 @@ function CheckRun({
       voiceId={null}
       backHref={DESK_HREF}
       examEye={exam && check ? t.eyeStageExam(check.stage) : ""}
+      kept={kept}
+      oldEye={check ? t.eyeStop : t.extraTitle}
       top={(run) => {
         if (exam) return { segments: items.map((item) => (item.word.id in run.score ? 1 : 0)) };
-        const last = Math.max(1, run.queue.length - 1);
-        return { segments: [run.pos / last] };
+        const first = check ? 1 : 0;
+        const over = run.queue.findIndex((card) => card.step === "end");
+        const share = (run.pos - first) / Math.max(1, over - first);
+        return { segments: [Math.min(1, Math.max(0, share))], toned: true };
       }}
       onState={onState}
       onOld={(item, how, again) => {
@@ -288,25 +281,46 @@ function CheckRun({
         put(word.id, "type", right, again ? "round" : "review");
         if (!again) report(word, right ? "clean" : "missed");
       }}
-      page={(step, run) => (step === "cover" ? cover(run) : end(run))}
+      page={(step, run) =>
+        step === "cover" ? (
+          cover(run)
+        ) : step === "sentence" && data.sentence && check ? (
+          <SentencePage
+            t={t}
+            sentence={data.sentence}
+            stage={check.stage}
+            main={onward.label}
+            onMain={onward.go}
+          />
+        ) : (
+          end(run)
+        )
+      }
     />
   );
 }
 
-/** The words under their lessons, when they come from two lessons at most (the learner of every day). */
-function byLesson(
-  items: readonly OldItem[],
-  sets: ReadonlyMap<string, CoreSet>,
-): { n: number; words: LadderWord[] }[] | null {
-  const groups = new Map<CoreSet, LadderWord[]>();
-  for (const { word } of items) {
-    const set = sets.get(word.word.toLowerCase());
-    if (!set) return null;
-    groups.set(set, [...(groups.get(set) ?? []), word]);
-  }
-  const all = [...groups].sort(([a], [b]) => a.stage - b.stage || a.index - b.index);
-  // Only the first part's lessons carry on the road the number the captions give them.
-  if (all.length > 2 || all.some(([set]) => set.stage !== all[0]![0].stage || set.part > 1))
-    return null;
-  return all.map(([set, words]) => ({ n: set.index, words }));
+/** Where a stop's way on leads: the lesson right after it, when that is the learner's next one. */
+function useNextLesson(check: RoadCheck | null): string | null {
+  const road = useWordsRoad();
+  const { completedWordIds, isLoaded } = useWordProgress();
+  const passed = useCorePassed();
+  if (check?.kind !== "stop" || !isLoaded || passed === null) return null;
+  const stage = road.stages[check.stage - 1];
+  const last = stage?.parts[check.part - 1]?.sets.at(-1);
+  if (!stage || !last) return null;
+  const completed = new Set(completedWordIds);
+  const known = knownCoreWords(completed, passed, road);
+  const next = setAfter({
+    road,
+    stage,
+    set: last,
+    completed,
+    known,
+    repeat: false,
+    premium: true,
+  })?.set;
+  if (!next || next.part !== check.part + 1) return null;
+  // A part of Premium behind the learner says that they have it.
+  return isSetFree(road, next) || !isSetFree(road, last) ? setHref(next) : null;
 }

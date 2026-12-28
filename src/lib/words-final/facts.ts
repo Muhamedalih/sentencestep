@@ -1,12 +1,11 @@
 import { CORE_WORDS } from "@/lib/core-1000/model";
 import { daysBetween } from "@/lib/features/streak-freeze";
+import { KEPT_DAYS, remembered, type How } from "@/lib/words-final/memory";
 import { readResultId, type CheckResult } from "@/lib/words-final/places";
-import { KEPT_DAYS, STAIRS, remembered, stairOf, type How } from "@/lib/words-final/stairs";
 
 /**
- * What the learner's own answers say about their words (permission wordsFinal): the longest time each one
- * was remembered over, and since when it has stayed. Worked out from word_attempts, so nothing of it is
- * stored and all of it is true. Pure.
+ * What the learner's own answers say about their words (permission wordsFinal): which ones stayed with them,
+ * and since when. Worked out from word_attempts, so nothing of it is stored and all of it is true. Pure.
  */
 
 /** One row of word_attempts, on the learner's own day. */
@@ -35,20 +34,23 @@ function howOf(row: AnswerRow): How | null {
 /** «From a mistake to memory»: a word not typed alone one day, and typed alone days later. */
 export interface Won {
   from: "miss" | "help";
-  /** The day it was not typed alone. */
+  /** The day it was not typed alone, and whether that was the day it was learned. */
   missedOn: string;
-  /** The day it was, and how many days had passed since it was last seen. */
+  first: boolean;
+  /** The day it was, and how many days had passed. */
   on: string;
   gap: number;
 }
 
 export interface WordFacts {
-  /** The longest time, in days, it was typed alone after. */
-  best: number;
-  /** The first day it was typed alone after KEPT_DAYS or more. */
+  /** The first day it was typed alone KEPT_DAYS or more after it was learned. */
   keptOn: string | null;
   lastOn: string;
   lastHow: How;
+  /** Its last answer in a review was wrong. */
+  forgotten: boolean;
+  /** Typed wrong on the day it was learned. */
+  missedFirst: boolean;
   won: Won | null;
 }
 
@@ -56,11 +58,25 @@ export interface Facts {
   byWord: ReadonlyMap<string, WordFacts>;
   /** The stops and exams done, by their key. The last result of each. */
   checks: Readonly<Record<string, CheckResult>>;
+  /** Words typed in a lesson of the words road itself, wherever they were first met. */
+  taught: ReadonlySet<string>;
+  /** The last day a lesson of the road was written, and the last day old words were asked, with how many. */
+  lessonOn: string | null;
+  asked: { on: string; count: number } | null;
 }
+
+export const NO_FACTS: Facts = {
+  byWord: new Map(),
+  checks: {},
+  taught: new Set(),
+  lessonOn: null,
+  asked: null,
+};
 
 const CORE_IDS = new Map(
   CORE_WORDS.map((word) => [word.word.toLowerCase(), [word.id, ...word.twins]] as const),
 );
+const ROAD_IDS = new Set(CORE_WORDS.map((word) => word.id));
 
 /** The learner's words by every id an answer may carry: their own in «الأساس», its twins, and their topic's. */
 export function wordsById(
@@ -82,14 +98,16 @@ export function wordsById(
 export function factsOf(
   answers: readonly AnswerRow[],
   words: ReadonlyMap<string, string>,
-  /** The day a word was first met, for one whose first answer is older than the answers kept. */
-  firstSeen?: ReadonlyMap<string, string>,
+  /** The day each word was learned; without it, the day of its first answer. */
+  learnedOn: ReadonlyMap<string, string> = new Map(),
 ): Facts {
-  const byWord = new Map<
-    string,
-    WordFacts & { missed: { on: string; from: Won["from"] } | null }
-  >();
+  const byWord = new Map<string, WordFacts & { missed: Omit<Won, "on" | "gap"> | null }>();
   const checks: Record<string, CheckResult> = {};
+  const taught = new Set<string>();
+  const reviewedOn = new Map<string, string>();
+  const began = new Map<string, string>();
+  let lessonOn: string | null = null;
+  const asked = { on: "", count: 0 };
   for (const row of answers) {
     const done = readResultId(row.wordId);
     if (done) {
@@ -99,29 +117,44 @@ export function factsOf(
     const how = howOf(row);
     const word = words.get(row.wordId);
     if (!how || word === undefined) continue;
+    if (row.source === "review") {
+      if (asked.on !== row.on) Object.assign(asked, { on: row.on, count: 0 });
+      if (reviewedOn.get(word) !== row.on) asked.count++;
+      reviewedOn.set(word, row.on);
+    } else if (ROAD_IDS.has(row.wordId) && reviewedOn.get(word) !== row.on) {
+      // A forgotten word typed again on the day of its review is no lesson.
+      taught.add(word);
+      if (row.source === "exam") lessonOn = row.on;
+    }
     const before = byWord.get(word);
     if (before && before.lastOn >= row.on) continue;
-    const since = before?.lastOn ?? firstSeen?.get(word) ?? row.on;
-    const gap = Math.max(0, daysBetween(since, row.on));
-    const proved = remembered(how) && row.source === "review";
-    const stayed = proved && gap >= KEPT_DAYS;
+    if (!began.has(word)) began.set(word, learnedOn.get(word) ?? row.on);
+    const since = began.get(word)!;
+    const right = remembered(how);
+    const stayed = right && row.source === "review" && daysBetween(since, row.on) >= KEPT_DAYS;
+    const first = !before && row.on === since;
     byWord.set(word, {
-      best: Math.max(before?.best ?? 0, proved ? gap : 0),
       keptOn: before?.keptOn ?? (stayed ? row.on : null),
       lastOn: row.on,
       lastHow: how,
+      forgotten: how === "miss" && row.source === "review",
+      missedFirst: before?.missedFirst ?? (first && how === "miss"),
       won:
         stayed && before?.missed
-          ? { from: before.missed.from, missedOn: before.missed.on, on: row.on, gap }
+          ? {
+              ...before.missed,
+              on: row.on,
+              gap: Math.max(1, daysBetween(before.missed.missedOn, row.on)),
+            }
           : (before?.won ?? null),
-      missed: remembered(how)
-        ? stayed
+      missed: !right
+        ? { from: how === "help" ? "help" : "miss", missedOn: row.on, first }
+        : stayed
           ? null
-          : (before?.missed ?? null)
-        : { on: row.on, from: how === "help" ? "help" : "miss" },
+          : (before?.missed ?? null),
     });
   }
-  return { byWord, checks };
+  return { byWord, checks, taught, lessonOn, asked: asked.on ? asked : null };
 }
 
 /** How many words have stayed with the learner, now or by a day in the past. */
@@ -132,12 +165,13 @@ export function keptCount(facts: Facts, byISO?: string): number {
   return count;
 }
 
-/** The words that stayed, by the step they stand on. */
-export function onStairs(facts: Facts): number[] {
-  const steps = STAIRS.map(() => 0);
-  for (const { best, keptOn } of facts.byWord.values())
-    if (keptOn !== null) steps[stairOf(best)]! += 1;
-  return steps;
+/** The last words that stayed, the newest first. */
+export function lastKept(facts: Facts, count: number): string[] {
+  return [...facts.byWord]
+    .flatMap(([word, { keptOn }]) => (keptOn ? [{ word, keptOn }] : []))
+    .sort((a, b) => b.keptOn.localeCompare(a.keptOn) || a.word.localeCompare(b.word))
+    .slice(0, count)
+    .map((one) => one.word);
 }
 
 /** The latest words that went from a mistake to memory. */

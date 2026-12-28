@@ -25,7 +25,10 @@ drawn as the movement begins.
 | Drawing kit, things, one file per part | `src/data/word-acts/kit.ts`, `props.ts`, `parts/sSSpP.ts` |
 
 What is asked, what comes back and what is recorded is unchanged: the stage only draws it. Every second
-question of meaning asks with pictures instead, when four of the round's words have one.
+question of meaning asks with pictures instead, when four of the round's words have one. Each picture stands over
+its meaning in the learner's language, because a still picture alone says only the simplest words («regard» needs
+its whole scene); the English word is never written there.
+A word that stands written in its own picture (a «stop» sign) is asked by its meaning alone.
 
 ## Two halves, two sessions
 

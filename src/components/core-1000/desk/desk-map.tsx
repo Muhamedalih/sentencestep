@@ -23,7 +23,7 @@ import type { DeskNode, DeskRoad, DeskStage } from "./desk-road";
 import { deskNode } from "./desk-road";
 import { Emblem } from "./emblem";
 import { Flame } from "./flame";
-import { useDeskStrings, useFinalStrings } from "../use-road-strings";
+import { useDeskStrings, useFinalStrings, useSetNumber } from "../use-road-strings";
 import { useWordsRoad } from "../use-words-road";
 import styles from "./desk.module.css";
 
@@ -188,6 +188,7 @@ function Place({
   const { locale } = useLocale();
   const f = useFinalStrings();
   const s = useDeskStrings();
+  const number = useSetNumber();
   const ar = locale === "ar";
   const { item, state, spot } = node;
   const at = { left: spot.x, top: spot.y };
@@ -208,7 +209,11 @@ function Place({
       <button
         {...common}
         title={words.join(" · ")}
-        aria-label={s.setLabel(item.place.set.n, words.join(", "))}
+        aria-label={
+          number.name
+            ? `${number.name(item.place.set)}: ${words.join(", ")}`
+            : s.setLabel(item.place.set.n, words.join(", "))
+        }
       >
         {state === "done" ? (
           <MapIcon name="check" size={30} />
@@ -217,7 +222,7 @@ function Place({
         ) : state === "lock" ? (
           <MapIcon name="lock" size={25} />
         ) : state === "now" ? null : (
-          item.place.set.n
+          number.of(item.place.set)
         )}
       </button>
     );

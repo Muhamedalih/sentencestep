@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { CORE_WORDS } from "@/lib/core-1000/model";
-import { pictureChoices } from "@/lib/word-acts/picture-choices";
+import { pictureChoices, saysItself } from "@/lib/word-acts/picture-choices";
 import type { LadderWord } from "@/lib/word-ladder/types";
 
 import { PICTURE_PARTS } from "./index";
@@ -79,4 +79,15 @@ test("a question of pictures: four different ones, the answer among them, the sa
     pictureChoices(first!, twin, picOf, "seed")?.some((one) => one.word.id === twin[1]!.id),
     false,
   );
+});
+
+test("a picture that has its own word written in it does not ask for that word", () => {
+  const sign = (text: string) => ({
+    svg: () => `<g><text x="1">${text}</text></g>`,
+    play: () => 0,
+  });
+  assert.ok(saysItself(sign("STOP"), "stop"));
+  assert.ok(saysItself(sign("unit <tspan>3</tspan>"), "unit"));
+  assert.equal(saysItself(sign("reporter"), "report"), false);
+  assert.equal(saysItself(sign("STOP"), "go"), false);
 });

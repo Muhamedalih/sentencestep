@@ -218,6 +218,7 @@ export function CoreSetRound({
     return (
       <FinalLesson
         words={roundWords}
+        number={set.index}
         review={oldWords}
         group={group}
         done={doneOutside}
