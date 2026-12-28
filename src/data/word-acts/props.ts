@@ -333,3 +333,54 @@ export const mountain = (w = 340, h = 280, a: string = M[1], b: string = M[2]) =
 export const bank = (w = 360, h = 60, c: string = W[0], c2: string = W[1]) => p(`M0 ${h}V20C${w * 0.2} -6 ${w * 0.35} 2 ${w * 0.5} 8S${w * 0.85} 18 ${w} 0V${h}z`, c) + p(`M0 ${h}V${h * 0.75}C${w * 0.3} ${h * 0.5} ${w * 0.6} ${h * 0.9} ${w} ${h * 0.6}V${h}z`, c2);
 /** A snowman, 220 tall. */
 export const snowman = () => ci(0, -58, 60, "var(--psnow,#F5EBDD)") + ci(0, -148, 42, "var(--psnow,#F5EBDD)") + p("M20 -186A42 42 0 0 1 24 -114C40 -104 60 -84 60 -58A60 60 0 0 1 14 0C50 -40 40 -90 8 -108C34 -130 32 -160 20 -186z", C[1]) + rc(-34, -190, 68, 10, M[3], 4) + rc(-23, -226, 46, 38, M[3], 3) + rc(-23, -200, 46, 9, R[0]) + ci(-13, -156, 4.5, K) + ci(13, -156, 4.5, K) + p("M0 -146L34 -138L0 -134z", "#D98055") + p("M-36 -118C-10 -100 20 -100 38 -118L42 -104C20 -88 -20 -88 -40 -104z", R[0]) + rc(16, -104, 18, 46, R[1], 4) + ci(0, -70, 5, K) + ci(0, -46, 5, K) + ln("M-52 -84L-104 -120M-88 -109L-104 -98M52 -84L104 -116M88 -106L106 -94", W[3], 7);
+/* ---------- from stage 5 on ---------- */
+/** A graduate's cap, by its middle, 200 wide. */
+export const gradCap = (c: string = B[3], c2: string = B[1]) => p("M-52 -2V38C-30 58 30 58 52 38V-2z", c) + p("M0 -48L104 -6L0 36L-104 -6z", c2) + p("M0 36L104 -6L0 -6z", "#0000001c") + ln("M0 -6L74 18V52", W[0], 5) + p("M66 50H82L86 78H62z", W[0]);
+/** A lab flask with a liquid (class lq), 150 tall. */
+export const flask = (c: string = R[0]) => p("M-16 -146H16V-92L58 -14C64 -4 58 0 48 0H-48C-58 0 -64 -4 -58 -14L-16 -92z", S[0], 'opacity=".75"') + g("lq", p("M-37 -52H37L58 -14C64 -4 58 0 48 0H-48C-58 0 -64 -4 -58 -14z", c) + ci(-14, -26, 6, "#ffffff77") + ci(14, -38, 4, "#ffffff77")) + rc(-22, -152, 44, 11, M[1], 4);
+/** An atom by its middle; class eo are the rings. */
+export const atom = (r = 80, c: string = B[0]) => [0, 60, 120].map((a) => g("eo", `<ellipse rx="${r}" ry="${r * 0.36}" fill="none" stroke="${c}" stroke-width="${r * 0.08}" transform="rotate(${a})"/>` + at(0, 0, ci(r, 0, r * 0.11, TN), 1, 1, a), [0, 0])).join("") + ci(0, 0, r * 0.2, R[0]);
+/** A microphone standing up, 170 tall, by its foot. */
+export const mic = () => p("M-15 -108H15L9 0H-9z", M[3]) + p("M4 -108H15L9 0H4z", "#0000002b") + ci(0, -134, 32, M[1]) + ln("M-26 -146H26M-31 -132H31M-26 -118H26M-12 -162V-106M12 -162V-106", M[2], 3) + rc(-20, -112, 40, 11, R[0], 4);
+/** A megaphone pointing right, by its middle. */
+export const megaphone = (c: string = R[0], c2: string = R[1]) => p("M-60 -22H-14L66 -64V64L-14 22H-60z", c) + p("M-60 4H66V64L-14 22H-60z", c2) + el(66, 0, 13, 65, C[0]) + rc(-74, -24, 18, 48, M[3], 5) + p("M-40 22H-12L-4 66H-28z", M[3]);
+/** A school desk from behind with somebody at it, by the foot; for a class. */
+export const pupil = (c: string = B[1], hair: string = HAIR[0]) => backOf(c, hair) + rc(-62, -22, 124, 11, W[0], 3) + rc(-54, -11, 9, 34, W[2]) + rc(45, -11, 9, 34, W[2]);
+/** A board on the wall by its middle; inside from the middle. */
+export const board = (inside = "", w = 220, h = 140) => rc(-w / 2, -h / 2, w, h, W[2], 7) + rc(-w / 2 + 9, -h / 2 + 9, w - 18, h - 18, G[2], 3) + inside;
+/** A sheet of writing by its middle: a head line and n lines (class li). */
+export const sheet = (head: string, n = 4, w = 200, h = 250, c: string = K) => rc(-w / 2, -h / 2, w, h, C[0], 7) + tx(0, -h / 2 + 50, head, c, 34) + g("li", Array.from({ length: n }, (_, i) => rc(-w / 2 + 24, -h / 2 + 80 + i * 34, (w - 48) * [1, 0.86, 0.94, 0.6, 0.8][i % 5]!, 10, C[2], 5)).join(""));
+/** Two hands of friends in a shake, by the middle. */
+export const shakeHands = (a: string = B[1], b: string = R[0]) => rc(-150, -26, 80, 52, a, 6) + rc(-78, -24, 18, 48, C[0], 3) + rc(70, -26, 80, 52, b, 6) + rc(60, -24, 18, 48, C[0], 3) + p("M-60 -20H-20C0 -34 30 -30 60 -20V18C40 26 20 32 0 30C-20 30 -40 24 -60 18z", SKIN[0][0]) + p("M60 -20C40 -30 14 -34 -4 -20L-26 0C-30 10 -16 16 -6 8L10 -2L44 24L60 18z", SKIN[1][0]) + ln("M-14 26L-24 14M4 30L-8 14M22 28L10 14", SKIN[0][1], 4);
+/** A framed certificate by its middle. */
+export const certificate = (w = 200, h = 140) => rc(-w / 2, -h / 2, w, h, "var(--pw,#FFFAF2)", 5) + `<rect x="${-w / 2 + 9}" y="${-h / 2 + 9}" width="${w - 18}" height="${h - 18}" fill="none" stroke="${W[0]}" stroke-width="5"/>` + rc(-46, -h / 2 + 30, 92, 11, K, 5) + rc(-62, -h / 2 + 54, 124, 7, C[2], 3) + rc(-50, -h / 2 + 70, 100, 7, C[2], 3) + p(`M${w / 2 - 54} ${h / 2 - 34}L${w / 2 - 62} ${h / 2 + 8}L${w / 2 - 46} ${h / 2 - 2}L${w / 2 - 30} ${h / 2 + 8}L${w / 2 - 38} ${h / 2 - 34}z`, R[1]) + ci(w / 2 - 46, h / 2 - 40, 19, R[0]);
+/** A dress on nothing, 230 tall, by the middle of its hem. */
+export const dress = (c: string = B[1], c2: string = B[2]) => p("M-34 -228L-20 -232C-14 -212 14 -212 20 -232L34 -228C36 -198 34 -172 28 -146L78 -10C40 6 -40 6 -78 -10L-28 -146C-34 -172 -36 -198 -34 -228z", c) + p("M20 -232L34 -228C36 -198 34 -172 28 -146L78 -10C62 -3 46 0 30 2C32 -60 16 -110 10 -146C18 -174 20 -200 20 -232z", c2) + rc(-29, -152, 58, 12, W[0], 4);
+/** A coat hanger with its hook, by the bottom middle of the wood; 180 wide. */
+export const hanger = () => ln("M0 -40V-54C0 -72 24 -70 20 -54", M[1], 7) + ln("M0 -40L-84 -4H84z", W[1], 9);
+/** A leather wallet standing open, notes show; by the bottom middle; 170 wide. */
+export const wallet = (c: string = W[2], c2: string = W[3]) => rc(-84, -104, 168, 104, c2, 10) + rc(-88, -92, 176, 92, c, 10) + rc(40, -62, 54, 30, c2, 8) + ci(56, -47, 6, W[0]) + ln("M-78 -82H78M-78 -10H78", c2, 3, 'stroke-dasharray="8 6"');
+/** A paper ticket with its stub, by the middle; 220 x 110. */
+export const ticket = (t = "TICKET", c: string = R[0], c2: string = R[1], ink = "#FFFAF2", z = 32) => p("M-110 -54H110V-16A16 16 0 0 0 110 16V54H-110V16A16 16 0 0 0 -110 -16z", c) + p("M56 -54H110V-16A16 16 0 0 0 110 16V54H56z", c2) + ln("M56 -44V44", ink, 4, 'stroke-dasharray="7 9"') + tx(-26, 4, t, ink, z) + rc(-84, 20, 116, 7, ink, 3) + star(0, ink);
+/** A shop's receipt with a torn foot, hanging from (0, 0): w wide, h long. */
+export const receipt = (w = 120, h = 230) => p(`M${-w / 2} 0H${w / 2}V${h}${Array.from({ length: 6 }, (_, i) => `l${-w / 12} ${-10}l${-w / 12} 10`).join("")}z`, "var(--pw,#FFFAF2)") + rc(-w * 0.28, 16, w * 0.56, 11, K, 3) + [0, 1, 2, 3].map((i) => rc(-w * 0.38, 48 + i * 24, w * 0.4, 7, C[2], 3) + rc(w * 0.2, 48 + i * 24, w * 0.18, 7, C[2], 3)).join("") + rc(-w * 0.38, 148, w * 0.76, 4, K);
+/** A floor lamp, 250 tall; class lt is its light. */
+export const floorLamp = (c: string = R[0]) => rc(-34, -9, 68, 9, M[3], 4) + rc(-4, -200, 8, 194, M[2]) + g("lt", p("M-56 -180L-110 -8H110L56 -180z", "#F3C9A8", 'opacity=".22"')) + p("M-34 -250H34L58 -178H-58z", c) + p("M14 -250H34L58 -178H24z", "#0000001c");
+/** A desk lamp, 140 tall, light falls to the right. */
+export const deskLamp = (c: string = R[0]) => rc(-30, -8, 60, 8, M[3], 4) + ln("M0 -6L-22 -74L26 -118", M[2], 7) + p("M8 -132L44 -112L52 -76L-8 -108z", c);
+/** A standing oval mirror by its middle; inside is what it shows. */
+export const mirror = (inside = "", rx = 82, ry = 116) => el(0, 0, rx + 13, ry + 13, W[1]) + clip(`M${-rx} 0A${rx} ${ry} 0 1 1 ${rx} 0A${rx} ${ry} 0 1 1 ${-rx} 0z`, el(0, 0, rx, ry, S[0]) + inside + p(`M${-rx * 0.5} ${-ry}L${-rx} ${-ry * 0.3}V${ry * 0.1}L${-rx * 0.1} ${-ry}z`, "#ffffff55"));
+/** A fridge, 130 x 280, by its foot; class dw the lower door hung on the left, inside shows behind it. */
+export const fridge = (inside = "", c: string = S[0], c2: string = S[1]) => rc(-68, -284, 136, 284, c2, 12) + rc(-56, -186, 112, 174, "var(--pw,#FFFAF2)", 4) + inside + rc(-68, -284, 136, 90, c, 12) + rc(44, -250, 9, 40, M[2], 4) + g("dw", rc(-68, -190, 136, 182, c, 10) + rc(44, -170, 9, 64, M[2], 4), [-68, -100]) + rc(-60, -8, 22, 8, M[3]) + rc(38, -8, 22, 8, M[3]);
+/** A kitchen oven with a window, 200 x 210, by its foot; inside from the window's bottom middle; class ht its warm light. */
+export const oven = (inside = "", c: string = M[2], c2: string = M[3]) => rc(-100, -210, 200, 206, c, 10) + rc(-100, -210, 200, 46, c2, 10) + [-70, -36, 36, 70].map((x) => ci(x, -186, 11, C[0]) + ln(`M${x} -186V-195`, c2, 4)).join("") + rc(-20, -196, 40, 20, K, 3) + rc(-70, -148, 140, 9, C[1], 4) + rc(-78, -126, 156, 100, K, 7) + g("ht", rc(-78, -126, 156, 100, "#D98055", 7)) + at(0, -34, inside) + ln("M-70 -34H70", M[1], 4) + rc(-84, -6, 20, 6, K) + rc(64, -6, 20, 6, K);
+/** A tap, by the foot of its neck; water falls 46 to the right. Class wt is the water. */
+export const tap = (fall = 70) => g("wt", rc(40, -58, 13, fall, S[1], 5)) + p("M-10 0V-66C-10 -104 54 -104 54 -66V-56H38V-66C38 -84 10 -84 10 -66V0z", M[1]) + rc(-20, -8, 40, 9, M[2], 3) + rc(-34, -42, 28, 9, M[2], 4);
+/** A garden gate between two posts, 240 wide, 170 high; classes gl and gr its leaves. */
+export const gate = (c: string = W[1], c2: string = W[2]) => { const leafOf = (d: number) => [0, 1, 2, 3].map((i) => p(`M${d * (6 + i * 24)} 0V${-104 - i * 9}l${d * 9} -11l${d * 9} 11V0z`, c)).join("") + rc(d > 0 ? 2 : -98, -38, 96, 11, c2) + rc(d > 0 ? 2 : -98, -88, 96, 11, c2); return [-1, 1].map((d) => rc(d * 112 - 11, -172, 22, 172, c2, 4) + rc(d * 112 - 16, -180, 32, 13, c, 4)).join("") + g("gl", at(-100, 0, leafOf(1)), [-100, 0]) + g("gr", at(100, 0, leafOf(-1)), [100, 0]); };
+/** A towel over a rail, by the middle of the rail; class tw. */
+export const towel = (c: string = B[0], c2: string = B[1], w = 130, h = 210) => rc(-w / 2 - 34, -6, w + 68, 11, M[1], 5) + ci(-w / 2 - 34, 0, 11, M[2]) + ci(w / 2 + 34, 0, 11, M[2]) + g("tw", p(`M${-w / 2} -8H${w / 2}V${h}H${-w / 2}z`, c) + p(`M${w * 0.24} -8H${w / 2}V${h}H${w * 0.24}z`, c2) + rc(-w / 2, h - 46, w, 9, C[0]) + rc(-w / 2, h - 30, w, 9, C[0]) + Array.from({ length: 8 }, (_, i) => ln(`M${-w / 2 + 8 + (i * (w - 16)) / 7} ${h}v9`, c2, 4)).join(""), [0, 0]);
+/** A two-door lift with its floor number; classes d1, d2 the doors, no the number; inside stands on the floor. */
+export const lift = (inside = "", no = "10") => rc(-112, -270, 224, 270, M[2], 5) + rc(-90, -226, 180, 226, C[2]) + clip("M-90 -226H90V0H-90z", inside + g("d1", rc(-90, -226, 90, 226, M[0]) + rc(-7, -226, 7, 226, M[1])) + g("d2", rc(0, -226, 90, 226, M[0]) + rc(0, -226, 7, 226, M[1]))) + rc(-36, -262, 72, 30, K, 4) + g("no", tx(0, -238, no, "#F08080", 27));
+/** Tomatoes on a stick, 170 tall. */
+export const tomatoes = () => rc(-3, -176, 6, 176, W[1]) + ln("M0 0C-14 -60 14 -100 0 -160M0 -60C-22 -70 -34 -84 -38 -100M0 -92C22 -100 34 -116 38 -130", G[1], 6) + [[-30, -118, 0.4, -50], [36, -142, 0.4, 40], [4, -160, 0.42, 0], [-26, -60, 0.4, -80], [28, -74, 0.4, 80]].map((q) => at(q[0]!, q[1]!, leaf(), q[2]!, q[2]!, q[3]!)).join("") + [[-34, -84, 15], [32, -112, 14], [-14, -42, 15], [16, -58, 13]].map((q) => ci(q[0]!, q[1]!, q[2]!, R[0]) + ln(`M${q[0]! - 7} ${q[1]! - q[2]! + 3}h14`, G[2], 4)).join("");
