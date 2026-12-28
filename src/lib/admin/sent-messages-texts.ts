@@ -32,11 +32,14 @@ const STAGES: readonly [ComebackStage, string][] = [
   ["last", "إشعار بعد شهر، وهو الأخير"],
 ];
 
-/** The Arabic part of an email, without the English that repeats it. */
+/** The Arabic part of an email, without the English that repeats it or the coded text behind the WhatsApp link. */
 const mail = (name: string, content: EmailContent): MessageText => ({
   name,
   title: content.subject,
-  body: content.text.split("\n\n---\n\n")[0]!.trim(),
+  body: content.text
+    .split("\n\n---\n\n")[0]!
+    .replace(/(https:\/\/wa\.me\/\d+)\?\S+/g, "$1")
+    .trim(),
 });
 
 /**

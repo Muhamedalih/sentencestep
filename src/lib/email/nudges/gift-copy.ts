@@ -1,5 +1,10 @@
 import type { NudgeLanguage, UnsubscribeLinks } from "@/lib/email/nudges/copy";
 import { nudgeFooter } from "@/lib/email/nudges/copy";
+import {
+  WHATSAPP_PHONE,
+  WHATSAPP_PHONE_TEXT,
+  WHATSAPP_URL,
+} from "@/lib/email/nudges/owner-whatsapp";
 import { escapeHtml, renderEmailLayout } from "@/lib/email/templates/layout";
 import type { EmailContent } from "@/lib/email/templates/layout";
 
@@ -9,9 +14,6 @@ import type { EmailContent } from "@/lib/email/templates/layout";
  * under it; an English reader gets the English alone. The gift it names is real: see
  * src/lib/billing/checkout-gift.ts, whose days (7 / 15 / 30) these lines must match.
  */
-const PHONE = "+964 770 822 8706";
-const WHATSAPP = "https://wa.me/9647708228706";
-
 interface GiftCopy {
   subject: string;
   preview: string;
@@ -116,7 +118,7 @@ export const GIFT_COPY: Record<NudgeLanguage, GiftCopy> = {
   },
 };
 
-const whatsappUrl = (word: string) => `${WHATSAPP}?text=${encodeURIComponent(word)}`;
+const whatsappUrl = (word: string) => `${WHATSAPP_URL}?text=${encodeURIComponent(word)}`;
 
 function blockHtml(language: NudgeLanguage, name: string | null): string {
   const c = GIFT_COPY[language];
@@ -131,7 +133,7 @@ function blockHtml(language: NudgeLanguage, name: string | null): string {
     ${p(c.gifts.map(([plan, days]) => `🎁 ${escapeHtml(plan)}: <strong>${escapeHtml(days)}</strong>`).join("<br />"), 16)}
     ${p(escapeHtml(c.ask))}
     ${p(`<a href="${url}" style="display:inline-block;background-color:#5b45e0;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 24px;border-radius:10px;">${escapeHtml(c.button)}</a>`, 8)}
-    ${p(`<a href="${url}" style="color:#1a1a2e;text-decoration:none;font-weight:600;"><span dir="ltr">${PHONE}</span></a>`, 16)}
+    ${p(`<a href="${url}" style="color:#1a1a2e;text-decoration:none;font-weight:600;"><span dir="ltr">${WHATSAPP_PHONE}</span></a>`, 16)}
     ${p(escapeHtml(c.close))}
     ${p(`${escapeHtml(c.sender)}<br />SentenceStep`, 0)}
     </div>`;
@@ -145,7 +147,7 @@ function blockText(language: NudgeLanguage, name: string | null): string {
     c.help,
     [c.giftTitle, ...c.gifts.map(([plan, days]) => `🎁 ${plan}: ${days}`)].join("\n"),
     c.ask,
-    `${PHONE}\n${whatsappUrl(c.word)}`,
+    `${WHATSAPP_PHONE_TEXT}\n${whatsappUrl(c.word)}`,
     c.close,
     `${c.sender}\nSentenceStep`,
   ].join("\n\n");

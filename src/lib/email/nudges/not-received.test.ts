@@ -51,7 +51,8 @@ test("the email: own language first, the number, the order in the WhatsApp text,
       });
       assert.equal(email.text.includes(GIFT_COPY[language].giftTitle), method === "vodafone");
       assert.equal(email.html.includes("🎁"), method === "vodafone");
-      assert.ok(email.html.includes("+964 770 822 8706"));
+      assert.ok(email.html.includes('<span dir="ltr">+964 770 822 8706</span>'));
+      assert.ok(email.text.includes("\n\u200e+964 770 822 8706\n"));
       assert.ok(email.html.includes("https://wa.me/9647708228706?text="));
       assert.ok(email.html.includes("ss-ref-1"));
       assert.ok(email.text.includes("107"));

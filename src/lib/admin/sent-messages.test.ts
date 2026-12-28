@@ -154,6 +154,7 @@ test("the text of every kind can be shown, without the English under it", () => 
       for (const text of messageTexts(box, kind)) {
         assert.ok(text.title && text.body, `${box.id}/${kind.id}`);
         assert.doesNotMatch(text.body, /\n---\n|undefined|null/);
+        assert.doesNotMatch(text.body, /%[0-9A-F]{2}/, "no coded text from behind a link");
       }
     }
   }
