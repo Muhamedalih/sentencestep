@@ -54,7 +54,7 @@ export type SceneStageView =
   | null;
 
 /**
- * «ختام المشهد» on the quiet stage (permission wordActs): the scene's own line over its word, the word warming
+ * «ختام المشهد» on the quiet stage (permission sceneActs): the scene's own line over its word, the word warming
  * up in colour once it is answered, and at the end the words of the scene.
  */
 export function SceneStage({

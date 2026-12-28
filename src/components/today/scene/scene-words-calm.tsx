@@ -53,8 +53,8 @@ export function SceneWordsCalm({
   const { locale, dir } = useLocale();
   const s = sceneCalmStrings(locale);
   const router = useRouter();
-  // Permission wordActs: the same three parts on the quiet stage; each screen goes on when it is asked to.
-  const onStage = useFeatures().rollouts.wordActs;
+  // Permission sceneActs: the same three parts on the quiet stage; each screen goes on when it is asked to.
+  const onStage = useFeatures().rollouts.sceneActs;
   const reducedMotion = useReducedMotion() ?? false;
   const seed = useMemo(() => cards.map((entry) => entry.word.id).join(","), [cards]);
   const ids = useMemo(() => cards.map((entry) => entry.word.id), [cards]);

@@ -521,9 +521,14 @@ export function Tiles({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   const pictures = options.every((option) => option.pic);
+  // The longest word of all the answers: they share one size, at which it stays inside its tile.
+  const chars = Math.max(
+    ...options.flatMap((option) => option.label.split(/\s+/).map((piece) => piece.length)),
+  );
   return (
     <div
       className={cn(css.tiles, css.come, pictures && css.pics)}
+      style={{ "--chars": chars } as CSSProperties}
       data-n={options.length}
       dir="ltr"
     >

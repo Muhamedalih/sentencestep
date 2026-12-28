@@ -1,9 +1,9 @@
-# Words that act (permission `wordActs`)
+# Words that act (permissions `wordActs` and `sceneActs`)
 
 The quiet stage («مسرح هادئ»): the word rises once from one thin line, in one piece, and never moves again; in
 the words round a drawn picture of it builds itself beside it. Night colours in dark mode, the same arrangement
-in cream in light mode. Used by the words round (`LadderRound`, needs `wordLadder`) and by the series' «ختام
-المشهد» (`SceneWordsCalm`, needs `sceneWordsCalm`; the words only, in the reading font).
+in cream in light mode. Used by the words round (`LadderRound`, permission `wordActs`, needs `wordLadder`) and by the series' «ختام
+المشهد» (`SceneWordsCalm`, permission `sceneActs`, needs `sceneWordsCalm`; the words only, in the reading font).
 
 - **Writing** (`stage-spelling.tsx`): the written word never leaves the screen. The slips are marked, stay long
   enough to be read, then the right letters take their place, and a line says what was wrong (`spelling.ts`).
