@@ -24,6 +24,7 @@ export type NotificationEventType =
   | "CHECKOUT_ABANDONED"
   | "CHECKOUT_GIFT"
   | "PAYMENT_NOT_RECEIVED"
+  | "PREMIUM_RECEIPT"
   | "SESSION_REMINDER"
   | "SESSION_REMINDER_PUSH"
   | "ANNOUNCEMENT_PUSH";
@@ -68,6 +69,9 @@ export type NotificationEvent =
   // "We haven't received your payment", to a learner who said they paid (src/lib/email/nudges/not-received.ts):
   // once per order.
   | { type: "PAYMENT_NOT_RECEIVED"; reference: string }
+  // The receipt of a payment (src/lib/billing/payments/purchase-confirmation.ts), once per order. Written after
+  // the send, only so the admin can see who got one: "queued" here means it could not be sent.
+  | { type: "PREMIUM_RECEIPT"; reference: string }
   // The one "remind me tomorrow" email a learner asked for on the lesson-ending screen (see
   // src/lib/session-end). `day` is the date (YYYY-MM-DD) the reminder was due, so a later reminder
   // on another day is a new event while a repeated run for the same one is a duplicate. Never held out:
@@ -113,6 +117,7 @@ export function shouldNotify(event: NotificationEvent): boolean {
     case "CHECKOUT_ABANDONED":
     case "CHECKOUT_GIFT":
     case "PAYMENT_NOT_RECEIVED":
+    case "PREMIUM_RECEIPT":
     case "SESSION_REMINDER":
     case "SESSION_REMINDER_PUSH":
     case "ANNOUNCEMENT_PUSH":
@@ -194,6 +199,8 @@ export function dedupeKeyFor(event: NotificationEvent, now: Date = new Date()): 
       return "CHECKOUT_GIFT:v1";
     case "PAYMENT_NOT_RECEIVED":
       return `PAYMENT_NOT_RECEIVED:${event.reference}`;
+    case "PREMIUM_RECEIPT":
+      return `PREMIUM_RECEIPT:${event.reference}`;
     case "SESSION_REMINDER":
       return `SESSION_REMINDER:${event.day}`;
     case "SESSION_REMINDER_PUSH":

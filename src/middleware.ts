@@ -497,6 +497,7 @@ const ADMIN_ONLY_SEGMENTS = [
   "suggestions",
   "german",
   "payments",
+  "messages",
   "binance-pay",
   "egypt-wallet",
   "premium",

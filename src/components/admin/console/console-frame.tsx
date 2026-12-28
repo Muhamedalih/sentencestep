@@ -11,6 +11,7 @@ import {
   Inbox,
   LayoutGrid,
   LogOut,
+  Send,
   SunMoon,
   Video,
   type LucideIcon,
@@ -32,6 +33,7 @@ const ICONS: Record<SectionId, LucideIcon> = {
   payments: CreditCard,
   inbox: Inbox,
   video: Video,
+  messages: Send,
   tools: LayoutGrid,
 };
 
@@ -95,17 +97,19 @@ const NAV_ITEM =
 
 /** Behind a counter of Home, so it has a title and a way back of its own on a phone. */
 const WINDOW_PAGE = "/admin/subscribe-window";
+const MESSAGES_PAGE = "/admin/messages";
 
 /** Where the phone's back arrow goes, or null on the pages the bottom bar opens itself. */
 function backOf(pathname: string, section: SectionId, itemOpen: boolean): string | null {
   if (section === "premium" || pathname === WINDOW_PAGE) return "/admin";
+  if (section === "messages") return pathname === MESSAGES_PAGE ? "/admin/tools" : MESSAGES_PAGE;
   if (section === "inbox" && itemOpen) return pathname;
   if (section === "tools" && pathname !== "/admin/tools") return "/admin/tools";
   return null;
 }
 
 /**
- * The frame around every admin page (approved mock-up of 2026-12-24): a side menu of six sections on a
+ * The frame around every admin page (approved mock-up of 2026-12-24): a side menu of the sections on a
  * laptop; on a phone, a title on top and five buttons at the bottom. `--admin-bar` is the height the
  * phone's bar covers, for the pages that pin their own Save bar to the bottom.
  */
@@ -206,7 +210,9 @@ export function ConsoleFrame({
           .filter((section) => section.onPhoneBar)
           .map((section) => {
             const Icon = ICONS[section.id];
-            const on = section.id === current || (section.id === "tools" && current === "premium");
+            const on =
+              section.id === current ||
+              (section.id === "tools" && (current === "premium" || current === "messages"));
             return (
               <SectionLink
                 key={section.id}
