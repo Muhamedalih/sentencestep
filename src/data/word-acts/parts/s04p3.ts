@@ -1,6 +1,6 @@
 /* Stage 4, part 3: how we feel */
 import { A, at, B, bend, C, ci, DRAW, DROP, el, FROM, G, g, HAIR, IO, K, ln, M, man, N, P, p, POP, R, rc, RO, S, SC, SHAKE, SHOW, SKIN, T, TN, tx, W, walk, type Pic } from "../kit";
-import { arrow, bench, bubble, bust, clock, cloud, clover, cross, dog, door, drop, face, frame, glint, heart, lampPost, leaf, medal, moon, plant, profile, star, suitcase, sun, thought, tick, trophy, waterTop } from "../props";
+import { arrow, bench, bubble, bust, clock, cloud, clover, dog, door, drop, face, frame, glint, heart, lampPost, leaf, medal, moon, plant, profile, star, suitcase, sun, thought, tick, trophy, waterTop } from "../props";
 
 const blinkEyes = (s: Element, w: number) => A(s, ".ey", [N, SC(1, 0.1), N].map((k) => ({ ...k, transformOrigin: "50% 60%" })), 300, w);
 const kid = (k: string, x: number, c: string, cut: "short" | "long" | "curly", hair: number, s = 0.76, skin: 0 | 1 | 2 = 0) => at(x, 372, man({ f: true, k, child: true, cut, hair, skin, top: c, a: [-150, -14], c: [-150, -14] }), s);
@@ -80,7 +80,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".cn", [RO(-26, { opacity: 0 }), RO(-26, { opacity: 1, offset: 0.3 }), { transform: "none", opacity: 1 }].map((k) => ({ ...k, transformOrigin: "40% 60%" })), 900, 60), A(s, ".dp", [T(-6, -24, { opacity: 0 }), T(0, 40, { opacity: 1 }), T(0, 60, { opacity: 0 }), T(-4, -24, { opacity: 0 }), { transform: "none", opacity: 1 }], 1300, 700, 90), A(s, ".sm", [SC(0.8, 0.72), N], 1200, 900, 0, IO), A(s, ".ht", POP, 420, 1600), 2250),
   },
   miss: {
-    svg: () => at(108, 372, man({ k: "a", top: B[1], a: [62, 40], c: [56, 46], lean: 6, head: 26 }), 1.1) + g("fr", at(196, 214, frame("", 78, 66, W[1], S[0]) + at(-14, 20, bust({ top: R[0], hair: 0, cut: "long" }), 0.26) + at(14, 20, bust({ top: G[1], hair: 1 }), 0.26), 1, 1, 8)) + g("th", at(214, 176, thought([[-30, "long", R[0], 0], [30, "short", G[1], 1]].map((q) => at(q[0] as number, 28, bust({ cut: q[1] as "long", top: q[2] as string, hair: q[3] as number }), 0.44)).join("") + at(0, -24, heart(11, R[0]))), 1.42)),
+    svg: () => at(-49, 0, at(108, 372, man({ k: "a", top: B[1], a: [62, 40], c: [56, 46], lean: 6, head: 26 }), 1.1) + g("fr", at(196, 214, frame("", 78, 66, W[1], S[0]) + at(-14, 20, bust({ top: R[0], hair: 0, cut: "long" }), 0.26) + at(14, 20, bust({ top: G[1], hair: 1 }), 0.26), 1, 1, 8)) + g("th", at(214, 176, thought([[-30, "long", R[0], 0], [30, "short", G[1], 1]].map((q) => at(q[0] as number, 28, bust({ cut: q[1] as "long", top: q[2] as string, hair: q[3] as number }), 0.44)).join("") + at(0, -24, heart(11, R[0]))), 1.42))),
     play: (s) => (A(s, ".a", FROM(-30, 0), 380, 60), A(s, ".fr", FROM(20, 40), 480, 350), A(s, ".ah", [RO(-26), N], 700, 500), A(s, ".th", [SC(0, 0, { opacity: 0 }), SC(1.05, 1.05, { opacity: 1 }), { transform: "none", opacity: 1 }].map((k) => ({ ...k, transformOrigin: "0 100%" })), 760, 1050), 2000),
   },
   thank: {

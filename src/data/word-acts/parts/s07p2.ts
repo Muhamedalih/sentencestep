@@ -40,7 +40,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".bt", FROM(0, 24), 360, 60), A(s, ".tp", DROP(40), 360, 60), A(s, ".st", [SC(1, 0, { opacity: 1 }), SC(1, 1, { opacity: 1 })].map((k) => ({ ...k, transformOrigin: "50% 0" })), 300, 450), A(s, ".wa", [T(0, 116), N], 1200, 600, 0, "linear"), A(s, ".up", [T(0, 60, { opacity: 0 }), { transform: "none", opacity: 1 }], 1100, 700), 1950),
   },
   raise: {
-    svg: () => g("a", at(200, 372, man({ f: true, k: "m", cut: "short", hair: 0, top: B[1], child: true, a: [-172, -4], c: [-10, -8] }), 0.9)) + g("q", tx(330, 134, "?", TN, 88)) + g("ln", ln("M222 44L212 24M242 36V12M262 46L276 28", TN, 8)),
+    svg: () => at(-47, 0, g("a", at(200, 372, man({ f: true, k: "m", cut: "short", hair: 0, top: B[1], child: true, a: [-172, -4], c: [-10, -8] }), 0.9)) + g("q", tx(330, 134, "?", TN, 88)) + g("ln", ln("M222 44L212 24M242 36V12M262 46L276 28", TN, 8))),
     play: (s) => (A(s, ".a", FROM(0, 24), 380, 60), A(s, ".ma", [RO(6), RO(6, { offset: 0.2 }), RO(182, { offset: 0.8 }), N], 1000, 350, 0, IO), A(s, ".ln", SHOW, 260, 1300), A(s, ".q", POP, 460, 1400), 1950),
   },
   add: {

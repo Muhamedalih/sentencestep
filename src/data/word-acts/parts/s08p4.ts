@@ -7,7 +7,7 @@ const ache = (x: number, y: number, s = 1) => at(x, y, p("M0 -34L8 -12L30 -22L16
 
 export const PICS: Record<string, Pic> = {
   injury: {
-    svg: () => g("a", at(170, 372, man({ k: "a", cut: "short", hair: 0, top: R[0], bare: true, legs: SKIN[0][0], legs2: SKIN[0][1], a: [58, 60], c: [40, 80], l: [44, -58], n: [-4, 0], lean: 20, head: 14 }) + p("M-20 -160H22L30 -116H-14z", B[2]), 1.08)) + g("kn", at(224, 266, `<g transform="rotate(40)">${rc(-20, -24, 40, 46, "#FFFAF2", 8) + ln("M-18 -10L18 -2M-18 8L18 16", C[2], 4)}</g>` + ci(0, -2, 8, R[0]))) + g("hu", ache(272, 214, 0.72)) + g("bl", at(334, 342, ball(30))),
+    svg: () => at(-54, 0, g("a", at(170, 372, man({ k: "a", cut: "short", hair: 0, top: R[0], bare: true, legs: SKIN[0][0], legs2: SKIN[0][1], a: [58, 60], c: [40, 80], l: [44, -58], n: [-4, 0], lean: 20, head: 14 }) + p("M-20 -160H22L30 -116H-14z", B[2]), 1.08)) + g("kn", at(224, 266, `<g transform="rotate(40)">${rc(-20, -24, 40, 46, "#FFFAF2", 8) + ln("M-18 -10L18 -2M-18 8L18 16", C[2], 4)}</g>` + ci(0, -2, 8, R[0]))) + g("hu", ache(272, 214, 0.72)) + g("bl", at(334, 342, ball(30)))),
     play: (s) => (A(s, ".a", SHOW, 320, 60), A(s, ".bl", [{ transform: "translateX(-60px) rotate(-160deg)" }, { transform: "none" }], 900, 60, 0, "ease-out"), A(s, ".at", [RO(-16), RO(-16, { offset: 0.3 }), N], 900, 300, 0, IO), A(s, ".hu", POP, 380, 900), A(s, ".kn", POP, 420, 1300), 1850),
   },
   fever: {
@@ -31,7 +31,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".bd", SHOW, 300, 60), A(s, ".a", SHOW, 340, 250), A(s, ".bl", WIPE("r"), 480, 450), A(s, ".dr", FROM(30, 0), 440, 850), A(s, ".bl", [N, SC(1, 1.05), N].map((k) => ({ ...k, transformOrigin: "50% 100%" })), 800, 1200), 2050),
   },
   nurse: {
-    svg: () => g("a", at(170, 372, man({ f: true, k: "a", cut: "bun", hair: 0, top: "#FFFAF2", dress: "#FFFAF2", a: [-20, 118], c: [-12, 118], gear: p("M-21 -17C-18 -40 18 -40 21 -17C10 -22 -10 -22 -21 -17z", "#FFFAF2") + plus(0, -27, 6, R[0]) }), 1.12)) + g("cb", at(170, 196, rc(-34, -44, 68, 88, W[1], 5) + rc(-27, -36, 54, 74, C[0], 2) + rc(-12, -50, 24, 12, M[2], 3) + plus(0, -12, 13, R[0]) + ln("M-18 14H18M-18 26H8", C[2], 4))) + g("rm", rc(272, 60, 104, 74, B[1], 9) + tx(324, 111, "12", "#FFFAF2", 46)) + g("ar", arrow(272, 172, 376, 172, TN, 13)),
+    svg: () => at(-49, 0, g("a", at(170, 372, man({ f: true, k: "a", cut: "bun", hair: 0, top: "#FFFAF2", dress: "#FFFAF2", a: [-20, 118], c: [-12, 118], gear: p("M-21 -17C-18 -40 18 -40 21 -17C10 -22 -10 -22 -21 -17z", "#FFFAF2") + plus(0, -27, 6, R[0]) }), 1.12)) + g("cb", at(170, 196, rc(-34, -44, 68, 88, W[1], 5) + rc(-27, -36, 54, 74, C[0], 2) + rc(-12, -50, 24, 12, M[2], 3) + plus(0, -12, 13, R[0]) + ln("M-18 14H18M-18 26H8", C[2], 4))) + g("rm", rc(272, 60, 104, 74, B[1], 9) + tx(324, 111, "12", "#FFFAF2", 46)) + g("ar", arrow(272, 172, 376, 172, TN, 13))),
     play: (s) => (A(s, ".a", FROM(-50, 0), 460, 60), A(s, ".cb", FROM(0, 24), 380, 450), A(s, ".rm", DROP(40), 420, 850), A(s, ".ar", FROM(-40, 0), 420, 1200), 1750),
   },
   clinic: {

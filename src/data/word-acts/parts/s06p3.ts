@@ -68,7 +68,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".br", [RO(0), RO(0, { offset: 0.35 }), RO(-80, { offset: 0.85 }), RO(-74)], 1300, 60, 0, IO), A(s, ".ok", POP, 400, 450), A(s, ".cr", [{ transform: "translateX(-210px)", opacity: 0 }, { transform: "translateX(-190px)", opacity: 1, offset: 0.15 }, { transform: "translateX(-180px)", offset: 0.45 }, { transform: "none", opacity: 1 }], 1900, 60, 0, IO), 2100),
   },
   refuse: {
-    svg: () => at(128, 372, man({ f: true, k: "a", cut: "long", hair: 0, top: R[0], a: [-92, 6], c: [-14, 100] }), 1.08) + g("hd", at(246, 192, openHand(R[0]), 0.44)) + g("pp", at(334, 300, `<g transform="rotate(14)">${paper(94, 122, 4)}</g>`)) + g("no", cross(326, 72, 26, TN, 15)) + g("wv", ln("M280 210H306M280 240H300", TN, 8)),
+    svg: () => at(-47, 0, at(128, 372, man({ f: true, k: "a", cut: "long", hair: 0, top: R[0], a: [-92, 6], c: [-14, 100] }), 1.08) + g("hd", at(246, 192, openHand(R[0]), 0.44)) + g("pp", at(334, 300, `<g transform="rotate(14)">${paper(94, 122, 4)}</g>`)) + g("no", cross(326, 72, 26, TN, 15)) + g("wv", ln("M280 210H306M280 240H300", TN, 8))),
     play: (s) => (A(s, ".a", FROM(-30, 0), 380, 60), A(s, ".pp", [T(80, 0, { opacity: 0 }), T(-20, 0, { opacity: 1, offset: 0.4 }), T(-20, 0, { offset: 0.65 }), { transform: "none", opacity: 1 }], 1400, 250), bend(s, ".ac", [-14, -14], 10), bend(s, ".aa", [7, 7, 92], 800, 550), A(s, ".hd", [T(-40, 70, { opacity: 0 }), { transform: "none", opacity: 1 }], 400, 900), A(s, ".ah", [N, RO(-10), RO(10), RO(-10), N], 800, 1100), A(s, ".wv", SHOW, 240, 1150), A(s, ".no", POP, 400, 1450), 1950),
   },
   accept: {
@@ -100,7 +100,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".mt", RISE, 520, 60), A(s, ".su", POP, 420, 300), A(s, ".dr", DRAW, 1000, 500, 0, "linear"), A(s, ".a", [T(-150, 222), T(-112, 172), T(-82, 142), T(-40, 74), N], 1000, 500, 0, "linear"), A(s, ".al", [RO(-34), RO(20), RO(-34), RO(20), RO(-34), N], 1000, 500), A(s, ".fl", DROP(60), 420, 1500), 2050),
   },
   manage: {
-    svg: () => at(150, 372, man({ k: "a", cut: "bun", hair: 0, top: G[1], a: [70, 40], c: [58, 56], l: [16, 2], n: [-16, 10], lean: -6 }), 0.98) + g("bx", [[262, 246, 118, 62, W[0], W[1]], [256, 178, 100, 56, C[0], C[1]], [266, 116, 86, 52, W[0], W[1]]].map((q, i) => g("b" + i, at(q[0] as number, q[1] as number, rc(-(q[2] as number) / 2, -(q[3] as number), q[2] as number, q[3] as number, q[4] as string, 4) + rc((q[2] as number) / 2 - 24, -(q[3] as number), 24, q[3] as number, q[5] as string, 4) + rc(-10, -(q[3] as number), 20, 16, R[0], 0)))).join("")) + g("ok", at(62, 92, thumb(G[1]), 0.62)),
+    svg: () => at(52, 0, at(150, 372, man({ k: "a", cut: "bun", hair: 0, top: G[1], a: [70, 40], c: [58, 56], l: [16, 2], n: [-16, 10], lean: -6 }), 0.98) + g("bx", [[262, 246, 118, 62, W[0], W[1]], [256, 178, 100, 56, C[0], C[1]], [266, 116, 86, 52, W[0], W[1]]].map((q, i) => g("b" + i, at(q[0] as number, q[1] as number, rc(-(q[2] as number) / 2, -(q[3] as number), q[2] as number, q[3] as number, q[4] as string, 4) + rc((q[2] as number) / 2 - 24, -(q[3] as number), 24, q[3] as number, q[5] as string, 4) + rc(-10, -(q[3] as number), 20, 16, R[0], 0)))).join("")) + g("ok", at(62, 92, thumb(G[1]), 0.62))),
     play: (s) => (walk(s, "a", -90, 1300, 60, 4), A(s, ".bx", FROM(-90, 0), 1300, 60, 0, "ease-out"), A(s, ".b1", [N, RO(3), RO(-3), RO(2), N], 1300, 200, 0, IO), A(s, ".b2", [N, RO(-7), RO(7), RO(-4), N], 1300, 200, 0, IO), A(s, ".ok", POP, 460, 1450), 1950),
   },
 };

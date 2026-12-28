@@ -16,7 +16,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".mc", SHOW, 320, 60), A(s, ".bn", SHOW, 320, 60), A(s, ".hd", [T(60, -70, { opacity: 0 }), T(24, -28, { opacity: 1 }), T(-5, 6), N], 700, 250), A(s, ".on", [{ opacity: 0 }, { opacity: 1 }], 120, 800), A(s, ".lp", [{ opacity: 0.2 }, { opacity: 1 }], 160, 820), A(s, ".g1", [RO(-300), N], 1200, 820, 0, "linear"), A(s, ".g2", [RO(380), N], 1200, 820, 0, "linear"), A(s, ".bx", [T(-90, 0, { opacity: 0 }), T(-50, 0, { opacity: 1 }), N], 900, 1100, 0, "linear"), 2050),
   },
   assistant: {
-    svg: () => g("ds", at(296, 372, desk(W[1], W[2]), 0.9)) + g("bo", at(318, 282, bust({ cut: "short", hair: 2, top: M[2] }), 0.94)) + g("a", at(108, 372, man({ k: "a", cut: "bun", hair: 0, top: R[0], legs: K, legs2: "#2A313C", a: [70, 22], c: [62, 30] }), 1.04)) + g("pp", at(196, 192, `<g transform="rotate(8)">${rc(-40, -52, 80, 104, C[1], 3) + rc(-46, -58, 80, 104, "#FFFAF2", 3) + ln("M-34 -40H22M-34 -24H22M-34 -8H22M-34 8H6", C[2], 6)}</g>`)),
+    svg: () => at(-42, 0, g("ds", at(296, 372, desk(W[1], W[2]), 0.9)) + g("bo", at(318, 282, bust({ cut: "short", hair: 2, top: M[2] }), 0.94)) + g("a", at(108, 372, man({ k: "a", cut: "bun", hair: 0, top: R[0], legs: K, legs2: "#2A313C", a: [70, 22], c: [62, 30] }), 1.04)) + g("pp", at(196, 192, `<g transform="rotate(8)">${rc(-40, -52, 80, 104, C[1], 3) + rc(-46, -58, 80, 104, "#FFFAF2", 3) + ln("M-34 -40H22M-34 -24H22M-34 -8H22M-34 8H6", C[2], 6)}</g>`))),
     play: (s) => (A(s, ".ds", SHOW, 300, 60), A(s, ".bo", SHOW, 300, 60), walk(s, "a", -110, 900, 100, 4), bend(s, ".aa", [20, 70], 420, 900), A(s, ".pp", [T(-40, 70, { opacity: 0 }), { transform: "none", opacity: 1 }], 420, 950), A(s, ".pp", [N, T(18, 6), T(18, 6)], 500, 1450), 2000),
   },
   chief: {

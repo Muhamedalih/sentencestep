@@ -87,7 +87,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".gl", POP, 460, 60), A(s, ".ld", [T(26, 0), N], 2000, 100, 0, "ease-out"), A(s, ".pl", [{ transform: "translate(-290px,170px) rotate(-80deg)", opacity: 0 }, { transform: "translate(-270px,60px) rotate(-60deg)", opacity: 1, offset: 0.3 }, { transform: "translate(-150px,-32px) rotate(-22deg)", offset: 0.65 }, { transform: "none", opacity: 1 }].map((k) => ({ ...k, transformOrigin: "50% 50%" })), 1500, 400, 0, "linear"), A(s, ".cs", DROP(70), 480, 1500), 2150),
   },
   near: {
-    svg: () => g("fr", at(290, 372, fire(1.3))) + at(172, 372, man({ top: B[1], a: [64, 12], c: [56, 14] }), 0.98) + g("gp", ln("M190 60H262M190 40V80M262 40V80", TN, 10)),
+    svg: () => at(-58, 0, g("fr", at(290, 372, fire(1.3))) + at(172, 372, man({ top: B[1], a: [64, 12], c: [56, 14] }), 0.98) + g("gp", ln("M190 60H262M190 40V80M262 40V80", TN, 10))),
     play: (s) => (A(s, ".fm", [N, SC(1.05, 1.1), SC(0.96, 0.94), SC(1.04, 1.08), N], 2200, 60), walk(s, "m", -150, 1200, 100, 5), A(s, ".m", SHOW, 180, 60), A(s, ".gp", [SC(3, 1, { opacity: 0 }), SC(1.8, 1, { opacity: 1, offset: 0.4 }), { transform: "none", opacity: 1 }], 1100, 500), 2250),
   },
   far: {
