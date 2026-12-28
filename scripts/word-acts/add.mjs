@@ -14,7 +14,7 @@ let text = read(movesFile);
 for (const one of moves) {
   const [move, list] = one.split(":").map((x) => x.trim());
   const words = list.split(/\s+/);
-  const line = new RegExp(`^  ${move}: "([^"]*)",$`, "m").exec(text);
+  const line = new RegExp(`^  ${move}:\\s+"([^"]*)",$`, "m").exec(text);
   if (line) {
     const now = line[1].split(" ");
     text = text.replace(
