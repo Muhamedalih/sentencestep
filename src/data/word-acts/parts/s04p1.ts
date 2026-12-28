@@ -14,7 +14,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".a", FROM(-30, 0), 400, 60), A(s, ".su", POP, 460, 200), A(s, ".kt", [T(-60, 120, { opacity: 0 }), T(-30, 40, { opacity: 1, offset: 0.35 }), T(12, -8, { offset: 0.75 }), N], 1300, 450, 0, IO), A(s, ".dr", DRAW, 900, 600), A(s, ".fl", RISE, 420, 800, 130), A(s, ".cl", FROM(-50, 0), 1200, 300), 2050),
   },
   kind: {
-    svg: () => at(118, 372, man({ k: "a", top: B[1], a: [58, 10], c: [30, 40], l: [24, -30], n: [-6, -26], lean: 34, head: 12 }), 0.98) + g("dg", at(276, 372, dog(), 1.05, -1.05)) + g("tl", at(320, 330, "")) + g("ht", at(236, 128, heart(30))) + g("h2", at(282, 88, heart(18))),
+    svg: () => at(118, 372, man({ k: "a", top: B[1], a: [58, 10], c: [30, 40], l: [24, -30], n: [-6, -26], lean: 34, head: 12 }), 0.98) + g("dg", at(276, 372, dog(), 1.05, -1.05)) + g("tl", at(320, 330, "")) + g("ht", at(276, 150, heart(30))) + g("h2", at(326, 104, heart(18))),
     play: (s) => (A(s, ".dg", FROM(60, 0), 460, 60), A(s, ".at", [RO(0), RO(0, { offset: 0.2 }), N], 800, 200, 0, IO), bend(s, ".aa", [20, 20, 50, 66, 50, 66, 58], 1900, 200), A(s, ".ht", [T(-10, 60, { opacity: 0 }), { transform: "none", opacity: 1 }], 620, 1150), A(s, ".h2", [T(-20, 60, { opacity: 0 }), { transform: "none", opacity: 1 }], 620, 1450), 2150),
   },
   funny: {

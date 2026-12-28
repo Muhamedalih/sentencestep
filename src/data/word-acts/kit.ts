@@ -73,7 +73,10 @@ export const clip = (d: string, h: string) => {
 type Keys = Keyframe[] & { drop?: boolean };
 const Q = (s: Element, q: string) =>
   Array.from(s.querySelectorAll<SVGElement>(q.replace(/\.([a-zA-Z])/g, "._$1")));
-const an = (e: Element, k: Keys, o: KeyframeAnimationOptions) => {
+const an = (e: Element, keys: Keys, o: KeyframeAnimationOptions) => {
+  // An arm or a leg is drawn with an angle of its own: "none" means that angle, so the movement ends on the drawing.
+  const own = (e as SVGElement).style?.transform;
+  const k: Keys = own ? Object.assign(keys.map((f) => (f.transform === "none" ? { ...f, transform: own } : f)), { drop: keys.drop }) : keys;
   // A movement with stops in it keeps its own clock; a simple one eases out.
   const long = k.length > 3 && !k.drop && !o.easing;
   // A second movement of the same thing starts where the first one ended, and is not seen before that.
@@ -195,6 +198,8 @@ export interface Man {
   child?: boolean;
   /** Behind the body, drawn from the hips (a backpack). */
   back?: string;
+  /** On the head (a hat, a mask), drawn from the middle of the head; it moves with it. */
+  gear?: string;
   /** Between the body and the near arm, drawn from the hips. */
   chest?: string;
 }
@@ -243,7 +248,7 @@ export const man = (o: Man = {}): string => {
   const arm = (kk: string, kk2: string, x: number, ang: Num2, col: string, sk: string, hold = "") =>
     limb(kk, x, -230, ang[0], (o.bare ? ln("M0 0V48", sk, 13) + ln("M0 0V22", col, 18) : ln("M0 0V48", col, 17)) + limb(kk2, 0, 48, ang[1], (hold ? `<g transform="translate(0 52)">${hold}</g>` : "") + ln("M0 0V46", o.bare ? sk : col, o.bare ? 12 : 14) + el(0, 52, 8, 9.5, sk)));
   const [hb, hf] = (f ? cutsF : cuts)[o.cut ?? "short"]!(o.cut === "scarf" || o.cut === "cap" ? (o.hair === undefined ? R[0] : hair) : hair);
-  const head = g(k + "h", hb + (f ? el(0, 0, 19.5, 23.5, s1) + ci(-19.5, 3, 4.5, s1) + ci(19.5, 3, 4.5, s1) : p("M-17 -4C-18 -24 -4 -28 5 -27C18 -26 21 -16 21 -7C22 -2 26 3 25 6C24 8 21 8 21 9C22 16 18 23 9 24C-6 24 -16 12 -17 -4z", s1) + el(-5, 2, 4, 5.5, s2)) + hf, [0, 22]);
+  const head = g(k + "h", hb + (f ? el(0, 0, 19.5, 23.5, s1) + ci(-19.5, 3, 4.5, s1) + ci(19.5, 3, 4.5, s1) : p("M-17 -4C-18 -24 -4 -28 5 -27C18 -26 21 -16 21 -7C22 -2 26 3 25 6C24 8 21 8 21 9C22 16 18 23 9 24C-6 24 -16 12 -17 -4z", s1) + el(-5, 2, 4, 5.5, s2)) + hf + (o.gear ?? ""), [0, 22]);
   const body = f
     ? p("M-33 -84C-31 -96 -15 -98 -10 -100H10C15 -98 31 -96 33 -84C30 -58 25 -30 25 4H-25C-25 -30 -30 -58 -33 -84z", top) + p("M33 -84C30 -58 25 -30 25 4H6C12 -30 14 -64 13 -99C22 -97 31 -95 33 -84z", shade ? "#0000001c" : top2)
     : p("M-21 -80C-19 -96 -9 -100 0 -100C10 -99 19 -94 20 -80C22 -56 20 -28 19 5H-19C-20 -28 -24 -56 -21 -80z", top) + p("M-21 -80C-19 -92 -12 -98 -5 -100C-9 -70 -9 -30 -6 5H-19C-20 -28 -24 -56 -21 -80z", shade ? "#0000001c" : top2);
