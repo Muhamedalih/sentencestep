@@ -94,7 +94,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".sil", [{ opacity: 0 }, { opacity: 1 }, { opacity: 0.3 }, { opacity: 0.8 }, { opacity: 0.4 }, { opacity: 1 }], 1500, 60), A(s, ".dy", DROP(40), 420, 400), A(s, ".pc", [SC(1.6, 1.6, { opacity: 0 }), { transform: "none", opacity: 1 }], 440, 1100), 1750),
   },
   aware: {
-    svg: () => p("M0 330H230V372H0zM330 330H400V372H330z", M[2]) + rc(230, 340, 100, 32, "#0B0D11") + g("a", at(132, 330, man({ k: "a", cut: "short", hair: 0, top: B[1], a: [60, 60], c: [-30, 30], l: [10, 0], n: [-12, 0], lean: -8, head: 12 }), 0.94)) + g("wn", at(334, 170, warn(48)) + rc(330, 210, 8, 120, M[1])) + g("zz", ln("M168 86L196 70M172 106L206 104M156 72L172 48", TN, 10)),
+    svg: () => p("M0 330H230V372H0zM330 330H400V372H330z", M[2]) + rc(230, 340, 100, 32, "#0B0D11") + g("a", at(132, 330, man({ k: "a", cut: "short", hair: 0, top: B[1], a: [60, 60], c: [-30, 30], l: [10, 0], n: [-12, 0], lean: -8, head: 12 }), 0.94)) + g("wn", at(334, 170, warn(48)) + rc(330, 210, 8, 120, M[1])) + g("sb", ln("M168 86L196 70M172 106L206 104M156 72L172 48", TN, 10)),
     play: (s) => (A(s, ".wn", SHOW, 280, 60), walk(s, "a", -120, 900, 60, 4), A(s, ".at", [RO(6), RO(6, { offset: 0.5 }), RO(-14, { offset: 0.8 }), N], 1300, 200), A(s, ".sb", POP, 360, 1100), A(s, ".wn", [N, SC(1.08), N], 400, 1250), 1800),
   },
   familiar: {
