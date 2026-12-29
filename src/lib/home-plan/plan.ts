@@ -58,7 +58,7 @@ const CEFR = ["A1", "A2-B1", "B2"] as const;
 
 /**
  * The CEFR code of a level, matching the unit names in src/data/units.ts; under the "cefrLevels"
- * permission the honest codes instead (A1–A2 / B1 / B2 / B2+, see cefrLevelCode).
+ * permission the honest codes instead (A1–A2 / B1 / B2 / C1, see cefrLevelCode).
  */
 export function cefrForLevel(level: number, cefrLevels = false): string {
   if (cefrLevels) return cefrLevelCode(level);

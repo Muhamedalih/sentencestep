@@ -10,17 +10,17 @@ import {
   tierSupportLabel,
 } from "./levels";
 
-test("cefrLevels codes: A1–A2 / B1 / B2, the Stories' level 4 B2+, never C1", () => {
+test("cefrLevels codes: A1–A2 / B1 / B2, the Stories' level 4 C1", () => {
   assert.deepEqual([1, 2, 3, 4, 5, 0].map(cefrLevelCode), [
     "A1–A2",
     "B1",
     "B2",
-    "B2+",
-    "B2+",
+    "C1",
+    "C1",
     "A1–A2",
   ]);
   assert.equal(cefrTierCode("intermediate"), "B1");
-  assert.equal(cefrTierCode("expert"), "B2+");
+  assert.equal(cefrTierCode("expert"), "C1");
 });
 
 test("the words road: the same codes, and its fourth level is C1", () => {

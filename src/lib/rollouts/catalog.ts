@@ -1501,7 +1501,7 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     audience: "learner",
     title: "Levels: honest CEFR codes (A1–A2 / B1 / B2)",
     description:
-      "The three levels are shown as what the lessons really are: Beginner A1–A2, Intermediate B1, Advanced B2, and the Stories' top level B2+ instead of C1 (no lesson is C1). The level chooser shows the code beside each level. The series and the day's passages follow the same map: Intermediate starts on the B1 passages and series, Advanced on the B2 ones, Beginner on A1 and then A2.",
+      "The three levels are shown as what the lessons really are: Beginner A1–A2, Intermediate B1, Advanced B2, and the Stories' top level, Expert, C1. The level chooser shows the code beside each level. The series and the day's passages follow the same map: Intermediate starts on the B1 passages and series, Advanced on the B2 ones, Beginner on A1 and then A2.",
     notes: [
       "Only the labels and where the passages start change: no lesson moves, and the level each learner chose (1, 2 or 3) stays as it is.",
       "The rule course keeps its own A1 / A2–B1 / B2 labels (they name its grammar, which is unchanged).",
