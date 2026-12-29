@@ -1,6 +1,6 @@
 /**
- * The whole sentence each review stop of the words road ends with (permission wordsFinal), by "stage-part":
- * English, Arabic, Spanish, Turkish. A word between stars was taught in the stop's own stage or the one
+ * The whole sentence each review stop of the words road ends with (permission wordsFinal), by the home of the
+ * part before it, "stage-part" (lib/core-1000/road-order.ts): English, Arabic, Spanish, Turkish. A word between stars was taught in the stop's own stage or the one
  * before it, up to the stop itself; *wants|want* is taught as "want". Every other word is older still, or a
  * small grammar word (words-final.test.ts holds all of this). Written and translated by hand.
  */
@@ -145,23 +145,23 @@ export const STOP_SENTENCES: Readonly<
     "Mi colega consiguió un mejor salario después de la entrevista.",
     "Meslektaşım görüşmeden sonra daha iyi bir maaş aldı.",
   ],
-  "9-1": [
-    "The *medicine* *finally* worked, and he *recovered|recover* *quickly*.",
-    "نجح الدواء أخيراً، وتعافى بسرعة.",
-    "La medicina por fin funcionó y se recuperó rápidamente.",
-    "İlaç sonunda işe yaradı ve hızla iyileşti.",
-  ],
   "9-2": [
-    "They *finally* *discovered|discover* a new *medicine*.",
-    "اكتشفوا أخيراً دواءً جديداً.",
-    "Por fin descubrieron una medicina nueva.",
-    "Sonunda yeni bir ilaç keşfettiler.",
+    "The *author* *created|create* a *character* who does not *exist*.",
+    "ابتكر المؤلف شخصية غير موجودة.",
+    "El autor creó un personaje que no existe.",
+    "Yazar var olmayan bir karakter yarattı.",
   ],
   "9-3": [
     "*Freedom* *exists|exist* only with *responsibility*.",
     "الحرية موجودة فقط مع المسؤولية.",
     "La libertad existe solo con responsabilidad.",
     "Özgürlük ancak sorumlulukla var olur.",
+  ],
+  "9-4": [
+    "The *author* wrote an *article* about the *film* *festival*.",
+    "كتب المؤلف مقالاً عن مهرجان الأفلام.",
+    "El autor escribió un artículo sobre el festival de cine.",
+    "Yazar film festivali hakkında bir makale yazdı.",
   ],
   "10-1": [
     "The *film* is *similar* to the book, but more *emotional*.",
@@ -290,10 +290,10 @@ export const STOP_SENTENCES: Readonly<
     "Yaşlı insanlar saygıyı hak eder, bu yüzden onları asla görmezden gelme.",
   ],
   "17-1": [
-    "Let us *assess* every *possibility* before we *resolve* the problem.",
-    "لنقيّم كل احتمال قبل أن نحلّ المشكلة.",
-    "Evaluemos cada posibilidad antes de resolver el problema.",
-    "Sorunu çözmeden önce her olasılığı değerlendirelim.",
+    "Let us *assess* every *hazard* before we *resolve* the problem.",
+    "لنقيّم كل خطر قبل أن نحلّ المشكلة.",
+    "Evaluemos cada peligro antes de resolver el problema.",
+    "Sorunu çözmeden önce her tehlikeyi değerlendirelim.",
   ],
   "17-2": [
     "I *regard* this *assumption* as a mistake, not an *exception*.",
@@ -308,10 +308,10 @@ export const STOP_SENTENCES: Readonly<
     "Değerlendirmesi tam olarak doğruydu; yine de kimse dinlemedi.",
   ],
   "18-1": [
-    "The *investor* asked a *crucial* question at the *conference*.",
-    "طرح المستثمر سؤالاً حاسماً في المؤتمر.",
-    "El inversor hizo una pregunta crucial en la conferencia.",
-    "Yatırımcı konferansta çok önemli bir soru sordu.",
+    "The *investor* met the *entrepreneur* at the *conference*.",
+    "التقى المستثمر رائد الأعمال في المؤتمر.",
+    "El inversor se reunió con el emprendedor en la conferencia.",
+    "Yatırımcı, girişimciyle konferansta buluştu.",
   ],
   "18-2": [
     "The *corporation* wants to *recruit* a *competent* *supervisor*.",
@@ -326,10 +326,10 @@ export const STOP_SENTENCES: Readonly<
     "İşveren pahalıya mal olan hatadan sonra tazminat ödedi.",
   ],
   "19-1": [
-    "The *minister* will *implement* a *strategic* plan for the *province*.",
-    "سينفّذ الوزير خطة استراتيجية للمقاطعة.",
-    "El ministro implementará un plan estratégico para la provincia.",
-    "Bakan il için stratejik bir plan uygulayacak.",
+    "The *minister* and the *ambassador* signed a *treaty*.",
+    "وقّع الوزير والسفير معاهدة.",
+    "El ministro y el embajador firmaron un tratado.",
+    "Bakan ve büyükelçi bir antlaşma imzaladı.",
   ],
   "19-2": [
     "The *senator* faces an *accusation* of *theft*.",
@@ -344,10 +344,10 @@ export const STOP_SENTENCES: Readonly<
     "İsyancılar uzun bir çatışmadan sonra teslim oldu.",
   ],
   "20-1": [
-    "The *generous* *resident* gave a home to a *shy* *immigrant*.",
-    "أعطى الساكن الكريم بيتاً لمهاجر خجول.",
-    "El generoso residente dio un hogar a un inmigrante tímido.",
-    "Cömert mahalle sakini utangaç bir göçmene ev verdi.",
+    "The *modest* *employer* was *generous* to every *trainee*.",
+    "كان صاحب العمل المتواضع كريماً مع كل متدرّب.",
+    "El modesto empleador era generoso con cada aprendiz.",
+    "Mütevazı işveren her stajyere karşı cömertti.",
   ],
   "20-2": [
     "The *selfish* man felt *shame* and *guilt*, not *anger*.",
@@ -361,23 +361,23 @@ export const STOP_SENTENCES: Readonly<
     "Su curiosidad le dio valor y su desesperación desapareció.",
     "Merakı ona cesaret verdi ve umutsuzluğu kayboldu.",
   ],
-  "21-1": [
-    "The *inventor* received a *compliment* for his *digital* machine.",
-    "تلقّى المخترع إطراءً على آلته الرقمية.",
-    "El inventor recibió un cumplido por su máquina digital.",
-    "Mucit dijital makinesi için bir iltifat aldı.",
-  ],
   "21-2": [
-    "The *physician* uses *statistics* to choose the right *dose*.",
-    "يستخدم الطبيب الإحصاءات ليختار الجرعة الصحيحة.",
-    "El médico usa estadísticas para elegir la dosis correcta.",
-    "Hekim doğru dozu seçmek için istatistik kullanıyor.",
+    "The *physician* *wiped|wipe* the *wound* and changed the *bandage*.",
+    "مسح الطبيب الجرح وغيّر الضمادة.",
+    "El médico limpió la herida y cambió el vendaje.",
+    "Hekim yarayı sildi ve bandajı değiştirdi.",
   ],
   "21-3": [
     "After the *earthquake*, the *surgeon* treated every *wound*.",
     "بعد الزلزال، عالج الجرّاح كل جرح.",
     "Después del terremoto, el cirujano trató cada herida.",
     "Depremden sonra cerrah her yarayı tedavi etti.",
+  ],
+  "21-4": [
+    "The *pipe* had a *crack*, so the *gas* *leaked|leak*.",
+    "كان في الأنبوب شقّ، فتسرّب الغاز.",
+    "La tubería tenía una grieta, así que el gas se escapó.",
+    "Boruda bir çatlak vardı, bu yüzden gaz sızdı.",
   ],
   "22-1": [
     "The *photographer* wore *leather* shoes in the *studio*.",
@@ -398,10 +398,10 @@ export const STOP_SENTENCES: Readonly<
     "Anlatıcı, heykelin ve tapınağın aynı kökene sahip olduğunu söylüyor.",
   ],
   "23-1": [
-    "The *elegant* actor *stumbled|stumble* and *leaned|lean* on the wall.",
-    "تعثّر الممثل الأنيق واتّكأ على الجدار.",
-    "El elegante actor tropezó y se apoyó en la pared.",
-    "Zarif aktör tökezledi ve duvara yaslandı.",
+    "The dog *sneaked|sneak* in, *chased|chase* the cat and *vanished|vanish*.",
+    "تسلّل الكلب إلى الداخل، وطارد القطة، ثم اختفى.",
+    "El perro entró a escondidas, persiguió al gato y desapareció.",
+    "Köpek gizlice içeri girdi, kediyi kovaladı ve ortadan kayboldu.",
   ],
   "23-2": [
     "The boy *tossed|toss* the ball, and she *grabbed|grab* it with a *grin*.",
@@ -416,10 +416,10 @@ export const STOP_SENTENCES: Readonly<
     "İç çekerek halıdaki lekeyi sildi.",
   ],
   "24-1": [
-    "*Hunger* was an *obstacle*, but they *endured|endure* it.",
-    "كان الجوع عقبة، لكنهم تحمّلوه.",
-    "El hambre era un obstáculo, pero lo soportaron.",
-    "Açlık bir engeldi ama ona dayandılar.",
+    "The *determined* girl *endured|endure* every *hardship*.",
+    "تحمّلت الفتاة المصمّمة كل مشقّة.",
+    "La chica decidida soportó cada dificultad.",
+    "Kararlı kız her zorluğa dayandı.",
   ],
   "24-2": [
     "Every *hardship* can *strengthen* your *ambition*.",
@@ -434,10 +434,10 @@ export const STOP_SENTENCES: Readonly<
     "Şehrin muazzam genişlemesi açıkça görülüyor.",
   ],
   "25-1": [
-    "Poets *contemplate* *destiny* and *portray* it as an *endless* road.",
-    "يتأمل الشعراء القدر ويصوّرونه طريقاً بلا نهاية.",
-    "Los poetas contemplan el destino y lo retratan como un camino sin fin.",
-    "Şairler kaderi derin derin düşünür ve onu sonsuz bir yol olarak betimler.",
+    "The film *portrays|portray* her life and *evokes|evoke* the past, but *overlooks|overlook* her mistakes.",
+    "يصوّر الفيلم حياتها ويستحضر الماضي، لكنه يتغاضى عن أخطائها.",
+    "La película retrata su vida y evoca el pasado, pero pasa por alto sus errores.",
+    "Film onun hayatını betimliyor ve geçmişi çağrıştırıyor ama hatalarını göz ardı ediyor.",
   ],
   "25-2": [
     "You cannot *refute* a *hypothesis* with *intuition* alone.",
@@ -452,10 +452,10 @@ export const STOP_SENTENCES: Readonly<
     "İddia akla yatkın ama ölçütler belirsiz.",
   ],
   "26-1": [
-    "The *cynical* boss *reluctantly* praised the *resilient* team.",
-    "مدح المدير الساخر على مضض الفريق الصامد.",
-    "El jefe cínico elogió de mala gana al equipo resiliente.",
-    "Alaycı patron dirençli ekibi gönülsüzce övdü.",
+    "The *cynical* boss reluctantly praised the *versatile*, *resilient* team.",
+    "مدح المدير الساخر على مضض الفريق الصامد المتعدد المهارات.",
+    "El jefe cínico elogió de mala gana al equipo versátil y resiliente.",
+    "Alaycı patron çok yönlü ve dirençli ekibi gönülsüzce övdü.",
   ],
   "26-2": [
     "The *hostile* crowd tried to *provoke* the *conscientious* officer.",
@@ -488,10 +488,10 @@ export const STOP_SENTENCES: Readonly<
     "Denetim, büyük açığın arkasında rüşvet buldu.",
   ],
   "28-1": [
-    "The *algorithm* measures the *velocity* with *unprecedented* *precision*.",
-    "تقيس الخوارزمية السرعة بدقة غير مسبوقة.",
-    "El algoritmo mide la velocidad con una precisión sin precedentes.",
-    "Algoritma hızı görülmemiş bir hassasiyetle ölçüyor.",
+    "The *algorithm* measures the *velocity* with *precision*.",
+    "تقيس الخوارزمية السرعة بدقة.",
+    "El algoritmo mide la velocidad con precisión.",
+    "Algoritma hızı hassasiyetle ölçüyor.",
   ],
   "28-2": [
     "An *empirical* study links *chronic* *fatigue* to poor *posture*.",
@@ -506,7 +506,7 @@ export const STOP_SENTENCES: Readonly<
     "Bu taşınabilir alet bilişsel yorgunluğunu ölçüyor.",
   ],
   "29-1": [
-    "The *sequel* has a *ferocious* *protagonist* and a surprising *climax*.",
+    "The *sequel* has a ferocious *protagonist* and a surprising *climax*.",
     "في الجزء التالي بطل شرس وذروة مفاجئة.",
     "La secuela tiene un protagonista feroz y un clímax sorprendente.",
     "Devam filminde vahşi bir başkahraman ve şaşırtıcı bir doruk noktası var.",
@@ -523,22 +523,22 @@ export const STOP_SENTENCES: Readonly<
     "El editorial describió un panorama impresionante desde la cima.",
     "Başyazı, zirveden görünen nefes kesici bir panoramayı anlattı.",
   ],
-  "30-1": [
-    "Her *ingenious* *endeavor* proved her *expertise*.",
-    "أثبت مسعاها المبتكر خبرتها.",
-    "Su ingenioso esfuerzo demostró su pericia.",
-    "Dâhiyane çabası uzmanlığını kanıtladı.",
-  ],
   "30-2": [
-    "An *apprentice* must *retain* his *competence* and never *conceal* a mistake.",
-    "على المتدرب أن يحافظ على كفاءته وألا يخفي خطأً أبداً.",
-    "Un aprendiz debe mantener su competencia y nunca ocultar un error.",
-    "Bir çırak yetkinliğini korumalı ve bir hatayı asla gizlememeli.",
+    "He tried to *conceal* the *absurd* mistake and *salvage* the plan.",
+    "حاول أن يخفي الخطأ السخيف وينقذ الخطة.",
+    "Intentó ocultar el absurdo error y salvar el plan.",
+    "Saçma hatayı gizlemeye ve planı kurtarmaya çalıştı.",
   ],
   "30-3": [
-    "The *pioneer* *clutched|clutch* the rope and tried not to *plunge*.",
-    "تشبّث الرائد بالحبل وحاول ألا يهوي.",
-    "El pionero se aferró a la cuerda e intentó no caer.",
-    "Öncü halata sımsıkı tutundu ve düşmemeye çalıştı.",
+    "He *staggered|stagger*, *clutched|clutch* the rope and did not *plunge*.",
+    "ترنّح، وتشبّث بالحبل، ولم يهوِ.",
+    "Se tambaleó, se aferró a la cuerda y no cayó.",
+    "Sendeledi, halata sımsıkı tutundu ve düşmedi.",
+  ],
+  "30-4": [
+    "A *quest* for *purity* needs *sacrifice* and *endurance*.",
+    "السعي إلى النقاء يحتاج إلى تضحية وقدرة على التحمّل.",
+    "La búsqueda de la pureza necesita sacrificio y resistencia.",
+    "Saflık arayışı fedakârlık ve dayanıklılık ister.",
   ],
 };

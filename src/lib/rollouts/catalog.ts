@@ -2067,7 +2067,8 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     notes: [
       "Needs wordsJumps (and what that needs) open to the same people.",
       "Nobody goes back. Whoever chose B2 moves once to its new first stage, unless they have been studying where they are; the place they had is kept on the account (user_metadata.words_road.o) and they return to it if this is closed.",
-      "The words are Word Lists topics core-11-1 to core-30-4 (scripts/insert-core-1000.ts). They are drafts, which only admins can open: publish them before opening this to anyone else.",
+      "The words are Word Lists topics core-11-1 to core-30-4 (scripts/insert-core-1000.ts). Published and open to everyone since 2026-12-27.",
+      "Each level goes from its easiest stage to its hardest (src/lib/core-1000/road-order.ts, 2026-12-30): a topic keeps the number it was written with, so core-23-1 stands first in B2.",
       "A word whose recording is not made yet is read by the learner's own device.",
       "The word lists the words were picked with are named on /credits, as their terms ask; the end of the road and the site's footer link to it, and it is in the sitemap. The page stays also if this is closed again.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",

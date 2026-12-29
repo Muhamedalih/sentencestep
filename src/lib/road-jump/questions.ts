@@ -6,7 +6,7 @@ import { stageWords } from "@/lib/core-1000/next-meanings";
 import { meaningKind, meaningsFor } from "@/lib/core-1000/placement";
 import { seededShuffle } from "@/lib/word-ladder/random";
 
-import { JUMP_BANK } from "./bank";
+import { bankAt } from "./bank";
 import { kindsOf, type JumpKind } from "./plan";
 import type { JumpQuestion, JumpSize, MatchPair } from "./types";
 
@@ -146,7 +146,7 @@ export function makeJump(request: JumpRequest): JumpSet {
 
   const make = (kind: JumpKind, stage: number, tag: string): JumpQuestion => {
     const mix = `${seed}:${tag}`;
-    const bank = JUMP_BANK[stage - 1]!;
+    const bank = bankAt(stage);
     if (kind === "match") {
       const pairs: MatchPair[] = [];
       const taken: CoreWord[] = [];

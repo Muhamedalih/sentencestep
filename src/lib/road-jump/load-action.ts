@@ -8,7 +8,7 @@ import { sentenceClips } from "@/lib/level-test/sentence-clips";
 import { CORE_FEMALE_VOICE_ID } from "@/lib/voice/german-voice-pair";
 import { lookupCachedWordAudioUrls } from "@/lib/voice/voice-audio";
 
-import { JUMP_BANK } from "./bank";
+import { bankAt } from "./bank";
 import { makeJump, type JumpSet } from "./questions";
 
 /** A stage's recorded words and sentences (text -> address), read once an hour for everyone. */
@@ -20,13 +20,13 @@ const readStageClips = unstable_cache(
         CORE_FEMALE_VOICE_ID,
       ),
       sentenceClips([
-        ...JUMP_BANK[stage - 1]!.tiles.map(([sentence]) => sentence),
-        ...JUMP_BANK[stage - 1]!.grammar.map(([sentence, right]) => sentence.replace("___", right)),
+        ...bankAt(stage).tiles.map(([sentence]) => sentence),
+        ...bankAt(stage).grammar.map(([sentence, right]) => sentence.replace("___", right)),
       ]),
     ]);
     return { ...ofWords, ...ofSentences };
   },
-  ["road-jump-clips-v1"],
+  ["road-jump-clips-v2"],
   { revalidate: 3600 },
 );
 

@@ -2,6 +2,7 @@ import dynamic from "next/dynamic";
 import type { CSSProperties, ReactNode } from "react";
 
 import { fill, palette, stroke, type Palette } from "@/components/words/word-cover-kit";
+import { homeOf } from "@/lib/core-1000/road-order";
 
 import type NextSceneShapes from "./word-cover-scenes-next";
 
@@ -1363,14 +1364,16 @@ export function readStageDrawings(stage: number): Promise<void> | null {
   );
 }
 
+/** `stage` and `part`: the place on the road. The drawings are kept by the part's home (road-order.ts). */
 function partAt(stage: number, part: number): (typeof FIRST)[number] {
-  const index = (stage - 1) * 4 + part - 1;
+  const home = homeOf({ stage, part });
+  const index = (home.stage - 1) * 4 + home.part - 1;
   const next = index - FIRST.length;
   if (next < 0 || next >= NEXT_PARTS) return FIRST[index] ?? FIRST[0]!;
   const Scene = nextScenes ?? NextScene;
   return {
-    // Neighbours never share their colours, the last of the first forty included.
-    tones: (next + 4) % PALETTES.length,
+    // By the place, so that neighbours never share their colours, the last of the first forty included.
+    tones: (stage * 4 + part - 1) % PALETTES.length,
     // In a fragment like the others: the badge goes over the shapes inside (desk/emblem.tsx).
     scene: () => (
       <>

@@ -1,7 +1,8 @@
 /**
  * Words of «الأساس» the level check never asks: each has another everyday meaning a learner may well know
  * instead of the one the list teaches ("approach": أسلوب here, يقترب to many), or its Arabic alone is not
- * plain enough. They are still taught, with their sentence. Written by hand over every word of the road.
+ * plain enough. They are still taught, with their sentence. Written by hand over every word of the road, under
+ * each stage's home (road-order.ts).
  */
 const BY_STAGE: Readonly<Record<number, string>> = {
   1: "little free turn get close right way mean great part able",

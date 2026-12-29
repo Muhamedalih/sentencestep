@@ -1,6 +1,13 @@
 import { CORE_BASE_TOKENS, CORE_TEXT_TOKENS } from "@/data/word-lists/core-1000-meta";
 import { CORE_MAP } from "@/data/word-lists/core-1000-map";
 import { CORE_NEXT_MAP } from "@/data/word-lists/core-next-map";
+import {
+  homeOf,
+  homeParts,
+  homeStage,
+  placeOfHome,
+  type RoadSpot,
+} from "@/lib/core-1000/road-order";
 
 /**
  * «الأساس: أهم 1000 كلمة» (permission core1000) as its screens see it: 10 stages, each of 4 parts (one
@@ -16,9 +23,13 @@ export const CORE_SETS_PER_PART = 5;
 /** Stages 1 and 2 are free for everyone; the rest are Premium. */
 export const CORE_FREE_STAGES = 2;
 
-export function coreGroupId(stage: number, part: number): string {
-  return `core-${String(stage).padStart(2, "0")}-${part}`;
-}
+/** The topic of the part with this home (road-order.ts): the numbers it was written with. */
+export const homeGroupId = ({ stage, part }: RoadSpot): string =>
+  `core-${String(stage).padStart(2, "0")}-${part}`;
+
+/** The topic of the part that stands at this place on the road. */
+export const coreGroupId = (stage: number, part: number): string =>
+  homeGroupId(homeOf({ stage, part }));
 
 export function coreWordId(word: string): string {
   return `core-${word.toLowerCase()}`;
@@ -29,12 +40,21 @@ export function isCoreGroupId(id: string): boolean {
   return id.startsWith("core-");
 }
 
-/** Stage and part of a core topic id, or null. */
+/** Where a core topic stands on the road (its stage and part there), or null. */
 export function parseCoreGroupId(id: string): { stage: number; part: number } | null {
   const match = /^core-(\d{2})-([1-4])$/.exec(id);
   if (!match) return null;
   const stage = Number(match[1]);
-  return stage >= 1 && stage <= CORE.length ? { stage, part: Number(match[2]) } : null;
+  return stage >= 1 && stage <= CORE.length ? placeOfHome({ stage, part: Number(match[2]) }) : null;
+}
+
+/**
+ * A core topic's description names the stage it was written as («The Core, stage 23: …»): the same text with
+ * the stage's place on the road. Any other topic's stays as it is.
+ */
+export function withStagePlace<T extends string | undefined>(id: string, text: T): T {
+  const place = parseCoreGroupId(id);
+  return place && text ? (text.replace(/\d+/, String(place.stage)) as T) : text;
 }
 
 export interface CoreWord {
@@ -86,11 +106,19 @@ export interface CoreStage {
   words: CoreWord[];
 }
 
+/** The stages as they were written, each in its place on the road with its parts in theirs. */
+const WRITTEN = [...CORE_MAP, ...CORE_NEXT_MAP];
+const IN_ORDER = WRITTEN.map((_written, at) => {
+  const stage = WRITTEN[homeStage(at + 1) - 1]!;
+  const parts = homeParts(at + 1).map((home, i) => ({ ...stage.parts[home - 1]!, n: i + 1 }));
+  return { ...stage, n: at + 1, parts };
+});
+
 /**
  * Every stage written, whoever it is open to: to look one up by its number. A list or a count of stages
  * comes from a WordsRoad.
  */
-export const CORE: readonly CoreStage[] = [...CORE_MAP, ...CORE_NEXT_MAP].map((stage) => {
+export const CORE: readonly CoreStage[] = IN_ORDER.map((stage) => {
   const parts: CorePart[] = stage.parts.map((part) => {
     const sets: CoreSet[] = [];
     part.words.forEach(([word, ar, count, twins], index) => {

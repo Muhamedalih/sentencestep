@@ -1,4 +1,5 @@
 import type { CoreStage } from "@/lib/core-1000/model";
+import { homeOf, homeStage, placeOfHome, placeOfStage } from "@/lib/core-1000/road-order";
 
 /**
  * Where the review stands on the words road (permission wordsFinal): a stop at the end of every part from
@@ -33,14 +34,25 @@ export const MINE_HREF = "/learn/word-lists/mine";
 /** Ten more words, for a learner who wants them. */
 export const EXTRA_HREF = "/learn/word-lists/recall";
 
-/** A result is kept among the learner's answers (word_attempts), under this name in place of a word. */
+/**
+ * A result is kept among the learner's answers (word_attempts), under this name in place of a word: by its
+ * stage's and part's home, so it stays with its words when they move on the road (road-order.ts).
+ */
 export const resultId = (check: RoadCheck, { right, of }: CheckResult): string =>
-  `${checkKey(check)}:${right}/${of}`;
+  `${checkKey(
+    check.kind === "stop"
+      ? { kind: "stop", ...homeOf(check) }
+      : { kind: "exam", stage: homeStage(check.stage) },
+  )}:${right}/${of}`;
 
-const RESULT = /^(stop:\d{1,2}-[1-4]|exam:\d{1,2}):(\d{1,3})\/(\d{1,3})$/;
+const RESULT = /^(?:stop:(\d{1,2})-([1-4])|exam:(\d{1,2})):(\d{1,3})\/(\d{1,3})$/;
+/** `key`: of the place it stands at now. */
 export function readResultId(id: string): { key: string; result: CheckResult } | null {
   const match = RESULT.exec(id);
-  return match
-    ? { key: match[1]!, result: { right: Number(match[2]), of: Number(match[3]) } }
-    : null;
+  if (!match) return null;
+  const [, stop, part, exam, right, of] = match;
+  const check: RoadCheck = stop
+    ? { kind: "stop", ...placeOfHome({ stage: Number(stop), part: Number(part) }) }
+    : { kind: "exam", stage: placeOfStage(Number(exam)) };
+  return { key: checkKey(check), result: { right: Number(right), of: Number(of) } };
 }
