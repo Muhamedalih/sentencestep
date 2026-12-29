@@ -1,28 +1,21 @@
 import { cookies } from "next/headers";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CircleAlert, CircleCheck, Clock, SearchX } from "lucide-react";
-import type { ReactNode } from "react";
 
-import { PaymentStatusRefresh } from "@/components/billing/payment-status-refresh";
-import { ReportPaymentProblem } from "@/components/billing/report-payment-problem";
-import { PaymentConfirmedActions } from "@/components/billing/thirty-day-plan";
-import { Logo } from "@/components/layout/logo";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  AfterPaymentPage,
+  type AfterPaymentState,
+} from "@/components/billing/after-payment/after-payment-page";
 import { AFTER_PAYMENT_COOKIE, safeLessonPath } from "@/lib/billing/after-payment";
 import { BINANCE_PAY_PROVIDER } from "@/lib/billing/binance/constants";
 import { EGYPT_WALLET_PROVIDER } from "@/lib/billing/egypt-wallet/constants";
+import { readFirstPayment } from "@/lib/billing/payments/first-payment";
 import { verifyAndFulfill } from "@/lib/billing/payments/fulfillment";
 import type { FulfillmentOutcome } from "@/lib/billing/payments/fulfillment";
 import { getPaymentRuntime } from "@/lib/billing/payments/runtime";
 import type { PaymentRuntime } from "@/lib/billing/payments/runtime";
-import type { PaymentReportCategory } from "@/lib/billing/payment-report";
 import type { PaymentOrder } from "@/lib/billing/payments/types";
 import { getDictionary, fallbackDictionary } from "@/lib/i18n/dictionary";
-import { formatLongDate } from "@/lib/i18n/format-date";
 import { getLocale } from "@/lib/i18n/get-locale";
-import { isFirstPayment } from "@/lib/progress/thirty-day-plan";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
 
@@ -100,138 +93,39 @@ export default async function BillingReturnPage({
     redirect(`/billing/egypt/${encodeURIComponent(order.reference_id)}`);
   }
 
-  let content: {
-    icon: ReactNode;
-    heading: string;
-    body: string;
-    live?: boolean;
-    retry?: boolean;
-    /** What most likely went wrong in this state, so reporting it is one tap. */
-    reportAs: PaymentReportCategory | null;
-  };
+  return (
+    <AfterPaymentPage
+      state={await stateOf(outcome, order, runtime, user.id)}
+      locale={locale}
+      homeLabel={t.marketing.homeLinkAriaLabel}
+    />
+  );
+}
 
+async function stateOf(
+  outcome: FulfillmentOutcome,
+  order: PaymentOrder | null,
+  runtime: PaymentRuntime | null,
+  userId: string,
+): Promise<AfterPaymentState> {
   switch (outcome.outcome) {
     case "fulfilled":
-    case "already_fulfilled": {
-      const premiumUntil = outcome.premiumUntil ?? order?.premium_period_end ?? null;
-      content = {
-        icon: <CircleCheck className="size-6" aria-hidden="true" />,
-        heading: t.premium.paymentConfirmedHeading,
-        body: premiumUntil
-          ? t.premium.paymentConfirmedBody.replace("{date}", formatLongDate(premiumUntil, locale))
-          : t.premium.thanks,
-        reportAs: null,
+    case "already_fulfilled":
+      return {
+        kind: "paid",
+        first: runtime && order ? await readFirstPayment(runtime.store, userId, order) : null,
+        premiumUntil: outcome.premiumUntil ?? order?.premium_period_end ?? null,
+        // The lesson the learner was stopped at when they opened the upgrade page, if any (see
+        // startCheckout); the button goes there instead of to the dashboard.
+        backTo: safeLessonPath((await cookies()).get(AFTER_PAYMENT_COOKIE)?.value),
       };
-      break;
-    }
     case "pending":
-      content = {
-        icon: <Clock className="size-6" aria-hidden="true" />,
-        heading: t.premium.paymentPendingHeading,
-        body: t.premium.paymentPendingBody,
-        live: true,
-        reportAs: "paid_not_active",
-      };
-      break;
+      return { kind: "pending" };
     case "closed":
-      content = {
-        icon: <CircleAlert className="size-6" aria-hidden="true" />,
-        heading: t.premium.paymentNotCompletedHeading,
-        body: t.premium.paymentNotCompletedBody,
-        retry: true,
-        reportAs: "payment_failed",
-      };
-      break;
+      return { kind: "failed" };
     case "needs_review":
-      content = {
-        icon: <CircleAlert className="size-6" aria-hidden="true" />,
-        heading: t.premium.paymentReviewHeading,
-        body: t.premium.paymentReviewBody,
-        reportAs: "paid_not_active",
-      };
-      break;
+      return { kind: "review" };
     default:
-      content = {
-        icon: <SearchX className="size-6" aria-hidden="true" />,
-        heading: t.premium.paymentNotFound,
-        body: "",
-        retry: true,
-        reportAs: null,
-      };
+      return { kind: "missing" };
   }
-
-  const confirmed = outcome.outcome === "fulfilled" || outcome.outcome === "already_fulfilled";
-  // The lesson the learner was stopped at when they opened the upgrade page, if
-  // any (see startCheckout); the button goes there instead of to the dashboard.
-  const afterPaymentPath = safeLessonPath((await cookies()).get(AFTER_PAYMENT_COOKIE)?.value);
-  // "Your first 30 days" is for a first payment only; anything unreadable leaves the card out.
-  let firstPayment = false;
-  if (confirmed && runtime && order) {
-    try {
-      firstPayment = isFirstPayment(
-        await runtime.store.listRecentOrdersForUser(user.id, 20),
-        order.reference_id,
-      );
-    } catch (error) {
-      console.error(
-        "[payments] return page: could not tell whether this is a first payment",
-        error,
-      );
-    }
-  }
-
-  return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 py-16 sm:py-24">
-      <Link href="/learn" className="self-center" aria-label={t.marketing.homeLinkAriaLabel}>
-        <Logo />
-      </Link>
-
-      <Card className="mx-auto w-full max-w-lg">
-        <CardHeader className="items-center text-center">
-          <div
-            className={
-              confirmed
-                ? "bg-success/15 text-success flex size-12 items-center justify-center rounded-full"
-                : "bg-brand-muted text-primary flex size-12 items-center justify-center rounded-full"
-            }
-          >
-            {content.icon}
-          </div>
-          <CardTitle className="text-xl" role="status" aria-live="polite">
-            {content.heading}
-          </CardTitle>
-          {content.body && <CardDescription>{content.body}</CardDescription>}
-        </CardHeader>
-        <CardContent className="flex flex-wrap items-center justify-center gap-3">
-          {confirmed && (
-            <PaymentConfirmedActions
-              copy={t.premium}
-              common={t.common}
-              afterPaymentPath={afterPaymentPath}
-              showPlan={firstPayment}
-            />
-          )}
-          {content.retry && (
-            <Button asChild>
-              <Link href="/upgrade">{t.common.tryAgain}</Link>
-            </Button>
-          )}
-          {!confirmed && !content.retry && (
-            <Button asChild variant="outline">
-              <Link href="/learn">{t.premium.backToLearning}</Link>
-            </Button>
-          )}
-          {content.live && <PaymentStatusRefresh />}
-          {!confirmed && (
-            <div className="flex w-full justify-center pt-1">
-              <ReportPaymentProblem
-                defaultCategory={content.reportAs}
-                variant={content.live ? "link" : "button"}
-              />
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    </div>
-  );
 }

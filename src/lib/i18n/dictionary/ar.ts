@@ -550,25 +550,6 @@ export const ar: Dictionary = {
     checkoutSignIn: "سجّل الدخول أولًا.",
     checkoutTryAgain: "تعذّر بدء الدفع. يرجى المحاولة مرة أخرى بعد قليل.",
     checkoutTooManyAttempts: "محاولات كثيرة. يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.",
-    paymentConfirmedHeading: "تم تأكيد الدفع",
-    paymentConfirmedBody: "الخطة المميزة فعّالة حتى {date}. شكرًا لدعمك SentenceStep.",
-    paymentPendingHeading: "جارٍ تأكيد دفعتك…",
-    paymentPendingBody:
-      "يستغرق هذا عادةً بضع ثوانٍ وتتحدّث هذه الصفحة تلقائيًا. إذا طال الأمر فلا تدفع مرة أخرى — تُفعَّل الخطة المميزة تلقائيًا فور تأكيد الدفع.",
-    paymentNotCompletedHeading: "لم يكتمل الدفع",
-    paymentNotCompletedBody:
-      "لم تتم عملية الدفع هذه، لذلك لم تُفعَّل الخطة المميزة. يمكنك المحاولة مرة أخرى متى شئت.",
-    paymentReviewHeading: "نراجع دفعتك",
-    paymentReviewBody:
-      "تحتاج هذه الدفعة إلى مراجعة يدوية سريعة. ستُفعَّل الخطة المميزة فور تأكيدها — ولا حاجة للدفع مرة أخرى.",
-    paymentNotFound: "لم نعثر على هذه الدفعة.",
-    planHeading: "أول {days} يوماً",
-    planDaily: "كل يوم جلسة واحدة: نصّ تسمعه وقصة تكتبها وخمس كلمات",
-    planMinutes: "نحو {n} دقيقة",
-    planTotals: "بعد {days} جلسة: {passages} نصاً و{stories} قصة و{words} كلمة",
-    planSentences: "نحو {n} جملة تكتبها بيدك",
-    planNote: "هذا ما تتيحه الجلسات إن أنهيت واحدة كل يوم، وليس وعداً بمستوى معيّن.",
-    planStart: "ابدأ اليوم الأول",
   },
   lesson: {
     completeHeading: "اكتمل الدرس",

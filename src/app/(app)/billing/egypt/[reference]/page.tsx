@@ -1,14 +1,16 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CircleAlert, CircleCheck } from "lucide-react";
 import type { ReactNode } from "react";
 
+import {
+  AfterPaymentPage,
+  type AfterPaymentState,
+} from "@/components/billing/after-payment/after-payment-page";
 import { EgyptWalletInstructions } from "@/components/billing/egypt-wallet-instructions";
 import { PayPageV2 } from "@/components/billing/pay-page/pay-page-v2";
 import { PaymentStatusRefresh } from "@/components/billing/payment-status-refresh";
 import { ReportPaymentProblem } from "@/components/billing/report-payment-problem";
-import { PaymentConfirmedActions } from "@/components/billing/thirty-day-plan";
 import { BackButton } from "@/components/layout/back-button";
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
@@ -22,16 +24,15 @@ import {
 import { createEgyptWalletStore } from "@/lib/billing/egypt-wallet/store";
 import { egyptStrings } from "@/lib/billing/egypt-wallet/strings";
 import { signInPathForOrder } from "@/lib/billing/pay-page/order-view";
+import { readFirstPayment } from "@/lib/billing/payments/first-payment";
 import { verifyAndFulfill } from "@/lib/billing/payments/fulfillment";
 import type { FulfillmentOutcome } from "@/lib/billing/payments/fulfillment";
 import { getEgyptWalletRuntime } from "@/lib/billing/payments/runtime";
 import type { PaymentRuntime } from "@/lib/billing/payments/runtime";
 import type { PaymentOrder } from "@/lib/billing/payments/types";
 import { getDictionary, fallbackDictionary } from "@/lib/i18n/dictionary";
-import { formatLongDate } from "@/lib/i18n/format-date";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
-import { isFirstPayment } from "@/lib/progress/thirty-day-plan";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
 
@@ -120,7 +121,6 @@ export default async function EgyptWalletPage({
     }
   }
 
-  const afterPaymentPath = safeLessonPath((await cookies()).get(AFTER_PAYMENT_COOKIE)?.value);
   // Permission payPagesV2: the new order page (summary beside the steps), admins first.
   // Permission payPagesSimple (on top of it): one card with the steps only while waiting.
   const { payPagesV2, payPagesSimple } = (await getEffectiveFeatures()).rollouts;
@@ -152,101 +152,20 @@ export default async function EgyptWalletPage({
   }
   if (!order || outcome.outcome === "unknown_reference") redirect("/upgrade");
 
-  if (outcome.outcome === "fulfilled" || outcome.outcome === "already_fulfilled") {
-    const premiumUntil = outcome.premiumUntil ?? order.premium_period_end ?? null;
-    // "Your first 30 days" is for a first payment only; anything unreadable leaves the card out.
-    let firstPayment = false;
-    try {
-      firstPayment = isFirstPayment(
-        await runtime.store.listRecentOrdersForUser(user.id, 20),
-        order.reference_id,
-      );
-    } catch (error) {
-      console.error(
-        "[egypt-wallet] payment page: could not tell whether this is a first payment",
-        error,
-      );
-    }
-    if (payPagesV2)
-      return (
-        <PayPageV2
-          method={{ kind: "egypt", walletNumber, payerPhone, claimedPaid }}
-          order={order}
-          locale={locale}
-          email={user.email}
-          auto={autoActivate}
-          lateHours={latePaymentHours}
-          expired={false}
-          paid={{ premiumUntil, firstPayment, afterPaymentPath }}
-          t={t}
-        />
-      );
-    return shell(
-      <>
-        <CardHeader className="items-center text-center">
-          <div className="bg-success/15 text-success flex size-12 items-center justify-center rounded-full">
-            <CircleCheck className="size-6" aria-hidden="true" />
-          </div>
-          <CardTitle className="text-xl" role="status" aria-live="polite">
-            {t.premium.paymentConfirmedHeading}
-          </CardTitle>
-          <CardDescription>
-            {premiumUntil
-              ? t.premium.paymentConfirmedBody.replace(
-                  "{date}",
-                  formatLongDate(premiumUntil, locale),
-                )
-              : t.premium.thanks}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col items-center gap-5">
-          <PaymentConfirmedActions
-            copy={t.premium}
-            common={t.common}
-            afterPaymentPath={afterPaymentPath}
-            showPlan={firstPayment}
-          />
-        </CardContent>
-      </>,
-    );
-  }
-
-  if (outcome.outcome === "needs_review") {
-    return shell(
-      <>
-        <CardHeader className="items-center text-center">
-          <div className="bg-brand-muted text-primary flex size-12 items-center justify-center rounded-full">
-            <CircleAlert className="size-6" aria-hidden="true" />
-          </div>
-          <CardTitle className="text-xl">{t.premium.paymentReviewHeading}</CardTitle>
-          <CardDescription>{t.premium.paymentReviewBody}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex justify-center">
-          <ReportPaymentProblem defaultCategory="paid_not_active" variant="button" />
-        </CardContent>
-      </>,
-    );
-  }
-
+  const after = (state: AfterPaymentState) => (
+    <AfterPaymentPage state={state} locale={locale} homeLabel={t.marketing.homeLinkAriaLabel} />
+  );
+  if (outcome.outcome === "fulfilled" || outcome.outcome === "already_fulfilled")
+    return after({
+      kind: "paid",
+      first: await readFirstPayment(runtime.store, user.id, order),
+      premiumUntil: outcome.premiumUntil ?? order.premium_period_end ?? null,
+      backTo: safeLessonPath((await cookies()).get(AFTER_PAYMENT_COOKIE)?.value),
+    });
+  if (outcome.outcome === "needs_review") return after({ kind: "review" });
   // Closed for a reason other than running out of time: cancelled or failed.
-  if (outcome.outcome === "closed" && outcome.status !== "expired") {
-    return shell(
-      <>
-        <CardHeader className="items-center text-center">
-          <div className="bg-brand-muted text-primary flex size-12 items-center justify-center rounded-full">
-            <CircleAlert className="size-6" aria-hidden="true" />
-          </div>
-          <CardTitle className="text-xl">{t.premium.paymentNotCompletedHeading}</CardTitle>
-          <CardDescription>{t.premium.paymentNotCompletedBody}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex justify-center">
-          <Button asChild>
-            <Link href="/upgrade">{t.common.tryAgain}</Link>
-          </Button>
-        </CardContent>
-      </>,
-    );
-  }
+  if (outcome.outcome === "closed" && outcome.status !== "expired")
+    return after({ kind: "failed" });
 
   // Still waiting for the transfer: inside the order's hour, or past it (a late transfer from the saved number still counts).
   const expired =
@@ -263,9 +182,7 @@ export default async function EgyptWalletPage({
         auto={autoActivate}
         lateHours={latePaymentHours}
         expired={expired}
-        paid={null}
         simple={payPagesSimple}
-        t={t}
       />
     );
 

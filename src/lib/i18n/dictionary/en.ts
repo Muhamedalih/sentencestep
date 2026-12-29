@@ -573,26 +573,6 @@ export const en: Dictionary = {
     checkoutSignIn: "Sign in first.",
     checkoutTryAgain: "We couldn't start checkout. Please try again in a moment.",
     checkoutTooManyAttempts: "Too many attempts. Please wait a little and try again.",
-    paymentConfirmedHeading: "Payment confirmed",
-    paymentConfirmedBody: "Premium is active until {date}. Thank you for supporting SentenceStep.",
-    paymentPendingHeading: "Confirming your payment…",
-    paymentPendingBody:
-      "This usually takes a few seconds and this page updates by itself. If it takes longer, don't pay again — your Premium activates automatically as soon as the payment is confirmed.",
-    paymentNotCompletedHeading: "Payment not completed",
-    paymentNotCompletedBody:
-      "This payment didn't go through, so Premium wasn't activated. You can try again whenever you like.",
-    paymentReviewHeading: "We're reviewing your payment",
-    paymentReviewBody:
-      "This payment needs a quick manual check. Premium will be activated as soon as it's confirmed — there's no need to pay again.",
-    paymentNotFound: "We couldn't find that payment.",
-    planHeading: "Your first {days} days",
-    planDaily: "One session a day: a passage to listen to, a story to write and five words",
-    planMinutes: "About {n} minutes",
-    planTotals: "After {days} sessions: {passages} passages, {stories} stories and {words} words",
-    planSentences: "About {n} sentences written by you",
-    planNote:
-      "This is what the sessions make available if you finish one a day. It is not a promise of any level.",
-    planStart: "Start day one",
   },
   lesson: {
     completeHeading: "Lesson complete",

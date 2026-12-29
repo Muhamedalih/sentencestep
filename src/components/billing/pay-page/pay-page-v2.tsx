@@ -1,8 +1,6 @@
 import { headers } from "next/headers";
 
-import { ClarityPaymentDone } from "@/components/app/clarity-moments";
 import { PaymentStatusRefresh } from "@/components/billing/payment-status-refresh";
-import { ThirtyDayPlan } from "@/components/billing/thirty-day-plan";
 import { getAccessState } from "@/lib/billing/access";
 import {
   formatUsd,
@@ -21,7 +19,6 @@ import {
   paySummaryStrings,
 } from "@/lib/billing/pay-page/strings";
 import type { PaymentOrder } from "@/lib/billing/payments/types";
-import type { Dictionary } from "@/lib/i18n/dictionary";
 import { formatCount } from "@/lib/i18n/format-count";
 import { formatLongDate } from "@/lib/i18n/format-date";
 import type { SupportLocale } from "@/lib/i18n/locales";
@@ -33,7 +30,6 @@ import { EgyptPayCard } from "./egypt-pay-card";
 import { OrderSummary, OrderSummaryCompact, PayPageFrame, TrustCard } from "./order-summary";
 import type { OrderSummaryProps } from "./order-summary";
 import { PayBackLink, PayHelpButton, PayHelpLine } from "./pay-bits";
-import { PaySuccessCard } from "./pay-success-card";
 import { SimpleBinanceCard, SimpleEgyptCard } from "./simple-pay-card";
 import { orderDaysSplit } from "@/lib/billing/wallet-gift";
 
@@ -59,7 +55,7 @@ type Method =
  * The new Binance Pay and Vodafone Cash order pages (permission payPagesV2, the approved mock-up
  * reports/payment-trust-proposal-2026-12-17.html): an order summary like a receipt beside the steps
  * on a laptop, one column on a phone. The page under it decides the order's state exactly as before
- * (verifyAndFulfill); this only draws the waiting and the paid states. Everything shown is read from
+ * (verifyAndFulfill) and draws a paid one itself (after-payment); this is the wait. Everything shown is read from
  * the order, the payment method's settings and the account; nothing here can change an order.
  */
 export async function PayPageV2({
@@ -70,9 +66,7 @@ export async function PayPageV2({
   auto,
   lateHours,
   expired,
-  paid,
   simple = false,
-  t,
 }: {
   method: Method;
   order: PaymentOrder;
@@ -82,15 +76,8 @@ export async function PayPageV2({
   auto: boolean;
   lateHours: number;
   expired: boolean;
-  /** Set once the order is fulfilled. */
-  paid: {
-    premiumUntil: string | null;
-    firstPayment: boolean;
-    afterPaymentPath: string | null;
-  } | null;
-  /** Permission payPagesSimple: one card with the steps only while waiting (the paid page is the same). */
+  /** Permission payPagesSimple: one card with the steps only. */
   simple?: boolean;
-  t: Dictionary;
 }) {
   const s = paySummaryStrings(locale);
   const dir = locale === "ar" ? "rtl" : "ltr";
@@ -100,14 +87,14 @@ export async function PayPageV2({
 
   const [proof, access, requestHeaders] = await Promise.all([
     getCombinedRatingsProof(),
-    paid ? null : getAccessState().catch(() => null),
+    getAccessState().catch(() => null),
     headers(),
   ]);
 
-  const endIso = paid
-    ? paid.premiumUntil
-    : premiumEndIfPaidNow(access?.isPremium ? access.expiresAt : null, order.premium_days);
-  const endDate = endIso ? formatLongDate(endIso, locale) : null;
+  const endIso = premiumEndIfPaidNow(
+    access?.isPremium ? access.expiresAt : null,
+    order.premium_days,
+  );
   const orderNumber = isBinance ? method.orderCode : shortOrderNumber(order.reference_id);
   const amount = String(order.charge_amount);
   const unit = isBinance ? "USDT" : e.unit;
@@ -131,7 +118,7 @@ export async function PayPageV2({
     s,
     dir,
     days: order.premium_days,
-    endDate: endDate ?? "",
+    endDate: endIso ? formatLongDate(endIso, locale) : "",
     email: maskEmail(email),
     orderNumber,
     amount,
@@ -142,7 +129,6 @@ export async function PayPageV2({
     proof: proof
       ? { average: proof.average.toFixed(1), count: formatCount(proof.count, locale) }
       : null,
-    paid: paid !== null,
   };
 
   const reportContext = isBinance ? "binance" : "default";
@@ -150,39 +136,6 @@ export async function PayPageV2({
     back: <PayBackLink label={s.back} />,
     help: <PayHelpButton label={s.help} context={reportContext} />,
   };
-
-  if (paid) {
-    return (
-      <>
-        <ClarityPaymentDone />
-        <PayPageFrame
-          header={header}
-          summary={<OrderSummary {...summary} />}
-          compact={<OrderSummaryCompact {...summary} />}
-          card={
-            <PaySuccessCard
-              s={s}
-              dir={dir}
-              locale={locale}
-              endDate={endDate}
-              email={maskEmail(email)}
-              orderNumber={orderNumber}
-              arrivedTemplate={isBinance ? b.timelineArrived : e.timelineArrived}
-              arrivedValue={isBinance ? `${amount} USDT` : amount}
-              createdAt={order.created_at}
-              paidAt={order.paid_at}
-              fulfilledAt={order.fulfilled_at}
-              continueHref={paid.afterPaymentPath ?? "/learn"}
-              continueLabel={s.continueLearning}
-              plan={paid.firstPayment ? <ThirtyDayPlan copy={t.premium} /> : null}
-            />
-          }
-          trustCard={null}
-          helpLine={null}
-        />
-      </>
-    );
-  }
 
   const qrSymbol = encodeQr(orderPageQrUrl(getSiteUrl(), method.kind, order.reference_id));
   const qr = qrSymbol ? { path: qrPath(qrSymbol), size: qrSymbol.size } : null;
