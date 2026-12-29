@@ -1,5 +1,6 @@
 import { STOP_SENTENCES } from "@/data/word-lists/stop-sentences";
 import { CORE_WORDS } from "@/lib/core-1000/model";
+import { homeOf } from "@/lib/core-1000/road-order";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import type { OldWord } from "@/lib/words-final/pick";
 import type { RoadCheck } from "@/lib/words-final/places";
@@ -62,7 +63,9 @@ export function stopSentence(
   words: readonly OldWord[],
   locale: SupportLocale | null,
 ): StopSentence | null {
-  const row = check.kind === "stop" ? STOP_SENTENCES[`${check.stage}-${check.part}`] : undefined;
+  if (check.kind !== "stop") return null;
+  const home = homeOf(check);
+  const row = STOP_SENTENCES[`${home.stage}-${home.part}`];
   if (!row || !locale) return null;
   const learned = new Set(words.flatMap((one) => (one.road ? [one.word] : [])));
   const marked = markedPieces(row[0]).map(({ text, base }) => {

@@ -13,10 +13,12 @@ import {
   coreStage,
   coverageAfterStage,
   coverageOf,
+  homeGroupId,
   knownCoreWords,
   parseCoreGroupId,
   stageSets,
   twinTopicId,
+  withStagePlace,
 } from "./model";
 import { CORE_FEMALE_VOICE_ID, CORE_MALE_VOICE_ID, stepVoiceFor } from "../voice/german-voice-pair";
 
@@ -37,13 +39,17 @@ test("3,000 distinct words: 30 stages of 4 parts of 5 sets of 5", () => {
 
 test("the full rows and the map list the same words in the same order", () => {
   assert.deepEqual(CORE_ALL_STAGES.slice(0, 10), CORE_STAGES);
-  const full = CORE_ALL_STAGES.flatMap((stage) =>
-    stage.parts.flatMap((part) => part.words.map((row) => row[0])),
-  );
-  assert.deepEqual(
-    full,
-    CORE_WORDS.map((word) => word.word),
-  );
+  for (const stage of CORE_ALL_STAGES)
+    for (const part of stage.parts) {
+      const place = parseCoreGroupId(homeGroupId({ stage: stage.n, part: part.n }))!;
+      assert.deepEqual(
+        part.words.map((row) => row[0]),
+        CORE[place.stage - 1]!.parts[place.part - 1]!.sets.flatMap((set) =>
+          set.words.map((word) => word.word),
+        ),
+        `home ${stage.n}-${part.n}`,
+      );
+    }
   for (const stage of CORE_ALL_STAGES)
     for (const part of stage.parts)
       for (const [word, sentence] of part.words)
@@ -64,9 +70,15 @@ test("a part's Arabic meanings are all different (they are the meaning step's ch
 test("ids", () => {
   assert.equal(coreGroupId(2, 3), "core-02-3");
   assert.deepEqual(parseCoreGroupId("core-10-4"), { stage: 10, part: 4 });
-  assert.deepEqual(parseCoreGroupId("core-30-4"), { stage: 30, part: 4 });
+  // A topic keeps the name it was written with; the road says where it stands (road-order.ts).
+  assert.equal(coreGroupId(17, 1), "core-23-1");
+  assert.deepEqual(parseCoreGroupId("core-23-1"), { stage: 17, part: 1 });
+  assert.deepEqual(parseCoreGroupId("core-17-1"), { stage: 24, part: 1 });
+  assert.deepEqual(parseCoreGroupId("core-09-1"), { stage: 9, part: 4 });
   assert.equal(parseCoreGroupId("core-31-1"), null);
   assert.equal(parseCoreGroupId("family"), null);
+  assert.equal(withStagePlace("core-23-1", "The Core, stage 23: Home"), "The Core, stage 17: Home");
+  assert.equal(withStagePlace("family", "The 7 people at home"), "The 7 people at home");
   assert.equal(twinTopicId("everyday-actions-go", "go"), "everyday-actions");
 });
 

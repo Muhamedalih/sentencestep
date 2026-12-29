@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { deskPlan } from "@/lib/core-1000/desk-day";
 import { LONG_ROAD, SHORT_ROAD } from "@/lib/core-1000/model";
 import type { RoadPlace } from "@/lib/core-1000/one-road";
+import { homeOf, placeOfHome } from "@/lib/core-1000/road-order";
 import { followRow, type ReviewRow } from "@/lib/word-bank/fsrs";
 import { addDaysISO } from "@/lib/word-mastery/schedule";
 import { STOP_SENTENCES } from "@/data/word-lists/stop-sentences";
@@ -124,6 +125,17 @@ test("a stop ends every part from the second on, and an exam ends the stage", ()
     result: { right: 9, of: 10 },
   });
   assert.equal(readResultId("core-stop"), null);
+  // Kept by its home (road-order.ts): a result written before the road was put in order stays with its words.
+  const moved = { kind: "stop", stage: 17, part: 1 } as const;
+  assert.equal(resultId(moved, { right: 4, of: 10 }), "stop:23-1:4/10");
+  assert.equal(readResultId("stop:17-1:2/10")!.key, "stop:24-1");
+  assert.equal(readResultId("exam:17:15/20")!.key, "exam:24");
+  for (const stage of LONG_ROAD.stages)
+    for (const { n } of stage.parts) {
+      const check = checkAfter(stage, n);
+      if (check)
+        assert.equal(readResultId(resultId(check, { right: 1, of: 2 }))!.key, checkKey(check));
+    }
   assert.equal(checkHref({ kind: "exam", stage: 2 }), "/learn/word-lists/stage-exam?stage=2");
 });
 
@@ -466,6 +478,12 @@ const FORMS: Record<string, string> = {
   study: "study",
   won: "win",
   wants: "want",
+  wrote: "write",
+  met: "meet",
+  signed: "sign",
+  changed: "change",
+  mistakes: "mistake",
+  needs: "need",
 };
 
 test("every stop has its sentence, made of words the road taught by then, in all languages", () => {
@@ -476,10 +494,14 @@ test("every stop has its sentence, made of words the road taught by then, in all
       return check?.kind === "stop" ? [check] : [];
     }),
   );
-  assert.equal(Object.keys(STOP_SENTENCES).length, stops.length);
+  const homes = stops.map((check) => {
+    const home = homeOf(check);
+    return `${home.stage}-${home.part}`;
+  });
+  assert.deepEqual(Object.keys(STOP_SENTENCES).sort(), [...homes].sort());
   const wrong: string[] = [];
-  for (const check of stops) {
-    const key = `${check.stage}-${check.part}`;
+  for (const [index, check] of stops.entries()) {
+    const key = homes[index]!;
     const [en, ...meanings] = STOP_SENTENCES[key]!;
     const until = (check.stage - 1) * 100 + check.part * 25;
     let marked = 0;
@@ -511,7 +533,8 @@ test("every sentence is drawn word by word, with its marks beside the word they 
   const everything = old(core.map((word) => row(word, 4)));
   for (const [key, [text]] of Object.entries(STOP_SENTENCES)) {
     const [stage, part] = key.split("-").map(Number) as [number, number];
-    const whole = stopSentence({ kind: "stop", stage, part }, everything, "ar")!;
+    const place = placeOfHome({ stage, part });
+    const whole = stopSentence({ kind: "stop", ...place }, everything, "ar")!;
     assert.equal(
       whole.pieces.map((one) => one.before + one.text + one.after).join(" "),
       markedPieces(text)

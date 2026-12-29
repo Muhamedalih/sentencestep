@@ -1,7 +1,10 @@
+import { homeStage } from "@/lib/core-1000/road-order";
+
 /**
  * Words of a stage whose meanings could each pass for the other's ("state" is ولاية, and حالة too, the
  * meaning kept for "case"). In a check, one is never offered as a wrong meaning of another in its group:
- * a learner who picked it would be marked wrong while right. Written by hand over every word of the road.
+ * a learner who picked it would be marked wrong while right. Written by hand over every word of the road, under
+ * each stage's home (road-order.ts).
  */
 export const CONFUSABLE: Readonly<Record<number, readonly string[]>> = {
   1: [
@@ -1006,10 +1009,10 @@ const groups = new Map(
   ]),
 );
 
-/** The words of a stage never offered as a wrong meaning of `word` (itself included when it has any). */
+/** The words of a stage never offered as a wrong meaning of `word` (itself included when it has any). `stage`: its place. */
 export function confusableWith(word: string, stage: number): ReadonlySet<string> {
   const out = new Set<string>();
-  for (const group of groups.get(stage) ?? [])
+  for (const group of groups.get(homeStage(stage)) ?? [])
     if (group.has(word)) for (const one of group) out.add(one);
   return out;
 }

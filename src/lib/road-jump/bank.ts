@@ -1,3 +1,5 @@
+import { homeStage } from "@/lib/core-1000/road-order";
+
 import { JUMP_BANK_NEXT } from "./bank-next";
 
 /**
@@ -25,7 +27,7 @@ export interface JumpStageBank {
   write: readonly JumpWriteRow[];
 }
 
-/** Index 0 is stage 1. Stages 11 to 30 are in bank-next.ts. */
+/** By a stage's home (road-order.ts), index 0 stage 1. Stages 11 to 30 are in bank-next.ts. */
 export const JUMP_BANK: readonly JumpStageBank[] = [
   {
     grammar: [
@@ -1006,3 +1008,6 @@ export const JUMP_BANK: readonly JumpStageBank[] = [
   },
   ...JUMP_BANK_NEXT,
 ];
+
+/** The questions of the stage that stands at this place on the road. */
+export const bankAt = (stage: number): JumpStageBank => JUMP_BANK[homeStage(stage) - 1]!;

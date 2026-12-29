@@ -1,5 +1,11 @@
 import { CORE_NEXT_ARABIC } from "@/data/word-lists/core-next-arabic";
-import { CORE, LONG_ROAD, SHORT_ROAD, type CoreWord } from "@/lib/core-1000/model";
+import { CORE_NEXT_MAP } from "@/data/word-lists/core-next-map";
+import { CORE, coreWordId, type CoreWord } from "@/lib/core-1000/model";
+
+/** The words in the order they were written, which the Arabic follows (the road has another: road-order.ts). */
+const WRITTEN = CORE_NEXT_MAP.flatMap((stage) =>
+  stage.parts.flatMap((part) => part.words.map(([word]) => coreWordId(word))),
+);
 
 /**
  * Word id -> Arabic meaning for the words of stages 11 to 30. In a file of its own so that a page reads it
@@ -7,7 +13,7 @@ import { CORE, LONG_ROAD, SHORT_ROAD, type CoreWord } from "@/lib/core-1000/mode
  */
 export const NEXT_MEANINGS: Readonly<Record<string, string>> = Object.fromEntries(
   CORE_NEXT_ARABIC.flatMap((line) => line.split("|")).map((meaning, index) => [
-    LONG_ROAD.words[SHORT_ROAD.words.length + index]!.id,
+    WRITTEN[index]!,
     meaning,
   ]),
 );

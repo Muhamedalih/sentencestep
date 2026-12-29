@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { CORE_WORDS } from "@/lib/core-1000/model";
+import { CORE_WORDS, parseCoreGroupId } from "@/lib/core-1000/model";
 import { pictureChoices, saysItself } from "@/lib/word-acts/picture-choices";
 import type { LadderWord } from "@/lib/word-ladder/types";
 
@@ -21,10 +21,10 @@ test("every file of pictures is on the list, and every part on the list has its 
 
 for (const [topic, load] of Object.entries(PICTURE_PARTS)) {
   test(`${topic}: one whole picture for each of its words`, async () => {
-    const [, stage, part] = topic.split("-").map(Number);
-    const words = CORE_WORDS.filter((one) => one.stage === stage && one.part === part).map(
-      (one) => one.word,
-    );
+    const place = parseCoreGroupId(topic)!;
+    const words = CORE_WORDS.filter(
+      (one) => one.stage === place.stage && one.part === place.part,
+    ).map((one) => one.word);
     const { PICS } = await load();
     assert.deepEqual(Object.keys(PICS).sort(), [...words].sort());
     const clash: string[] = [];

@@ -26,7 +26,7 @@ import { createClient } from "@supabase/supabase-js";
 import { CORE_ALL_STAGES } from "../src/data/word-lists/core-next";
 import {
   CORE_FREE_STAGES,
-  coreGroupId,
+  homeGroupId,
   coreWordId,
   LONG_ROAD,
   SHORT_ROAD,
@@ -106,7 +106,7 @@ const levelOf = (stage: number) =>
 
 async function main() {
   const groups = CORE_ALL_STAGES.flatMap((stage) =>
-    stage.parts.map((part) => ({ stage, part, id: coreGroupId(stage.n, part.n) })),
+    stage.parts.map((part) => ({ stage, part, id: homeGroupId({ stage: stage.n, part: part.n }) })),
   )
     .map((group, index) => ({
       ...group,

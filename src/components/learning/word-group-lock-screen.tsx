@@ -5,6 +5,7 @@ import { getGateLean } from "@/lib/billing/gate-lean-queries";
 import { getGatePay } from "@/lib/billing/gate-pay";
 import { getGateProgress } from "@/lib/billing/gate-progress";
 import { getLockOffer } from "@/lib/billing/lock-offer";
+import { withStagePlace } from "@/lib/core-1000/model";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { getGateFigures } from "@/lib/stats/gate-figures";
 import type { WordGroup } from "@/types/word-lists";
@@ -47,8 +48,8 @@ export async function WordGroupLockScreen({
       returnPath={returnPath}
       title={group.title}
       supportTitle={group.supportTitle}
-      description={group.description}
-      supportDescription={group.supportDescription}
+      description={withStagePlace(group.id, group.description)}
+      supportDescription={withStagePlace(group.id, group.supportDescription)}
       fromPrice={fromPrice}
       pay={pay}
       progress={progress}

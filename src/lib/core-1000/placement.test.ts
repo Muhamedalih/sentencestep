@@ -15,6 +15,7 @@ import {
   stageCheckQuestions,
   type PlacementAnswer,
 } from "./placement";
+import { placeOfStage } from "./road-order";
 
 /** Runs the check for a learner who knows every word up to stage `knows`; `slip`: the question missed anyway. */
 function run(knows: number, slip = -1, avoid?: ReadonlySet<string>): PlacementAnswer[] {
@@ -62,7 +63,7 @@ test("wrong meanings picked lower the trust in the right ones", () => {
 
 test("every word asked is a real one with one plain meaning, its meaning among three choices", () => {
   for (const [stage, line] of Object.entries(MANY_MEANINGS)) {
-    const words = CORE[Number(stage) - 1]!.words;
+    const words = CORE[placeOfStage(Number(stage)) - 1]!.words;
     for (const word of line.split(" "))
       assert.ok(
         words.some((one) => one.word === word),
@@ -124,7 +125,7 @@ test("wrong meanings are the same kind of word; a stage check has 10 words", () 
 
 test("a meaning that could pass for the right one is never offered as a wrong one", () => {
   for (const [stage, lines] of Object.entries(CONFUSABLE)) {
-    const words = new Set(CORE[Number(stage) - 1]!.words.map((word) => word.word));
+    const words = new Set(CORE[placeOfStage(Number(stage)) - 1]!.words.map((word) => word.word));
     for (const word of lines.join(" ").split(" ")) assert.ok(words.has(word), `${stage}: ${word}`);
   }
   CORE.forEach((one, index) => {
