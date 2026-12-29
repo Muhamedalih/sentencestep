@@ -22,7 +22,6 @@ export interface PaySummaryStrings {
   account: string;
   orderNumber: string;
   total: string;
-  paid: string;
   details: string;
   oncePhone: string;
   /** {average} {count} */
@@ -36,15 +35,6 @@ export interface PaySummaryStrings {
   openUntil: string;
   lateTitle: string;
   newOrder: string;
-  successTitle: string;
-  /** {date} */
-  successUntil: string;
-  /** {email} */
-  successMailed: string;
-  /** {order} */
-  timelineCreated: string;
-  timelineActivated: string;
-  continueLearning: string;
   trustMail: string;
   trustLate: string;
 }
@@ -82,8 +72,6 @@ export interface BinancePageStrings {
   trustNoSecrets: string;
   qrTitle: string;
   qrBody: string;
-  /** {amount} */
-  timelineArrived: string;
 }
 
 export interface EgyptPageStrings {
@@ -127,8 +115,6 @@ export interface EgyptPageStrings {
   trustActivatesManual: string;
   qrTitle: string;
   qrBody: string;
-  /** {amount} */
-  timelineArrived: string;
 }
 
 const summaryAr: PaySummaryStrings = {
@@ -141,7 +127,6 @@ const summaryAr: PaySummaryStrings = {
   account: "يُفعَّل على حساب",
   orderNumber: "رقم الطلب",
   total: "المجموع",
-  paid: "مدفوع",
   details: "التفاصيل",
   oncePhone: "دفعة واحدة · بلا تجديد تلقائي",
   proof: "{average} من 5 · أكثر من {count} تقييم",
@@ -152,12 +137,6 @@ const summaryAr: PaySummaryStrings = {
   openUntil: "الطلب مفتوح حتى {time}",
   lateTitle: "انتهت ساعة الطلب، ولم يضِع شيء",
   newOrder: "ابدأ طلباً جديداً",
-  successTitle: "تمّ الدفع، وتفعّل Premium",
-  successUntil: "حتى {date}",
-  successMailed: "أرسلنا الإيصال إلى {email}",
-  timelineCreated: "أنشأنا طلبك {order}",
-  timelineActivated: "تفعّل Premium على حسابك",
-  continueLearning: "تابع التعلّم",
   trustMail: "يصلك إيصال على بريدك فور التفعيل.",
   trustLate: "إذا تأخر التفعيل نراجعه فوراً، فلا تحوّل مرة ثانية.",
 };
@@ -172,7 +151,6 @@ const summaryEn: PaySummaryStrings = {
   account: "Activates on",
   orderNumber: "Order number",
   total: "Total",
-  paid: "Paid",
   details: "Details",
   oncePhone: "One payment · no automatic renewal",
   proof: "{average} out of 5 · over {count} ratings",
@@ -183,12 +161,6 @@ const summaryEn: PaySummaryStrings = {
   openUntil: "The order is open until {time}",
   lateTitle: "The order's hour is over, and nothing is lost",
   newOrder: "Start a new order",
-  successTitle: "Paid, and Premium is on",
-  successUntil: "Until {date}",
-  successMailed: "We sent the receipt to {email}",
-  timelineCreated: "We created your order {order}",
-  timelineActivated: "Premium turned on for your account",
-  continueLearning: "Continue learning",
   trustMail: "A receipt reaches your email as soon as it is on.",
   trustLate: "If it takes longer, we check it at once, so don't send a second time.",
 };
@@ -203,7 +175,6 @@ const summaryEs: PaySummaryStrings = {
   account: "Se activa en",
   orderNumber: "Número de pedido",
   total: "Total",
-  paid: "Pagado",
   details: "Detalles",
   oncePhone: "Un solo pago · sin renovación automática",
   proof: "{average} de 5 · más de {count} valoraciones",
@@ -215,12 +186,6 @@ const summaryEs: PaySummaryStrings = {
   openUntil: "El pedido está abierto hasta las {time}",
   lateTitle: "Terminó la hora del pedido, y no se ha perdido nada",
   newOrder: "Empezar un pedido nuevo",
-  successTitle: "Pagado, y Premium está activo",
-  successUntil: "Hasta el {date}",
-  successMailed: "Enviamos el recibo a {email}",
-  timelineCreated: "Creamos tu pedido {order}",
-  timelineActivated: "Premium se activó en tu cuenta",
-  continueLearning: "Seguir aprendiendo",
   trustMail: "Te llega un recibo al correo en cuanto se activa.",
   trustLate: "Si tarda, lo revisamos al instante, así que no envíes el pago otra vez.",
 };
@@ -235,7 +200,6 @@ const summaryTr: PaySummaryStrings = {
   account: "Etkinleşeceği hesap",
   orderNumber: "Sipariş numarası",
   total: "Toplam",
-  paid: "Ödendi",
   details: "Ayrıntılar",
   oncePhone: "Tek ödeme · otomatik yenileme yok",
   proof: "5 üzerinden {average} · {count}+ değerlendirme",
@@ -246,12 +210,6 @@ const summaryTr: PaySummaryStrings = {
   openUntil: "Sipariş {time} saatine kadar açık",
   lateTitle: "Siparişin süresi doldu, ama hiçbir şey kaybolmadı",
   newOrder: "Yeni sipariş başlat",
-  successTitle: "Ödendi, Premium açık",
-  successUntil: "{date} tarihine kadar",
-  successMailed: "Makbuzu {email} adresine gönderdik",
-  timelineCreated: "Siparişinizi oluşturduk: {order}",
-  timelineActivated: "Premium hesabınızda açıldı",
-  continueLearning: "Öğrenmeye devam et",
   trustMail: "Açılır açılmaz e-postanıza bir makbuz gelir.",
   trustLate: "Gecikirse hemen kontrol ederiz; ikinci kez göndermeyin.",
 };
@@ -286,7 +244,6 @@ const binanceAr: BinancePageStrings = {
   trustNoSecrets: "لا نطلب كلمة سر ولا رمز PIN ولا بيانات بطاقة. أنت تحوّل من تطبيقك.",
   qrTitle: "تدفع من هاتفك؟",
   qrBody: "امسح الرمز بكاميرا الهاتف لتفتح هذه الصفحة هناك وتنسخ منها مباشرة.",
-  timelineArrived: "وصل تحويلك {amount}",
 };
 
 const binanceEn: BinancePageStrings = {
@@ -323,7 +280,6 @@ const binanceEn: BinancePageStrings = {
   qrTitle: "Paying from your phone?",
   qrBody:
     "Scan the code with your phone's camera to open this page there and copy from it directly.",
-  timelineArrived: "Your transfer of {amount} arrived",
 };
 
 const binanceEs: BinancePageStrings = {
@@ -361,7 +317,6 @@ const binanceEs: BinancePageStrings = {
   qrTitle: "¿Pagas desde el móvil?",
   qrBody:
     "Escanea el código con la cámara del móvil para abrir esta página allí y copiar directamente.",
-  timelineArrived: "Llegó tu transferencia de {amount}",
 };
 
 const binanceTr: BinancePageStrings = {
@@ -398,7 +353,6 @@ const binanceTr: BinancePageStrings = {
     "Asla şifre, PIN veya kart bilgisi istemeyiz. Kendi uygulamanızdan gönderirsiniz.",
   qrTitle: "Telefondan mı ödüyorsunuz?",
   qrBody: "Bu sayfayı telefonda açıp oradan kopyalamak için kodu kamerayla tarayın.",
-  timelineArrived: "{amount} transferiniz geldi",
 };
 
 const egyptAr: EgyptPageStrings = {
@@ -439,7 +393,6 @@ const egyptAr: EgyptPageStrings = {
   trustActivatesManual: "نراجع حوالتك ونفعّل Premium بأسرع وقت.",
   qrTitle: "الأسهل من الهاتف",
   qrBody: "امسح الرمز لتفتح هذه الصفحة على هاتفك، وفيها زر يطلب الكود لك.",
-  timelineArrived: "وصلت حوالتك {amount} جنيه",
 };
 
 const egyptEn: EgyptPageStrings = {
@@ -483,7 +436,6 @@ const egyptEn: EgyptPageStrings = {
   qrTitle: "Easiest from your phone",
   qrBody:
     "Scan the code to open this page on your phone, with a button that dials the code for you.",
-  timelineArrived: "Your transfer of {amount} EGP arrived",
 };
 
 export function paySummaryStrings(locale: SupportLocale | null | undefined): PaySummaryStrings {

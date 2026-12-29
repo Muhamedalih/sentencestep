@@ -1,0 +1,582 @@
+/*
+ * The page after paying (the approved drawing of 2026-12-30). A phone: the stage fills what the panel
+ * leaves. From 768px: one card, the stage beside the panel. Every moving part rests in its last state and
+ * its animation only holds the first one back, so without motion (or without scripts) the page is right.
+ */
+.page {
+  --ap-bg: #f4f5f8;
+  --ap-panel: #fff;
+  --ap-ink: #17191e;
+  --ap-sub: #4c525d;
+  --ap-day: #cdd1dc;
+  --ap-btn: #1c2250;
+  --ap-btn-ink: #fff;
+  --ap-quiet: #e8e9ed;
+  --ap-focus: #3f4bb0;
+  /* the stairs, as shares of the room they fill: the first step, how much each one rises, and the gap */
+  --base: 38%;
+  --rise: calc(62% / (var(--n) - 1));
+  --gap: 5px;
+  --spark-w: 40px;
+  /* «شرارة» sets off, one step every beat, and a step opens as she lands on it */
+  --first: 0.5s;
+  --beat: 0.43s;
+  --land: 0.29s;
+  display: flex;
+  min-height: 100vh;
+  background: var(--ap-panel);
+  color: var(--ap-ink);
+  -webkit-font-smoothing: antialiased;
+}
+:global(.dark) .page {
+  --ap-bg: #0e0f11;
+  --ap-panel: #131417;
+  --ap-ink: #f1f2f5;
+  --ap-sub: #b1b6c0;
+  --ap-day: #393d48;
+  --ap-btn: #f3efe4;
+  --ap-btn-ink: #1b1a16;
+  --ap-quiet: #282a30;
+  --ap-focus: #98a4ff;
+}
+@supports (height: 1svh) {
+  .page {
+    min-height: 100svh;
+  }
+}
+.card {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+}
+.page a:focus-visible,
+.page button:focus-visible {
+  outline: 3px solid var(--ap-focus);
+  outline-offset: 3px;
+}
+
+/* ── the stage ── */
+.stage {
+  display: flex;
+  overflow: hidden;
+  flex: 1 0 auto;
+  flex-direction: column;
+  background: #232a5b;
+  color: #fff;
+}
+.logo {
+  --th-logo: #3e478c;
+  --th-logo-bars: #e3e7ff;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  margin: 18px 20px 0;
+  border-radius: 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  gap: 7px;
+}
+.page[dir="rtl"] .logo {
+  align-self: flex-end;
+}
+.logo svg {
+  width: 26px;
+  height: 26px;
+}
+.head {
+  padding: 14px 20px 0;
+}
+.head h1 {
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-wrap: balance;
+  white-space: pre-line;
+}
+.head p {
+  margin-top: 4px;
+  color: #cdd3f7;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.stairs {
+  position: relative;
+  min-height: 200px;
+  max-height: 350px;
+  flex: 1 0 200px;
+  margin: auto 14px 0;
+}
+/* the room «شرارة» needs over the last step */
+.head::after {
+  display: block;
+  height: calc(var(--spark-w) * 1.3 + 14px);
+  content: "";
+}
+.stairs ol {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gap);
+}
+.stairs li {
+  min-width: 0;
+  height: calc(var(--base) + var(--i) * var(--rise));
+  flex: 1;
+  padding-top: 13px;
+  border-radius: 13px 13px 0 0;
+  background: #f3efe4;
+  color: #1b1a16;
+  text-align: center;
+}
+.mark,
+.name {
+  display: grid;
+  justify-items: center;
+}
+.mark > *,
+.name > * {
+  grid-area: 1 / 1;
+}
+.mark {
+  height: 28px;
+  align-items: center;
+}
+.mark b {
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 28px;
+}
+.mark b svg {
+  width: 24px;
+  height: 28px;
+}
+.lock {
+  width: 21px;
+  height: 21px;
+  opacity: 0;
+}
+.name {
+  margin-top: 1px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.name small {
+  font-size: inherit;
+  white-space: nowrap;
+}
+.closed {
+  opacity: 0;
+}
+
+/* still shut: the payment is not confirmed */
+.page[data-motion="shut"] .stairs li,
+.page[data-motion="wait"] .stairs li {
+  background: #2f3770;
+  color: #aab2e6;
+}
+.page[data-motion="shut"] :is(.lock, .closed),
+.page[data-motion="wait"] :is(.lock, .closed) {
+  opacity: 1;
+}
+.page[data-motion="wait"] .stairs li {
+  animation: wait 2s ease-in-out calc(var(--i) * 0.22s) infinite;
+}
+@keyframes wait {
+  0%,
+  60%,
+  100% {
+    background: #2f3770;
+  }
+  25% {
+    background: #46509b;
+  }
+}
+
+/* confirmed: each step opens as she lands on it */
+.page[data-motion="climb"] .stairs li {
+  --opens: calc(var(--first) + var(--land) + var(--i) * var(--beat));
+  animation: open 0.35s ease var(--opens) backwards;
+}
+.page[data-motion="climb"] .stairs li b,
+.page[data-motion="climb"] .stairs li small:not(.closed) {
+  animation: appear 0.3s ease calc(var(--opens) + 0.08s) backwards;
+}
+.page[data-motion="climb"] :is(.lock, .closed) {
+  animation: leave 0.2s ease var(--opens) backwards;
+}
+@keyframes open {
+  from {
+    background: #2f3770;
+    color: #aab2e6;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes leave {
+  from {
+    opacity: 1;
+  }
+}
+
+/* ── «شرارة» ── */
+.spark {
+  position: absolute;
+  bottom: calc(var(--base) + var(--at) * var(--rise) - 2px);
+  left: calc(
+    (100% + var(--gap)) * (var(--at) + 0.5) / var(--n) - var(--gap) / 2 - var(--spark-w) / 2
+  );
+  width: var(--spark-w);
+  height: calc(var(--spark-w) * 1.3);
+  pointer-events: none;
+}
+.before {
+  opacity: 0;
+}
+.page[data-motion="climb"] .spark[data-steps="4"] {
+  animation: climb4 calc(var(--first) + 3 * var(--beat) + 0.34s) linear backwards;
+}
+.page[data-motion="climb"] .spark[data-steps="3"] {
+  animation: climb3 calc(var(--first) + 2 * var(--beat) + 0.34s) linear backwards;
+}
+.page[data-motion="climb"] .before {
+  animation: leave 1ms linear calc(var(--first) + var(--land) + (var(--n) - 1) * var(--beat))
+    backwards;
+}
+.page[data-motion="climb"] .after {
+  animation: appear 1ms linear calc(var(--first) + var(--land) + (var(--n) - 1) * var(--beat))
+    backwards;
+}
+/* From beside the stairs, one arc to each step: up (ease-out), then down on it (ease-in). The last arc
+   is lower, to stay clear of the heading. */
+@keyframes climb4 {
+  0%,
+  23.5% {
+    bottom: calc(var(--base) - 2px);
+    left: calc(var(--spark-w) * -1.6);
+    animation-timing-function: ease-out;
+  }
+  31.5% {
+    bottom: calc(var(--base) + 24px);
+    left: calc((100% + var(--gap)) * 0.02 / var(--n) - var(--spark-w) / 2);
+    animation-timing-function: ease-in;
+  }
+  39.4%,
+  43.7% {
+    bottom: calc(var(--base) - 2px);
+    left: calc((100% + var(--gap)) * 0.5 / var(--n) - var(--gap) / 2 - var(--spark-w) / 2);
+    animation-timing-function: ease-out;
+  }
+  51.6% {
+    bottom: calc(var(--base) + var(--rise) + 24px);
+    left: calc((100% + var(--gap)) * 1 / var(--n) - var(--gap) / 2 - var(--spark-w) / 2);
+    animation-timing-function: ease-in;
+  }
+  59.6%,
+  63.8% {
+    bottom: calc(var(--base) + var(--rise) - 2px);
+    left: calc((100% + var(--gap)) * 1.5 / var(--n) - var(--gap) / 2 - var(--spark-w) / 2);
+    animation-timing-function: ease-out;
+  }
+  71.8% {
+    bottom: calc(var(--base) + 2 * var(--rise) + 24px);
+    left: calc((100% + var(--gap)) * 2 / var(--n) - var(--gap) / 2 - var(--spark-w) / 2);
+    animation-timing-function: ease-in;
+  }
+  79.8%,
+  84% {
+    bottom: calc(var(--base) + 2 * var(--rise) - 2px);
+    left: calc((100% + var(--gap)) * 2.5 / var(--n) - var(--gap) / 2 - var(--spark-w) / 2);
+    animation-timing-function: ease-out;
+  }
+  92% {
+    bottom: calc(var(--base) + 3 * var(--rise) + 12px);
+    left: calc((100% + var(--gap)) * 3 / var(--n) - var(--gap) / 2 - var(--spark-w) / 2);
+    animation-timing-function: ease-in;
+  }
+}
+@keyframes climb3 {
+  0%,
+  29.4% {
+    bottom: calc(var(--base) - 2px);
+    left: calc(var(--spark-w) * -1.6);
+    animation-timing-function: ease-out;
+  }
+  39.4% {
+    bottom: calc(var(--base) + 24px);
+    left: calc((100% + var(--gap)) * 0.02 / var(--n) - var(--spark-w) / 2);
+    animation-timing-function: ease-in;
+  }
+  49.4%,
+  54.7% {
+    bottom: calc(var(--base) - 2px);
+    left: calc((100% + var(--gap)) * 0.5 / var(--n) - var(--gap) / 2 - var(--spark-w) / 2);
+    animation-timing-function: ease-out;
+  }
+  64.7% {
+    bottom: calc(var(--base) + var(--rise) + 24px);
+    left: calc((100% + var(--gap)) * 1 / var(--n) - var(--gap) / 2 - var(--spark-w) / 2);
+    animation-timing-function: ease-in;
+  }
+  74.7%,
+  80% {
+    bottom: calc(var(--base) + var(--rise) - 2px);
+    left: calc((100% + var(--gap)) * 1.5 / var(--n) - var(--gap) / 2 - var(--spark-w) / 2);
+    animation-timing-function: ease-out;
+  }
+  90% {
+    bottom: calc(var(--base) + 2 * var(--rise) + 12px);
+    left: calc((100% + var(--gap)) * 2 / var(--n) - var(--gap) / 2 - var(--spark-w) / 2);
+    animation-timing-function: ease-in;
+  }
+}
+
+/* ── the panel ── */
+.panel {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  background: var(--ap-panel);
+}
+.planHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.planHead h2 {
+  font-size: 15px;
+  font-weight: 800;
+}
+.planHead span {
+  color: var(--ap-sub);
+  font-size: 13px;
+  font-weight: 600;
+}
+.days {
+  --tall: 30px;
+  display: flex;
+  height: var(--tall);
+  align-items: flex-end;
+  margin: 10px 0 12px;
+  gap: 3px;
+}
+.days i {
+  height: calc(var(--tall) * (0.27 + 0.73 * var(--day)));
+  flex: 1;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--ap-day);
+}
+.days i:first-child {
+  background: #ff3d6e;
+}
+.figures {
+  display: grid;
+  margin-bottom: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+.figures b {
+  display: block;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.figures span {
+  display: block;
+  color: var(--ap-sub);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.note {
+  margin-bottom: 16px;
+  color: var(--ap-sub);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.75;
+}
+.go {
+  display: grid;
+  min-height: 58px;
+  align-content: center;
+  padding: 6px 16px;
+  border-radius: 16px;
+  background: var(--ap-btn);
+  color: var(--ap-btn-ink);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  transition: transform 0.12s ease;
+}
+.go:active {
+  transform: scale(0.985);
+}
+.go small {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.72;
+}
+.go[data-quiet] {
+  background: var(--ap-quiet);
+  color: var(--ap-ink);
+  font-size: 16px;
+}
+.link {
+  display: grid;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--ap-sub);
+  font-size: 14px;
+  font-weight: 600;
+}
+.link:hover {
+  color: var(--ap-ink);
+}
+
+/* ── a tablet and a laptop: one card, side by side ── */
+@media (min-width: 768px) {
+  .page {
+    --gap: 7px;
+    --spark-w: 56px;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    background: var(--ap-bg);
+  }
+  .card {
+    display: grid;
+    overflow: hidden;
+    max-width: 1040px;
+    border-radius: 28px;
+    background: var(--ap-panel);
+    box-shadow: 0 0 0 1px rgb(127 132 150 / 0.2);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  .stage {
+    min-height: 610px;
+  }
+  .logo {
+    margin: 26px 30px 0;
+    font-size: 17px;
+    gap: 9px;
+  }
+  .logo svg {
+    width: 30px;
+    height: 30px;
+  }
+  .head {
+    padding: 20px 30px 0;
+  }
+  .head h1 {
+    font-size: 36px;
+  }
+  .head p {
+    font-size: 16.5px;
+  }
+  .stairs {
+    margin-inline: 22px;
+  }
+  .stairs li {
+    padding-top: 18px;
+    border-radius: 18px 18px 0 0;
+  }
+  .mark {
+    height: 38px;
+  }
+  .mark b {
+    font-size: 30px;
+    line-height: 38px;
+  }
+  .mark b svg {
+    width: 32px;
+    height: 38px;
+  }
+  .lock {
+    width: 27px;
+    height: 27px;
+  }
+  .name {
+    font-size: 16px;
+  }
+  .panel {
+    justify-content: center;
+    padding: 36px 40px;
+  }
+  .planHead h2 {
+    font-size: 19px;
+  }
+  .planHead span {
+    font-size: 15px;
+  }
+  .days {
+    --tall: 46px;
+    margin: 16px 0 20px;
+    gap: 4px;
+  }
+  .figures {
+    margin-bottom: 28px;
+  }
+  .figures b {
+    font-size: 28px;
+  }
+  .figures span {
+    font-size: 14px;
+  }
+  .note {
+    margin-bottom: 24px;
+    font-size: 17px;
+  }
+  .go {
+    min-height: 66px;
+    font-size: 20px;
+  }
+  .go small {
+    font-size: 14.5px;
+  }
+  .link {
+    font-size: 15px;
+  }
+}
+@media (min-width: 768px) and (max-width: 959.98px) {
+  .page {
+    --spark-w: 48px;
+    padding: 24px;
+  }
+  .head h1 {
+    font-size: 29px;
+  }
+  .mark b {
+    font-size: 24px;
+  }
+  .name {
+    font-size: 13.5px;
+  }
+  .panel {
+    padding: 28px 24px;
+  }
+  .figures b {
+    font-size: 23px;
+  }
+  .figures span {
+    font-size: 12.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page *,
+  .page .go {
+    animation: none !important;
+    transition: none;
+  }
+}

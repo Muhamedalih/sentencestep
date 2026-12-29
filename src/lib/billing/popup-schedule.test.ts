@@ -213,9 +213,14 @@ test("the redesigned pop-up opens in Egypt too, never while the sale runs; the f
 test("the library's figures leave German out, and the words road out where it is closed", () => {
   const row = (id: string, is_free = false) => ({ id, is_free });
   const totals = buildLibraryTotals({
-    lessons: [row("normal-1", true), row("story-2")],
+    lessons: [
+      { ...row("normal-1", true), mode: "normal" },
+      { ...row("story-2"), mode: "stories" },
+      { ...row("de-story-1"), mode: "stories" },
+    ],
     words: [row("travel"), row("food", true), row("core-01-1", true), row("de-food", true)],
     texts: [row("zero-goals", true), row("de-zero-goals")],
+    episodeIds: [],
   });
   assert.deepEqual(libraryFor(totals, true), {
     lessons: { all: 2, free: 1 },

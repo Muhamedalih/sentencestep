@@ -601,27 +601,6 @@ export const tr: Dictionary = {
     checkoutSignIn: "Önce giriş yapın.",
     checkoutTryAgain: "Ödemeyi başlatamadık. Lütfen birazdan tekrar deneyin.",
     checkoutTooManyAttempts: "Çok fazla deneme. Lütfen biraz bekleyip tekrar deneyin.",
-    paymentConfirmedHeading: "Ödeme onaylandı",
-    paymentConfirmedBody:
-      "Premium {date} tarihine kadar etkin. SentenceStep'i desteklediğiniz için teşekkürler.",
-    paymentPendingHeading: "Ödemeniz onaylanıyor…",
-    paymentPendingBody:
-      "Bu genellikle birkaç saniye sürer ve bu sayfa kendiliğinden güncellenir. Daha uzun sürerse tekrar ödeme yapmayın — ödeme onaylanır onaylanmaz Premium otomatik olarak etkinleşir.",
-    paymentNotCompletedHeading: "Ödeme tamamlanmadı",
-    paymentNotCompletedBody:
-      "Bu ödeme gerçekleşmedi, bu yüzden Premium etkinleştirilmedi. İstediğiniz zaman tekrar deneyebilirsiniz.",
-    paymentReviewHeading: "Ödemenizi inceliyoruz",
-    paymentReviewBody:
-      "Bu ödemenin hızlı bir elle kontrole ihtiyacı var. Onaylanır onaylanmaz Premium etkinleştirilecek — tekrar ödeme yapmanıza gerek yok.",
-    paymentNotFound: "Bu ödemeyi bulamadık.",
-    planHeading: "İlk {days} gününüz",
-    planDaily: "Günde bir oturum: dinleyeceğiniz bir metin, yazacağınız bir hikaye ve beş kelime",
-    planMinutes: "Yaklaşık {n} dakika",
-    planTotals: "{days} oturum sonunda: {passages} metin, {stories} hikaye ve {words} kelime",
-    planSentences: "Kendi elinizle yazacağınız yaklaşık {n} cümle",
-    planNote:
-      "Günde bir oturum bitirirseniz oturumların sunduğu miktar budur; belirli bir seviye vaadi değildir.",
-    planStart: "Birinci güne başla",
   },
   lesson: {
     completeHeading: "Ders tamamlandı",

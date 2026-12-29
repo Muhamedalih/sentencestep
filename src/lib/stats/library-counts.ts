@@ -20,6 +20,9 @@ export interface LibraryTotals {
   topics: LibraryCount;
   road: LibraryCount;
   texts: LibraryCount;
+  /** How many of `lessons` are stories, and how many of `texts` are episodes of a series. */
+  stories: number;
+  episodes: number;
 }
 
 export interface CountedRow {
@@ -35,17 +38,23 @@ function countRows(rows: readonly CountedRow[]): LibraryCount {
 
 /** Exact figures, never rounded up. German rows (ids de-...) belong to the German course and are left out. */
 export function buildLibraryTotals(rows: {
-  lessons: readonly CountedRow[];
+  lessons: readonly (CountedRow & { mode: string })[];
   words: readonly CountedRow[];
   texts: readonly CountedRow[];
+  /** The ids of the series' episodes among `texts` (SERIES_PASSAGE_IDS). */
+  episodeIds: readonly string[];
 }): LibraryTotals {
-  const english = (list: readonly CountedRow[]) => list.filter((row) => !row.id.startsWith("de-"));
+  const english = <Row extends CountedRow>(list: readonly Row[]) =>
+    list.filter((row) => !row.id.startsWith("de-"));
   const words = english(rows.words);
+  const episodeIds = new Set(rows.episodeIds);
   return {
     lessons: countRows(english(rows.lessons)),
     topics: countRows(words.filter((row) => !isRoadPart(row))),
     road: countRows(words.filter(isRoadPart)),
     texts: countRows(english(rows.texts)),
+    stories: english(rows.lessons).filter((row) => row.mode === "stories").length,
+    episodes: english(rows.texts).filter((row) => episodeIds.has(row.id)).length,
   };
 }
 

@@ -1,4 +1,4 @@
-import { Check, ChevronDown, LifeBuoy, Lock, Mail, Zap } from "lucide-react";
+import { ChevronDown, LifeBuoy, Lock, Mail, Zap } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -30,7 +30,6 @@ export interface OrderSummaryProps {
   once: string;
   trust: ReadonlyArray<{ icon: TrustIcon; text: string }>;
   proof: { average: string; count: string } | null;
-  paid: boolean;
 }
 
 const TRUST_ICONS = { zap: Zap, mail: Mail, lock: Lock, life: LifeBuoy } as const;
@@ -43,15 +42,6 @@ function PayingTo({ s }: { s: PaySummaryStrings }) {
       <b>SentenceStep</b>
       {after}
     </div>
-  );
-}
-
-function PaidTag({ s }: { s: PaySummaryStrings }) {
-  return (
-    <span className={styles.paid}>
-      <Check aria-hidden="true" />
-      {s.paid}
-    </span>
   );
 }
 
@@ -122,7 +112,7 @@ export function Proof({ s, proof }: { s: PaySummaryStrings; proof: OrderSummaryP
 
 /** The laptop's left column: like a receipt — who is paid, for what, until when, on which account, the total, and why it is safe. */
 export function OrderSummary(props: OrderSummaryProps) {
-  const { s, dir, days, amount, unit, equivalent, once, trust, proof, paid } = props;
+  const { s, dir, days, amount, unit, equivalent, once, trust, proof } = props;
   return (
     <aside className={cn(styles.card, styles.laptopOnly)} dir={dir}>
       <div className={styles.sumTop}>
@@ -135,9 +125,7 @@ export function OrderSummary(props: OrderSummaryProps) {
       <Lines {...props} />
       <div className={styles.rule} />
       <div className={styles.total}>
-        <span className={styles.totalLabel}>
-          {s.total} {paid && <PaidTag s={s} />}
-        </span>
+        <span className={styles.totalLabel}>{s.total}</span>
         <span className={styles.totalValue}>
           <bdi dir="ltr">{amount}</bdi>
           <small>{unit}</small>
@@ -153,7 +141,7 @@ export function OrderSummary(props: OrderSummaryProps) {
 
 /** The phone's top card: the same order in one row, its details one tap away. */
 export function OrderSummaryCompact(props: OrderSummaryProps) {
-  const { s, dir, days, amount, unit, paid } = props;
+  const { s, dir, days, amount, unit } = props;
   return (
     <section className={cn(styles.card, styles.phoneOnly)} dir={dir}>
       <div className={styles.sumcRow}>
@@ -162,14 +150,10 @@ export function OrderSummaryCompact(props: OrderSummaryProps) {
           <PayingTo s={s} />
           <div className={styles.sumcProd}>{fill(s.productCompact, { days })}</div>
         </div>
-        {paid ? (
-          <PaidTag s={s} />
-        ) : (
-          <span className={styles.sumcPrice}>
-            <bdi dir="ltr">{amount}</bdi>
-            <small>{unit}</small>
-          </span>
-        )}
+        <span className={styles.sumcPrice}>
+          <bdi dir="ltr">{amount}</bdi>
+          <small>{unit}</small>
+        </span>
       </div>
       <details className={styles.sumcDetails}>
         <summary className={styles.sumcSummary}>
