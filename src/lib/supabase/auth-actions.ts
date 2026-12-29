@@ -6,6 +6,7 @@ import type { AuthError } from "@supabase/supabase-js";
 import { cookies, headers } from "next/headers";
 
 import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public-client";
 import { completeSignIn } from "@/lib/supabase/complete-sign-in";
 import { queueWelcomeEmail } from "@/lib/email/welcome-trigger";
 import { trustedOrigin } from "@/lib/security/trusted-origin";
@@ -274,9 +275,13 @@ export async function requestPasswordResetAction(
   // fallback. See getSiteUrl's doc comment for how that origin gets set.
   const origin = trustedOrigin((await headers()).get("origin"));
 
+  // Deliberately the plain public client, not the cookie-based server one: that one always asks for
+  // a PKCE link, whose `?code=` can only be redeemed by the very browser that sent this form (the
+  // matching secret stays in its cookies). Someone who asks on a laptop and opens the mail on a
+  // phone was told the link had expired. The public client gets the link /reset-password reads (the
+  // session in the URL fragment), which works on any device.
   try {
-    const supabase = await createClient();
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    const { error } = await createPublicClient().auth.resetPasswordForEmail(email, {
       redirectTo: `${origin}/reset-password`,
     });
     if (error) return { error: friendlyAuthError(error, t) };
