@@ -55,7 +55,7 @@ async function TopBarSlot({ stream, ...props }: TopBarProps & { stream: HomeEnga
  * with a ladder (see ruleRowTarget), and is shown only when some ladder fits; linked until today's rule is
  * answered. It is not one of the three tasks, so the ring and the day's reward do not count it.
  */
-async function dailyRuleRow(open: boolean): Promise<RuleRowState | undefined> {
+async function dailyRuleRow(open: boolean, oneName: boolean): Promise<RuleRowState | undefined> {
   if (!open) return undefined;
   const user = await getCurrentUser();
   if (!user) return undefined;
@@ -71,6 +71,7 @@ async function dailyRuleRow(open: boolean): Promise<RuleRowState | undefined> {
   const target = ruleRowTarget({
     story: story ? { id: story.id, level: story.level } : null,
     level,
+    oneName,
   });
   if (!target) return undefined;
   const states = await fetchLearnerRuleStates(user.id).catch(() => []);
@@ -116,7 +117,7 @@ async function TodayBoxSlot({ quests }: { quests: Promise<DailyQuestsPayload | n
   if (!isTodayMode(payload.quests)) return <QuestsCard payload={payload} />;
   const { tasks, test } = splitToday(payload.quests);
   const state = testCardState({ tasks, test, available: sentenceTestAvailable(features) });
-  const ruleRow = await dailyRuleRow(features.rollouts.dailyRule);
+  const ruleRow = await dailyRuleRow(features.rollouts.dailyRule, features.rollouts.levelNames);
   // The day's three tasks are done on the taste of the day: the moment that offers the full plan (see lib/hybrid).
   const steps = requiredQuests(payload.quests);
   // The upgrade card at a moment of progress (permission upgradeMoments): the third day in a row once

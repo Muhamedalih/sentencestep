@@ -7,6 +7,7 @@ import { getEffectiveFeatures } from "@/lib/features/queries";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { fetchTypedAnswers } from "@/lib/supabase/queries/word-attempts";
+import { fetchWordProgressDated } from "@/lib/supabase/queries/word-progress";
 import type { ReviewRow } from "@/lib/word-bank/fsrs";
 import { followReviewRows, readLadderWords } from "@/lib/word-bank/review-load";
 import { addDaysISO } from "@/lib/word-mastery/schedule";
@@ -21,6 +22,7 @@ import {
   type AnswerRow,
   type Facts,
 } from "@/lib/words-final/facts";
+import { withLearned } from "@/lib/words-final/learned";
 import {
   EXTRA_WORDS,
   oldWords,
@@ -53,6 +55,25 @@ async function dayOf(): Promise<(at: string) => string> {
   return (at) => format.format(new Date(at));
 }
 
+/**
+ * The learner's words: the bank's, and those they finished before the bank was open to them. When the
+ * finished words cannot be read, the bank's alone.
+ */
+export async function readFinalRows(userId: string): Promise<ReviewRow[]> {
+  const [rows, learned, day] = await Promise.all([
+    followReviewRows(userId),
+    fetchWordProgressDated(userId).catch((error: unknown) => {
+      console.error("[words-final] reading the finished words failed", error);
+      return [];
+    }),
+    dayOf(),
+  ]);
+  return withLearned(
+    rows,
+    learned.map(({ wordId, firstAt }) => ({ wordId, on: day(firstAt) })),
+  );
+}
+
 /** What the learner's answers prove; nothing yet when they cannot be read, and the lesson still opens. */
 async function readFacts(userId: string, rows: readonly ReviewRow[]): Promise<Facts> {
   try {
@@ -70,7 +91,7 @@ async function readFacts(userId: string, rows: readonly ReviewRow[]): Promise<Fa
 
 /** Everything known of the learner's words today: read once for a page. */
 async function readMemory(userId: string, todayISO: string) {
-  const [rows, road] = await Promise.all([followReviewRows(userId), getWordsRoad()]);
+  const [rows, road] = await Promise.all([readFinalRows(userId), getWordsRoad()]);
   const facts = await readFacts(userId, rows);
   return { rows, road, facts, words: oldWords(rows, todayISO, road, facts) };
 }

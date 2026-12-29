@@ -57,6 +57,7 @@ import {
 } from "@/lib/features/dictation";
 import type { DictationResult } from "@/lib/features/dictation";
 import { sentenceLength } from "@/lib/lesson-look/sentence";
+import { shownText } from "@/lib/lessons/shown-text";
 import { calculateAccuracy, calculateWpm } from "@/lib/typing";
 import { isMistakeWorthTracking } from "@/lib/mistakes/normalize";
 import { cn } from "@/lib/utils";
@@ -247,6 +248,8 @@ export function DictationSentence({
   /** The graded first attempt at this sentence — what onComplete reports, whatever happens on retries. */
   const firstAttemptRef = useRef<{ graded: DictationResult; wpm: number } | null>(null);
   const celebratedRef = useRef(false);
+  // What is written and shown; the sounds are found by `sentence.en`.
+  const shown = shownText(sentence);
   const [value, setValue] = useState("");
   const [result, setResult] = useState<DictationResult | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -254,10 +257,10 @@ export function DictationSentence({
   // Letter by letter. A sentence with no letters in it has nothing to check
   // one by one (and could never be finished), so it falls back to the exam.
   const letterMode = useMemo(
-    () => letterByLetter && dictationWordLengths(sentence.en).length > 0,
-    [letterByLetter, sentence.en],
+    () => letterByLetter && dictationWordLengths(shown).length > 0,
+    [letterByLetter, shown],
   );
-  const finished = letterMode && isDictationComplete(sentence.en, value);
+  const finished = letterMode && isDictationComplete(shown, value);
   /** A retry of a finished sentence: nothing is at stake, so no stars, no price, no streak, and nothing goes into the lesson's tallies. */
   const practice = letterMode && attempt > 0;
   /** Wrong letters turned away so far / times a word was shown. */
@@ -319,7 +322,7 @@ export function DictationSentence({
   const sentenceVoiceId =
     (mode === "conversation" && sentence.speaker && speakerVoiceMap?.[sentence.speaker]) ||
     resolvedVoiceId;
-  const supportText = sentence.supportText ?? sentence.en;
+  const supportText = sentence.supportText ?? shownText(sentence);
 
   useEffect(() => {
     if (hasStarted && !result) inputRef.current?.focus();
@@ -458,7 +461,7 @@ export function DictationSentence({
 
   /** The words that went wrong so far, in sentence order, as Fix Your Mistakes records them (letter positions mapped back onto the printed word). */
   function collectMistakes(): { word: string; errorIndexes: number[] }[] {
-    const tokens = rawDictationTokens(sentence.en);
+    const tokens = rawDictationTokens(shown);
     return [...missedLettersRef.current.entries()]
       .sort(([a], [b]) => a - b)
       .map(([word, letters]) => {
@@ -477,7 +480,7 @@ export function DictationSentence({
   function progressAt(answer: string): DictationProgress {
     return {
       sentenceId: sentence.id,
-      typed: dictationTypedPrefix(sentence.en, answer),
+      typed: dictationTypedPrefix(shown, answer),
       mistakes: collectMistakes(),
     };
   }
@@ -490,7 +493,7 @@ export function DictationSentence({
 
   function handleLetterInput(nextValue: string) {
     if (finished) return;
-    const step = applyStrictDictationInput(sentence.en, value, nextValue);
+    const step = applyStrictDictationInput(shown, value, nextValue);
     const changed = step.value !== value;
     if (!changed && step.rejected === null) return;
     if (startedAtRef.current === null && (step.value.length > 0 || step.rejected !== null)) {
@@ -532,7 +535,7 @@ export function DictationSentence({
       void playWord(word);
     }
 
-    if (isDictationComplete(sentence.en, step.value)) {
+    if (isDictationComplete(shown, step.value)) {
       const elapsed = startedAtRef.current === null ? 0 : Date.now() - startedAtRef.current;
       finishedAtRef.current = Date.now();
       finishedWpmRef.current = Math.min(
@@ -648,7 +651,7 @@ export function DictationSentence({
   // --- Grading ------------------------------------------------------------
   function check() {
     if (result || value.trim().length === 0) return;
-    const graded = compareDictation(sentence.en, value);
+    const graded = compareDictation(shown, value);
     if (firstAttemptRef.current === null) {
       const elapsed = startedAtRef.current === null ? 0 : Date.now() - startedAtRef.current;
       // Capped at a generous human ceiling: the timer starts at the first
@@ -709,7 +712,7 @@ export function DictationSentence({
       handleLetterInput(nextValue);
       return;
     }
-    const accepted = applyDictationInput(showWordBlanks ? sentence.en : "", value, nextValue);
+    const accepted = applyDictationInput(showWordBlanks ? shown : "", value, nextValue);
     if (accepted === value) return;
     if (startedAtRef.current === null && accepted.length > 0) startedAtRef.current = Date.now();
     setValue(accepted);
@@ -717,8 +720,8 @@ export function DictationSentence({
   }
 
   const view = useMemo(
-    () => dictationView(showWordBlanks ? sentence.en : "", value),
-    [showWordBlanks, sentence.en, value],
+    () => dictationView(showWordBlanks ? shown : "", value),
+    [showWordBlanks, shown, value],
   );
   const anyBlankAudio = wordAudioEnabled && audioWords.some((key) => key !== null);
   const wordBusy = resolvingWord || wordClip.status === "loading" || wordClip.status === "playing";
@@ -794,7 +797,7 @@ export function DictationSentence({
             ),
       )}
       spokenWord={spokenWord}
-      steadyText={look ? sentence.en : undefined}
+      steadyText={look ? shown : undefined}
       textStyle={textStyle}
       rejection={letterMode ? rejection : null}
       peekWord={letterMode ? peekWord : null}
@@ -1079,7 +1082,7 @@ export function DictationSentence({
         {result.exact ? t.dictation.perfect : t.dictation.almost}
       </p>
 
-      <SentenceDiff result={result} sentence={sentence.en} textStyle={textStyle} bare />
+      <SentenceDiff result={result} sentence={shown} textStyle={textStyle} bare />
 
       <p
         className="border-border/60 rounded-xl border border-dashed px-4 py-3 text-lg text-[var(--lesson-subtitle)] select-none"
@@ -1285,7 +1288,7 @@ export function DictationSentence({
           look && lookStyles.group,
           steady && lookStyles.steady,
         )}
-        data-len={look ? sentenceLength(sentence.en) : undefined}
+        data-len={look ? sentenceLength(shown) : undefined}
       >
         {body}
         {phoneLesson?.laptop && !look && (

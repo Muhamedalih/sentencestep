@@ -4,6 +4,8 @@ export interface Sentence {
   id: string;
   /** The English text the learner types. */
   en: string;
+  /** `en` with its punctuation, to show in its place (permission lessonMarks). Read it through shownText. */
+  marked?: string;
   /** Arabic translation shown as context/support for the learner. */
   ar: string;
   /** Conversation speaker label (e.g. "A" / "B"), unused outside conversation mode. */

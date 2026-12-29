@@ -90,7 +90,7 @@ export function LaptopLessonPast({
                 >
                   <i>{sentence.number}</i>
                   <span>
-                    {sentence.text}
+                    {sentence.shown ?? sentence.text}
                     {sentence.translation && sentence.translation !== sentence.text && (
                       <small className={pv.ar} dir={dir} style={{ textAlign: "left" }}>
                         {sentence.translation}

@@ -10,6 +10,7 @@ import { A1_LADDER, type RuleLevel, type RuleSpec } from "./ladder";
 import { A2_LADDER, B2_LADDER } from "./ladder-higher";
 
 import { GERMAN_ID_PREFIX, type TargetLanguage } from "@/lib/learn-language";
+import { cefrLevelCode } from "@/lib/levels";
 
 const LADDERS: Record<TargetLanguage, Partial<Record<number, readonly RuleSpec[]>>> = {
   en: { 1: A1_LADDER, 2: A2_LADDER, 3: B2_LADDER },
@@ -18,6 +19,12 @@ const LADDERS: Record<TargetLanguage, Partial<Record<number, readonly RuleSpec[]
 
 /** The short level name on the card and on Home's row. */
 export const LEVEL_LABEL: Partial<Record<number, string>> = { 1: "A1", 2: "A2–B1", 3: "B2" };
+
+/** The name of a level of the course; with `oneName` (permission levelNames) the one every section gives it. */
+export function ruleLevelLabel(level: number, oneName = false): string {
+  const own = LEVEL_LABEL[level];
+  return own && oneName ? cefrLevelCode(level) : (own ?? "");
+}
 
 export const MAX_WORDS_BY_LEVEL: Partial<Record<number, number>> = { 1: 14, 2: 18, 3: 22 };
 

@@ -1,3 +1,4 @@
+import { readAllPages } from "@/lib/supabase/read-all-pages";
 import { createClient } from "@/lib/supabase/server";
 
 /** Signed-in-only reads/writes for word_progress — always the session-aware server client, since RLS scopes every row to auth.uid() = user_id. */
@@ -37,10 +38,14 @@ export async function fetchWordProgressDated(
   userId: string,
 ): Promise<{ wordId: string; firstAt: string }[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("word_progress")
-    .select("word_id, created_at")
-    .eq("user_id", userId);
-  if (error) throw error;
-  return (data ?? []).map((row) => ({ wordId: row.word_id, firstAt: row.created_at }));
+  // Page by page: one request would be cut silently at 1,000 words.
+  const rows = await readAllPages((from, to) =>
+    supabase
+      .from("word_progress")
+      .select("word_id, created_at")
+      .eq("user_id", userId)
+      .order("word_id")
+      .range(from, to),
+  );
+  return rows.map((row) => ({ wordId: row.word_id, firstAt: row.created_at }));
 }

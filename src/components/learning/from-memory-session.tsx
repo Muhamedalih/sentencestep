@@ -22,6 +22,7 @@ import {
 } from "@/lib/features/dictation";
 import type { DictationResult } from "@/lib/features/dictation";
 import type { FromMemoryItem } from "@/lib/features/from-memory";
+import { shownText } from "@/lib/lessons/shown-text";
 import { isMistakeWorthTracking } from "@/lib/mistakes/normalize";
 import { cn } from "@/lib/utils";
 import type { LearningMode } from "@/types/content";
@@ -92,13 +93,13 @@ export function FromMemorySession({
   }, [index, finished, attempt, result]);
 
   const targetWords = useMemo(
-    () => (item ? normalizeDictationWords(item.sentence.en) : []),
+    () => (item ? normalizeDictationWords(shownText(item.sentence)) : []),
     [item],
   );
 
   function check() {
     if (!item || result || value.trim().length === 0) return;
-    const graded = compareDictation(item.sentence.en, value);
+    const graded = compareDictation(shownText(item.sentence), value);
     setResult(graded);
     if (attempt > 0) return;
     const wrong = dictationMistakes(graded).filter((mistake) =>
@@ -234,7 +235,7 @@ export function FromMemorySession({
               )}
               {lettersShown && (
                 <span>
-                  {firstLetterHint(item.sentence.en).split(" ").slice(revealed).join(" ")}
+                  {firstLetterHint(shownText(item.sentence)).split(" ").slice(revealed).join(" ")}
                 </span>
               )}
             </p>
@@ -269,7 +270,7 @@ export function FromMemorySession({
             {result.exact && <CheckCircle2 className="size-6" aria-hidden="true" />}
             {result.exact ? t.dictation.perfect : t.dictation.almost}
           </p>
-          <SentenceDiff result={result} sentence={item.sentence.en} textStyle={textStyle} />
+          <SentenceDiff result={result} sentence={shownText(item.sentence)} textStyle={textStyle} />
           {attempt > 0 && (
             <p className="text-muted-foreground text-sm" dir={dir}>
               {t.dictation.retryNote}

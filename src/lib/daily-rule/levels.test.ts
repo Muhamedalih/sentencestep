@@ -6,6 +6,7 @@ import { A2_LADDER, B2_LADDER } from "./ladder-higher";
 import {
   ALL_RULES,
   LEVEL_LABEL,
+  ruleLevelLabel,
   MAX_WORDS_BY_LEVEL,
   hasRuleLadder,
   hasRuleToTeach,
@@ -67,6 +68,15 @@ test("levels map to ladders, labels and sentence lengths", () => {
   assert.equal(hasRuleLadder(4), false);
   assert.equal(ladderForLevel(2), A2_LADDER);
   assert.equal(LEVEL_LABEL[2], "A2–B1");
+  assert.deepEqual(
+    [1, 2, 3, 9].map((level) => ruleLevelLabel(level)),
+    ["A1", "A2–B1", "B2", ""],
+  );
+  // Permission levelNames: the names the stories and the words have.
+  assert.deepEqual(
+    [1, 2, 3, 9].map((level) => ruleLevelLabel(level, true)),
+    ["A1–A2", "B1", "B2", ""],
+  );
   assert.equal(MAX_WORDS_BY_LEVEL[1], 14);
   assert.equal(MAX_WORDS_BY_LEVEL[3], 22);
   assert.equal(ruleById("b2-04")?.match, "passive");

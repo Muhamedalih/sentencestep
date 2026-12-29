@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { WordStopScreen } from "@/components/word-stops/word-stop-screen";
 import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
-import { LEVEL_LABEL, LEVEL_NUMBER, ruleById } from "@/lib/daily-rule/levels";
+import { LEVEL_NUMBER, ruleById, ruleLevelLabel } from "@/lib/daily-rule/levels";
 import { teachFor } from "@/lib/daily-rule/teach";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
@@ -81,7 +81,7 @@ export default async function WordStopPage({
       locale={locale ?? null}
       topicId={group.id}
       n={n}
-      levelCode={LEVEL_LABEL[LEVEL_NUMBER[rule.level]] ?? rule.level}
+      levelCode={ruleLevelLabel(LEVEL_NUMBER[rule.level], features.rollouts.levelNames)}
       afterPart={afterPart}
       ruleId={rule.id}
       title={rule.title}
