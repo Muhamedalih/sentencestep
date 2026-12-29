@@ -117,20 +117,18 @@ export function tierSupportLabel(difficulty: Difficulty, locale: SupportLocale):
  */
 /**
  * The CEFR codes the levels are shown with under the "cefrLevels" permission: what the lessons really
- * are, with no overlap and no C1 we have no content for. Beginner A1–A2, Intermediate B1, Advanced B2,
- * and the Stories' level 4 (rare words, still B2) B2+.
+ * are, with no overlap: Beginner A1–A2, Intermediate B1, Advanced B2, and level 4 C1 (the Stories' Expert
+ * level, whose words are the hard ones, and the last level of the words road).
  */
-const CEFR_LEVEL_CODES: Record<number, string> = { 1: "A1–A2", 2: "B1", 3: "B2", 4: "B2+" };
+const CEFR_LEVEL_CODES: Record<number, string> = { 1: "A1–A2", 2: "B1", 3: "B2", 4: "C1" };
 
 /** A level's CEFR code under "cefrLevels" (levels past 4 read as 4, below 1 as 1). */
 export function cefrLevelCode(level: number): string {
   return CEFR_LEVEL_CODES[Math.min(Math.max(Math.round(level), 1), 4)]!;
 }
 
-/** A level of the words road: its fourth, unlike the Stories', is C1 words (permission wordsLongRoad). */
-export function roadLevelCode(level: number): string {
-  return level === 4 ? "C1" : cefrLevelCode(level);
-}
+/** A level of the words road: its fourth is C1 words (permission wordsLongRoad). */
+export const roadLevelCode = cefrLevelCode;
 
 /** The same code for a tier ("expert" is the Stories' level 4). */
 export function cefrTierCode(difficulty: Difficulty): string {
