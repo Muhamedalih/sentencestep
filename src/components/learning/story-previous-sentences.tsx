@@ -18,6 +18,8 @@ export interface CompletedStorySentence {
   id: string;
   number: number;
   text: string;
+  /** `text` as it is shown, with its punctuation (see shownText); the replay goes by `text`. */
+  shown?: string;
   /** Locale-resolved translation (see Sentence.supportText), shown beneath the English line. */
   translation: string;
   /**
@@ -264,7 +266,7 @@ export function StoryPreviousSentences({
                         {sentence.number}.
                       </span>
                       <span className="text-foreground/85 line-clamp-2 text-[1.3125rem] leading-snug">
-                        {sentence.text}
+                        {sentence.shown ?? sentence.text}
                       </span>
                     </div>
                     <span

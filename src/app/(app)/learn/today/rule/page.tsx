@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { DailyRuleRunner } from "@/components/today/daily-rule-runner";
-import { LEVEL_LABEL, ladderForLevel, languageOfRuleId } from "@/lib/daily-rule/levels";
+import { ladderForLevel, languageOfRuleId, ruleLevelLabel } from "@/lib/daily-rule/levels";
 import { loadPracticeVisit, loadRuleVisit } from "@/lib/daily-rule/load";
 import { teachFor } from "@/lib/daily-rule/teach";
 import { TIMEZONE_COOKIE, localISODateInTimeZone } from "@/lib/features/learner-date";
@@ -87,7 +87,7 @@ export default async function TodayRulePage({
         continueHref={fromStop?.href ?? "/learn/rules"}
         backLabel={fromStop ? wordStopStrings(locale).backToStop : undefined}
         ladderSize={practiceLadder.length}
-        levelLabel={LEVEL_LABEL[practiceVisit.level] ?? ""}
+        levelLabel={ruleLevelLabel(practiceVisit.level, features.rollouts.levelNames)}
         practice
       />
     );
@@ -147,7 +147,7 @@ export default async function TodayRulePage({
       continueHref={onward}
       learnTeach={visit.learn ? teachFor(visit.learn.ruleId) : undefined}
       ladderSize={ladder.length}
-      levelLabel={LEVEL_LABEL[visit.level] ?? ""}
+      levelLabel={ruleLevelLabel(visit.level, features.rollouts.levelNames)}
       daily={dailyMode}
       redo={redoMode}
       libraryHref="/learn/rules"

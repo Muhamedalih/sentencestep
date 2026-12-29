@@ -1716,6 +1716,30 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
+  lessonMarks: {
+    id: "lessonMarks",
+    audience: "learner",
+    title: "Daily lessons: the sentences are shown with their punctuation",
+    description:
+      "The English daily lessons and First Steps were written without full stops, commas and quotation marks. With this they are shown with them, on the writing screen, in Dictation's result and in the finished sentences. Nobody types a mark: it appears by itself when the word before it is written.",
+    notes: [
+      "The stored sentences and their recordings do not change: the marks are in src/data/lessons/marks.ts and only shown. Closing this brings today's text back at once.",
+      "A sentence reworded in the admin panel is shown as it is written there.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
+  levelNames: {
+    id: "levelNames",
+    audience: "learner",
+    title: "One name for each level in every section",
+    description:
+      "The grammar rules name their levels as every other section does: A1–A2, B1 and B2 (they said A1, A2–B1 and B2). The first level of the English daily lessons also says who it is for: those who know the simple past.",
+    notes: [
+      "Names only: no lesson, rule or learner moves to another level, and nothing done is lost.",
+      "Needs cefrLevels open to the same people. The public grammar pages keep their names, which search engines know.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
   sceneActs: {
     id: "sceneActs",
     audience: "learner",

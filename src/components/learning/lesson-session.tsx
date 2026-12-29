@@ -88,6 +88,7 @@ import { GERMAN_OPENING_LESSON_ID, OPENING_LESSON_ID } from "@/lib/progress/star
 import type { StoryWordQuizQuestion } from "@/lib/content/story-word-quiz";
 import { askedWordIndex } from "@/lib/lesson-look/sentence";
 import type { PackedWordTimes } from "@/lib/lesson-look/word-times";
+import { shownText } from "@/lib/lessons/shown-text";
 import { advanceAutoSkip, isValidPrefixEdit } from "@/lib/typing";
 import {
   lessonUsesSessionEnd,
@@ -850,13 +851,14 @@ export function LessonSession({
   function noteFinishedSentence() {
     if (!sentence) return;
     if (lessonLook && wide && !filming && !pastHidden && !reduceMotion && sentenceIndex + 1 < total)
-      takenRef.current = takeSentence(phoneScrollRef.current, sentence.en);
+      takenRef.current = takeSentence(phoneScrollRef.current, shownText(sentence));
     setPreviousSentences((prev) => [
       ...prev,
       {
         id: sentence.id,
         number: prev.length + 1,
         text: sentence.en,
+        shown: shownText(sentence),
         // Same locale-resolution rule as TypingSentence's own supportText
         // (see its doc comment) — never falls back to `sentence.ar`.
         translation: sentence.supportText ?? sentence.en,
@@ -902,11 +904,12 @@ export function LessonSession({
   function carryFirstLetter(char: string) {
     const next = unit.sentences[sentenceIndex + 1];
     if (!next || dictationOn) return;
-    const lead = advanceAutoSkip(next.en, "");
-    if (!isValidPrefixEdit(next.en, lead + char)) return;
+    const text = shownText(next);
+    const lead = advanceAutoSkip(text, "");
+    if (!isValidPrefixEdit(text, lead + char)) return;
     setCarryOver({
       sentenceId: next.id,
-      typed: next.en.slice(0, lead.length + 1),
+      typed: text.slice(0, lead.length + 1),
       mistakes: [],
     });
     correctCountRef.current += 1;
@@ -1578,7 +1581,9 @@ export function LessonSession({
                 nextLessonLocked={nextLessonLocked}
                 vocabulary={unit.vocabulary}
                 wordOutcomes={storyWordOutcomes ?? undefined}
-                wordsJoinedBank={features.rollouts.wordBank && !previewMode}
+                wordsJoinedBank={
+                  features.rollouts.wordBank && !features.rollouts.wordsFinal && !previewMode
+                }
                 streak={streak.currentStreak}
                 xp={xp}
                 xpEarned={previewMode ? 0 : xpEarned}
@@ -1891,7 +1896,9 @@ export function LessonSession({
                               {unit.sentences.slice(0, sentenceIndex).map((entry, index) => (
                                 <b key={entry.id} className="font-semibold text-[#c9c9ce]">
                                   {index > 0 && " "}
-                                  {entry.en.trim().replace(/[.!?]*$/, ".")}
+                                  {shownText(entry)
+                                    .trim()
+                                    .replace(/[.!?]*$/, ".")}
                                 </b>
                               ))}
                             </p>
@@ -2122,7 +2129,8 @@ export function LessonSession({
                                 onProgress={(progress) => {
                                   dictationProgressRef.current = progress;
                                   phoneLesson?.onShare(
-                                    (progress?.typed.length ?? 0) / Math.max(1, sentence.en.length),
+                                    (progress?.typed.length ?? 0) /
+                                      Math.max(1, shownText(sentence).length),
                                   );
                                 }}
                                 storyTitle={unit.title}

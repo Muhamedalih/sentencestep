@@ -5,13 +5,14 @@ import { useState } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { RulePageOne, RulePageTwo } from "@/components/today/rule-pages";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { buttonVariants } from "@/components/ui/button";
 import {
   ladderForLevel,
   languageOfRuleId,
-  LEVEL_LABEL,
   LEVEL_NUMBER,
   ruleById,
+  ruleLevelLabel,
 } from "@/lib/daily-rule/levels";
 import { fill, ruleStrings } from "@/lib/daily-rule/strings";
 import type { RuleTeach } from "@/lib/daily-rule/teach-types";
@@ -79,7 +80,8 @@ export function RuleLibraryDetail({
   const rule = ruleById(ruleId);
   const hasNotes = (teach?.notes.length ?? 0) > 0;
   const [page, setPage] = useState<1 | 2>(1);
-  const levelLabel = rule ? (LEVEL_LABEL[LEVEL_NUMBER[rule.level]] ?? "") : "";
+  const { rollouts } = useFeatures();
+  const levelLabel = rule ? ruleLevelLabel(LEVEL_NUMBER[rule.level], rollouts.levelNames) : "";
   // Above the rule's name: its place on its level and the unit it belongs to.
   const kicker = rule
     ? `${fill(copy.ruleNumber, {

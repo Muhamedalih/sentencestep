@@ -197,6 +197,7 @@ const AR = {
     at: (n: number, of: number) => `الدرس ${n} من ${of}`,
     start: "ابدأ الدرس",
     again: "أعد الدرس",
+    knowsPast: "لمن يعرف الماضي البسيط",
   },
   texts: {
     listen: "استمع",
@@ -462,6 +463,7 @@ const EN: PhoneVisualStrings = {
     at: (n, of) => `Lesson ${n} of ${of}`,
     start: "Start the lesson",
     again: "Do it again",
+    knowsPast: "For those who know the simple past",
   },
   texts: {
     listen: "Listen",

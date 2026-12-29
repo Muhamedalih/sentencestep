@@ -274,6 +274,7 @@ export function withRolloutDependencies(
       access.wordActs &&
       access.wordBank &&
       access.todaySession,
+    levelNames: access.levelNames && access.cefrLevels,
   };
 }
 

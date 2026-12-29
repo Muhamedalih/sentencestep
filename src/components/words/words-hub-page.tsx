@@ -308,7 +308,8 @@ export async function WordsHubPage({
         isPremiumUser={premium}
         initialLevel={await viewerChosenLevel()}
         series={available.series && user ? await countSeriesFinished(user.id, locale) : null}
-        saved={bankOpen}
+        // «كلماتي» stands over the words road with wordsFinal; this row would only lead back to it.
+        saved={bankOpen && !features.rollouts.wordsFinal}
         letters={letters}
       />
     );

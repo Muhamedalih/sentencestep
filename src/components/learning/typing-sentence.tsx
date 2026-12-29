@@ -35,6 +35,7 @@ import {
   savableWordIndices,
 } from "@/lib/mistakes/normalize";
 import { sentenceLength } from "@/lib/lesson-look/sentence";
+import { shownText } from "@/lib/lessons/shown-text";
 import { getCurrentWordIndex, locateWordAtCharIndex, type LetterState } from "@/lib/typing";
 import type { LearningMode, Sentence } from "@/types/content";
 
@@ -215,7 +216,9 @@ export function TypingSentence({
   // content not authored yet): showing Arabic under a Spanish-selected UI
   // would be silently wrong, whereas English is always literally true and
   // the fetch layer already logs a dev-only warning for this exact case.
-  const supportText = sentence.supportText ?? sentence.en;
+  const supportText = sentence.supportText ?? shownText(sentence);
+  // What stands on the screen and is typed over; the sounds are found by `sentence.en`.
+  const shown = shownText(sentence);
   // A fresh Map per TypingSentence instance — this component remounts once
   // per sentence (see its `key={sentence.id}` in LessonSession), so no
   // explicit reset-on-resetKey-change is needed; a brand new ref is exactly
@@ -257,7 +260,7 @@ export function TypingSentence({
   }
 
   const engine = useTypingEngine({
-    target: sentence.en,
+    target: shown,
     resetKey: sentence.id,
     onComplete: handleComplete,
     onCorrectChar: onCorrectLetter,
@@ -293,12 +296,12 @@ export function TypingSentence({
   // is remembered at all of them, not just the first.
   useEffect(() => {
     if (engine.errorIndex === null) return;
-    const located = locateWordAtCharIndex(sentence.en, engine.errorIndex);
+    const located = locateWordAtCharIndex(shown, engine.errorIndex);
     if (!located || !isMistakeWorthTracking(located.word)) return;
     const positions = mistakeWordsRef.current.get(located.word) ?? new Set<number>();
     positions.add(engine.errorIndex - located.startOffset);
     mistakeWordsRef.current.set(located.word, positions);
-  }, [engine.errorIndex, sentence.en]);
+  }, [engine.errorIndex, shown]);
   // Permission lessonLook: the finished sentence closes on the screen, with its sound; Enter goes on at once.
   const closing = Boolean(look) && engine.isComplete && !question;
   const onClosingRef = useRef(onClosing);
@@ -346,11 +349,10 @@ export function TypingSentence({
     times: look?.wordTimes?.[sentence.id],
   });
   // Under its question the sentence stands whole, whoever wrote it (Dictation has no typed letters to show).
-  const shownTyped = question ? sentence.en : engine.typed;
+  const shownTyped = question ? shown : engine.typed;
   const shownStates = useMemo<LetterState[]>(
-    () =>
-      question ? Array.from(sentence.en, () => "correct" as LetterState) : engine.letterStates,
-    [question, sentence.en, engine.letterStates],
+    () => (question ? Array.from(shown, () => "correct" as LetterState) : engine.letterStates),
+    [question, shown, engine.letterStates],
   );
 
   const wordClip = useAudioClip(undefined, { shared: true });
@@ -408,7 +410,7 @@ export function TypingSentence({
 
   // Permission phoneVisual, on a phone: the replay and the settings go to the row above the keyboard,
   // and the line above the sentence hears how much of it is typed.
-  const phoneLesson = usePhoneLesson(shownTyped.length / Math.max(1, sentence.en.length));
+  const phoneLesson = usePhoneLesson(shownTyped.length / Math.max(1, shown.length));
   const settingsRef = useRef<PronunciationButtonHandle>(null);
   const listen = useListenFromHere({
     enabled: listenFromHereOn,
@@ -441,7 +443,7 @@ export function TypingSentence({
     </span>
   );
 
-  const currentWordIndex = getCurrentWordIndex(sentence.en, engine.typed.length);
+  const currentWordIndex = getCurrentWordIndex(shown, engine.typed.length);
   const currentWord = sentence.supportWordTranslations?.[currentWordIndex];
   // The current word's save star (Personal word cards) — only for a real
   // word (never a bare punctuation token), and only when the feature is open.
@@ -512,14 +514,14 @@ export function TypingSentence({
   // can see at a glance which words are worth a star instead of wondering
   // about every one. Stories keeps its own vocabulary marks untouched.
   const savableIndices = useMemo(
-    () => (wordCards && mode === "normal" ? savableWordIndices(sentence.en) : undefined),
-    [wordCards, mode, sentence.en],
+    () => (wordCards && mode === "normal" ? savableWordIndices(shown) : undefined),
+    [wordCards, mode, shown],
   );
 
   function renderText(sizeClass: string, enableWordClick = false) {
     return (
       <TypingText
-        target={sentence.en}
+        target={shown}
         typed={shownTyped}
         letterStates={shownStates}
         inputRef={engine.inputRef}
@@ -695,7 +697,7 @@ export function TypingSentence({
           )}
           ref={groupRef}
           data-look-group={look ? "" : undefined}
-          data-len={look ? sentenceLength(sentence.en) : undefined}
+          data-len={look ? sentenceLength(shown) : undefined}
         >
           {/* Permission lessonLook: the meaning stands over the word itself (TypingText's look). */}
           {!look && (

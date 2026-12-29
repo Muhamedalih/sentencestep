@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { LessonIllustration } from "@/components/learning/lesson-illustration";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useCurrentLesson } from "@/hooks/use-current-lesson";
 import { useProgress } from "@/hooks/use-progress";
@@ -46,6 +47,7 @@ export function PhoneLessons({
 }) {
   const { locale } = useLocale();
   const all = phoneVisualStrings(locale);
+  const { rollouts } = useFeatures();
   const progress = useProgress();
   const { isLoaded, completedIds, currentLesson } = useCurrentLesson(
     units,
@@ -91,6 +93,12 @@ export function PhoneLessons({
           label={all.levels.label}
           onPick={(key) => setPicked(Number(key))}
         />
+        {/* Permission levelNames: most English lessons of the first level tell a story in the past. */}
+        {rollouts.levelNames && level === 1 && next && !next.lesson.id.startsWith("de-") && (
+          <p className={pv.levelNote} dir="auto">
+            {all.lessons.knowsPast}
+          </p>
+        )}
         {next && (
           <NextHero
             key={next.lesson.id}

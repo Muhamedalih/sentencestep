@@ -195,6 +195,16 @@
   outline-offset: 2px;
 }
 
+/* One line under the levels: who the level is for. */
+.levelNote {
+  margin-top: 10px;
+  padding-inline: 4px;
+  color: var(--pv-sub);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+
 /* «Up next», first on every page. */
 .hero {
   position: relative;
@@ -462,6 +472,9 @@
   [data-lap] .levels {
     gap: 12px;
     margin-top: 0;
+  }
+  [data-lap] .levelNote {
+    padding-inline: 18px;
   }
   [data-lap] .levels button {
     display: flex;

@@ -64,6 +64,7 @@ export default async function RulesPage() {
     locale,
     preview: admin,
     language,
+    oneName: features.rollouts.levelNames,
   });
   const page = { library, locale, preview: admin, wall: features.rollouts.rulesWall };
   if (!features.rollouts.phoneVisual) return <RulesLibrary {...page} />;

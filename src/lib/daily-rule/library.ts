@@ -13,7 +13,7 @@ import type { TargetLanguage } from "@/lib/learn-language";
 import { difficultyForLevel, type Difficulty } from "@/lib/levels";
 
 import type { RuleSpec } from "./ladder";
-import { LEVEL_LABEL, LEVEL_NUMBER, ladderForLevel, teachingLevel } from "./levels";
+import { LEVEL_NUMBER, ladderForLevel, ruleLevelLabel, teachingLevel } from "./levels";
 import { isRuleDue, isRuleHeld, RULE_HELD_STRENGTH } from "./schedule";
 import { inLocale, teachFor } from "./teach";
 import { unitTitle } from "./units";
@@ -93,6 +93,8 @@ export function buildLibrary(input: {
   preview?: boolean;
   /** The language of the course (English when absent). */
   language?: TargetLanguage;
+  /** Permission levelNames. */
+  oneName?: boolean;
 }): Library {
   const language = input.language ?? "en";
   const preview = input.preview === true;
@@ -124,7 +126,7 @@ export function buildLibrary(input: {
         dueRules.push({
           id: rule.id,
           title: rule.title,
-          levelLabel: LEVEL_LABEL[LEVEL_NUMBER[rule.level]] ?? rule.level,
+          levelLabel: ruleLevelLabel(LEVEL_NUMBER[rule.level], input.oneName),
           order: ladder.indexOf(rule) + 1,
           idea: idea(rule),
           status: "due",
@@ -169,7 +171,7 @@ export function buildLibrary(input: {
       });
     }
     levels.push({
-      label: LEVEL_LABEL[number] ?? "",
+      label: ruleLevelLabel(number, input.oneName),
       tier: difficultyForLevel(number),
       current,
       met: metHere.length,

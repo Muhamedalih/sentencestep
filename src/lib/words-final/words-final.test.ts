@@ -18,6 +18,7 @@ import {
   type AnswerRow,
   type Facts,
 } from "@/lib/words-final/facts";
+import { withLearned } from "@/lib/words-final/learned";
 import {
   easyEnds,
   oldWords,
@@ -667,4 +668,67 @@ test("an exam says a word comes again only while it does", () => {
   assert.equal(twice.filter((card) => card.step === "type").length, 3);
   assert.equal(typedAgain(twice, twice[2]!), false);
   assert.deepEqual(afterMiss(twice, 2, "stage"), twice);
+});
+
+test("words finished before the bank was open come back too, from the day they were learned", () => {
+  const [one, two, three] = SHORT_ROAD.words;
+  const twin = SHORT_ROAD.words.find((word) => word.twins.some((id) => id.startsWith("food-")))!;
+  const twinId = twin.twins.find((id) => id.startsWith("food-"))!;
+  const spelled = (at: { word: string }) => at.word.toLowerCase();
+  const bank: ReviewRow[] = [
+    // Asked again today for the first time: the bank met it today, the learner did long ago.
+    { ...row(spelled(two!), 0), lessonId: "wordlist:core-01-1" },
+    // A story brought it first, then the road taught it.
+    { ...row(spelled(three!), 30), lessonId: "story-7" },
+  ];
+  const rows = withLearned(bank, [
+    { wordId: one!.id, on: back(12) },
+    { wordId: two!.id, on: back(20) },
+    { wordId: three!.id, on: back(9) },
+    { wordId: twinId, on: back(40) },
+    { wordId: "food-zucchini-bread", on: back(3) },
+    { wordId: "de-essen-brot", on: back(3) },
+    { wordId: "nothing-known", on: back(3) },
+  ]);
+  const of = (word: string) => rows.find((each) => each.word === word)!;
+  assert.deepEqual(
+    rows.map((each) => each.word).sort(),
+    [spelled(one!), spelled(two!), spelled(three!), spelled(twin), "zucchini bread"].sort(),
+  );
+  assert.equal(of(spelled(one!)).firstSeenOn, back(12));
+  assert.ok(of(spelled(one!)).fsrs);
+  assert.equal(of(spelled(two!)).firstSeenOn, back(20));
+  assert.equal(of(spelled(two!)).lastReviewedOn, DAY);
+  assert.equal(of(spelled(three!)).firstSeenOn, back(30));
+  assert.match(of(spelled(three!)).lessonId!, /^wordlist:core-/);
+  assert.equal(of(spelled(twin)).lessonId, "wordlist:food");
+  assert.equal(of("zucchini bread").lessonId, "wordlist:food");
+  assert.deepEqual(withLearned(bank, []), bank);
+
+  // The first answers of a warm-up put words in the bank on that day: the rest of it is still asked.
+  const words = oldWords(rows, DAY, LONG_ROAD);
+  assert.equal(warmUpLeft(words, { ...NO_FACTS, asked: { on: DAY, count: 1 } }, DAY), 2);
+  // Learned on the road and in a topic: one row, the road's, from the earlier day.
+  const both = withLearned(
+    [],
+    [
+      { wordId: twinId, on: back(40) },
+      { wordId: twin.id, on: back(5) },
+    ],
+  );
+  assert.equal(both.length, 1);
+  assert.equal(both[0]!.firstSeenOn, back(40));
+  assert.match(both[0]!.lessonId!, /^wordlist:core-/);
+});
+
+test("a learner of before the bank gets the same first warm-up as one who had it", () => {
+  const learned = LONG_ROAD.words
+    .slice(0, 40)
+    .map((word, at) => ({ wordId: word.id, on: back(8 - Math.floor(at / 5)) }));
+  const words = oldWords(withLearned([], learned), DAY, LONG_ROAD);
+  assert.equal(warmUpLeft(words, NO_FACTS, DAY), 3);
+  const pick = pickLesson(words, lesson());
+  assert.equal(pick.words.length, 3);
+  assert.ok(pick.words.every((one) => one.age === 8));
+  assert.equal(pickCheck(words, DAY, { kind: "stop", stage: 1, part: 2 }).length, 10);
 });

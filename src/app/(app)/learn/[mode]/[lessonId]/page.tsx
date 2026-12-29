@@ -25,6 +25,7 @@ import { isLearnerViewOn } from "@/lib/hybrid/learner-view";
 import { viewerTaste } from "@/lib/hybrid/viewer";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
+import { withMarks } from "@/lib/lessons/marks";
 import { storyWordTimes } from "@/lib/lesson-look/story-word-times";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { cookies } from "next/headers";
@@ -424,10 +425,12 @@ export default async function LessonPage({
           })
       : Promise.resolve(undefined),
   ]);
-  const sentences =
+  const spoken =
     firstSentence && !firstSentence.audioUrl && resolvedVoiceId
       ? [{ ...firstSentence, audioUrl: firstSentenceAudioUrl }, ...unit.sentences.slice(1)]
       : unit.sentences;
+  // Permission lessonMarks: a daily lesson's sentences with their punctuation, to show only.
+  const sentences = mode === "normal" && features.rollouts.lessonMarks ? withMarks(spoken) : spoken;
 
   // Starts downloading those word clips with the HTML itself (a <link
   // rel="preload"> in the head), before the page's JavaScript has even

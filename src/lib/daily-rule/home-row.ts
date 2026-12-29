@@ -6,7 +6,7 @@
  * Pure: the server finds the story and the learner's level; this only decides.
  */
 
-import { hasRuleLadder, LEVEL_LABEL } from "./levels";
+import { hasRuleLadder, ruleLevelLabel } from "./levels";
 
 export interface RuleRowTarget {
   href: string;
@@ -18,15 +18,20 @@ export function ruleRowTarget(input: {
   story: { id: string; level: number } | null;
   /** The learner's starting level (1 = A1, 2 = A2–B1, 3 = B2). */
   level: number;
+  /** Permission levelNames. */
+  oneName?: boolean;
 }): RuleRowTarget | null {
   if (input.story && hasRuleLadder(input.story.level)) {
     return {
       href: `/learn/today/rule?daily=1&from=${encodeURIComponent(input.story.id)}`,
-      levelLabel: LEVEL_LABEL[input.story.level] ?? "",
+      levelLabel: ruleLevelLabel(input.story.level, input.oneName),
     };
   }
   if (hasRuleLadder(input.level)) {
-    return { href: "/learn/today/rule?daily=1", levelLabel: LEVEL_LABEL[input.level] ?? "" };
+    return {
+      href: "/learn/today/rule?daily=1",
+      levelLabel: ruleLevelLabel(input.level, input.oneName),
+    };
   }
   return null;
 }

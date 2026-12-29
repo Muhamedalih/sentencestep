@@ -14,6 +14,7 @@ import { ReportProblemButton } from "@/components/app/report-problem-button";
 import { Flame } from "@/components/core-1000/desk/flame";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useSentenceReplay } from "@/hooks/use-sentence-replay";
+import { shownText } from "@/lib/lessons/shown-text";
 import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 import type { Sentence } from "@/types/content";
 
@@ -140,7 +141,7 @@ export function PhoneLessonPast({
               void replay({ id: sentence.id, text: sentence.en, audioUrl: sentence.audioUrl })
             }
           >
-            {sentence.en}
+            {shownText(sentence)}
           </button>
         ))
       )}

@@ -17,7 +17,7 @@ import type { TopicWord } from "@/lib/voice/topic-word-pick";
 import { reviewDay, type ReviewRow } from "@/lib/word-bank/fsrs";
 import { followReviewRows, loadReviewWords, reviewLearner } from "@/lib/word-bank/review-load";
 import { getLearnerToday } from "@/lib/word-mastery/access";
-import { finalLearner, loadFinalDay } from "@/lib/words-final/load";
+import { finalLearner, loadFinalDay, readFinalRows } from "@/lib/words-final/load";
 
 /** Whether this visitor has the words page with a guide: the laptop's (wordsDesk) or the phone's (phoneVisual). */
 async function deskOpen(): Promise<boolean> {
@@ -79,7 +79,7 @@ export async function loadHomeWordsAction(): Promise<HomeWords | null> {
     const finalId = (await deskOpen()) ? await finalLearner() : null;
     if (finalId) {
       const todayISO = await getLearnerToday();
-      const met = metOn(await followReviewRows(finalId), todayISO).length;
+      const met = metOn(await readFinalRows(finalId), todayISO).length;
       return { todayISO, done: 0, met, questions: [] };
     }
     const userId = await deskLearner();

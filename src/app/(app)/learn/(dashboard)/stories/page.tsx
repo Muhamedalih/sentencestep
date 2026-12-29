@@ -92,8 +92,9 @@ export default async function StoriesLibraryPage() {
   // For a learner the words bank («كلماتي») is open to: how much of each story they have typed before,
   // counted from the lessons they have finished (the layout already read those for this request) and an
   // index of every lesson's words that is kept for an hour for everyone. Empty until five are finished.
+  // With wordsFinal the bank works quietly behind the words lesson, and a card says nothing of it.
   const readiness =
-    user && features.rollouts.wordBank
+    user && features.rollouts.wordBank && !features.rollouts.wordsFinal
       ? await Promise.all([loadLessonWords(), fetchProgressCached(todayLocalISODate())])
           .then(([index, progress]) =>
             readinessByLesson(
