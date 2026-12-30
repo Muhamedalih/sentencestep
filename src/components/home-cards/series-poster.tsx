@@ -524,6 +524,154 @@ const SCENES: Record<PosterId, (c: Colours) => ReactNode> = {
     </>
   ),
 
+  "the-parrot-knows": (c) => (
+    <>
+      <circle className={styles.lamp} cx="171" cy="48" r="46" fill={c.glow} opacity=".08" />
+      <path d="M165 74l-6 10M171 75l-2 11" stroke="#3f7a5c" strokeWidth="4" />
+      <ellipse cx="170" cy="60" rx="10" ry="15" fill="#5a9a78" />
+      <path d="M168 52q-11 7-6 22 7-3 9-12 1-7-3-10z" fill="#3f7a5c" />
+      <circle cx="172" cy="41" r="9" fill={c.solid} />
+      <path d="M180 37q8 1 7 10-4-1-8-3z" fill={c.far} />
+      <circle cx="174.5" cy="40" r="3.2" fill={c.pale} />
+      <circle cx="175.3" cy="40" r="1.5" fill={c.near} />
+      <path d="M170 33q-1-4-4-5M173 32q0-4-1-6" stroke={c.solid} strokeWidth="2" fill="none" />
+      <path
+        d="M135 82V32Q135 8 171 8T207 32V82M135 52H207M141 80V24M153 80V15M165 80V11M177 80V11M189 80V15M201 80V24"
+        stroke={c.glow}
+        strokeWidth="1.8"
+        fill="none"
+        opacity=".75"
+      />
+      <path d="M129 82h84" stroke={c.glow} strokeWidth="5" />
+      <path d="M234 68h20l-3 15h-14z" fill="#3f74b5" />
+      <path d="M253 71q7 0 7 5t-8 4" stroke="#3f74b5" strokeWidth="2.5" fill="none" />
+      <g transform="rotate(8 110 40)">
+        <rect x="92" y="31" width="32" height="17" rx="2" fill={c.pale} />
+        <text
+          x="108"
+          y="43.5"
+          textAnchor="middle"
+          fontFamily="Arial,Helvetica,sans-serif"
+          fontSize="11"
+          fontWeight="700"
+          fill={c.solid}
+        >
+          $10
+        </text>
+      </g>
+    </>
+  ),
+  "the-good-thief": (c) => (
+    <>
+      <ellipse
+        className={styles.lamp}
+        cx="170"
+        cy="56"
+        rx="78"
+        ry="34"
+        fill={c.glow}
+        opacity=".1"
+      />
+      <path d="M118 34L170 6l52 28z" fill={c.solid} />
+      <path d="M153 34L170 6l17 28z" fill={c.pale} />
+      <rect x="115" y="33" width="110" height="5" rx="2" fill={c.pale} />
+      <rect x="167" y="38" width="6" height="42" fill={c.pale} opacity=".7" />
+      <rect x="118" y="79" width="104" height="6" rx="2" fill={c.solid} />
+      <g transform="translate(142 58) scale(0.3 .3)">
+        <path d="M0 -74V52" stroke={c.pale} strokeWidth="5" opacity=".6" />
+        <path d="M-28 -4q-16 2-13 24" stroke={c.pale} strokeWidth="7" fill="none" />
+        <path
+          d="M-20 8l-9 18 7 12M-10 10l1 28M14 10l15 9-3 15M8 10l-1 28"
+          stroke={c.pale}
+          strokeWidth="7"
+          fill="none"
+        />
+        <ellipse cx="-3" cy="0" rx="30" ry="16" fill={c.pale} />
+        <path d="M10 -4L24 -36q4-8 12-6l16 13q4 7-3 9l-13 1q-3 14-12 27z" fill={c.pale} />
+        <path d="M-18 -15h28q2 14-4 20h-18q-8-6-6-20z" fill={c.solid} />
+      </g>
+      <g transform="translate(199 58) scale(0.3 .3)">
+        <path d="M0 -74V52" stroke={c.pale} strokeWidth="5" opacity=".6" />
+        <path d="M-28 -4q-16 2-13 24" stroke="#b5a8c6" strokeWidth="7" fill="none" />
+        <path
+          d="M-20 8l-9 18 7 12M-10 10l1 28M14 10l15 9-3 15M8 10l-1 28"
+          stroke="#b5a8c6"
+          strokeWidth="7"
+          fill="none"
+        />
+        <ellipse cx="-3" cy="0" rx="30" ry="16" fill="#b5a8c6" />
+        <path d="M10 -4L24 -36q4-8 12-6l16 13q4 7-3 9l-13 1q-3 14-12 27z" fill="#b5a8c6" />
+        <path d="M-18 -15h28q2 14-4 20h-18q-8-6-6-20z" fill="#3f5a94" />
+      </g>
+      <g transform="rotate(-62 262 76)">
+        <rect x="260" y="60" width="4" height="34" rx="1.5" fill={c.solid} />
+        <path d="M248 51h17q6 0 9 5v4h-26z" fill="#8d94a6" />
+      </g>
+    </>
+  ),
+  "the-sorry-office": (c) => (
+    <>
+      <circle className={styles.lamp} cx="170" cy="42" r="48" fill={c.glow} opacity=".1" />
+      <g transform="rotate(-5 170 42)">
+        <rect x="126" y="14" width="88" height="56" rx="2.5" fill={c.pale} />
+        <path d="M128 16l42 31 42-31" stroke="#b9a39d" strokeWidth="2" fill="none" />
+        <circle cx="170" cy="46" r="10" fill={c.solid} />
+        <text
+          x="170"
+          y="49"
+          textAnchor="middle"
+          fontFamily="Arial,Helvetica,sans-serif"
+          fontSize="7.5"
+          fontWeight="700"
+          fill={c.pale}
+        >
+          314
+        </text>
+      </g>
+      <g transform="rotate(66 262 66)">
+        <circle cx="262" cy="77" r="11" fill="#94503a" />
+        <circle cx="262" cy="61" r="8.5" fill="#94503a" />
+        <rect x="260" y="30" width="4" height="30" fill={c.far} />
+        <path d="M261 32v48M263 32v48" stroke={c.pale} strokeWidth=".7" />
+      </g>
+      <path d="M78 80h28" stroke={c.pale} strokeWidth="2" opacity=".5" />
+      <rect x="81" y="68" width="22" height="11" rx="2" fill={c.glow} />
+      <path d="M81 69q4-4 9 0 5 3 13-1v4H81z" fill={c.pale} />
+    </>
+  ),
+  "seven-seconds": (c) => (
+    <>
+      <circle cx="66" cy="22" r="8" fill={c.pale} opacity=".9" />
+      <path d="M40 84l40-28 30 16 42-34 46 32 28-14 44 28z" fill={c.far} />
+      <path
+        d="M96 98l30 5 16-6 34 9M190 96l28 7 30-6"
+        stroke={c.glow}
+        strokeWidth="1.5"
+        fill="none"
+        opacity=".4"
+      />
+      <g transform="rotate(-3 166 78)">
+        <path d="M120 74l-8-20h10l14 15z" fill={c.solid} />
+        <path d="M116 77q6-9 20-10h48q17 1 23 9-4 7-20 8h-52q-15-1-19-7z" fill={c.pale} />
+        <path d="M195 68q7 1 10 5h-12z" fill={c.far} />
+        <path
+          d="M140 73h1M149 73h1M158 73h1M167 73h1M176 73h1"
+          stroke={c.far}
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <path d="M166 79l-23 17h12l28-15z" fill={c.solid} />
+      </g>
+      <path
+        className={styles.lamp}
+        d="M226 40v8M233 35v18M240 29v30M247 34v20M254 42.5v3M261 42.5v3M268 42.5v3M275 42.5v3M282 42.5v3M289 34v20M296 29v30M303 37v14"
+        stroke={c.glow}
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+    </>
+  ),
+
   "dads-truck": (c) => (
     <>
       <path d="M0 84V42h44v42z M232 84V32h46v52z M286 84V50h30v34z" fill={c.far} />

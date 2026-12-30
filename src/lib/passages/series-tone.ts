@@ -39,6 +39,10 @@ export const SERIES_TONE: Readonly<Record<string, string>> = {
   "grandson-for-rent": TONES.teal,
   "nobody-is-filming": TONES.teal,
   "the-man-from-velmora": TONES.teal,
+  "the-parrot-knows": TONES.teal,
+  "the-good-thief": TONES.violet,
+  "the-sorry-office": TONES.coral,
+  "seven-seconds": TONES.blue,
 };
 
 /** The tone of the series this episode belongs to; the calm blue outside a series. */
