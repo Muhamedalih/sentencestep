@@ -2,7 +2,10 @@ import type { SupportLocale } from "@/lib/i18n/locales";
 
 /** Every word of the final lesson, its review stop and its stage exam (permission wordsFinal). */
 export interface FinalStrings {
-  eyeStop: string;
+  /** Over an old word of a stop: typed whole, completed, or chosen. */
+  eyeWrite: string;
+  eyeComplete: string;
+  eyeChoose: string;
   eyeMeet: string;
   eyeMeaning: string;
   eyeMatch: string;
@@ -19,6 +22,7 @@ export interface FinalStrings {
   /** Under the meaning of a word typed a second time. */
   seenJustNow: string;
   typeHere: string;
+  typeLetters: string;
 
   helpLetter: string;
   anotherLetter: string;
@@ -27,11 +31,23 @@ export interface FinalStrings {
   dontRemember: string;
   next: string;
 
+  /** Not there yet: letters to put right, another word of the same sense, another choice. */
+  close: (letters: number) => string;
+  fixHere: string;
+  lookAgain: string;
+  sameSense: (word: string) => string;
+  startsWith: (letter: string) => string;
+  notThis: string;
   /** After an old word. */
-  close: string;
   alone: string;
-  slip: string;
+  slip: (letters: number) => string;
   helped: string;
+  completed: string;
+  /** After a choice: at once, or after a wrong one. */
+  knewIt: string;
+  foundIt: string;
+  comesForLetters: string;
+  soonEasier: string;
   missedInLesson: string;
   missedInStop: string;
   anotherDay: string;
@@ -43,12 +59,12 @@ export interface FinalStrings {
   isBack: string;
   kindMissed: string;
   kindHelped: string;
+  kindPart: string;
   /** After an exam's word. */
   fromMemory: string;
   corrected: string;
   fixLater: string;
 
-  allAgain: string;
   /** Beside the big number. */
   keptNow: (count: number) => string;
   keptPlus: (count: number) => string;
@@ -60,8 +76,7 @@ export interface FinalStrings {
   later: string;
   stopTitle: string;
   partDone: (part: number) => string;
-  /** `sentence`: the stop ends with a whole sentence. */
-  stopLine: (words: number, sentence: boolean) => string;
+  stopLine: (words: number) => string;
   stageDone: (lessons: number, words: number) => string;
   stageTitle: (stage: number) => string;
   stageLine: (words: number) => string;
@@ -83,17 +98,15 @@ export interface FinalStrings {
   examAgain: string;
   /** At the end of a lesson, around the number of words that stayed, {n}. */
   keptAfter: (count: number, today: number) => string;
-  stopEndNote: (from: number, to: number) => string;
+  /** Under a stop's «9 of 12»: how many came back. */
+  stopEnd: (back: number) => string;
+  /** The parts of its bar. */
+  barWhole: string;
+  barPart: string;
+  barSoon: string;
   goOnRoad: string;
 
-  /** The whole sentence a stop ends with. */
-  sentence: string;
-  sentenceAlone: string;
-  sentenceShow: string;
-  sentenceWords: string;
-  sentenceProof: (words: number, lessons: number) => string;
   lesson: (n: number) => string;
-  stage: (n: number) => string;
 
   extraTitle: string;
   stageEnd: (stage: number) => string;
@@ -111,7 +124,6 @@ export interface FinalStrings {
   /** What a place of the road holds, in its bubble. */
   lessonWarm: (old: number, fresh: number) => string;
   lessonFresh: (lesson: number, fresh: number) => string;
-  stopHolds: (words: number) => string;
   words: (count: number) => string;
 
   /** On the words map. */
@@ -185,28 +197,22 @@ const AR: FinalStrings = {
     `${missedFirst ? "أخطأت فيها يوم تعلّمتها" : `تعلّمتها قبل ${arSpan(days)}`}،\nواليوم كتبتها وحدك`,
   countNow: (n) => `العدد الآن {n} ${arFew(n) ? "كلمات" : "كلمة"}`,
   partDone: (part) => `أكملت الجزء ${["الأول", "الثاني", "الثالث", "الرابع"][part - 1] ?? part}`,
-  stopLine: (n, sentence) => `${arWords(n)} في جمل${sentence ? "،\nثم جملة كاملة من كلماتك" : ""}`,
+  stopLine: (n) => `${arWords(n)} من دروسك،\nوالصعبة منها نسهّلها لك`,
   keptAfter: (n, today) =>
     `{n} ${arFew(n) ? "كلمات" : "كلمة"} بقيت معك${today === 0 ? "" : `، ${today === 1 ? "منها واحدة" : today === 2 ? "منها اثنتان" : `منها ${today}`} اليوم`}`,
-  sentence: "جملة من كلماتك",
-  sentenceAlone: "اقرأها وحدك أولاً",
-  sentenceShow: "أظهر المعنى",
-  sentenceWords: "كل كلمة ملوّنة من درس أكملته",
-  sentenceProof: (words, lessons) =>
-    `${ar3(words, "كلمة تعلّمتها", "كلمتان تعلّمتهما", "كلمات تعلّمتها", "كلمة تعلّمتها")} في ${ar3(lessons, "درس واحد", "درسين", "دروس", "درساً")}،\nواليوم فهمت بها جملة كاملة`,
   lesson: (n) => `الدرس ${n}`,
-  stage: (n) => `المرحلة ${n}`,
   lessonWarm: (old, fresh) => `${old} للإحماء، ثم ${fresh} جديدة`,
   lessonFresh: (lesson, fresh) =>
     `الدرس ${lesson} · ${ar3(fresh, "كلمة جديدة", "كلمتان جديدتان", "كلمات جديدة", "كلمة جديدة")}`,
-  stopHolds: (n) => `${arWords(n)}، ثم جملتك`,
   words: arWords,
   keptHere: (n) => `${arFew(n) ? "كلمات" : "كلمة"} بقيت معك`,
   rowKept: "بقيت معك",
   rowComing: "دورها قادم",
   latest: "آخر ما بقي معك",
   wonFirst: "أخطأت فيها يوم تعلّمتها",
-  eyeStop: "محطة المراجعة",
+  eyeWrite: "اكتب ما تسمع",
+  eyeComplete: "أكمل الحروف الصعبة",
+  eyeChoose: "اختر الكلمة",
   eyeMeet: "كلمة جديدة",
   eyeMeaning: "ما معنى هذه الكلمة؟",
   eyeMatch: "طابِق الكلمة بمعناها",
@@ -217,23 +223,34 @@ const AR: FinalStrings = {
   eyeAgainNow: "اكتبها الآن من جديد",
   seenJustNow: "رأيتها قبل قليل",
   typeHere: "اكتب الكلمة",
+  typeLetters: "اكتب الحروف الناقصة",
   helpLetter: "ساعدني بحرف",
   anotherLetter: "حرف آخر",
   showWord: "أرني الكلمة",
   confirm: "تأكيد",
   dontRemember: "لا أتذكّرها",
   next: "التالي",
-  close: "قريب جداً: حرف واحد فقط",
+  close: (n) => `قريب جداً: ${n === 1 ? "حرف واحد فقط" : "حرفان فقط"}`,
+  fixHere: "أصلحها هنا، وتُحسب لك",
+  lookAgain: "قريب، انظر إلى الحروف مرة أخرى",
+  sameSense: (word) => `\u2068${word}\u2069 قريبة في المعنى`,
+  startsWith: (letter) => `نريد الكلمة التي تبدأ بـ \u2068${letter}\u2069`,
+  notThis: "ليست هذه، جرّب غيرها",
   alone: "تذكّرتها وحدك",
-  slip: "تذكّرتها، وصحّحت حرفاً",
+  slip: (n) => `تذكّرتها، وصحّحت ${n === 1 ? "حرفاً" : "حرفين"}`,
   helped: "كتبتها بمساعدة بسيطة",
+  completed: "أكملتها",
+  knewIt: "عرفتها",
+  foundIt: "وجدتها",
+  comesForLetters: "تعود بعد قليل لتكتب حروفها الصعبة",
+  soonEasier: "لا بأس، تعود بعد قليل بسؤال أسهل",
   isBack: "رجعت إليك",
   kindMissed: "من عرف كلمة ثم نسيها، يستعيدها أسرع من أول مرة.",
   kindHelped: "المرة القادمة قد تكتبها بلا مساعدة.",
+  kindPart: "المرة القادمة قد تكتبها كاملة.",
   fromMemory: "كتبتها من الذاكرة",
   corrected: "صحّحتها",
   fixLater: "لا بأس، تصحّحها بعد الاختبار",
-  allAgain: "كتبتها كلها من جديد",
   keptNow: (n) =>
     n >= 3 && n % 100 >= 3 && n % 100 <= 10 ? "كلمات بقيت معك حتى الآن" : "كلمة بقيت معك حتى الآن",
   keptPlus: (n) =>
@@ -265,14 +282,10 @@ const AR: FinalStrings = {
   nextLesson: "الدرس التالي",
   toWords: "العودة إلى الكلمات",
   examAgain: "أعد الاختبار",
-  stopEndNote: (from, to) =>
-    to < 1
-      ? "كتبتها وحدك من الذاكرة"
-      : from === to
-        ? `كتبتها وحدك بعد ${arSpan(to)}`
-        : to <= 10 && from >= 1
-          ? `كتبتها وحدك بعد ${from} إلى ${to} أيام`
-          : `كتبتها وحدك بعد مدة تصل إلى ${arSpan(to)}`,
+  stopEnd: (back) => (back > 0 ? "رجعت إليك" : "كلها تعود إليك قريباً"),
+  barWhole: "كتبتها كاملة وحدك",
+  barPart: "أكملتها، أو بمساعدة",
+  barSoon: "تعود إليك قريباً، بسؤال أسهل",
   goOnRoad: "أكمل الطريق",
   extraTitle: "مراجعة إضافية",
   stageEnd: (stage) => `نتيجة اختبار المرحلة ${stage}`,
@@ -332,29 +345,22 @@ const EN: FinalStrings = {
     `${missedFirst ? "You missed it the day you learned it," : `You learned it ${enSpan(days)} ago,`}\nand today you wrote it by yourself`,
   countNow: (n) => `Now {n} ${n === 1 ? "word" : "words"}`,
   partDone: (part) => `You finished part ${part}`,
-  stopLine: (n, sentence) =>
-    `${plural(n, "word", "words")} in sentences${sentence ? ",\nthen a whole sentence of your own words" : ""}`,
+  stopLine: (n) =>
+    `${plural(n, "word", "words")} from your lessons,\nand the hard ones made easier`,
   keptAfter: (n, today) =>
     `{n} ${n === 1 ? "word has" : "words have"} stayed with you${today === 0 ? "" : `, ${today} of them today`}`,
-  sentence: "A sentence of your words",
-  sentenceAlone: "Read it by yourself first",
-  sentenceShow: "Show the meaning",
-  sentenceWords: "Every coloured word is from a lesson you finished",
-  sentenceProof: (words, lessons) =>
-    `${plural(words, "word", "words")} you learned in ${plural(lessons, "lesson", "lessons")},\nand today a whole sentence you understand`,
   lesson: (n) => `Lesson ${n}`,
-  stage: (n) => `Stage ${n}`,
   lessonWarm: (old, fresh) => `${old} to warm up, then ${fresh} new`,
   lessonFresh: (lesson, fresh) => `Lesson ${lesson} · ${plural(fresh, "new word", "new words")}`,
-  // There is no meaning to show in English, so an English learner's stop has no sentence.
-  stopHolds: (n) => plural(n, "word", "words"),
   words: (n) => plural(n, "word", "words"),
   keptHere: (n) => `${n === 1 ? "word has" : "words have"} stayed with you`,
   rowKept: "Stayed with you",
   rowComing: "Their turn comes",
   latest: "The last to stay with you",
   wonFirst: "Missed the day you learned it",
-  eyeStop: "Review stop",
+  eyeWrite: "Type what you hear",
+  eyeComplete: "Fill in the hard letters",
+  eyeChoose: "Choose the word",
   eyeMeet: "A new word",
   eyeMeaning: "What does this word mean?",
   eyeMatch: "Match each word with its meaning",
@@ -365,23 +371,34 @@ const EN: FinalStrings = {
   eyeAgainNow: "Now type it again",
   seenJustNow: "You saw it a moment ago",
   typeHere: "Type the word",
+  typeLetters: "Type the missing letters",
   helpLetter: "Give me a letter",
   anotherLetter: "Another letter",
   showWord: "Show the word",
   confirm: "Check",
   dontRemember: "I don't remember",
   next: "Next",
-  close: "Very close: just one letter",
+  close: (n) => `Very close: just ${n === 1 ? "one letter" : "two letters"}`,
+  fixHere: "Fix it here, and it counts",
+  lookAgain: "Close, look at the letters again",
+  sameSense: (word) => `“${word}” is close in meaning`,
+  startsWith: (letter) => `The word we want starts with “${letter}”`,
+  notThis: "Not this one, try another",
   alone: "You remembered it by yourself",
-  slip: "You remembered it and fixed a letter",
+  slip: (n) => `You remembered it and fixed ${n === 1 ? "a letter" : "two letters"}`,
   helped: "You wrote it with a little help",
+  completed: "You completed it",
+  knewIt: "You knew it",
+  foundIt: "You found it",
+  comesForLetters: "It comes back in a moment for its hard letters",
+  soonEasier: "No problem, it comes back soon as an easier question",
   isBack: "It's back with you",
   kindMissed: "A word you once knew comes back faster than the first time.",
   kindHelped: "Next time you may write it without help.",
+  kindPart: "Next time you may write all of it.",
   fromMemory: "Written from memory",
   corrected: "You fixed it",
   fixLater: "No problem, you'll fix it after the exam",
-  allAgain: "You wrote them all again",
   keptNow: (n) => `${n === 1 ? "word has" : "words have"} stayed with you so far`,
   keptPlus: (n) => (n < 3 ? `+${n} today` : `${n} of them today`),
   coverLine: (n) => (n === 1 ? "Your word, from memory" : `Your ${n} words, from memory`),
@@ -405,14 +422,15 @@ const EN: FinalStrings = {
   nextLesson: "Next lesson",
   toWords: "Back to the words",
   examAgain: "Exam again",
-  stopEndNote: (from, to) =>
-    to < 1
-      ? "Written by yourself, from memory"
-      : from === to
-        ? `Written by yourself after ${enSpan(to)}`
-        : to < 14 && from >= 1
-          ? `Written by yourself after ${from} to ${to} days`
-          : `Written by yourself after up to ${enSpan(to)}`,
+  stopEnd: (back) =>
+    back === 0
+      ? "They all come back to you soon"
+      : back === 1
+        ? "is back with you"
+        : "are back with you",
+  barWhole: "written whole, by yourself",
+  barPart: "completed, or with help",
+  barSoon: "come back soon, made easier",
   goOnRoad: "Continue the road",
   extraTitle: "Extra review",
   stageEnd: (stage) => `Stage ${stage} exam result`,
@@ -468,30 +486,24 @@ const ES: FinalStrings = {
     `${missedFirst ? "La fallaste el día que la aprendiste," : `La aprendiste hace ${esSpan(days)},`}\ny hoy la escribiste sin ayuda`,
   countNow: (n) => `Ya son {n} ${n === 1 ? "palabra" : "palabras"}`,
   partDone: (part) => `Has terminado la parte ${part}`,
-  stopLine: (n, sentence) =>
-    `${plural(n, "palabra", "palabras")} en frases${sentence ? ",\ny luego una frase entera con tus palabras" : ""}`,
+  stopLine: (n) =>
+    `${plural(n, "palabra", "palabras")} de tus lecciones,\ny las difíciles, más fáciles`,
   keptAfter: (n, today) =>
     `{n} ${n === 1 ? "palabra sigue" : "palabras siguen"} contigo${today === 0 ? "" : `, ${today} de hoy`}`,
-  sentence: "Una frase con tus palabras",
-  sentenceAlone: "Léela primero sin ayuda",
-  sentenceShow: "Ver el significado",
-  sentenceWords: "Cada palabra en color es de una lección que terminaste",
-  sentenceProof: (words, lessons) =>
-    `${plural(words, "palabra que aprendiste", "palabras que aprendiste")} en ${plural(lessons, "lección", "lecciones")},\ny hoy entiendes con ellas una frase entera`,
   lesson: (n) => `Lección ${n}`,
-  stage: (n) => `Etapa ${n}`,
   lessonWarm: (old, fresh) =>
     `${old} para calentar, luego ${fresh} ${fresh === 1 ? "nueva" : "nuevas"}`,
   lessonFresh: (lesson, fresh) =>
     `Lección ${lesson} · ${plural(fresh, "palabra nueva", "palabras nuevas")}`,
-  stopHolds: (n) => `${plural(n, "palabra", "palabras")}, y luego tu frase`,
   words: (n) => plural(n, "palabra", "palabras"),
   keptHere: (n) => (n === 1 ? "palabra sigue contigo" : "palabras siguen contigo"),
   rowKept: "Siguen contigo",
   rowComing: "Ya les tocará",
   latest: "Las últimas que se quedaron",
   wonFirst: "La fallaste el día que la aprendiste",
-  eyeStop: "Parada de repaso",
+  eyeWrite: "Escribe lo que oyes",
+  eyeComplete: "Completa las letras difíciles",
+  eyeChoose: "Elige la palabra",
   eyeMeet: "Palabra nueva",
   eyeMeaning: "¿Qué significa esta palabra?",
   eyeMatch: "Une cada palabra con su significado",
@@ -502,23 +514,34 @@ const ES: FinalStrings = {
   eyeAgainNow: "Ahora escríbela otra vez",
   seenJustNow: "La viste hace un momento",
   typeHere: "Escribe la palabra",
+  typeLetters: "Escribe las letras que faltan",
   helpLetter: "Dame una letra",
   anotherLetter: "Otra letra",
   showWord: "Ver la palabra",
   confirm: "Comprobar",
   dontRemember: "No la recuerdo",
   next: "Siguiente",
-  close: "Muy cerca: solo una letra",
+  close: (n) => `Muy cerca: solo ${n === 1 ? "una letra" : "dos letras"}`,
+  fixHere: "Corrígela aquí y te cuenta",
+  lookAgain: "Casi, mira las letras otra vez",
+  sameSense: (word) => `«${word}» significa algo parecido`,
+  startsWith: (letter) => `La palabra que buscamos empieza por «${letter}»`,
+  notThis: "Esta no, prueba otra",
   alone: "La recordaste sin ayuda",
-  slip: "La recordaste y corregiste una letra",
+  slip: (n) => `La recordaste y corregiste ${n === 1 ? "una letra" : "dos letras"}`,
   helped: "La escribiste con un poco de ayuda",
+  completed: "La completaste",
+  knewIt: "La sabías",
+  foundIt: "La encontraste",
+  comesForLetters: "Vuelve en un momento para sus letras difíciles",
+  soonEasier: "No pasa nada, vuelve pronto con una pregunta más fácil",
   isBack: "Ha vuelto contigo",
   kindMissed: "Una palabra que ya sabías se recupera más rápido que la primera vez.",
   kindHelped: "La próxima vez quizá la escribas sin ayuda.",
+  kindPart: "La próxima vez quizá la escribas entera.",
   fromMemory: "Escrita de memoria",
   corrected: "La corregiste",
   fixLater: "No pasa nada, la corriges después del examen",
-  allAgain: "Las escribiste todas otra vez",
   keptNow: (n) =>
     n === 1 ? "palabra sigue contigo hasta ahora" : "palabras siguen contigo hasta ahora",
   keptPlus: (n) => (n < 3 ? `+${n} hoy` : `${n} de ellas hoy`),
@@ -545,14 +568,15 @@ const ES: FinalStrings = {
   nextLesson: "Siguiente lección",
   toWords: "Volver a las palabras",
   examAgain: "Repetir examen",
-  stopEndNote: (from, to) =>
-    to < 1
-      ? "Escritas sin ayuda, de memoria"
-      : from === to
-        ? `Escritas sin ayuda después de ${esSpan(to)}`
-        : to < 14 && from >= 1
-          ? `Escritas sin ayuda después de ${from} a ${to} días`
-          : `Escritas sin ayuda hasta ${esSpan(to)} después`,
+  stopEnd: (back) =>
+    back === 0
+      ? "Todas vuelven a ti pronto"
+      : back === 1
+        ? "ha vuelto contigo"
+        : "han vuelto contigo",
+  barWhole: "escritas enteras, sin ayuda",
+  barPart: "completadas, o con ayuda",
+  barSoon: "vuelven pronto, más fáciles",
   goOnRoad: "Seguir el camino",
   extraTitle: "Repaso extra",
   stageEnd: (stage) => `Resultado de la etapa ${stage}`,
@@ -603,27 +627,20 @@ const TR: FinalStrings = {
     `${missedFirst ? "Öğrendiğin gün yanlış yazmıştın," : `${trSpan(days)} önce öğrendin,`}\nbugün kendin yazdın`,
   countNow: () => "Şimdi {n} kelime",
   partDone: (part) => `${part}. bölümü bitirdin`,
-  stopLine: (n, sentence) =>
-    `Cümle içinde ${n} kelime${sentence ? ",\nsonra kelimelerinden tam bir cümle" : ""}`,
+  stopLine: (n) => `Derslerinden ${n} kelime,\nzor olanlar kolaylaştırıldı`,
   keptAfter: (_n, today) => `{n} kelime sende kaldı${today === 0 ? "" : `, ${today} tanesi bugün`}`,
-  sentence: "Kelimelerinden bir cümle",
-  sentenceAlone: "Önce kendin oku",
-  sentenceShow: "Anlamını göster",
-  sentenceWords: "Renkli her kelime bitirdiğin bir dersten",
-  sentenceProof: (words, lessons) =>
-    `${lessons} derste öğrendiğin ${words} kelimeyle\nbugün tam bir cümle anladın`,
   lesson: (n) => `${n}. ders`,
-  stage: (n) => `${n}. aşama`,
   lessonWarm: (old, fresh) => `Isınma için ${old}, sonra ${fresh} yeni`,
   lessonFresh: (lesson, fresh) => `${lesson}. ders · ${fresh} yeni kelime`,
-  stopHolds: (n) => `${n} kelime, sonra cümlen`,
   words: (n) => `${n} kelime`,
   keptHere: () => "kelime sende kaldı",
   rowKept: "Sende kaldı",
   rowComing: "Sırası gelecek",
   latest: "En son sende kalanlar",
   wonFirst: "Öğrendiğin gün yanlış yazmıştın",
-  eyeStop: "Tekrar durağı",
+  eyeWrite: "Duyduğunu yaz",
+  eyeComplete: "Zor harfleri tamamla",
+  eyeChoose: "Kelimeyi seç",
   eyeMeet: "Yeni kelime",
   eyeMeaning: "Bu kelime ne demek?",
   eyeMatch: "Kelimeyi anlamıyla eşleştir",
@@ -634,23 +651,34 @@ const TR: FinalStrings = {
   eyeAgainNow: "Şimdi yeniden yaz",
   seenJustNow: "Az önce gördün",
   typeHere: "Kelimeyi yaz",
+  typeLetters: "Eksik harfleri yaz",
   helpLetter: "Bir harf ver",
   anotherLetter: "Bir harf daha",
   showWord: "Kelimeyi göster",
   confirm: "Kontrol et",
   dontRemember: "Hatırlamıyorum",
   next: "Sonraki",
-  close: "Çok yakın: yalnızca bir harf",
+  close: (n) => `Çok yakın: yalnızca ${n === 1 ? "bir" : "iki"} harf`,
+  fixHere: "Burada düzelt, sayılır",
+  lookAgain: "Yaklaştın, harflere yeniden bak",
+  sameSense: (word) => `“${word}” anlamca yakın`,
+  startsWith: (letter) => `Aradığımız kelime “${letter}” ile başlıyor`,
+  notThis: "Bu değil, başkasını dene",
   alone: "Kendin hatırladın",
-  slip: "Hatırladın ve bir harfi düzelttin",
+  slip: (n) => `Hatırladın ve ${n === 1 ? "bir harfi" : "iki harfi"} düzelttin`,
   helped: "Küçük bir yardımla yazdın",
+  completed: "Tamamladın",
+  knewIt: "Bildin",
+  foundIt: "Buldun",
+  comesForLetters: "Birazdan zor harfleri için geri gelir",
+  soonEasier: "Sorun değil, birazdan daha kolay bir soruyla döner",
   isBack: "Sana geri döndü",
   kindMissed: "Bir kez bilinen kelime, ilk seferden daha hızlı geri gelir.",
   kindHelped: "Bir dahaki sefere yardımsız yazabilirsin.",
+  kindPart: "Bir dahaki sefere tamamını yazabilirsin.",
   fromMemory: "Ezberden yazdın",
   corrected: "Düzelttin",
   fixLater: "Sorun değil, sınavdan sonra düzeltirsin",
-  allAgain: "Hepsini yeniden yazdın",
   keptNow: () => "kelime şimdiye kadar sende kaldı",
   keptPlus: (n) => (n < 3 ? `Bugün +${n}` : `${n} tanesi bugün`),
   coverLine: (n) => (n === 1 ? "Kelimen, ezberden" : `${n} kelimen, ezberden`),
@@ -673,14 +701,10 @@ const TR: FinalStrings = {
   nextLesson: "Sonraki ders",
   toWords: "Kelimelere dön",
   examAgain: "Sınavı tekrarla",
-  stopEndNote: (from, to) =>
-    to < 1
-      ? "Ezberden, kendin yazdın"
-      : from === to
-        ? `${trSpan(to)} sonra kendin yazdın`
-        : to < 14 && from >= 1
-          ? `${from} ile ${to} gün sonra kendin yazdın`
-          : `${trSpan(to)} sonrasına kadar kendin yazdın`,
+  stopEnd: (back) => (back > 0 ? "sana geri döndü" : "Hepsi yakında sana döner"),
+  barWhole: "tamamını kendin yazdın",
+  barPart: "tamamladın ya da yardım aldın",
+  barSoon: "yakında daha kolay döner",
   goOnRoad: "Yola devam et",
   extraTitle: "Ek tekrar",
   stageEnd: (stage) => `${stage}. aşama sınavı sonucu`,

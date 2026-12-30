@@ -1,3 +1,5 @@
+import type { Ask } from "@/lib/words-final/ask";
+
 /**
  * The order of a lesson, a review stop and a stage exam (permission wordsFinal), and what a wrong answer
  * adds to it. Pure and client-safe.
@@ -6,7 +8,7 @@
 export type FinalStep =
   /** After days away: about how many words are still known. */
   | "welcome"
-  /** An old word, typed from memory; help can be asked for. */
+  /** An old word: typed from memory, with help to ask for, or in a stop as `ask` says. */
   | "back"
   | "meet"
   | "ask"
@@ -16,9 +18,7 @@ export type FinalStep =
   | "type"
   /** A missed exam word: its letters in order, before it is typed again. */
   | "letters"
-  | "end"
-  /** After a stop's result: a whole sentence of the learner's own words. */
-  | "sentence";
+  | "end";
 
 export interface FinalCard {
   step: FinalStep;
@@ -29,6 +29,9 @@ export interface FinalCard {
   gap?: boolean;
   /** A second go, after a miss. */
   again?: boolean;
+  /** In a stop: how the word is asked, and the easiest way it may come back after a miss. */
+  ask?: Ask;
+  least?: Ask;
 }
 
 export const NO_WORD = "";
@@ -89,18 +92,65 @@ export function lessonCards({
   ];
 }
 
-/** A review stop: words in their sentences, with help. Ten more words are the same, heard. */
-export function stopCards(
-  words: readonly string[],
-  { cover, gap, sentence }: { cover: boolean; gap: boolean; sentence: boolean },
-) {
+/** A word of a stop, and how it is asked. */
+export interface StopWord {
+  id: string;
+  ask: Ask;
+  least: Ask;
+}
+
+/** `b` spread evenly among `a`, which opens. */
+function spread<T>(a: readonly T[], b: readonly T[]): T[] {
+  if (a.length === 0) return [...b];
+  return a.flatMap((one, at) => [
+    one,
+    ...b.slice(
+      Math.floor((at * b.length) / a.length),
+      Math.floor(((at + 1) * b.length) / a.length),
+    ),
+  ]);
+}
+
+/**
+ * A review stop, or ten more words: it opens with a word typed whole, and the easier questions stand
+ * between the others. A word chosen first comes back at the end of the stop for its hard letters.
+ */
+export function stopCards(words: readonly StopWord[], { cover }: { cover: boolean }): FinalCard[] {
+  const card = ({ id, ask, least }: StopWord): FinalCard => ({
+    step: "back",
+    wordId: id,
+    ask,
+    least,
+  });
+  const of = (ask: Ask) => words.filter((one) => one.ask === ask).map(card);
+  const whole = of("write");
+  const chosen = of("choose");
+  // The last words typed whole wait for the end, so it is not one completed word after another.
+  const kept = Math.max(0, Math.min(chosen.length - 1, whole.length - 2));
+  const helped = spread(chosen, of("complete"));
   return [
     ...(cover ? [plain("cover")] : []),
-    ...words.map((wordId): FinalCard => ({ step: "back", wordId, ...(gap ? { gap } : {}) })),
+    ...spread(whole.slice(0, whole.length - kept), helped),
+    ...spread(
+      chosen.map((one): FinalCard => ({ ...one, ask: "complete" })),
+      whole.slice(whole.length - kept),
+    ),
     plain("end"),
-    ...(sentence ? [plain("sentence")] : []),
   ];
 }
+
+/** How a stop's word comes back after a miss: one step easier each time, until there is none. */
+function easier({ ask, least, again }: FinalCard): Ask | null {
+  if (ask === "write") return "complete";
+  if (ask !== "complete") return null;
+  return least === "choose" ? "choose" : again ? null : "complete";
+}
+
+/** A word missed at this card is asked again before the end. */
+export const comesBack = (card: FinalCard): boolean =>
+  card.ask ? easier(card) !== null : !card.again;
+/** Screens between a stop's missed word and its second go. */
+const SOON = 3;
 
 /** A stage's exam: the first half from the sound, the second half in sentences. */
 export function stageExamCards(words: readonly string[]): FinalCard[] {
@@ -139,10 +189,10 @@ function closing(queue: readonly FinalCard[]): number {
 }
 
 /**
- * The queue after a wrong answer at `at`. An old word is typed again right before the result: at the end of
- * the lesson it opened, or of its stop. A question comes back three screens later, always before the exam.
- * In a lesson's exam a missed word gets its letters and is typed again after the others; in a stage's exam
- * it is typed again at the end.
+ * The queue after a wrong answer at `at`. An old word is typed again at the end of the lesson it opened,
+ * right before the result; in a stop it comes back three screens later, asked in an easier way. A question
+ * comes back three screens later, always before the exam. In a lesson's exam a missed word gets its letters
+ * and is typed again after the others; in a stage's exam it is typed again at the end.
  */
 export function afterMiss(
   queue: readonly FinalCard[],
@@ -151,6 +201,11 @@ export function afterMiss(
 ): FinalCard[] {
   const card = queue[at];
   if (!card) return [...queue];
+  if (card.ask) {
+    const ask = easier(card);
+    if (ask === null) return [...queue];
+    return insert(queue, Math.min(at + SOON, endOf(queue)), { ...card, ask, again: true });
+  }
   // Missed again on its second go: it was shown twice, and it comes back another day.
   if (card.step === "back")
     return card.again ? [...queue] : insert(queue, endOf(queue), { ...card, again: true });

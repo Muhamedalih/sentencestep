@@ -35,6 +35,7 @@ import {
 import type { Pic } from "@/data/word-acts/kit";
 import { splitAroundWord } from "@/lib/passages/text";
 import { cn } from "@/lib/utils";
+import { fillLetters, hardLetters } from "@/lib/words-final/ask";
 import type { LadderStrings } from "@/lib/word-ladder/strings";
 import type { LadderWord } from "@/lib/word-ladder/types";
 import {
@@ -54,7 +55,8 @@ import { Counted } from "./screens";
 
 /**
  * The two typing screens of the final lesson (permission wordsFinal): an old word, with help to ask for, and
- * a word of an exam, without. The word is typed on the line and never leaves it: a right one turns green
+ * a word of an exam, without. An old word is typed whole, or only its hard letters are, into their empty
+ * places. The word is typed on the line and never leaves it: a right one turns green
  * there and its picture comes to stand beside it; a wrong one is put right there letter by letter, the same
  * way in every screen (components/word-acts/stage-spelling.tsx).
  */
@@ -80,13 +82,13 @@ export interface TypedProps {
 }
 
 /** The sentence the word is missing from. */
-function Missing({ word }: { word: LadderWord }) {
+export function Missing({ word, found = false }: { word: LadderWord; found?: boolean }) {
   const parts = splitAroundWord(word.sentence, word.word);
   if (!parts) return null;
   return (
     <p className={css.sen} data-long={word.sentence.length > 58 ? "" : undefined} lang="en">
       {parts[0]}
-      <b>&nbsp;</b>
+      <b data-found={found ? "" : undefined}>{found ? parts[1] : "\u00a0"}</b>
       {parts[2]}
     </p>
   );
@@ -147,9 +149,15 @@ function OnTheLine({
   pic,
   gap,
   typed,
+  places = null,
   sayLabel,
   onSay,
-}: Pick<TypedProps, "word" | "pic" | "gap" | "onSay"> & { typed: Typing; sayLabel: string }) {
+}: Pick<TypedProps, "word" | "pic" | "gap" | "onSay"> & {
+  typed: Typing;
+  /** Only these letters of the word are asked: the others stand there from the start. */
+  places?: readonly number[] | null;
+  sayLabel: string;
+}) {
   const { told, ops, phase, writing, wrong, text } = typed;
   const { placeRef, picRef, replay } = usePictureArrival({
     shown: told && !typed.blank,
@@ -181,6 +189,7 @@ function OnTheLine({
         written={text}
         ops={ops}
         phase={phase}
+        slots={places !== null}
         placeRef={placeRef}
         onTap={() => {
           if (!told) return;
@@ -188,13 +197,47 @@ function OnTheLine({
           replay();
         }}
       >
-        {Array.from(text).map((letter, index) => (
-          <i key={index}>{letter}</i>
-        ))}
-        {writing && <span className={stageCss.caret} />}
+        {places ? (
+          <Letters word={word.word} places={places} text={text} />
+        ) : (
+          <>
+            {Array.from(text).map((letter, index) => (
+              <i key={index}>{letter}</i>
+            ))}
+            {writing && <span className={stageCss.caret} />}
+          </>
+        )}
       </WrittenWord>
     </div>
   );
+}
+
+/** The word with its hard letters missing: what is typed goes into their places. */
+function Letters({
+  word,
+  places,
+  text,
+}: {
+  word: string;
+  places: readonly number[];
+  text: string;
+}) {
+  return Array.from(word).map((letter, at) => {
+    const place = places.indexOf(at);
+    if (place < 0) return <i key={at}>{letter}</i>;
+    const put = text[place];
+    return put ? (
+      <i key={at} className={css.put}>
+        {put}
+      </i>
+    ) : (
+      <span
+        key={at}
+        className={cn(stageCss.dash, css.place)}
+        data-next={place === text.length ? "" : undefined}
+      />
+    );
+  });
 }
 
 /** It stays until the word is told, so a phone's keyboard does not close over the correction. */
@@ -202,6 +245,8 @@ function Field({
   typed,
   label,
   target,
+  whole,
+  take = (text) => text,
   inputRef,
   onSend,
   onRight,
@@ -209,6 +254,10 @@ function Field({
   typed: Typing;
   label: string;
   target: string;
+  /** The whole word, right too where only some of its letters are asked. */
+  whole?: string;
+  /** What is kept of what was typed. */
+  take?: (text: string) => string;
   inputRef: RefObject<HTMLInputElement | null>;
   onSend: () => void;
   /** The word is whole: it is taken at once, without Enter. */
@@ -221,9 +270,9 @@ function Field({
       value={typed.text}
       onChange={(event) => {
         if (!typed.writing) return;
-        const text = event.target.value.slice(0, target.length + MAX_EXTRA);
+        const text = take(event.target.value.slice(0, target.length + MAX_EXTRA));
         typed.setText(text);
-        if (sameWord(target, text)) onRight();
+        if (sameWord(target, text) || (whole && sameWord(whole, text))) onRight();
       }}
       onKeyDown={(event) => {
         if (event.key !== "Enter") return;
@@ -238,7 +287,7 @@ function Field({
   );
 }
 
-function Mean({ word }: { word: LadderWord }) {
+export function Mean({ word }: { word: LadderWord }) {
   return (
     <p className={css.mean} dir={useTextDir()} data-long={isLong(word.term) ? "" : undefined}>
       {word.term}
@@ -332,16 +381,16 @@ function Stayed({
   );
 }
 
-/** An old word that comes back: typed from its sound and meaning, or into its sentence. */
+/** An old word that comes back: typed whole from its sound and meaning, or only its hard letters. */
 export function TypedOld({
   t,
   s,
   item,
   word,
   pic,
-  gap,
+  part,
   again,
-  eye,
+  returns,
   warm,
   count,
   hint,
@@ -350,10 +399,12 @@ export function TypedOld({
   onNear,
   onAnswer,
   onNext,
-}: TypedProps & {
+}: Omit<TypedProps, "gap"> & {
   item: OldItem;
-  /** Over the line of a stop, or of ten more words. */
-  eye: string;
+  /** Only its hard letters are asked. */
+  part: boolean;
+  /** Forgotten here, it is asked again before the end. */
+  returns: boolean;
   /** A lesson's warm-up: which of its words this is, and the lesson that follows; null elsewhere. */
   warm: { at: number; of: number; lesson: number } | null;
   /** The words that had stayed before this one. */
@@ -365,24 +416,60 @@ export function TypedOld({
 }) {
   const dir = useTextDir();
   const spelled = word.word;
-  const most = Math.min(HELP_LETTERS, spelled.length - 1);
+  const [places] = useState(() => (part ? hardLetters(spelled) : null));
+  /** What is to be typed. */
+  const target = places ? places.map((at) => spelled[at]).join("") : spelled;
+  const most = Math.min(HELP_LETTERS, target.length - 1);
   const [given, setGiven] = useState(hint ? Math.min(1, most) : 0);
-  const typed = useTyped({ word, gap, inputRef, onSay }, spelled.slice(0, given));
-  const [kept, setKept] = useState<readonly boolean[] | null>(null);
+  const typed = useTyped({ word, gap: false, inputRef, onSay }, target.slice(0, given));
   const [how, setHow] = useState<How | null>(null);
+  /** Very close, once: which letters are right, and how many are not. */
+  const [near, setNear] = useState<{ kept: readonly boolean[]; wrong: number } | null>(null);
+  /** The hard letters were wrong once. */
+  const [looked, setLooked] = useState(false);
+  /** Words of the same sense that were written, the last of them on screen until something else is typed. */
+  const [senses, setSenses] = useState<readonly string[]>([]);
+  const sense = typed.text === "" ? senses.at(-1) : undefined;
 
   const finish = (written: string) => {
     const right = sameWord(spelled, written);
-    const result: How = !right ? "miss" : given > 0 ? "help" : kept ? "slip" : "alone";
+    const result: How = !right
+      ? "miss"
+      : given > 0
+        ? "help"
+        : places
+          ? "part"
+          : near
+            ? "slip"
+            : "alone";
     setHow(result);
     typed.finish(written);
     onAnswer(result);
   };
   const send = () => {
     const written = typed.text.trim();
+    if (places) {
+      if (written.length < target.length) return typed.focus();
+      if (looked) return finish(fillLetters(spelled, places, written));
+      // The letters that are right so far stay.
+      let right = 0;
+      while (written[right] === target[right]) right++;
+      setLooked(true);
+      typed.setText(target.slice(0, right));
+      onNear();
+      return typed.focus();
+    }
     if (!written) return typed.focus();
-    if (!kept && nearMiss(spelled, written)) {
-      setKept(lettersKept(spelled, written));
+    const other = item.close.find((one) => sameWord(one, written));
+    if (other && !senses.includes(other)) {
+      setSenses([...senses, other]);
+      typed.setText("");
+      onNear();
+      return typed.focus();
+    }
+    const wrong = near ? 0 : nearMiss(spelled, written);
+    if (wrong > 0) {
+      setNear({ kept: lettersKept(spelled, written), wrong });
       onNear();
       return typed.focus();
     }
@@ -391,27 +478,44 @@ export function TypedOld({
   const help = () => {
     if (given >= most) return finish("");
     setGiven(given + 1);
-    typed.setText(spelled.slice(0, given + 1));
+    typed.setText(target.slice(0, given + 1));
     typed.focus();
   };
+  // Whoever types the whole word where only some letters are asked is right too.
+  const take = (text: string) => {
+    if (!places) return text;
+    const small = text.trim().toLowerCase();
+    return spelled.startsWith(small) ? small : small.slice(0, target.length);
+  };
 
-  const asked: ReactNode = kept ? (
-    t.close
-  ) : again ? (
-    warm ? (
+  const asked: ReactNode = sense ? (
+    t.sameSense(sense)
+  ) : near ? (
+    t.close(near.wrong)
+  ) : looked ? (
+    t.lookAgain
+  ) : warm ? (
+    again ? (
       t.eyeWarmAgain
     ) : (
-      t.eyeAgainNow
+      <>
+        <b>{t.warm}</b> · {warm.at} {t.of(warm.of)}
+      </>
     )
-  ) : warm ? (
-    <>
-      <b>{t.warm}</b> · {warm.at} {t.of(warm.of)}
-    </>
+  ) : places ? (
+    t.eyeComplete
   ) : (
-    eye
+    t.eyeWrite
   );
-  // What was forgotten is typed again before the end, once; after that it waits for another day.
-  const missed = again ? t.anotherDay : warm ? t.missedInLesson : t.missedInStop;
+  // What was forgotten is asked again before the end; after that it waits for another day.
+  const missed = !returns ? t.anotherDay : warm ? t.missedInLesson : t.soonEasier;
+  const under = sense
+    ? t.startsWith(spelled[0]!)
+    : near
+      ? t.fixHere
+      : again
+        ? t.seenJustNow
+        : t.learnedAgo(item.age);
   const answered = (how: How) =>
     how === "miss" ? (
       typed.ops ? (
@@ -426,13 +530,15 @@ export function TypedOld({
     ) : how === "alone" ? (
       t.alone
     ) : how === "slip" ? (
-      t.slip
+      t.slip(near?.wrong ?? 1)
+    ) : how === "part" ? (
+      t.completed
     ) : (
       t.helped
     );
   return (
     <StageFrame eye={how === null ? asked : answered(how)}>
-      {how === null && warm?.at === 1 && !again && !kept && (
+      {how === null && warm?.at === 1 && !again && !near && !sense && (
         <p className={css.lead} dir={dir}>
           {t.warmLine(warm.of, warm.lesson)}
         </p>
@@ -441,16 +547,19 @@ export function TypedOld({
         <OnTheLine
           word={word}
           pic={pic}
-          gap={gap}
+          gap={false}
           typed={typed}
+          places={places}
           sayLabel={s.listen}
           onSay={onSay}
         />
       </Up>
       <Field
         typed={typed}
-        label={t.typeHere}
-        target={spelled}
+        label={places ? t.typeLetters : t.typeHere}
+        target={target}
+        whole={spelled}
+        take={take}
         inputRef={inputRef}
         onSend={send}
         onRight={() => finish(spelled)}
@@ -460,10 +569,8 @@ export function TypedOld({
           <>
             <div className={css.under} dir={dir}>
               <Mean word={word} />
-              {how === null && (
-                <p className={css.sub}>{again ? t.seenJustNow : t.learnedAgo(item.age)}</p>
-              )}
-              {how === null && kept && <Pattern word={spelled} kept={kept} />}
+              {how === null && <p className={css.sub}>{under}</p>}
+              {how === null && near && !sense && <Pattern word={spelled} kept={near.kept} />}
             </div>
             {how === null && (
               <TwoWays
@@ -500,6 +607,7 @@ export function TypedOld({
                   </p>
                   {how === "miss" && <p className={css.kind}>{t.kindMissed}</p>}
                   {how === "help" && !again && <p className={css.kind}>{t.kindHelped}</p>}
+                  {how === "part" && !again && <p className={css.kind}>{t.kindPart}</p>}
                 </>
               )}
             </div>

@@ -506,17 +506,22 @@ export interface TileOption {
   pic?: Pic | null;
 }
 
+const NONE_TRIED: readonly string[] = [];
+
 /** Up to four answers under the line; the keys 1 to 4 choose too. */
 export function Tiles({
   options,
   answer,
   chosen,
+  tried = NONE_TRIED,
   dir,
   onPick,
 }: {
   options: readonly TileOption[];
   answer: string;
   chosen: string | null;
+  /** Wrong ones picked already, where the learner picks until it is right. */
+  tried?: readonly string[];
   dir: "rtl" | "ltr";
   onPick: (key: string) => void;
 }) {
@@ -552,7 +557,9 @@ export function Tiles({
       {options.map((option, index) => {
         const state =
           chosen === null
-            ? undefined
+            ? tried.includes(option.key)
+              ? "wrong"
+              : undefined
             : option.key === answer
               ? "right"
               : option.key === chosen
@@ -565,7 +572,7 @@ export function Tiles({
             className={css.tile}
             data-s={state}
             data-press=""
-            disabled={chosen !== null}
+            disabled={chosen !== null || state === "wrong"}
             onMouseDown={keepFocus}
             onClick={() => onPick(option.key)}
           >

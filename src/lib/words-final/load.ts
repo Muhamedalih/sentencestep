@@ -6,11 +6,13 @@ import { TIMEZONE_COOKIE, localISODateInTimeZone } from "@/lib/features/learner-
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { getCurrentUser } from "@/lib/supabase/auth";
+import { splitAroundWord } from "@/lib/passages/text";
 import { fetchTypedAnswers } from "@/lib/supabase/queries/word-attempts";
 import { fetchWordProgressDated } from "@/lib/supabase/queries/word-progress";
 import type { ReviewRow } from "@/lib/word-bank/fsrs";
 import { followReviewRows, readLadderWords } from "@/lib/word-bank/review-load";
 import { addDaysISO } from "@/lib/word-mastery/schedule";
+import { askEach, easiest } from "@/lib/words-final/ask";
 import {
   factsOf,
   NO_FACTS,
@@ -33,7 +35,7 @@ import {
   type OldWord,
 } from "@/lib/words-final/pick";
 import { checkAfter, checkKey, type RoadCheck } from "@/lib/words-final/places";
-import { stopSentence } from "@/lib/words-final/sentence";
+import { choicesFor, sameSense } from "@/lib/words-final/same-sense";
 import type { CheckData, FinalDay, LessonReview, MyMemory, OldItem } from "@/lib/words-final/types";
 
 /** The signed-in learner the final lesson is open to (permission wordsFinal), or null. */
@@ -96,18 +98,39 @@ async function readMemory(userId: string, todayISO: string) {
   return { rows, road, facts, words: oldWords(rows, todayISO, road, facts) };
 }
 
+/** `mixed`: the words of a stop, each asked in the way that suits it; else all are typed whole. */
 async function toItems(
   picked: readonly OldWord[],
   facts: Facts,
   locale: SupportLocale | null,
+  mixed = false,
 ): Promise<OldItem[]> {
-  const words = await readLadderWords(picked, locale);
-  return picked.flatMap((one, at): OldItem[] => {
-    const word = words[at];
-    if (!word) return [];
-    const missedFirst = facts.byWord.get(one.word)?.missedFirst ?? false;
-    return [{ word, age: one.age, kept: one.kept, missedFirst }];
-  });
+  const read = await readLadderWords(picked, locale);
+  const found = picked.flatMap((one, at) => (read[at] ? [{ one, word: read[at] }] : []));
+  const asked = new Set(picked.map((one) => one.word));
+  // A word is chosen into its sentence, so it has to stand there as it is.
+  const choices = found.map(({ one, word }) =>
+    mixed && easiest(one.word) === "choose" && splitAroundWord(word.sentence, word.word)
+      ? choicesFor(one, asked)
+      : null,
+  );
+  const asks = mixed
+    ? askEach(
+        found.map(({ one }, at) => ({
+          word: one.word,
+          step: one.step === 0 && !choices[at] ? 1 : one.step,
+        })),
+      )
+    : null;
+  return found.map(({ one, word }, at) => ({
+    word,
+    age: one.age,
+    kept: one.kept,
+    missedFirst: facts.byWord.get(one.word)?.missedFirst ?? false,
+    close: sameSense(one.word, one.road?.stage ?? null),
+    ask: asks?.[at] ?? "write",
+    choices: choices[at] ?? null,
+  }));
 }
 
 /** The old words a lesson that teaches `fresh` starts with. */
@@ -143,7 +166,7 @@ export async function loadCheck(args: {
 }): Promise<CheckData | null> {
   const { words, facts, road } = await readMemory(args.userId, args.todayISO);
   const picked = pickCheck(words, args.todayISO, args.check);
-  const items = await toItems(picked, facts, args.locale);
+  const items = await toItems(picked, facts, args.locale, args.check.kind === "stop");
   if (items.length === 0) return null;
   return {
     check: args.check,
@@ -155,7 +178,6 @@ export async function loadCheck(args: {
             squareOf(facts.byWord.get(word.word.toLowerCase())),
           )
         : null,
-    sentence: args.check.kind === "stop" ? stopSentence(args.check, words, args.locale) : null,
   };
 }
 
@@ -166,8 +188,8 @@ export async function loadExtra(args: {
   locale: SupportLocale | null;
 }): Promise<CheckData> {
   const { words, facts } = await readMemory(args.userId, args.todayISO);
-  const items = await toItems(pickExtra(words, args.todayISO), facts, args.locale);
-  return { check: null, items, kept: keptCount(facts), squares: null, sentence: null };
+  const items = await toItems(pickExtra(words, args.todayISO), facts, args.locale, true);
+  return { check: null, items, kept: keptCount(facts), squares: null };
 }
 
 /** For the words map: the stops done and the ones that wait, and how many words stayed. */

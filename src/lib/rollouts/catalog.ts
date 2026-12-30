@@ -1720,13 +1720,14 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     audience: "learner",
     title: "Words: the final lesson, with the review inside it, a review stop and a stage exam",
     description:
-      "The first lesson of «الأساس» on a day starts with a warm-up: three older words of the last two stages, typed from their sound and meaning. Every lesson then teaches its five new words and ends with a writing exam. After every part from the second on, a review stop on the road asks ten older words inside their sentences and ends with a whole sentence made of learned words; at the end of a stage, a stage exam asks twenty of its words and shows all hundred, each word a square. One number grows and never goes down: the words that stayed, typed alone three days or more after they were learned.",
+      "The first lesson of «الأساس» on a day starts with a warm-up: three older words of the last two stages, typed from their sound and meaning. Every lesson then teaches its five new words and ends with a writing exam. After every part from the second on, a review stop on the road asks twelve older words, each in the way that suits it: at least half are typed whole from their sound, others have only their hard letters missing, and the hardest are chosen among four words first and completed later in the same stop; at the end of a stage, a stage exam asks twenty of its words and shows all hundred, each word a square. One number grows and never goes down: the words that stayed, typed alone three days or more after they were learned.",
     notes: [
       "It takes the place of the day's review on the words road (wordsReview) for the people it is open to; everyone else keeps the lesson they have.",
-      "A letter can be asked for twice, then the word itself. One wrong letter is not a forgotten word, and a mistake is always shown letter by letter. A forgotten word is typed once more at the end, and comes back in the next day's warm-up.",
+      "A letter can be asked for twice, then the word itself. One wrong letter (two in a long word) is not a forgotten word, nor is another word of the same sense, and a mistake is always shown letter by letter. A forgotten word comes back before the end, in a stop as an easier question, and again in the next day's warm-up.",
+      "A stop's result counts every word the learner wrote there: whole, completed, with help or on its second go. Only a word typed whole and alone counts as one that stayed.",
       "The stop and the exam both have «Later» and never close the road. «Review 10 words» on the map is a learner's own choice, never the big button.",
       "Needs phoneVisual, wordsDesk, wordActs and the Words bank (“wordBank”) open to the same people. The answers are kept in learner_words and word_attempts, as today: nothing new in the database.",
-      "Approved mock-up: reports/words-final-v5-2026-12-28/index.html.",
+      "Approved mock-ups: reports/words-final-v5-2026-12-28/index.html, and for the stop reports/words-review-v6-2026-12-30/index.html.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

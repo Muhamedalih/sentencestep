@@ -3,19 +3,20 @@ import type { WordsRoad } from "@/lib/core-1000/model";
 import { daysBetween } from "@/lib/features/streak-freeze";
 import { groupOfRow, recallChance } from "@/lib/word-bank/fsrs";
 import type { ReviewRow } from "@/lib/word-bank/fsrs";
+import { firstStep, stepNow, type Step } from "@/lib/words-final/ask";
 import { NO_FACTS, type Facts } from "@/lib/words-final/facts";
 import { KEPT_DAYS } from "@/lib/words-final/memory";
 import type { RoadCheck } from "@/lib/words-final/places";
 
 /**
  * Which old words come back, and in what order (permission wordsFinal): 3 at the start of the day's first
- * lesson, 10 at a stop, 20 in a stage's exam, always from the learner's own road, of the stage they are in
+ * lesson, 12 at a stop, 20 in a stage's exam, always from the learner's own road, of the stage they are in
  * and the one before. A word leaves the warm-up once it has stayed. The rules were tried on a model of
  * forgetting (reports/words-final-v5-2026-12-28). Pure; server only, so the model never reaches the browser.
  */
 
 export const WARM_UP = 3;
-export const STOP_WORDS = 10;
+export const STOP_WORDS = 12;
 export const EXAM_WORDS = 20;
 export const EXTRA_WORDS = 10;
 /** Days without a word after which the learner is welcomed back, with the words they surely know. */
@@ -33,6 +34,8 @@ export interface OldWord {
   forgotten: boolean;
   /** It stayed with the learner. */
   kept: boolean;
+  /** How a stop asks it today (see ask.ts). */
+  step: Step;
   /** Days since it was learned. */
   age: number;
   firstOn: string;
@@ -69,6 +72,9 @@ export function oldWords(
         due: row.fsrs.dueOn <= todayISO,
         forgotten: fact?.forgotten ?? false,
         kept: Boolean(fact?.keptOn),
+        step: fact
+          ? stepNow(row.word, fact.step, daysBetween(fact.lastOn, todayISO))
+          : firstStep(row.word),
         age: Math.max(0, daysBetween(row.firstSeenOn, todayISO)),
         firstOn: row.firstSeenOn,
         lastOn: row.lastReviewedOn,

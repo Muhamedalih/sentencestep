@@ -65,7 +65,7 @@ export function MyWords({ memory }: { memory: MyMemory }) {
             {latest.length > 0 && (
               <>
                 <h2>{t.latest}</h2>
-                <WordCells words={latest} up={() => true} acts={acts} />
+                <WordCells words={latest} acts={acts} />
               </>
             )}
           </section>

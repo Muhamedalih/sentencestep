@@ -65,7 +65,6 @@ export function useFinalStrings(): FinalStrings {
       stageTitle: (n) => t.stageTitle(number(n)),
       stageEnd: (n) => t.stageEnd(number(n)),
       stageEndPlace: (n) => t.stageEndPlace(number(n)),
-      stage: (n) => t.stage(number(n)),
     };
   }, [locale, number]);
 }
