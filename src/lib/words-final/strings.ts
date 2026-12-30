@@ -2,8 +2,9 @@ import type { SupportLocale } from "@/lib/i18n/locales";
 
 /** Every word of the final lesson, its review stop and its stage exam (permission wordsFinal). */
 export interface FinalStrings {
-  /** Over an old word of a stop: typed whole, completed, or chosen. */
+  /** Over an old word of a stop: typed whole (also with its first letters there), completed, or chosen. */
   eyeWrite: string;
+  eyeLead: string;
   eyeComplete: string;
   eyeChoose: string;
   eyeMeet: string;
@@ -215,6 +216,7 @@ const AR: FinalStrings = {
   latest: "آخر ما بقي معك",
   wonFirst: "أخطأت فيها يوم تعلّمتها",
   eyeWrite: "اكتب ما تسمع",
+  eyeLead: "اكتبها كاملة، وأولها أمامك",
   eyeComplete: "أكمل الحروف الصعبة",
   eyeChoose: "اختر الكلمة",
   eyeMeet: "كلمة جديدة",
@@ -366,6 +368,7 @@ const EN: FinalStrings = {
   latest: "The last to stay with you",
   wonFirst: "Missed the day you learned it",
   eyeWrite: "Type what you hear",
+  eyeLead: "Type all of it, its start is there",
   eyeComplete: "Fill in the hard letters",
   eyeChoose: "Choose the word",
   eyeMeet: "A new word",
@@ -512,6 +515,7 @@ const ES: FinalStrings = {
   latest: "Las últimas que se quedaron",
   wonFirst: "La fallaste el día que la aprendiste",
   eyeWrite: "Escribe lo que oyes",
+  eyeLead: "Escríbela entera, ya tienes el principio",
   eyeComplete: "Completa las letras difíciles",
   eyeChoose: "Elige la palabra",
   eyeMeet: "Palabra nueva",
@@ -652,6 +656,7 @@ const TR: FinalStrings = {
   latest: "En son sende kalanlar",
   wonFirst: "Öğrendiğin gün yanlış yazmıştın",
   eyeWrite: "Duyduğunu yaz",
+  eyeLead: "Tamamını yaz, başı hazır",
   eyeComplete: "Zor harfleri tamamla",
   eyeChoose: "Kelimeyi seç",
   eyeMeet: "Yeni kelime",

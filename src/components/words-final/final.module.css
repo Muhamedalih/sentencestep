@@ -46,10 +46,7 @@
   right: 0;
   left: 0;
 }
-/* a hard letter put into its place, and the place before it */
-.put {
-  color: var(--tone);
-}
+/* the empty place of a hard letter */
 .place.place {
   width: 0.5em;
   height: 0.085em;

@@ -259,6 +259,7 @@ export function FinalRun({
           word={item.word}
           pic={pic}
           part={card.ask === "complete"}
+          lead={card.ask === "write" && card.lead === true}
           again={card.again === true}
           returns={comesBack(card)}
           warm={

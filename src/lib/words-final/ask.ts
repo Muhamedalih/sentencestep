@@ -19,8 +19,8 @@ const SHORT = 6;
 const LONG = 9;
 /** Days without an answer after which a word is asked one step easier. */
 const FADED_DAYS = 14;
-/** Of a stop's words, one in this many at most is chosen, and as many are completed: at least half are typed. */
-const HELPED_SHARE = 4;
+/** Of a stop's words, one in this many at most is chosen, and as many are completed: most are typed whole. */
+const HELPED_SHARE = 5;
 
 const lettersIn = (word: string) => word.replace(/[^a-z]/gi, "").length;
 const leastStep = (word: string): Step => (lettersIn(word) <= SHORT ? 1 : 0);
@@ -103,6 +103,117 @@ export const fillLetters = (word: string, places: readonly number[], letters: st
       return place < 0 ? letter : (letters[place] ?? "");
     })
     .join("");
+
+/** What was typed for a word with empty places. */
+export interface Filled {
+  /** What the field keeps of it. */
+  text: string;
+  /** The letters in the empty places, in order. */
+  letters: string;
+  /** Every place has its right letter. */
+  right: boolean;
+}
+
+/**
+ * Reads what is typed for a word with empty places. Some type only the missing letters, some the whole word
+ * from its start, some go on through the letters that stand there already: all of them are right, and a
+ * letter only ever goes into its own place. `from`: this many missing letters were there before the typing,
+ * and whoever types the whole word may start it again after them.
+ */
+export function fillPlaces(
+  word: string,
+  places: readonly number[],
+  typed: string,
+  from = 0,
+): Filled {
+  const text = lettersOnly(typed);
+  const read = readPlaces(word, places, text);
+  const stood = places.slice(0, from).map((at) => word[at]!.toLowerCase());
+  if (read.sure || from === 0 || text.length <= from || !text.startsWith(stood.join("")))
+    return read;
+  const again = readPlaces(word, places, text.slice(from));
+  return again.sure ? again : read;
+}
+
+const lettersOnly = (text: string) => text.toLowerCase().replace(/[^\p{L}]/gu, "");
+
+function readPlaces(
+  word: string,
+  places: readonly number[],
+  text: string,
+): Filled & { sure: boolean } {
+  const small = Array.from(word.toLowerCase());
+  const target = places.map((at) => small[at]).join("");
+  const isLetter = (at: number) => /\p{L}/u.test(small[at]!);
+  const filled = (at: number) => places.filter((place) => place < at).length;
+  // Where the typing may stand in the word, and whether a letter that stood there was typed on the way.
+  let stands = new Map<number, boolean>([[0, false]]);
+  let right = 0;
+  let used = 0;
+  for (; used < text.length && right < places.length; used++) {
+    const next = new Map<number, boolean>();
+    for (const [from, shown] of stands)
+      for (let at = from; at < small.length; at++) {
+        const place = places.includes(at);
+        if (small[at] === text[used]) next.set(at + 1, shown || !place);
+        if (place) break;
+      }
+    if (next.size === 0) break;
+    stands = next;
+    right = Math.max(right, ...[...stands.keys()].map(filled));
+  }
+  if (right === places.length || used === text.length)
+    return {
+      text: text.slice(0, used),
+      letters: target.slice(0, right),
+      right: right === places.length,
+      sure: true,
+    };
+  // A wrong letter: from here on each letter has the next place, but for those that stand in the word already.
+  let at = Math.max(...stands.keys());
+  let shown = stands.get(at)!;
+  let letters = target.slice(0, filled(at));
+  for (; used < text.length; used++) {
+    while (at < small.length && !isLetter(at)) at++;
+    const place = places.find((one) => one >= at);
+    if (place === undefined) break;
+    const stood = at < place && small[at] === text[used];
+    if (stood && (shown || small[place] !== text[used])) shown = true;
+    else if (at === place || !shown || small[place] === text[used]) {
+      letters += text[used];
+      at = place;
+    }
+    at++;
+  }
+  return {
+    text: text.slice(0, used),
+    letters: letters.length < right ? target.slice(0, right) : letters,
+    right: letters === target,
+    sure: false,
+  };
+}
+
+/** The first letters a missed word shows when it comes back to be typed whole: about a third of it. */
+export const leadOf = (word: string): string =>
+  word.slice(0, Math.max(1, Math.round(lettersIn(word) / 3)));
+
+/** Whoever types the whole word after the first letters that stand there is not told it is wrong. */
+export const withoutLead = (word: string, lead: string, typed: string): string => {
+  const small = typed.toLowerCase();
+  const twice = (lead + lead).toLowerCase();
+  return lead && small.startsWith(twice) && !word.toLowerCase().startsWith(small)
+    ? typed.slice(lead.length)
+    : typed;
+};
+
+/** What stands on the line meanwhile: the first letters, once, until they have all been typed again. */
+export const shownWithLead = (word: string, lead: string, typed: string): string => {
+  const small = typed.toLowerCase();
+  const start = lead.toLowerCase();
+  const more = small.slice(start.length);
+  const starts = small.startsWith(start) && more !== "" && start.startsWith(more);
+  return starts && !word.toLowerCase().startsWith(small) ? lead : typed;
+};
 
 export interface AskedWord {
   word: string;

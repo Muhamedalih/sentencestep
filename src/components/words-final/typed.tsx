@@ -35,7 +35,14 @@ import {
 import type { Pic } from "@/data/word-acts/kit";
 import { splitAroundWord } from "@/lib/passages/text";
 import { cn } from "@/lib/utils";
-import { fillLetters, hardLetters } from "@/lib/words-final/ask";
+import {
+  fillLetters,
+  fillPlaces,
+  hardLetters,
+  leadOf,
+  shownWithLead,
+  withoutLead,
+} from "@/lib/words-final/ask";
 import type { LadderStrings } from "@/lib/word-ladder/strings";
 import type { LadderWord } from "@/lib/word-ladder/types";
 import {
@@ -149,16 +156,22 @@ function OnTheLine({
   pic,
   gap,
   typed,
+  text = typed.text,
   places = null,
+  letters = "",
   sayLabel,
   onSay,
 }: Pick<TypedProps, "word" | "pic" | "gap" | "onSay"> & {
   typed: Typing;
+  /** What stands on the line, when it is not just what was typed. */
+  text?: string;
   /** Only these letters of the word are asked: the others stand there from the start. */
   places?: readonly number[] | null;
+  /** What stands in those places now. */
+  letters?: string;
   sayLabel: string;
 }) {
-  const { told, ops, phase, writing, wrong, text } = typed;
+  const { told, ops, phase, writing, wrong } = typed;
   const { placeRef, picRef, replay } = usePictureArrival({
     shown: told && !typed.blank,
     pic,
@@ -198,7 +211,7 @@ function OnTheLine({
         }}
       >
         {places ? (
-          <Letters word={word.word} places={places} text={text} />
+          <Letters word={word.word} places={places} letters={letters} />
         ) : (
           <>
             {Array.from(text).map((letter, index) => (
@@ -212,29 +225,26 @@ function OnTheLine({
   );
 }
 
-/** The word with its hard letters missing: what is typed goes into their places. */
+/** The word with its hard letters missing, and those already in their places. */
 function Letters({
   word,
   places,
-  text,
+  letters,
 }: {
   word: string;
   places: readonly number[];
-  text: string;
+  letters: string;
 }) {
   return Array.from(word).map((letter, at) => {
     const place = places.indexOf(at);
-    if (place < 0) return <i key={at}>{letter}</i>;
-    const put = text[place];
-    return put ? (
-      <i key={at} className={css.put}>
-        {put}
-      </i>
+    const shown = place < 0 ? letter : letters[place];
+    return shown ? (
+      <i key={at}>{shown}</i>
     ) : (
       <span
         key={at}
         className={cn(stageCss.dash, css.place)}
-        data-next={place === text.length ? "" : undefined}
+        data-next={place === letters.length ? "" : undefined}
       />
     );
   });
@@ -245,7 +255,7 @@ function Field({
   typed,
   label,
   target,
-  whole,
+  isRight = (text) => sameWord(target, text),
   take = (text) => text,
   inputRef,
   onSend,
@@ -253,9 +263,9 @@ function Field({
 }: {
   typed: Typing;
   label: string;
+  /** The word. */
   target: string;
-  /** The whole word, right too where only some of its letters are asked. */
-  whole?: string;
+  isRight?: (text: string) => boolean;
   /** What is kept of what was typed. */
   take?: (text: string) => string;
   inputRef: RefObject<HTMLInputElement | null>;
@@ -272,7 +282,7 @@ function Field({
         if (!typed.writing) return;
         const text = take(event.target.value.slice(0, target.length + MAX_EXTRA));
         typed.setText(text);
-        if (sameWord(target, text) || (whole && sameWord(whole, text))) onRight();
+        if (isRight(text)) onRight();
       }}
       onKeyDown={(event) => {
         if (event.key !== "Enter") return;
@@ -389,6 +399,7 @@ export function TypedOld({
   word,
   pic,
   part,
+  lead,
   again,
   returns,
   warm,
@@ -403,6 +414,8 @@ export function TypedOld({
   item: OldItem;
   /** Only its hard letters are asked. */
   part: boolean;
+  /** It was missed a moment ago: it is typed whole, and its first letters are there. */
+  lead: boolean;
   /** Forgotten here, it is asked again before the end. */
   returns: boolean;
   /** A lesson's warm-up: which of its words this is, and the lesson that follows; null elsewhere. */
@@ -419,17 +432,22 @@ export function TypedOld({
   const [places] = useState(() => (part ? hardLetters(spelled) : null));
   /** What is to be typed. */
   const target = places ? places.map((at) => spelled[at]).join("") : spelled;
-  const most = Math.min(HELP_LETTERS, target.length - 1);
-  const [given, setGiven] = useState(hint ? Math.min(1, most) : 0);
+  const opens = lead ? leadOf(spelled).length : 0;
+  const most = Math.min(opens + HELP_LETTERS, target.length - 1);
+  const [given, setGiven] = useState(Math.min(hint ? 1 : opens, most));
   const typed = useTyped({ word, gap: false, inputRef, onSay }, target.slice(0, given));
   const [how, setHow] = useState<How | null>(null);
   /** Very close, once: which letters are right, and how many are not. */
   const [near, setNear] = useState<{ kept: readonly boolean[]; wrong: number } | null>(null);
   /** The hard letters were wrong once. */
   const [looked, setLooked] = useState(false);
+  /** Of the hard letters, those that were there before the learner went on typing. */
+  const [stood, setStood] = useState(given);
   /** Words of the same sense that were written, the last of them on screen until something else is typed. */
   const [senses, setSenses] = useState<readonly string[]>([]);
   const sense = typed.text === "" ? senses.at(-1) : undefined;
+  const read = (text: string) => (places ? fillPlaces(spelled, places, text, stood) : null);
+  const letters = read(typed.text)?.letters ?? "";
 
   const finish = (written: string) => {
     const right = sameWord(spelled, written);
@@ -449,17 +467,19 @@ export function TypedOld({
   const send = () => {
     const written = typed.text.trim();
     if (places) {
-      if (written.length < target.length) return typed.focus();
-      if (looked) return finish(fillLetters(spelled, places, written));
+      if (letters.length < target.length) return typed.focus();
+      if (looked) return finish(fillLetters(spelled, places, letters));
       // The letters that are right so far stay.
       let right = 0;
-      while (written[right] === target[right]) right++;
+      while (right < target.length && letters[right] === target[right]!.toLowerCase()) right++;
       setLooked(true);
+      setStood(right);
       typed.setText(target.slice(0, right));
       onNear();
       return typed.focus();
     }
-    if (!written) return typed.focus();
+    // Nothing was written yet, or only the letters that were given stand there.
+    if (!written || sameWord(target.slice(0, given), written)) return typed.focus();
     const other = item.close.find((one) => sameWord(one, written));
     if (other && !senses.includes(other)) {
       setSenses([...senses, other]);
@@ -478,15 +498,12 @@ export function TypedOld({
   const help = () => {
     if (given >= most) return finish("");
     setGiven(given + 1);
+    setStood(given + 1);
     typed.setText(target.slice(0, given + 1));
     typed.focus();
   };
-  // Whoever types the whole word where only some letters are asked is right too.
-  const take = (text: string) => {
-    if (!places) return text;
-    const small = text.trim().toLowerCase();
-    return spelled.startsWith(small) ? small : small.slice(0, target.length);
-  };
+  const take = (text: string) =>
+    read(text)?.text ?? withoutLead(spelled, target.slice(0, given), text);
 
   const asked: ReactNode = sense ? (
     t.sameSense(sense)
@@ -504,6 +521,8 @@ export function TypedOld({
     )
   ) : places ? (
     t.eyeComplete
+  ) : lead ? (
+    t.eyeLead
   ) : (
     t.eyeWrite
   );
@@ -549,7 +568,9 @@ export function TypedOld({
           pic={pic}
           gap={false}
           typed={typed}
+          text={shownWithLead(spelled, target.slice(0, given), typed.text)}
           places={places}
+          letters={letters}
           sayLabel={s.listen}
           onSay={onSay}
         />
@@ -557,8 +578,8 @@ export function TypedOld({
       <Field
         typed={typed}
         label={places ? t.typeLetters : t.typeHere}
-        target={target}
-        whole={spelled}
+        target={spelled}
+        isRight={(text) => read(text)?.right ?? sameWord(spelled, text)}
         take={take}
         inputRef={inputRef}
         onSend={send}

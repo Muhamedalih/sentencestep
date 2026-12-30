@@ -32,6 +32,8 @@ export interface FinalCard {
   /** In a stop: how the word is asked, and the easiest way it may come back after a miss. */
   ask?: Ask;
   least?: Ask;
+  /** It was missed when it was typed whole: it comes back with its first letters there. */
+  lead?: boolean;
 }
 
 export const NO_WORD = "";
@@ -139,11 +141,14 @@ export function stopCards(words: readonly StopWord[], { cover }: { cover: boolea
   ];
 }
 
-/** How a stop's word comes back after a miss: one step easier each time, until there is none. */
-function easier({ ask, least, again }: FinalCard): Ask | null {
-  if (ask === "write") return "complete";
-  if (ask !== "complete") return null;
-  return least === "choose" ? "choose" : again ? null : "complete";
+/**
+ * How a stop's word comes back after a miss: one step easier each time, until there is none. A word typed
+ * whole is typed whole again, with its first letters there: only a second miss asks for its hard letters.
+ */
+function easier({ ask, least, again, lead }: FinalCard): Pick<FinalCard, "ask" | "lead"> | null {
+  if (ask === "write") return lead ? { ask: "complete", lead } : { ask, lead: true };
+  if (ask !== "complete" || lead) return null;
+  return least === "choose" ? { ask: "choose" } : again ? null : { ask };
 }
 
 /** A word missed at this card is asked again before the end. */
@@ -202,9 +207,9 @@ export function afterMiss(
   const card = queue[at];
   if (!card) return [...queue];
   if (card.ask) {
-    const ask = easier(card);
-    if (ask === null) return [...queue];
-    return insert(queue, Math.min(at + SOON, endOf(queue)), { ...card, ask, again: true });
+    const next = easier(card);
+    if (next === null) return [...queue];
+    return insert(queue, Math.min(at + SOON, endOf(queue)), { ...card, ...next, again: true });
   }
   // Missed again on its second go: it was shown twice, and it comes back another day.
   if (card.step === "back")

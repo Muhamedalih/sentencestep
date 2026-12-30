@@ -7,10 +7,14 @@ import {
   askEach,
   easiest,
   fillLetters,
+  fillPlaces,
   firstStep,
   hardLetters,
+  leadOf,
+  shownWithLead,
   stepAfter,
   stepNow,
+  withoutLead,
   type Ask,
   type Step,
 } from "@/lib/words-final/ask";
@@ -25,23 +29,23 @@ const MOCK =
 const ask = (words: readonly string[], step: (word: string) => Step = firstStep) =>
   askEach(words.map((word) => ({ word, step: step(word) })));
 
-test("the approved stop: six words typed whole, three completed, three chosen", () => {
+test("a stop of twelve: eight words typed whole, two completed, two chosen", () => {
   const asks = ask(MOCK);
   const of = (kind: Ask) => MOCK.filter((_word, at) => asks[at] === kind);
-  assert.deepEqual(of("choose"), ["anticipate", "correspond", "assumption"]);
-  assert.deepEqual(of("complete"), ["specify", "perceive", "exception"]);
-  assert.deepEqual(of("write"), ["quote", "reckon", "declare", "regard", "resolve", "dispute"]);
+  assert.deepEqual(of("choose"), ["anticipate", "assumption"]);
+  assert.deepEqual(of("complete"), ["correspond", "exception"]);
+  assert.equal(of("write").length, 8);
 });
 
-test("at least half of a stop is typed whole, whatever its words, and short words are never chosen", () => {
+test("two thirds of a stop are typed whole, whatever its words, and short words are never chosen", () => {
   const road = LONG_ROAD.words.map((word) => word.word.toLowerCase());
   for (let at = 0; at + 12 <= road.length; at += 12) {
     const words = road.slice(at, at + 12);
     // Also when every one of them was forgotten last time.
     for (const step of [firstStep, (word: string) => stepAfter(word, 0, "miss", false)]) {
       const asks = ask(words, step);
-      assert.ok(asks.filter((one) => one === "write").length >= 6, words.join(" "));
-      assert.ok(asks.filter((one) => one === "choose").length <= 3);
+      assert.ok(asks.filter((one) => one === "write").length >= 8, words.join(" "));
+      assert.ok(asks.filter((one) => one === "choose").length <= 2);
       words.forEach((word, i) => {
         if (asks[i] === "choose") assert.ok(word.length > 6, word);
       });
@@ -64,7 +68,7 @@ test("a word that was forgotten keeps its easier question before one that is onl
   ];
   const asks = ask(words, (word) => (word === "reckon" ? 1 : firstStep(word)));
   assert.equal(asks[words.indexOf("reckon")], "complete");
-  assert.equal(asks.filter((one) => one === "complete").length, 2);
+  assert.equal(asks.filter((one) => one === "complete").length, 1);
 });
 
 test("a word climbs as it is written, and steps down when it is forgotten or left for long", () => {
@@ -112,6 +116,90 @@ test("every word of the road has hard letters, never its first, and they fill it
   ]);
 });
 
+/** What stands in the empty places after each letter typed. */
+const typing = (word: string, typed: string, from = 0) => {
+  const places = hardLetters(word);
+  let text = places
+    .slice(0, from)
+    .map((at) => word[at])
+    .join("");
+  return Array.from(typed, (letter) => {
+    const read = fillPlaces(word, places, text + letter, from);
+    text = read.text;
+    return read.right ? `${read.letters}!` : read.letters;
+  });
+};
+
+test("the missing letters go into their places, however the learner types the word", () => {
+  // impl_ca__on: only what is missing.
+  assert.deepEqual(typing("implication", "iti"), ["i", "it", "iti!"]);
+  // The whole word from its start: nothing but a right letter is ever seen in a place.
+  assert.deepEqual(typing("implication", "implicati"), [...Array(7).fill("i"), "it", "iti!"]);
+  // Through the letters that stand there already.
+  assert.deepEqual(typing("implication", "icati"), ["i", "i", "i", "it", "iti!"]);
+  assert.deepEqual(typing("implication", "IMPL ica").at(-1), "i");
+  // A wrong letter stands in its own place, and the ones after it in theirs.
+  assert.deepEqual(typing("implication", "ati"), ["a", "at", "ati"]);
+  assert.deepEqual(typing("implication", "implacation").at(-1), "ati");
+  assert.deepEqual(typing("implication", "acati").at(-1), "ati");
+  assert.deepEqual(typing("implication", "ixi"), ["i", "ix", "ixi"]);
+  // More than there is room for is not taken.
+  assert.equal(fillPlaces("implication", hardLetters("implication"), "atiqqq").text, "ati");
+  // Letters that were given stay, whether the rest or the whole word is typed after them.
+  assert.equal(typing("implication", "ti", 1).at(-1), "iti!");
+  assert.equal(typing("implication", "implicati", 1).at(-1), "iti!");
+  assert.equal(typing("implication", "x", 1).at(-1), "ix");
+  assert.equal(fillPlaces("implication", hardLetters("implication"), "x", 1).letters, "x");
+});
+
+test("every word of the road is right typed by its missing letters or whole, and wrong with one letter changed", () => {
+  for (const { word } of LONG_ROAD.words) {
+    const places = hardLetters(word);
+    if (word.replace(/[^a-z]/gi, "").length < 2) continue;
+    const letters = places.map((at) => word[at]).join("");
+    for (const typed of [letters, word, word.toUpperCase()]) {
+      const seen = typing(word, typed);
+      assert.ok(seen.includes(`${letters.toLowerCase()}!`), `${word}: ${typed} ${seen.join(" ")}`);
+      for (const one of seen)
+        assert.ok(letters.toLowerCase().startsWith(one.replace("!", "")), `${word}: ${one}`);
+    }
+    const wrong = `${letters.slice(0, -1)}${letters.at(-1) === "z" ? "x" : "z"}`;
+    assert.ok(!fillPlaces(word, places, wrong).right, word);
+    assert.equal(fillPlaces(word, places, "").letters, "");
+  }
+});
+
+test("a missed word shows its first letters when it comes back, and may be typed from its start", () => {
+  assert.deepEqual(["quote", "deduce", "attribute", "go"].map(leadOf), ["qu", "de", "att", "g"]);
+  assert.equal(withoutLead("deduce", "de", "ded"), "ded");
+  assert.equal(withoutLead("deduce", "de", "dede"), "de");
+  assert.equal(withoutLead("add", "a", "aa"), "a");
+  assert.equal(withoutLead("mamma", "ma", "mam"), "mam");
+  assert.equal(withoutLead("deduce", "", "dd"), "dd");
+  // Typed again from its start, the letters that stand there never show twice.
+  let text = "cl";
+  const seen = Array.from("clarify", (letter) => {
+    text = withoutLead("clarify", "cl", text + letter);
+    return shownWithLead("clarify", "cl", text);
+  });
+  assert.deepEqual(seen, ["cl", "cl", "cla", "clar", "clari", "clarif", "clarify"]);
+  assert.equal(shownWithLead("deduce", "de", "ded"), "ded");
+  assert.equal(shownWithLead("clarify", "", "x"), "x");
+});
+
+test("whole words are asked more often than hard letters, also when many are missed", () => {
+  const asks = ask(MOCK);
+  let cards = stopCards(
+    MOCK.map((id, at) => ({ id, ask: asks[at]!, least: easiest(id) })),
+    { cover: true },
+  );
+  // Every word typed whole is missed at its first go.
+  for (let at = 0; at < cards.length; at++)
+    if (cards[at]!.ask === "write" && !cards[at]!.again) cards = afterMiss(cards, at, "stage");
+  const count = (kind: Ask) => cards.filter((card) => card.ask === kind).length;
+  assert.deepEqual([count("write"), count("complete"), count("choose")], [16, 4, 2]);
+});
+
 const words = (asks: Record<string, Ask>) =>
   Object.entries(asks).map(([id, one]) => ({
     id,
@@ -120,7 +208,9 @@ const words = (asks: Record<string, Ask>) =>
   }));
 const drawn = (cards: readonly FinalCard[]) =>
   cards.map((card) =>
-    card.step === "back" ? `${card.wordId} ${card.ask}${card.again ? "!" : ""}` : card.step,
+    card.step === "back"
+      ? `${card.wordId} ${card.ask}${card.lead ? "+" : ""}${card.again ? "!" : ""}`
+      : card.step,
   );
 const TWELVE = words({
   a: "write", b: "choose", c: "write", d: "complete", e: "choose", f: "write",
@@ -161,26 +251,23 @@ test("a word missed in a stop comes back three screens later, easier each time, 
     "a write",
     "b write",
     "c write",
-    "a complete!",
+    "a write+!",
     "d write",
     "e write",
     "end",
   ]);
-  // A short word is completed once more at most, never chosen.
-  assert.equal(comesBack(once[4]!), false);
-  assert.deepEqual(afterMiss(once, 4, "stage"), once);
+  // Missed with its first letters there too: its hard letters, and then another day.
+  const twice = afterMiss(once, 4, "stage");
+  assert.deepEqual(drawn(twice).slice(-2), ["a complete+!", "end"]);
+  assert.equal(comesBack(twice.at(-2)!), false);
+  assert.deepEqual(afterMiss(twice, twice.length - 2, "stage"), twice);
   // The last word comes back before the end too.
-  assert.deepEqual(drawn(afterMiss(cards, 5, "stage")).slice(-3), [
-    "e write",
-    "e complete!",
-    "end",
-  ]);
+  assert.deepEqual(drawn(afterMiss(cards, 5, "stage")).slice(-3), ["e write", "e write+!", "end"]);
 
-  const long = stopCards([{ id: "x", ask: "write", least: "choose" }], { cover: false });
+  const long = stopCards([{ id: "x", ask: "complete", least: "choose" }], { cover: false });
   const second = afterMiss(long, 0, "stage");
-  const third = afterMiss(second, 1, "stage");
-  assert.deepEqual(drawn(third), ["x write", "x complete!", "x choose!", "end"]);
-  assert.equal(comesBack(third[2]!), false);
+  assert.deepEqual(drawn(second), ["x complete", "x choose!", "end"]);
+  assert.equal(comesBack(second[1]!), false);
 });
 
 const answer = (on: string, kind: string, ok: boolean, source = "review"): AnswerRow => ({
