@@ -26,7 +26,7 @@ import {
 } from "@/lib/word-ladder/rating-gate";
 import { MATCH_MIN_WORDS, matchableWords } from "@/lib/word-ladder/sequence";
 import type { LadderWord } from "@/lib/word-ladder/types";
-import { KIND_OF } from "@/lib/words-final/facts";
+import { kindOf } from "@/lib/words-final/facts";
 import { checkHref, type RoadCheck } from "@/lib/words-final/places";
 import { examCards, lessonCards } from "@/lib/words-final/queue";
 import { stays } from "@/lib/words-final/memory";
@@ -112,6 +112,7 @@ export function FinalLesson({
     }),
     pos: 0,
     old: {},
+    regained: [],
     score: {},
   });
 
@@ -256,7 +257,7 @@ export function FinalLesson({
         }}
         onState={onState}
         onOld={(item, how, again) => {
-          put(item.word.id, KIND_OF[how], how !== "miss", again ? "round" : "review");
+          put(item.word.id, kindOf(how), how !== "miss", again ? "round" : "review");
           if (!again) report(item.word, OUTCOME_OF[how]);
         }}
         onAsked={(word, kind, right) => {

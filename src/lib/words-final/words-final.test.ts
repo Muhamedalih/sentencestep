@@ -4,10 +4,8 @@ import { test } from "node:test";
 import { deskPlan } from "@/lib/core-1000/desk-day";
 import { LONG_ROAD, SHORT_ROAD } from "@/lib/core-1000/model";
 import type { RoadPlace } from "@/lib/core-1000/one-road";
-import { homeOf, placeOfHome } from "@/lib/core-1000/road-order";
 import { followRow, type ReviewRow } from "@/lib/word-bank/fsrs";
 import { addDaysISO } from "@/lib/word-mastery/schedule";
-import { STOP_SENTENCES } from "@/data/word-lists/stop-sentences";
 import {
   NO_FACTS,
   factsOf,
@@ -34,13 +32,11 @@ import {
   examCards,
   lessonCards,
   stageExamCards,
-  stopCards,
   typedAgain,
   type FinalCard,
 } from "@/lib/words-final/queue";
 import { partCheck, type PartCheck } from "@/lib/words-final/road";
 import { lettersKept, nearMiss, sameWord, stays } from "@/lib/words-final/memory";
-import { markedPieces, stopSentence } from "@/lib/words-final/sentence";
 import type { FinalDay } from "@/lib/words-final/types";
 
 const DAY = "2026-12-28";
@@ -83,6 +79,7 @@ const old = (rows: ReviewRow[], { kept = [], forgotten = [] }: Record<string, st
         lastHow: forgotten.includes(word) ? ("miss" as const) : ("alone" as const),
         forgotten: forgotten.includes(word),
         missedFirst: false,
+        step: 2 as const,
         won: null,
       };
       return [word, fact] as const;
@@ -93,13 +90,17 @@ const old = (rows: ReviewRow[], { kept = [], forgotten = [] }: Record<string, st
 const lesson = (stage = 1, left = 3) => ({ todayISO: DAY, stage, left });
 const names = (words: readonly { word: string }[]) => words.map((one) => one.word);
 
-test("very close: one letter changed, left out, added, or two neighbours swapped", () => {
+test("very close: a letter changed, left out, added, or two neighbours swapped; two in a long word", () => {
   for (const written of ["persn", "persin", "personn", "pesron", "Persn "])
-    assert.equal(nearMiss("person", written), true, written);
+    assert.equal(nearMiss("person", written), 1, written);
   for (const written of ["person", "prsn", "people", "", "sonper"])
-    assert.equal(nearMiss("person", written), false, written);
+    assert.equal(nearMiss("person", written), 0, written);
   // A short word with another letter is another word.
-  assert.equal(nearMiss("man", "men"), false);
+  assert.equal(nearMiss("man", "men"), 0);
+  assert.equal(nearMiss("anticipate", "antisipate"), 1);
+  for (const written of ["antisipat", "antecepate", "naticipaet"])
+    assert.equal(nearMiss("anticipate", written), 2, written);
+  assert.equal(nearMiss("anticipate", "antesepate"), 0);
   assert.deepEqual(lettersKept("person", "persn"), [true, true, true, true, false, true]);
   assert.equal(lettersKept("person", "personn").length, 6);
 });
@@ -221,24 +222,24 @@ test("an easy word opens and an easy word closes", () => {
   assert.deepEqual(order, [core[1], core[2], core[4], core[0], core[3]]);
 });
 
-test("a stop always asks ten words up to its place, the exam always twenty of its stage", () => {
+test("a stop always asks twelve words up to its place, the exam always twenty of its stage", () => {
   const learned = (count: number) =>
     core.slice(0, count).map((word, at) => row(word, Math.floor((count - 1 - at) / 5)));
   const place = (word: string) => core.indexOf(word) + 1;
   const second = names(pickCheck(old(learned(50)), DAY, { kind: "stop", stage: 1, part: 2 }));
-  assert.equal(second.length, 10);
+  assert.equal(second.length, 12);
   assert.ok(second.every((word) => place(word) <= 50));
   // Of the lessons waiting the longest, the first ones.
-  assert.ok(second.every((word) => place(word) <= 10));
+  assert.ok(second.every((word) => place(word) <= 15));
   const third = pickCheck(old(learned(75)), DAY, { kind: "stop", stage: 1, part: 3 });
-  assert.equal(third.length, 10);
+  assert.equal(third.length, 12);
   // A stop left behind asks nothing of the lessons after it.
   const behind = names(pickCheck(old(learned(90)), DAY, { kind: "stop", stage: 1, part: 2 }));
   assert.ok(behind.every((word) => place(word) <= 50));
 
-  // Everything learned today: the stop still opens, and asks its ten.
+  // Everything learned today: the stop still opens, and asks its twelve.
   const today = old(core.slice(0, 50).map((word) => row(word, 0)));
-  assert.equal(pickCheck(today, DAY, { kind: "stop", stage: 1, part: 2 }).length, 10);
+  assert.equal(pickCheck(today, DAY, { kind: "stop", stage: 1, part: 2 }).length, 12);
 
   const stages = old(learned(200));
   const one = names(pickCheck(stages, DAY, { kind: "exam", stage: 1 }));
@@ -296,7 +297,7 @@ test("a lesson: old words, new words each asked after another, one match, the ex
   }
 });
 
-test("a forgotten word is typed again at the end of its lesson, or of its stop, once", () => {
+test("a forgotten word is typed again at the end of its lesson, once", () => {
   let queue = lessonCards({ old: ["x", "y"], fresh: ["a", "b"], welcome: false, match: false });
   queue = afterMiss(queue, 0, "lesson");
   queue = afterMiss(queue, 1, "lesson");
@@ -314,16 +315,6 @@ test("a forgotten word is typed again at the end of its lesson, or of its stop, 
     "end",
   ]);
   assert.deepEqual(afterMiss(longer, longer.length - 2, "lesson"), longer);
-
-  const stop = stopCards(["x", "y"], { cover: true, gap: true, sentence: true });
-  assert.deepEqual(steps(afterMiss(stop, 1, "lesson")), [
-    "cover",
-    "back x",
-    "back y",
-    "back x!",
-    "end",
-    "sentence",
-  ]);
 });
 
 test("the exam's misses: letters, then typed again after the others; a question returns before the exam", () => {
@@ -426,143 +417,6 @@ test("a topic's word is found by its topic's id, and its days count from the one
   // The same answer at the end of its own lesson, where it was just shown, proves nothing yet.
   const own = answers.map((one) => ({ ...one, source: "exam" }));
   assert.equal(factsOf(own, wordsById(rows), seen).byWord.get("ice cream")!.keptOn, null);
-});
-
-/** Little words of grammar, and forms of be, do and have, that a sentence may use without a mark. */
-const GRAMMAR = new Set(
-  (
-    "a an the and but or so not no never and i you he she it we they me him her us them my your his its our " +
-    "their this that these those who what which how when if as than to of in on at by for from with without " +
-    "into off behind before after about only one every each will can cannot must may be is are was were has " +
-    "have had do did does more better same whole very let nobody many"
-  ).split(" "),
-);
-/** Forms the sentences use of older words: base words are taught, the ending is not. */
-const FORMS: Record<string, string> = {
-  dies: "die",
-  worked: "work",
-  took: "take",
-  got: "get",
-  made: "make",
-  bags: "bag",
-  people: "person",
-  answered: "answer",
-  sang: "sing",
-  praised: "praise",
-  attacks: "attack",
-  listened: "listen",
-  asked: "ask",
-  paid: "pay",
-  faces: "face",
-  gave: "give",
-  felt: "feel",
-  disappeared: "disappear",
-  received: "receive",
-  uses: "use",
-  treated: "treat",
-  wore: "wear",
-  shoes: "shoe",
-  tells: "tell",
-  says: "say",
-  tried: "try",
-  showed: "show",
-  ended: "end",
-  found: "find",
-  measures: "measure",
-  links: "link",
-  surprising: "surprising",
-  shared: "share",
-  described: "describe",
-  proved: "prove",
-  poets: "poet",
-  study: "study",
-  won: "win",
-  wants: "want",
-  wrote: "write",
-  met: "meet",
-  signed: "sign",
-  changed: "change",
-  mistakes: "mistake",
-  needs: "need",
-};
-
-test("every stop has its sentence, made of words the road taught by then, in all languages", () => {
-  const order = new Map(LONG_ROAD.words.map((word, at) => [word.word.toLowerCase(), at]));
-  const stops = LONG_ROAD.stages.flatMap((stage) =>
-    stage.parts.flatMap((part) => {
-      const check = checkAfter(stage, part.n);
-      return check?.kind === "stop" ? [check] : [];
-    }),
-  );
-  const homes = stops.map((check) => {
-    const home = homeOf(check);
-    return `${home.stage}-${home.part}`;
-  });
-  assert.deepEqual(Object.keys(STOP_SENTENCES).sort(), [...homes].sort());
-  const wrong: string[] = [];
-  for (const [index, check] of stops.entries()) {
-    const key = homes[index]!;
-    const [en, ...meanings] = STOP_SENTENCES[key]!;
-    const until = (check.stage - 1) * 100 + check.part * 25;
-    let marked = 0;
-    for (const { text, base } of markedPieces(en)) {
-      if (base) {
-        const at = order.get(base);
-        marked++;
-        if (at === undefined) wrong.push(`${key}: ${base} is not on the road`);
-        else if (at >= until) wrong.push(`${key}: ${base} is taught later`);
-        else if (at < (check.stage - 2) * 100) wrong.push(`${key}: ${base} is two stages older`);
-        continue;
-      }
-      for (const word of text.toLowerCase().match(/[a-z']+/g) ?? []) {
-        if (GRAMMAR.has(word)) continue;
-        const at = order.get(word) ?? order.get(FORMS[word] ?? "");
-        if (at === undefined) wrong.push(`${key}: "${word}" is not on the road`);
-        else if (at >= until) wrong.push(`${key}: "${word}" is taught later`);
-        else if (at >= (check.stage - 2) * 100) wrong.push(`${key}: "${word}" could be marked`);
-      }
-    }
-    if (marked < 3) wrong.push(`${key}: only ${marked} words`);
-    if (meanings.length !== 3 || meanings.some((one) => !one.trim()))
-      wrong.push(`${key}: meanings`);
-  }
-  assert.deepEqual(wrong, []);
-});
-
-test("every sentence is drawn word by word, with its marks beside the word they belong to", () => {
-  const everything = old(core.map((word) => row(word, 4)));
-  for (const [key, [text]] of Object.entries(STOP_SENTENCES)) {
-    const [stage, part] = key.split("-").map(Number) as [number, number];
-    const place = placeOfHome({ stage, part });
-    const whole = stopSentence({ kind: "stop", ...place }, everything, "ar")!;
-    assert.equal(
-      whole.pieces.map((one) => one.before + one.text + one.after).join(" "),
-      markedPieces(text)
-        .map((piece) => piece.text)
-        .join(""),
-    );
-    assert.ok(whole.pieces.every((one) => /[\p{L}\p{N}]/u.test(one.text)));
-  }
-});
-
-test("the sentence marks only what this learner learned on the road, or there is none", () => {
-  const check = { kind: "stop", stage: 1, part: 2 } as const;
-  const learned = old(core.slice(0, 50).map((word) => row(word, 4)));
-  const whole = stopSentence(check, learned, "ar")!;
-  assert.equal(
-    whole.pieces.map((one) => one.before + one.text + one.after).join(" "),
-    "The woman wants to take the child home.",
-  );
-  assert.deepEqual(
-    whole.pieces.flatMap(({ lesson: at }) => (at ? [at.word] : [])),
-    ["woman", "want", "take", "child", "home"],
-  );
-  assert.ok(
-    whole.pieces.every(({ lesson: at }) => !at || (at.stage === 1 && at.n >= 1 && at.n <= 10)),
-  );
-  assert.equal(stopSentence(check, learned, null), null);
-  assert.equal(stopSentence(check, learned.slice(0, 1), "ar"), null);
-  assert.equal(stopSentence({ kind: "exam", stage: 1 }, learned, "ar"), null);
 });
 
 test("a word is the same word whatever its case, spaces and apostrophe", () => {
@@ -753,5 +607,5 @@ test("a learner of before the bank gets the same first warm-up as one who had it
   const pick = pickLesson(words, lesson());
   assert.equal(pick.words.length, 3);
   assert.ok(pick.words.every((one) => one.age === 8));
-  assert.equal(pickCheck(words, DAY, { kind: "stop", stage: 1, part: 2 }).length, 10);
+  assert.equal(pickCheck(words, DAY, { kind: "stop", stage: 1, part: 2 }).length, 12);
 });

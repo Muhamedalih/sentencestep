@@ -1,5 +1,6 @@
 import { CORE_WORDS } from "@/lib/core-1000/model";
 import { daysBetween } from "@/lib/features/streak-freeze";
+import { firstStep, stepAfter, type Ask, type Step } from "@/lib/words-final/ask";
 import { KEPT_DAYS, remembered, type How } from "@/lib/words-final/memory";
 import { readResultId, type CheckResult } from "@/lib/words-final/places";
 
@@ -17,17 +18,20 @@ export interface AnswerRow {
   on: string;
 }
 
-/** How a typed answer is kept: help and one letter put right have kinds of their own (source "review"). */
-export const KIND_OF: Record<How, "type" | "check" | "other"> = {
-  alone: "type",
-  slip: "check",
-  help: "other",
-  miss: "type",
-};
+/**
+ * How a typed answer is kept: help, a letter put right and a word completed have kinds of their own (source
+ * "review"). A forgotten word keeps the kind of its question.
+ */
+export function kindOf(how: How, ask: Ask = "write"): "type" | "check" | "other" | "letters" {
+  if (how === "slip") return "check";
+  if (how === "help") return "other";
+  return how === "part" || (how === "miss" && ask === "complete") ? "letters" : "type";
+}
 
 function howOf(row: AnswerRow): How | null {
   if (row.kind === "type") return row.ok ? "alone" : "miss";
   if (row.source !== "review") return null;
+  if (row.kind === "letters") return row.ok ? "part" : "miss";
   return row.kind === "check" ? "slip" : row.kind === "other" ? "help" : null;
 }
 
@@ -51,6 +55,8 @@ export interface WordFacts {
   forgotten: boolean;
   /** Typed wrong on the day it was learned. */
   missedFirst: boolean;
+  /** How the next stop asks it (see ask.ts), by the learner's answers alone. */
+  step: Step;
   won: Won | null;
 }
 
@@ -133,12 +139,16 @@ export function factsOf(
     const right = remembered(how);
     const stayed = right && row.source === "review" && daysBetween(since, row.on) >= KEPT_DAYS;
     const first = !before && row.on === since;
+    // A right answer in a lesson says little of the spelling: the word was on the screen a moment before.
+    const told = row.source === "review" || !right;
+    const step = before?.step ?? firstStep(word);
     byWord.set(word, {
       keptOn: before?.keptOn ?? (stayed ? row.on : null),
       lastOn: row.on,
       lastHow: how,
       forgotten: how === "miss" && row.source === "review",
       missedFirst: before?.missedFirst ?? (first && how === "miss"),
+      step: told ? stepAfter(word, step, how, row.kind !== "letters") : step,
       won:
         stayed && before?.missed
           ? {
@@ -147,11 +157,15 @@ export function factsOf(
               gap: Math.max(1, daysBetween(before.missed.missedOn, row.on)),
             }
           : (before?.won ?? null),
-      missed: !right
-        ? { from: how === "help" ? "help" : "miss", missedOn: row.on, first }
-        : stayed
-          ? null
-          : (before?.missed ?? null),
+      // A word completed was never asked whole: no mistake, and no proof either.
+      missed:
+        how === "part"
+          ? (before?.missed ?? null)
+          : !right
+            ? { from: how === "help" ? "help" : "miss", missedOn: row.on, first }
+            : stayed
+              ? null
+              : (before?.missed ?? null),
     });
   }
   return { byWord, checks, taught, lessonOn, asked: asked.on ? asked : null };
@@ -186,6 +200,7 @@ export function lastWon(facts: Facts, count: number): ({ word: string } & Won)[]
 export type SquareState = "in" | "soon" | "new";
 export function squareOf(one: WordFacts | undefined): SquareState {
   if (!one) return "new";
-  if (one.lastHow === "miss" || (one.lastHow === "help" && !one.keptOn)) return "soon";
+  const helped = one.lastHow === "help" || one.lastHow === "part";
+  if (one.lastHow === "miss" || (helped && !one.keptOn)) return "soon";
   return one.keptOn ? "in" : "new";
 }

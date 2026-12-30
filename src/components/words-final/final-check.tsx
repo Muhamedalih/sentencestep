@@ -15,21 +15,32 @@ import { daysBetween } from "@/lib/features/streak-freeze";
 import { isSetFree, knownCoreWords, setHref } from "@/lib/core-1000/model";
 import { setAfter } from "@/lib/core-1000/next-set";
 import type { LadderWord } from "@/lib/word-ladder/types";
-import { KIND_OF, type SquareState } from "@/lib/words-final/facts";
+import { kindOf, type SquareState } from "@/lib/words-final/facts";
 import { putLater } from "@/lib/words-final/later";
 import { checkKey, resultId, type RoadCheck } from "@/lib/words-final/places";
 import { stageExamCards, stopCards } from "@/lib/words-final/queue";
 import { SAVED_DAYS, readSavedExam, saveExam, type SavedExam } from "@/lib/words-final/saved-exam";
-import { KEPT_DAYS, remembered, stays, type How } from "@/lib/words-final/memory";
+import { remembered, stays, type How } from "@/lib/words-final/memory";
 import type { CheckData, OldItem } from "@/lib/words-final/types";
 
 import { FinalRun, type Run, type RunState } from "./final-run";
 import css from "./final.module.css";
 import { CupIcon, LoopIcon } from "./icons";
-import { Cover, DayLine, KeptTotal, ResultPage, SentencePage, Squares, WordCells } from "./screens";
+import {
+  Cover,
+  DayLine,
+  KeptTotal,
+  ResultPage,
+  Squares,
+  StopBar,
+  WordCells,
+  type StopMark,
+} from "./screens";
 import { OUTCOME_OF, useBankReport, useDayStreak } from "./use-end";
 
 const NO_WORDS: LadderWord[] = [];
+/** A stop's words on its last page: the ones that came back first. */
+const ORDER: readonly StopMark[] = ["whole", "part", "soon"];
 
 /**
  * A review stop, a stage's exam, or ten more words (permission wordsFinal). Its words come fixed from the
@@ -92,17 +103,20 @@ function CheckRun({
   const report = useBankReport({ on: true, group: null, todayISO });
 
   const [state0] = useState<RunState>(() => {
-    const ids = items.map((item) => item.word.id);
     return {
       queue: exam
-        ? (saved?.queue ?? stageExamCards(ids))
-        : stopCards(ids, {
-            cover: check !== null,
-            gap: check !== null,
-            sentence: data.sentence !== null,
-          }),
+        ? (saved?.queue ?? stageExamCards(items.map((item) => item.word.id)))
+        : stopCards(
+            items.map(({ word, ask, choices }) => ({
+              id: word.id,
+              ask,
+              least: choices ? "choose" : "complete",
+            })),
+            { cover: check !== null },
+          ),
       pos: 0,
       old: {},
+      regained: [],
       score: saved?.score ?? {},
     };
   });
@@ -121,26 +135,25 @@ function CheckRun({
     leave();
   };
 
+  type Answers = Pick<RunState, "old" | "regained" | "score">;
   /** How each word went, whichever way it was asked. */
-  const howOf = (run: Pick<RunState, "old" | "score">, id: string): How | null =>
+  const howOf = (run: Answers, id: string): How | null =>
     exam ? (id in run.score ? (run.score[id] ? "alone" : "miss") : null) : (run.old[id] ?? null);
-  const summary = (run: Pick<RunState, "old" | "score">) => {
-    const up = items.filter((item) => remembered(howOf(run, item.word.id) ?? "miss"));
-    const plus = up.filter((item) => item.age >= KEPT_DAYS && !item.kept).length;
-    return { up, plus };
+  /** A word came back when it was written here: whole, its hard letters only, with help or on its second go. */
+  const markOf = (run: Answers, id: string): StopMark => {
+    const how = howOf(run, id) ?? "miss";
+    if (remembered(how)) return "whole";
+    return how !== "miss" || run.regained.includes(id) ? "part" : "soon";
   };
+  const backIn = (run: Answers) =>
+    items.filter((item) => markOf(run, item.word.id) !== "soon").length;
 
   const onState = (state: RunState) => {
     const over = state.queue[state.pos]?.step === "end";
     if (over && !written.current) {
       written.current = true;
       if (check)
-        put(
-          resultId(check, { right: summary(state).up.length, of: items.length }),
-          "check",
-          true,
-          "station",
-        );
+        put(resultId(check, { right: backIn(state), of: items.length }), "check", true, "station");
       flush();
       setEnded(true);
     }
@@ -192,7 +205,7 @@ function CheckRun({
         icon={<LoopIcon />}
         above={check?.kind === "stop" ? t.partDone(check.part) : undefined}
         title={t.stopTitle}
-        lines={[t.stopLine(items.length, data.sentence !== null)]}
+        lines={[t.stopLine(items.length)]}
         start={t.start}
         onStart={run.next}
         later={later}
@@ -201,11 +214,10 @@ function CheckRun({
   };
 
   const end = (run: Run) => {
-    const { up, plus } = summary(run);
-    const ids = new Set(up.map((item) => item.word.id));
+    const back = backIn(run);
     const title = (
       <>
-        <b>{up.length}</b> {t.of(items.length)}
+        <b>{back}</b> {t.of(items.length)}
       </>
     );
     if (check?.kind === "exam" && squares) {
@@ -231,21 +243,24 @@ function CheckRun({
         </ResultPage>
       );
     }
-    const ages = up.map((item) => item.age);
+    const marks = new Map(items.map(({ word }) => [word.id, markOf(run, word.id)]));
+    const inOrder = ORDER.flatMap((mark) =>
+      items.flatMap(({ word }) => (marks.get(word.id) === mark ? [word] : [])),
+    );
+    const plus = items.filter(
+      ({ word, age, kept: before }) => !before && stays(howOf(run, word.id) ?? "miss", age),
+    ).length;
     return (
       <ResultPage
         eye={check ? t.stopTitle : t.extraTitle}
         title={title}
-        note={up.length > 0 ? t.stopEndNote(Math.min(...ages), Math.max(...ages)) : t.allAgain}
-        main={data.sentence ? t.next : onward.label}
-        onMain={data.sentence ? run.next : onward.go}
+        note={t.stopEnd(back)}
+        main={onward.label}
+        onMain={onward.go}
       >
+        <StopBar t={t} marks={[...marks.values()]} />
         <div className={css.mid}>
-          <WordCells
-            words={items.map((item) => item.word)}
-            up={(id) => ids.has(id)}
-            acts={run.acts}
-          />
+          <WordCells words={inOrder} mark={(id) => marks.get(id)!} acts={run.acts} />
         </div>
         {kept + plus > 0 && <KeptTotal t={t} count={kept + plus} plus={plus} />}
         <DayLine streak={streak} />
@@ -264,7 +279,6 @@ function CheckRun({
       backHref={DESK_HREF}
       examEye={exam && check ? t.eyeStageExam(check.stage) : ""}
       kept={kept}
-      oldEye={check ? t.eyeStop : t.extraTitle}
       top={(run) => {
         if (exam) return { segments: items.map((item) => (item.word.id in run.score ? 1 : 0)) };
         const first = check ? 1 : 0;
@@ -273,29 +287,16 @@ function CheckRun({
         return { segments: [Math.min(1, Math.max(0, share))], toned: true };
       }}
       onState={onState}
-      onOld={(item, how, again) => {
-        put(item.word.id, KIND_OF[how], how !== "miss", again ? "round" : "review");
+      onChosen={(item, atOnce) => put(item.word.id, "meaning", atOnce, "round")}
+      onOld={(item, how, again, ask) => {
+        put(item.word.id, kindOf(how, ask), how !== "miss", again ? "round" : "review");
         if (!again) report(item.word, OUTCOME_OF[how]);
       }}
       onExam={(word, right, again) => {
         put(word.id, "type", right, again ? "round" : "review");
         if (!again) report(word, right ? "clean" : "missed");
       }}
-      page={(step, run) =>
-        step === "cover" ? (
-          cover(run)
-        ) : step === "sentence" && data.sentence && check ? (
-          <SentencePage
-            t={t}
-            sentence={data.sentence}
-            stage={check.stage}
-            main={onward.label}
-            onMain={onward.go}
-          />
-        ) : (
-          end(run)
-        )
-      }
+      page={(step, run) => (step === "cover" ? cover(run) : end(run))}
     />
   );
 }

@@ -26,10 +26,11 @@ export function useDayStreak(finished: boolean): StageStreak | null {
   return streak;
 }
 
-/** What the learner's words bank hears of an old word: help, or a letter put right, is a harder memory. */
+/** What the learner's words bank hears of an old word: anything but the whole word, typed alone, is a harder memory. */
 export const OUTCOME_OF: Record<How, WordOutcome> = {
   alone: "clean",
   slip: "assisted",
+  part: "assisted",
   help: "assisted",
   miss: "missed",
 };

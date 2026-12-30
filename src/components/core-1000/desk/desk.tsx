@@ -117,7 +117,7 @@ export function WordsDesk({
       const { check, asks } = turn.check!;
       return {
         label: checkText(f, turn.check!, s.partSkipped).title,
-        small: check.kind === "stop" ? f.stopHolds(asks) : f.words(asks),
+        small: f.words(asks),
         href: checkHref(check),
       };
     }

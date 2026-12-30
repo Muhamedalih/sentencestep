@@ -33,10 +33,12 @@ import {
 import { ladderStrings } from "@/lib/word-ladder/strings";
 import type { LadderWord } from "@/lib/word-ladder/types";
 import { stays, type How } from "@/lib/words-final/memory";
-import { afterMiss, typedAgain, type FinalCard } from "@/lib/words-final/queue";
+import type { Ask } from "@/lib/words-final/ask";
+import { afterMiss, comesBack, typedAgain, type FinalCard } from "@/lib/words-final/queue";
 import type { FinalStrings } from "@/lib/words-final/strings";
 import type { OldItem } from "@/lib/words-final/types";
 
+import { ChooseOld } from "./choose";
 import css from "./final.module.css";
 import { useVolume } from "./screens";
 import { Slots, TypedExam, TypedOld, canStandMissing } from "./typed";
@@ -53,6 +55,8 @@ export interface RunState {
   pos: number;
   /** Each old word's first answer. */
   old: Readonly<Record<string, How>>;
+  /** Old words missed first and written on their second go. */
+  regained: readonly string[];
   /** Each exam word's first answer. */
   score: Readonly<Record<string, boolean>>;
 }
@@ -82,10 +86,10 @@ export function FinalRun({
   voiceId,
   backHref,
   top,
-  oldEye = "",
   examEye,
   ending,
   onOld,
+  onChosen,
   onAsked,
   onExam,
   onState,
@@ -106,12 +110,13 @@ export function FinalRun({
   backHref: string;
   /** How far the run is (see StageTop). */
   top: (run: RunState) => { segments: number[]; small?: number; toned?: boolean };
-  /** Over an old word outside a lesson, and over an exam's. */
-  oldEye?: string;
+  /** Over an exam's word. */
   examEye: string;
   /** The page of the end is on screen and its lesson is being left: nothing is drawn. */
   ending?: boolean;
-  onOld?: (item: OldItem, how: How, again: boolean) => void;
+  onOld?: (item: OldItem, how: How, again: boolean, ask: Ask) => void;
+  /** An old word was chosen among four, at once or not: it proves nothing yet. */
+  onChosen?: (item: OldItem, atOnce: boolean) => void;
   /** A question of the lesson: its meaning, a pair, its letters. */
   onAsked?: (word: LadderWord, kind: "meaning" | "match" | "letters", right: boolean) => void;
   onExam?: (word: LadderWord, right: boolean, again: boolean) => void;
@@ -199,8 +204,17 @@ export function FinalRun({
     const again = card?.again === true;
     ring(how !== "miss", true);
     if (!again) misses.current = how === "miss" ? misses.current + 1 : 0;
-    onOld?.(item, how, again);
-    answer((now) => (again ? {} : { old: { ...now.old, [item.word.id]: how } }), how !== "miss");
+    onOld?.(item, how, again, card?.ask ?? "write");
+    const { id } = item.word;
+    answer(
+      (now) =>
+        !again
+          ? { old: { ...now.old, [id]: how } }
+          : how === "miss"
+            ? {}
+            : { regained: [...now.regained, id] },
+      how !== "miss",
+    );
   };
   const onTyped = (one: LadderWord, right: boolean) => {
     const again = card?.again === true;
@@ -216,16 +230,37 @@ export function FinalRun({
     if (card.step === "back") {
       const item = itemOf.get(card.wordId);
       if (!item) return <StageFrame />;
+      const pic = acts.pic(item.word.id);
+      const onNear = () => volume > 0 && tone(NEAR_NOTE, 0.25, 0.05 * volume);
+      if (card.ask === "choose" && item.choices)
+        return (
+          <ChooseOld
+            key={key}
+            t={t}
+            word={item.word}
+            choices={item.choices}
+            pic={pic}
+            again={card.again === true}
+            onSay={replay}
+            onWrong={onNear}
+            onRight={(atOnce) => {
+              ring(true);
+              setAnsweredAt(pos);
+              onChosen?.(item, atOnce);
+            }}
+            onNext={next}
+          />
+        );
       return (
         <TypedOld
           key={key}
           {...common}
           item={item}
           word={item.word}
-          pic={acts.pic(item.word.id)}
-          gap={card.gap === true && canStandMissing(item.word)}
+          pic={pic}
+          part={card.ask === "complete"}
           again={card.again === true}
-          eye={oldEye}
+          returns={comesBack(card)}
           warm={
             exam === "lesson" ? { at: items.indexOf(item) + 1, of: items.length, lesson } : null
           }
@@ -237,7 +272,7 @@ export function FinalRun({
             ).length
           }
           hint={!card.again && misses.current >= GENTLE_AFTER}
-          onNear={() => volume > 0 && tone(NEAR_NOTE, 0.25, 0.05 * volume)}
+          onNear={onNear}
           onAnswer={(how) => onBack(item, how)}
         />
       );
@@ -311,7 +346,7 @@ export function FinalRun({
 
   const { segments, small, toned } = top(state);
   const covered = card?.step === "cover" || card?.step === "welcome";
-  const quiet = card?.gap === true && answeredAt !== pos;
+  const quiet = (card?.gap === true || card?.ask === "choose") && answeredAt !== pos;
   const speaks = word !== undefined && card !== undefined && card.step !== "match";
   // A question's voice is the man's where the words have two («الأساس»), else the word's or the topic's own.
   const topicVoice = word?.topic ? word.topic.voiceId : voiceId;

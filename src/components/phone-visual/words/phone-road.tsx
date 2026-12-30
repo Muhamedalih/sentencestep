@@ -327,9 +327,7 @@ export function PhoneWordsRoad({
   const holds = !final
     ? null
     : checkNow
-      ? checkNow.check.kind === "stop"
-        ? f.stopHolds(checkNow.asks)
-        : f.words(checkNow.asks)
+      ? f.words(checkNow.asks)
       : turn?.set && newWords > 0
         ? warm > 0
           ? f.lessonWarm(warm, newWords)

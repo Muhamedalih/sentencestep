@@ -27,6 +27,39 @@
   border-bottom: 3px solid var(--tone);
   line-height: 1.1;
 }
+.sen b[data-found] {
+  min-width: 0;
+  border: 0;
+  color: var(--ok);
+}
+/* an old word chosen among four: its sentence stands on the line, and its picture comes over it */
+.pick {
+  gap: calc(var(--u) * 14);
+  padding-bottom: calc(var(--u) * 20);
+}
+.pick > :global(*) {
+  flex: none;
+}
+.choices {
+  position: absolute;
+  top: calc(var(--u) * 42);
+  right: 0;
+  left: 0;
+}
+/* a hard letter put into its place, and the place before it */
+.put {
+  color: var(--tone);
+}
+.place.place {
+  width: 0.5em;
+  height: 0.085em;
+  margin: 0 0.045em;
+  background: var(--sub);
+  vertical-align: 0.02em;
+}
+.place.place[data-next] {
+  background: var(--tone);
+}
 .typed {
   display: flex;
   min-height: calc(var(--u) * 72);
@@ -317,11 +350,43 @@
   font-weight: 800;
   line-height: 1.5;
 }
-.cells [data-o="rest"] {
+/* a stop's twelve */
+.cells[data-many] {
+  gap: calc(var(--u) * 4) calc(var(--u) * 6);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.cells[data-many] b {
+  font-size: calc(var(--u) * min(14, 74 / var(--ems)));
+}
+.cells [data-o="part"] {
+  color: color-mix(in srgb, var(--ok) 62%, var(--sub));
+}
+.cells [data-o="soon"] {
   color: var(--sub);
 }
-.cells [data-o="rest"] .art {
-  opacity: 0.45;
+/* how a stop went, in one bar */
+.bar {
+  display: flex;
+  overflow: hidden;
+  height: calc(var(--u) * 14);
+  margin: calc(var(--u) * 12) 0 calc(var(--u) * 8);
+  border-radius: calc(var(--u) * 7);
+  gap: 2px;
+}
+.bar i {
+  flex-basis: 0;
+}
+.bar [data-o="whole"],
+.key [data-o="whole"] {
+  background: var(--ok);
+}
+.bar [data-o="part"],
+.key [data-o="part"] {
+  background: color-mix(in srgb, var(--ok) 45%, var(--bg));
+}
+.bar [data-o="soon"],
+.key [data-o="soon"] {
+  background: var(--tr);
 }
 .total {
   display: flex;
@@ -406,58 +471,6 @@
   font-weight: 900;
 }
 
-/* ── the whole sentence: each learned word in green over the lesson it came from ── */
-.whole {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: center;
-  font-family: var(--font-quote);
-  font-size: calc(var(--u) * 27);
-  font-weight: 600;
-  gap: calc(var(--u) * 12) calc(var(--u) * 10);
-  line-height: 1.25;
-}
-.whole > span {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-}
-.whole b {
-  color: var(--ok);
-  font-weight: inherit;
-}
-.whole small {
-  color: var(--sub);
-  font-family: var(--font-sans, inherit);
-  font-size: max(12px, calc(var(--u) * 13));
-  font-weight: 700;
-  line-height: 1.5;
-  white-space: nowrap;
-}
-.means {
-  margin-top: calc(var(--u) * 22);
-  opacity: 0;
-  transform: translateY(calc(var(--u) * 12));
-  visibility: hidden;
-}
-.means[data-open] {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.35s ease-out,
-    transform 0.35s ease-out;
-  visibility: visible;
-}
-.means .mean {
-  font-size: calc(var(--u) * 22);
-  line-height: 1.55;
-  text-wrap: balance;
-}
-.means .sub {
-  margin-top: calc(var(--u) * 8);
-  white-space: pre-line;
-}
 .day {
   display: flex;
   min-height: calc(var(--u) * 36);
@@ -621,6 +634,13 @@
   .sen[data-long] {
     font-size: calc(var(--u) * 32);
   }
+  .pick {
+    gap: calc(var(--u) * 40);
+    padding-bottom: calc(var(--u) * 26);
+  }
+  .choices {
+    top: calc(var(--u) * 24);
+  }
   .column {
     flex-direction: column;
     align-items: center;
@@ -735,18 +755,18 @@
   .mid .cells {
     grid-template-columns: repeat(5, calc(var(--u) * 116));
   }
-  .cells[data-many] {
-    gap: calc(var(--u) * 8) calc(var(--u) * 10);
-    grid-template-columns: repeat(10, calc(var(--u) * 98));
+  .mid .cells[data-many] {
+    gap: calc(var(--u) * 4) calc(var(--u) * 14);
+    grid-template-columns: repeat(6, calc(var(--u) * 116));
   }
   .cells[data-many] .art {
-    max-width: calc(var(--u) * 92);
+    max-width: calc(var(--u) * 84);
   }
   .cells b {
     font-size: calc(var(--u) * min(20, 130 / var(--ems)));
   }
   .cells[data-many] b {
-    font-size: calc(var(--u) * min(16, 90 / var(--ems)));
+    font-size: calc(var(--u) * min(17, 108 / var(--ems)));
   }
   .total {
     font-size: calc(var(--u) * 20);
@@ -768,20 +788,12 @@
   .back b {
     font-size: calc(var(--u) * 28);
   }
-  .whole {
-    max-width: calc(var(--u) * 980);
-    margin: 0 auto;
-    font-size: calc(var(--u) * 42);
-    gap: calc(var(--u) * 14) calc(var(--u) * 16);
-  }
-  .whole small {
-    font-size: calc(var(--u) * 16);
-  }
-  .means .mean {
-    font-size: calc(var(--u) * 30);
-  }
   .day {
     font-size: calc(var(--u) * 17);
+  }
+  .bar {
+    width: calc(var(--u) * 560);
+    margin-inline: auto;
   }
   .board {
     flex-direction: row;
@@ -802,6 +814,22 @@
   .key b {
     min-width: calc(var(--u) * 36);
     font-size: calc(var(--u) * 24);
+  }
+  /* What a stop's bar says stands under it in one line: the words need the height. */
+  .parts {
+    display: flex;
+    gap: calc(var(--u) * 36);
+  }
+  .parts p {
+    font-size: calc(var(--u) * 17);
+    line-height: 1.6;
+  }
+  .parts i {
+    width: calc(var(--u) * 17);
+  }
+  .parts b {
+    min-width: 0;
+    font-size: calc(var(--u) * 20);
   }
   .mine {
     padding: calc(var(--u) * 72) var(--side) calc(var(--u) * 40);
@@ -861,6 +889,9 @@
 :global(html[data-keyboard]) .pattern {
   margin-top: 0;
 }
+:global(html[data-keyboard]) .choices {
+  top: calc(var(--u) * 10);
+}
 :global(html[data-keyboard]) .eyeSlots,
 :global(html[data-keyboard]) .lead {
   top: calc(var(--u) * 78);
@@ -872,9 +903,6 @@
 @media (prefers-reduced-motion: reduce) {
   .steps button,
   .steps i {
-    transition: none;
-  }
-  .means[data-open] {
     transition: none;
   }
 }

@@ -22,7 +22,6 @@ import type { Acts } from "@/lib/word-acts/use-acts";
 import type { LadderWord } from "@/lib/word-ladder/types";
 import type { SquareState } from "@/lib/words-final/facts";
 import type { FinalStrings } from "@/lib/words-final/strings";
-import type { StopSentence } from "@/lib/words-final/types";
 
 import css from "./final.module.css";
 
@@ -158,64 +157,37 @@ export function ResultPage({
   );
 }
 
-/**
- * The last page of a stop: a whole sentence the learner has not seen, read alone first, then with its
- * meaning. Every coloured word carries the lesson it was learned in. What comes keeps its room from the
- * start, so the sentence never moves.
- */
-export function SentencePage({
-  t,
-  sentence,
-  stage,
-  main,
-  onMain,
-}: {
-  t: FinalStrings;
-  sentence: StopSentence;
-  /** The stop's stage: its own words name their lesson, older ones their stage. */
-  stage: number;
-  main: string;
-  onMain: () => void;
-}) {
+/** How a word of a stop went: typed whole alone, completed or helped, or not back yet. */
+export type StopMark = "whole" | "part" | "soon";
+
+/** A stop's words by how they went: one bar in three parts, and what each part is. */
+export function StopBar({ t, marks }: { t: FinalStrings; marks: readonly StopMark[] }) {
   const dir = useTextDir();
-  const volume = useVolume();
-  const [open, setOpen] = useState(false);
-  const learned = sentence.pieces.flatMap(({ lesson }) => lesson ?? []);
-  const lessons = new Set(learned.map((one) => `${one.stage}:${one.n}`)).size;
-  const show = () => {
-    if (volume > 0) tone(NOTES[3]!, 0.3, 0.06 * volume);
-    setOpen(true);
-  };
+  const rows = (
+    [
+      ["whole", t.barWhole],
+      ["part", t.barPart],
+      ["soon", t.barSoon],
+    ] as const
+  )
+    .map(([mark, label]) => ({ mark, label, n: marks.filter((one) => one === mark).length }))
+    .filter(({ n }) => n > 0);
   return (
-    <ResultPage
-      eye={t.sentence}
-      note={open ? t.sentenceWords : t.sentenceAlone}
-      main={open ? main : t.sentenceShow}
-      onMain={open ? onMain : show}
-    >
-      <div className={css.mid}>
-        <p className={css.whole} lang="en" dir="ltr">
-          {sentence.pieces.map(({ before, text, after, lesson }, index) => (
-            <span key={index}>
-              <span>
-                {before}
-                {lesson ? <b>{text}</b> : text}
-                {after}
-              </span>
-              {lesson && (
-                <small dir={dir} lang="">
-                  {lesson.stage === stage ? t.lesson(lesson.n) : t.stage(lesson.stage)}
-                </small>
-              )}
-            </span>
-          ))}
-        </p>
-        <div className={css.means} data-open={open ? "" : undefined} aria-live="polite">
-          <p className={css.mean}>{sentence.meaning}</p>
-          <p className={css.sub}>{t.sentenceProof(learned.length, lessons)}</p>
-        </div>
+    <>
+      <div className={css.bar} dir={dir} aria-hidden="true">
+        {rows.map(({ mark, n }) => (
+          <i key={mark} data-o={mark} style={{ flexGrow: n }} />
+        ))}
       </div>
-    </ResultPage>
+      <div className={cn(css.key, css.parts)} dir={dir}>
+        {rows.map(({ mark, label, n }) => (
+          <p key={mark}>
+            <i data-o={mark} />
+            <b>{n}</b> {label}
+          </p>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -255,23 +227,18 @@ export function KeptTotal({
   );
 }
 
-/** Up to this many words stand five in a row, big; more stand smaller. */
+/** Up to this many words stand five in a row; more stand four in a row, or six on a laptop. */
 const FEW = 10;
 
-/** Words with their pictures: the ones that stayed bright, the others faded. A tap says one. */
+/** Words with their pictures, each in the colour of how it went. A tap says one. */
 export function WordCells({
   words,
-  up,
+  mark = () => "whole",
   acts,
-  first = 0,
-  many = words.length > FEW,
 }: {
   words: readonly LadderWord[];
-  up: (id: string) => boolean;
+  mark?: (id: string) => StopMark;
   acts: Acts;
-  /** Words shown before these on the same page: they come in one after the other. */
-  first?: number;
-  many?: boolean;
 }) {
   const still = useReducedMotion() ?? false;
   const volume = useVolume();
@@ -284,12 +251,11 @@ export function WordCells({
     const timers: number[] = [];
     const cells = Array.from(box.current?.children ?? []);
     const moves = cells.map((cell, index) => {
-      const at = first + index;
-      if (at < NOTES.length)
+      if (index < NOTES.length)
         timers.push(
           window.setTimeout(
-            () => live.current > 0 && tone(NOTES[at]!, 0.3, 0.05 * live.current),
-            200 + at * 110,
+            () => live.current > 0 && tone(NOTES[index]!, 0.3, 0.05 * live.current),
+            200 + index * 110,
           ),
         );
       return cell.animate(
@@ -299,7 +265,7 @@ export function WordCells({
         ],
         {
           duration: 380,
-          delay: 150 + at * 110,
+          delay: 150 + index * 110,
           easing: "cubic-bezier(.22,.8,.26,1)",
           fill: "backwards",
         },
@@ -309,16 +275,16 @@ export function WordCells({
       timers.forEach((timer) => window.clearTimeout(timer));
       moves.forEach((move) => move.cancel());
     };
-  }, [still, first]);
+  }, [still]);
   return (
-    <div ref={box} className={css.cells} data-many={many ? "" : undefined} dir="ltr">
+    <div ref={box} className={css.cells} data-many={words.length > FEW ? "" : undefined} dir="ltr">
       {words.map((word) => {
         const pic = acts.pic(word.id);
         return (
           <button
             key={word.id}
             type="button"
-            data-o={up(word.id) ? "up" : "rest"}
+            data-o={mark(word.id)}
             onClick={(event) => {
               void speak(word);
               if (pic && !still) playPicture(event.currentTarget, pic);

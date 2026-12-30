@@ -1,4 +1,5 @@
 import type { LadderWord } from "@/lib/word-ladder/types";
+import type { Ask } from "@/lib/words-final/ask";
 import type { CheckResult, RoadCheck } from "@/lib/words-final/places";
 import type { SquareState, Won } from "@/lib/words-final/facts";
 
@@ -11,6 +12,12 @@ export interface OldItem {
   kept: boolean;
   /** It was typed wrong on the day it was learned. */
   missedFirst: boolean;
+  /** Words so close to it in meaning that writing one of them is no mistake. */
+  close: readonly string[];
+  /** How a stop asks it first. */
+  ask: Ask;
+  /** The four words it can be chosen among; null when it is never asked that way. */
+  choices: readonly string[] | null;
 }
 
 /** The old words a lesson starts with. */
@@ -24,21 +31,6 @@ export interface LessonReview {
   checks: Readonly<Record<string, CheckResult>>;
 }
 
-/** A word of a stop's sentence with the marks around it, and the lesson the learner learned it in. */
-export interface SentencePiece {
-  text: string;
-  before: string;
-  after: string;
-  /** The word as it was learned, its stage, and its lesson's number there. */
-  lesson?: { word: string; stage: number; n: number };
-}
-
-/** The whole sentence a stop ends with. */
-export interface StopSentence {
-  pieces: SentencePiece[];
-  meaning: string;
-}
-
 /** A review stop, a stage's exam, or ten more words (no check). */
 export interface CheckData {
   check: RoadCheck | null;
@@ -46,8 +38,6 @@ export interface CheckData {
   kept: number;
   /** A stage exam's hundred words, in road order, as they stood before it. */
   squares: SquareState[] | null;
-  /** What a stop ends with; null for the others, and for a learner who learned none of its words here. */
-  sentence: StopSentence | null;
 }
 
 /** What the words map says of the learner's memory. */

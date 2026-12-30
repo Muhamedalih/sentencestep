@@ -26,5 +26,5 @@ export function checkText(
         : state === "skip"
           ? skipped
           : t.opensAfter(after);
-  return { title: t.stopTitle, note, line: state === "ready" ? `${t.stopHolds(asks)}.` : note };
+  return { title: t.stopTitle, note, line: state === "ready" ? `${t.words(asks)}.` : note };
 }
