@@ -1,5 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { dateTimeAr, durationAr } from "@/lib/admin/arabic";
+import { STOP_REASON_ADMIN_TEXT } from "@/lib/billing/binance/stop-reasons";
+import type { StopReason } from "@/lib/billing/binance/stop-reasons";
 import {
   deviceLabel,
   placeLabel,
@@ -86,20 +88,32 @@ function VisitLine({ visit, now }: { visit: VisitRecord; now: number }) {
  * stayed, where the visitor was and on what device, and whether they copied the
  * ID or the order code. Several visits show the newest, with the full list one
  * click away. `paidAt` (a paid order) adds how long after opening the transfer
- * arrived.
+ * arrived. `stopReason` is their answer to "what stopped you?", if they gave one.
  */
 export function BinanceVisitCell({
   visits,
   now,
   paidAt = null,
+  stopReason = null,
 }: {
   visits: VisitRecord[];
   now: number;
   paidAt?: string | null;
+  stopReason?: StopReason | null;
 }) {
   const summary = summarizeVisits(visits, now);
+  const reasonChip = stopReason && (
+    <Badge variant="outline" className="self-start" dir="auto">
+      السبب: {STOP_REASON_ADMIN_TEXT[stopReason]}
+    </Badge>
+  );
   if (!summary) {
-    return <span className="text-muted-foreground text-xs">لم يفتح الصفحة</span>;
+    return (
+      <div className="flex flex-col gap-1.5 text-xs">
+        <span className="text-muted-foreground">لم يفتح الصفحة</span>
+        {reasonChip}
+      </div>
+    );
   }
   const { first, last } = summary;
   const paidAfter = paidAt ? (Date.parse(paidAt) - Date.parse(first.openedAt)) / 1000 : null;
@@ -148,6 +162,7 @@ export function BinanceVisitCell({
         copiedCode={summary.copiedCode}
         openedGuide={summary.openedGuide}
       />
+      {reasonChip}
       {paidAfter !== null && paidAfter >= 0 && (
         <span className="text-success">دفع بعد {durationAr(paidAfter)} من فتح الصفحة</span>
       )}

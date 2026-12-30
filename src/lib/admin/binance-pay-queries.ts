@@ -1,6 +1,8 @@
 import { BINANCE_PAY_PROVIDER } from "@/lib/billing/binance/constants";
 import { extractOrderCodes } from "@/lib/billing/binance/codes";
 import type { LedgerRow } from "@/lib/billing/binance/ledger";
+import { readStopReasons } from "@/lib/billing/binance/stop-reason-store";
+import type { StopReason } from "@/lib/billing/binance/stop-reasons";
 import { listVisitsByOrder } from "@/lib/billing/binance/visit-store";
 import type { VisitRecord } from "@/lib/billing/binance/visits";
 import { decideLink, SKIP_REASON_TEXT, suggestOrders } from "@/lib/billing/binance/matching";
@@ -34,6 +36,8 @@ export interface AdminWaitingOrder {
   expiresAt: string | null;
   /** Every time the learner opened the payment page for this order, newest first; empty when none was recorded. */
   visits: VisitRecord[];
+  /** The newest answer to "what stopped you?", or null. */
+  stopReason: StopReason | null;
   /** This learner has an unanswered problem report filed from a Binance Pay screen. */
   hasOpenReport: boolean;
   /** When the learner was emailed that the money never came, or null. */
@@ -77,6 +81,7 @@ export interface AdminLinkedTransfer {
   /** When the order was created: the payment page is opened right after. */
   orderCreatedAt: string | null;
   visits: VisitRecord[];
+  stopReason: StopReason | null;
 }
 
 /** A payment problem report a learner filed from a Binance Pay screen (the order page, or /upgrade with Binance Pay chosen). */
@@ -285,6 +290,8 @@ export async function getBinancePayOverview(): Promise<AdminBinanceOverview> {
   // What the learners did on the payment page, for the waiting orders and the ones just paid.
   const visitsByOrder = await listVisitsByOrder(supabase, [...waitingIds, ...linkedOrderIds]);
   const toldAt = await notReceivedSentAt(waitingRows.map((row) => row.reference_id));
+  // What they answered to "what stopped you?" (permission binanceClarity), on the page or in the email.
+  const stopReasons = await readStopReasons(supabase, [...waitingIds, ...linkedOrderIds]);
   const waiting: AdminWaitingOrder[] = waitingRows.map((row) => {
     const email = emailByUser.get(row.user_id) ?? null;
     return {
@@ -298,6 +305,7 @@ export async function getBinancePayOverview(): Promise<AdminBinanceOverview> {
       createdAt: row.created_at,
       expiresAt: row.link_expires_at,
       visits: visitsByOrder.get(row.id) ?? [],
+      stopReason: stopReasons.get(row.id) ?? null,
       hasOpenReport: email !== null && openReportEmails.has(email),
       notReceivedEmailAt: toldAt.get(row.reference_id) ?? null,
     };
@@ -319,6 +327,7 @@ export async function getBinancePayOverview(): Promise<AdminBinanceOverview> {
       email: order ? (emailByUser.get(order.user_id) ?? null) : null,
       orderCreatedAt: order?.created_at ?? null,
       visits: row.linked_order_id ? (visitsByOrder.get(row.linked_order_id) ?? []) : [],
+      stopReason: row.linked_order_id ? (stopReasons.get(row.linked_order_id) ?? null) : null,
     };
   });
 

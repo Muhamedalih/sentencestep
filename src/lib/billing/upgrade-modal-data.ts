@@ -57,6 +57,8 @@ export interface UpgradeModalData {
   egyptWalletOpen: boolean;
   /** Permission walletGift: free days per plan for Vodafone Cash and Binance Pay (decided again on the server at checkout). */
   walletGift: Readonly<Record<PlanId, number>> | null;
+  /** Permission binanceClarity: a line above the button says what Binance Pay takes, while it is chosen. */
+  binanceClarity: boolean;
   /** True for a visitor whose country is Egypt: Vodafone Cash starts chosen (still free to change). */
   preferEgyptWallet: boolean;
   /** Vodafone Cash on offer (a visitor in Egypt, or an admin): the pop-up says so in a clear box (prices stay in dollars). */
@@ -189,6 +191,7 @@ export async function readUpgradeModal({
     binancePayOpen,
     egyptWalletOpen,
     walletGift: features.rollouts.walletGift ? WALLET_GIFT_DAYS : null,
+    binanceClarity: features.rollouts.binanceClarity,
     // Egypt starts like everyone (card, dollars); Vodafone Cash is in the list and named in one line.
     preferEgyptWallet: false,
     // Egypt and the admins (who check it) see it; everyone else never does.

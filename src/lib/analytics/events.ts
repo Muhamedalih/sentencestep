@@ -1,4 +1,5 @@
 import type { InAppBrowser } from "@/lib/analytics/attribution";
+import type { StopReason } from "@/lib/billing/binance/stop-reasons";
 import type { GateSource } from "@/lib/billing/gate-source";
 import type { PlanId, PricingTier } from "@/lib/billing/plans";
 import type { PopupMoment } from "@/lib/billing/popup-schedule";
@@ -129,9 +130,15 @@ export type AnalyticsEvent =
         method?: "card" | "binance" | "egypt";
         /** The Black Friday discount this order was priced with (see black-friday.ts). */
         discountPercent?: number;
-        /** "black_friday" / "subscribe_reminder": pressed in that pop-up (its admin counter counts these). */
-        src?: "black_friday" | "subscribe_reminder";
+        /** "black_friday" / "subscribe_reminder": pressed in that pop-up (its admin counter counts these). "binance_order_card": the card button on a Binance Pay order. */
+        src?: "black_friday" | "subscribe_reminder" | "binance_order_card";
       };
+    }
+  | {
+      name: "CHECKOUT_STOP_REASON";
+      category: "PREMIUM";
+      /** "What stopped you?": one answer about one unpaid Binance Pay order, from the order page or from a link of the reminder email. The newest answer of an order is the one shown on Admin > Binance Pay. */
+      properties: { orderId: string; reason: StopReason; via: "page" | "email" };
     }
   | {
       name: "AUDIO_PLAYED";

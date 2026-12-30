@@ -107,7 +107,8 @@ export default async function BinancePayPage({
 
   // Permission payPagesV2: the new order page (summary beside the steps), admins first.
   // Permission payPagesSimple (on top of it): one card with the steps only while waiting.
-  const { payPagesV2, payPagesSimple } = (await getEffectiveFeatures()).rollouts;
+  // Permission binanceClarity (on top of both): the way out by card, the QR code, the question on Back.
+  const { payPagesV2, payPagesSimple, binanceClarity } = (await getEffectiveFeatures()).rollouts;
   // The back control is only offered while the transfer is awaited: the other screens have their own way on.
   const shell = (content: ReactNode, withBack = false) => (
     <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 py-16 sm:py-24">
@@ -181,6 +182,7 @@ export default async function BinancePayPage({
         lateHours={settings.latePaymentHours}
         expired={expired}
         simple={payPagesSimple}
+        clarity={binanceClarity}
       />
     );
 

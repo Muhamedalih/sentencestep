@@ -1,3 +1,6 @@
+import { binanceClarityStrings } from "@/lib/billing/binance/clarity-strings";
+import { STOP_REASONS } from "@/lib/billing/binance/stop-reasons";
+import type { StopReason } from "@/lib/billing/binance/stop-reasons";
 import type { PlanId } from "@/lib/billing/plans";
 import { escapeHtml, renderEmailLayout } from "@/lib/email/templates/layout";
 import type { EmailContent } from "@/lib/email/templates/layout";
@@ -384,6 +387,20 @@ export function nudgeFooter(
 /** A paragraph of plain text, optionally ending in a link (the offer line points at the upgrade page). */
 export type Paragraph = string | { text: string; linkLabel: string; linkUrl: string };
 
+/** A question under the button with one tappable box per answer. */
+function questionHtml(question: {
+  ask: string;
+  answers: { label: string; url: string }[];
+}): string {
+  const answers = question.answers
+    .map(
+      (answer) =>
+        `<a href="${escapeHtml(answer.url)}" style="display:block;margin-top:8px;padding:11px 14px;border:1px solid #dcd9ea;border-radius:10px;font-size:14.5px;line-height:1.5;color:#1c1a2b;text-decoration:none;">${escapeHtml(answer.label)}</a>`,
+    )
+    .join("");
+  return `<div style="margin-top:24px;padding-top:18px;border-top:1px solid #e6e4f0;"><b style="display:block;font-size:15px;line-height:1.5;margin-bottom:4px;color:#1c1a2b;">${escapeHtml(question.ask)}</b>${answers}</div>`;
+}
+
 export function render(
   language: NudgeLanguage,
   parts: {
@@ -396,6 +413,8 @@ export function render(
     settingsUrl: string;
     displayName: string | null;
     unsubscribe?: UnsubscribeLinks | null;
+    /** A question under the button, each answer a link of its own. */
+    question?: { ask: string; answers: { label: string; url: string }[] } | null;
   },
 ): EmailContent {
   const common = COMMON[language];
@@ -419,6 +438,7 @@ export function render(
       bodyHtml,
       ctaLabel: parts.cta,
       ctaUrl: parts.ctaUrl,
+      afterCtaHtml: parts.question ? questionHtml(parts.question) : undefined,
       unsubscribeUrl: footerUrl,
       lang: language,
       preferences: { text: common.footerText, linkLabel: footerLabel },
@@ -429,6 +449,9 @@ export function render(
       ...parts.paragraphs.flatMap((line) => [paragraphText(line), ""]),
       `${parts.cta}: ${parts.ctaUrl}`,
       "",
+      ...(parts.question
+        ? [parts.question.ask, ...parts.question.answers.map((a) => `- ${a.label}: ${a.url}`), ""]
+        : []),
       `${common.footerText} ${footerLabel}: ${footerUrl}`,
     ].join("\n"),
     ...(parts.unsubscribe ? { headers: parts.unsubscribe.headers } : {}),
@@ -590,9 +613,13 @@ export function abandonedCheckoutEmail({
  */
 export interface WaitingOrder {
   method: "vodafone" | "binance";
+  /** The order's own reference, which its "what stopped you?" links are signed for. */
+  reference?: string;
   plan: PlanId | null;
   /** What to send, as the order itself says it: whole Egyptian pounds or USDT. Null when not known. */
   amount: string | null;
+  /** Permission binanceClarity, Binance Pay only: the link of each "what stopped you?" answer, in place of "reply to this email". */
+  stopLink?: ((reason: StopReason) => string) | null;
 }
 
 interface WaitingOrderCopy {
@@ -689,6 +716,8 @@ export function waitingOrderEmail({
   order,
 }: NudgeEmailInput & { order: WaitingOrder }): EmailContent {
   const w = WAITING_ORDER[language];
+  const stopLink = order.method === "binance" ? order.stopLink : null;
+  const stop = binanceClarityStrings(language);
   const amount =
     order.amount === null
       ? null
@@ -705,8 +734,17 @@ export function waitingOrderEmail({
         : w.pickedGeneric,
       w.value,
       order.method === "vodafone" ? w.vodafone : w.binance,
-      w.reply,
+      ...(stopLink ? [] : [w.reply]),
     ],
+    question: stopLink
+      ? {
+          ask: stop.emailAsk,
+          answers: STOP_REASONS.map((reason) => ({
+            label: stop.answers[reason],
+            url: stopLink(reason),
+          })),
+        }
+      : null,
     cta: w.cta,
     ctaUrl: `${origin}/upgrade`,
     settingsUrl: `${origin}/learn/settings`,

@@ -47,6 +47,7 @@ const SPANISH_TITLES = {
   "Verify your identity": "Verifica tu identidad",
   "Create your account": "Crea tu cuenta",
   Unsubscribe: "Cancelar la suscripción a los correos",
+  "Your answer": "Tu respuesta",
   "Upgrade to Premium": "Hazte Premium",
   Book: "Libro",
   Reading: "Lectura",

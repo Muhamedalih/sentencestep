@@ -9,6 +9,7 @@ import {
   CreditCard,
   Gem,
   Gift,
+  Info,
   ListChecks,
   Lock,
   MapPin,
@@ -33,6 +34,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { upgradeSignInHref } from "@/lib/billing/after-payment";
 import { premiumBenefits } from "@/lib/billing/benefits";
+import { binanceNeedText } from "@/lib/billing/binance/need";
 import { startCheckout } from "@/lib/billing/checkout-actions";
 import type { CheckoutActionState } from "@/lib/billing/checkout-actions";
 import { checkoutV2Strings } from "@/lib/billing/checkout-v2-strings";
@@ -84,6 +86,8 @@ interface CheckoutCardV2Props {
   payStrip?: StripDecision | null;
   /** Permission walletGift: free days per plan for Vodafone Cash and Binance Pay, shown as a green chip on those two tiles. The server decides the days again when the order is created. */
   walletGift?: Readonly<Record<PlanId, number>> | null;
+  /** Permission binanceClarity: a line under the ways to pay says what Binance Pay takes, while it is chosen. */
+  binanceClarity?: boolean;
 }
 
 const STAR_PATH = "M12 3.2l2.5 5.6 6.1.6-4.6 4.1 1.3 6-5.3-3.1-5.3 3.1 1.3-6-4.6-4.1 6.1-.6z";
@@ -136,6 +140,7 @@ export function CheckoutCardV2({
   preferEgyptWallet = false,
   payStrip = null,
   walletGift = null,
+  binanceClarity = false,
 }: CheckoutCardV2Props) {
   const { t, locale } = useLocale();
   const v2 = checkoutV2Strings(locale);
@@ -507,6 +512,18 @@ export function CheckoutCardV2({
                   <p className="text-success flex items-center gap-1.5 text-xs" dir="auto">
                     <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
                     {v2.autoPicked}
+                  </p>
+                )}
+                {binanceClarity && method === "binance" && (
+                  <p
+                    className="text-foreground/85 mt-1 flex items-start gap-1.5 text-[13px] leading-[1.65]"
+                    dir="auto"
+                  >
+                    <Info
+                      className="text-muted-foreground mt-[3px] size-[15px] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{binanceNeedText(locale, selected.usdt)}</span>
                   </p>
                 )}
               </fieldset>

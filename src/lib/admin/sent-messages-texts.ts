@@ -1,4 +1,5 @@
 import type { MessageBox, MessageKind } from "@/lib/admin/sent-messages";
+import { STOP_REASON_PATH } from "@/lib/billing/binance/stop-reason-link";
 import {
   abandonedCheckoutEmail,
   dayOneNudgeEmail,
@@ -93,6 +94,22 @@ export function messageTexts(box: MessageBox, kind: MessageKind): MessageText[] 
               order: { method, plan: "3m", amount: method === "vodafone" ? "216" : "4" },
             }),
       ),
+      ...(method === "binance"
+        ? [
+            mail(
+              "التذكير نفسه مع سؤال «ما الذي أوقفك؟»، لمن تصله صلاحية binanceClarity",
+              waitingOrderEmail({
+                ...base,
+                order: {
+                  method,
+                  plan: "3m",
+                  amount: "4",
+                  stopLink: (reason) => `${base.origin}${STOP_REASON_PATH}?r=${reason}`,
+                },
+              }),
+            ),
+          ]
+        : []),
     ];
   }
 

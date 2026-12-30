@@ -226,6 +226,182 @@
   font-weight: 700;
   white-space: nowrap;
 }
+/*
+ * Permission binanceClarity (reports/binance-page-four-changes-2026-12-30.html): the way out by card
+ * and the QR code under the title, one row on a laptop, and the question on Back.
+ */
+.wayOut {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 10px;
+  padding-inline: 14px 10px;
+  border-radius: 14px;
+  background: var(--p-raise);
+  border: 1px solid var(--p-line);
+}
+.wayOut b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.wayOut small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--p-sub);
+  line-height: 1.6;
+}
+.wayOut .wayOutError {
+  color: var(--p-star);
+}
+.wayOut button {
+  height: 40px;
+  flex: none;
+  white-space: nowrap;
+}
+@media (min-width: 768px) {
+  .outsTwo {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .outsTwo .wayOut {
+    margin: 0;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    padding: 12px 14px;
+    border-radius: 16px;
+  }
+  .outsTwo .wayOut button {
+    justify-content: center;
+    height: 38px;
+  }
+  .outsTwo .qr {
+    margin: 0;
+    padding: 11px 12px;
+    gap: 14px;
+  }
+}
+.askVeil {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--p-text);
+  overflow-y: auto;
+}
+.askVeil[open] {
+  display: flex;
+}
+.askVeil::backdrop {
+  background: transparent;
+}
+.askSheet {
+  width: 100%;
+  max-width: 400px;
+  margin: auto;
+  background: var(--p-card);
+  border: 1px solid var(--p-line2);
+  border-radius: 20px;
+  padding: 22px 18px 14px;
+}
+.askSheet h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+.askSheet p {
+  margin: 4px 0 14px;
+  font-size: 13.5px;
+  color: var(--p-sub);
+  text-align: center;
+  line-height: 1.6;
+}
+.askOption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 8px 14px;
+  border-radius: 13px;
+  border: 1px solid var(--p-line);
+  background: var(--p-raise);
+  color: var(--p-text);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+.askOption:hover {
+  border-color: var(--p-line2);
+}
+.askOption svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--p-ok);
+  opacity: 0;
+}
+.askOptionOn,
+.askOptionOn:hover {
+  border-color: var(--p-ok);
+  background: var(--p-oksoft);
+}
+.askOptionOn svg {
+  opacity: 1;
+}
+.askSkip {
+  display: block;
+  margin: 10px auto 0;
+  padding: 8px 16px;
+  background: none;
+  border: 0;
+  color: var(--p-sub);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.askSkip:hover {
+  color: var(--p-text);
+}
+.askOption:focus-visible,
+.askSkip:focus-visible {
+  outline: 2px solid var(--p-iris);
+  outline-offset: 2px;
+}
+@media (max-width: 767px) {
+  /* On the phone the page is already where the transfer is made: no code to scan. */
+  .outs .qr {
+    display: none;
+  }
+  .askVeil {
+    padding: 0;
+  }
+  .askSheet {
+    max-width: none;
+    margin: auto 0 0;
+    border-radius: 22px 22px 0 0;
+    border-width: 1px 0 0;
+    padding-bottom: 20px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .dot {
     animation: none;

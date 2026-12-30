@@ -108,7 +108,12 @@ export default async function AdminBinancePayPage() {
               (order.expiresAt === null || Date.parse(order.expiresAt) > now)
                 ? "ينتظر"
                 : "انتهت ساعته، والتحويل المتأخر يُقبل",
-              <BinanceVisitCell key="visits" visits={order.visits} now={now} />,
+              <BinanceVisitCell
+                key="visits"
+                visits={order.visits}
+                now={now}
+                stopReason={order.stopReason}
+              />,
               <CloseOrderButton key="close" orderId={order.id} />,
             ],
           }))}
@@ -141,6 +146,7 @@ export default async function AdminBinancePayPage() {
                 visits={row.visits}
                 now={now}
                 paidAt={row.transactedAt}
+                stopReason={row.stopReason}
               />,
               row.linkMethod === "manual" ? "بيد الأدمن" : "من الرمز",
               row.transactionId,

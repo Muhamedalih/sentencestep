@@ -1803,6 +1803,21 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
+  binanceClarity: {
+    id: "binanceClarity",
+    audience: "learner",
+    title: "Binance Pay: what it takes, a way out by card, and “what stopped you?”",
+    description:
+      "Four small additions around Binance Pay. Before the press, while Binance Pay is chosen: one line saying it needs a Binance account with the amount in USDT in it, and that the learner sends it themselves. On the order page, under the title: “No USDT? By card: $7 for 195 days” with a button that opens the card payment of the same plan straight away (the card's own price and days, without the wallet gift), and on a laptop a QR code that opens the same order on the phone. When the learner presses Back without paying: “What stopped you?” with five answers and Skip, once per order; one tap saves the answer and goes back. The reminder email asks the same five answers as links instead of asking for a reply. The answer shows on Admin > Binance Pay beside what the learner did.",
+    notes: [
+      "The order page's parts need payPagesV2 and payPagesSimple open to the same people.",
+      "The card is not offered to someone who opened a card payment in the last 24 hours, and the question is not asked of someone who copied both the Binance ID and the note.",
+      "The email follows this permission per learner. While it is open to a list of emails only, the email keeps its old line.",
+      "Nothing changes in the amounts, the matching of transfers or the activation.",
+      "Approved mock-up: reports/binance-page-four-changes-2026-12-30.html.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
   passageWrongFeedback: {
     id: "passageWrongFeedback",
     audience: "learner",

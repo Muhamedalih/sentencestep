@@ -14,6 +14,8 @@ export interface EmailLayoutInput {
   /** Both or neither — a plain message (e.g. a support reply) has no call to action. */
   ctaLabel?: string;
   ctaUrl?: string;
+  /** Pre-escaped/trusted HTML fragment under the button, in the same box (e.g. the answers of a question). */
+  afterCtaHtml?: string;
   /** The app-side preferences page — see src/app/learn/settings/page.tsx and the Milestone 9 report for what a provider-side unsubscribe link would add later. Omit for staff notices (e.g. an admin's new-reply alert), which have no preference to manage. */
   unsubscribeUrl?: string;
   /** Replaces the default footer sentence, for an account notice that has no preference to manage (e.g. that Premium is ending). Plain text; escaped here. */
@@ -58,6 +60,7 @@ export function renderEmailLayout({
   bodyHtml,
   ctaLabel,
   ctaUrl,
+  afterCtaHtml = "",
   unsubscribeUrl,
   footerNote,
   lang = "en",
@@ -102,7 +105,7 @@ export function renderEmailLayout({
               </td>
             </tr>
             <tr>
-              <td style="padding:${ctaRow ? "24px 32px 32px 32px" : "8px 32px 24px 32px"};">${ctaRow}
+              <td style="padding:${ctaRow ? "24px 32px 32px 32px" : "8px 32px 24px 32px"};">${ctaRow}${afterCtaHtml}
               </td>
             </tr>
           </table>
