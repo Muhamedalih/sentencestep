@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 
+import { isAdmin } from "@/lib/admin/access";
 import type { WordsRoad } from "@/lib/core-1000/model";
 import { getWordsRoad } from "@/lib/core-1000/road-server";
 import { TIMEZONE_COOKIE, localISODateInTimeZone } from "@/lib/features/learner-date";
@@ -34,8 +35,9 @@ import {
   warmUpLeft,
   type OldWord,
 } from "@/lib/words-final/pick";
-import { checkAfter, checkKey, type RoadCheck } from "@/lib/words-final/places";
+import { checkAfter, type RoadCheck } from "@/lib/words-final/places";
 import { choicesFor, sameSense } from "@/lib/words-final/same-sense";
+import { trialWords } from "@/lib/words-final/trial";
 import type { CheckData, FinalDay, LessonReview, MyMemory, OldItem } from "@/lib/words-final/types";
 
 /** The signed-in learner the final lesson is open to (permission wordsFinal), or null. */
@@ -101,7 +103,7 @@ async function readMemory(userId: string, todayISO: string) {
 /** `mixed`: the words of a stop, each asked in the way that suits it; else all are typed whole. */
 async function toItems(
   picked: readonly OldWord[],
-  facts: Facts,
+  { facts, road }: { facts: Facts; road: WordsRoad },
   locale: SupportLocale | null,
   mixed = false,
 ): Promise<OldItem[]> {
@@ -111,7 +113,7 @@ async function toItems(
   // A word is chosen into its sentence, so it has to stand there as it is.
   const choices = found.map(({ one, word }) =>
     mixed && easiest(one.word) === "choose" && splitAroundWord(word.sentence, word.word)
-      ? choicesFor(one, asked)
+      ? choicesFor(one, asked, road)
       : null,
   );
   const asks = mixed
@@ -127,7 +129,7 @@ async function toItems(
     age: one.age,
     kept: one.kept,
     missedFirst: facts.byWord.get(one.word)?.missedFirst ?? false,
-    close: sameSense(one.word, one.road?.stage ?? null),
+    close: sameSense(one.word, one.road?.core ?? null),
     ask: asks?.[at] ?? "write",
     choices: choices[at] ?? null,
   }));
@@ -145,10 +147,10 @@ export async function loadLessonReview(args: {
   again: boolean;
 }): Promise<LessonReview> {
   const { todayISO, stage, fresh } = args;
-  const { words, facts } = await readMemory(args.userId, todayISO);
+  const { words, facts, road } = await readMemory(args.userId, todayISO);
   const left = args.again ? 0 : warmUpLeft(words, facts, todayISO);
   const pick = pickLesson(words, { todayISO, stage, left, fresh });
-  const items = await toItems(pick.words, facts, args.locale);
+  const items = await toItems(pick.words, { facts, road }, args.locale);
   return {
     items,
     welcome: items.length > 0 ? pick.welcome : null,
@@ -163,10 +165,17 @@ export async function loadCheck(args: {
   todayISO: string;
   locale: SupportLocale | null;
   check: RoadCheck;
+  /** Asked for as a trial; only an admin is given one, also of a check they have no words for yet. */
+  trial: boolean;
 }): Promise<CheckData | null> {
-  const { words, facts, road } = await readMemory(args.userId, args.todayISO);
-  const picked = pickCheck(words, args.todayISO, args.check);
-  const items = await toItems(picked, facts, args.locale, args.check.kind === "stop");
+  const [{ words, facts, road }, admin] = await Promise.all([
+    readMemory(args.userId, args.todayISO),
+    isAdmin(),
+  ]);
+  const own = pickCheck(words, args.todayISO, args.check);
+  const trial = admin && (args.trial || own.length === 0);
+  const picked = trial ? trialWords(road, args.check, args.todayISO, crypto.randomUUID()) : own;
+  const items = await toItems(picked, { facts, road }, args.locale, args.check.kind === "stop");
   if (items.length === 0) return null;
   return {
     check: args.check,
@@ -178,6 +187,7 @@ export async function loadCheck(args: {
             squareOf(facts.byWord.get(word.word.toLowerCase())),
           )
         : null,
+    trial,
   };
 }
 
@@ -187,8 +197,9 @@ export async function loadExtra(args: {
   todayISO: string;
   locale: SupportLocale | null;
 }): Promise<CheckData> {
-  const { words, facts } = await readMemory(args.userId, args.todayISO);
-  const items = await toItems(pickExtra(words, args.todayISO), facts, args.locale, true);
+  const { words, facts, road } = await readMemory(args.userId, args.todayISO);
+  const picked = pickExtra(words, args.todayISO);
+  const items = await toItems(picked, { facts, road }, args.locale, true);
   return { check: null, items, kept: keptCount(facts), squares: null };
 }
 
@@ -212,8 +223,8 @@ function finalDay(
     stages[stage.n] = own.filter((one) => one.kept).length;
     for (const part of stage.parts) {
       const check = checkAfter(stage, part.n);
-      if (check && !facts.checks[checkKey(check)])
-        asks[checkKey(check)] = pickCheck(words, todayISO, check).length;
+      if (check && !facts.checks[check.key])
+        asks[check.key] = pickCheck(words, todayISO, check).length;
     }
   }
   return {
@@ -232,8 +243,11 @@ export async function loadFinalDay(
   userId: string,
   todayISO: string,
 ): Promise<{ rows: ReviewRow[]; day: FinalDay }> {
-  const { rows, facts, words, road } = await readMemory(userId, todayISO);
-  return { rows, day: finalDay(rows, facts, words, todayISO, road) };
+  const [{ rows, facts, words, road }, trial] = await Promise.all([
+    readMemory(userId, todayISO),
+    isAdmin(),
+  ]);
+  return { rows, day: { ...finalDay(rows, facts, words, todayISO, road), trial } };
 }
 
 /** Words that stayed, and words from a mistake to memory, that «كلماتي» shows. */

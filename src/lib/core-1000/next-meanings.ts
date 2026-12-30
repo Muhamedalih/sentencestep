@@ -1,6 +1,6 @@
 import { CORE_NEXT_ARABIC } from "@/data/word-lists/core-next-arabic";
 import { CORE_NEXT_MAP } from "@/data/word-lists/core-next-map";
-import { CORE, coreWordId, type CoreWord } from "@/lib/core-1000/model";
+import { coreWordId, type CoreStage, type CoreWord } from "@/lib/core-1000/model";
 
 /** The words in the order they were written, which the Arabic follows (the road has another: road-order.ts). */
 const WRITTEN = CORE_NEXT_MAP.flatMap((stage) =>
@@ -19,5 +19,5 @@ export const NEXT_MEANINGS: Readonly<Record<string, string>> = Object.fromEntrie
 );
 
 /** The words of any stage with their Arabic. */
-export const stageWords = (stage: number): CoreWord[] =>
-  CORE[stage - 1]!.words.map((word) => ({ ...word, ar: NEXT_MEANINGS[word.id] ?? word.ar }));
+export const stageWords = (stage: CoreStage): CoreWord[] =>
+  stage.words.map((word) => ({ ...word, ar: NEXT_MEANINGS[word.id] ?? word.ar }));

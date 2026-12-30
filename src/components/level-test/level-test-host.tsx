@@ -8,7 +8,6 @@ import { useAccountLevel, useAuthUserId } from "@/components/providers/auth-user
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useProgress } from "@/hooks/use-progress";
-import { CORE } from "@/lib/core-1000/model";
 import { readSentences, type SavedSentences } from "@/lib/first-visit/saved";
 import { saveTierAction } from "@/lib/level-test/actions";
 import type { Tier } from "@/lib/level-test/engine";
@@ -94,7 +93,7 @@ export function LevelTestHost({
       sentences={sentences}
       onLater={later}
       onResult={(report) => {
-        const counted = CORE.filter((one) => one.n <= report.passed).map((one) => one.n);
+        const counted = Array.from({ length: report.passed }, (_unused, at) => at + 1);
         setPassed(report.passed);
         setLocal(
           {

@@ -1,25 +1,26 @@
 "use server";
 
+import { keptStages } from "@/lib/core-1000/kept-stages";
 import { roadFor } from "@/lib/core-1000/model";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { unpackTest } from "@/lib/level-test/saved";
 import { coreLevelOf, getCurrentUser } from "@/lib/supabase/auth";
 import { fetchProfileStartingLevel } from "@/lib/supabase/queries/profile";
-import { fetchWordProgress } from "@/lib/supabase/queries/word-progress";
+import { fetchWordProgressDated } from "@/lib/supabase/queries/word-progress";
 import { createClient } from "@/lib/supabase/server";
 
 import { packRoad, placeOf, provenStages, studiedByStage, unpackRoad, type Place } from "./place";
 
 /**
- * Works out the signed-in learner's place on the words road once (see place.ts) and keeps it on their
- * account. `here`: the stages this browser counted for them, for an account that has none yet (a guest who
- * then signed in); `hereTested`: the old level test counted them. Null: nothing was changed, and the road
- * stays as it is.
+ * Works out the signed-in learner's place on the words road once (see place.ts), and the stages that stay
+ * where they were for them (kept-stages.ts), and keeps both on their account. `here`: the stages this
+ * browser counted for them, for an account that has none yet (a guest who then signed in); `hereTested`:
+ * the old level test counted them. Null: nothing was changed, and the road stays as it is.
  */
 export async function settleRoadAction(here: number, hereTested: boolean): Promise<Place | null> {
   const [user, features] = await Promise.all([getCurrentUser(), getEffectiveFeatures()]);
   if (!user || !features.rollouts.wordsJumps) return null;
-  const road = roadFor(features.rollouts);
+  const { wordsLongRoad } = features.rollouts;
   try {
     const supabase = await createClient();
     // The token may be older than the account: the account decides.
@@ -32,7 +33,10 @@ export async function settleRoadAction(here: number, hereTested: boolean): Promi
     const level = chosen === 1 || chosen === 2 || chosen === 3 ? chosen : 0;
     const own = coreLevelOf(kept.core_level);
     const passed = own ?? coreLevelOf(here) ?? 0;
-    if (saved && saved.level === level && saved.long === road.long) return { passed, road: saved };
+    if (saved && saved.level === level && saved.long === wordsLongRoad && saved.kept)
+      return { passed, road: saved };
+    const words = await fetchWordProgressDated(user.id);
+    const road = roadFor(features.rollouts, saved?.kept ?? keptStages(words));
 
     const tested =
       unpackTest(kept.level_test)?.passed ?? (own === null && hereTested === true ? passed : null);
@@ -53,8 +57,8 @@ export async function settleRoadAction(here: number, hereTested: boolean): Promi
       level,
       passed,
       tested,
-      studied: studiedByStage(new Set(await fetchWordProgress(user.id))),
-      proven: provenStages(answers),
+      studied: studiedByStage(new Set(words.map((one) => one.wordId)), road),
+      proven: provenStages(answers, road),
       saved,
       road,
     });

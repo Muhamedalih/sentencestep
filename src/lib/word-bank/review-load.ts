@@ -1,6 +1,6 @@
 import { getDefaultPronunciationVoiceId } from "@/lib/admin/voices-queries";
 import { getWordsAccess, isFreeStartSet } from "@/lib/core-1000/free-start";
-import { coreStage, isCoreGroupId, parseCoreGroupId } from "@/lib/core-1000/model";
+import { isCoreGroupId, placeOfGroup } from "@/lib/core-1000/model";
 import { getWordsRoad } from "@/lib/core-1000/road-server";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import type { SupportLocale } from "@/lib/i18n/locales";
@@ -49,7 +49,8 @@ async function readGroup(id: string, locale?: SupportLocale) {
     const group = await getWordGroupById(id, locale);
     if (!group || group.words.length > 0 || group.isFree || !isCoreGroupId(id)) return group;
     if (!(await isFreeStartSet(await getWordsAccess(), id, 1))) return group;
-    const set = coreStage(parseCoreGroupId(id)!.stage)!.parts[0]!.sets[0]!;
+    const road = await getWordsRoad();
+    const set = road.stages[placeOfGroup(id, road)!.stage - 1]!.parts[0]!.sets[0]!;
     return await getFreeSetGroup(
       id,
       set.words.map((word) => word.id),

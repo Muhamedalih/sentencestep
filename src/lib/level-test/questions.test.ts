@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { CORE } from "@/lib/core-1000/model";
+import { LONG_ROAD } from "@/lib/core-1000/model";
 import { PASSAGE_SERIES } from "@/lib/passages/series";
 
 import { FIVE_LEVELS, agreedTier, planGoal, tierOfStage } from "./levels";
@@ -14,7 +14,7 @@ const different = (list: readonly string[]) => new Set(list).size === list.lengt
 test("every word belongs to its stage of the road", () => {
   assert.equal(STAGE_QUESTIONS.length, 10);
   STAGE_QUESTIONS.forEach((stage, i) => {
-    const own = new Set(CORE[i]!.words.map((word) => word.word));
+    const own = new Set(LONG_ROAD.stages[i]!.words.map((word) => word.word));
     // A word may be in two kinds of question: one sitting never asks it twice (see run.test.ts).
     for (const words of [
       stage.meaning.map((row) => row[0]),

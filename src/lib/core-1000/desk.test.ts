@@ -11,9 +11,11 @@ import {
   layoutDeskStage,
   type DeskPartShape,
 } from "./desk-layout";
-import { CORE, LONG_ROAD, SHORT_ROAD, type CoreSet } from "./model";
+import { LONG_ROAD, SHORT_ROAD, type CoreSet } from "./model";
 
-const SETS: CoreSet[] = CORE.flatMap((stage) => stage.parts.flatMap((part) => part.sets));
+const SETS: CoreSet[] = LONG_ROAD.stages.flatMap((stage) =>
+  stage.parts.flatMap((part) => part.sets),
+);
 const shape = (items: number, now: number | null = null, topicLast = false): DeskPartShape => ({
   items,
   now,

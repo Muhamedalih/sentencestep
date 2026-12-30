@@ -130,6 +130,10 @@ export interface FinalStrings {
   head: (learned: number, kept: number) => string;
   opensAfter: (lesson: number) => string;
   whenYouLike: string;
+  /** Admins: a stop or an exam opened before its lessons, to be tried. */
+  trialOpen: string;
+  trialGo: string;
+  trialNote: string;
   examOpens: string;
   examWaits: string;
   stopAgain: string;
@@ -302,6 +306,9 @@ const AR: FinalStrings = {
     `${ar3(learned, "كلمة تعلّمتها", "كلمتان تعلّمتهما", "كلمات تعلّمتها", "كلمة تعلّمتها")} · ${kept} بقيت معك`,
   opensAfter: (n) => `تنفتح بعد الدرس ${n}`,
   whenYouLike: "تنتظرك متى أردت",
+  trialOpen: "مفتوحة لك للتجربة",
+  trialGo: "جرّبها الآن",
+  trialNote: "هذه تجربة لك وحدك: لا يُحفظ منها شيء",
   examOpens: "ينفتح بعد آخر درس في المرحلة",
   examWaits: "ينتظرك متى أردت",
   stopAgain: "أعد المحطة",
@@ -444,6 +451,9 @@ const EN: FinalStrings = {
   head: (learned, kept) => `${plural(learned, "word", "words")} learned · ${kept} stayed with you`,
   opensAfter: (n) => `Opens after lesson ${n}`,
   whenYouLike: "Ready whenever you are",
+  trialOpen: "Open for you to try",
+  trialGo: "Try it now",
+  trialNote: "A trial for you alone: nothing of it is saved",
   examOpens: "Opens after the last lesson of the stage",
   examWaits: "Waits for you, whenever you like",
   stopAgain: "Do the stop again",
@@ -591,6 +601,9 @@ const ES: FinalStrings = {
     `${plural(learned, "palabra aprendida", "palabras aprendidas")} · ${kept} siguen contigo`,
   opensAfter: (n) => `Se abre después de la lección ${n}`,
   whenYouLike: "Te espera cuando quieras",
+  trialOpen: "Abierta para que la pruebes",
+  trialGo: "Pruébala ahora",
+  trialNote: "Una prueba solo para ti: no se guarda nada",
   examOpens: "Se abre tras la última lección de la etapa",
   examWaits: "Te espera, cuando quieras",
   stopAgain: "Repetir la parada",
@@ -718,6 +731,9 @@ const TR: FinalStrings = {
   head: (learned, kept) => `${learned} kelime öğrendin · ${kept} sende kaldı`,
   opensAfter: (n) => `${n}. dersten sonra açılır`,
   whenYouLike: "İstediğin zaman seni bekler",
+  trialOpen: "Denemen için açık",
+  trialGo: "Şimdi dene",
+  trialNote: "Yalnızca senin için bir deneme: hiçbir şey kaydedilmez",
   examOpens: "Aşamanın son dersinden sonra açılır",
   examWaits: "İstediğin zaman seni bekliyor",
   stopAgain: "Durağı tekrarla",

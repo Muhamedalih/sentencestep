@@ -2,11 +2,11 @@ import { isAdmin } from "@/lib/admin/access";
 import { hasPremiumAccess } from "@/lib/billing/access";
 import {
   CORE_FREE_STAGES,
-  CORE,
-  coreStage,
   currentStage,
   knownCoreWords,
-  parseCoreGroupId,
+  placeOfGroup,
+  STAGE_COUNT,
+  type WordsRoad,
 } from "@/lib/core-1000/model";
 import { getWordsRoad } from "@/lib/core-1000/road-server";
 import { getEffectiveFeatures } from "@/lib/features/queries";
@@ -70,23 +70,24 @@ export async function isFreeStartSet(
   groupId: string,
   set: number,
 ): Promise<boolean> {
-  const core = parseCoreGroupId(groupId);
+  const core = placeOfGroup(groupId, await getWordsRoad());
   if (!core || core.part !== 1 || set !== 1 || core.stage <= CORE_FREE_STAGES) return false;
   return (await freeStartStage(access)) === core.stage;
 }
 
 /** Whether a word is one of the five of this learner's free station (its group being a Premium part). */
 export async function isFreeStartWord(groupId: string, wordId: string): Promise<boolean> {
-  const core = parseCoreGroupId(groupId);
+  const road = await getWordsRoad();
+  const core = placeOfGroup(groupId, road);
   if (!core || core.part !== 1 || core.stage <= CORE_FREE_STAGES) return false;
-  const words = coreStage(core.stage)?.parts[0]?.sets[0]?.words ?? [];
+  const words = road.stages[core.stage - 1]?.parts[0]?.sets[0]?.words ?? [];
   if (!words.some((word) => word.id === wordId)) return false;
   return isFreeStartSet(await getWordsAccess(), groupId, 1);
 }
 
 /** The five words of the free station in a stage are all known: it was used, and stays where it is. */
-function stationDone(stage: number, completed: ReadonlySet<string>): boolean {
-  const words = coreStage(stage)?.parts[0]?.sets[0]?.words ?? [];
+function stationDone(stage: number, completed: ReadonlySet<string>, road: WordsRoad): boolean {
+  const words = road.stages[stage - 1]?.parts[0]?.sets[0]?.words ?? [];
   return (
     words.length > 0 &&
     words.every((word) => completed.has(word.id) || word.twins.some((twin) => completed.has(twin)))
@@ -105,7 +106,7 @@ const asKnown = (stage: number | null) => ({ stage, tokenBehind: false });
 export async function giveFreeStart(
   passed: number,
 ): Promise<{ stage: number | null; tokenBehind: boolean }> {
-  const level = Number.isInteger(passed) ? Math.max(0, Math.min(CORE.length, passed)) : 0;
+  const level = Number.isInteger(passed) ? Math.max(0, Math.min(STAGE_COUNT, passed)) : 0;
   const [access, features, user] = await Promise.all([
     getWordsAccess(),
     getEffectiveFeatures(),
@@ -126,7 +127,8 @@ export async function giveFreeStart(
   const given: unknown = data.user.app_metadata?.core_free;
   if (typeof given === "number") {
     if (!follows || given === stage) return onAccount(given);
-    if (stationDone(given, new Set(await fetchWordProgress(user.id)))) return onAccount(given);
+    if (stationDone(given, new Set(await fetchWordProgress(user.id)), await getWordsRoad()))
+      return onAccount(given);
   }
   const { error: failed } = await auth.updateUserById(user.id, {
     app_metadata: { core_free: stage },

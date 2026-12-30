@@ -1,5 +1,4 @@
-import { CORE_WORDS } from "@/lib/core-1000/model";
-import type { WordsRoad } from "@/lib/core-1000/model";
+import type { CoreWord, WordsRoad } from "@/lib/core-1000/model";
 import { daysBetween } from "@/lib/features/streak-freeze";
 import { groupOfRow, recallChance } from "@/lib/word-bank/fsrs";
 import type { ReviewRow } from "@/lib/word-bank/fsrs";
@@ -24,6 +23,14 @@ export const AWAY_DAYS = 5;
 /** Of the words asked together, one in this many at most is a forgotten one (and at least one is). */
 const FORGOTTEN_SHARE = 4;
 
+/** A word of the road, and its number among them all. */
+export interface RoadWord {
+  core: CoreWord;
+  stage: number;
+  part: number;
+  place: number;
+}
+
 export interface OldWord {
   word: string;
   groupId: string;
@@ -40,16 +47,25 @@ export interface OldWord {
   age: number;
   firstOn: string;
   lastOn: string;
-  /** Its stage, part and place on the road, when it was learned there (or in one of the road's topics). */
-  road: { stage: number; part: number; place: number } | null;
+  /** Its place on the learner's road, when it was learned there (or in one of the road's topics). */
+  road: RoadWord | null;
 }
 
-const PLACE = new Map(
-  CORE_WORDS.map((word, index) => [
-    word.word.toLowerCase(),
-    { stage: word.stage, part: word.part, place: index + 1 },
-  ]),
-);
+const places = new WeakMap<WordsRoad, ReadonlyMap<string, RoadWord>>();
+/** The words of a road by their spelling: worked out once a road. */
+function placesOn(road: WordsRoad): ReadonlyMap<string, RoadWord> {
+  let map = places.get(road);
+  if (!map) {
+    map = new Map(
+      road.words.map((core, index) => [
+        core.word.toLowerCase(),
+        { core, stage: core.stage, part: core.part, place: index + 1 },
+      ]),
+    );
+    places.set(road, map);
+  }
+  return map;
+}
 
 /** Every word of the bank the review can ask, as it stands today. The rows' FSRS states are up to date. */
 export function oldWords(
@@ -58,6 +74,7 @@ export function oldWords(
   road: WordsRoad,
   facts: Facts = NO_FACTS,
 ): OldWord[] {
+  const onRoad = placesOn(road);
   return rows.flatMap((row): OldWord[] => {
     const groupId = groupOfRow(row, road);
     if (!groupId || !row.fsrs) return [];
@@ -78,7 +95,7 @@ export function oldWords(
         age: Math.max(0, daysBetween(row.firstSeenOn, todayISO)),
         firstOn: row.firstSeenOn,
         lastOn: row.lastReviewedOn,
-        road: own ? (PLACE.get(row.word) ?? null) : null,
+        road: own ? (onRoad.get(row.word) ?? null) : null,
       },
     ];
   });

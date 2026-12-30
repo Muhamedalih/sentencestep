@@ -14,7 +14,8 @@ export const readCoreMeanings = unstable_cache(
   async (locale: SupportLocale, last: number): Promise<Record<string, string>> => {
     const hints = await getContentTranslations(
       "vocabulary_word",
-      CORE_WORDS.filter((word) => word.stage <= last).map((word) => word.id),
+      // No stage left the ten of the short road, so its written number tells which side of the end it is on.
+      CORE_WORDS.filter((word) => word.home <= last).map((word) => word.id),
       locale,
     );
     const meanings: Record<string, string> = {};

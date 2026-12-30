@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { CORE, LONG_ROAD, SHORT_ROAD } from "@/lib/core-1000/model";
+import { LONG_ROAD, SHORT_ROAD } from "@/lib/core-1000/model";
 
 import {
   isLastOfLevel,
@@ -17,7 +17,7 @@ import {
   type PlaceFacts,
 } from "./place";
 
-const NONE = CORE.map(() => 0);
+const NONE = LONG_ROAD.stages.map(() => 0);
 const facts = (change: Partial<PlaceFacts> = {}): PlaceFacts => ({
   level: 1,
   passed: 0,
@@ -47,7 +47,7 @@ test("who the test placed far goes back to their level, with the message and the
   const back = placeOf(facts({ level: 1, passed: 9, tested: 9 }));
   assert.deepEqual(back, {
     passed: 0,
-    road: { level: 1, before: 9, message: true, proven: [], noticed: false, long: false },
+    road: { level: 1, before: 9, message: true, proven: [], noticed: false, long: false, kept: [] },
   });
   assert.equal(placeOf(facts({ level: 2, passed: 10, tested: 10 })).passed, 4);
   assert.equal(placeOf(facts({ level: 3, passed: 10, tested: 10 })).passed, 8);
@@ -89,6 +89,7 @@ test("worked out once: later visits change nothing, only another level chosen do
     proven: [],
     noticed: false,
     long: false,
+    kept: [],
   };
   assert.equal(placeOf(facts({ passed: 3, tested: 9, saved })).passed, 3);
   assert.equal(placeOf(facts({ level: 2, passed: 1, saved })).passed, 4);
@@ -100,9 +101,9 @@ test("worked out once: later visits change nothing, only another level chosen do
 
 test("what is kept reads back the same, and anything else reads as nothing", () => {
   for (const road of [
-    { level: 2, before: 9, message: true, proven: [6, 7], noticed: true, long: false },
-    { level: 3, before: 8, message: false, proven: [], noticed: false, long: true },
-    { level: 0, before: null, message: false, proven: [], noticed: false, long: false },
+    { level: 2, before: 9, message: true, proven: [6, 7], noticed: true, long: false, kept: [] },
+    { level: 3, before: 8, message: false, proven: [], noticed: false, long: true, kept: [] },
+    { level: 0, before: null, message: false, proven: [], noticed: false, long: false, kept: [] },
   ])
     assert.deepEqual(unpackRoad(JSON.parse(JSON.stringify(packRoad(road)))), road);
   for (const bad of [null, 3, {}, { l: 9 }, { l: "1" }]) assert.equal(unpackRoad(bad), null);
@@ -111,22 +112,25 @@ test("what is kept reads back the same, and anything else reads as nothing", () 
 
 test("checks: the last ten answers decide, 8 for a check and 9 for a jump", () => {
   const ten = (stage: number, right: number, source: string) =>
-    CORE[stage - 1]!.words.slice(0, 10).map((word, i) => ({
+    LONG_ROAD.stages[stage - 1]!.words.slice(0, 10).map((word, i) => ({
       word_id: word.id,
       ok: i < right,
       source,
     }));
-  assert.deepEqual(provenStages(ten(3, 8, "stage-check")), [3]);
-  assert.deepEqual(provenStages(ten(3, 7, "stage-check")), []);
-  assert.deepEqual(provenStages(ten(3, 8, "jump")), []);
-  assert.deepEqual(provenStages(ten(3, 9, "jump")), [3]);
-  assert.deepEqual(provenStages(ten(3, 10, "round")), []);
-  assert.deepEqual(provenStages([...ten(3, 9, "jump"), ...ten(3, 2, "jump")]), []);
+  assert.deepEqual(provenStages(ten(3, 8, "stage-check"), LONG_ROAD), [3]);
+  assert.deepEqual(provenStages(ten(3, 7, "stage-check"), LONG_ROAD), []);
+  assert.deepEqual(provenStages(ten(3, 8, "jump"), LONG_ROAD), []);
+  assert.deepEqual(provenStages(ten(3, 9, "jump"), LONG_ROAD), [3]);
+  assert.deepEqual(provenStages(ten(3, 10, "round"), LONG_ROAD), []);
+  assert.deepEqual(provenStages([...ten(3, 9, "jump"), ...ten(3, 2, "jump")], LONG_ROAD), []);
 });
 
 test("words studied are counted in their own stage", () => {
-  const words = [...CORE[0]!.words.slice(0, 3), ...CORE[6]!.words.slice(0, 2)];
-  const counts = studiedByStage(new Set(words.map((word) => word.id)));
+  const words = [
+    ...LONG_ROAD.stages[0]!.words.slice(0, 3),
+    ...LONG_ROAD.stages[6]!.words.slice(0, 2),
+  ];
+  const counts = studiedByStage(new Set(words.map((word) => word.id)), LONG_ROAD);
   assert.equal(counts[0], 3);
   assert.equal(counts[6], 2);
 });
@@ -156,6 +160,7 @@ const kept = (level: number, change: Partial<NonNullable<PlaceFacts["saved"]>> =
   proven: [],
   noticed: true,
   long: false,
+  kept: [],
   ...change,
 });
 

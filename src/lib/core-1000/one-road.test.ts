@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { CORE, CORE_WORDS, knownCoreWords, LONG_ROAD, SHORT_ROAD } from "./model";
+import { knownCoreWords, LONG_ROAD, SHORT_ROAD } from "./model";
 import {
   boxOfStage,
   firstOfBox,
@@ -14,7 +14,7 @@ import {
   withCoreTwins,
 } from "./one-road";
 
-const go = CORE_WORDS.find((word) => word.word === "go" && word.twins.length > 0)!;
+const go = LONG_ROAD.words.find((word) => word.word === "go" && word.twins.length > 0)!;
 
 test("the boxes hold stages 1–4, 5–8 and 9–10", () => {
   assert.deepEqual(SHORT_ROAD.levels, [1, 2, 3]);
@@ -45,7 +45,7 @@ test("the longer road: 1–4, 5–16, 17–24 and 25–30, each stage in one lev
 });
 
 test("without the longer road nothing of the new stages is counted, ticked or stood beside", () => {
-  const late = CORE_WORDS.find((word) => word.stage > 10 && word.twins.length > 0)!;
+  const late = LONG_ROAD.words.find((word) => word.stage > 10 && word.twins.length > 0)!;
   const twin = late.twins[0]!;
   assert.equal(knownCoreWords(new Set([twin, late.id]), 30, SHORT_ROAD).has(late.id), false);
   assert.ok(knownCoreWords(new Set([twin]), 0, LONG_ROAD).has(late.id));
@@ -75,7 +75,8 @@ test("ticks go both ways: a core word ticks its topic twins, a topic word ticks 
 
 test("a topic stands beside the stage it shares the most words with; one sharing none goes to its level's end", () => {
   const topicId = go.twins[0]!.slice(0, -("-" + go.word).length);
-  const wordIds = CORE_WORDS.filter((word) => word.stage === 1)
+  const wordIds = LONG_ROAD.words
+    .filter((word) => word.stage === 1)
     .slice(0, 6)
     .map((word) => `${topicId}-x-${word.word}`);
   const shared = [go.twins[0]!, ...wordIds];
@@ -133,7 +134,7 @@ test("grammar stops: one after the second set of each part, then one after the f
 });
 
 test("the road opens on the first set with a word to learn; a skipped set is never a finished one", () => {
-  const stage3 = CORE[2]!;
+  const stage3 = LONG_ROAD.stages[2]!;
   const studiedIds = stage3.parts[0]!.sets[0]!.words.map((word) => word.id);
   const known = knownCoreWords(new Set(studiedIds), 2, SHORT_ROAD);
   const studied = knownCoreWords(new Set(studiedIds), 0, SHORT_ROAD);
@@ -141,9 +142,14 @@ test("the road opens on the first set with a word to learn; a skipped set is nev
   assert.deepEqual([mine?.stage, mine?.part, mine?.n], [3, 1, 2]);
 
   const states = (stage: number, part: number, locked = false, firstFree = false) =>
-    partPlaces(CORE[stage - 1]!.parts[part - 1]!, mine, known, studied, locked, firstFree).map(
-      (place) => place.state,
-    );
+    partPlaces(
+      LONG_ROAD.stages[stage - 1]!.parts[part - 1]!,
+      mine,
+      known,
+      studied,
+      locked,
+      firstFree,
+    ).map((place) => place.state);
   // Stage 1 was counted by the test (a word of it can still have been learned through a twin).
   assert.ok(states(1, 1).every((state) => state === "skip" || state === "done"));
   assert.ok(states(1, 1).includes("skip"));
@@ -154,7 +160,7 @@ test("the road opens on the first set with a word to learn; a skipped set is nev
   assert.equal(shut[1]!.locked, true);
   assert.equal(shut[0]!.locked, false);
 
-  assert.equal(placeNow(new Set(CORE_WORDS.map((word) => word.id)), LONG_ROAD), null);
+  assert.equal(placeNow(new Set(LONG_ROAD.words.map((word) => word.id)), LONG_ROAD), null);
 });
 
 test("learned words: a word met on the road and in a topic counts once, tested ones not at all", () => {

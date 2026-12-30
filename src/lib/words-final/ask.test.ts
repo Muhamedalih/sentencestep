@@ -214,7 +214,7 @@ test("a completed word is no mistake and no proof; it is typed whole the next ti
 });
 
 test("a word close in meaning is no mistake, and never stands among the choices", () => {
-  const close = (word: string, stage: number | null = 17) => sameSense(word, stage);
+  const close = (word: string) => sameSense(word, null);
   for (const [word, other] of [
     ["reckon", "think"],
     ["resolve", "solve"],
@@ -224,7 +224,7 @@ test("a word close in meaning is no mistake, and never stands among the choices"
     assert.ok(close(word).includes(other), `${word}: ${other}`);
     assert.ok(!close(word).includes(word));
   }
-  assert.deepEqual(close("umbrella", null), []);
+  assert.deepEqual(close("umbrella"), []);
 });
 
 test("every long word of the road has four choices of its own lessons, none of the same sense", () => {
@@ -237,8 +237,9 @@ test("every long word of the road has four choices of its own lessons, none of t
           const word = one.word.toLowerCase();
           if (easiest(word) !== "choose") continue;
           const choices = choicesFor(
-            { word, road: { stage: stage.n, part: part.n } } as unknown as OldWord,
+            { word, road: { core: one, stage: stage.n, part: part.n } } as unknown as OldWord,
             none,
+            LONG_ROAD,
           );
           if (!choices) {
             short.push(word);
@@ -246,7 +247,7 @@ test("every long word of the road has four choices of its own lessons, none of t
           }
           assert.equal(new Set(choices).size, 4, word);
           assert.ok(choices.includes(one.word), word);
-          const close = sameSense(word, stage.n);
+          const close = sameSense(word, one);
           assert.ok(!choices.some((choice) => close.includes(choice)), word);
         }
   assert.deepEqual(short, []);

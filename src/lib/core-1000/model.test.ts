@@ -5,22 +5,21 @@ import { CORE_STAGES } from "@/data/word-lists/core-1000";
 import { CORE_ALL_STAGES } from "@/data/word-lists/core-next";
 import { NEXT_MEANINGS } from "@/lib/core-1000/next-meanings";
 import {
-  CORE,
   CORE_WORDS,
   LONG_ROAD,
   SHORT_ROAD,
-  coreGroupId,
-  coreStage,
   coverageAfterStage,
   coverageOf,
   homeGroupId,
+  homeOfGroup,
   knownCoreWords,
-  parseCoreGroupId,
+  placeOfGroup,
   stageSets,
   twinTopicId,
-  withStagePlace,
 } from "./model";
 import { CORE_FEMALE_VOICE_ID, CORE_MALE_VOICE_ID, stepVoiceFor } from "../voice/german-voice-pair";
+
+const CORE = LONG_ROAD.stages;
 
 test("3,000 distinct words: 30 stages of 4 parts of 5 sets of 5", () => {
   assert.equal(CORE.length, 30);
@@ -41,7 +40,7 @@ test("the full rows and the map list the same words in the same order", () => {
   assert.deepEqual(CORE_ALL_STAGES.slice(0, 10), CORE_STAGES);
   for (const stage of CORE_ALL_STAGES)
     for (const part of stage.parts) {
-      const place = parseCoreGroupId(homeGroupId({ stage: stage.n, part: part.n }))!;
+      const place = placeOfGroup(homeGroupId({ stage: stage.n, part: part.n }), LONG_ROAD)!;
       assert.deepEqual(
         part.words.map((row) => row[0]),
         CORE[place.stage - 1]!.parts[place.part - 1]!.sets.flatMap((set) =>
@@ -68,30 +67,31 @@ test("a part's Arabic meanings are all different (they are the meaning step's ch
 });
 
 test("ids", () => {
-  assert.equal(coreGroupId(2, 3), "core-02-3");
-  assert.deepEqual(parseCoreGroupId("core-10-4"), { stage: 10, part: 4 });
+  assert.equal(homeGroupId({ stage: 2, part: 3 }), "core-02-3");
+  assert.deepEqual(homeOfGroup("core-10-4"), { stage: 10, part: 4 });
   // A topic keeps the name it was written with; the road says where it stands (road-order.ts).
-  assert.equal(coreGroupId(17, 1), "core-23-1");
-  assert.deepEqual(parseCoreGroupId("core-23-1"), { stage: 17, part: 1 });
-  assert.deepEqual(parseCoreGroupId("core-17-1"), { stage: 24, part: 1 });
-  assert.deepEqual(parseCoreGroupId("core-09-1"), { stage: 9, part: 4 });
-  assert.equal(parseCoreGroupId("core-31-1"), null);
-  assert.equal(parseCoreGroupId("family"), null);
-  assert.equal(withStagePlace("core-23-1", "The Core, stage 23: Home"), "The Core, stage 17: Home");
-  assert.equal(withStagePlace("family", "The 7 people at home"), "The 7 people at home");
+  assert.equal(CORE[16]!.parts[0]!.groupId, "core-23-1");
+  assert.deepEqual(placeOfGroup("core-23-1", LONG_ROAD), { stage: 17, part: 1 });
+  assert.deepEqual(placeOfGroup("core-17-1", LONG_ROAD), { stage: 24, part: 1 });
+  assert.deepEqual(placeOfGroup("core-09-1", LONG_ROAD), { stage: 9, part: 4 });
+  assert.equal(placeOfGroup("core-31-1", LONG_ROAD), null);
+  assert.equal(placeOfGroup("family", LONG_ROAD), null);
   assert.equal(twinTopicId("everyday-actions-go", "go"), "everyday-actions");
 });
 
 test("coverage grows from the grammar words to every stage, as in the plan", () => {
-  assert.equal(coverageAfterStage(0), 54.8);
-  assert.equal(coverageAfterStage(1), 68.1);
-  assert.equal(coverageAfterStage(2), 73.9);
-  assert.equal(coverageAfterStage(10), 88.3);
+  assert.equal(coverageAfterStage(0, LONG_ROAD), 54.8);
+  assert.equal(coverageAfterStage(1, LONG_ROAD), 68.1);
+  assert.equal(coverageAfterStage(2, LONG_ROAD), 73.9);
+  assert.equal(coverageAfterStage(10, LONG_ROAD), 88.3);
   assert.equal(coverageOf(new Set()), 54.8);
   assert.equal(coverageOf(new Set(SHORT_ROAD.words.map((word) => word.id))), 88.3);
   for (let n = 11; n <= 30; n += 1)
-    assert.ok(coverageAfterStage(n) >= coverageAfterStage(n - 1), `stage ${n}`);
-  assert.equal(coverageAfterStage(30), 91.5);
+    assert.ok(
+      coverageAfterStage(n, LONG_ROAD) >= coverageAfterStage(n - 1, LONG_ROAD),
+      `stage ${n}`,
+    );
+  assert.equal(coverageAfterStage(30, LONG_ROAD), 91.5);
 });
 
 test("a word finished in a topic is known here; a counted stage is known whole", () => {
@@ -119,7 +119,7 @@ test("the core topic's question steps are the man's voice", () => {
 });
 
 test("a locked stage with a free first station opens that one set only", () => {
-  const stage = coreStage(5)!;
+  const stage = CORE[4]!;
   const none = new Set<string>();
   const views = stageSets(stage, none, none, true, true);
   assert.equal(views[0]!.state, "now");

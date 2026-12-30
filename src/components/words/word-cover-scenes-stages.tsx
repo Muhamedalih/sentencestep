@@ -2,7 +2,7 @@ import dynamic from "next/dynamic";
 import type { CSSProperties, ReactNode } from "react";
 
 import { fill, palette, stroke, type Palette } from "@/components/words/word-cover-kit";
-import { homeOf } from "@/lib/core-1000/road-order";
+import type { RoadOrder } from "@/lib/core-1000/road-order";
 
 import type NextSceneShapes from "./word-cover-scenes-next";
 
@@ -1364,9 +1364,9 @@ export function readStageDrawings(stage: number): Promise<void> | null {
   );
 }
 
-/** `stage` and `part`: the place on the road. The drawings are kept by the part's home (road-order.ts). */
-function partAt(stage: number, part: number): (typeof FIRST)[number] {
-  const home = homeOf({ stage, part });
+/** `stage` and `part`: the place on a learner's road. The drawings are kept by the part's home (road-order.ts). */
+function partAt(stage: number, part: number, order: RoadOrder): (typeof FIRST)[number] {
+  const home = order.homeOf({ stage, part });
   const index = (home.stage - 1) * 4 + home.part - 1;
   const next = index - FIRST.length;
   if (next < 0 || next >= NEXT_PARTS) return FIRST[index] ?? FIRST[0]!;
@@ -1384,39 +1384,50 @@ function partAt(stage: number, part: number): (typeof FIRST)[number] {
 }
 
 /** The tones of a part (1 to 4) of a stage (1 to 30): its banner and its book take the main one. */
-export function stagePartTones(stage: number, part: number): Palette {
-  return PALETTES[partAt(stage, part).tones]!;
+export function stagePartTones(stage: number, part: number, order: RoadOrder): Palette {
+  return PALETTES[partAt(stage, part, order).tones]!;
 }
 
 export const STAGE_PART_DRAWINGS = FIRST.length + NEXT_PARTS;
 
 /** The drawing itself, for an <svg> that sets its tones (stagePartVars) on a group around it. */
-export function stagePartScene(stage: number, part: number): ReactNode {
-  return partAt(stage, part).scene();
+export function stagePartScene(stage: number, part: number, order: RoadOrder): ReactNode {
+  return partAt(stage, part, order).scene();
 }
 
 /** The tones of a part's drawing as the colours its shapes read. */
-export function stagePartVars(stage: number, part: number): CSSProperties {
+export function stagePartVars(stage: number, part: number, order: RoadOrder): CSSProperties {
   return Object.fromEntries(
-    Object.entries(stagePartTones(stage, part)).map(([tone, colour]) => [`--wc-${tone}`, colour]),
+    Object.entries(stagePartTones(stage, part, order)).map(([tone, colour]) => [
+      `--wc-${tone}`,
+      colour,
+    ]),
   ) as CSSProperties;
 }
 
 /** Fills its parent, which must be `relative` and clip its corners. */
-export function StagePartArt({ stage, part }: { stage: number; part: number }) {
-  const tones = stagePartTones(stage, part);
+export function StagePartArt({
+  stage,
+  part,
+  order,
+}: {
+  stage: number;
+  part: number;
+  order: RoadOrder;
+}) {
+  const tones = stagePartTones(stage, part, order);
   return (
     <span
       aria-hidden="true"
       className="absolute inset-0 block"
-      style={{ ...stagePartVars(stage, part), background: tones.bg }}
+      style={{ ...stagePartVars(stage, part, order), background: tones.bg }}
     >
       <svg
         viewBox="0 0 400 300"
         preserveAspectRatio="xMidYMid slice"
         className="absolute inset-0 size-full"
       >
-        {partAt(stage, part).scene()}
+        {partAt(stage, part, order).scene()}
       </svg>
     </span>
   );

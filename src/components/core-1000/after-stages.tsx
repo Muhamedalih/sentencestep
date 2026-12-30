@@ -56,7 +56,7 @@ export function AfterStages({
   const j = jumpStrings(locale);
   const ar = locale === "ar";
   const [target, setTarget] = useState<PathTarget | null>(null);
-  const { last } = useWordsRoad();
+  const { last, order } = useWordsRoad();
   const next = nextTopic(topics, completed);
   const open = topics.filter((group) => openPart(group.wordIds, completed) !== null);
   const drawn = open.slice(0, DRAWN);
@@ -71,7 +71,7 @@ export function AfterStages({
         {j.after(words, topics.length)}
       </p>
       {onJump && (
-        <JumpRoad tone={stagePartTones(last, 1).main} label={j.jumpHere} onJump={onJump} />
+        <JumpRoad tone={stagePartTones(last, 1, order).main} label={j.jumpHere} onJump={onJump} />
       )}
       {drawn.map((group) => (
         <WindingTopic

@@ -13,7 +13,7 @@ import { NextLevel } from "@/components/road-jump/levels";
 import { useRoadJumps } from "@/components/road-jump/use-road-jumps";
 import { TopicPicture } from "@/components/words/map/map-parts";
 import { stagePartTones } from "@/components/words/word-cover-scenes-stages";
-import { CORE, knownInStage, type CorePart } from "@/lib/core-1000/model";
+import { knownInStage, type CorePart } from "@/lib/core-1000/model";
 import {
   boxOfStage,
   firstOfBox,
@@ -196,7 +196,8 @@ export function WordsRoad({
   const [station, setStation] = useState<{ id: string; stage: number | null } | null>(null);
 
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
-  const lockedStage = (n: number) => n <= wordsRoad.last && !CORE[n - 1]!.free && !isPremiumUser;
+  const lockedStage = (n: number) =>
+    n <= wordsRoad.last && !wordsRoad.stages[n - 1]!.free && !isPremiumUser;
   const jumps = useRoadJumps({
     progress,
     mine,
@@ -234,7 +235,7 @@ export function WordsRoad({
   const goOn = mine ? null : nextTopic(own.after.topics, completed);
   /** How a stage was passed, for the cup at its end. */
   const cupOf = (n: number): StageCup => {
-    const stage = CORE[n - 1]!;
+    const stage = wordsRoad.stages[n - 1]!;
     const behind = knownInStage(stage, progress.known) === stage.words.length;
     const state = !behind
       ? "open"
@@ -289,7 +290,10 @@ export function WordsRoad({
         )}
         onStart={() => {
           if (mine && minePlace)
-            setPicked({ part: CORE[mine.stage - 1]!.parts[mine.part - 1]!, place: minePlace });
+            setPicked({
+              part: wordsRoad.stages[mine.stage - 1]!.parts[mine.part - 1]!,
+              place: minePlace,
+            });
           else if (goOn) setStation({ id: goOn.id, stage: null });
         }}
         registerToMine={registerToMine}
@@ -349,7 +353,7 @@ export function WordsRoad({
       {nextLevel && (
         <NextLevel
           level={nextLevel}
-          tone={stagePartTones(firstOfBox(nextLevel, wordsRoad), 1).main}
+          tone={stagePartTones(firstOfBox(nextLevel, wordsRoad), 1, wordsRoad.order).main}
           onJump={jumps.view === jumps.own ? jumps.jumpLevel : undefined}
         />
       )}

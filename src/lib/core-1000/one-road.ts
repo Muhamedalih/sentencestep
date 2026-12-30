@@ -1,5 +1,4 @@
 import {
-  CORE,
   type CorePart,
   type CoreSet,
   type CoreStage,
@@ -100,7 +99,7 @@ export function layoutRoad(topics: readonly StationTopic[], road: WordsRoad): Ro
       const word = byTwin.get(id);
       if (!word) continue;
       shared += 1;
-      const stage = CORE[word.stage - 1]!;
+      const stage = road.stages[word.stage - 1]!;
       const index = stageSetIndex(stage, word);
       const sets = perStage.get(word.stage) ?? new Map<number, number>();
       sets.set(index, (sets.get(index) ?? 0) + 1);

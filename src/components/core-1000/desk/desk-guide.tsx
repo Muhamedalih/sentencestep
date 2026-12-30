@@ -550,6 +550,7 @@ function Picked({
 /** Into a stop or an exam that is open, or once more into one that is done. */
 function CheckGo({ check, s }: { check: PartCheck; s: DeskStrings }) {
   const t = useFinalStrings();
+  if (check.trial) return <Go href={checkHref(check.check, true)}>{t.trialGo}</Go>;
   if (check.state === "lock") return <Go href={UPGRADE_HREF}>{s.goPremium}</Go>;
   if (check.state !== "ready" && check.state !== "done") return null;
   const again = check.check.kind === "stop" ? t.stopAgain : t.examAgain;
@@ -706,7 +707,7 @@ function Stages({ road, seen, stages, lookOf, onStage, s }: DeskGuideProps & { s
             : s.words(stage.words.length)
           : n === mine && known.size > 0
             ? s.tenNow(Math.round(coverageOf(known)))
-            : s.tenAfter(Math.round(coverageAfterStage(n)))}
+            : s.tenAfter(Math.round(coverageAfterStage(n, road.wordsRoad)))}
       </p>
     </div>
   );

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { CORE } from "@/lib/core-1000/model";
+import { LONG_ROAD, SHORT_ROAD } from "@/lib/core-1000/model";
 import { stageWords } from "@/lib/core-1000/next-meanings";
 
 import {
@@ -35,7 +35,7 @@ const ask = (change: Partial<JumpRequest> = {}): JumpRequest => ({
 });
 
 const WORDS = new Map(
-  CORE.flatMap((stage) => stageWords(stage.n).map((word) => [word.id, word] as const)),
+  LONG_ROAD.stages.flatMap((stage) => stageWords(stage).map((word) => [word.id, word] as const)),
 );
 
 /** Whether this question, answered as it says itself, is right; and that nothing else in it is. */
@@ -50,7 +50,7 @@ function check(question: JumpQuestion) {
       assert.ok(question.choices.includes(question.right));
       for (const choice of question.choices)
         if (choice !== word.ar)
-          for (const other of stageWords(word.stage))
+          for (const other of stageWords(LONG_ROAD.stages[word.stage - 1]!))
             // Whichever word the wrong meaning belongs to, it is not close to the word asked.
             if (other.ar === choice && other.id !== word.id)
               assert.ok(!tooClose(word, other), `${word.word} / ${other.word}`);
@@ -64,7 +64,9 @@ function check(question: JumpQuestion) {
       assert.ok(question.choices.includes(word.word));
       for (const choice of question.choices) {
         if (choice === word.word) continue;
-        const other = stageWords(word.stage).find((one) => one.word === choice)!;
+        const other = stageWords(LONG_ROAD.stages[word.stage - 1]!).find(
+          (one) => one.word === choice,
+        )!;
         assert.ok(!tooClose(word, other) && !tooClose(other, word), `${word.word} / ${choice}`);
         assert.notEqual(other.ar, word.ar);
       }
@@ -116,6 +118,7 @@ test("all the right answers of every question of every stage are counted right",
     for (let turn = 0; turn < 60; turn += 1) {
       const { questions, silent } = makeJump(
         ask({ from: stage, to: stage, seed: `s${stage}-${turn}` }),
+        LONG_ROAD,
       );
       assert.equal(questions.length, 15);
       questions.forEach(check);
@@ -134,7 +137,10 @@ test("a level's jump: 20 questions from every stage left", () => {
     [9, 10],
   ] as const)
     for (let turn = 0; turn < 30; turn += 1) {
-      const { questions } = makeJump(ask({ from, to, size: 20, seed: `${from}${to}${turn}` }));
+      const { questions } = makeJump(
+        ask({ from, to, size: 20, seed: `${from}${to}${turn}` }),
+        LONG_ROAD,
+      );
       assert.equal(questions.length, 20);
       questions.forEach(check);
       const stages = new Set(questions.map((one) => one.stage));
@@ -146,10 +152,10 @@ test("a level's jump: 20 questions from every stage left", () => {
 test("the kinds: a third is written by hand, and reading aloud is asked once or not at all", () => {
   const count = (questions: JumpQuestion[], ...kinds: string[]) =>
     questions.filter((one) => kinds.includes(one.kind)).length;
-  const spoken = makeJump(ask()).questions;
+  const spoken = makeJump(ask(), LONG_ROAD).questions;
   assert.equal(count(spoken, "gap", "write"), 5);
   assert.equal(count(spoken, "speak"), 1);
-  const quiet = makeJump(ask({ speech: false })).questions;
+  const quiet = makeJump(ask({ speech: false }), LONG_ROAD).questions;
   assert.equal(count(quiet, "speak"), 0);
   assert.equal(count(quiet, "gap", "write"), 6);
   assert.equal(quiet.length, 15);
@@ -162,14 +168,17 @@ test("the kinds: a third is written by hand, and reading aloud is asked once or 
 test("nothing is asked twice in one jump, not even for a learner without sound", () => {
   for (let turn = 0; turn < 200; turn += 1) {
     const stage = (turn % 10) + 1;
-    const { questions, silent } = makeJump(ask({ from: stage, to: stage, seed: `t${turn}` }));
+    const { questions, silent } = makeJump(
+      ask({ from: stage, to: stage, seed: `t${turn}` }),
+      LONG_ROAD,
+    );
     const ids = [...questions, ...Object.values(silent)].flatMap((one) => one.id.split("+"));
     assert.equal(new Set(ids).size, ids.length, `${stage}: ${ids.join(" ")}`);
   }
 });
 
 test("every question that needs the ear has one without it", () => {
-  const { questions, silent } = makeJump(ask({ seed: "ear" }));
+  const { questions, silent } = makeJump(ask({ seed: "ear" }), LONG_ROAD);
   questions.forEach((one, at) => {
     const needs = one.kind === "listen" || one.kind === "write";
     assert.equal(at in silent, needs, one.kind);
@@ -178,9 +187,9 @@ test("every question that needs the ear has one without it", () => {
 });
 
 test("a jump taken again asks other words first", () => {
-  const first = makeJump(ask({ seed: "a" }));
+  const first = makeJump(ask({ seed: "a" }), LONG_ROAD);
   const asked = new Set(first.questions.flatMap((one) => one.id.split("+")));
-  const again = makeJump(ask({ seed: "b", avoid: asked }));
+  const again = makeJump(ask({ seed: "b", avoid: asked }), LONG_ROAD);
   const words = again.questions
     .filter((one) => /^core-/.test(one.id))
     .flatMap((one) => one.id.split("+"));
@@ -191,10 +200,10 @@ test("a jump taken again asks other words first", () => {
 });
 
 test("each stage has words enough for its questions", () => {
-  for (let stage = 1; stage <= 10; stage += 1) {
-    assert.ok(askable(stage).length >= 60, `${stage}`);
-    assert.ok(askable(stage).filter(canGap).length >= 40, `gap ${stage}`);
-    assert.ok(askable(stage).filter(canHear).length >= 40, `ear ${stage}`);
+  for (const stage of SHORT_ROAD.stages) {
+    assert.ok(askable(stage).length >= 60, `${stage.n}`);
+    assert.ok(askable(stage).filter(canGap).length >= 40, `gap ${stage.n}`);
+    assert.ok(askable(stage).filter(canHear).length >= 40, `ear ${stage.n}`);
   }
 });
 

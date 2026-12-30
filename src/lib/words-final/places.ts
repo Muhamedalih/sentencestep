@@ -1,13 +1,17 @@
-import type { CoreStage } from "@/lib/core-1000/model";
-import { homeOf, homeStage, placeOfHome, placeOfStage } from "@/lib/core-1000/road-order";
+import { homeOfGroup, type CoreStage } from "@/lib/core-1000/model";
 
 /**
  * Where the review stands on the words road (permission wordsFinal): a stop at the end of every part from
  * the second on, and the stage's exam where the stage ends. Pure and client-safe.
  */
 
+/**
+ * `stage` and `part`: its place on the learner's road. `key`: its name by its home (road-order.ts), so what
+ * is kept of it stays with its words when they move, and is the same on every learner's road.
+ */
 export type RoadCheck =
-  { kind: "stop"; stage: number; part: number } | { kind: "exam"; stage: number };
+  | { kind: "stop"; stage: number; part: number; key: string }
+  | { kind: "exam"; stage: number; key: string };
 
 export interface CheckResult {
   right: number;
@@ -16,17 +20,21 @@ export interface CheckResult {
 
 /** What stands after a part, if anything does. */
 export function checkAfter(stage: CoreStage, part: number): RoadCheck | null {
-  if (part === stage.parts.length) return { kind: "exam", stage: stage.n };
-  return stage.n === 1 && part === 1 ? null : { kind: "stop", stage: stage.n, part };
+  if (part === stage.parts.length)
+    return { kind: "exam", stage: stage.n, key: `exam:${stage.home}` };
+  if (stage.n === 1 && part === 1) return null;
+  const home = homeOfGroup(stage.parts[part - 1]?.groupId ?? "")?.part ?? part;
+  return { kind: "stop", stage: stage.n, part, key: `stop:${stage.home}-${home}` };
 }
 
-export const checkKey = (check: RoadCheck): string =>
-  check.kind === "stop" ? `stop:${check.stage}-${check.part}` : `exam:${check.stage}`;
+/** A stage's exam. */
+export const examOf = (stage: CoreStage): RoadCheck => checkAfter(stage, stage.parts.length)!;
 
-export const checkHref = (check: RoadCheck): string =>
-  check.kind === "stop"
+/** `trial`: an admin tries one they have not reached (trial.ts). */
+export const checkHref = (check: RoadCheck, trial = false): string =>
+  (check.kind === "stop"
     ? `/learn/word-lists/stop?at=${check.stage}-${check.part}`
-    : `/learn/word-lists/stage-exam?stage=${check.stage}`;
+    : `/learn/word-lists/stage-exam?stage=${check.stage}`) + (trial ? "&trial=1" : "");
 
 /** «كلماتي»: the words that stayed. */
 export const MINE_HREF = "/learn/word-lists/mine";
@@ -34,25 +42,14 @@ export const MINE_HREF = "/learn/word-lists/mine";
 /** Ten more words, for a learner who wants them. */
 export const EXTRA_HREF = "/learn/word-lists/recall";
 
-/**
- * A result is kept among the learner's answers (word_attempts), under this name in place of a word: by its
- * stage's and part's home, so it stays with its words when they move on the road (road-order.ts).
- */
+/** A result is kept among the learner's answers (word_attempts), under this name in place of a word. */
 export const resultId = (check: RoadCheck, { right, of }: CheckResult): string =>
-  `${checkKey(
-    check.kind === "stop"
-      ? { kind: "stop", ...homeOf(check) }
-      : { kind: "exam", stage: homeStage(check.stage) },
-  )}:${right}/${of}`;
+  `${check.key}:${right}/${of}`;
 
-const RESULT = /^(?:stop:(\d{1,2})-([1-4])|exam:(\d{1,2})):(\d{1,3})\/(\d{1,3})$/;
-/** `key`: of the place it stands at now. */
+const RESULT = /^(stop:\d{1,2}-[1-4]|exam:\d{1,2}):(\d{1,3})\/(\d{1,3})$/;
 export function readResultId(id: string): { key: string; result: CheckResult } | null {
   const match = RESULT.exec(id);
   if (!match) return null;
-  const [, stop, part, exam, right, of] = match;
-  const check: RoadCheck = stop
-    ? { kind: "stop", ...placeOfHome({ stage: Number(stop), part: Number(part) }) }
-    : { kind: "exam", stage: placeOfStage(Number(exam)) };
-  return { key: checkKey(check), result: { right: Number(right), of: Number(of) } };
+  const [, key, right, of] = match;
+  return { key: key!, result: { right: Number(right), of: Number(of) } };
 }

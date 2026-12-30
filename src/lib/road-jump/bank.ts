@@ -1,4 +1,4 @@
-import { homeStage } from "@/lib/core-1000/road-order";
+import type { CoreStage } from "@/lib/core-1000/model";
 
 import { JUMP_BANK_NEXT } from "./bank-next";
 
@@ -1009,5 +1009,5 @@ export const JUMP_BANK: readonly JumpStageBank[] = [
   ...JUMP_BANK_NEXT,
 ];
 
-/** The questions of the stage that stands at this place on the road. */
-export const bankAt = (stage: number): JumpStageBank => JUMP_BANK[homeStage(stage) - 1]!;
+/** The questions of a stage of the road. */
+export const bankOf = ({ home }: Pick<CoreStage, "home">): JumpStageBank => JUMP_BANK[home - 1]!;

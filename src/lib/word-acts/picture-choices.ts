@@ -36,8 +36,8 @@ export function pictureChoices(
 ): PictureChoice[] | null {
   const own = picOf(word.id);
   if (!own || saysItself(own, word.word)) return null;
-  const stage = CORE_WORDS.find((entry) => entry.id === word.id)?.stage ?? 0;
-  const alike = confusableWith(word.word, stage);
+  const home = CORE_WORDS.find((entry) => entry.id === word.id)?.home ?? 0;
+  const alike = confusableWith({ word: word.word, home });
   const others = seededShuffle(words, `${seed}:pictures`).flatMap((other) => {
     if (other.id === word.id || other.term === word.term || alike.has(other.word)) return [];
     const pic = picOf(other.id);

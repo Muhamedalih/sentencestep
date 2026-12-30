@@ -1,6 +1,6 @@
 import { Rating, State, createEmptyCard, fsrs, type Card, type Grade } from "ts-fsrs";
 
-import { CORE_WORDS, coreGroupId, type WordsRoad } from "@/lib/core-1000/model";
+import { CORE_WORDS, type WordsRoad } from "@/lib/core-1000/model";
 import { languageOfContentId } from "@/lib/learn-language";
 import { addDaysISO } from "@/lib/word-mastery/schedule";
 import type { WordOutcome } from "@/lib/word-mastery/schedule";
@@ -146,7 +146,8 @@ export function groupOfRow(
   const topic = row.lessonId?.startsWith("wordlist:") ? row.lessonId.slice(9) : null;
   if (topic) return languageOfContentId(topic) === "en" ? topic : null;
   const word = CORE_BY_SPELLING.get(row.word);
-  return word && word.stage <= road.last ? coreGroupId(word.stage, word.part) : null;
+  // No stage left the ten of the short road: the written number tells whether the road reaches it.
+  return word && word.home <= road.last ? word.groupId : null;
 }
 
 export interface ReviewItem {

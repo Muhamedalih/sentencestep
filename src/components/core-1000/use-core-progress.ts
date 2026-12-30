@@ -18,13 +18,15 @@ import {
   writeCoreLocal,
   type CoreLocal,
 } from "@/lib/core-1000/local";
-import { knownCoreWords, type WordsRoad } from "@/lib/core-1000/model";
+import { stagesInside } from "@/lib/core-1000/kept-stages";
+import { knownCoreWords, roadFor, type WordsRoad } from "@/lib/core-1000/model";
 import type { SavedTest } from "@/lib/level-test/saved";
 import { readProgress } from "@/lib/progress/store";
 import { quietCall } from "@/lib/quiet-calls/quiet-call";
 import { finishedStage, placeOf, studiedByStage, type SavedRoad } from "@/lib/road-jump/place";
 import { roadSeenAction, settleRoadAction } from "@/lib/road-jump/settle-action";
 
+import { keepHere } from "./kept-here";
 import { useWordsRoad } from "./use-words-road";
 
 const localOf = (userId: string | null, accountLevel: number | null) =>
@@ -73,7 +75,7 @@ function celebratedAt(
   const stages = Array.from({ length: passed }, (_, i) => i + 1);
   return [
     ...new Set([
-      ...was.filter((n) => n <= passed || finishedStage(n, counted, completed)),
+      ...was.filter((n) => n <= passed || finishedStage(n, counted, completed, wordsRoad)),
       ...stages,
     ]),
   ];
@@ -186,7 +188,7 @@ export function useCoreProgress({
         level: chosen,
         passed: stored.passed,
         tested: stored.offeredTest && !stored.road ? stored.passed : null,
-        studied: studiedByStage(completed),
+        studied: studiedByStage(completed, wordsRoad),
         proven: [],
         saved: stored.road,
         road: wordsRoad,
@@ -204,7 +206,13 @@ export function useCoreProgress({
       return;
     }
     const kept = roadHere.get(userId) ?? accountRoad;
-    if (kept && kept.long === wordsRoad.long && (level === null || kept.level === level)) {
+    if (
+      kept &&
+      kept.long === wordsRoad.long &&
+      (level === null || kept.level === level) &&
+      // Nobody is asked about the stages they keep before they are inside one that moved.
+      (kept.kept || stagesInside(completed).length === 0)
+    ) {
       setRoad(kept);
       setPlaced(true);
       return;
@@ -217,12 +225,14 @@ export function useCoreProgress({
         sent.add(userId);
         savedHere.set(userId, place.passed);
         roadHere.set(userId, place.road);
+        if (place.road.kept) keepHere(userId, place.road.kept);
+        const road = roadFor({ wordsLongRoad: wordsRoad.long }, place.road.kept ?? undefined);
         setLocalState(
           writeCoreLocal(userId, {
             passed: place.passed,
             offered: true,
             offeredRoad: true,
-            celebrated: celebratedAt(place.passed, stored.celebrated, completed, wordsRoad),
+            celebrated: celebratedAt(place.passed, stored.celebrated, completed, road),
           }),
         );
         setSavedNow(place.passed);

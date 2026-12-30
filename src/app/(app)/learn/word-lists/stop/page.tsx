@@ -17,9 +17,9 @@ export const generateMetadata = () => pageMetadata("Review stop · Words");
 export default async function ReviewStopPage({
   searchParams,
 }: {
-  searchParams: Promise<{ at?: string }>;
+  searchParams: Promise<{ at?: string; trial?: string }>;
 }) {
-  const [{ at }, userId] = await Promise.all([searchParams, finalLearner()]);
+  const [{ at, trial }, userId] = await Promise.all([searchParams, finalLearner()]);
   if (!userId) redirect("/learn");
   const place = /^(\d{1,2})-([1-9])$/.exec(at ?? "");
   const stage = (await getWordsRoad()).stages[Number(place?.[1]) - 1];
@@ -27,7 +27,7 @@ export default async function ReviewStopPage({
   const check = stage && part ? checkAfter(stage, part.n) : null;
   if (check?.kind !== "stop") redirect("/learn/word-lists");
   const [todayISO, locale] = await Promise.all([getLearnerToday(), getLocale()]);
-  const data = await loadCheck({ userId, todayISO, locale, check });
+  const data = await loadCheck({ userId, todayISO, locale, check, trial: trial === "1" });
   if (!data) redirect("/learn/word-lists");
   return <FinalCheck data={data} userId={userId} todayISO={todayISO} />;
 }
