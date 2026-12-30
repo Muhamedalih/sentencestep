@@ -498,6 +498,39 @@ export const EPISODE_POSTER = {
     glow: "#a9c9bd",
   },
 
+  "the-parrot-knows": {
+    sky: "linear-gradient(180deg,#10201e 0%,#1c3330 70%,#24403c 71%,#0a1514 100%)",
+    far: "#2f4f4a",
+    near: "#0a1514",
+    solid: "#b23a48",
+    pale: "#dfeae8",
+    glow: "#8ec2b4",
+  },
+  "the-good-thief": {
+    sky: "linear-gradient(180deg,#1a1622 0%,#2a2336 70%,#332a42 71%,#110e18 100%)",
+    far: "#40364f",
+    near: "#110e18",
+    solid: "#a63240",
+    pale: "#e9e2ee",
+    glow: "#e9b9c0",
+  },
+  "the-sorry-office": {
+    sky: "linear-gradient(180deg,#211817 0%,#352624 70%,#3e2d2a 71%,#150f0e 100%)",
+    far: "#4a3733",
+    near: "#150f0e",
+    solid: "#a63240",
+    pale: "#eadfd9",
+    glow: "#d19f97",
+  },
+  "seven-seconds": {
+    sky: "linear-gradient(180deg,#0f1724 0%,#1c2a40 70%,#2a4160 71%,#1b2c45 100%)",
+    far: "#25364f",
+    near: "#0f1724",
+    solid: "#3f5a94",
+    pale: "#d5e0ea",
+    glow: "#93b2d8",
+  },
+
   "dads-truck": {
     sky: "linear-gradient(180deg,#121a21 0%,#1f2b36 72%,#26313c 73%,#11171d 100%)",
     far: "#1c2630",

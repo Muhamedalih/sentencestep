@@ -468,6 +468,83 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
     ],
   },
   {
+    id: "the-parrot-knows",
+    level: "A1",
+    title: {
+      en: "The Parrot Knows",
+      ar: "الببغاء يعرف",
+      es: "El loro lo sabe",
+      tr: "Papağan Biliyor",
+    },
+    total: 7,
+    women: ["Molly", "Daisy", "Officer Banks", "Mrs. Frost"],
+    episodes: [
+      {
+        passageId: "ten-dollars",
+        next: {
+          en: "Who teaches a parrot words like that?",
+          ar: "من يعلّم ببغاء كلمات كهذه؟",
+          es: "¿Quién le enseña a un loro palabras así?",
+          tr: "Bir papağana böyle sözleri kim öğretir?",
+        },
+      },
+      {
+        passageId: "a-man-at-the-door",
+        next: {
+          en: "What is really under the tree?",
+          ar: "ماذا يوجد حقاً تحت الشجرة؟",
+          es: "¿Qué hay de verdad debajo del árbol?",
+          tr: "Ağacın altında gerçekten ne var?",
+        },
+      },
+      {
+        passageId: "under-the-big-tree",
+        next: {
+          en: "Whose voice does the parrot have?",
+          ar: "صوت من يحمل الببغاء؟",
+          es: "¿De quién es la voz del loro?",
+          tr: "Papağanın sesi kimin sesi?",
+        },
+      },
+      {
+        passageId: "detective-storm",
+        next: {
+          en: "Where is Henry Bloom now?",
+          ar: "أين هنري بلوم الآن؟",
+          es: "¿Dónde está ahora Henry Bloom?",
+          tr: "Henry Bloom şimdi nerede?",
+        },
+      },
+      {
+        passageId: "no-birds-please",
+        next: {
+          en: "Why does Carl want the parrot so much?",
+          ar: "لماذا يريد كارل الببغاء إلى هذا الحد؟",
+          es: "¿Por qué quiere tanto Carl al loro?",
+          tr: "Carl papağanı neden bu kadar çok istiyor?",
+        },
+      },
+      {
+        passageId: "an-open-window",
+        next: {
+          en: "What is in Alice's metal box?",
+          ar: "ماذا يوجد في صندوق أليس المعدني؟",
+          es: "¿Qué hay en la caja de metal de Alice?",
+          tr: "Alice'in metal kutusunda ne var?",
+        },
+      },
+      {
+        passageId: "the-blue-cup",
+        next: {
+          en: "Captain is home again. Thank you for reading.",
+          ar: "عاد كابتن إلى بيته. شكراً لأنك قرأت.",
+          es: "Captain está de nuevo en casa. Gracias por leer.",
+          tr: "Captain yeniden evinde. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
     id: "painted-house",
     level: "A2",
     title: { en: "The Painted House", ar: "البيت المرسوم", es: "La casa pintada", tr: "Boyalı Ev" },
@@ -920,6 +997,83 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
     ],
   },
   {
+    id: "the-good-thief",
+    level: "A2",
+    title: {
+      en: "The Good Thief",
+      ar: "اللص الطيّب",
+      es: "El ladrón bueno",
+      tr: "İyi Kalpli Hırsız",
+    },
+    total: 7,
+    women: ["Abby", "Mrs. Potts", "Rita"],
+    episodes: [
+      {
+        passageId: "nothing-is-missing",
+        next: {
+          en: "What does the town do with a thief like that?",
+          ar: "ماذا تفعل البلدة مع لص كهذا؟",
+          es: "¿Qué hace el pueblo con un ladrón así?",
+          tr: "Kasaba böyle bir hırsıza ne yapar?",
+        },
+      },
+      {
+        passageId: "dear-thief",
+        next: {
+          en: "Who was George Bishop, and what did he do?",
+          ar: "من كان جورج بيشوب، وماذا فعل؟",
+          es: "¿Quién era George Bishop y qué hizo?",
+          tr: "George Bishop kimdi ve ne yaptı?",
+        },
+      },
+      {
+        passageId: "the-red-hammer",
+        next: {
+          en: "Why does a boy break into houses to fix things?",
+          ar: "لماذا يقتحم فتى البيوت ليُصلح الأشياء؟",
+          es: "¿Por qué un chico entra en las casas para arreglar cosas?",
+          tr: "Bir çocuk eşyaları tamir etmek için neden evlere girer?",
+        },
+      },
+      {
+        passageId: "twelve-promises",
+        next: {
+          en: "What is hidden inside the white horse?",
+          ar: "ما المخبّأ داخل الحصان الأبيض؟",
+          es: "¿Qué se esconde dentro del caballo blanco?",
+          tr: "Beyaz atın içinde ne saklı?",
+        },
+      },
+      {
+        passageId: "the-white-horse",
+        next: {
+          en: "Why did George hide the money in a horse?",
+          ar: "لماذا خبّأ جورج المال في حصان؟",
+          es: "¿Por qué escondió George el dinero en un caballo?",
+          tr: "George parayı neden bir atın içine sakladı?",
+        },
+      },
+      {
+        passageId: "a-box-with-his-name",
+        next: {
+          en: "Will anybody help Eli with number twelve?",
+          ar: "هل سيساعد أحد إيلاي في الرقم اثني عشر؟",
+          es: "¿Ayudará alguien a Eli con el número doce?",
+          tr: "On iki numara için Eli'ye yardım eden olacak mı?",
+        },
+      },
+      {
+        passageId: "one-more-ride",
+        next: {
+          en: "The carousel is turning again. Thank you for reading.",
+          ar: "عادت دوّامة الخيل تدور. شكراً لأنك قرأت.",
+          es: "El tiovivo vuelve a girar. Gracias por leer.",
+          tr: "Atlıkarınca yeniden dönüyor. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
     id: "seven-days-of-snow",
     level: "B1",
     title: {
@@ -1362,6 +1516,83 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
           ar: "بعض الأشياء تستحق أن نتذكّرها. شكراً لأنك قرأت.",
           es: "Hay cosas que merece la pena recordar. Gracias por leer.",
           tr: "Bazı şeyler hatırlanmaya değer. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
+    id: "the-sorry-office",
+    level: "B1",
+    title: {
+      en: "The Sorry Office",
+      ar: "مكتب الاعتذارات",
+      es: "La oficina de disculpas",
+      tr: "Özür Ofisi",
+    },
+    total: 7,
+    women: ["Audrey", "Bride", "Gwen", "Mrs. Dalton"],
+    episodes: [
+      {
+        passageId: "order-314",
+        next: {
+          en: "Who is sorry about a fire that happened long ago?",
+          ar: "من الذي يعتذر عن حريق حدث منذ زمن بعيد؟",
+          es: "¿Quién lamenta un incendio de hace tantos años?",
+          tr: "Çok eski bir yangın için kim özür diliyor?",
+        },
+      },
+      {
+        passageId: "rule-one",
+        next: {
+          en: "What will Audrey find in the town where it happened?",
+          ar: "ماذا ستجد أودري في البلدة التي حدث فيها ذلك؟",
+          es: "¿Qué encontrará Audrey en el pueblo donde ocurrió?",
+          tr: "Audrey olayın geçtiği kasabada ne bulacak?",
+        },
+      },
+      {
+        passageId: "the-music-shop",
+        next: {
+          en: "What is written on page three?",
+          ar: "ماذا كُتب في الصفحة الثالثة؟",
+          es: "¿Qué pone en la página tres?",
+          tr: "Üçüncü sayfada ne yazıyor?",
+        },
+      },
+      {
+        passageId: "page-three",
+        next: {
+          en: "What will Audrey find in Nathan's office?",
+          ar: "ماذا ستجد أودري في مكتب ناثان؟",
+          es: "¿Qué encontrará Audrey en el despacho de Nathan?",
+          tr: "Audrey, Nathan'ın odasında ne bulacak?",
+        },
+      },
+      {
+        passageId: "dear-audrey",
+        next: {
+          en: "What will Nathan do when he can't use a letter?",
+          ar: "ماذا سيفعل ناثان عندما لا يستطيع استعمال رسالة؟",
+          es: "¿Qué hará Nathan cuando no pueda usar una carta?",
+          tr: "Nathan mektup kullanamayınca ne yapacak?",
+        },
+      },
+      {
+        passageId: "no-envelope",
+        next: {
+          en: "What will Dad say when the glass door opens?",
+          ar: "ماذا سيقول الأب عندما يُفتح الباب الزجاجي؟",
+          es: "¿Qué dirá el padre cuando se abra la puerta de cristal?",
+          tr: "Cam kapı açılınca baba ne diyecek?",
+        },
+      },
+      {
+        passageId: "delivered-in-person",
+        next: {
+          en: "Order 314 is closed. Thank you for reading.",
+          ar: "أُغلق الطلب رقم 314. شكراً لك على القراءة.",
+          es: "El pedido 314 está cerrado. Gracias por leer.",
+          tr: "314 numaralı sipariş kapandı. Okuduğun için teşekkürler.",
         },
       },
     ],
@@ -1814,6 +2045,78 @@ export const PASSAGE_SERIES: readonly PassageSeries[] = [
           ar: "عادت فيلمورا إلى الخريطة. شكراً لأنك قرأت.",
           es: "Velmora vuelve a estar en el mapa. Gracias por leer.",
           tr: "Velmora yeniden haritada. Okuduğun için teşekkürler.",
+        },
+      },
+    ],
+  },
+  {
+    id: "seven-seconds",
+    level: "B2",
+    title: { en: "Seven Seconds", ar: "سبع ثوانٍ", es: "Siete segundos", tr: "Yedi Saniye" },
+    total: 7,
+    women: ["Miriam", "Lena", "Mrs. Kessler"],
+    episodes: [
+      {
+        passageId: "the-hero-of-flight-616",
+        next: {
+          en: "What made that small, sharp sound?",
+          ar: "ما الذي أصدر ذلك الصوت الصغير الحادّ؟",
+          es: "¿Qué produjo aquel sonido pequeño y seco?",
+          tr: "O küçük, keskin sesi ne çıkardı?",
+        },
+      },
+      {
+        passageId: "word-by-word",
+        next: {
+          en: "Where is the first officer now?",
+          ar: "أين مساعدة القائد الآن؟",
+          es: "¿Dónde está ahora la copiloto?",
+          tr: "İkinci pilot şimdi nerede?",
+        },
+      },
+      {
+        passageId: "behind-the-wheel",
+        next: {
+          en: "What did the passenger in the first row see?",
+          ar: "ماذا رأت الراكبة في الصف الأول؟",
+          es: "¿Qué vio la pasajera de la primera fila?",
+          tr: "Ön sıradaki yolcu ne gördü?",
+        },
+      },
+      {
+        passageId: "seat-1a",
+        next: {
+          en: "Who turned the volume down?",
+          ar: "من خفض الصوت؟",
+          es: "¿Quién bajó el volumen?",
+          tr: "Sesi kim kıstı?",
+        },
+      },
+      {
+        passageId: "fourteen-hours",
+        next: {
+          en: "How will the captain explain his perfect story?",
+          ar: "كيف سيفسّر القائد قصته المتقنة؟",
+          es: "¿Cómo explicará el comandante su historia perfecta?",
+          tr: "Kaptan kusursuz hikâyesini nasıl açıklayacak?",
+        },
+      },
+      {
+        passageId: "two-cups",
+        next: {
+          en: "Two seconds are still silent. What is hidden in them?",
+          ar: "ما زالت هناك ثانيتان صامتتان. ماذا تخفيان؟",
+          es: "Quedan dos segundos en silencio. ¿Qué esconden?",
+          tr: "Hâlâ sessiz olan iki saniye var. İçlerinde ne saklı?",
+        },
+      },
+      {
+        passageId: "the-last-two-seconds",
+        next: {
+          en: "The transcript is signed. Thank you for reading.",
+          ar: "وُقّع النص. شكراً لك على القراءة.",
+          es: "La transcripción está firmada. Gracias por leer.",
+          tr: "Döküm imzalandı. Okuduğun için teşekkürler.",
         },
       },
     ],
