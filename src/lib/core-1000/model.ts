@@ -1,13 +1,9 @@
 import { CORE_BASE_TOKENS, CORE_TEXT_TOKENS } from "@/data/word-lists/core-1000-meta";
 import { CORE_MAP } from "@/data/word-lists/core-1000-map";
 import { CORE_NEXT_MAP } from "@/data/word-lists/core-next-map";
-import {
-  homeOf,
-  homeParts,
-  homeStage,
-  placeOfHome,
-  type RoadSpot,
-} from "@/lib/core-1000/road-order";
+import { orderFor, STAGE_COUNT, type RoadOrder, type RoadSpot } from "@/lib/core-1000/road-order";
+
+export { STAGE_COUNT };
 
 /**
  * «الأساس: أهم 1000 كلمة» (permission core1000) as its screens see it: 10 stages, each of 4 parts (one
@@ -27,10 +23,6 @@ export const CORE_FREE_STAGES = 2;
 export const homeGroupId = ({ stage, part }: RoadSpot): string =>
   `core-${String(stage).padStart(2, "0")}-${part}`;
 
-/** The topic of the part that stands at this place on the road. */
-export const coreGroupId = (stage: number, part: number): string =>
-  homeGroupId(homeOf({ stage, part }));
-
 export function coreWordId(word: string): string {
   return `core-${word.toLowerCase()}`;
 }
@@ -40,24 +32,35 @@ export function isCoreGroupId(id: string): boolean {
   return id.startsWith("core-");
 }
 
-/** Where a core topic stands on the road (its stage and part there), or null. */
-export function parseCoreGroupId(id: string): { stage: number; part: number } | null {
+/** The home of a core topic (road-order.ts), or null for any other. */
+export function homeOfGroup(id: string): RoadSpot | null {
   const match = /^core-(\d{2})-([1-4])$/.exec(id);
   if (!match) return null;
   const stage = Number(match[1]);
-  return stage >= 1 && stage <= CORE.length ? placeOfHome({ stage, part: Number(match[2]) }) : null;
+  return stage >= 1 && stage <= STAGE_COUNT ? { stage, part: Number(match[2]) } : null;
+}
+
+/** Where a core topic stands on a learner's road (its stage and part there), or null. */
+export function placeOfGroup(id: string, road: WordsRoad): RoadSpot | null {
+  const home = homeOfGroup(id);
+  return home && road.order.placeOfHome(home);
 }
 
 /**
  * A core topic's description names the stage it was written as («The Core, stage 23: …»): the same text with
  * the stage's place on the road. Any other topic's stays as it is.
  */
-export function withStagePlace<T extends string | undefined>(id: string, text: T): T {
-  const place = parseCoreGroupId(id);
+export function withStagePlace<T extends string | undefined>(
+  id: string,
+  text: T,
+  road: WordsRoad,
+): T {
+  const place = placeOfGroup(id, road);
   return place && text ? (text.replace(/\d+/, String(place.stage)) as T) : text;
 }
 
-export interface CoreWord {
+/** A word as it was written, wherever it stands on a learner's road. */
+export interface WrittenWord {
   id: string;
   word: string;
   /** Empty past stage 10: see next-meanings.ts. */
@@ -66,6 +69,14 @@ export interface CoreWord {
   count: number;
   /** The same word in Word Lists topics. */
   twins: readonly string[];
+  /** The number its stage was written with (road-order.ts). */
+  home: number;
+  /** The topic it is taught in. */
+  groupId: string;
+}
+
+/** A word in its place on a learner's road. */
+export interface CoreWord extends WrittenWord {
   stage: number;
   part: number;
   /** 1 to 5 within its part. */
@@ -80,8 +91,8 @@ export interface CoreSet {
   /** 1 to 20 within its stage (the number on the road). */
   index: number;
   words: CoreWord[];
-  /** The topic it is played in, where that is not a part of «الأساس» (the German road). */
-  groupId?: string;
+  /** The topic it is played in. */
+  groupId: string;
 }
 
 export interface CorePart {
@@ -99,6 +110,8 @@ export interface CorePart {
 
 export interface CoreStage {
   n: number;
+  /** The number it was written with (road-order.ts). */
+  home: number;
   title: string;
   titleAr: string;
   free: boolean;
@@ -106,66 +119,69 @@ export interface CoreStage {
   words: CoreWord[];
 }
 
-/** The stages as they were written, each in its place on the road with its parts in theirs. */
 const WRITTEN = [...CORE_MAP, ...CORE_NEXT_MAP];
-const IN_ORDER = WRITTEN.map((_written, at) => {
-  const stage = WRITTEN[homeStage(at + 1) - 1]!;
-  const parts = homeParts(at + 1).map((home, i) => ({ ...stage.parts[home - 1]!, n: i + 1 }));
-  return { ...stage, n: at + 1, parts };
-});
 
-/**
- * Every stage written, whoever it is open to: to look one up by its number. A list or a count of stages
- * comes from a WordsRoad.
- */
-export const CORE: readonly CoreStage[] = IN_ORDER.map((stage) => {
-  const parts: CorePart[] = stage.parts.map((part) => {
-    const sets: CoreSet[] = [];
-    part.words.forEach(([word, ar, count, twins], index) => {
-      const n = Math.floor(index / CORE_SET_SIZE) + 1;
-      let set = sets[n - 1];
-      if (!set) {
-        set = {
-          stage: stage.n,
-          part: part.n,
-          n,
-          index: (part.n - 1) * CORE_SETS_PER_PART + n,
-          words: [],
-        };
-        sets.push(set);
-      }
-      set.words.push({
-        id: coreWordId(word),
-        word,
-        ar,
-        count,
-        twins,
-        stage: stage.n,
-        part: part.n,
-        set: n,
-      });
+/** Every word written: to look one up by its id. Its place is on a WordsRoad. */
+export const CORE_WORDS: readonly WrittenWord[] = WRITTEN.flatMap((stage, at) =>
+  stage.parts.flatMap((part, i) => {
+    const groupId = homeGroupId({ stage: at + 1, part: i + 1 });
+    return part.words.map(([word, ar, count, twins]) => ({
+      id: coreWordId(word),
+      word,
+      ar,
+      count,
+      twins,
+      home: at + 1,
+      groupId,
+    }));
+  }),
+);
+const BY_GROUP = new Map<string, WrittenWord[]>();
+for (const word of CORE_WORDS) {
+  const own = BY_GROUP.get(word.groupId);
+  if (own) own.push(word);
+  else BY_GROUP.set(word.groupId, [word]);
+}
+
+/** Every stage written, each in its place in this order with its parts in theirs. */
+function stagesIn(order: RoadOrder): CoreStage[] {
+  return WRITTEN.map((_written, at) => {
+    const n = at + 1;
+    const home = order.homeStage(n);
+    const { title, titleAr, parts: written } = WRITTEN[home - 1]!;
+    const parts = order.homeParts(n).map((homePart, i): CorePart => {
+      const part = i + 1;
+      const groupId = homeGroupId({ stage: home, part: homePart });
+      const words = BY_GROUP.get(groupId)!;
+      return {
+        stage: n,
+        n: part,
+        title: written[homePart - 1]!.title,
+        titleAr: written[homePart - 1]!.titleAr,
+        groupId,
+        sets: range(1, Math.ceil(words.length / CORE_SET_SIZE)).map((set) => ({
+          stage: n,
+          part,
+          n: set,
+          index: (part - 1) * CORE_SETS_PER_PART + set,
+          groupId,
+          words: words
+            .slice((set - 1) * CORE_SET_SIZE, set * CORE_SET_SIZE)
+            .map((word) => ({ ...word, stage: n, part, set })),
+        })),
+      };
     });
     return {
-      stage: stage.n,
-      n: part.n,
-      title: part.title,
-      titleAr: part.titleAr,
-      groupId: coreGroupId(stage.n, part.n),
-      sets,
+      n,
+      home,
+      title,
+      titleAr,
+      free: n <= CORE_FREE_STAGES,
+      parts,
+      words: parts.flatMap((part) => part.sets.flatMap((set) => set.words)),
     };
   });
-  return {
-    n: stage.n,
-    title: stage.title,
-    titleAr: stage.titleAr,
-    free: stage.n <= CORE_FREE_STAGES,
-    parts,
-    words: parts.flatMap((part) => part.sets.flatMap((set) => set.words)),
-  };
-});
-
-/** Every word written: to look one up by its id. */
-export const CORE_WORDS: readonly CoreWord[] = CORE.flatMap((stage) => stage.words);
+}
 
 /** A level box of the road: A1–A2, B1, B2, C1. */
 export type RoadBox = 1 | 2 | 3 | 4;
@@ -181,6 +197,8 @@ export interface WordsRoad {
   levels: readonly RoadBox[];
   /** The stages each level box holds. */
   boxes: Readonly<Partial<Record<RoadBox, readonly number[]>>>;
+  /** Which stage stands where: a learner may have kept some as they were (road-order.ts). */
+  order: RoadOrder;
   /** The road of the German topics (lib/core-1000/german-road.ts): no test, no jump and no share of our texts. */
   german?: boolean;
 }
@@ -196,35 +214,49 @@ export const isPartFree = (stage: CoreStage, part: CorePart): boolean => part.fr
 export const isSetFree = (road: WordsRoad, at: { stage: number; part: number }): boolean =>
   isPartFree(road.stages[at.stage - 1]!, partOn(road, at));
 
-const range = (from: number, to: number) =>
-  Array.from({ length: to - from + 1 }, (_unused, i) => from + i);
-
-function makeRoad(long: boolean, boxes: WordsRoad["boxes"]): WordsRoad {
-  const levels = Object.keys(boxes).map(Number) as RoadBox[];
-  const last = boxes[levels.at(-1)!]!.at(-1)!;
-  const stages = CORE.slice(0, last);
-  return { long, stages, words: stages.flatMap((stage) => stage.words), last, levels, boxes };
+function range(from: number, to: number): number[] {
+  return Array.from({ length: to - from + 1 }, (_unused, i) => from + i);
 }
 
-export const SHORT_ROAD: WordsRoad = makeRoad(false, {
-  1: range(1, 4),
-  2: range(5, 8),
-  3: range(9, 10),
-});
+const SHORT_BOXES: WordsRoad["boxes"] = { 1: range(1, 4), 2: range(5, 8), 3: range(9, 10) };
 /** Stages 9 and 10 are B1 words, so with stages enough for B2 they end the first half of B1. */
-export const LONG_ROAD: WordsRoad = makeRoad(true, {
+const LONG_BOXES: WordsRoad["boxes"] = {
   1: range(1, 4),
   2: range(5, 16),
   3: range(17, 24),
   4: range(25, 30),
-});
+};
 
-/** The road these permissions open. */
-export const roadFor = (rollouts: { wordsLongRoad: boolean }): WordsRoad =>
-  rollouts.wordsLongRoad ? LONG_ROAD : SHORT_ROAD;
+const roads = new WeakMap<RoadOrder, { short: WordsRoad; long: WordsRoad }>();
+function roadsIn(order: RoadOrder) {
+  let both = roads.get(order);
+  if (!both) {
+    const all = stagesIn(order);
+    const make = (long: boolean, boxes: WordsRoad["boxes"]): WordsRoad => {
+      const levels = Object.keys(boxes).map(Number) as RoadBox[];
+      const last = boxes[levels.at(-1)!]!.at(-1)!;
+      const stages = all.slice(0, last);
+      const words = stages.flatMap((stage) => stage.words);
+      return { long, stages, words, last, levels, boxes, order };
+    };
+    roads.set(order, (both = { short: make(false, SHORT_BOXES), long: make(true, LONG_BOXES) }));
+  }
+  return both;
+}
 
-export function coreStage(n: number): CoreStage | null {
-  return CORE[n - 1] ?? null;
+/** The road of a learner who kept no stage as it was. */
+export const { short: SHORT_ROAD, long: LONG_ROAD } = roadsIn(orderFor());
+
+/**
+ * The road these permissions open, with the stages this learner keeps where they were (by home; see
+ * kept-stages.ts). Always the same object for the same ones.
+ */
+export function roadFor(
+  rollouts: { wordsLongRoad: boolean },
+  kept: readonly number[] = [],
+): WordsRoad {
+  const { short, long } = roadsIn(orderFor(kept));
+  return rollouts.wordsLongRoad ? long : short;
 }
 
 /**
@@ -261,9 +293,9 @@ export function coverageOf(known: ReadonlySet<string>): number {
 }
 
 /** The share once every word up to and including stage `n` is known (0: the grammar words only). */
-export function coverageAfterStage(n: number): number {
+export function coverageAfterStage(n: number, road: WordsRoad): number {
   let tokens = CORE_BASE_TOKENS;
-  for (const word of CORE_WORDS) if (word.stage <= n) tokens += word.count;
+  for (const word of road.words) if (word.stage <= n) tokens += word.count;
   return Math.round((tokens / CORE_TEXT_TOKENS) * 1000) / 10;
 }
 
@@ -321,8 +353,8 @@ export function currentStage(known: ReadonlySet<string>, road: WordsRoad): CoreS
 }
 
 /** Where a set is played: its part's topic, that set only. */
-export function setHref(set: { stage: number; part: number; n: number; groupId?: string }): string {
-  return `/learn/word-lists/${set.groupId ?? coreGroupId(set.stage, set.part)}?set=${set.n}`;
+export function setHref(set: { n: number; groupId: string }): string {
+  return `/learn/word-lists/${set.groupId}?set=${set.n}`;
 }
 
 export function stageHref(n: number): string {

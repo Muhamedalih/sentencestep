@@ -72,10 +72,10 @@ function First({
     <div className={styles.end}>
       <div className={styles.leap} aria-hidden="true">
         <span className={styles.disc}>
-          <StagePartArt stage={from} part={1} />
+          <StagePartArt stage={from} part={1} order={wordsRoad.order} />
         </span>
         <span className={styles.disc}>
-          <StagePartArt stage={end ? to : to + 1} part={end ? 4 : 1} />
+          <StagePartArt stage={end ? to : to + 1} part={end ? 4 : 1} order={wordsRoad.order} />
         </span>
         <svg className={styles.arc} viewBox="0 0 300 178" preserveAspectRatio="none">
           <path

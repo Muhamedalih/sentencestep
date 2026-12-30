@@ -28,6 +28,7 @@ import { readAsked, rememberAsked } from "@/lib/core-1000/asked";
 import { FreeStartBox, type FreeStart } from "./free-start";
 import { useCoreMeanings } from "./use-core-meanings";
 import { useCoreStrings, useFreeStrings } from "./use-road-strings";
+import { useWordsRoad } from "./use-words-road";
 import styles from "./core.module.css";
 
 /** How long an answer stays on screen, coloured, before the next word (a miss stays longer, to be read). */
@@ -118,11 +119,15 @@ export function CorePlacement({
   );
 
   const { ready, meanings } = useCoreMeanings();
+  const wordsRoad = useWordsRoad();
   // As they stood when the check opened: a check taken again asks other words.
   const [avoid] = useState(readAsked);
   const checkList = useMemo(
-    () => (stageCheck ? stageCheckQuestions(stageCheck, { avoid, meanings }) : null),
-    [stageCheck, avoid, meanings],
+    () =>
+      stageCheck
+        ? stageCheckQuestions(wordsRoad.stages[stageCheck - 1]!, { avoid, meanings })
+        : null,
+    [stageCheck, avoid, meanings, wordsRoad],
   );
   const total = checkList?.length ?? PLACEMENT_TOTAL;
   const next = (list: PlacementAnswer[]) =>
@@ -323,7 +328,9 @@ export function CorePlacement({
       <div className={styles.plc} dir={ar ? "rtl" : "ltr"}>
         <div className={styles.lvlK}>{s.placeLevel}</div>
         <h2>{allDone ? s.placeAllDone : s.placeLevelOf(startAt, cefrOfStage(startAt))}</h2>
-        <p className={styles.note}>{s.placeKnown(passed, pctText(coverageAfterStage(passed)))}</p>
+        <p className={styles.note}>
+          {s.placeKnown(passed, pctText(coverageAfterStage(passed, SHORT_ROAD)))}
+        </p>
 
         <div className={styles.stg} dir="ltr" aria-label={s.placeStagesLabel}>
           {outcome.byStage.map((stage, index) => (

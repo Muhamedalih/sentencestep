@@ -1,6 +1,7 @@
 import { Children, isValidElement, useId, type CSSProperties, type ReactNode } from "react";
 
 import { useGermanRoad } from "@/components/core-1000/german-road-context";
+import { useWordsRoad } from "@/components/core-1000/use-words-road";
 import {
   stagePartScene,
   stagePartTones,
@@ -29,15 +30,16 @@ export function Emblem({
   const id = `badge${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   // On the German road a part is a topic: its own cover's drawing, which was made for a square and ends with the badge.
   const german = useGermanRoad();
+  const { order } = useWordsRoad();
   const cover = german?.road.stages[stage - 1]?.parts[part - 1]?.cover;
   const drawing = german && cover ? german.draw(cover.title, cover.level) : null;
-  const scene = drawing ? drawing.scene : stagePartScene(stage, part);
-  const tones = drawing ? drawing.tones : stagePartTones(stage, part);
+  const scene = drawing ? drawing.scene : stagePartScene(stage, part, order);
+  const tones = drawing ? drawing.tones : stagePartTones(stage, part, order);
   const vars = drawing
     ? (Object.fromEntries(
         Object.entries(drawing.tones).map(([tone, colour]) => [`--wc-${tone}`, colour]),
       ) as CSSProperties)
-    : stagePartVars(stage, part);
+    : stagePartVars(stage, part, order);
   const shapes = isValidElement<{ children?: ReactNode }>(scene)
     ? Children.toArray(scene.props.children)
     : [scene];

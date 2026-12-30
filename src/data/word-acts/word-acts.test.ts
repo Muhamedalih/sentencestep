@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { CORE_WORDS, parseCoreGroupId } from "@/lib/core-1000/model";
+import { CORE_WORDS, SHORT_ROAD } from "@/lib/core-1000/model";
 import { pictureChoices, saysItself } from "@/lib/word-acts/picture-choices";
 import type { LadderWord } from "@/lib/word-ladder/types";
 
@@ -21,10 +21,7 @@ test("every file of pictures is on the list, and every part on the list has its 
 
 for (const [topic, load] of Object.entries(PICTURE_PARTS)) {
   test(`${topic}: one whole picture for each of its words`, async () => {
-    const place = parseCoreGroupId(topic)!;
-    const words = CORE_WORDS.filter(
-      (one) => one.stage === place.stage && one.part === place.part,
-    ).map((one) => one.word);
+    const words = CORE_WORDS.filter((one) => one.groupId === topic).map((one) => one.word);
     const { PICS } = await load();
     assert.deepEqual(Object.keys(PICS).sort(), [...words].sort());
     const clash: string[] = [];
@@ -56,7 +53,7 @@ for (const [topic, load] of Object.entries(PICTURE_PARTS)) {
 }
 
 test("a question of pictures: four different ones, the answer among them, the same each time", async () => {
-  const words = CORE_WORDS.filter((one) => one.stage === 1 && one.part === 2 && one.set === 3).map(
+  const words = SHORT_ROAD.stages[0]!.parts[1]!.sets[2]!.words.map(
     (one) => ({ id: one.id, word: one.word, term: one.ar }) as LadderWord,
   );
   const { PICS } = await PICTURE_PARTS["core-01-2"]!();

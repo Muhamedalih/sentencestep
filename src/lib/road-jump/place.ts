@@ -1,8 +1,8 @@
 import {
-  CORE,
-  CORE_WORDS,
   knownInStage,
   LONG_ROAD,
+  roadFor,
+  STAGE_COUNT,
   type RoadBox,
   type WordsRoad,
 } from "@/lib/core-1000/model";
@@ -36,6 +36,8 @@ export interface PackedRoad {
   n?: 1;
   /** Worked out on the longer road. */
   g?: 1;
+  /** The stages kept where they were when the road was put in order, by home (kept-stages.ts). */
+  h?: number[];
 }
 
 export interface SavedRoad {
@@ -45,14 +47,16 @@ export interface SavedRoad {
   proven: readonly number[];
   noticed: boolean;
   long: boolean;
+  /** Stages kept where they were (kept-stages.ts), by home; null: not looked at yet. */
+  kept: readonly number[] | null;
 }
 
 const isStage = (value: unknown): value is number =>
-  typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= CORE.length;
+  typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= STAGE_COUNT;
 
 export function unpackRoad(value: unknown): SavedRoad | null {
   if (typeof value !== "object" || value === null) return null;
-  const { l, o, m, k, n, g } = value as Partial<PackedRoad>;
+  const { l, o, m, k, n, g, h } = value as Partial<PackedRoad>;
   if (l !== 0 && l !== 1 && l !== 2 && l !== 3) return null;
   return {
     level: l,
@@ -61,10 +65,12 @@ export function unpackRoad(value: unknown): SavedRoad | null {
     proven: Array.isArray(k) ? k.filter(isStage) : [],
     noticed: n === 1,
     long: g === 1,
+    kept: Array.isArray(h) ? h.filter(isStage) : null,
   };
 }
 
-export function packRoad({ level, before, message, proven, noticed, long }: SavedRoad): PackedRoad {
+export function packRoad(road: SavedRoad): PackedRoad {
+  const { level, before, message, proven, noticed, long, kept } = road;
   return {
     l: level,
     ...(before !== null ? { o: before } : {}),
@@ -72,8 +78,12 @@ export function packRoad({ level, before, message, proven, noticed, long }: Save
     ...(proven.length > 0 ? { k: [...proven] } : {}),
     ...(noticed ? { n: 1 as const } : {}),
     ...(long ? { g: 1 as const } : {}),
+    ...(kept ? { h: [...kept] } : {}),
   };
 }
+
+/** Every stage written, in this learner's order: what they did may lie past the end of the road open to them. */
+const wholeRoad = (road: WordsRoad): WordsRoad => roadFor({ wordsLongRoad: true }, road.order.kept);
 
 /** Stages behind the first one of a level. */
 export const stagesBefore = (level: number, road: WordsRoad): number =>
@@ -102,7 +112,7 @@ export interface PlaceFacts {
   proven: readonly number[];
   /** What was worked out before, if anything. */
   saved: SavedRoad | null;
-  /** The road that is open to them. */
+  /** The road that is open to them, with the stages they keep where they were. */
   road: WordsRoad;
 }
 
@@ -130,6 +140,7 @@ export function placeOf(facts: PlaceFacts): Place {
     proven: saved?.proven ?? [],
     noticed: saved?.noticed ?? false,
     long: road.long,
+    kept: road.order.kept,
   };
 
   if (saved) {
@@ -164,6 +175,7 @@ export function placeOf(facts: PlaceFacts): Place {
           proven: proven.filter((n) => n > back + 1 && n <= passed).sort((a, b) => a - b),
           noticed: false,
           long: road.long,
+          kept: road.order.kept,
         },
       };
     return { passed, road: same };
@@ -174,12 +186,11 @@ export function placeOf(facts: PlaceFacts): Place {
   return { passed, road: same };
 }
 
-/** Core words studied, by stage, with none counted by a test. */
-export function studiedByStage(completed: ReadonlySet<string>): number[] {
-  const counts = CORE.map(() => 0);
-  for (const word of CORE_WORDS)
-    if (completed.has(word.id)) counts[word.stage - 1] = counts[word.stage - 1]! + 1;
-  return counts;
+/** Core words studied, by stage, with none counted by a test: of the whole long road, whatever is open. */
+export function studiedByStage(completed: ReadonlySet<string>, road: WordsRoad): number[] {
+  return wholeRoad(road).stages.map(
+    (stage) => stage.words.filter((word) => completed.has(word.id)).length,
+  );
 }
 
 /** The answers of one check: ten words of a stage. */
@@ -188,17 +199,16 @@ export const CHECK_PASS: Readonly<Record<"stage-check" | "jump", number>> = {
   "stage-check": 8,
   jump: 9,
 };
-const STAGE_OF_WORD: ReadonlyMap<string, number> = new Map(
-  CORE_WORDS.map((word) => [word.id, word.stage]),
-);
 
 /** The stages passed in a quick check or in the ten-word jump: the last ten answers of each decide. */
 export function provenStages(
   answers: readonly { word_id: string; ok: boolean; source: string }[],
+  road: WordsRoad,
 ): number[] {
+  const stageOf = new Map(wholeRoad(road).words.map((word) => [word.id, word.stage]));
   const by = new Map<string, boolean[]>();
   for (const { word_id, ok, source } of answers) {
-    const stage = STAGE_OF_WORD.get(word_id);
+    const stage = stageOf.get(word_id);
     if (stage === undefined || (source !== "stage-check" && source !== "jump")) continue;
     const key = `${source}:${stage}`;
     by.set(key, [...(by.get(key) ?? []), ok]);
@@ -253,9 +263,11 @@ export function finishedStage(
   stage: number,
   known: ReadonlySet<string>,
   completed: ReadonlySet<string>,
+  road: WordsRoad,
 ): boolean {
-  const one = CORE[stage - 1]!;
+  const one = wholeRoad(road).stages[stage - 1];
   return (
+    one !== undefined &&
     knownInStage(one, known) === one.words.length &&
     one.words.some((word) => completed.has(word.id))
   );

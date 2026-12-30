@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import type { Pic } from "@/data/word-acts/kit";
 import { PICTURE_PARTS } from "@/data/word-acts";
-import { CORE_WORDS, coreGroupId } from "@/lib/core-1000/model";
+import { CORE_WORDS } from "@/lib/core-1000/model";
 
 /** Where a word's picture is: its own id or its twin's in a topic (the same word in the same sense). */
 let places: Map<string, { part: string; word: string }> | null = null;
@@ -12,7 +12,7 @@ function placeOf(id: string) {
   places ??= new Map(
     CORE_WORDS.flatMap((entry) =>
       [entry.id, ...entry.twins].map(
-        (one) => [one, { part: coreGroupId(entry.stage, entry.part), word: entry.word }] as const,
+        (one) => [one, { part: entry.groupId, word: entry.word }] as const,
       ),
     ),
   );

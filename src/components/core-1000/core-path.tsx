@@ -15,9 +15,7 @@ import levelStyles from "@/components/road-jump/levels.module.css";
 import { useRoadJumps } from "@/components/road-jump/use-road-jumps";
 import { stagePartTones } from "@/components/words/word-cover-scenes-stages";
 import {
-  CORE,
   CORE_WORDS,
-  coreStage,
   coverageAfterStage,
   coverageOf,
   currentStage,
@@ -99,6 +97,7 @@ function Road({
 }) {
   const { locale } = useLocale();
   const s = useCoreStrings();
+  const { order } = useWordsRoad();
   const ar = locale === "ar";
   const nowRef = useRef<HTMLButtonElement>(null);
 
@@ -109,7 +108,7 @@ function Road({
     return { x: SWAY[index % SWAY.length]!, y };
   });
   const height = (places.at(-1)?.y ?? 0) + (cup ? 220 : 110);
-  const tone = stagePartTones(stage.n, 1).main;
+  const tone = stagePartTones(stage.n, 1, order).main;
   const nowAt = views.findIndex((view) => view.state === "now");
   const litTo =
     nowAt === -1 ? (views.every((v) => v.state !== "locked") ? views.length - 1 : 0) : nowAt;
@@ -316,7 +315,7 @@ export function CorePath({
         ? (mine?.n ?? last)
         : firstOfBox(pickedBox, wordsRoad)
       : (asked ?? mine?.n ?? last);
-  const stage = coreStage(shownN) ?? CORE[0]!;
+  const stage = wordsRoad.stages[shownN - 1] ?? wordsRoad.stages[0]!;
   const locked = !stage.free && !canPremium;
   const { free, start: startFree } = useFreeStart({
     isPremiumUser: canPremium,
@@ -411,8 +410,8 @@ export function CorePath({
       : ("skip" as const);
 
   const coverage = coverageOf(known);
-  const from = coverageAfterStage(stage.n - 1);
-  const to = coverageAfterStage(stage.n);
+  const from = coverageAfterStage(stage.n - 1, wordsRoad);
+  const to = coverageAfterStage(stage.n, wordsRoad);
   const road = (
     <>
       <div className={styles.sbanner} dir={dir}>
@@ -453,7 +452,7 @@ export function CorePath({
   // (the learner's own at first): side by side on a laptop.
   const mineN = mine?.n ?? last + 1;
   const box = pickedBox ?? boxOfStage(stage.n, wordsRoad);
-  const stagesOf = (one: RoadBox) => wordsRoad.boxes[one]!.map((n) => CORE[n - 1]!);
+  const stagesOf = (one: RoadBox) => wordsRoad.boxes[one]!.map((n) => wordsRoad.stages[n - 1]!);
   const boxStages = stagesOf(box);
   const levels = testOpen && (
     <div aria-busy={!isLoaded}>
@@ -609,7 +608,7 @@ export function CorePath({
                     {!one.free && !canPremium ? ` · ${s.premium}` : ""}
                   </small>
                 </span>
-                <span className={styles.pc}>{pctText(coverageAfterStage(one.n))}</span>
+                <span className={styles.pc}>{pctText(coverageAfterStage(one.n, wordsRoad))}</span>
               </Link>
             );
           })}

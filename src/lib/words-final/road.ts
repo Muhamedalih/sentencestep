@@ -1,6 +1,6 @@
 import type { CoreStage } from "@/lib/core-1000/model";
 import type { RoadPlace } from "@/lib/core-1000/one-road";
-import { checkAfter, checkKey, type CheckResult, type RoadCheck } from "@/lib/words-final/places";
+import { checkAfter, type CheckResult, type RoadCheck } from "@/lib/words-final/places";
 import type { FinalDay } from "@/lib/words-final/types";
 
 /**
@@ -23,6 +23,8 @@ export interface PartCheck {
   of: number;
   /** The learner chose «later»: it is not offered again by itself. */
   later: boolean;
+  /** It is not open yet, and an admin may try it all the same (trial.ts). */
+  trial: boolean;
 }
 
 /** A part the learner jumped over asks something only when enough of the words before it were really learned. */
@@ -45,7 +47,7 @@ export function partCheck({
   const check = checkAfter(stage, part);
   const last = places.at(-1);
   if (!check || !last) return null;
-  const key = checkKey(check);
+  const { key } = check;
   const result = day?.checks[key] ?? null;
   const asks = day?.asks[key] ?? 0;
   const reached = places.every((place) => place.fresh.length === 0);
@@ -71,6 +73,7 @@ export function partCheck({
     kept: day?.stages[stage.n] ?? 0,
     of: stage.words.length,
     later: later.has(key),
+    trial: day?.trial === true && state !== "ready" && state !== "done",
   };
 }
 

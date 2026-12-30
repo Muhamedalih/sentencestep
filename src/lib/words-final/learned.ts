@@ -1,4 +1,4 @@
-import { CORE_WORDS, coreGroupId } from "@/lib/core-1000/model";
+import { CORE_WORDS } from "@/lib/core-1000/model";
 import { followRow, type ReviewRow } from "@/lib/word-bank/fsrs";
 
 /**
@@ -15,7 +15,7 @@ export interface LearnedWord {
 
 const CORE = new Map(
   CORE_WORDS.flatMap((word) => {
-    const own = { word: word.word.toLowerCase(), topic: coreGroupId(word.stage, word.part) };
+    const own = { word: word.word.toLowerCase(), topic: word.groupId };
     return [
       [word.id, own] as const,
       ...word.twins.map((id) => [id, { word: own.word, topic: topicOf(id, own.word) }] as const),

@@ -17,7 +17,7 @@ import { setAfter } from "@/lib/core-1000/next-set";
 import type { LadderWord } from "@/lib/word-ladder/types";
 import { kindOf, type SquareState } from "@/lib/words-final/facts";
 import { putLater } from "@/lib/words-final/later";
-import { checkKey, resultId, type RoadCheck } from "@/lib/words-final/places";
+import { resultId, type RoadCheck } from "@/lib/words-final/places";
 import { stageExamCards, stopCards } from "@/lib/words-final/queue";
 import { SAVED_DAYS, readSavedExam, saveExam, type SavedExam } from "@/lib/words-final/saved-exam";
 import { remembered, stays, type How } from "@/lib/words-final/memory";
@@ -39,6 +39,8 @@ import {
 import { OUTCOME_OF, useBankReport, useDayStreak } from "./use-end";
 
 const NO_WORDS: LadderWord[] = [];
+/** In an admin's trial nothing is kept. */
+const NOTHING = () => undefined;
 /** A stop's words on its last page: the ones that came back first. */
 const ORDER: readonly StopMark[] = ["whole", "part", "soon"];
 
@@ -66,7 +68,7 @@ export function FinalCheck({
   const { locale } = useLocale();
   useEffect(() => {
     if (stage === null) return;
-    const one = readSavedExam(userId, stage);
+    const one = data.trial ? null : readSavedExam(userId, stage);
     const fits = one && one.locale === locale && daysBetween(one.on, todayISO) <= SAVED_DAYS;
     setSaved(fits ? one : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the page opens
@@ -90,7 +92,7 @@ function CheckRun({
   const t = useFinalStrings();
   const router = useRouter();
   const road = useWordsRoad();
-  const { check } = data;
+  const { check, trial = false } = data;
   const exam = check?.kind === "exam";
   const [items] = useState<OldItem[]>(() => {
     if (!saved) return data.items;
@@ -99,8 +101,10 @@ function CheckRun({
   });
   const squares = saved?.squares ?? data.squares;
   const kept = saved?.kept ?? data.kept;
-  const { put, flush } = useAttemptLog("review");
-  const report = useBankReport({ on: true, group: null, todayISO });
+  const log = useAttemptLog("review");
+  const put = trial ? NOTHING : log.put;
+  const { flush } = log;
+  const report = useBankReport({ on: !trial, group: null, todayISO });
 
   const [state0] = useState<RunState>(() => {
     return {
@@ -122,16 +126,16 @@ function CheckRun({
   });
   const start = useCallback(() => state0, [state0]);
   const [ended, setEnded] = useState(false);
-  const streak = useDayStreak(ended);
+  const streak = useDayStreak(ended && !trial);
   const written = useRef(false);
 
-  const nextHref = useNextLesson(check);
+  const nextHref = useNextLesson(trial ? null : check);
   const leave = (href = DESK_HREF) => {
     flush();
     router.push(href);
   };
   const putOff = () => {
-    if (check) putLater(userId, checkKey(check));
+    if (check && !trial) putLater(userId, check.key);
     leave();
   };
 
@@ -157,7 +161,7 @@ function CheckRun({
       flush();
       setEnded(true);
     }
-    if (check?.kind !== "exam" || !squares) return;
+    if (check?.kind !== "exam" || !squares || trial) return;
     // Going on starts at the word after the last one answered.
     const pos = state.queue.findIndex(
       (card, at) =>
@@ -193,7 +197,7 @@ function CheckRun({
           above={saved ? undefined : t.stageDone(lessons, words?.words.length ?? 0)}
           title={t.stageTitle(check.stage)}
           lines={[saved ? t.stageGoOn(left) : t.stageLine(items.length)]}
-          fine={t.stagePause}
+          fine={trial ? `${t.trialNote}.` : t.stagePause}
           start={saved ? t.resume : t.start}
           onStart={() => (saved ? run.goTo(saved.pos) : run.next())}
           later={later}
@@ -206,6 +210,7 @@ function CheckRun({
         above={check?.kind === "stop" ? t.partDone(check.part) : undefined}
         title={t.stopTitle}
         lines={[t.stopLine(items.length)]}
+        fine={trial ? `${t.trialNote}.` : undefined}
         start={t.start}
         onStart={run.next}
         later={later}
@@ -234,7 +239,7 @@ function CheckRun({
         <ResultPage
           eye={t.stageEnd(check.stage)}
           title={title}
-          note={t.stageEndNote(squares.length)}
+          note={trial ? t.trialNote : t.stageEndNote(squares.length)}
           main={t.goOnRoad}
           onMain={() => leave()}
         >
@@ -247,14 +252,16 @@ function CheckRun({
     const inOrder = ORDER.flatMap((mark) =>
       items.flatMap(({ word }) => (marks.get(word.id) === mark ? [word] : [])),
     );
-    const plus = items.filter(
-      ({ word, age, kept: before }) => !before && stays(howOf(run, word.id) ?? "miss", age),
-    ).length;
+    const plus = trial
+      ? 0
+      : items.filter(
+          ({ word, age, kept: before }) => !before && stays(howOf(run, word.id) ?? "miss", age),
+        ).length;
     return (
       <ResultPage
         eye={check ? t.stopTitle : t.extraTitle}
         title={title}
-        note={t.stopEnd(back)}
+        note={trial ? t.trialNote : t.stopEnd(back)}
         main={onward.label}
         onMain={onward.go}
       >

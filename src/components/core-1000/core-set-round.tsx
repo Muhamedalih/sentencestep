@@ -22,7 +22,7 @@ import { useWordProgress } from "@/hooks/use-word-progress";
 import { isSetFree, knownCoreWords, setHref, stageHref, stageSets } from "@/lib/core-1000/model";
 import { setAfter } from "@/lib/core-1000/next-set";
 import type { LadderWord } from "@/lib/word-ladder/types";
-import { checkAfter, checkKey } from "@/lib/words-final/places";
+import { checkAfter } from "@/lib/words-final/places";
 import type { LessonReview } from "@/lib/words-final/types";
 
 import { useCoreStrings } from "./use-road-strings";
@@ -212,9 +212,7 @@ export function CoreSetRound({
     const place = oldWords && !repeat.current ? checkAfter(stage, part) : null;
     const before = place?.kind === "exam" ? stage.words : inPart;
     const opened =
-      place &&
-      !(checkKey(place) in oldWords!.checks) &&
-      before.every((word) => knownAfter.has(word.id));
+      place && !(place.key in oldWords!.checks) && before.every((word) => knownAfter.has(word.id));
     return (
       <FinalLesson
         words={roundWords}

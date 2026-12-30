@@ -415,7 +415,7 @@ export function PhoneWordsRoad({
                         ? s.done
                         : wordsRoad.german
                           ? s.later(stage.stage.words.length)
-                          : s.understandAfter(Math.round(coverageAfterStage(n)))
+                          : s.understandAfter(Math.round(coverageAfterStage(n, wordsRoad)))
                 }
                 action={
                   wordsRoad.german

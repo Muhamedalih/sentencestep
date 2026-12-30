@@ -28,6 +28,7 @@ import type { RoadPlace, RoadStop } from "@/lib/core-1000/one-road";
 import { wordsPathStrings } from "@/lib/home-maps/path-strings";
 import type { WordGroupSummary } from "@/types/word-lists";
 
+import { useWordsRoad } from "./use-words-road";
 import styles from "./words-road.module.css";
 
 export interface PartStop extends RoadStop {
@@ -101,6 +102,7 @@ export function RoadPart({
   const { locale } = useLocale();
   const s = wordsPathStrings(locale);
   const r = useRoadStrings();
+  const { order } = useWordsRoad();
   const ar = locale === "ar";
   const dir = ar ? "rtl" : "ltr";
 
@@ -138,7 +140,7 @@ export function RoadPart({
         ? s.partOfTopic(now.set.n, places.length)
         : r.partCount(places.length);
   const name = ar ? part.titleAr : part.title;
-  const tones = stagePartTones(part.stage, part.n);
+  const tones = stagePartTones(part.stage, part.n, order);
 
   return (
     <section
@@ -163,7 +165,7 @@ export function RoadPart({
           <span className={path.chip}>{r.freeWords}</span>
         ) : null}
         <span className={path.cover}>
-          <StagePartArt stage={part.stage} part={part.n} />
+          <StagePartArt stage={part.stage} part={part.n} order={order} />
         </span>
         <div className={path.unitText}>
           <b className={styles.partTitle} dir="ltr">
@@ -345,7 +347,7 @@ export function RoadPart({
                 ) : state === "now" ? (
                   <>
                     <span className={path.face}>
-                      <StagePartArt stage={part.stage} part={part.n} />
+                      <StagePartArt stage={part.stage} part={part.n} order={order} />
                     </span>
                     <span className={path.badge}>
                       {place.locked ? <MapIcon name="lock" size={14} /> : set.n}

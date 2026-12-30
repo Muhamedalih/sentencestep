@@ -16,7 +16,8 @@ import { languageOfContentId } from "@/lib/learn-language";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { getWordsAccess, isFreeStartSet } from "@/lib/core-1000/free-start";
-import { coreStage, isCoreGroupId, parseCoreGroupId } from "@/lib/core-1000/model";
+import { isCoreGroupId, placeOfGroup } from "@/lib/core-1000/model";
+import { getWordsRoad } from "@/lib/core-1000/road-server";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { buildLadderWords } from "@/lib/word-ladder/build";
 import { loadSpellingChecks } from "@/lib/word-ladder/load";
@@ -114,7 +115,8 @@ export default async function WordGroupPracticePage({
     !wordsAccess.premium &&
     (await isFreeStartSet(wordsAccess, groupId, Number(rawSet)))
   ) {
-    const set = coreStage(parseCoreGroupId(groupId)!.stage)!.parts[0]!.sets[0]!;
+    const road = await getWordsRoad();
+    const set = road.stages[placeOfGroup(groupId, road)!.stage - 1]!.parts[0]!.sets[0]!;
     group = await getFreeSetGroup(
       groupId,
       set.words.map((word) => word.id),
@@ -199,11 +201,13 @@ export default async function WordGroupPracticePage({
       );
     }
     // A part of «الأساس» (permission core1000) is played one set of five at a time, from its road.
-    const core = parseCoreGroupId(group.id);
+    const wordsRoad = await getWordsRoad();
+    const core = placeOfGroup(group.id, wordsRoad);
     if (core && features.rollouts.core1000) {
       const coreSet = /^[1-5]$/.test(rawSet ?? "") ? Number(rawSet) : 1;
       // The old words the lesson starts with (permission wordsFinal). A lesson opens without them too.
-      const setWords = coreStage(core.stage)?.parts[core.part - 1]?.sets[coreSet - 1]?.words ?? [];
+      const setWords =
+        wordsRoad.stages[core.stage - 1]?.parts[core.part - 1]?.sets[coreSet - 1]?.words ?? [];
       const finalReview =
         features.rollouts.wordsFinal && user && !freeStart
           ? await loadLessonReview({

@@ -6,6 +6,7 @@ import { getGatePay } from "@/lib/billing/gate-pay";
 import { getGateProgress } from "@/lib/billing/gate-progress";
 import { getLockOffer } from "@/lib/billing/lock-offer";
 import { withStagePlace } from "@/lib/core-1000/model";
+import { getWordsRoad } from "@/lib/core-1000/road-server";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { getGateFigures } from "@/lib/stats/gate-figures";
 import type { WordGroup } from "@/types/word-lists";
@@ -36,20 +37,21 @@ export async function WordGroupLockScreen({
       />
     );
   }
-  const [fromPrice, figures, pay, progress, lean] = await Promise.all([
+  const [fromPrice, figures, pay, progress, lean, road] = await Promise.all([
     getFromMonthlyPrice(),
     getGateFigures(locale),
     getGatePay(),
     getGateProgress(),
     getGateLean(locale),
+    getWordsRoad(),
   ]);
   return (
     <WordGroupLocked
       returnPath={returnPath}
       title={group.title}
       supportTitle={group.supportTitle}
-      description={withStagePlace(group.id, group.description)}
-      supportDescription={withStagePlace(group.id, group.supportDescription)}
+      description={withStagePlace(group.id, group.description, road)}
+      supportDescription={withStagePlace(group.id, group.supportDescription, road)}
       fromPrice={fromPrice}
       pay={pay}
       progress={progress}

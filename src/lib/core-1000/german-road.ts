@@ -6,6 +6,7 @@ import {
   type RoadBox,
   type WordsRoad,
 } from "@/lib/core-1000/model";
+import { orderFor } from "@/lib/core-1000/road-order";
 
 /**
  * The words road of a learner of German (permission germanSame): the same road, rounds and guide as the
@@ -53,6 +54,7 @@ export function buildGermanRoad(topics: readonly GermanTopic[]): WordsRoad | nul
     last: stages.length,
     levels: LEVELS.filter((level) => boxes[level]),
     boxes,
+    order: orderFor(),
   };
 }
 
@@ -75,6 +77,8 @@ function stageOf(n: number, topics: readonly GermanTopic[]): CoreStage {
           ar: word.meaning,
           count: 0,
           twins: [],
+          home: n,
+          groupId: topic.id,
           stage: n,
           part: at + 1,
           set,
@@ -95,6 +99,7 @@ function stageOf(n: number, topics: readonly GermanTopic[]): CoreStage {
   const [first, second] = topics;
   return {
     n,
+    home: n,
     title: second ? `${first!.title} & ${second.title}` : first!.title,
     titleAr: second ? `${first!.titleAr} و${second.titleAr}` : first!.titleAr,
     // A German stage is never free as a whole: one topic of each level is (CorePart.free).

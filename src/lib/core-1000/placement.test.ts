@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import { CONFUSABLE, confusableWith } from "./confusable";
 import { MANY_MEANINGS, hasManyMeanings } from "./many-meanings";
-import { CORE } from "./model";
+import { LONG_ROAD, SHORT_ROAD } from "./model";
 import { stageWords } from "./next-meanings";
 import {
   PLACEMENT_START,
@@ -15,7 +15,8 @@ import {
   stageCheckQuestions,
   type PlacementAnswer,
 } from "./placement";
-import { placeOfStage } from "./road-order";
+
+const CORE = LONG_ROAD.stages;
 
 /** Runs the check for a learner who knows every word up to stage `knows`; `slip`: the question missed anyway. */
 function run(knows: number, slip = -1, avoid?: ReadonlySet<string>): PlacementAnswer[] {
@@ -63,7 +64,7 @@ test("wrong meanings picked lower the trust in the right ones", () => {
 
 test("every word asked is a real one with one plain meaning, its meaning among three choices", () => {
   for (const [stage, line] of Object.entries(MANY_MEANINGS)) {
-    const words = CORE[placeOfStage(Number(stage)) - 1]!.words;
+    const words = CORE.find(({ home }) => home === Number(stage))!.words;
     for (const word of line.split(" "))
       assert.ok(
         words.some((one) => one.word === word),
@@ -77,7 +78,7 @@ test("every word asked is a real one with one plain meaning, its meaning among t
       assert.equal(new Set(question.choices).size, 3);
       assert.ok(question.choices.includes(question.meaning));
     }
-  for (let stage = 1; stage <= 10; stage += 1)
+  for (const stage of SHORT_ROAD.stages)
     for (const one of stageCheckQuestions(stage)) assert.ok(!hasManyMeanings(one.word.word));
 });
 
@@ -97,7 +98,7 @@ test("the choices and the right meaning come in the learner's language, never tw
   const question = nextQuestion([], { meanings })!;
   assert.equal(question.meaning, meanings[question.word.id]);
   assert.ok(question.choices.includes(question.meaning));
-  for (let stage = 1; stage <= 10; stage += 1)
+  for (const stage of SHORT_ROAD.stages)
     for (const one of stageCheckQuestions(stage, { meanings })) {
       assert.equal(new Set(one.choices).size, 3);
       assert.ok(one.choices.every((choice) => choice.startsWith("m")));
@@ -106,15 +107,16 @@ test("the choices and the right meaning come in the learner's language, never tw
 });
 
 test("a stage's quick check taken again has other words", () => {
-  const first = new Set(stageCheckQuestions(4).map((one) => one.word.id));
-  assert.ok(stageCheckQuestions(4, { avoid: first }).every((one) => !first.has(one.word.id)));
+  const four = CORE[3]!;
+  const first = new Set(stageCheckQuestions(four).map((one) => one.word.id));
+  assert.ok(stageCheckQuestions(four, { avoid: first }).every((one) => !first.has(one.word.id)));
 });
 
 test("wrong meanings are the same kind of word; a stage check has 10 words", () => {
   assert.equal(meaningKind("يستبدل"), "verb");
   assert.equal(meaningKind("فعلاً"), "adverb");
   assert.equal(meaningKind("مؤلّف"), "name");
-  const questions = stageCheckQuestions(9);
+  const questions = stageCheckQuestions(CORE[8]!);
   assert.equal(questions.length, 10);
   for (const one of questions) {
     assert.ok(one.choices.includes(one.word.ar));
@@ -125,16 +127,18 @@ test("wrong meanings are the same kind of word; a stage check has 10 words", () 
 
 test("a meaning that could pass for the right one is never offered as a wrong one", () => {
   for (const [stage, lines] of Object.entries(CONFUSABLE)) {
-    const words = new Set(CORE[placeOfStage(Number(stage)) - 1]!.words.map((word) => word.word));
+    const words = new Set(
+      CORE.find(({ home }) => home === Number(stage))!.words.map((word) => word.word),
+    );
     for (const word of lines.join(" ").split(" ")) assert.ok(words.has(word), `${stage}: ${word}`);
   }
-  CORE.forEach((one, index) => {
-    const words = stageWords(one.n);
+  CORE.forEach((one) => {
+    const words = stageWords(one);
     for (const word of words) {
-      const close = confusableWith(word.word, index + 1);
+      const close = confusableWith(word);
       const bad = words.filter((other) => other !== word && close.has(other.word));
       for (const seed of [word.id, `c:${word.id}`]) {
-        const choices = meaningsFor(word, index + 1, seed, null, words);
+        const choices = meaningsFor(word, words, seed);
         assert.equal(choices.length, 3);
         for (const other of bad)
           assert.ok(!choices.includes(other.ar), `${word.word}: ${other.ar}`);

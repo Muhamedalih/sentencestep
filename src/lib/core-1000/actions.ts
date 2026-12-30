@@ -1,7 +1,7 @@
 "use server";
 
 import { giveFreeStart } from "@/lib/core-1000/free-start";
-import { CORE } from "@/lib/core-1000/model";
+import { STAGE_COUNT } from "@/lib/core-1000/model";
 import { packTest, unpackTest, type SavedTest } from "@/lib/level-test/saved";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -13,7 +13,7 @@ import { createClient } from "@/lib/supabase/server";
  * `test`: the level test it came from (permission levelTest), kept beside it.
  */
 export async function saveCoreLevelAction(passed: number, test?: SavedTest): Promise<boolean> {
-  if (!Number.isInteger(passed) || passed < 0 || passed > CORE.length) return false;
+  if (!Number.isInteger(passed) || passed < 0 || passed > STAGE_COUNT) return false;
   const user = await getCurrentUser();
   if (!user) return false;
   // Read back through the same check as a saved one: nothing malformed reaches the account.

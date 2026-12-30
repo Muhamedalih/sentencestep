@@ -1,5 +1,6 @@
 import { SAME_SENSE } from "@/data/word-lists/same-sense";
 import { confusableWith } from "@/lib/core-1000/confusable";
+import type { CoreWord, WordsRoad } from "@/lib/core-1000/model";
 import { stageWords } from "@/lib/core-1000/next-meanings";
 import type { OldWord } from "@/lib/words-final/pick";
 import { hashSeed, seededShuffle } from "@/lib/word-ladder/random";
@@ -21,10 +22,10 @@ for (const line of SAME_SENSE) {
 }
 
 /** Words a learner may write for this one while they know what it means. */
-export function sameSense(word: string, stage: number | null): string[] {
+export function sameSense(word: string, core: CoreWord | null): string[] {
   const all = new Set([
     ...(closeTo.get(word) ?? []),
-    ...(stage === null ? [] : confusableWith(word, stage)),
+    ...(core === null ? [] : confusableWith({ word, home: core.home })),
   ]);
   all.delete(word);
   return [...all];
@@ -50,21 +51,24 @@ function kindOf(word: string, arabic: string): string {
  * it in meaning, and none is asked in the same stop, or its spelling would be given away. Null when there
  * are not enough.
  */
-export function choicesFor(one: OldWord, asked: ReadonlySet<string>): string[] | null {
+export function choicesFor(
+  one: OldWord,
+  asked: ReadonlySet<string>,
+  road: WordsRoad,
+): string[] | null {
   if (!one.road) return null;
-  const { stage, part } = one.road;
-  const words = [...stageWords(stage), ...(stage > 1 ? stageWords(stage - 1) : [])].map(
-    ({ word, ar, stage: at, part: in_ }) => ({
-      word: word.toLowerCase(),
-      label: word,
-      ar,
-      at,
-      in: in_,
-    }),
-  );
+  const { stage, part, core } = one.road;
+  const near = [road.stages[stage - 1]!, ...road.stages.slice(Math.max(0, stage - 2), stage - 1)];
+  const words = near.flatMap(stageWords).map(({ word, ar, stage: at, part: in_ }) => ({
+    word: word.toLowerCase(),
+    label: word,
+    ar,
+    at,
+    in: in_,
+  }));
   const self = words.find(({ word }) => word === one.word);
   if (!self) return null;
-  const close = new Set(sameSense(one.word, stage));
+  const close = new Set(sameSense(one.word, core));
   const kind = kindOf(one.word, self.ar);
   const cost = (other: (typeof words)[number]) =>
     (kindOf(other.word, other.ar) === kind ? 0 : 8) +

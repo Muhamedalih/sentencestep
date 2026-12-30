@@ -1,4 +1,4 @@
-import { homeStage } from "@/lib/core-1000/road-order";
+import type { WrittenWord } from "@/lib/core-1000/model";
 
 /**
  * Words of a stage whose meanings could each pass for the other's ("state" is ولاية, and حالة too, the
@@ -1009,10 +1009,13 @@ const groups = new Map(
   ]),
 );
 
-/** The words of a stage never offered as a wrong meaning of `word` (itself included when it has any). `stage`: its place. */
-export function confusableWith(word: string, stage: number): ReadonlySet<string> {
+/** The words of its stage never offered as a wrong meaning of this word (itself included when it has any). */
+export function confusableWith({
+  word,
+  home,
+}: Pick<WrittenWord, "word" | "home">): ReadonlySet<string> {
   const out = new Set<string>();
-  for (const group of groups.get(homeStage(stage)) ?? [])
+  for (const group of groups.get(home) ?? [])
     if (group.has(word)) for (const one of group) out.add(one);
   return out;
 }

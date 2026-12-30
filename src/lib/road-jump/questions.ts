@@ -1,12 +1,12 @@
 import { CORE_ALL_STAGES } from "@/data/word-lists/core-next";
 import { confusableWith } from "@/lib/core-1000/confusable";
 import { hasManyMeanings } from "@/lib/core-1000/many-meanings";
-import { type CoreWord } from "@/lib/core-1000/model";
+import type { CoreStage, CoreWord, WordsRoad } from "@/lib/core-1000/model";
 import { stageWords } from "@/lib/core-1000/next-meanings";
 import { meaningKind, meaningsFor } from "@/lib/core-1000/placement";
 import { seededShuffle } from "@/lib/word-ladder/random";
 
-import { bankAt } from "./bank";
+import { bankOf } from "./bank";
 import { kindsOf, type JumpKind } from "./plan";
 import type { JumpQuestion, JumpSize, MatchPair } from "./types";
 
@@ -55,7 +55,7 @@ const SENTENCES: ReadonlyMap<string, string> = new Map(
 );
 
 /** Words of a stage a question may be about, with their Arabic. */
-export function askable(stage: number): CoreWord[] {
+export function askable(stage: CoreStage): CoreWord[] {
   return stageWords(stage).filter((one) => !hasManyMeanings(one.word));
 }
 
@@ -76,14 +76,14 @@ export const canHear = (word: CoreWord): boolean => !HOMOPHONES.has(word.word.to
 
 /** Two of these could each pass for the other in one question. */
 export function tooClose(a: CoreWord, b: CoreWord): boolean {
-  return a.ar === b.ar || confusableWith(a.word, a.stage).has(b.word);
+  return a.ar === b.ar || confusableWith(a).has(b.word);
 }
 
 /** Three words, the right one and two of the same kind of word from its stage. */
-export function wordsFor(word: CoreWord, seed: string): string[] {
+export function wordsFor(word: CoreWord, stage: CoreStage, seed: string): string[] {
   const pool = seededShuffle(
     // A word with a second meaning might be right for this one too.
-    askable(word.stage).filter((other) => other.id !== word.id && !tooClose(word, other)),
+    askable(stage).filter((other) => other.id !== word.id && !tooClose(word, other)),
     `jump:words:${seed}`,
   );
   const kind = meaningKind(word.ar);
@@ -130,7 +130,7 @@ export function stageOfQuestion(at: number, { from, to, size }: JumpRequest): nu
   return from + Math.floor((at * (to - from + 1)) / size);
 }
 
-export function makeJump(request: JumpRequest): JumpSet {
+export function makeJump(request: JumpRequest, road: WordsRoad): JumpSet {
   const { seed, avoid, size, speech } = request;
   // Within one jump nothing comes twice: neither a word nor a sentence.
   const used = new Set<string>();
@@ -146,13 +146,14 @@ export function makeJump(request: JumpRequest): JumpSet {
 
   const make = (kind: JumpKind, stage: number, tag: string): JumpQuestion => {
     const mix = `${seed}:${tag}`;
-    const bank = bankAt(stage);
+    const own = road.stages[stage - 1]!;
+    const bank = bankOf(own);
     if (kind === "match") {
       const pairs: MatchPair[] = [];
       const taken: CoreWord[] = [];
       while (pairs.length < 4) {
         const word = next(
-          askable(stage).filter((one) => !taken.some((other) => tooClose(one, other))),
+          askable(own).filter((one) => !taken.some((other) => tooClose(one, other))),
           `${tag}:${pairs.length}`,
         );
         taken.push(word);
@@ -208,7 +209,7 @@ export function makeJump(request: JumpRequest): JumpSet {
         tiles = seededShuffle(tiles, `${mix}:${turn}`);
       return { kind, id, stage, en, ar, tiles, orders };
     }
-    const words = askable(stage).filter((one) =>
+    const words = askable(own).filter((one) =>
       kind === "gap" ? canGap(one) : kind === "listen" ? canHear(one) : true,
     );
     const word = next(words, tag);
@@ -221,12 +222,12 @@ export function makeJump(request: JumpRequest): JumpSet {
       return { kind, ...base, word: shown, before, after };
     }
     if (kind === "translate")
-      return { kind, ...base, right: word.word, choices: wordsFor(word, mix) };
+      return { kind, ...base, right: word.word, choices: wordsFor(word, own, mix) };
     return {
       kind,
       ...base,
       right: word.ar,
-      choices: meaningsFor(word, stage, mix, null, stageWords(stage)),
+      choices: meaningsFor(word, stageWords(own), mix),
     };
   };
 

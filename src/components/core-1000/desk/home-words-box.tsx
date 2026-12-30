@@ -13,7 +13,7 @@ import { useAccountCoreFree } from "@/components/providers/auth-user-provider";
 import { loadHomeWordsAction } from "@/lib/core-1000/desk-actions";
 import type { HomeQuestion, HomeWords } from "@/lib/core-1000/desk-day";
 import { type DeskStrings } from "@/lib/core-1000/desk-strings";
-import { CORE, knownCoreWords, setHref, type CoreSet } from "@/lib/core-1000/model";
+import { knownCoreWords, setHref, type CoreSet } from "@/lib/core-1000/model";
 import { learnedOnRoad, placeNow } from "@/lib/core-1000/one-road";
 import { recordBankWordAction } from "@/lib/word-bank/actions";
 import type { WordGroupSummary } from "@/types/word-lists";
@@ -225,6 +225,7 @@ function Next({
   s: DeskStrings;
 }) {
   const accountFree = useAccountCoreFree();
+  const wordsRoad = useWordsRoad();
   if (!mine)
     return (
       <>
@@ -241,8 +242,8 @@ function Next({
         </div>
       </>
     );
-  const part = CORE[mine.stage - 1]!.parts[mine.part - 1]!;
-  const premium = !CORE[mine.stage - 1]!.free && !isPremiumUser;
+  const part = wordsRoad.stages[mine.stage - 1]!.parts[mine.part - 1]!;
+  const premium = !wordsRoad.stages[mine.stage - 1]!.free && !isPremiumUser;
   const free = premium && accountFree === mine.stage && mine.part === 1 && mine.n === 1;
   const locked = premium && !free;
   const fresh = learned === 0 && mine.stage === 1 && mine.part === 1 && mine.n === 1;

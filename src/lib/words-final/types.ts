@@ -27,7 +27,7 @@ export interface LessonReview {
   welcome: { known: number; of: number } | null;
   /** Words that have stayed with the learner so far. */
   kept: number;
-  /** The stops and exams done, by key (see checkKey). */
+  /** The stops and exams done, by key (RoadCheck.key). */
   checks: Readonly<Record<string, CheckResult>>;
 }
 
@@ -38,6 +38,8 @@ export interface CheckData {
   kept: number;
   /** A stage exam's hundred words, in road order, as they stood before it. */
   squares: SquareState[] | null;
+  /** An admin tries it before its lessons (trial.ts): nothing of it is kept. */
+  trial?: boolean;
 }
 
 /** What the words map says of the learner's memory. */
@@ -54,6 +56,8 @@ export interface FinalDay {
   warm: Readonly<Record<number, number>>;
   /** Ten words can be asked again, for a learner who wants them. */
   ten: boolean;
+  /** Admins: a stop or an exam opens before its lessons too, to be tried (trial.ts). */
+  trial?: boolean;
 }
 
 /** «كلماتي»: what stayed, now and a month ago, the latest of them, and what went from a mistake to memory. */

@@ -1,6 +1,6 @@
 import { confusableWith } from "@/lib/core-1000/confusable";
 import { hasManyMeanings } from "@/lib/core-1000/many-meanings";
-import { CORE, SHORT_ROAD, type CoreWord } from "@/lib/core-1000/model";
+import { SHORT_ROAD, type CoreStage, type CoreWord } from "@/lib/core-1000/model";
 import { seededShuffle } from "@/lib/word-ladder/random";
 
 /**
@@ -47,9 +47,9 @@ export interface CheckOptions {
 }
 
 /** A stage's words in the order the check asks them, the same for everyone; the avoided ones last. */
-function stagePool(stage: number, seed: string, avoid?: ReadonlySet<string>): CoreWord[] {
+function stagePool(stage: CoreStage, seed: string, avoid?: ReadonlySet<string>): CoreWord[] {
   const pool = seededShuffle(
-    CORE[stage - 1]!.words.filter((one) => !hasManyMeanings(one.word)),
+    stage.words.filter((one) => !hasManyMeanings(one.word)),
     seed,
   );
   if (!avoid?.size) return pool;
@@ -71,16 +71,15 @@ export function meaningKind(ar: string): "verb" | "adverb" | "name" {
  * verbs), so a learner cannot rule the wrong ones out by their form alone. Fewer of that kind: others.
  */
 export function meaningsFor(
-  word: { id: string; ar: string; word?: string },
-  stage: number,
+  word: Pick<CoreWord, "id" | "ar" | "word" | "home">,
+  /** Its stage's words, with their Arabic (next-meanings.ts for one past stage 10). */
+  words: readonly CoreWord[],
   seed: string,
   meanings?: CheckOptions["meanings"],
-  /** The stage's words with their Arabic, for one past stage 10. */
-  words: readonly CoreWord[] = CORE[stage - 1]!.words,
 ): string[] {
   const shown = (one: { id: string; ar: string }) => meanings?.[one.id] ?? one.ar;
   // A meaning that could be right for this word too is never one of the wrong ones.
-  const close = confusableWith(word.word ?? "", stage);
+  const close = confusableWith(word);
   const pool = seededShuffle(
     words.filter((other) => other.id !== word.id && other.ar !== word.ar && !close.has(other.word)),
     `place2:others:${seed}`,
@@ -107,25 +106,25 @@ export const STAGE_CHECK_PASS = 8;
 export const STAGE_JUMP_PASS = 9;
 
 export function stageCheckQuestions(
-  stage: number,
+  stage: CoreStage,
   { avoid, meanings }: CheckOptions = {},
 ): PlacementQuestion[] {
-  return stagePool(stage, `check:${stage}`, avoid)
+  return stagePool(stage, `check:${stage.n}`, avoid)
     .slice(0, STAGE_CHECK_SIZE)
     .map((word) => realQuestion(stage, word, `c:${word.id}`, meanings));
 }
 
 function realQuestion(
-  stage: number,
+  stage: CoreStage,
   word: CoreWord,
   seed: string,
   meanings: CheckOptions["meanings"],
 ): PlacementQuestion {
   return {
-    stage,
+    stage: stage.n,
     word,
     meaning: meanings?.[word.id] ?? word.ar,
-    choices: meaningsFor(word, stage, seed, meanings),
+    choices: meaningsFor(word, stage.words, seed, meanings),
   };
 }
 
@@ -199,8 +198,8 @@ export function nextQuestion(
 ): PlacementQuestion | null {
   if (answers.length >= PLACEMENT_TOTAL) return null;
   const asked = new Set(answers.map((answer) => answer.question.word.id));
-  const stage = nextStage(answers);
-  const word = stagePool(stage, `place2:${stage}`, avoid).find((one) => !asked.has(one.id))!;
+  const stage = SHORT_ROAD.stages[nextStage(answers) - 1]!;
+  const word = stagePool(stage, `place2:${stage.n}`, avoid).find((one) => !asked.has(one.id))!;
   return realQuestion(stage, word, word.id, meanings);
 }
 

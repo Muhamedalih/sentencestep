@@ -63,7 +63,8 @@ export function useDeskPlan({ plan: bare, mine, studied, wordsRoad }: Road): Des
     return () => {
       live = false;
     };
-  }, [userId, quiet]);
+    // Read again when the road itself changes: the day speaks of its stages by their places.
+  }, [userId, quiet, wordsRoad]);
 
   const known = day?.final ?? null;
   const plan = useMemo(

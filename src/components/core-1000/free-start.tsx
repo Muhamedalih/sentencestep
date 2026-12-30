@@ -10,13 +10,7 @@ import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useQuietCalls } from "@/hooks/use-quiet-calls";
 import { giveFreeStartAction } from "@/lib/core-1000/actions";
-import {
-  CORE_FREE_STAGES,
-  coreStage,
-  knownCoreWords,
-  setHref,
-  type CoreSet,
-} from "@/lib/core-1000/model";
+import { CORE_FREE_STAGES, knownCoreWords, setHref, type CoreSet } from "@/lib/core-1000/model";
 import { quietCall } from "@/lib/quiet-calls/quiet-call";
 
 import { useCoreMeanings } from "./use-core-meanings";
@@ -69,7 +63,7 @@ export function useFreeStart({
   const askedFor = useRef<number | null>(null);
   const stage = given ?? account;
 
-  const words = stage === null ? [] : (coreStage(stage)?.parts[0]?.sets[0]?.words ?? []);
+  const words = stage === null ? [] : (wordsRoad.stages[stage - 1]?.parts[0]?.sets[0]?.words ?? []);
   // A stage the test counted later is not a station that was learned.
   const learned = useMemo(
     () => (follows ? knownCoreWords(completed, 0, wordsRoad) : known),
@@ -105,7 +99,8 @@ export function useFreeStart({
       const n = await giveFreeStartAction(nowPassed).catch(() => null);
       if (n === null) return;
       setGiven(n);
-      router.push(setHref({ stage: n, part: 1, n: 1 }));
+      const first = wordsRoad.stages[n - 1]?.parts[0]?.sets[0];
+      if (first) router.push(setHref(first));
     },
     [router, wordsRoad],
   );
@@ -117,12 +112,13 @@ export function useFreeStart({
 /** On the level check's result: the station that is free, with its five words. */
 export function FreeStartBox({ stage }: { stage: number }) {
   const f = useFreeStrings();
+  const { stages } = useWordsRoad();
   return (
     <div className={styles.freeBox}>
       <b>{f.boxTitle}</b>
       <small>{f.boxNote}</small>
       <div dir="ltr">
-        {coreStage(stage)?.parts[0]?.sets[0]?.words.map((word) => (
+        {stages[stage - 1]?.parts[0]?.sets[0]?.words.map((word) => (
           <span key={word.id}>{word.word}</span>
         ))}
       </div>

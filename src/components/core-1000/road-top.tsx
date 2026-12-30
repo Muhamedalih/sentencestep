@@ -9,7 +9,7 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { LevelInfo, LevelTabs, WithLevels } from "@/components/road-jump/levels";
 import type { RoadJumps } from "@/components/road-jump/use-road-jumps";
 import { stagePartTones } from "@/components/words/word-cover-scenes-stages";
-import { CORE, type CoreSet } from "@/lib/core-1000/model";
+import type { CoreSet } from "@/lib/core-1000/model";
 import { boxOfStage, firstOfBox, type RoadBox, type RoadPlace } from "@/lib/core-1000/one-road";
 import { wordsPathStrings } from "@/lib/home-maps/path-strings";
 import { homeMapsStrings } from "@/lib/home-maps/strings";
@@ -93,9 +93,9 @@ export function RoadTop({
 
   const stageN = mine?.stage ?? wordsRoad.last;
   const own = boxOfStage(stageN, wordsRoad);
-  const minePart = mine ? CORE[mine.stage - 1]!.parts[mine.part - 1]! : null;
+  const minePart = mine ? wordsRoad.stages[mine.stage - 1]!.parts[mine.part - 1]! : null;
   const partName = (stage: number, part: number) => {
-    const one = CORE[stage - 1]!.parts[part - 1]!;
+    const one = wordsRoad.stages[stage - 1]!.parts[part - 1]!;
     return ar ? one.titleAr : one.title;
   };
 
@@ -179,7 +179,7 @@ export function RoadTop({
                   <i
                     key={`${one.stage}-${one.part}`}
                     style={{
-                      background: stagePartTones(one.stage, one.part).main,
+                      background: stagePartTones(one.stage, one.part, wordsRoad.order).main,
                       height: Math.round(52 + 34 * one.ratio),
                     }}
                   />
@@ -193,7 +193,7 @@ export function RoadTop({
                       {!jumps.open
                         ? r.stageOf(stageN, wordsRoad.last)
                         : mine
-                          ? `${r.stageOf(stageN, wordsRoad.last)} · ${ar ? CORE[stageN - 1]!.titleAr : CORE[stageN - 1]!.title}`
+                          ? `${r.stageOf(stageN, wordsRoad.last)} · ${ar ? wordsRoad.stages[stageN - 1]!.titleAr : wordsRoad.stages[stageN - 1]!.title}`
                           : j.topics}
                     </span>
                   </div>

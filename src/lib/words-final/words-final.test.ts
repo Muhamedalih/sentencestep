@@ -26,7 +26,7 @@ import {
   pickLesson,
   warmUpLeft,
 } from "@/lib/words-final/pick";
-import { checkAfter, checkHref, checkKey, readResultId, resultId } from "@/lib/words-final/places";
+import { checkAfter, checkHref, examOf, readResultId, resultId } from "@/lib/words-final/places";
 import {
   afterMiss,
   examCards,
@@ -36,8 +36,11 @@ import {
   type FinalCard,
 } from "@/lib/words-final/queue";
 import { partCheck, type PartCheck } from "@/lib/words-final/road";
+import { trialWords } from "@/lib/words-final/trial";
 import { lettersKept, nearMiss, sameWord, stays } from "@/lib/words-final/memory";
 import type { FinalDay } from "@/lib/words-final/types";
+
+const stage1 = SHORT_ROAD.stages[0]!;
 
 const DAY = "2026-12-28";
 const back = (days: number) => addDaysISO(DAY, -days);
@@ -108,7 +111,7 @@ test("very close: a letter changed, left out, added, or two neighbours swapped; 
 test("a stop ends every part from the second on, and an exam ends the stage", () => {
   const [one, two] = LONG_ROAD.stages;
   const keys = [one!, two!].flatMap((stage) =>
-    stage.parts.map((part) => checkAfter(stage, part.n)).map((check) => check && checkKey(check)),
+    stage.parts.map((part) => checkAfter(stage, part.n)).map((check) => check && check.key),
   );
   assert.deepEqual(keys, [
     null,
@@ -120,24 +123,24 @@ test("a stop ends every part from the second on, and an exam ends the stage", ()
     "stop:2-3",
     "exam:2",
   ]);
-  const stop = { kind: "stop", stage: 12, part: 3 } as const;
+  const at = (stage: number, part: number) => checkAfter(LONG_ROAD.stages[stage - 1]!, part)!;
+  const stop = at(12, 3);
   assert.deepEqual(readResultId(resultId(stop, { right: 9, of: 10 })), {
     key: "stop:12-3",
     result: { right: 9, of: 10 },
   });
   assert.equal(readResultId("core-stop"), null);
   // Kept by its home (road-order.ts): a result written before the road was put in order stays with its words.
-  const moved = { kind: "stop", stage: 17, part: 1 } as const;
-  assert.equal(resultId(moved, { right: 4, of: 10 }), "stop:23-1:4/10");
-  assert.equal(readResultId("stop:17-1:2/10")!.key, "stop:24-1");
-  assert.equal(readResultId("exam:17:15/20")!.key, "exam:24");
+  assert.equal(resultId(at(17, 1), { right: 4, of: 10 }), "stop:23-1:4/10");
+  assert.equal(readResultId("stop:17-1:2/10")!.key, at(24, 1).key);
+  assert.equal(readResultId("exam:17:15/20")!.key, at(24, 4).key);
   for (const stage of LONG_ROAD.stages)
     for (const { n } of stage.parts) {
       const check = checkAfter(stage, n);
-      if (check)
-        assert.equal(readResultId(resultId(check, { right: 1, of: 2 }))!.key, checkKey(check));
+      if (check) assert.equal(readResultId(resultId(check, { right: 1, of: 2 }))!.key, check.key);
     }
-  assert.equal(checkHref({ kind: "exam", stage: 2 }), "/learn/word-lists/stage-exam?stage=2");
+  assert.equal(checkHref(examOf(two!)), "/learn/word-lists/stage-exam?stage=2");
+  assert.equal(checkHref(stop, true), "/learn/word-lists/stop?at=12-3&trial=1");
 });
 
 test("the day's first lesson warms up with three words of three days before, the later ones with none", () => {
@@ -226,24 +229,24 @@ test("a stop always asks twelve words up to its place, the exam always twenty of
   const learned = (count: number) =>
     core.slice(0, count).map((word, at) => row(word, Math.floor((count - 1 - at) / 5)));
   const place = (word: string) => core.indexOf(word) + 1;
-  const second = names(pickCheck(old(learned(50)), DAY, { kind: "stop", stage: 1, part: 2 }));
+  const second = names(pickCheck(old(learned(50)), DAY, checkAfter(stage1, 2)!));
   assert.equal(second.length, 12);
   assert.ok(second.every((word) => place(word) <= 50));
   // Of the lessons waiting the longest, the first ones.
   assert.ok(second.every((word) => place(word) <= 15));
-  const third = pickCheck(old(learned(75)), DAY, { kind: "stop", stage: 1, part: 3 });
+  const third = pickCheck(old(learned(75)), DAY, checkAfter(stage1, 3)!);
   assert.equal(third.length, 12);
   // A stop left behind asks nothing of the lessons after it.
-  const behind = names(pickCheck(old(learned(90)), DAY, { kind: "stop", stage: 1, part: 2 }));
+  const behind = names(pickCheck(old(learned(90)), DAY, checkAfter(stage1, 2)!));
   assert.ok(behind.every((word) => place(word) <= 50));
 
   // Everything learned today: the stop still opens, and asks its twelve.
   const today = old(core.slice(0, 50).map((word) => row(word, 0)));
-  assert.equal(pickCheck(today, DAY, { kind: "stop", stage: 1, part: 2 }).length, 12);
+  assert.equal(pickCheck(today, DAY, checkAfter(stage1, 2)!).length, 12);
 
   const stages = old(learned(200));
-  const one = names(pickCheck(stages, DAY, { kind: "exam", stage: 1 }));
-  const two = names(pickCheck(stages, DAY, { kind: "exam", stage: 2 }));
+  const one = names(pickCheck(stages, DAY, examOf(LONG_ROAD.stages[0]!)));
+  const two = names(pickCheck(stages, DAY, examOf(LONG_ROAD.stages[1]!)));
   assert.deepEqual([one.length, two.length], [20, 20]);
   assert.ok(one.every((word) => place(word) <= 100));
   assert.ok(two.every((word) => place(word) > 100));
@@ -437,7 +440,6 @@ test("a word missed in the exam is typed three times at most, and the exam then 
   assert.equal(cards.at(-1)!.step, "end");
 });
 
-const stage1 = SHORT_ROAD.stages[0]!;
 const placesOf = (part: number, fresh: number, state: "done" | "skip" = "done"): RoadPlace[] =>
   stage1.parts[part - 1]!.sets.map((set, at, all) => {
     const left = at >= all.length - fresh;
@@ -607,5 +609,46 @@ test("a learner of before the bank gets the same first warm-up as one who had it
   const pick = pickLesson(words, lesson());
   assert.equal(pick.words.length, 3);
   assert.ok(pick.words.every((one) => one.age === 8));
-  assert.equal(pickCheck(words, DAY, { kind: "stop", stage: 1, part: 2 }).length, 12);
+  assert.equal(pickCheck(words, DAY, checkAfter(stage1, 2)!).length, 12);
+});
+
+test("an admin tries a stop or an exam not reached yet, with the words a learner there would get", () => {
+  for (const stage of [LONG_ROAD.stages[0]!, LONG_ROAD.stages[16]!, LONG_ROAD.stages[29]!])
+    for (const { n } of stage.parts) {
+      const check = checkAfter(stage, n);
+      if (!check) continue;
+      const words = trialWords(LONG_ROAD, check, DAY, "a");
+      const size = check.kind === "exam" ? 20 : 12;
+      assert.equal(new Set(words.map((one) => one.word)).size, size, check.key);
+      const ahead = words.filter(
+        ({ road }) =>
+          road!.stage > stage.n ||
+          (check.kind === "stop" && road!.stage === stage.n && road!.part > n),
+      );
+      assert.deepEqual(ahead, [], `${check.key}: nothing from the lessons after it`);
+      // Every lesson of its own part (of the whole stage, for an exam) is there.
+      const sets = new Set(
+        words
+          .filter(({ road }) => check.kind === "exam" || road!.part === n)
+          .map(({ road }) => Math.ceil(road!.place / 5)),
+      );
+      assert.ok(sets.size >= (check.kind === "exam" ? 20 : 5), check.key);
+      assert.notDeepEqual(words, trialWords(LONG_ROAD, check, DAY, "b"));
+    }
+});
+
+test("only an admin's day opens a stop before its lessons, and never the plan of the day", () => {
+  const places = stage1.parts[1]!.sets.map(
+    (set): RoadPlace =>
+      ({
+        set,
+        state: "locked",
+        fresh: set.words.map((word) => word.id),
+        locked: false,
+      }) as unknown as RoadPlace,
+  );
+  const ask = (trial?: boolean) =>
+    partCheck({ stage: stage1, part: 2, places, day: finalDay({ trial }), later: new Set() })!;
+  assert.deepEqual([ask().state, ask().trial], ["off", false]);
+  assert.deepEqual([ask(true).state, ask(true).trial], ["off", true]);
 });

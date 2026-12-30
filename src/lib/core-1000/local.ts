@@ -1,4 +1,4 @@
-import { CORE } from "@/lib/core-1000/model";
+import { STAGE_COUNT } from "@/lib/core-1000/model";
 import { packRoad, unpackRoad, type SavedRoad } from "@/lib/road-jump/place";
 
 /**
@@ -52,7 +52,7 @@ export function readCoreLocal(owner: string | null): CoreLocal {
     const { stage, words } = value.failed ?? {};
     return {
       passed: Number.isInteger(value.passed)
-        ? Math.max(0, Math.min(CORE.length, value.passed!))
+        ? Math.max(0, Math.min(STAGE_COUNT, value.passed!))
         : 0,
       offered: value.offered === true,
       offeredRoad: value.offeredRoad === true,

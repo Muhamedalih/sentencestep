@@ -351,7 +351,9 @@ function Picked({
             <bdi>{text.line}</bdi>
           </p>
         )}
-        {state === "lock" ? (
+        {check.trial ? (
+          <Go href={checkHref(check.check, true)}>{f.trialGo}</Go>
+        ) : state === "lock" ? (
           <Go href={UPGRADE_HREF}>{d.goPremium}</Go>
         ) : state === "ready" ? (
           <Go href={checkHref(check.check)}>{f.start}</Go>
