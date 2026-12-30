@@ -6,6 +6,7 @@ import { createEgyptWalletStore } from "@/lib/billing/egypt-wallet/store";
 import { buildPlanViews } from "@/lib/billing/plan-views";
 import { verifyAndFulfill } from "@/lib/billing/payments/fulfillment";
 import { getRuntimeForProvider } from "@/lib/billing/payments/runtime";
+import { stopReasonLinks } from "@/lib/billing/binance/stop-reason-link";
 import { BINANCE_PAY_PROVIDER } from "@/lib/billing/binance/constants";
 import { EGYPT_WALLET_PROVIDER } from "@/lib/billing/egypt-wallet/constants";
 import { PLAN_IDS, planPriceCents } from "@/lib/billing/plans";
@@ -76,6 +77,8 @@ import { unsubscribeLinks } from "@/lib/email/unsubscribe-token";
 import type { UnsubscribeLinks } from "@/lib/email/nudges/copy";
 import { createSupabaseUsageStore, utcDay } from "@/lib/email/usage";
 import { getFeatureConfig } from "@/lib/features/queries";
+import { isRolloutOpen } from "@/lib/rollouts/config";
+import type { RolloutConfig } from "@/lib/rollouts/config";
 import { getRolloutConfig } from "@/lib/rollouts/queries";
 import {
   REMINDER_RETURNED_WINDOW_MS,
@@ -852,6 +855,7 @@ function planOfOrder(tier: string, priceCents: number): PlanId | null {
 
 /** The waiting Vodafone Cash or Binance Pay order behind a checkout email, or null for an order by card. */
 function waitingOrderOf(order: {
+  reference_id: string;
   provider: string;
   pricing_tier: string;
   price_usd_cents: number;
@@ -866,8 +870,42 @@ function waitingOrderOf(order: {
   if (!method) return null;
   return {
     method,
+    reference: order.reference_id,
     plan: planOfOrder(order.pricing_tier, order.price_usd_cents),
     amount: order.charge_amount && order.charge_amount > 0 ? String(order.charge_amount) : null,
+  };
+}
+
+/**
+ * Permission binanceClarity: the reminder of a Binance Pay order asks "what stopped you?" with one signed
+ * link per answer. Decided per learner; no address is read here, so a permission opened to a list of
+ * emails leaves the email as it was.
+ */
+function withStopLinks(
+  waiting: WaitingOrder,
+  learner: { userId: string; role: string | undefined },
+  {
+    origin,
+    language,
+    rollouts,
+  }: { origin: string; language: NudgeLanguage; rollouts: RolloutConfig },
+): WaitingOrder {
+  if (waiting.method !== "binance" || !waiting.reference) return waiting;
+  const viewer = {
+    userId: learner.userId,
+    isAdmin: learner.role === "admin",
+    email: null,
+    preview: false,
+  };
+  if (!isRolloutOpen(rollouts.binanceClarity, viewer, "binanceClarity")) return waiting;
+  return {
+    ...waiting,
+    stopLink: stopReasonLinks(
+      origin,
+      waiting.reference,
+      language,
+      process.env.SUPABASE_SERVICE_ROLE_KEY,
+    ),
   };
 }
 
@@ -911,7 +949,7 @@ export async function runAbandonedCheckoutNudge(options: {
   const { data: orders, error } = await db
     .from("payment_orders")
     .select(
-      "user_id, status, created_at, provider, pricing_tier, pricing_country, price_usd_cents, charge_amount",
+      "user_id, reference_id, status, created_at, provider, pricing_tier, pricing_country, price_usd_cents, charge_amount",
     )
     .eq("provider_env", "live")
     .in("status", [...ABANDONED_STATUSES, FAILED_STATUS])
@@ -955,7 +993,7 @@ export async function runAbandonedCheckoutNudge(options: {
     ),
     loadExclusions(db, ids, "CHECKOUT_ABANDONED", now),
     chunked(ids, (c) =>
-      db.from("profiles").select("id, display_name, preferred_language").in("id", c),
+      db.from("profiles").select("id, display_name, preferred_language, role").in("id", c),
     ),
   ]);
   const everPaid = new Set(paid.map((row) => row.user_id));
@@ -966,7 +1004,7 @@ export async function runAbandonedCheckoutNudge(options: {
       .map((row) => row.user_id),
   );
   const profileById = new Map(profiles.map((p) => [p.id, p]));
-  const ways = await openWaysToPay();
+  const [ways, rollouts] = await Promise.all([openWaysToPay(), getRolloutConfig()]);
 
   const recipients: Recipient[] = [];
   for (const id of ids) {
@@ -978,14 +1016,19 @@ export async function runAbandonedCheckoutNudge(options: {
       const profile = profileById.get(id);
       const order = lastOrder.get(id);
       const plan = order ? planOfOrder(order.tier, order.cents) : null;
+      const language = checkoutLanguage(profile?.preferred_language, order?.country);
       recipients.push({
         userId: id,
         displayName: profile?.display_name ?? null,
-        language: checkoutLanguage(profile?.preferred_language, order?.country),
+        language,
         waiting:
           order?.waiting &&
           (order.waiting.method === "vodafone" ? ways.vodafoneOpen : ways.binanceOpen)
-            ? order.waiting
+            ? withStopLinks(
+                order.waiting,
+                { userId: id, role: profile?.role },
+                { origin, language, rollouts },
+              )
             : null,
         plan,
         priceCents: order?.cents ?? null,
@@ -1275,7 +1318,9 @@ export async function runWaitingOrderNudge(options: {
   const db = createServiceRoleClient();
   const { data: orders, error } = await db
     .from("payment_orders")
-    .select("id, user_id, provider, pricing_tier, pricing_country, price_usd_cents, charge_amount")
+    .select(
+      "id, user_id, reference_id, provider, pricing_tier, pricing_country, price_usd_cents, charge_amount",
+    )
     .in("provider", [EGYPT_WALLET_PROVIDER, BINANCE_PAY_PROVIDER])
     .eq("provider_env", "live")
     .in("status", [...WAITING_ORDER_STATUSES])
@@ -1298,7 +1343,7 @@ export async function runWaitingOrderNudge(options: {
     ),
     loadExclusions(db, ids, "CHECKOUT_ABANDONED", now),
     chunked(ids, (c) =>
-      db.from("profiles").select("id, display_name, preferred_language").in("id", c),
+      db.from("profiles").select("id, display_name, preferred_language, role").in("id", c),
     ),
   ]);
   const everPaid = new Set(paid.map((row) => row.user_id));
@@ -1320,6 +1365,7 @@ export async function runWaitingOrderNudge(options: {
       .map((row) => row.user_id),
   );
   const profileById = new Map(profiles.map((p) => [p.id, p]));
+  const rollouts = await getRolloutConfig();
 
   const recipients: Recipient[] = [];
   for (const id of ids) {
@@ -1330,11 +1376,20 @@ export async function runWaitingOrderNudge(options: {
       summary.skipped.mayHavePaid = (summary.skipped.mayHavePaid ?? 0) + 1;
     } else {
       const profile = profileById.get(id);
+      const order = lastOrder.get(id)!;
+      const language = checkoutLanguage(profile?.preferred_language, order.pricing_country);
+      const waiting = waitingOrderOf(order);
       recipients.push({
         userId: id,
         displayName: profile?.display_name ?? null,
-        language: checkoutLanguage(profile?.preferred_language, lastOrder.get(id)?.pricing_country),
-        waiting: waitingOrderOf(lastOrder.get(id)!),
+        language,
+        waiting:
+          waiting &&
+          withStopLinks(
+            waiting,
+            { userId: id, role: profile?.role },
+            { origin, language, rollouts },
+          ),
       });
     }
   }

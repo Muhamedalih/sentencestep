@@ -341,3 +341,32 @@ test("waitingOrderEmail: names the plan, the amount and only the way the learner
   });
   assert.ok(!/تقدر|بدأتِ|بدأت |تحبين/.test(ar.text), "no gendered address");
 });
+
+test("waitingOrderEmail: with the answer links, Binance's asks what stopped them instead of asking for a reply", () => {
+  for (const language of LANGUAGES) {
+    const make = (method: "vodafone" | "binance", linked: boolean) =>
+      waitingOrderEmail({
+        origin: ORIGIN,
+        displayName: null,
+        language,
+        order: {
+          method,
+          plan: "6m",
+          amount: "7",
+          stopLink: linked ? (reason) => `${ORIGIN}/payment-question?r=${reason}&t=a` : null,
+        },
+      });
+    const before = make("binance", false);
+    const after = make("binance", true);
+    assert.equal(before.html.match(/payment-question/g), null, language);
+    assert.equal(after.html.match(/payment-question/g)?.length, 5, language);
+    assert.equal(after.text.match(/payment-question/g)?.length, 5, language);
+    assert.ok(after.html.includes("&amp;t=a"), "the address is escaped");
+    // The answers come after the button, and the "reply to this email" line is gone.
+    assert.ok(after.html.indexOf("/upgrade") < after.html.indexOf("payment-question"), language);
+    const reply = before.text.split("\n\n").find((line) => !after.text.includes(line));
+    assert.ok(reply && reply.length > 20, language);
+    // Vodafone Cash keeps its own line whatever it is given.
+    assert.equal(make("vodafone", true).html, make("vodafone", false).html, language);
+  }
+});

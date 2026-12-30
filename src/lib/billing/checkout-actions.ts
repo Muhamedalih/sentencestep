@@ -23,6 +23,7 @@ import { getCheckoutGiftDays } from "@/lib/billing/checkout-gift-store";
 import { bonusDaysForCheckout } from "@/lib/billing/launch-offer";
 import { getLaunchOffer } from "@/lib/billing/launch-offer-queries";
 import { walletGiftDays } from "@/lib/billing/wallet-gift";
+import { BINANCE_ORDER_CARD_SOURCE } from "@/lib/billing/pay-methods";
 import { isPlanId } from "@/lib/billing/plans";
 import { tierForCountry } from "@/lib/billing/pricing";
 import { MAX_ORDERS_PER_PERSON_PER_DAY } from "@/lib/billing/binance/constants";
@@ -117,6 +118,10 @@ export async function startCheckout(
           // Pressed in the subscribe reminder pop-up: counted on Admin > Subscribe reminder.
           ...(formData.get("src") === SUBSCRIBE_REMINDER_SOURCE
             ? { src: SUBSCRIBE_REMINDER_SOURCE }
+            : {}),
+          // Pressed on a Binance Pay order ("No USDT? By card").
+          ...(formData.get("src") === BINANCE_ORDER_CARD_SOURCE
+            ? { src: BINANCE_ORDER_CARD_SOURCE }
             : {}),
         },
       },

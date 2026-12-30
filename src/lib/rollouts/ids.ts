@@ -177,6 +177,7 @@ export const ROLLOUT_IDS = [
   "wordsFinal",
   "lessonMarks",
   "levelNames",
+  "binanceClarity",
 ] as const;
 
 export type RolloutId = (typeof ROLLOUT_IDS)[number];

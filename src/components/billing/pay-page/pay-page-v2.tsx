@@ -1,7 +1,10 @@
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import { PaymentStatusRefresh } from "@/components/billing/payment-status-refresh";
 import { getAccessState } from "@/lib/billing/access";
+import { AFTER_PAYMENT_COOKIE, safeLessonPath } from "@/lib/billing/after-payment";
+import { binanceClarityStrings } from "@/lib/billing/binance/clarity-strings";
+import { readCardWayOut } from "@/lib/billing/pay-page/card-way-out-queries";
 import {
   formatUsd,
   isAndroidUserAgent,
@@ -19,18 +22,22 @@ import {
   paySummaryStrings,
 } from "@/lib/billing/pay-page/strings";
 import type { PaymentOrder } from "@/lib/billing/payments/types";
+import { fallbackDictionary, getDictionary } from "@/lib/i18n/dictionary";
 import { formatCount } from "@/lib/i18n/format-count";
 import { formatLongDate } from "@/lib/i18n/format-date";
+import { formatDayCount } from "@/lib/i18n/format-days";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { getSiteUrl } from "@/lib/site-url";
 import { getCombinedRatingsProof } from "@/lib/stats/public-ratings";
 
+import { AskingBackLink, BinanceOrderMarks } from "./binance-clarity";
 import { BinancePayCard } from "./binance-pay-card";
 import { EgyptPayCard } from "./egypt-pay-card";
 import { OrderSummary, OrderSummaryCompact, PayPageFrame, TrustCard } from "./order-summary";
 import type { OrderSummaryProps } from "./order-summary";
 import { PayBackLink, PayHelpButton, PayHelpLine } from "./pay-bits";
 import { SimpleBinanceCard, SimpleEgyptCard } from "./simple-pay-card";
+import type { BinanceClarity } from "./simple-pay-card";
 import { orderDaysSplit } from "@/lib/billing/wallet-gift";
 
 /** While waiting for the transfer: the same refresh rhythm as the current pages. */
@@ -67,6 +74,7 @@ export async function PayPageV2({
   lateHours,
   expired,
   simple = false,
+  clarity: clarityOpen = false,
 }: {
   method: Method;
   order: PaymentOrder;
@@ -78,6 +86,8 @@ export async function PayPageV2({
   expired: boolean;
   /** Permission payPagesSimple: one card with the steps only. */
   simple?: boolean;
+  /** Permission binanceClarity (on top of simple, Binance Pay only): the way out by card, the QR code and the question on Back. */
+  clarity?: boolean;
 }) {
   const s = paySummaryStrings(locale);
   const dir = locale === "ar" ? "rtl" : "ltr";
@@ -146,6 +156,32 @@ export async function PayPageV2({
     const split = orderDaysSplit(order);
     const planDays = split && split.extraDays > 0 ? split.planDays : order.premium_days;
     const giftDays = split?.extraDays ?? 0;
+    const c = clarityOpen && isBinance ? binanceClarityStrings(locale) : null;
+    let clarity: BinanceClarity | null = null;
+    if (c) {
+      const [card, cookieStore] = await Promise.all([readCardWayOut(order), cookies()]);
+      const words = (locale ? getDictionary(locale) : fallbackDictionary).premium;
+      clarity = {
+        strings: c,
+        qr,
+        card: card && {
+          plan: card.plan,
+          line: fill(c.cardLine, {
+            price: card.price,
+            days: formatDayCount(words, locale, card.days),
+          }),
+          next: safeLessonPath(cookieStore.get(AFTER_PAYMENT_COOKIE)?.value),
+        },
+      };
+    }
+    const simpleHeader = c
+      ? {
+          ...header,
+          back: (
+            <AskingBackLink label={s.back} reference={order.reference_id} dir={dir} strings={c} />
+          ),
+        }
+      : header;
     const simpleCard =
       method.kind === "binance" ? (
         <SimpleBinanceCard
@@ -164,6 +200,7 @@ export async function PayPageV2({
           s={s}
           b={b}
           x={x}
+          clarity={clarity}
         />
       ) : (
         <SimpleEgyptCard
@@ -186,17 +223,20 @@ export async function PayPageV2({
           x={x}
         />
       );
+    const frame = (
+      <PayPageFrame
+        single
+        header={simpleHeader}
+        summary={null}
+        compact={null}
+        card={simpleCard}
+        trustCard={null}
+        helpLine={null}
+      />
+    );
     return (
       <>
-        <PayPageFrame
-          single
-          header={header}
-          summary={null}
-          compact={null}
-          card={simpleCard}
-          trustCard={null}
-          helpLine={null}
-        />
+        {c ? <BinanceOrderMarks reference={order.reference_id}>{frame}</BinanceOrderMarks> : frame}
         <PaymentStatusRefresh {...(expired ? LATE_REFRESH : WAIT_REFRESH)} />
       </>
     );

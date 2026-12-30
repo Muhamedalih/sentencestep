@@ -8,6 +8,7 @@ import { BinanceMark } from "@/components/billing/binance-mark";
 import { useBinanceVisit } from "@/components/billing/binance-visit";
 import { VodafoneTile } from "@/components/billing/payment-logos";
 import { ReportPaymentProblem } from "@/components/billing/report-payment-problem";
+import type { BinanceClarityStrings } from "@/lib/billing/binance/clarity-strings";
 import { egyptStrings } from "@/lib/billing/egypt-wallet/strings";
 import {
   groupEgyptNumber,
@@ -21,14 +22,25 @@ import type {
   PaySummaryStrings,
 } from "@/lib/billing/pay-page/strings";
 import { fill } from "@/lib/billing/pay-page/strings";
+import type { PlanId } from "@/lib/billing/plans";
 import { giftChipText } from "@/lib/billing/wallet-gift";
 import type { SupportLocale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
 
+import { CardWayOutForm, useBinanceOrderMarks } from "./binance-clarity";
 import { ClaimForm, OperationForm, PhoneStep } from "./egypt-pay-card";
 import { CopyButton, LateStatus, StepNumber } from "./pay-bits";
 import styles from "./pay-page.module.css";
 import simple from "./pay-simple.module.css";
+
+/** What permission binanceClarity adds under the title of a Binance Pay order. */
+export interface BinanceClarity {
+  strings: BinanceClarityStrings;
+  /** The card payment of the same plan; null when there is none to offer. */
+  card: { plan: PlanId; line: string; next: string | null } | null;
+  /** The order page's address for the phone (laptop only). */
+  qr: { path: string; size: number } | null;
+}
 
 /** A template with one {key} replaced by a node (a number kept left-to-right, a link). */
 function withNode(template: string, key: string, node: ReactNode): ReactNode {
@@ -420,6 +432,7 @@ export function SimpleBinanceCard({
   s,
   b,
   x,
+  clarity = null,
 }: {
   reference: string;
   binanceId: string;
@@ -437,8 +450,10 @@ export function SimpleBinanceCard({
   s: PaySummaryStrings;
   b: BinancePageStrings;
   x: SimplePayStrings;
+  clarity?: BinanceClarity | null;
 }) {
   const { report } = useBinanceVisit(reference);
+  const marks = useBinanceOrderMarks();
   const [copiedId, setCopiedId] = useState(false);
   const [copiedNote, setCopiedNote] = useState(false);
   // In Arabic the Latin runs are isolated (LRI … PDI) so "7 USDT" and the app path keep their
@@ -461,6 +476,14 @@ export function SimpleBinanceCard({
           sub={fill(x.binanceSub, { days, path })}
           gift={giftDays > 0 ? giftChipText(locale, giftDays) : undefined}
         />
+        {clarity && (clarity.card || clarity.qr) && (
+          <div className={cn(simple.outs, clarity.card && clarity.qr && simple.outsTwo)}>
+            {clarity.card && <CardWayOutForm {...clarity.card} strings={clarity.strings} />}
+            {clarity.qr && (
+              <Qr qr={clarity.qr} title={clarity.strings.qrTitle} body={clarity.strings.qrBody} />
+            )}
+          </div>
+        )}
         <ol className={cn(styles.steps, simple.steps)}>
           <li className={cn(styles.step, copiedId && styles.stepDone)}>
             <StepNumber n={1} done={copiedId} />
@@ -472,6 +495,7 @@ export function SimpleBinanceCard({
                 s={s}
                 onCopied={() => {
                   setCopiedId(true);
+                  marks?.add("id");
                   report("copy_id");
                 }}
               />
@@ -502,6 +526,7 @@ export function SimpleBinanceCard({
                 s={s}
                 onCopied={() => {
                   setCopiedNote(true);
+                  marks?.add("code");
                   report("copy_code");
                 }}
               />

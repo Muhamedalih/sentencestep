@@ -18,6 +18,7 @@ import {
   Check,
   CreditCard,
   Headphones,
+  Info,
   Languages,
   Library,
   ListOrdered,
@@ -43,6 +44,7 @@ import {
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { upgradeSignInHref } from "@/lib/billing/after-payment";
+import { binanceNeedText } from "@/lib/billing/binance/need";
 import { startCheckout } from "@/lib/billing/checkout-actions";
 import type { CheckoutActionState } from "@/lib/billing/checkout-actions";
 import type { WordsResult } from "@/lib/billing/lesson-finished";
@@ -937,6 +939,16 @@ export function UpgradeContent({
       })}
     </fieldset>
   );
+  // Permission binanceClarity: what Binance Pay takes, said before the press and only while it is chosen.
+  const needLine = data.binanceClarity && method === "binance" && (
+    <p
+      dir="auto"
+      className="-mt-1 mb-4 flex items-start gap-2.5 px-1 text-[13.5px] leading-[1.65] text-[#d6d7e0]"
+    >
+      <Info className="mt-[3px] size-[17px] shrink-0 text-[#a9acc0]" aria-hidden="true" />
+      <span>{binanceNeedText(popup ? (locale ?? displayLocale) : locale, selected.usdt)}</span>
+    </p>
+  );
   const nextPath = request.next ?? data.next;
   const error = state?.error && (
     <p
@@ -1009,6 +1021,7 @@ export function UpgradeContent({
           </p>
         )}
         {methodRows}
+        {needLine}
         {paysByCard && data.payStrip && (
           <div className="text-foreground mb-3">
             <PayStrip decision={data.payStrip} />
@@ -1141,6 +1154,7 @@ export function UpgradeContent({
         {s.methodHeading}
       </p>
       {methodRows}
+      {needLine}
 
       {paysByCard && data.payStrip && (
         <div className="text-foreground mb-3">

@@ -311,6 +311,7 @@ export default async function UpgradePage({
                 egyptWalletOpen={egyptWalletOpen}
                 payStrip={payStrip}
                 walletGift={walletGift}
+                binanceClarity={features.rollouts.binanceClarity}
               />
             )}
           </>
@@ -330,6 +331,7 @@ export default async function UpgradePage({
             preferEgyptWallet={country === EGYPT_COUNTRY}
             payStrip={payStrip}
             walletGift={walletGift}
+            binanceClarity={features.rollouts.binanceClarity}
           />
         ) : (
           <>
@@ -349,6 +351,7 @@ export default async function UpgradePage({
               preferEgyptWallet={country === EGYPT_COUNTRY}
               payStrip={payStrip}
               walletGift={walletGift}
+              binanceClarity={features.rollouts.binanceClarity}
             />
           </>
         )}
