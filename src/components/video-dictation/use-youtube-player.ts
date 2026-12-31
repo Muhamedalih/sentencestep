@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 
-import { describePlayerError, loadYouTubeApi, type YTPlayer } from "./youtube-api";
+import { notePlaying } from "@/lib/progress-page/playing";
+
+import { describePlayerError, loadYouTubeApi, PLAYER_STATE, type YTPlayer } from "./youtube-api";
 
 export type PlayerFailure = "blocked" | "unavailable" | "other";
 
@@ -83,7 +85,10 @@ export function useYouTubePlayer({
               playerRef.current = player;
               setReady(true);
             },
-            onStateChange: (event) => onStateRef.current(event.data),
+            onStateChange: (event) => {
+              notePlaying("video", event.data === PLAYER_STATE.PLAYING);
+              onStateRef.current(event.data);
+            },
             onError: (event) => {
               if (!cancelled) setFailure(describePlayerError(event.data));
             },
@@ -96,6 +101,7 @@ export function useYouTubePlayer({
 
     return () => {
       cancelled = true;
+      notePlaying("video", false);
       playerRef.current = null;
       try {
         player?.destroy();

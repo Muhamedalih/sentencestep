@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Flame, Snowflake } from "lucide-react";
 
+import { PvLink } from "@/components/phone-visual/pv-link";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { Spark } from "@/components/spark/spark";
 import { useLocale } from "@/components/providers/locale-provider";
@@ -11,6 +12,7 @@ import type { WeekDot } from "@/components/streak-flame/streak-card-strings";
 import { fetchStreakCalendarAction } from "@/lib/features/calendar-actions";
 import type { StreakCalendarData } from "@/lib/features/calendar-actions";
 import { addDays } from "@/lib/features/streak-freeze";
+import { PROGRESS_HREF, progressPageStrings } from "@/lib/progress-page/strings";
 import { quietCall } from "@/lib/quiet-calls/quiet-call";
 import { liveStreakDays, todayLocalISODate } from "@/lib/progress/streak";
 import type { StreakState } from "@/lib/progress/types";
@@ -24,12 +26,18 @@ import { PHONE_BAR, phoneBarStrings } from "./strings";
  * then, and 0 once the streak has lapsed (the same reading as liveStreakDays: today, yesterday or the
  * one forgiven day). A tap opens a small sheet under it with the last seven days (practised, forgiven,
  * covered by a freeze) and the freezes left this month; that week is read only on the first tap.
+ * With permission progressPage a tap opens «تقدّمي» instead, which has the week.
  */
 export function StreakFlame({ streak }: { streak: StreakState | null }) {
   const { t, locale } = useLocale();
   const s = phoneBarStrings(locale);
   // Permission streakCard: the sheet is the pink streak card and the bar's flame is pink and burning.
-  const { streakCard: card, sparkIdentity: spark, phoneVisual: quiet } = useFeatures().rollouts;
+  const {
+    streakCard: card,
+    sparkIdentity: spark,
+    phoneVisual: quiet,
+    progressPage,
+  } = useFeatures().rollouts;
   const [open, setOpen] = useState(false);
   const [today, setToday] = useState<string | null>(null);
   const [week, setWeek] = useState<StreakCalendarData | null | undefined>(undefined);
@@ -111,6 +119,52 @@ export function StreakFlame({ streak }: { streak: StreakState | null }) {
   const pink = "#ff3d6e";
   const flameOn = card ? pink : PHONE_BAR.flame;
 
+  const pillClass =
+    "flex h-10 items-center gap-1.5 rounded-full ps-1 pe-3 transition-transform active:scale-95";
+  const pill = (
+    <>
+      <span
+        className="grid size-8 place-items-center rounded-full"
+        style={{ background: PHONE_BAR.pillInner }}
+        aria-hidden="true"
+      >
+        {spark ? (
+          // The spark identity: «شرارة» herself, awake once today's lesson is done, sleepy until then.
+          <Spark size={22} face={lit ? "idle" : "sleepy"} dim={!lit} still={!lit} />
+        ) : (
+          <Flame
+            className={cn("size-[18px]", card && lit && "pb-burn")}
+            strokeWidth={2}
+            style={{
+              color: lit ? flameOn : PHONE_BAR.flameOff,
+              fill: lit ? flameOn : PHONE_BAR.flameOff,
+              fillOpacity: lit ? 0.9 : 0.35,
+            }}
+          />
+        )}
+      </span>
+      <b
+        className="text-[16px] leading-none font-bold tabular-nums"
+        style={{ color: lit ? PHONE_BAR.ink : PHONE_BAR.mute }}
+      >
+        {days}
+      </b>
+    </>
+  );
+
+  if (progressPage)
+    return (
+      <PvLink
+        href={PROGRESS_HREF}
+        warm
+        aria-label={`${headline}. ${progressPageStrings(locale).title}`}
+        className={pillClass}
+        style={{ background: PHONE_BAR.pill }}
+      >
+        {pill}
+      </PvLink>
+    );
+
   return (
     <div ref={box} className="relative">
       <button
@@ -118,35 +172,10 @@ export function StreakFlame({ streak }: { streak: StreakState | null }) {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label={headline}
-        className="flex h-10 items-center gap-1.5 rounded-full ps-1 pe-3 transition-transform active:scale-95"
+        className={pillClass}
         style={{ background: PHONE_BAR.pill }}
       >
-        <span
-          className="grid size-8 place-items-center rounded-full"
-          style={{ background: PHONE_BAR.pillInner }}
-          aria-hidden="true"
-        >
-          {spark ? (
-            // The spark identity: «شرارة» herself, awake once today's lesson is done, sleepy until then.
-            <Spark size={22} face={lit ? "idle" : "sleepy"} dim={!lit} still={!lit} />
-          ) : (
-            <Flame
-              className={cn("size-[18px]", card && lit && "pb-burn")}
-              strokeWidth={2}
-              style={{
-                color: lit ? flameOn : PHONE_BAR.flameOff,
-                fill: lit ? flameOn : PHONE_BAR.flameOff,
-                fillOpacity: lit ? 0.9 : 0.35,
-              }}
-            />
-          )}
-        </span>
-        <b
-          className="text-[16px] leading-none font-bold tabular-nums"
-          style={{ color: lit ? PHONE_BAR.ink : PHONE_BAR.mute }}
-        >
-          {days}
-        </b>
+        {pill}
       </button>
 
       {card && (

@@ -56,10 +56,8 @@ import {
 import { fetchFinishedVideoCount } from "@/lib/supabase/queries/video-finishes";
 import { fetchWordProgress } from "@/lib/supabase/queries/word-progress";
 import { fetchLessonSentenceStats } from "@/lib/supabase/queries/content";
-import { knownCoreWords } from "@/lib/core-1000/model";
-import { learnedOnRoad } from "@/lib/core-1000/one-road";
 import { getWordsRoad } from "@/lib/core-1000/road-server";
-import { lessonTotals } from "@/lib/progress/honest-numbers";
+import { tallyLearned } from "@/lib/progress-page/learned";
 import { getWordGroupSummaries } from "@/lib/word-lists";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { getDictionary, fallbackDictionary } from "@/lib/i18n/dictionary";
@@ -273,31 +271,27 @@ export default async function SettingsPage({
         );
       if (!rolloutAccess.phoneVisual) return wide();
       // Permission phoneVisual: a phone's profile has its own look. Its extra numbers are read only here,
-      // and each is counted the way Home counts it, so the two never disagree.
-      const [road, progress, videos, topics] = await Promise.all([
-        getWordsRoad(),
-        fetchUserProgress(user.id),
-        fetchFinishedVideoCount(user.id),
-        getWordGroupSummaries(locale ?? undefined).catch(() => []),
-      ]);
-      const finished = progress.filter((row) => row.completed_at);
-      const stats = await fetchLessonSentenceStats([
-        ...new Set(finished.map((row) => row.lesson_id)),
-      ]).catch(() => null);
-      const known = new Set(wordsLearned);
-      const counts: PhoneProfileCounts = {
-        stories: finished.filter((row) => row.mode === "stories").length,
-        videos,
-        sentences: stats
-          ? lessonTotals(
-              finished.map((row) => ({ mode: row.mode, lessonId: row.lesson_id })),
-              Object.fromEntries(
-                finished.map((row) => [`${row.mode}:${row.lesson_id}`, stats.get(row.lesson_id)]),
-              ),
-            ).sentences
-          : null,
-        words: learnedOnRoad(known, knownCoreWords(known, 0, road), topics, road),
+      // and each is counted the way Home counts it, so the two never disagree. With permission progressPage
+      // they stand on «تقدّمي» instead, and nothing is read here.
+      const readCounts = async (): Promise<PhoneProfileCounts> => {
+        const [road, progress, videos, topics] = await Promise.all([
+          getWordsRoad(),
+          fetchUserProgress(user.id),
+          fetchFinishedVideoCount(user.id),
+          getWordGroupSummaries(locale ?? undefined).catch(() => []),
+        ]);
+        const finished = progress
+          .filter((row) => row.completed_at)
+          .map((row) => ({ mode: row.mode, lessonId: row.lesson_id }));
+        const stats = await fetchLessonSentenceStats([
+          ...new Set(finished.map((lesson) => lesson.lessonId)),
+        ]).catch(() => null);
+        return {
+          ...tallyLearned({ finished, stats, wordIds: wordsLearned, topics, road }),
+          videos,
+        };
       };
+      const counts = rolloutAccess.progressPage ? null : await readCounts();
       return (
         <PhonePage
           phone={
@@ -315,7 +309,7 @@ export default async function SettingsPage({
               editExtras={editExtras}
             />
           }
-          wide={wide(rolloutAccess.laptopVisual ? counts : undefined)}
+          wide={wide(rolloutAccess.laptopVisual ? (counts ?? undefined) : undefined)}
         />
       );
     }

@@ -128,6 +128,19 @@
 .week i[data-s="today"] {
   box-shadow: inset 0 0 0 2.5px var(--pv-spark);
 }
+/* permission progressPage: the box opens «تقدّمي» */
+.more {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 14px -16px -16px;
+  padding: 0 16px;
+  border-top: 1px solid var(--pv-ln);
+  border-radius: 0 0 24px 24px;
+  font-size: 16px;
+  font-weight: 750;
+}
 .numbers {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

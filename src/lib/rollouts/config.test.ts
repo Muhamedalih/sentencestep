@@ -320,6 +320,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
 
     walletGift: false,
     binanceClarity: false,
+    progressPage: false,
 
     sparkIdentity: false,
     videoPcWordTimes: false,
@@ -610,6 +611,13 @@ test("the phone's new look needs the phone bar, the two maps and the words road:
     assert.equal(withRolloutDependencies({ ...open, [closed]: false }).phoneVisual, false, closed);
   }
   assert.equal(evaluateRollouts(defaultRolloutConfig(), learner).phoneVisual, false);
+});
+
+test("«تقدّمي» needs the phone's look: Admins only by default", () => {
+  const open = evaluateRollouts(defaultRolloutConfig(), admin);
+  assert.equal(withRolloutDependencies(open).progressPage, true);
+  assert.equal(withRolloutDependencies({ ...open, phoneVisual: false }).progressPage, false);
+  assert.equal(evaluateRollouts(defaultRolloutConfig(), learner).progressPage, false);
 });
 
 test("the laptop's arrangement needs the phone's look and the laptop's words page: Admins only by default", () => {

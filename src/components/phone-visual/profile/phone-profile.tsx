@@ -20,17 +20,16 @@ import { type StreakCalendarData } from "@/lib/features/calendar-actions";
 import { addDays } from "@/lib/features/streak-freeze";
 import { LOCALE_META } from "@/lib/i18n/locales";
 import { phoneVisualStrings } from "@/lib/phone-visual/strings";
+import { PROGRESS_HREF, progressPageStrings } from "@/lib/progress-page/strings";
 import { quietCall } from "@/lib/quiet-calls/quiet-call";
-import { streakDays, weekOf } from "@/lib/phone-visual/week";
+import { dayName, firstWeekdayOf, streakDays, weekOf } from "@/lib/phone-visual/week";
 import { liveStreakDays, todayLocalISODate } from "@/lib/progress/streak";
 import type { StreakState } from "@/lib/progress/types";
 
 import { PvIcon, type PvIconName } from "../icons";
+import { PvLink } from "../pv-link";
 import { pv } from "../ui";
 import styles from "./profile.module.css";
-
-/** From Sunday. The browser's own short names are the whole word («الأربعاء»). */
-const AR_DAYS = ["أحد", "إثن", "ثلا", "أرب", "خمي", "جمع", "سبت"];
 
 export interface PhoneProfileCounts {
   stories: number;
@@ -67,7 +66,8 @@ export function PhoneProfile({
   chosenLevel?: number | null;
   learnLanguage: string;
   streak: StreakState | null;
-  counts: PhoneProfileCounts;
+  /** Null where they stand on «تقدّمي» (permission progressPage), which the streak box then opens. */
+  counts: PhoneProfileCounts | null;
   /** The daily goal form (and the level form of a language without its own row), in the Edit sheet. */
   editExtras: ReactNode;
 }) {
@@ -109,13 +109,6 @@ export function PhoneProfile({
   const learning =
     new Intl.DisplayNames([locale ?? "en"], { type: "language" }).of(learnLanguage) ??
     learnLanguage;
-  const dayName = (weekday: number) =>
-    locale === "ar"
-      ? AR_DAYS[weekday]
-      : new Intl.DateTimeFormat(locale ?? "en", { weekday: "short" }).format(
-          // 2024-01-07 is a Sunday.
-          new Date(2024, 0, 7 + weekday),
-        );
 
   function goBack(event: MouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
@@ -143,12 +136,14 @@ export function PhoneProfile({
       <PvIcon name="right" size={16} width={2.2} />
     </>
   );
-  const numbers: [number | null, string][] = [
-    [counts.stories, s.stories],
-    [counts.videos, s.videos],
-    [counts.sentences, s.sentences],
-    [counts.words, s.words],
-  ];
+  const numbers: [number | null, string][] = counts
+    ? [
+        [counts.stories, s.stories],
+        [counts.videos, s.videos],
+        [counts.sentences, s.sentences],
+        [counts.words, s.words],
+      ]
+    : [];
 
   return (
     <div dir="ltr">
@@ -221,29 +216,37 @@ export function PhoneProfile({
             role="group"
             aria-label={s.week}
           >
-            {weekOf(today ?? "2024-01-06", locale === "ar" ? 6 : 1, kept).map((day) => (
+            {weekOf(today ?? "2024-01-06", firstWeekdayOf(locale), kept).map((day) => (
               <div key={day.weekday}>
                 <i data-s={today ? day.state : undefined} aria-hidden="true">
                   {day.state === "done" && <PvIcon name="tick" size={17} width={3.4} />}
                 </i>
-                {dayName(day.weekday)}
+                {dayName(locale, day.weekday)}
                 {day.state === "done" && <span className="sr-only"> {s.dayDone}</span>}
               </div>
             ))}
           </div>
+          {rollouts.progressPage && (
+            <PvLink href={PROGRESS_HREF} warm className={styles.more}>
+              <span className={pv.ar}>{progressPageStrings(locale).title}</span>
+              <PvIcon name="right" size={16} width={2.2} />
+            </PvLink>
+          )}
         </section>
 
-        <dl className={styles.numbers}>
-          {numbers.map(
-            ([value, label]) =>
-              value !== null && (
-                <div key={label}>
-                  <dt dir="auto">{label}</dt>
-                  <dd>{value.toLocaleString("en-US")}</dd>
-                </div>
-              ),
-          )}
-        </dl>
+        {counts && (
+          <dl className={styles.numbers}>
+            {numbers.map(
+              ([value, label]) =>
+                value !== null && (
+                  <div key={label}>
+                    <dt dir="auto">{label}</dt>
+                    <dd>{value.toLocaleString("en-US")}</dd>
+                  </div>
+                ),
+            )}
+          </dl>
+        )}
 
         <ul className={styles.rows}>
           {chosenLevel !== undefined && (

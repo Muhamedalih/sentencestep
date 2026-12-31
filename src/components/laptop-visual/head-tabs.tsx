@@ -14,6 +14,7 @@ import { useIntentPrefetch } from "@/hooks/use-intent-prefetch";
 import { deskStrings } from "@/lib/core-1000/desk-strings";
 import { laptopTabs, type LaptopTabKey } from "@/lib/laptop-visual/tabs";
 import { phoneVisualStrings } from "@/lib/phone-visual/strings";
+import { progressPageStrings } from "@/lib/progress-page/strings";
 
 import lap from "./lap.module.css";
 
@@ -63,6 +64,7 @@ export function LaptopHeadTabs({ signedIn, series }: { signedIn: boolean; series
     seriesWords: deskStrings(locale).tabSeries,
     rules: s.tabs.rules,
     video: s.nav.video,
+    progress: progressPageStrings(locale).title,
   };
   useDeferredPrefetch(
     tabs.filter((one) => one.key !== active && one.key !== "rules").map((one) => one.href),

@@ -39,12 +39,18 @@ export async function evaluateAndAwardBadges(
   }
 }
 
-/** Awards one event badge (the action just happened) unless badges are off for this learner or the admin disabled it. Returns the newly earned ids (empty if it was already held). */
+/**
+ * Awards one event badge (the action just happened) unless badges are off for this learner or the admin
+ * disabled it. Returns the newly earned ids (empty if it was already held). «تقدّمي» (permission
+ * progressPage) shows the badges by itself: for it the badge is kept too, and nothing is returned to
+ * celebrate.
+ */
 export async function awardEventBadge(id: EventBadgeId): Promise<BadgeId[]> {
   try {
-    const features = await getEffectiveFeatures();
-    if (!features.badges.enabled || features.badges.disabled.includes(id)) return [];
-    return await awardBadges([id]);
+    const { badges, rollouts } = await getEffectiveFeatures();
+    if (!(badges.enabled || rollouts.progressPage) || badges.disabled.includes(id)) return [];
+    const earned = await awardBadges([id]);
+    return badges.enabled ? earned : [];
   } catch (error) {
     console.error(`[badges] awardEventBadge(${id}) failed`, error);
     return [];

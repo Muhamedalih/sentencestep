@@ -9,7 +9,8 @@ export type LaptopTabKey =
   | "topics"
   | "seriesWords"
   | "rules"
-  | "video";
+  | "video"
+  | "progress";
 
 export interface LaptopTab {
   key: LaptopTabKey;
@@ -28,6 +29,8 @@ export function laptopTabs(
   if (pathname === "/learn") return { active: "home", tabs: [{ key: "home", href: "/learn" }] };
   if (under(pathname, "/learn/video"))
     return { active: "video", tabs: [{ key: "video", href: "/learn/video" }] };
+  if (pathname === "/learn/progress")
+    return { active: "progress", tabs: [{ key: "progress", href: "/learn/progress" }] };
   const lessons = under(pathname, "/learn/path") || under(pathname, "/learn/normal");
   if (lessons || under(pathname, "/learn/stories"))
     return {
