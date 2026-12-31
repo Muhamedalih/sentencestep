@@ -1,3 +1,4 @@
+import type { EmailPriority } from "@/lib/email/provider";
 import { getEmailProvider } from "@/lib/email/provider-registry";
 import type { EmailContent } from "@/lib/email/templates/layout";
 
@@ -22,7 +23,7 @@ function redactEmail(email: string): string {
 export async function sendTemplateEmail(
   to: string,
   content: EmailContent,
-  options: { replyTo?: string | null; priority?: "important" | "bulk" } = {},
+  options: { replyTo?: string | null; priority?: EmailPriority } = {},
 ): Promise<SendTemplateEmailResult> {
   const provider = getEmailProvider();
 
@@ -43,7 +44,7 @@ export async function sendTemplateEmail(
     text: content.text,
     replyTo: options.replyTo,
     headers: content.headers,
-    // A message is important unless its sender says it is bulk: nothing is demoted by accident.
+    // A message is important unless its sender says otherwise: nothing is demoted by accident.
     priority: options.priority ?? "important",
   });
 
