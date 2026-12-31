@@ -116,17 +116,17 @@ test("a stop ends every part from the second on, and an exam ends the stage", ()
   assert.deepEqual(keys, [
     null,
     "stop:1-2",
-    "stop:1-3",
+    "stop:1-4",
     "exam:1",
     "stop:2-1",
-    "stop:2-2",
     "stop:2-3",
+    "stop:2-2",
     "exam:2",
   ]);
   const at = (stage: number, part: number) => checkAfter(LONG_ROAD.stages[stage - 1]!, part)!;
   const stop = at(12, 3);
   assert.deepEqual(readResultId(resultId(stop, { right: 9, of: 10 })), {
-    key: "stop:12-3",
+    key: "stop:13-3",
     result: { right: 9, of: 10 },
   });
   assert.equal(readResultId("core-stop"), null);

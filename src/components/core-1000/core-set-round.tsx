@@ -19,7 +19,15 @@ import { useFeatures } from "@/components/providers/feature-provider";
 import { FinalLesson } from "@/components/words-final/final-lesson";
 import { LadderRound } from "@/components/words/ladder/ladder-round";
 import { useWordProgress } from "@/hooks/use-word-progress";
-import { isSetFree, knownCoreWords, setHref, stageHref, stageSets } from "@/lib/core-1000/model";
+import {
+  isSetFree,
+  knownCoreWords,
+  placeOfGroup,
+  setHref,
+  setOfHref,
+  stageHref,
+  stageSets,
+} from "@/lib/core-1000/model";
 import { setAfter } from "@/lib/core-1000/next-set";
 import type { LadderWord } from "@/lib/word-ladder/types";
 import { checkAfter } from "@/lib/words-final/places";
@@ -37,8 +45,8 @@ import { useCoreStrings } from "./use-road-strings";
 export function CoreSetRound({
   group,
   words,
-  stage: stageNumber,
-  part,
+  stage: stageGiven,
+  part: partGiven,
   set: setNumber,
   review,
   freeStart = false,
@@ -54,6 +62,7 @@ export function CoreSetRound({
   words: LadderWord[];
   stage: number;
   part: number;
+  /** Its number in the address (setHref). */
   set: number;
   review: boolean;
   /** The set is the free first station of a stage the learner has not paid for (permission wordsFreeStart). */
@@ -79,6 +88,12 @@ export function CoreSetRound({
   // One road (permission wordsOneRoad): on a phone the round leads back to the words map, where the road is.
   const { rollouts } = useFeatures();
   const wordsRoad = useWordsRoad();
+  // The page may not know yet which stages this learner keeps as they were (a guest's are in this browser):
+  // the topic says where the lesson stands on their own road.
+  const { stage: stageNumber, part } = placeOfGroup(group.id, wordsRoad) ?? {
+    stage: stageGiven,
+    part: partGiven,
+  };
   const [toMap, setToMap] = useState(false);
   useEffect(() => {
     setToMap(rollouts.wordsOneRoad && window.matchMedia("(max-width: 767px)").matches);
@@ -105,7 +120,7 @@ export function CoreSetRound({
   const stage = wordsRoad.stages[stageNumber - 1] ?? null;
   // The rounds' scores are kept by stage in this browser: the German stages apart from the English ones.
   const scoreStage = wordsRoad.german ? 100 + stageNumber : stageNumber;
-  const set = stage?.parts[part - 1]?.sets[setNumber - 1] ?? null;
+  const set = setOfHref(stage?.parts[part - 1], setNumber);
 
   const completed = useMemo(() => {
     const all = new Set(completedWordIds);

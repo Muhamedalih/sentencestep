@@ -47,7 +47,16 @@ test("who the test placed far goes back to their level, with the message and the
   const back = placeOf(facts({ level: 1, passed: 9, tested: 9 }));
   assert.deepEqual(back, {
     passed: 0,
-    road: { level: 1, before: 9, message: true, proven: [], noticed: false, long: false, kept: [] },
+    road: {
+      level: 1,
+      before: 9,
+      message: true,
+      proven: [],
+      noticed: false,
+      long: false,
+      kept: [],
+      looked: true,
+    },
   });
   assert.equal(placeOf(facts({ level: 2, passed: 10, tested: 10 })).passed, 4);
   assert.equal(placeOf(facts({ level: 3, passed: 10, tested: 10 })).passed, 8);
@@ -90,6 +99,7 @@ test("worked out once: later visits change nothing, only another level chosen do
     noticed: false,
     long: false,
     kept: [],
+    looked: true,
   };
   assert.equal(placeOf(facts({ passed: 3, tested: 9, saved })).passed, 3);
   assert.equal(placeOf(facts({ level: 2, passed: 1, saved })).passed, 4);
@@ -101,9 +111,36 @@ test("worked out once: later visits change nothing, only another level chosen do
 
 test("what is kept reads back the same, and anything else reads as nothing", () => {
   for (const road of [
-    { level: 2, before: 9, message: true, proven: [6, 7], noticed: true, long: false, kept: [] },
-    { level: 3, before: 8, message: false, proven: [], noticed: false, long: true, kept: [] },
-    { level: 0, before: null, message: false, proven: [], noticed: false, long: false, kept: [] },
+    {
+      level: 2,
+      before: 9,
+      message: true,
+      proven: [6, 7],
+      noticed: true,
+      long: false,
+      kept: [],
+      looked: true,
+    },
+    {
+      level: 3,
+      before: 8,
+      message: false,
+      proven: [],
+      noticed: false,
+      long: true,
+      kept: [],
+      looked: true,
+    },
+    {
+      level: 0,
+      before: null,
+      message: false,
+      proven: [],
+      noticed: false,
+      long: false,
+      kept: [],
+      looked: true,
+    },
   ])
     assert.deepEqual(unpackRoad(JSON.parse(JSON.stringify(packRoad(road)))), road);
   for (const bad of [null, 3, {}, { l: 9 }, { l: "1" }]) assert.equal(unpackRoad(bad), null);
@@ -161,6 +198,7 @@ const kept = (level: number, change: Partial<NonNullable<PlaceFacts["saved"]>> =
   noticed: true,
   long: false,
   kept: [],
+  looked: true,
   ...change,
 });
 

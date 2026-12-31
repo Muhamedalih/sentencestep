@@ -604,11 +604,7 @@ export function TypedOld({
           </>
         ) : (
           <>
-            <div
-              className={cn(css.under, stageCss.soft)}
-              data-low={/[gjpqy]/.test(spelled) ? "" : undefined}
-              dir={dir}
-            >
+            <div className={cn(css.under, stageCss.soft)} dir={dir}>
               {!again && stays(how, item.age) ? (
                 <Stayed
                   t={t}

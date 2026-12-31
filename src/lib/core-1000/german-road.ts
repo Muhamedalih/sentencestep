@@ -50,6 +50,7 @@ export function buildGermanRoad(topics: readonly GermanTopic[]): WordsRoad | nul
     long: false,
     german: true,
     stages,
+    all: stages,
     words: stages.flatMap((stage) => stage.words),
     last: stages.length,
     levels: LEVELS.filter((level) => boxes[level]),
@@ -70,6 +71,7 @@ function stageOf(n: number, topics: readonly GermanTopic[]): CoreStage {
         part: at + 1,
         n: set,
         index,
+        home: set,
         groupId: topic.id,
         words: topic.words.slice(from, from + CORE_SET_SIZE).map((word) => ({
           id: word.id,

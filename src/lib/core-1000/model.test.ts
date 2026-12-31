@@ -43,9 +43,9 @@ test("the full rows and the map list the same words in the same order", () => {
       const place = placeOfGroup(homeGroupId({ stage: stage.n, part: part.n }), LONG_ROAD)!;
       assert.deepEqual(
         part.words.map((row) => row[0]),
-        CORE[place.stage - 1]!.parts[place.part - 1]!.sets.flatMap((set) =>
-          set.words.map((word) => word.word),
-        ),
+        [...CORE[place.stage - 1]!.parts[place.part - 1]!.sets]
+          .sort((a, b) => a.home - b.home)
+          .flatMap((set) => set.words.map((word) => word.word)),
         `home ${stage.n}-${part.n}`,
       );
     }
@@ -73,7 +73,7 @@ test("ids", () => {
   assert.equal(CORE[16]!.parts[0]!.groupId, "core-23-1");
   assert.deepEqual(placeOfGroup("core-23-1", LONG_ROAD), { stage: 17, part: 1 });
   assert.deepEqual(placeOfGroup("core-17-1", LONG_ROAD), { stage: 24, part: 1 });
-  assert.deepEqual(placeOfGroup("core-09-1", LONG_ROAD), { stage: 9, part: 4 });
+  assert.deepEqual(placeOfGroup("core-09-1", LONG_ROAD), { stage: 10, part: 4 });
   assert.equal(placeOfGroup("core-31-1", LONG_ROAD), null);
   assert.equal(placeOfGroup("family", LONG_ROAD), null);
   assert.equal(twinTopicId("everyday-actions-go", "go"), "everyday-actions");
@@ -83,7 +83,8 @@ test("coverage grows from the grammar words to every stage, as in the plan", () 
   assert.equal(coverageAfterStage(0, LONG_ROAD), 54.8);
   assert.equal(coverageAfterStage(1, LONG_ROAD), 68.1);
   assert.equal(coverageAfterStage(2, LONG_ROAD), 73.9);
-  assert.equal(coverageAfterStage(10, LONG_ROAD), 88.3);
+  assert.equal(coverageAfterStage(10, SHORT_ROAD), 88.3);
+  assert.equal(coverageAfterStage(10, LONG_ROAD), 89);
   assert.equal(coverageOf(new Set()), 54.8);
   assert.equal(coverageOf(new Set(SHORT_ROAD.words.map((word) => word.id))), 88.3);
   for (let n = 11; n <= 30; n += 1)

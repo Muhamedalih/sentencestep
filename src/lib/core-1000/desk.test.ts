@@ -13,9 +13,9 @@ import {
 } from "./desk-layout";
 import { LONG_ROAD, SHORT_ROAD, type CoreSet } from "./model";
 
-const SETS: CoreSet[] = LONG_ROAD.stages.flatMap((stage) =>
-  stage.parts.flatMap((part) => part.sets),
-);
+const setsOf = (road: typeof SHORT_ROAD): CoreSet[] =>
+  road.stages.flatMap((stage) => stage.parts.flatMap((part) => part.sets));
+const SETS = setsOf(SHORT_ROAD);
 const shape = (items: number, now: number | null = null, topicLast = false): DeskPartShape => ({
   items,
   now,
@@ -216,11 +216,14 @@ test("the end of the road leaves nothing to learn", () => {
 
 test("the day never plans past the end of the learner's road", () => {
   const last = SETS[199]!;
-  assert.deepEqual([last.stage, SETS[200]!.stage], [10, 11]);
+  assert.deepEqual([last.stage, SETS.length], [10, 200]);
   assert.deepEqual(kinds(plan({ mine: last })), ["words"]);
-  const on = plan({ mine: last, road: LONG_ROAD });
-  assert.equal(on.steps[1]!.set, SETS[200]);
-  const learned = SETS[200]!;
+  const long = setsOf(LONG_ROAD);
+  const on = plan({ mine: long[199]!, road: LONG_ROAD });
+  assert.equal(on.steps[1]!.set, long[200]);
+  // Stage 12 holds words the ten stages do not have.
+  const learned = long[220]!;
+  assert.equal(learned.stage, 12);
   assert.deepEqual(setsLearnedToday(met(learned), ids(learned), SHORT_ROAD), []);
   assert.deepEqual(setsLearnedToday(met(learned), ids(learned), LONG_ROAD), [learned]);
 });

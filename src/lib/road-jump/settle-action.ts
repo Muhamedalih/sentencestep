@@ -17,7 +17,12 @@ import { packRoad, placeOf, provenStages, studiedByStage, unpackRoad, type Place
  * browser counted for them, for an account that has none yet (a guest who then signed in); `hereTested`:
  * the old level test counted them. Null: nothing was changed, and the road stays as it is.
  */
-export async function settleRoadAction(here: number, hereTested: boolean): Promise<Place | null> {
+export async function settleRoadAction(
+  here: number,
+  hereTested: boolean,
+  /** The stages a guest kept in this browser: a new account goes on with them. */
+  hereKept: readonly number[] | null = null,
+): Promise<Place | null> {
   const [user, features] = await Promise.all([getCurrentUser(), getEffectiveFeatures()]);
   if (!user || !features.rollouts.wordsJumps) return null;
   const { wordsLongRoad } = features.rollouts;
@@ -33,10 +38,18 @@ export async function settleRoadAction(here: number, hereTested: boolean): Promi
     const level = chosen === 1 || chosen === 2 || chosen === 3 ? chosen : 0;
     const own = coreLevelOf(kept.core_level);
     const passed = own ?? coreLevelOf(here) ?? 0;
-    if (saved && saved.level === level && saved.long === wordsLongRoad && saved.kept)
+    if (saved && saved.level === level && saved.long === wordsLongRoad && saved.looked)
       return { passed, road: saved };
     const words = await fetchWordProgressDated(user.id);
-    const road = roadFor(features.rollouts, saved?.kept ?? keptStages(words));
+    const road = roadFor(
+      features.rollouts,
+      saved?.looked
+        ? (saved.kept ?? [])
+        : [
+            ...keptStages(words, passed, saved?.kept),
+            ...(!saved && Array.isArray(hereKept) ? hereKept : []),
+          ],
+    );
 
     const tested =
       unpackTest(kept.level_test)?.passed ?? (own === null && hereTested === true ? passed : null);

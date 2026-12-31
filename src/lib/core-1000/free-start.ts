@@ -64,14 +64,16 @@ export async function freeStartStage(access: WordsAccess): Promise<number | null
   return ownPaidStage(user.id, user.coreLevel ?? 0);
 }
 
-/** Whether a set of a Premium part is the one free for this learner. */
+/** Whether a set of a Premium part, by its number in an address (setHref), is the one free for this learner. */
 export async function isFreeStartSet(
   access: WordsAccess,
   groupId: string,
   set: number,
 ): Promise<boolean> {
-  const core = placeOfGroup(groupId, await getWordsRoad());
-  if (!core || core.part !== 1 || set !== 1 || core.stage <= CORE_FREE_STAGES) return false;
+  const road = await getWordsRoad();
+  const core = placeOfGroup(groupId, road);
+  if (!core || core.part !== 1 || core.stage <= CORE_FREE_STAGES) return false;
+  if (road.stages[core.stage - 1]?.parts[0]?.sets[0]?.home !== set) return false;
   return (await freeStartStage(access)) === core.stage;
 }
 
@@ -80,9 +82,9 @@ export async function isFreeStartWord(groupId: string, wordId: string): Promise<
   const road = await getWordsRoad();
   const core = placeOfGroup(groupId, road);
   if (!core || core.part !== 1 || core.stage <= CORE_FREE_STAGES) return false;
-  const words = road.stages[core.stage - 1]?.parts[0]?.sets[0]?.words ?? [];
-  if (!words.some((word) => word.id === wordId)) return false;
-  return isFreeStartSet(await getWordsAccess(), groupId, 1);
+  const first = road.stages[core.stage - 1]?.parts[0]?.sets[0];
+  if (!first?.words.some((word) => word.id === wordId)) return false;
+  return isFreeStartSet(await getWordsAccess(), groupId, first.home);
 }
 
 /** The five words of the free station in a stage are all known: it was used, and stays where it is. */
