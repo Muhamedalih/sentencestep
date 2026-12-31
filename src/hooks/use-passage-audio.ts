@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { notePlaying } from "@/lib/progress-page/playing";
+
 /**
  * Plays a passage part's narrated sentences — one clip per sentence, one after
  * the other — and tells the screen which sentence is speaking so it can light
@@ -223,6 +225,13 @@ export function usePassageAudio(lines: readonly PassageAudioLine[], rate = 1) {
     audio.defaultPlaybackRate = rate;
     audio.playbackRate = rate;
   }, [rate]);
+
+  // The study clock counts listening, the short pauses between sentences included.
+  const listening = state.activeIndex !== null && !state.paused;
+  useEffect(() => {
+    notePlaying("passage", listening);
+    return () => notePlaying("passage", false);
+  }, [listening]);
 
   // Leaving the part (or the page) silences it.
   useEffect(() => {

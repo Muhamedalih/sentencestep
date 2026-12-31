@@ -18,6 +18,7 @@ const OWN_PHONE_HEAD: ReadonlySet<string> = new Set([
   "/learn/path",
   "/learn/video",
   "/learn/settings",
+  "/learn/progress",
 ]);
 
 /**

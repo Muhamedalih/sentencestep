@@ -1,0 +1,637 @@
+/* «تقدّمي» (permission progressPage), with the approved mock-up's values
+   (reports/progress-challenge-mockup-2026-12-31.html). The colours come from PhoneVisualStyle. */
+.frame {
+  --bar: 64px;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 var(--pv-pad) 26px;
+  color: var(--pv-ink);
+  line-height: 1.5;
+}
+.frame button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.frame :is(button, a):focus-visible {
+  outline: 2.5px solid var(--pv-iris);
+  outline-offset: 2px;
+}
+.head {
+  position: sticky;
+  z-index: 30;
+  top: 0;
+  display: grid;
+  height: 58px;
+  align-items: center;
+  grid-template-columns: 44px minmax(0, 1fr);
+  margin: 0 calc(-1 * var(--pv-pad));
+  padding: 0 10px;
+  background: var(--pv-bg);
+}
+.head a {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+}
+.head h1 {
+  font-size: 19px;
+  font-weight: 850;
+}
+
+.cols,
+.cols > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+.card {
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--pv-sf);
+}
+.title {
+  font-size: 17px;
+  font-weight: 800;
+}
+.title small {
+  margin: 0 9px;
+  color: var(--pv-sub);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* the week and its goal */
+.goal {
+  display: grid;
+  align-items: center;
+  gap: 9px;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+}
+.flame svg {
+  display: block;
+  width: 42px;
+  height: 54px;
+}
+.goal h2 {
+  font-size: 20.5px;
+  font-weight: 850;
+  line-height: 1.25;
+}
+.goal p {
+  color: var(--pv-sub);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-top: 12px;
+}
+.day {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-direction: column;
+  border-radius: 12px;
+  color: var(--pv-sub);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.box {
+  display: flex;
+  width: 100%;
+  height: calc(var(--bar) + 28px);
+  align-items: center;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-bottom: 1px solid var(--pv-ln);
+}
+.box em {
+  color: var(--pv-ink);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 750;
+  visibility: hidden;
+  white-space: nowrap;
+}
+.box i {
+  display: block;
+  width: 22px;
+  /* the rest is the room of the minutes above it */
+  height: max(7px, calc(var(--share) * (100% - 28px)));
+  border-radius: 5px 5px 0 0;
+  background: color-mix(in srgb, var(--pv-spark) 46%, var(--pv-sf));
+  transition: background 0.15s;
+}
+/* no minute counted yet this week: the days stand alone */
+.week[data-empty] .box {
+  display: none;
+}
+.day[aria-pressed="true"] em {
+  visibility: visible;
+}
+.day[aria-pressed="true"] i {
+  background: var(--pv-spark);
+}
+.dot {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  margin: 9px 0 4px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pv-sf2);
+}
+.dot[data-s="done"] {
+  background: var(--pv-spark);
+  color: #22070f;
+}
+.dot[data-s="today"] {
+  box-shadow: inset 0 0 0 2.5px var(--pv-spark);
+}
+.dot[data-s="future"] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--pv-ln);
+}
+.time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--pv-ln);
+}
+.time > div {
+  min-width: 0;
+}
+.time b {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+}
+.time div > span {
+  display: block;
+  color: var(--pv-sub);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* learned so far */
+.totals {
+  display: grid;
+  overflow: hidden;
+  gap: 1px;
+  grid-template-columns: 1fr 1fr;
+  margin: 12px -16px -16px;
+  border-top: 1px solid var(--pv-ln);
+  border-radius: 0 0 24px 24px;
+  background: var(--pv-ln);
+}
+.totals li {
+  padding: 12px 16px 13px;
+  background: var(--pv-sf);
+}
+.totals li:last-child:nth-child(odd) {
+  grid-column: span 2;
+}
+.totals b {
+  display: block;
+  font-size: 25px;
+  font-weight: 850;
+  line-height: 1.2;
+}
+.totals span {
+  display: block;
+  color: var(--pv-sub);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.totals small {
+  display: block;
+  min-height: 20px;
+  color: var(--pv-okt);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* the achievements */
+.medalHead {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: -8px;
+}
+.medalHead button {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  color: var(--pv-sub);
+  font-size: 14.5px;
+  font-weight: 650;
+}
+.medal {
+  position: relative;
+  display: grid;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pv-sf2);
+  color: var(--pv-dim);
+}
+.medal[data-tone="flame"] {
+  background: #ff3d6e;
+  color: #22070f;
+}
+.medal[data-tone="book"],
+.medal[data-tone="ear"] {
+  background: #7c8bf5;
+  color: #0c1030;
+}
+.medal[data-tone="bolt"] {
+  background: #5fb8e8;
+  color: #06202e;
+}
+.medal[data-tone="level"],
+.medal[data-tone="list"] {
+  background: #62c792;
+  color: #06231a;
+}
+.medal[data-tone="star"],
+.medal[data-tone="tick"] {
+  background: var(--pv-cream);
+  color: var(--pv-cream-ink);
+}
+.ring {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  inset: -4px;
+  transform: rotate(-90deg);
+}
+.ring circle {
+  fill: none;
+  stroke: var(--pv-gt);
+  stroke-width: 3.5;
+}
+.ring circle:last-child {
+  stroke: var(--pv-spark);
+  stroke-linecap: round;
+}
+.near {
+  display: grid;
+  width: 100%;
+  align-items: center;
+  gap: 14px;
+  grid-template-columns: 64px minmax(0, 1fr);
+  padding: 6px 0 14px;
+  border-bottom: 1px solid var(--pv-ln);
+  border-radius: 14px 14px 0 0;
+  text-align: left;
+}
+.near .medal {
+  margin: 4px;
+}
+.near b {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+}
+.near b + span {
+  display: block;
+  color: var(--pv-sub);
+  font-size: 14px;
+  font-weight: 600;
+}
+.medals {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-top: 14px;
+}
+.medalButton {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-direction: column;
+  gap: 7px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 650;
+  hyphens: auto;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.medalButton[data-locked] {
+  color: var(--pv-sub);
+}
+
+/* the next story, and the last days of a subscription */
+.next {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  grid-template-columns: auto minmax(0, 1fr);
+  margin-bottom: 14px;
+}
+.next .medal {
+  width: 48px;
+  height: 48px;
+}
+.next h2 {
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.next p {
+  color: var(--pv-sub);
+  font-size: 14px;
+  font-weight: 600;
+}
+.big {
+  font-size: 25px;
+  font-weight: 850;
+  line-height: 1.3;
+}
+.big:has(+ a) {
+  margin-bottom: 16px;
+}
+.during {
+  margin-top: 4px;
+  color: var(--pv-sub);
+  font-size: 15.5px;
+  font-weight: 600;
+}
+.sums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 12px 0 16px;
+  text-align: center;
+}
+.sums b {
+  display: block;
+  font-size: 26px;
+  font-weight: 850;
+  line-height: 1.2;
+}
+.sums span {
+  display: block;
+  color: var(--pv-sub);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* the sheets */
+.sheet {
+  width: 100%;
+  max-width: none;
+  max-height: 88dvh;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 26px 26px 0 0;
+  background: var(--pv-bg);
+  color: var(--pv-ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.sheet > div {
+  padding: 8px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+.sheet::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+.sheetHead {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sheetHead .title {
+  font-size: 20px;
+  font-weight: 850;
+}
+.sheetHead button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  margin-right: -8px;
+  place-items: center;
+  border-radius: 50%;
+}
+.sheet h3 {
+  margin: 18px 0 12px;
+  color: var(--pv-sub);
+  font-size: 15px;
+  font-weight: 750;
+}
+.pick {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 12px 0 14px;
+  transition: opacity 0.15s;
+}
+.pick[aria-busy="true"] {
+  opacity: 0.55;
+}
+.pick button {
+  height: 76px;
+  border-radius: 16px;
+  background: var(--pv-sf);
+  color: var(--pv-sub);
+  font-size: 14px;
+  font-weight: 650;
+}
+.pick b {
+  display: block;
+  color: var(--pv-ink);
+  font-size: 24px;
+  font-weight: 850;
+  line-height: 1.2;
+}
+.pick [aria-pressed="true"] {
+  background: var(--pv-cream);
+  color: var(--pv-cream-ink);
+}
+.pick [aria-pressed="true"] b {
+  color: inherit;
+}
+.hint {
+  color: var(--pv-sub);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.about {
+  position: sticky;
+  z-index: 2;
+  top: 8px;
+}
+.about > div {
+  margin-top: 6px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--pv-sf);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+.about b {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+}
+.about p {
+  color: var(--pv-sub);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.grid {
+  display: grid;
+  gap: 18px 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.toastPlace {
+  position: fixed;
+  z-index: 40;
+  right: 14px;
+  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  left: 14px;
+}
+.toast {
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: var(--pv-cream);
+  color: var(--pv-cream-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] {
+    animation: rise 0.34s var(--pv-ease);
+  }
+  .sheet::backdrop {
+    animation: fade 0.2s;
+  }
+  .toast {
+    animation: rise 0.3s var(--pv-ease);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(60px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 390px) and (max-width: 767.98px) {
+  .goal {
+    gap: 12px;
+    grid-template-columns: 50px minmax(0, 1fr) auto;
+  }
+  .goal h2 {
+    font-size: 22px;
+  }
+  .flame svg {
+    width: 50px;
+    height: 64px;
+  }
+}
+
+@media (min-width: 768px) {
+  .frame {
+    --bar: 136px;
+    padding: 16px 36px 40px 28px;
+  }
+  /* The laptop's bar has the name (tabs.ts). */
+  .head {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    clip-path: inset(50%);
+  }
+  .head a {
+    display: none;
+  }
+  .cols,
+  .cols > div {
+    gap: 16px;
+  }
+  .goal {
+    gap: 12px;
+    grid-template-columns: 58px minmax(0, 1fr) auto;
+  }
+  .goal h2 {
+    font-size: 26px;
+  }
+  .flame svg {
+    width: 50px;
+    height: 64px;
+  }
+  .box {
+    height: calc(var(--bar) + 28px);
+  }
+  .box i {
+    width: 30px;
+  }
+  .week[data-low] {
+    --bar: 64px;
+  }
+  .sheet {
+    width: 520px;
+    max-height: 86dvh;
+    margin: auto;
+    border-radius: 26px;
+  }
+  .toastPlace {
+    right: 32px;
+    bottom: 26px;
+    left: auto;
+    width: 360px;
+  }
+}
+@media (min-width: 1024px) {
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  }
+  .cols > div > .card:last-child {
+    flex: 1;
+  }
+  /* The week alone on its side: its bars take the height of the other side. */
+  .card:only-child:has(> .week) {
+    display: flex;
+    flex-direction: column;
+  }
+  .card:only-child > .week {
+    flex: 1;
+  }
+  .card:only-child > .week .box {
+    min-height: calc(var(--bar) + 28px);
+    flex: 1;
+  }
+  .cols > div > .card:only-child:has(> .week[data-empty]) {
+    flex: none;
+  }
+}

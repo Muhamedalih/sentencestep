@@ -1,6 +1,27 @@
 import { addDays } from "@/lib/features/streak-freeze";
 import { liveStreakDays } from "@/lib/progress/streak";
+import type { SupportLocale } from "@/lib/i18n/locales";
 import type { StreakState } from "@/lib/progress/types";
+
+/** From Sunday. The browser's own short names are the whole word («الأربعاء»). */
+const AR_DAYS = ["أحد", "إثن", "ثلا", "أرب", "خمي", "جمع", "سبت"];
+
+/** The day the calendar week begins on: Saturday in Arabic, Monday elsewhere. */
+export const firstWeekdayOf = (locale: SupportLocale | null | undefined): number =>
+  locale === "ar" ? 6 : 1;
+
+/** A weekday's name (0 = Sunday), short enough to stand under its circle, or whole. */
+export function dayName(
+  locale: SupportLocale | null | undefined,
+  weekday: number,
+  length: "short" | "long" = "short",
+): string {
+  if (locale === "ar" && length === "short") return AR_DAYS[weekday] ?? "";
+  // 2024-01-07 is a Sunday.
+  return new Intl.DateTimeFormat(locale ?? "en", { weekday: length }).format(
+    new Date(2024, 0, 7 + weekday),
+  );
+}
 
 export interface WeekDay {
   /** 0 = Sunday … 6 = Saturday. */

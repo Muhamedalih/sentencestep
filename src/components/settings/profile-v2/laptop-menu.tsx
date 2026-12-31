@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   Bell,
+  Flame,
   Home,
   KeyRound,
   Lightbulb,
@@ -17,8 +18,10 @@ import {
 import { TILES, type Tile } from "@/components/app/phone-bar/phone-top-bar";
 import { ReportProblemButton } from "@/components/app/report-problem-button";
 import { RatingModal } from "@/components/learning/rating-modal";
+import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { clearProgress } from "@/lib/progress/store";
+import { PROGRESS_HREF, progressPageStrings } from "@/lib/progress-page/strings";
 import { signOut } from "@/lib/supabase/auth-actions";
 import { cn } from "@/lib/utils";
 
@@ -82,6 +85,7 @@ function Line() {
 export function LaptopProfileMenu({ tab }: { tab: string }) {
   const { t, locale } = useLocale();
   const s = profileV2Strings(locale);
+  const { rollouts } = useFeatures();
   const [rating, setRating] = useState(false);
   const active = tab;
   const href = (id: string) => `/learn/settings?tab=${id}`;
@@ -106,6 +110,15 @@ export function LaptopProfileMenu({ tab }: { tab: string }) {
         label={t.settings.tabProfile}
         active={active === "profile"}
       />
+      {rollouts.progressPage && (
+        <Row
+          href={PROGRESS_HREF}
+          tile="pink"
+          icon={<Flame />}
+          label={progressPageStrings(locale).title}
+          active={false}
+        />
+      )}
       <Row
         href={href("security")}
         tile="indigo"

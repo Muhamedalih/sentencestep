@@ -1,7 +1,13 @@
 import { QUIET_PATH, type QuietCalls, type QuietName } from "./names";
 
 /** The calls that keep something on the account. */
-const SAVES: ReadonlySet<QuietName> = new Set(["bankWord", "attempts", "roadSeen", "coreLevel"]);
+const SAVES: ReadonlySet<QuietName> = new Set([
+  "bankWord",
+  "attempts",
+  "roadSeen",
+  "coreLevel",
+  "studyTime",
+]);
 /** The answers still being saved: what is read next must already count them. */
 const saving = new Set<Promise<unknown>>();
 

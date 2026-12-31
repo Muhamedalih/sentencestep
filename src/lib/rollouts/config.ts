@@ -249,6 +249,7 @@ export function withRolloutDependencies(
     germanSame:
       access.germanSame && access.germanTrack && phoneVisual && access.laptopVisual && wordsDesk,
     headStart: access.headStart && phoneVisual,
+    progressPage: access.progressPage && phoneVisual,
     seriesLook: access.seriesLook && phoneVisual,
     envelopeSound: access.envelopeSound && access.guessEnvelope,
     lessonLook: access.lessonLook && phoneVisual,

@@ -901,6 +901,20 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["activity_days"]["Insert"]>;
         Relationships: [];
       };
+      /** Seconds practised per local calendar day, for «تقدّمي» (permission progressPage). Written by add_study_seconds. */
+      study_days: {
+        Row: { user_id: string; day: string; seconds: number; updated_at: string };
+        Insert: { user_id: string; day: string; seconds?: number; updated_at?: string };
+        Update: Partial<Database["public"]["Tables"]["study_days"]["Insert"]>;
+        Relationships: [];
+      };
+      /** The days-a-week goal from a week on (permission progressPage). Written by set_weekly_goal. */
+      weekly_goals: {
+        Row: { user_id: string; week: string; days: number; updated_at: string };
+        Insert: { user_id: string; week: string; days: number; updated_at?: string };
+        Update: Partial<Database["public"]["Tables"]["weekly_goals"]["Insert"]>;
+        Relationships: [];
+      };
       streak_freeze_usage: {
         Row: {
           user_id: string;
@@ -2183,7 +2197,8 @@ export interface Database {
           id: number;
           user_id: string;
           word_id: string;
-          kind: "meaning" | "listen" | "type" | "letters" | "match" | "placement" | "check" | "other";
+          kind:
+            "meaning" | "listen" | "type" | "letters" | "match" | "placement" | "check" | "other";
           ok: boolean;
           ms: number | null;
           source: "round" | "exam" | "placement" | "stage-check" | "jump" | "station" | "review";
@@ -2192,7 +2207,8 @@ export interface Database {
         Insert: {
           user_id?: string;
           word_id: string;
-          kind: "meaning" | "listen" | "type" | "letters" | "match" | "placement" | "check" | "other";
+          kind:
+            "meaning" | "listen" | "type" | "letters" | "match" | "placement" | "check" | "other";
           ok: boolean;
           ms?: number | null;
           source: "round" | "exam" | "placement" | "stage-check" | "jump" | "station" | "review";
@@ -2567,6 +2583,14 @@ export interface Database {
       };
       record_activity_day: {
         Args: { p_day: string; p_sentences: number; p_xp: number };
+        Returns: undefined;
+      };
+      add_study_seconds: {
+        Args: { p_day: string; p_seconds: number };
+        Returns: undefined;
+      };
+      set_weekly_goal: {
+        Args: { p_week: string; p_days: number };
         Returns: undefined;
       };
       record_streak_bridge_days: {

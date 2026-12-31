@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { KeyboardViewport } from "@/components/app/keyboard-viewport";
 import { LearnerProviders } from "@/components/app/learner-providers";
+import { StudyTimer } from "@/components/progress-page/study-timer";
 import { AccountVisit } from "@/components/first-visit/account-visit";
 import { SectionTimeTracker } from "@/components/app/section-time-tracker";
 import { TimezoneCookie } from "@/components/app/timezone-cookie";
@@ -28,6 +29,8 @@ export default async function LearnLayout({ children }: { children: ReactNode })
       <SectionTimeTracker />
       <LearnerProviders>
         <KeyboardViewport />
+        {/* The minutes practised, for «تقدّمي» (permission progressPage). */}
+        <StudyTimer />
         {children}
         {/* The one-time "your progress is saved" page after a guest signs up (the returnLoop permission); renders nothing otherwise. */}
         <ReturnWelcome />

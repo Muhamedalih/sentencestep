@@ -33,6 +33,7 @@ test("what is closed to the learner has no tab, and a section of one page has it
   assert.deepEqual(keys("/learn/passages", null, none), ["texts", "texts"]);
   assert.deepEqual(keys("/learn", null, none), ["home", "home"]);
   assert.deepEqual(keys("/learn/video"), ["video", "video"]);
+  assert.deepEqual(keys("/learn/progress"), ["progress", "progress"]);
 });
 
 test("a page with a head of its own has none here", () => {

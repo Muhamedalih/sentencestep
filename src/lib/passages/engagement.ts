@@ -8,7 +8,7 @@ import { passagePartQuestEvents } from "@/lib/features/quests";
 import { bestEffort, planStreakForCompletion } from "@/lib/features/streak-service";
 import { passageBadgesFor } from "@/lib/passages/progress";
 import { emptyProgressState } from "@/lib/progress/types";
-import { createClient } from "@/lib/supabase/server";
+import { countFinishedPassages } from "@/lib/progress-page/queries";
 import { fetchStreak, upsertStreak } from "@/lib/supabase/queries/progress";
 
 /**
@@ -31,17 +31,6 @@ export interface PassageRewards {
 }
 
 export const NO_PASSAGE_REWARDS: PassageRewards = { quests: [], badges: [] };
-
-async function countFinishedPassages(userId: string): Promise<number> {
-  const supabase = await createClient();
-  const { count, error } = await supabase
-    .from("passage_progress")
-    .select("passage_id", { count: "exact", head: true })
-    .eq("user_id", userId)
-    .not("completed_at", "is", null);
-  if (error) throw error;
-  return count ?? 0;
-}
 
 export async function recordPassagePartEngagement(input: {
   userId: string;

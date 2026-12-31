@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Bookmark, Menu, Trophy, UserRound, X } from "lucide-react";
+import { Bookmark, Flame, Menu, Trophy, UserRound, X } from "lucide-react";
 
 import { AccountMenu } from "@/components/app/account-menu";
 import { PhoneTopBar } from "@/components/app/phone-bar/phone-top-bar";
@@ -18,6 +18,7 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
+import { PROGRESS_HREF, progressPageStrings } from "@/lib/progress-page/strings";
 import { cn } from "@/lib/utils";
 import type { CurrentUser } from "@/lib/supabase/auth";
 import type { StreakState } from "@/lib/progress/types";
@@ -49,8 +50,9 @@ export function AppHeader({
   /** The texts have their series half (see viewerHasSeriesSection): a tab of the laptop's bar (permission laptopVisual). */
   seriesSection?: boolean;
 }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const features = useFeatures();
+  const progress = progressPageStrings(locale);
   // The Home polish permission: the saved-items bookmark uses the brand colour, not the amber accent.
   const polish = features.rollouts.homePolish;
   // The phone bar (permission phoneProfileBar): below md a Profile button, Saved and the streak flame replace the bar.
@@ -91,6 +93,13 @@ export function AppHeader({
               title={t.badges.navLabel}
             >
               <Trophy className="text-muted-foreground size-4" aria-hidden="true" />
+            </Link>
+          </Button>
+        )}
+        {features.rollouts.progressPage && (
+          <Button asChild variant="ghost" size="icon-sm" className="sm:size-10 sm:[&_svg]:size-5">
+            <Link href={PROGRESS_HREF} aria-label={progress.title} title={progress.title}>
+              <Flame className="text-muted-foreground size-4" aria-hidden="true" />
             </Link>
           </Button>
         )}

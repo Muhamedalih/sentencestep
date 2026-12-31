@@ -11,6 +11,7 @@ const SPANISH_TITLES = {
   Payment: "Pago",
   "Reset your password": "Restablece tu contraseña",
   Achievements: "Logros",
+  "My progress": "Mi progreso",
   "German letters": "Letras alemanas",
   Novels: "Novelas",
   Library: "Biblioteca",
