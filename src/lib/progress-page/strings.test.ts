@@ -25,3 +25,12 @@ test("everyone else reads English", () => {
   assert.equal(s.units.words(1), "word");
   assert.equal(progressPageStrings(null).title, "My progress");
 });
+
+test("the week's goal: reached exactly, and passed", () => {
+  const ar = progressPageStrings("ar");
+  const en = progressPageStrings("es");
+  assert.equal(ar.ofGoal(3, 3), "3 من 3 أيام");
+  assert.equal(ar.ofGoal(5, 3), "5 أيام، وهدفك 3");
+  assert.equal(en.ofGoal(1, 3), "1 of 3 days");
+  assert.equal(en.ofGoal(5, 3), "5 days, your goal is 3");
+});
