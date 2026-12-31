@@ -45,7 +45,7 @@ test("the longer road: 1–4, 5–16, 17–24 and 25–30, each stage in one lev
 });
 
 test("without the longer road nothing of the new stages is counted, ticked or stood beside", () => {
-  const late = LONG_ROAD.words.find((word) => word.stage > 10 && word.twins.length > 0)!;
+  const late = LONG_ROAD.words.find((word) => word.home > 10 && word.twins.length > 0)!;
   const twin = late.twins[0]!;
   assert.equal(knownCoreWords(new Set([twin, late.id]), 30, SHORT_ROAD).has(late.id), false);
   assert.ok(knownCoreWords(new Set([twin]), 0, LONG_ROAD).has(late.id));
@@ -58,7 +58,9 @@ test("without the longer road nothing of the new stages is counted, ticked or st
   assert.equal(layoutRoad([topic], LONG_ROAD).byStage.get(late.stage)?.[0]?.topicId, "topic");
   const ten = new Set(SHORT_ROAD.words.map((word) => word.id));
   assert.equal(placeNow(ten, SHORT_ROAD), null);
-  assert.equal(placeNow(ten, LONG_ROAD)?.stage, 11);
+  // Easier than what stood sixth to tenth, it now comes before them (road-order.ts).
+  assert.equal(placeNow(ten, LONG_ROAD)?.stage, 7);
+  assert.equal(LONG_ROAD.stages[6]!.home, 11);
 });
 
 test("ticks go both ways: a core word ticks its topic twins, a topic word ticks the core word", () => {
@@ -134,7 +136,7 @@ test("grammar stops: one after the second set of each part, then one after the f
 });
 
 test("the road opens on the first set with a word to learn; a skipped set is never a finished one", () => {
-  const stage3 = LONG_ROAD.stages[2]!;
+  const stage3 = SHORT_ROAD.stages[2]!;
   const studiedIds = stage3.parts[0]!.sets[0]!.words.map((word) => word.id);
   const known = knownCoreWords(new Set(studiedIds), 2, SHORT_ROAD);
   const studied = knownCoreWords(new Set(studiedIds), 0, SHORT_ROAD);
@@ -143,7 +145,7 @@ test("the road opens on the first set with a word to learn; a skipped set is nev
 
   const states = (stage: number, part: number, locked = false, firstFree = false) =>
     partPlaces(
-      LONG_ROAD.stages[stage - 1]!.parts[part - 1]!,
+      SHORT_ROAD.stages[stage - 1]!.parts[part - 1]!,
       mine,
       known,
       studied,

@@ -90,6 +90,8 @@ export interface CoreSet {
   n: number;
   /** 1 to 20 within its stage (the number on the road). */
   index: number;
+  /** 1 to 5: the number it was written with in its part, and its name in an address (road-order.ts). */
+  home: number;
   words: CoreWord[];
   /** The topic it is played in. */
   groupId: string;
@@ -136,6 +138,7 @@ export const CORE_WORDS: readonly WrittenWord[] = WRITTEN.flatMap((stage, at) =>
     }));
   }),
 );
+/** By topic, as written: five words of it are a lesson. */
 const BY_GROUP = new Map<string, WrittenWord[]>();
 for (const word of CORE_WORDS) {
   const own = BY_GROUP.get(word.groupId);
@@ -143,13 +146,23 @@ for (const word of CORE_WORDS) {
   else BY_GROUP.set(word.groupId, [word]);
 }
 
-/** Every stage written, each in its place in this order with its parts in theirs. */
+/** The stages made, by where they stand and how they are inside: most learners share most of them. */
+const stagesMade = new Map<string, CoreStage>();
+
+/** Every stage written, each in its place in this order with its parts and lessons in theirs. */
 function stagesIn(order: RoadOrder): CoreStage[] {
   return WRITTEN.map((_written, at) => {
     const n = at + 1;
     const home = order.homeStage(n);
+    const inside = order.homeParts(n).map((homePart, i) => ({
+      homePart,
+      homeSets: order.homeSets({ stage: n, part: i + 1 }),
+    }));
+    const key = `${n}:${home}:${inside.map((one) => `${one.homePart}${one.homeSets.join("")}`).join()}`;
+    const made = stagesMade.get(key);
+    if (made) return made;
     const { title, titleAr, parts: written } = WRITTEN[home - 1]!;
-    const parts = order.homeParts(n).map((homePart, i): CorePart => {
+    const parts = inside.map(({ homePart, homeSets }, i): CorePart => {
       const part = i + 1;
       const groupId = homeGroupId({ stage: home, part: homePart });
       const words = BY_GROUP.get(groupId)!;
@@ -159,19 +172,23 @@ function stagesIn(order: RoadOrder): CoreStage[] {
         title: written[homePart - 1]!.title,
         titleAr: written[homePart - 1]!.titleAr,
         groupId,
-        sets: range(1, Math.ceil(words.length / CORE_SET_SIZE)).map((set) => ({
-          stage: n,
-          part,
-          n: set,
-          index: (part - 1) * CORE_SETS_PER_PART + set,
-          groupId,
-          words: words
-            .slice((set - 1) * CORE_SET_SIZE, set * CORE_SET_SIZE)
-            .map((word) => ({ ...word, stage: n, part, set })),
-        })),
+        sets: homeSets.map((homeSet, j) => {
+          const set = j + 1;
+          return {
+            stage: n,
+            part,
+            n: set,
+            index: i * CORE_SETS_PER_PART + set,
+            home: homeSet,
+            groupId,
+            words: words
+              .slice((homeSet - 1) * CORE_SET_SIZE, homeSet * CORE_SET_SIZE)
+              .map((word) => ({ ...word, stage: n, part, set })),
+          };
+        }),
       };
     });
-    return {
+    const stage: CoreStage = {
       n,
       home,
       title,
@@ -180,6 +197,8 @@ function stagesIn(order: RoadOrder): CoreStage[] {
       parts,
       words: parts.flatMap((part) => part.sets.flatMap((set) => set.words)),
     };
+    stagesMade.set(key, stage);
+    return stage;
   });
 }
 
@@ -191,6 +210,8 @@ export interface WordsRoad {
   /** Its thirty stages (permission wordsLongRoad), not the first ten. */
   long: boolean;
   stages: readonly CoreStage[];
+  /** Every stage written, also those past the end of the road that is open. */
+  all: readonly CoreStage[];
   words: readonly CoreWord[];
   /** The number of its last stage. */
   last: number;
@@ -231,25 +252,27 @@ const roads = new WeakMap<RoadOrder, { short: WordsRoad; long: WordsRoad }>();
 function roadsIn(order: RoadOrder) {
   let both = roads.get(order);
   if (!both) {
-    const all = stagesIn(order);
-    const make = (long: boolean, boxes: WordsRoad["boxes"]): WordsRoad => {
+    const make = (long: boolean, boxes: WordsRoad["boxes"], order: RoadOrder): WordsRoad => {
+      const all = stagesIn(order);
       const levels = Object.keys(boxes).map(Number) as RoadBox[];
       const last = boxes[levels.at(-1)!]!.at(-1)!;
       const stages = all.slice(0, last);
       const words = stages.flatMap((stage) => stage.words);
-      return { long, stages, words, last, levels, boxes, order };
+      return { long, stages, all, words, last, levels, boxes, order };
     };
-    roads.set(order, (both = { short: make(false, SHORT_BOXES), long: make(true, LONG_BOXES) }));
+    // The second change took stages over the end of the ten-stage road, so that one keeps the first.
+    both = { short: make(false, SHORT_BOXES, order.before), long: make(true, LONG_BOXES, order) };
+    roads.set(order, both);
   }
   return both;
 }
 
-/** The road of a learner who kept no stage as it was. */
+/** The road of a learner who keeps no stage as it was. */
 export const { short: SHORT_ROAD, long: LONG_ROAD } = roadsIn(orderFor());
 
 /**
- * The road these permissions open, with the stages this learner keeps where they were (by home; see
- * kept-stages.ts). Always the same object for the same ones.
+ * The road these permissions open, with the stages this learner keeps where they were (see kept-stages.ts).
+ * Always the same object for the same ones.
  */
 export function roadFor(
   rollouts: { wordsLongRoad: boolean },
@@ -352,10 +375,14 @@ export function currentStage(known: ReadonlySet<string>, road: WordsRoad): CoreS
   return road.stages.find((stage) => knownInStage(stage, known) < stage.words.length) ?? null;
 }
 
-/** Where a set is played: its part's topic, that set only. */
-export function setHref(set: { n: number; groupId: string }): string {
-  return `/learn/word-lists/${set.groupId}?set=${set.n}`;
+/** Where a set is played: its part's topic, that set only, by the number that never changes. */
+export function setHref(set: { home: number; groupId: string }): string {
+  return `/learn/word-lists/${set.groupId}?set=${set.home}`;
 }
+
+/** The set of a part with this number in an address (setHref). */
+export const setOfHref = (part: CorePart | undefined, home: number): CoreSet | null =>
+  part?.sets.find((set) => set.home === home) ?? null;
 
 export function stageHref(n: number): string {
   return `/learn/word-lists/core?stage=${n}`;

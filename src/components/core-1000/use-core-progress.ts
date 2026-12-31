@@ -18,7 +18,7 @@ import {
   writeCoreLocal,
   type CoreLocal,
 } from "@/lib/core-1000/local";
-import { stagesInside } from "@/lib/core-1000/kept-stages";
+import { keptNow } from "@/lib/core-1000/kept-stages";
 import { knownCoreWords, roadFor, type WordsRoad } from "@/lib/core-1000/model";
 import type { SavedTest } from "@/lib/level-test/saved";
 import { readProgress } from "@/lib/progress/store";
@@ -56,7 +56,11 @@ function askPlace(userId: string, level: number | null, here: CoreLocal, quiet: 
   if (!found) {
     // A server that does not answer never keeps the learner from their road: it is asked again next time.
     const slow = new Promise<null>((done) => window.setTimeout(() => done(null), 8000));
-    const given = [here.passed, here.road === null && here.offeredTest] as const;
+    const given = [
+      here.passed,
+      here.road === null && here.offeredTest,
+      (here.road ?? readCoreLocal(null).road)?.kept ?? null,
+    ] as const;
     const asking = quiet ? quietCall("settleRoad", ...given) : settleRoadAction(...given);
     found = Promise.race([asking, slow]).catch(() => null);
     asked.set(key, found);
@@ -184,40 +188,60 @@ export function useCoreProgress({
     if (german || !jumps || !isLoaded || !stored || placed) return;
     if (!userId) {
       const chosen = readProgress().startingLevel ?? 0;
+      const own = stored.road?.looked
+        ? (stored.road.kept ?? [])
+        : keptNow(completed, stored.passed, stored.road?.kept);
+      const guestRoad = roadFor({ wordsLongRoad: wordsRoad.long }, own);
       const place = placeOf({
         level: chosen,
         passed: stored.passed,
         tested: stored.offeredTest && !stored.road ? stored.passed : null,
-        studied: studiedByStage(completed, wordsRoad),
+        studied: studiedByStage(completed, guestRoad),
         proven: [],
         saved: stored.road,
-        road: wordsRoad,
+        road: guestRoad,
       });
-      if (stored.road?.level !== chosen || stored.road.long !== wordsRoad.long)
+      if (
+        stored.road?.level !== chosen ||
+        stored.road.long !== guestRoad.long ||
+        !stored.road.looked
+      )
         setLocalState(
           writeCoreLocal(null, {
             passed: place.passed,
             road: place.road,
-            celebrated: celebratedAt(place.passed, stored.celebrated, completed, wordsRoad),
+            celebrated: celebratedAt(place.passed, stored.celebrated, completed, guestRoad),
           }),
         );
+      keepHere(null, own);
       setRoad(place.road);
       setPlaced(true);
       return;
     }
     const kept = roadHere.get(userId) ?? accountRoad;
+    let live = true;
     if (
       kept &&
       kept.long === wordsRoad.long &&
       (level === null || kept.level === level) &&
-      // Nobody is asked about the stages they keep before they are inside one that moved.
-      (kept.kept || stagesInside(completed).length === 0)
+      // Nobody waits for the stages they keep when there is nothing more to keep.
+      (kept.looked ||
+        keptNow(completed, stored.passed, kept.kept).length === (kept.kept ?? []).length)
     ) {
       setRoad(kept);
       setPlaced(true);
-      return;
+      // It is written on their account all the same, so what they do from now on is never taken for it.
+      if (!kept.looked)
+        void askPlace(userId, level, stored, quiet).then((place) => {
+          if (!place) return;
+          roadHere.set(userId, place.road);
+          if (place.road.kept) keepHere(userId, place.road.kept);
+          if (live) setRoad(place.road);
+        });
+      return () => {
+        live = false;
+      };
     }
-    let live = true;
     void askPlace(userId, level, stored, quiet).then((place) => {
       if (!live) return;
       // Null: nothing was changed, and the road stays as it is.
@@ -262,7 +286,9 @@ export function useCoreProgress({
     (what: "message" | "notice") => {
       setRoad((was) => {
         if (!was) return was;
-        const next = { ...was, noticed: true, message: what === "message" ? false : was.message };
+        // What the account answered meanwhile about the stages they keep stays.
+        const own = (userId ? roadHere.get(userId) : null) ?? was;
+        const next = { ...own, noticed: true, message: what === "message" ? false : was.message };
         if (userId) roadHere.set(userId, next);
         else writeCoreLocal(null, { road: next });
         return next;

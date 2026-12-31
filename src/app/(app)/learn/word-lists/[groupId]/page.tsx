@@ -16,7 +16,7 @@ import { languageOfContentId } from "@/lib/learn-language";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { getWordsAccess, isFreeStartSet } from "@/lib/core-1000/free-start";
-import { isCoreGroupId, placeOfGroup } from "@/lib/core-1000/model";
+import { isCoreGroupId, placeOfGroup, setOfHref } from "@/lib/core-1000/model";
 import { getWordsRoad } from "@/lib/core-1000/road-server";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { buildLadderWords } from "@/lib/word-ladder/build";
@@ -207,7 +207,7 @@ export default async function WordGroupPracticePage({
       const coreSet = /^[1-5]$/.test(rawSet ?? "") ? Number(rawSet) : 1;
       // The old words the lesson starts with (permission wordsFinal). A lesson opens without them too.
       const setWords =
-        wordsRoad.stages[core.stage - 1]?.parts[core.part - 1]?.sets[coreSet - 1]?.words ?? [];
+        setOfHref(wordsRoad.stages[core.stage - 1]?.parts[core.part - 1], coreSet)?.words ?? [];
       const finalReview =
         features.rollouts.wordsFinal && user && !freeStart
           ? await loadLessonReview({

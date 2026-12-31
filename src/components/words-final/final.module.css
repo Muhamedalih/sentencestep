@@ -84,10 +84,10 @@
   font-weight: 800;
 }
 
-/* ── under the line ── */
+/* ── under the line: clear of the tails of g, j, p, q and y, a fifth of the word above it ── */
 .under {
   position: absolute;
-  top: calc(var(--u) * 20);
+  top: calc(var(--u) * 28);
   right: 0;
   left: 0;
   display: flex;
@@ -108,6 +108,10 @@
   font-size: max(14px, calc(var(--u) * 15.5));
   font-weight: 550;
   line-height: 1.6;
+}
+/* The same for the tails of the meaning itself. */
+.mean + .sub {
+  margin-top: calc(var(--u) * 4);
 }
 /* «بقيت معك» */
 .stay {
@@ -653,11 +657,7 @@
     --f: 104;
   }
   .under {
-    top: calc(var(--u) * 12);
-  }
-  /* The word above has letters that go below the line. */
-  .under[data-low] {
-    top: calc(var(--u) * 28);
+    top: calc(var(--u) * 52);
   }
   .mean {
     font-size: calc(var(--u) * 38);
@@ -878,7 +878,15 @@
   min-height: calc(var(--u) * 60);
 }
 :global(html[data-keyboard]) .under {
-  top: calc(var(--u) * 6);
+  top: calc(var(--u) * 24);
+}
+:global(html[data-keyboard]) .mean + .sub {
+  margin-top: 0;
+}
+/* No height for the longer remarks: they would end behind the button. */
+:global(html[data-keyboard]) .kind,
+:global(html[data-keyboard]) .win {
+  display: none;
 }
 :global(html[data-keyboard]) .mean {
   font-size: calc(var(--u) * 24);
