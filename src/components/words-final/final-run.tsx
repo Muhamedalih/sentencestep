@@ -15,6 +15,7 @@ import type { PronunciationButtonHandle } from "@/components/learning/pronunciat
 import { SharedInputHost, SharedInputProvider } from "@/components/learning/shared-input";
 import { ShiftReplayHint } from "@/components/learning/shift-replay-hint";
 import { tone } from "@/components/level-test/sounds";
+import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { usePronunciationSettings } from "@/components/providers/pronunciation-settings-provider";
 import { useTypingSoundSettings } from "@/components/providers/typing-sound-settings-provider";
@@ -126,6 +127,8 @@ export function FinalRun({
 }) {
   const { locale } = useLocale();
   const s = ladderStrings(locale);
+  // Words come back on another day only to a learner with an account.
+  const lastMiss = useAuthUserId() ? t.anotherDay : t.thisIsIt;
   const words = useMemo(() => [...items.map((item) => item.word), ...fresh], [items, fresh]);
   const byId = useMemo(() => new Map(words.map((word) => [word.id, word])), [words]);
   const itemOf = useMemo(() => new Map(items.map((item) => [item.word.id, item])), [items]);
@@ -288,7 +291,7 @@ export function FinalRun({
           gap={card.gap === true && canStandMissing(word)}
           again={card.again === true}
           eye={examEye}
-          blank={!card.again ? t.fixLater : typedAgain(queue, card) ? t.missedInStop : t.anotherDay}
+          blank={!card.again ? t.fixLater : typedAgain(queue, card) ? t.missedInStop : lastMiss}
           slots={
             exam === "lesson" ? (
               <Slots ids={examIds(queue)} score={state.score} now={word.id} />

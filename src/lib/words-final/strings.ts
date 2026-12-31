@@ -52,6 +52,8 @@ export interface FinalStrings {
   missedInLesson: string;
   missedInStop: string;
   anotherDay: string;
+  /** The same for a guest, whose words are not followed: nothing comes back to them. */
+  thisIsIt: string;
   stayed: string;
   /** How long ago it was learned, or that it was missed that day; two short lines. */
   stayedNow: (days: number, missedFirst: boolean) => string;
@@ -197,6 +199,7 @@ const AR: FinalStrings = {
   missedInLesson: "لا بأس، تكتبها مرة أخرى في آخر الدرس",
   missedInStop: "لا بأس، تكتبها مرة أخرى قبل النهاية",
   anotherDay: "تعود إليك في يوم آخر",
+  thisIsIt: "لا بأس، هكذا تُكتب",
   stayed: "بقيت معك",
   stayedNow: (days, missedFirst) =>
     `${missedFirst ? "أخطأت فيها يوم تعلّمتها" : `تعلّمتها قبل ${arSpan(days)}`}،\nواليوم كتبتها وحدك`,
@@ -349,6 +352,7 @@ const EN: FinalStrings = {
   missedInLesson: "No problem, you'll write it again at the end of the lesson",
   missedInStop: "No problem, you'll write it again before the end",
   anotherDay: "It comes back to you another day",
+  thisIsIt: "No problem, this is how it is written",
   stayed: "It stayed with you",
   stayedNow: (days, missedFirst) =>
     `${missedFirst ? "You missed it the day you learned it," : `You learned it ${enSpan(days)} ago,`}\nand today you wrote it by yourself`,
@@ -494,6 +498,7 @@ const ES: FinalStrings = {
   missedInLesson: "No pasa nada, la escribes otra vez al final de la lección",
   missedInStop: "No pasa nada, la escribes otra vez antes de terminar",
   anotherDay: "Vuelve a ti otro día",
+  thisIsIt: "No pasa nada, así se escribe",
   stayed: "Sigue contigo",
   stayedNow: (days, missedFirst) =>
     `${missedFirst ? "La fallaste el día que la aprendiste," : `La aprendiste hace ${esSpan(days)},`}\ny hoy la escribiste sin ayuda`,
@@ -639,6 +644,7 @@ const TR: FinalStrings = {
   missedInLesson: "Sorun değil, dersin sonunda yeniden yazarsın",
   missedInStop: "Sorun değil, bitmeden önce yeniden yazarsın",
   anotherDay: "Başka bir gün sana döner",
+  thisIsIt: "Sorun değil, böyle yazılır",
   stayed: "Sende kaldı",
   stayedNow: (days, missedFirst) =>
     `${missedFirst ? "Öğrendiğin gün yanlış yazmıştın," : `${trSpan(days)} önce öğrendin,`}\nbugün kendin yazdın`,
