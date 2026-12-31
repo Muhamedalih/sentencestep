@@ -1,45 +1,54 @@
-import type { EmailProvider, SendEmailInput, SendEmailResult } from "@/lib/email/provider";
+import type {
+  EmailPriority,
+  EmailProvider,
+  SendEmailInput,
+  SendEmailResult,
+} from "@/lib/email/provider";
 import { utcDay, utcMonthStart } from "@/lib/email/usage";
 import type { EmailUsageStore } from "@/lib/email/usage";
 
 /**
- * Sends through Resend, Brevo and Amazon SES together, so each does what it is best at:
+ * Sends through three free plans together (Resend, Brevo, Sender), with Amazon SES as an optional
+ * paid fourth. When one is full or refuses a message, the next one takes it.
  *
- *  - Resend's free plan allows 100 emails a day (and also carries every reply a learner writes
- *    to us), so it is kept for what matters most: payments, receipts, support replies, alerts
- *    ("important"). It is tried first for those, up to `resendDailyBudget` a day.
- *  - SES is a fraction of a cent per email, so it takes the rest ("bulk": reminders, milestones),
- *    up to `sesMonthlyBudget` a month, which is what keeps the bill under a couple of dollars.
- *    A bulk message only borrows Resend's spare room when SES cannot take it, and only up to
- *    `resendBulkCeiling` a day, so bulk can never use up the room the important ones need.
- *  - Brevo's free plan allows 300 emails a day. It takes bulk first (free beats cheap), up to
- *    `brevoBulkCeiling` a day, and is the first fallback for an important message when Resend is
- *    full or refuses it, up to `brevoDailyBudget` a day. Unset (null) when BREVO_API_KEY is not set.
- *  - When both free routes exist, an important message goes to whichever of Resend and Brevo has
- *    used the smaller share of its daily budget so far, so the two fill at the same pace instead of
- *    Resend running out by midday. Bulk keeps to Brevo first, which leaves Resend's room for the
- *    important mail and the sign-in emails.
- *  - Each is the others' fallback. Important: the less used of Resend and Brevo, then the other,
- *    then SES. Bulk: Brevo, then SES, then Resend's spare room.
+ * Who may use what, by priority (see EmailPriority):
+ *
+ *  - "important" (payments, receipts, support replies, alerts) may fill every route to its full
+ *    daily budget. Order: the less used of Resend and Brevo (as a share of its budget, so the two
+ *    fill at the same pace), then the other, then Sender, then SES.
+ *  - "reminder" (the study reminder a learner asked for) goes to Sender first, then Brevo up to
+ *    `brevoBulkCeiling`, SES, and Resend up to `resendBulkCeiling`. What lies above those two
+ *    ceilings stays free for important mail all day: on 2026-12-31 reminders counted as important,
+ *    took 355 of the day's 365 emails, and support replies and receipts could not go out.
+ *  - "bulk" (learners who have been away, milestones) takes the same order, but only a share of the
+ *    reminders' room, which grows through the day (see bulkShare). So a bulk run that starts just
+ *    after midnight UTC cannot eat the room of the reminders due that afternoon.
+ *
+ * The plans: Resend 100 a day (it also carries the sign-in emails), Brevo 300 a day, Sender 15,000
+ * a month (`senderDailyBudget` a day keeps any 31 days under it), SES a fraction of a cent per
+ * email up to `sesMonthlyBudget` a month.
  *
  * Every send first reserves a slot in a shared counter (see usage.ts) and gives it back if the
  * send fails. When the counter itself cannot be reached, an important message is sent anyway
- * (never lose a receipt over bookkeeping) and a bulk message is held back (never run up a bill
- * blind). Never claims "sent" unless a provider accepted the message.
+ * (never lose a receipt over bookkeeping) and any other is held back (never run up a bill blind).
+ * Never claims "sent" unless a provider accepted the message.
  */
 export interface RoutedConfig {
   resend: EmailProvider | null;
   ses: EmailProvider | null;
   brevo?: EmailProvider | null;
+  sender?: EmailProvider | null;
   store: EmailUsageStore;
   /** The most Resend sends in a UTC day (its free plan allows 100; the rest is left for the sign-in emails Supabase sends through it). */
   resendDailyBudget: number;
-  /** The most Resend sends in a day for bulk messages. */
+  /** The most Resend sends in a day before only important messages may use it. */
   resendBulkCeiling: number;
   /** The most Brevo sends in a UTC day (its free plan allows 300). */
   brevoDailyBudget?: number;
-  /** The most Brevo sends in a day for bulk messages, so some of its room is left for important ones. */
+  /** The most Brevo sends in a day before only important messages may use it. */
   brevoBulkCeiling?: number;
+  /** The most Sender sends in a UTC day (its free plan allows 15,000 a month and has no daily limit). */
+  senderDailyBudget?: number;
   /** The most SES sends in a UTC month for bulk messages. */
   sesMonthlyBudget: number;
   /**
@@ -59,7 +68,19 @@ export class NoEmailRouteError extends Error {
   }
 }
 
-type Route = "resend" | "brevo" | "ses";
+/**
+ * The share of the reminders' room that bulk mail may fill, by the UTC hour. Most reminders are due
+ * from 10:00 to 17:00 UTC (measured 2026-12-31: a third of them from 15:00 on, 16% from 17:00 on),
+ * so what they still need shrinks through the day and bulk may take the rest.
+ */
+export function bulkShare(now: Date): number {
+  const hour = now.getUTCHours();
+  if (hour < 15) return 0.4;
+  if (hour < 17) return 0.7;
+  return 0.85;
+}
+
+type Route = "resend" | "brevo" | "sender" | "ses";
 interface Slot {
   route: Route;
   period: string;
@@ -85,28 +106,36 @@ export function createRoutedProvider(config: RoutedConfig): EmailProvider {
     return used;
   }
 
-  async function takeSlot(route: Route, priority: "important" | "bulk"): Promise<Slot | null> {
+  /** How many emails a free route may have sent today for a message of this priority to still go through it. */
+  function dailyLimitOf(route: Exclude<Route, "ses">, priority: EmailPriority): number {
+    const budget = {
+      resend: config.resendDailyBudget,
+      brevo: config.brevoDailyBudget ?? 0,
+      sender: config.senderDailyBudget ?? 0,
+    }[route];
+    if (priority === "important") return budget;
+    // Sender keeps no room back: Resend and Brevo hold what the important mail needs.
+    const ceiling = {
+      resend: config.resendBulkCeiling,
+      brevo: config.brevoBulkCeiling ?? 0,
+      sender: budget,
+    }[route];
+    const reminders = Math.min(ceiling, budget);
+    return priority === "reminder" ? reminders : Math.floor(reminders * bulkShare(now()));
+  }
+
+  async function takeSlot(route: Route, priority: EmailPriority): Promise<Slot | null> {
     const day = utcDay(now());
     try {
-      if (route === "resend") {
-        const limit =
-          priority === "important" ? config.resendDailyBudget : config.resendBulkCeiling;
-        return (await config.store.reserve("resend", day, limit))
+      if (route !== "ses") {
+        return (await config.store.reserve(route, day, dailyLimitOf(route, priority)))
           ? { route, period: day, tracked: true }
           : null;
       }
-      if (route === "brevo") {
-        const limit =
-          priority === "important"
-            ? (config.brevoDailyBudget ?? 0)
-            : Math.min(config.brevoBulkCeiling ?? 0, config.brevoDailyBudget ?? 0);
-        return (await config.store.reserve("brevo", day, limit))
-          ? { route, period: day, tracked: true }
-          : null;
-      }
-      if (priority === "bulk" && (await monthlySesUsed()) >= config.sesMonthlyBudget) return null;
+      const important = priority === "important";
+      if (!important && (await monthlySesUsed()) >= config.sesMonthlyBudget) return null;
       const dailyLimit =
-        priority === "bulk" && config.sesBulkDailyBudget
+        !important && config.sesBulkDailyBudget
           ? await config.sesBulkDailyBudget()
           : NO_DAILY_CEILING;
       if (!(await config.store.reserve("ses", day, dailyLimit))) return null;
@@ -155,17 +184,18 @@ export function createRoutedProvider(config: RoutedConfig): EmailProvider {
       const priority = input.priority ?? "important";
       const order: Route[] =
         priority === "important"
-          ? [...(await freeRoutesByShareUsed()), "ses"]
-          : ["brevo", "ses", "resend"];
+          ? [...(await freeRoutesByShareUsed()), "sender", "ses"]
+          : ["sender", "brevo", "ses", "resend"];
+      const providers: Record<Route, EmailProvider | null> = {
+        resend: config.resend,
+        brevo: config.brevo ?? null,
+        sender: config.sender ?? null,
+        ses: config.ses,
+      };
       let lastError: unknown = null;
 
       for (const route of order) {
-        const provider =
-          route === "resend"
-            ? config.resend
-            : route === "brevo"
-              ? (config.brevo ?? null)
-              : config.ses;
+        const provider = providers[route];
         if (!provider) continue;
         const slot = await takeSlot(route, priority);
         if (!slot) continue;

@@ -55,6 +55,7 @@ import {
   maxSendsPerRun,
   reminderWindow,
 } from "@/lib/email/nudges/select";
+import type { EmailPriority } from "@/lib/email/provider";
 import { NoEmailRouteError } from "@/lib/email/providers/routed";
 import { PushSubscriptionGoneError, isPushConfigured, sendPushNotification } from "@/lib/push/send";
 import {
@@ -224,8 +225,8 @@ export async function processRecipients(args: {
   recipients: Recipient[];
   makeEvent: (recipient: Recipient, holdout: boolean) => NotificationEvent;
   buildEmail: (recipient: Recipient, unsubscribe: UnsubscribeLinks | null) => EmailContent;
-  /** "bulk" goes through the cheap SES route first (and is paced by the warm-up), "important" through Resend first. */
-  priority: "important" | "bulk";
+  /** Which room of the day's emails this run may use (see EmailPriority). */
+  priority: EmailPriority;
   summary: NudgeRunSummary;
   limit: number;
   /** True for an email the learner asked for themselves, and for every checkout email: nobody is held out of it. */
@@ -738,8 +739,9 @@ export async function runSessionReminders(options: {
       summary,
       limit,
       origin,
-      // The learner asked for this one, so it goes the way an important email does.
-      priority: "important",
+      // The learner asked for this one, so it goes before the bulk mail, but never into the room
+      // kept for receipts and support replies.
+      priority: "reminder",
       skipHoldout: true,
       makeEvent: (r) => ({ type: "SESSION_REMINDER", day: r.reminderDay ?? "" }),
       buildEmail: (r, unsubscribe) =>
@@ -1473,12 +1475,11 @@ export async function sendNudgePreview(options: {
   // A sample goes the same way the real one would, so a preview also proves that route works.
   const result = await sendTemplateEmail(to, content, {
     priority:
-      options.gift ||
-      kind === "abandoned" ||
-      kind === "session-reminder" ||
-      kind === "vodafone-soon"
+      options.gift || kind === "abandoned" || kind === "vodafone-soon"
         ? "important"
-        : "bulk",
+        : kind === "session-reminder"
+          ? "reminder"
+          : "bulk",
   });
   return result.status === "sent"
     ? { status: "sent" }
