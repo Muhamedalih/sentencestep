@@ -5,9 +5,9 @@ import { addDays } from "@/lib/features/streak-freeze";
 import { getRolloutAccess } from "@/lib/rollouts/queries";
 import { getCurrentUser } from "@/lib/supabase/auth";
 
-import { learnerCalendar, loadWeek } from "./load";
+import { learnerCalendar, loadWeek, loadWeekGoal } from "./load";
 import { addStudySeconds, saveGoal } from "./queries";
-import { fitsThisWeek, GOAL_CHOICES, type GoalChoice } from "./week";
+import { fitsThisWeek, GOAL_CHOICES, type GoalChoice, type WeekGoal } from "./week";
 
 /** The learner «تقدّمي» is open to (permission progressPage), or null. */
 async function learnerId(): Promise<string | null> {
@@ -25,6 +25,23 @@ export async function addStudyTimeAction(seconds: number): Promise<boolean> {
   } catch (error) {
     console.error("[progress-page] saving the study time failed", error);
     return false;
+  }
+}
+
+/** The week's goal for the flame page, which opens on the day's first finished lesson. Null: nothing to say. */
+export async function loadWeekGoalAction(): Promise<WeekGoal | null> {
+  try {
+    const userId = await learnerId();
+    if (!userId) return null;
+    return await loadWeekGoal({
+      userId,
+      locale: await getLocale(),
+      practised: Promise.resolve(null),
+      todayCounts: true,
+    });
+  } catch (error) {
+    console.error("[progress-page] the week's goal failed", error);
+    return null;
   }
 }
 

@@ -13,7 +13,7 @@ import { loadCoreMeaningsAction } from "@/lib/core-1000/meanings-action";
 import { fetchStreakCalendarAction } from "@/lib/features/calendar-actions";
 import { fetchHomeEngagementAction } from "@/lib/features/home-engagement-actions";
 import { fetchProgressAction } from "@/lib/progress/actions";
-import { addStudyTimeAction } from "@/lib/progress-page/actions";
+import { addStudyTimeAction, loadWeekGoalAction } from "@/lib/progress-page/actions";
 import { QUIET_MAX_BYTES } from "@/lib/quiet-calls/names";
 import { runQuietCall, type QuietHandlers } from "@/lib/quiet-calls/run";
 import { roadSeenAction, settleRoadAction } from "@/lib/road-jump/settle-action";
@@ -46,6 +46,7 @@ const HANDLERS: QuietHandlers = {
   bankWord: recordBankWordAction,
   attempts: logWordAttemptsAction,
   studyTime: addStudyTimeAction,
+  weekGoal: loadWeekGoalAction,
 };
 
 export async function POST(request: Request) {

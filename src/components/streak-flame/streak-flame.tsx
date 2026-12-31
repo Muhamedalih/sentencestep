@@ -16,14 +16,18 @@ import type {
 } from "react";
 import { useReducedMotion } from "framer-motion";
 
+import { PvLink } from "@/components/phone-visual/pv-link";
+import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { SPARK_BODY, SPARK_DEEP, SPARK_SOFT } from "@/components/spark/geometry";
 import { SparkPaths } from "@/components/spark/spark-shape";
+import { PROGRESS_HREF } from "@/lib/progress-page/strings";
 import { stairSteps, type StepState } from "@/lib/streak-flame/signal";
 import { lockBodyScroll } from "@/lib/ui/scroll-lock";
 
 import { streakFlameStrings, streakFlameSubline } from "./strings";
+import { useWeekGoal } from "./use-week-goal";
 
 /*
  * «شعلة الدرج» — the approved mock-up reports/streak-flame-stairs-2026-12-14.html, palette «غروب».
@@ -92,6 +96,15 @@ const SHORT_QUERY = "(max-width: 767.98px) and (max-height: 799.98px)";
 /** What a short phone leaves the flame once the texts, the stairs and the button have their place. */
 const SHORT_FLAME = "clamp(80px, 100dvh - 474px, 230px)";
 const SHORT_BOTTOM = "max(16px, env(safe-area-inset-bottom))";
+const PHONE_BOTTOM = "max(28px, env(safe-area-inset-bottom))";
+/*
+ * With the button to «تقدّمي» over «Continue» (permission progressPage) the flame has 58px less on a
+ * phone. The values are the approved mock-up's (reports/progress-places-mockup-2027-01-01.html).
+ */
+const LINKED_FLAME = "clamp(80px, 100dvh - 570px, 230px)";
+const LINKED_SHORT_FLAME = "clamp(80px, 100dvh - 486px, 230px)";
+/** On a laptop the two share the stairs' width, 12px apart. */
+const LINK_WIDTH = "calc((100% - 12px) * 1.35 / 2.35)";
 
 const screenNow = () =>
   window.matchMedia(WIDE_QUERY).matches
@@ -160,7 +173,10 @@ export function StreakFlame({
   pink?: boolean;
 }) {
   // The spark identity (sparkIdentity): the dragged spark and the big flame are «شرارة» herself, in pink.
-  const spark = useFeatures().rollouts.sparkIdentity;
+  const { sparkIdentity: spark, progressPage } = useFeatures().rollouts;
+  // Permission progressPage: the week's goal under the streak, and a button that opens «تقدّمي».
+  const linked = useAuthUserId() !== null && progressPage;
+  const week = useWeekGoal(linked);
   const { V, P, C, L, glow, deep } = pink || spark ? PINK : SUNSET;
   const uid = useId().replace(/:/g, "");
   const { locale } = useLocale();
@@ -370,7 +386,7 @@ export function StreakFlame({
   const sy = a.cy + (b.cy - a.cy) * fr - Math.sin(fr * Math.PI) * 16 - (hop ? 10 : 0);
   const reached = Math.round(p * 6);
   const fill = lit ? 1 : p * 0.72;
-  const subline = streakFlameSubline(s, days, frozen);
+  const subline = streakFlameSubline(s, days, frozen, week);
   const milestone = days === 7 || days === 30 || days === 100;
   const ink = "var(--foreground)";
   const isOn = (state: StepState, i: number) =>
@@ -406,7 +422,10 @@ export function StreakFlame({
           className={
             wide
               ? "flex flex-col items-center"
-              : "flex flex-1 flex-col items-center justify-center pb-4"
+              : `flex flex-1 flex-col items-center justify-center pb-4 ${
+                  // A line of two rows takes its room from the flame, never from the buttons.
+                  linked ? "min-h-0 *:shrink-0" : ""
+                }`
           }
         >
           <div
@@ -415,9 +434,15 @@ export function StreakFlame({
             style={
               wide
                 ? { width: u(165.2), height: u(190) }
-                : short
-                  ? { width: `calc(${SHORT_FLAME} * 0.87)`, height: SHORT_FLAME }
-                  : { marginTop: "max(0px, 6dvh)" }
+                : linked
+                  ? {
+                      height: short ? LINKED_SHORT_FLAME : LINKED_FLAME,
+                      minHeight: 56,
+                      flexShrink: 1,
+                    }
+                  : short
+                    ? { width: `calc(${SHORT_FLAME} * 0.87)`, height: SHORT_FLAME }
+                    : { marginTop: "max(0px, 6dvh)" }
             }
           >
             <div
@@ -454,7 +479,7 @@ export function StreakFlame({
               className="overflow-visible"
               style={{
                 transformOrigin: "50% 90%",
-                ...((wide || short) && { width: "100%", height: "100%" }),
+                ...((wide || short || linked) && { width: "100%", height: "100%" }),
               }}
               aria-hidden
             >
@@ -565,8 +590,15 @@ export function StreakFlame({
                 fontSize: `max(12px, ${u(15)})`,
                 lineHeight: u(24),
               }),
-              opacity: lit ? 1 : 0,
-              transform: lit ? "none" : "translateY(8px)",
+              ...(linked && {
+                minHeight: wide ? u(24) : 24,
+                paddingInline: 24,
+                fontSize: wide ? `max(13px, ${u(16)})` : 16,
+                lineHeight: wide ? u(24) : "24px",
+                fontWeight: 600,
+              }),
+              opacity: lit && subline ? 1 : 0,
+              transform: lit && subline ? "none" : "translateY(8px)",
             }}
           >
             {subline}
@@ -737,10 +769,12 @@ export function StreakFlame({
           className="relative h-[130px] w-full shrink-0"
           style={
             wide
-              ? { marginTop: u(22), width: u(400), height: u(56) }
-              : short
-                ? { height: `calc(72px + ${SHORT_BOTTOM})` }
-                : undefined
+              ? { marginTop: u(22), width: u(linked ? stairs.w : 400), height: u(56) }
+              : linked
+                ? { height: `calc(126px + ${short ? SHORT_BOTTOM : PHONE_BOTTOM})` }
+                : short
+                  ? { height: `calc(72px + ${SHORT_BOTTOM})` }
+                  : undefined
           }
         >
           <div
@@ -751,7 +785,7 @@ export function StreakFlame({
                 fontSize: `max(12px, ${u(16)})`,
                 // As wide as the stairs, not the button it gives its place to: one line in every language.
                 width: u(stairs.w),
-                left: u(-90),
+                left: linked ? 0 : u(-90),
                 paddingInline: 0,
               }),
               opacity: lit ? 0 : 1,
@@ -759,6 +793,27 @@ export function StreakFlame({
           >
             {s.hint}
           </div>
+          {linked && (
+            // It takes the lesson's place in the history, so the way back from «تقدّمي» is not the
+            // finished lesson again. The page is left with the flame on it (see StreakFlameGate).
+            <PvLink
+              href={PROGRESS_HREF}
+              replace
+              warm
+              tabIndex={lit ? 0 : -1}
+              className="absolute right-6 left-6 flex h-12 items-center justify-center rounded-2xl text-[15.5px] font-bold whitespace-nowrap transition-[opacity,transform] duration-500"
+              style={{
+                ...(wide
+                  ? { left: 0, bottom: 0, width: LINK_WIDTH, height: "100%", fontSize: u(15.2) }
+                  : { bottom: `calc(66px + ${short ? SHORT_BOTTOM : PHONE_BOTTOM})` }),
+                background: `color-mix(in oklab, ${ink} 9%, transparent)`,
+                ...(!lit && { opacity: 0, transform: "translateY(16px)", pointerEvents: "none" }),
+                transitionDelay: lit ? "900ms" : undefined,
+              }}
+            >
+              <span dir="auto">{s.seeProgress}</span>
+            </PvLink>
+          )}
           <button
             type="button"
             onClick={onDone}
@@ -766,8 +821,14 @@ export function StreakFlame({
             className="absolute right-6 left-6 h-14 rounded-[18px] text-lg font-bold text-white transition-all delay-300 duration-500"
             style={{
               ...(wide
-                ? { inset: 0, height: "100%", fontSize: u(18) }
-                : { bottom: short ? SHORT_BOTTOM : "max(28px, env(safe-area-inset-bottom))" }),
+                ? {
+                    left: linked ? `calc(${LINK_WIDTH} + 12px)` : 0,
+                    right: 0,
+                    bottom: 0,
+                    height: "100%",
+                    fontSize: u(18),
+                  }
+                : { bottom: short ? SHORT_BOTTOM : PHONE_BOTTOM }),
               background: `linear-gradient(90deg,${V},${P},${C})`,
               opacity: lit ? 1 : 0,
               transform: lit ? "none" : "translateY(16px)",

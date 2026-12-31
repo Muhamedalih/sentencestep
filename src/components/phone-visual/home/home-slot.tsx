@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import { TasksBox } from "@/components/home-cards/tasks-box";
 import type { HomeEngagementStream } from "@/lib/features/home-engagement";
 import type { SeriesMapData } from "@/lib/home-maps/load";
+import type { WeekGoal } from "@/lib/progress-page/week";
 import type { WordGroupSummary } from "@/types/word-lists";
 
 import wideStyles from "./home-wide.module.css";
@@ -15,6 +16,7 @@ async function Loaded({
   groups,
   isPremiumUser,
   story,
+  week = null,
   toWords,
   wide = false,
 }: {
@@ -23,10 +25,16 @@ async function Loaded({
   groups: WordGroupSummary[];
   isPremiumUser: boolean;
   story: { id: string; title: string } | null;
+  week?: Promise<WeekGoal | null> | null;
   toWords: boolean;
   wide?: boolean;
 }) {
-  const [quests, streak, data] = await Promise.all([stream.quests, stream.streak, map]);
+  const [quests, streak, data, weekGoal] = await Promise.all([
+    stream.quests,
+    stream.streak,
+    map,
+    week,
+  ]);
   const hasDay = Boolean(quests?.quests.some((quest) => quest.today));
   return (
     <>
@@ -46,6 +54,7 @@ async function Loaded({
         activeDays={(streak?.days ?? [])
           .filter((one) => one.kind === "active")
           .map((one) => one.day)}
+        week={weekGoal}
         toWords={toWords}
         wide={wide}
       />
@@ -64,6 +73,8 @@ export function PhoneHomeSlot({
   groups: WordGroupSummary[];
   isPremiumUser: boolean;
   story: { id: string; title: string } | null;
+  /** The week and its goal, for the strip that opens «تقدّمي» (permission progressPage). */
+  week?: Promise<WeekGoal | null> | null;
   /** The address asked for the words map (?map=words), which has its own tab now. */
   toWords: boolean;
   banners?: ReactNode;

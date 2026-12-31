@@ -1,0 +1,118 @@
+/* The week under Home's stage (permission progressPage), with the approved mock-up's values
+   (reports/progress-places-mockup-2027-01-01.html). `data-wide`: the laptop's. */
+.strip {
+  display: flex;
+  height: 62px;
+  align-items: center;
+  gap: 10px;
+  margin: 12px var(--pv-pad) 0;
+  padding: 0 12px 0 16px;
+  border-radius: 20px;
+  background: var(--pv-sf);
+  color: var(--pv-ink);
+  transition: transform 0.12s ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.strip:active {
+  transform: scale(0.985);
+}
+.strip:focus-visible {
+  outline: 2.5px solid var(--pv-iris);
+  outline-offset: 2px;
+}
+.strip > svg {
+  flex: none;
+  color: var(--pv-dim);
+}
+.words {
+  min-width: 0;
+  flex: 1;
+}
+.words b,
+.words span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.words b {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.words span {
+  color: var(--pv-sub);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.days {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+.days i {
+  display: grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pv-sf2);
+}
+.days i[data-s="done"] {
+  background: var(--pv-spark);
+  color: #22070f;
+}
+.days i[data-s="today"] {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--pv-spark);
+}
+.days i[data-s="future"] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--pv-gt);
+}
+@media (max-width: 374px) {
+  .strip {
+    gap: 8px;
+  }
+  .days {
+    gap: 3px;
+  }
+  .days i {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.strip[data-wide] {
+  height: 76px;
+  gap: 20px;
+  margin: 0;
+  padding: 0 22px;
+  border-radius: 22px;
+}
+.strip[data-wide] .words b {
+  font-size: 19px;
+}
+.strip[data-wide] .words span {
+  font-size: 15px;
+}
+.strip[data-wide] .days {
+  gap: 9px;
+}
+.strip[data-wide] .days i {
+  width: 28px;
+  height: 28px;
+}
+.more {
+  display: flex;
+  height: 44px;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px 0 18px;
+  border-radius: 14px;
+  background: var(--pv-sf2);
+  font-size: 15.5px;
+  font-weight: 750;
+}

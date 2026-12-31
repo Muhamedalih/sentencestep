@@ -66,6 +66,7 @@ import { getLearnerToday } from "@/lib/word-mastery/access";
 import { fetchWeakWordsAction } from "@/lib/weak-words/actions";
 import { countWordsWaitingForReview } from "@/lib/word-mastery/queue";
 import { fetchProgressCached } from "@/lib/progress/cached";
+import { loadHomeWeek } from "@/lib/progress-page/load";
 import { todayLocalISODate } from "@/lib/progress/streak";
 import { showsNewHome } from "@/lib/today/home-layout";
 import { loadGuestTodayQuests } from "@/lib/today/load";
@@ -478,6 +479,11 @@ export default async function LearnHomePage({
             groups: wordsFirstGroups,
             isPremiumUser: wordsAccess ? wordsAccess.premium : isPremiumUser,
             story: storyAfterDay ? { id: storyAfterDay.id, title: storyAfterDay.title } : null,
+            // Nothing about a week before the very first lesson.
+            week:
+              features.rollouts.progressPage && initialProgress?.streak.longestStreak
+                ? loadHomeWeek(user.id, locale ?? null, engagement.streak)
+                : null,
           }
         : null;
     const phoneVisualHome = visualHome && (

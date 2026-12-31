@@ -28,6 +28,7 @@ import { cefrLevelCode } from "@/lib/levels";
 import { headStart, saysWhatIsLeft } from "@/lib/phone-visual/head-start";
 import { phoneVisualStrings } from "@/lib/phone-visual/strings";
 import { EPISODE_LOCK_SOURCE } from "@/lib/premium-strip/source";
+import type { WeekGoal } from "@/lib/progress-page/week";
 import { holdUntilTasksDone } from "@/lib/today/episode";
 import { episodeCornerStrings } from "@/lib/today/episode-strings";
 import { requiredQuests } from "@/lib/today/quests";
@@ -40,6 +41,7 @@ import styles from "./home.module.css";
 import wideStyles from "./home-wide.module.css";
 import { SeasonRoad } from "./season";
 import { TodayStage } from "./stage";
+import { WeekStrip } from "./week-strip";
 import { PhoneWordsBox } from "./words-box";
 
 const finishedCount = (series: MapSeries) => series.episodes.filter((one) => one.done).length;
@@ -59,6 +61,7 @@ export function PhoneHome({
   story,
   dayKey,
   activeDays,
+  week,
   toWords,
   wide = false,
 }: {
@@ -73,6 +76,8 @@ export function PhoneHome({
   dayKey: string;
   /** The days of the last week they practised, for the step the stairs stand on (permission headStart). */
   activeDays: readonly string[];
+  /** The week and its goal (permission progressPage), or null: no strip. */
+  week: WeekGoal | null;
   /** The address asked for the words map: a phone goes on to the words' own tab. */
   toWords: boolean;
   wide?: boolean;
@@ -256,6 +261,7 @@ export function PhoneHome({
           onDetails={() => setSheet("day")}
         />
       )}
+      {week && <WeekStrip week={week} wide={wide} />}
       <PhoneWordsBox
         groups={groups}
         isPremiumUser={isPremiumUser}
