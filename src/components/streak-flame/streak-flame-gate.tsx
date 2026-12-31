@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 import { useFeatures } from "@/components/providers/feature-provider";
+import { PROGRESS_HREF } from "@/lib/progress-page/strings";
 import {
   flameSeenOn,
   markFlameSeen,
@@ -26,6 +28,16 @@ export function StreakFlameGate() {
   const [shown, setShown] = useState<StreakLitDetail | null>(null);
   // Leaving the screens with the flame open must not leave a finish page waiting for it.
   useEffect(() => () => setStreakFlameOnScreen(false), []);
+  const close = useCallback(() => {
+    setShown(null);
+    setStreakFlameOnScreen(false);
+  }, []);
+  // Its button to «تقدّمي»: the flame stays until that page is there, so the finish page under it is not
+  // seen for a moment on the way.
+  const arrived = usePathname() === PROGRESS_HREF;
+  useEffect(() => {
+    if (arrived && shown) close();
+  }, [arrived, shown, close]);
 
   useEffect(() => {
     if (!open) return;
@@ -65,10 +77,7 @@ export function StreakFlameGate() {
       days={shown.days}
       frozen={shown.frozen}
       pink={rollouts.streakCard}
-      onDone={() => {
-        setShown(null);
-        setStreakFlameOnScreen(false);
-      }}
+      onDone={close}
     />
   );
 }

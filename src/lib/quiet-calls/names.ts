@@ -11,7 +11,7 @@ import type { loadCoreMeaningsAction } from "@/lib/core-1000/meanings-action";
 import type { fetchStreakCalendarAction } from "@/lib/features/calendar-actions";
 import type { fetchHomeEngagementAction } from "@/lib/features/home-engagement-actions";
 import type { fetchProgressAction } from "@/lib/progress/actions";
-import type { addStudyTimeAction } from "@/lib/progress-page/actions";
+import type { addStudyTimeAction, loadWeekGoalAction } from "@/lib/progress-page/actions";
 import type { roadSeenAction, settleRoadAction } from "@/lib/road-jump/settle-action";
 import type { fetchWordProgressAction } from "@/lib/word-progress/actions";
 
@@ -33,6 +33,7 @@ export interface QuietCalls {
   bankWord: typeof recordBankWordAction;
   attempts: typeof logWordAttemptsAction;
   studyTime: typeof addStudyTimeAction;
+  weekGoal: typeof loadWeekGoalAction;
 }
 
 export type QuietName = keyof QuietCalls;

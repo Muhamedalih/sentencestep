@@ -96,6 +96,28 @@ export function fitsThisWeek(choice: number, days: readonly ProgressDay[]): bool
   return days.filter((day) => day.state !== "miss").length >= choice;
 }
 
+/** The week in a few words, for the places that lead to «تقدّمي»: Home's strip and the flame page. */
+export interface WeekGoal {
+  days: DayState[];
+  done: number;
+  goal: GoalChoice;
+  /** Days still to practise; 0 once the goal is reached. */
+  left: number;
+  /** False when the week has fewer days left than the goal still needs. */
+  fits: boolean;
+}
+
+export function weekGoalOf(days: readonly ProgressDay[], goal: GoalChoice): WeekGoal {
+  const done = days.filter((day) => day.state === "done").length;
+  return {
+    days: days.map((day) => day.state),
+    done,
+    goal,
+    left: Math.max(0, goal - done),
+    fits: fitsThisWeek(goal, days),
+  };
+}
+
 /** Whole minutes for the screen: any practice at all is at least one. */
 export function minutesOf(seconds: number): number {
   return seconds > 0 ? Math.max(1, Math.round(seconds / 60)) : 0;

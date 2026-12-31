@@ -2201,14 +2201,15 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
     audience: "learner",
     title: "«تقدّمي»: one page with the week, the minutes, the totals and the achievements",
     description:
-      "A page of its own at /learn/progress, on the phone and the laptop. A goal of 3, 4, 5 or 7 days a week with the minutes of each day, the words, sentences, stories and videos learned so far with what is new this week, and the achievements with the nearest one first. The phone's streak flame opens it, and so does the streak box of the Profile, whose four numbers move there. A learner who reaches the week's goal without a subscription sees the next locked story; a subscriber in the last five days sees what they learned with a button to renew.",
+      "A page of its own at /learn/progress, on the phone and the laptop. A goal of 3, 4, 5 or 7 days a week with the minutes of each day, the words, sentences, stories and videos learned so far with what is new this week, and the achievements with the nearest one first. The phone's streak flame opens it, and so does the streak box of the Profile, whose four numbers move there. A learner who reaches the week's goal without a subscription sees the next locked story; a subscriber in the last five days sees what they learned with a button to renew. Two places lead to it: a strip under the day's stage on Home with the week's days and what is left of the goal, and the flame page after the day's first lesson, with the same goal in one line and a quiet button over «Continue».",
     notes: [
       "Needs phoneVisual open to the same people.",
       "Minutes and the chosen goal need the study_days and weekly_goals tables (migration 20250372000000). Without them the page shows the days and no minutes, and the goal stays at 3 days.",
       "Minutes are counted from the day it is opened to a learner, only while they type, answer or listen.",
       "It shows the achievements whatever the «Badges & achievements» switch on the Features page says, and never celebrates them after a lesson.",
       "An admin can look at the other states with ?show=new, ?show=done, ?show=free and ?show=renew.",
-      "Approved mock-up: reports/progress-challenge-mockup-2026-12-31.html. The challenge with a friend is not part of it yet.",
+      "Home's strip is hidden before the very first lesson. The line on the flame page gives way to a freeze day and to the 7, 30 and 100 day marks, and a goal the week has no days left for is not counted down.",
+      "Approved mock-ups: reports/progress-challenge-mockup-2026-12-31.html and reports/progress-places-mockup-2027-01-01.html. The challenge with a friend is not part of it yet.",
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },

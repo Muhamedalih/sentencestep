@@ -6,6 +6,7 @@ import { getWordsRoad } from "@/lib/core-1000/road-server";
 import { fetchActivityRange } from "@/lib/features/activity-queries";
 import { fetchBadgeMetrics, fetchEarnedBadges } from "@/lib/features/badge-queries";
 import { EMPTY_BADGE_METRICS } from "@/lib/features/badges";
+import type { StreakCalendarData } from "@/lib/features/calendar-actions";
 import { PASSAGE_BADGE_IDS } from "@/lib/features/catalog";
 import type { EffectiveFeatures } from "@/lib/features/config";
 import { localISODateInTimeZone, TIMEZONE_COOKIE } from "@/lib/features/learner-date";
@@ -39,9 +40,11 @@ import {
   daysOf,
   goalOf,
   weekAround,
+  weekGoalOf,
   type GoalChoice,
   type ProgressDay,
   type ProgressWeek,
+  type WeekGoal,
 } from "./week";
 
 /** A subscriber is reminded of what they learned in the last days of their subscription. */
@@ -115,6 +118,53 @@ export async function loadWeek(
   const practised = new Set(activity.filter((day) => day.kind === "active").map((day) => day.day));
   const days = daysOf(week, today, practised, seconds);
   return { today, dayOf, week, days, seconds, ...goalOf(goals, week) };
+}
+
+/**
+ * The week and its goal without the minutes, for Home's strip and the flame page: two one-row reads, and
+ * the practised days when the caller has not read them. Throws; the caller then shows no goal at all.
+ */
+export async function loadWeekGoal(input: {
+  userId: string;
+  locale: SupportLocale | null;
+  /** The practised days of the last week, or null to read them here. */
+  practised: Promise<readonly string[] | null>;
+  /** A lesson was just finished: today counts, whether its row is written yet or not. */
+  todayCounts?: boolean;
+}): Promise<WeekGoal> {
+  const { userId, locale } = input;
+  const { today, dayOf } = await learnerCalendar();
+  const [created, practised, goals] = await Promise.all([
+    fetchProfileCreatedAt(userId),
+    input.practised.then(
+      async (known) =>
+        known ??
+        (await fetchActivityRange(userId, addDays(today, -6), today))
+          .filter((day) => day.kind === "active")
+          .map((day) => day.day),
+    ),
+    fetchGoals(userId),
+  ]);
+  const week = weekAround(today, firstWeekdayOf(locale), created ? dayOf(created) : null);
+  const done = new Set(input.todayCounts ? [...practised, today] : practised);
+  return weekGoalOf(daysOf(week, today, done, new Map()), goalOf(goals, week).goal);
+}
+
+/** The strip under Home's stage, over the days Home already reads for the streak. Null (no strip) when a read fails. */
+export function loadHomeWeek(
+  userId: string,
+  locale: SupportLocale | null,
+  streak: Promise<StreakCalendarData | null>,
+): Promise<WeekGoal | null> {
+  const practised = streak.then(
+    (calendar) =>
+      calendar?.days.filter((day) => day.kind === "active").map((day) => day.day) ?? null,
+  );
+  return quiet<WeekGoal | null>(
+    "Home's week",
+    () => loadWeekGoal({ userId, locale, practised }),
+    null,
+  );
 }
 
 /** Everything «تقدّمي» shows (permission progressPage), in the learner's own calendar. */

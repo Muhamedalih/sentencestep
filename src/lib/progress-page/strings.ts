@@ -22,6 +22,8 @@ const AR = {
   // the week
   left: (n: number) => (n > 2 ? `بقيت ${arDays(n)}` : `بقي ${arDays(n)}`),
   complete: "أكملت هدفك",
+  // under `left`, on Home's strip
+  towards: "على هدف الأسبوع",
   // Past the goal, "5 of 3" would read as a mistake.
   ofGoal: (done: number, goal: number) =>
     done > goal ? `${done} أيام، وهدفك ${goal}` : `${done} من ${goal} أيام`,
@@ -91,6 +93,7 @@ const EN: ProgressPageStrings = {
   back: "Back",
   left: (n) => `${days(n)} to go`,
   complete: "Goal reached",
+  towards: "for this week's goal",
   ofGoal: (done, goal) =>
     done > goal ? `${done} days, your goal is ${goal}` : `${done} of ${goal} days`,
   practise: "Today's practice",
