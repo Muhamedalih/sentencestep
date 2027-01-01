@@ -5,14 +5,18 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function fetchWordProgress(userId: string): Promise<string[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("word_progress")
-    .select("word_id")
-    .eq("user_id", userId)
-    // Oldest first, so the last word is the one typed most recently (the Words banner leans the book of its topic).
-    .order("completed_at", { ascending: true });
-  if (error) throw error;
-  return (data ?? []).map((row) => row.word_id);
+  // Page by page: one request would be cut silently at 1,000 words, and the newest would be the lost ones.
+  const rows = await readAllPages((from, to) =>
+    supabase
+      .from("word_progress")
+      .select("word_id")
+      .eq("user_id", userId)
+      // Oldest first, so the last word is the one typed most recently (the Words banner leans the book of its topic).
+      .order("completed_at", { ascending: true })
+      .order("word_id")
+      .range(from, to),
+  );
+  return rows.map((row) => row.word_id);
 }
 
 export async function upsertWordCompletion(userId: string, wordId: string): Promise<void> {

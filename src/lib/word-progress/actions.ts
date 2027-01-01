@@ -6,6 +6,9 @@ import { getWordGroupById } from "@/lib/word-lists";
 import { hasPremiumAccess } from "@/lib/billing/access";
 import { isAdmin } from "@/lib/admin/access";
 import { isFreeStartWord } from "@/lib/core-1000/free-start";
+import { passageOfWordGroup } from "@/lib/passages/ids";
+import { passageKeepsWord } from "@/lib/passages/keeps-word";
+import { fetchPassage } from "@/lib/passages/queries";
 import { emptyWordProgressState } from "@/lib/word-progress/types";
 import type { WordProgressState } from "@/lib/word-progress/types";
 
@@ -42,6 +45,14 @@ export async function recordWordCompletionAction(
 ): Promise<WordProgressState> {
   const userId = await getAuthenticatedUserId();
   if (!userId) throw new Error("Sign in to save progress.");
+
+  // A word of a passage or an episode (Today's words step): its group is a draft on purpose, the passage
+  // says whether the word is kept. A passage still in draft goes on below, where only an admin passes.
+  const passageId = passageOfWordGroup(groupId);
+  if (passageId && passageKeepsWord(await fetchPassage(passageId), groupId, wordId)) {
+    await upsertWordCompletion(userId, wordId);
+    return fetchWordProgressAction();
+  }
 
   // The free first station of the learner's own stage (permission wordsFreeStart): its five words, and
   // only those, are saved although the rest of the group is Premium.

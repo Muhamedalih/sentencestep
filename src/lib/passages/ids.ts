@@ -24,9 +24,11 @@ export function questionIdFor(slug: string, sectionNumber: number, questionNumbe
   return `${slug}-p${sectionNumber}-q${questionNumber}`;
 }
 
+const PASSAGE_GROUP_PREFIX = "passage-";
+
 /** The Word Lists group made from a passage's words. */
 export function wordGroupIdFor(slug: string): string {
-  return `passage-${slug}`;
+  return `${PASSAGE_GROUP_PREFIX}${slug}`;
 }
 
 export function wordIdFor(slug: string, word: string): string {
@@ -35,5 +37,10 @@ export function wordIdFor(slug: string, word: string): string {
 
 /** Whether a Word Lists group is the word lesson of a passage (its id is `passage-<slug>`, see wordGroupIdFor). */
 export function isPassageWordGroupId(id: string): boolean {
-  return id.startsWith("passage-");
+  return id.startsWith(PASSAGE_GROUP_PREFIX);
+}
+
+/** The passage whose word lesson this group is, or null for a topic of Word Lists. */
+export function passageOfWordGroup(groupId: string): string | null {
+  return isPassageWordGroupId(groupId) ? groupId.slice(PASSAGE_GROUP_PREFIX.length) : null;
 }
