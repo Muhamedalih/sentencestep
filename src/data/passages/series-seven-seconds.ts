@@ -115,6 +115,8 @@ export const SEVEN_SECONDS_EPISODES: PassageSeed[] = [
           },
           {
             en: 'There, between two ordinary sentences, somebody had put a single word in brackets: "[silence]."',
+            // Square brackets are a stage direction to the voice: with them the word is not read.
+            say: 'There, between two ordinary sentences, somebody had put a single word in brackets: "silence."',
             ar: 'هناك، بين جملتين عاديتين، وضع أحدهم كلمة واحدة بين قوسين: "[صمت]."',
           },
           {
