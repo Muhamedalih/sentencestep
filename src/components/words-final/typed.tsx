@@ -88,8 +88,16 @@ export interface TypedProps {
   onNext: () => void;
 }
 
-/** The sentence the word is missing from. */
-export function Missing({ word, found = false }: { word: LadderWord; found?: boolean }) {
+/** The sentence the word is missing from. `children`: what ends it. */
+export function Missing({
+  word,
+  found = false,
+  children,
+}: {
+  word: LadderWord;
+  found?: boolean;
+  children?: ReactNode;
+}) {
   const parts = splitAroundWord(word.sentence, word.word);
   if (!parts) return null;
   return (
@@ -97,6 +105,7 @@ export function Missing({ word, found = false }: { word: LadderWord; found?: boo
       {parts[0]}
       <b data-found={found ? "" : undefined}>{found ? parts[1] : "\u00a0"}</b>
       {parts[2]}
+      {children}
     </p>
   );
 }

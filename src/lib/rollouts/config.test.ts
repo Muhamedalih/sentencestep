@@ -305,6 +305,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     wordActs: false,
     sceneActs: false,
     wordsFinal: false,
+    wordSentences: false,
     lessonMarks: false,
     levelNames: false,
     storyLessonLaptop: false,
@@ -723,6 +724,19 @@ test("the final words lesson needs both words pages, the quiet stage and the ban
     assert.equal(withRolloutDependencies({ ...open, [closed]: false }).wordsFinal, false, closed);
   }
   assert.equal(evaluateRollouts(defaultRolloutConfig(), learner).wordsFinal, false);
+});
+
+test("a word's sentence is spoken on the quiet stage only: Admins only by default", () => {
+  const open = evaluateRollouts(defaultRolloutConfig(), admin);
+  assert.equal(withRolloutDependencies(open).wordSentences, true);
+  for (const closed of ["wordActs", "wordLadder"] as const) {
+    assert.equal(
+      withRolloutDependencies({ ...open, [closed]: false }).wordSentences,
+      false,
+      closed,
+    );
+  }
+  assert.equal(evaluateRollouts(defaultRolloutConfig(), learner).wordSentences, false);
 });
 
 test("hybrid offers: Admins only by default, and never open without Today's session", () => {

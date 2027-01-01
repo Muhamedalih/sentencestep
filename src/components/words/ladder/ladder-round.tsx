@@ -60,7 +60,7 @@ import {
   type StageStreak,
 } from "@/components/word-acts/stage-finish";
 import { StageScreen } from "@/components/word-acts/stage-round";
-import { StageFrame, StageTop, stageClass } from "@/components/word-acts/stage";
+import { StageFrame, StageTop, stageClass, useWordSaid } from "@/components/word-acts/stage";
 import { WordPosBadge } from "@/components/words/word-pos-badge";
 import { Button } from "@/components/ui/button";
 import { useEnterToContinue } from "@/hooks/use-enter-to-continue";
@@ -631,6 +631,7 @@ export function LadderRound({
   const speaker = (questionStep && word?.stepVoiceId) || (word?.voiceId ?? topicVoice);
   const speakerIsOwn = speaker !== topicVoice;
   const replay = useCallback(() => settingsRef.current?.replay(), []);
+  const { wordSaid, listen } = useWordSaid(`${pos}:${word?.id}:${step}`);
 
   // Position of this screen inside its kind ("1 of 4"). The screens a miss adds carry no position:
   // they are a second go, not a fifth word.
@@ -686,6 +687,7 @@ export function LadderRound({
       contentType="word"
       contentId={word.id}
       compact={phone || onStage}
+      {...(onStage ? listen : {})}
     />
   );
 
@@ -768,6 +770,7 @@ export function LadderRound({
               match={{ words: matchWords, seed, voiceId, onPair: paired, onDone: advance }}
               inputRef={inputRef}
               onSay={replay}
+              wordSaid={wordSaid}
               onAnswered={answered}
               onSettled={settle}
               onTyped={typed}

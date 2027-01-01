@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import {
   GoOn,
+  HearMark,
   Low,
   Picture,
   StageFrame,
@@ -11,6 +12,7 @@ import {
   Up,
   stageCss,
   usePictureArrival,
+  useSentenceVoice,
   useTextDir,
 } from "@/components/word-acts/stage";
 import type { Pic } from "@/data/word-acts/kit";
@@ -54,6 +56,7 @@ export function ChooseOld({
   const [tried, setTried] = useState<readonly string[]>([]);
   const [found, setFound] = useState(false);
   const { picRef, placeRef, replay } = usePictureArrival({ shown: found, pic });
+  const voice = useSentenceVoice(word.sentenceAudio);
   const pick = (choice: string) => {
     if (found || tried.includes(choice)) return;
     if (choice === answer) {
@@ -73,19 +76,22 @@ export function ChooseOld({
           dir="ltr"
           onClick={() => {
             if (!found) return;
-            onSay();
+            (voice?.say ?? onSay)();
             replay();
           }}
         >
           {found && pic && <Picture pic={pic} boxRef={picRef} />}
           <div ref={placeRef}>
-            <Missing word={word} found={found} />
+            <Missing word={word} found={found}>
+              {found && voice && <HearMark playing={voice.playing} />}
+            </Missing>
           </div>
         </div>
       </Up>
       <Low>
         <div className={css.under} dir={dir}>
           <Mean word={word} />
+          {found && word.sentenceMeaning && <p className={css.sub}>{word.sentenceMeaning}</p>}
           {found && <p className={css.sub}>{again ? t.anotherDay : t.comesForLetters}</p>}
         </div>
         {found ? (

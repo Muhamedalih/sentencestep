@@ -581,11 +581,30 @@ button.act {
   left: 0;
   text-align: center;
 }
-.text p {
+.text p,
+.text button {
   font-family: var(--font-quote);
   font-size: max(16px, calc(var(--u) * 18.5));
   line-height: 1.45;
   text-wrap: balance;
+}
+.text button {
+  /* easier to touch, in the same place */
+  padding: calc(var(--u) * 7) calc(var(--u) * 6);
+  margin: calc(var(--u) * -7) 0;
+}
+/* the sentence can be heard */
+.hear {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-left: 0.4em;
+  color: var(--sub);
+  vertical-align: -0.14em;
+  transition: color 0.2s;
+}
+.hear[data-playing] {
+  color: var(--tone);
 }
 .text b {
   color: var(--tone);
@@ -1494,7 +1513,8 @@ button.act {
   .text {
     top: calc(var(--u) * 116);
   }
-  .text p {
+  .text p,
+  .text button {
     font-size: max(18px, calc(var(--u) * 25));
   }
   .text small {

@@ -16,7 +16,9 @@ import { useReducedMotion } from "framer-motion";
 import { Check, ChevronLeft, ChevronRight, Volume2, X } from "lucide-react";
 
 import { useLocale } from "@/components/providers/locale-provider";
+import { usePronunciationSettings } from "@/components/providers/pronunciation-settings-provider";
 import { draw, type Pic } from "@/data/word-acts/kit";
+import { useAudioClip } from "@/hooks/use-audio-clip";
 import { useEnterToContinue } from "@/hooks/use-enter-to-continue";
 import { splitAroundWord } from "@/lib/passages/text";
 import { cn } from "@/lib/utils";
@@ -397,25 +399,96 @@ export function MeaningRow({
   );
 }
 
-/** The sentence the word lives in, the word in the stage's colour; under it, the line that explains it. */
+/** The breath between a word and its sentence. */
+const SENTENCE_AFTER = 380;
+
+/** Whether the word of the card now on screen has been said to its end; `listen` goes to what says it. */
+export function useWordSaid(card: string) {
+  const [saidAt, setSaidAt] = useState<string | null>(null);
+  return {
+    wordSaid: saidAt === card,
+    listen: { onBeforePlay: () => setSaidAt(null), onEnded: () => setSaidAt(card) },
+  };
+}
+
+/** Says a word's sentence, at the learner's own speed; null when it has no recording (permission wordSentences). */
+export function useSentenceVoice(url: string | undefined) {
+  const { speedMultiplier } = usePronunciationSettings();
+  const { play, status } = useAudioClip(url, { shared: true });
+  const say = useCallback(() => play(undefined, speedMultiplier), [play, speedMultiplier]);
+  return url ? { say, playing: status === "playing" } : null;
+}
+
+/** Ends a sentence that can be heard; it never goes down to a line of its own. */
+export function HearMark({ playing }: { playing: boolean }) {
+  return (
+    <>
+      {"\u2060"}
+      <Volume2 className={css.hear} data-playing={playing ? "" : undefined} aria-hidden="true" />
+    </>
+  );
+}
+
+/**
+ * The sentence the word lives in, the word in the stage's colour; under it, what it says in the learner's
+ * language, else the line that explains the word. A recorded sentence is said by a tap, and by itself once,
+ * after the word, where the word is met.
+ */
 export function Sentence({
-  text,
+  s,
   word,
-  note,
   dir,
   after,
+  wordSaid,
 }: {
-  text: string;
-  word: string;
-  note?: string;
+  s: LadderStrings;
+  word: LadderWord;
   dir: "rtl" | "ltr";
   after: number;
+  /** Given where the word is met: whether it has been said, so that its sentence may follow. */
+  wordSaid?: boolean;
 }) {
+  const url = word.sentenceAudio;
+  const voice = useSentenceVoice(url);
+  const say = voice?.say;
+  const followed = useRef(false);
+  useEffect(() => {
+    if (!wordSaid || !say || followed.current) return;
+    const timer = window.setTimeout(() => {
+      followed.current = true;
+      say();
+    }, SENTENCE_AFTER);
+    return () => window.clearTimeout(timer);
+  }, [wordSaid, say]);
+  const follows = wordSaid !== undefined;
+  useEffect(() => {
+    if (!follows || !url) return;
+    const early = new Audio();
+    early.preload = "auto";
+    early.src = url;
+  }, [follows, url]);
+
+  const text = <Marked text={word.sentence} word={word.word} />;
+  const note = word.sentenceMeaning ?? word.definition;
   return (
     <div className={cn(css.text, css.soft)} style={softAfter(after)}>
-      <p dir="ltr" lang="en">
-        <Marked text={text} word={word} />
-      </p>
+      {voice ? (
+        <button
+          type="button"
+          dir="ltr"
+          lang="en"
+          aria-label={`${word.sentence} ${s.listen}`}
+          onMouseDown={keepFocus}
+          onClick={voice.say}
+        >
+          {text}
+          <HearMark playing={voice.playing} />
+        </button>
+      ) : (
+        <p dir="ltr" lang="en">
+          {text}
+        </p>
+      )}
       {note && <small dir={dir}>{note}</small>}
     </div>
   );
@@ -460,7 +533,8 @@ export function Told({
   word,
   onSay,
   after,
-}: Pick<ScreenProps, "s" | "word" | "onSay"> & { after: number }) {
+  wordSaid,
+}: Pick<ScreenProps, "s" | "word" | "onSay"> & { after: number; wordSaid?: boolean }) {
   const dir = useTextDir();
   return (
     <>
@@ -472,13 +546,7 @@ export function Told({
         onSay={onSay}
         after={after}
       />
-      <Sentence
-        text={word.sentence}
-        word={word.word}
-        note={word.definition}
-        dir={dir}
-        after={after + 220}
-      />
+      <Sentence s={s} word={word} dir={dir} after={after + 220} wordSaid={wordSaid} />
     </>
   );
 }
