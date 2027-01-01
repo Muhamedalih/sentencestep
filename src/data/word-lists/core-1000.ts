@@ -254,7 +254,7 @@ export const CORE_STAGES: readonly CoreStageSeed[] = [
           [
             "right",
             "The bank isn't on the left, so turn ___.",
-            "صحيح.",
+            "يمين.",
             "A la derecha.",
             "Sağa.",
             72,
@@ -462,7 +462,7 @@ export const CORE_STAGES: readonly CoreStageSeed[] = [
           ["bag", "Do you need a ___ for that?", "حقيبة.", "Bolsa.", "Torba, çanta.", 36],
           ["cup", "I drink a ___ of coffee every morning.", "كوب.", "La taza.", "Fincan.", 20],
           ["key", "I can't find my house ___ anywhere.", "مفتاح.", "Llave.", "Anahtar.", 26],
-          ["light", "The box is very ___, a child can lift it.", "ضوء.", "Ligero.", "Hafif.", 32],
+          ["light", "The box is very ___, a child can lift it.", "خفيف.", "Ligero.", "Hafif.", 32],
         ],
       },
       {
@@ -880,7 +880,7 @@ export const CORE_STAGES: readonly CoreStageSeed[] = [
           [
             "plan",
             "We should ___ our trip before we buy the tickets.",
-            "خطة.",
+            "يخطط.",
             "Planificar.",
             "Planlamak.",
             31,
@@ -2463,7 +2463,7 @@ export const CORE_STAGES: readonly CoreStageSeed[] = [
             0,
           ],
           ["win", "I hope our team will ___ the game.", "يفوز.", "Ganar.", "Kazanmak.", 6],
-          ["lose", "Don't ___ your keys again!", "يخسر.", "Perder.", "Kaybetmek.", 58],
+          ["lose", "Don't ___ your keys again!", "يضيّع.", "Perder.", "Kaybetmek.", 58],
           [
             "fail",
             "If you don't study, you will ___ the test.",
@@ -2710,7 +2710,7 @@ export const CORE_STAGES: readonly CoreStageSeed[] = [
             "Harcamak.",
             21,
           ],
-          ["waste", "The factory produces a lot of ___.", "يهدر.", "Residuos.", "Atık.", 6],
+          ["waste", "The factory produces a lot of ___.", "نفايات.", "Residuos.", "Atık.", 6],
           [
             "borrow",
             "Can I ___ your car tomorrow?",
