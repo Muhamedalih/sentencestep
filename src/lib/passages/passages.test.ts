@@ -18,12 +18,14 @@ import type { PassageSeed } from "@/data/passages";
 import {
   isPassageWordGroupId,
   passageIdFor,
+  passageOfWordGroup,
   questionIdFor,
   sectionIdFor,
   sentenceIdFor,
   wordGroupIdFor,
   wordIdFor,
 } from "@/lib/passages/ids";
+import { passageKeepsWord } from "@/lib/passages/keeps-word";
 import { LEVEL_LOOKS, posterArtFor, speakerClassFor } from "@/lib/passages/art";
 import {
   BELL_PARTIALS,
@@ -336,6 +338,28 @@ test("ids: readable, 1-based and stable", () => {
   // A passage's word lesson is recognised by its id, so its back links can lead to the Passages list.
   assert.equal(isPassageWordGroupId(wordGroupIdFor("my-cat")), true);
   assert.equal(isPassageWordGroupId("group-1a2b3c4d"), false);
+});
+
+test("a finished word of a published passage is kept, although its group is a draft for everybody", () => {
+  const slug = "my-cat";
+  const groupId = wordGroupIdFor(slug);
+  const word = wordIdFor(slug, "sofa");
+  const passage = {
+    status: "published" as const,
+    wordGroupId: groupId,
+    // What the group is for learners has no say here.
+    wordGroupStatus: "draft" as const,
+    words: [{ id: word }],
+  };
+  assert.equal(passageOfWordGroup(groupId), passageIdFor(slug));
+  assert.equal(passageOfWordGroup("food"), null);
+  assert.equal(passageKeepsWord(passage, groupId, word), true);
+
+  assert.equal(passageKeepsWord({ ...passage, status: "draft" }, groupId, word), false);
+  assert.equal(passageKeepsWord(passage, groupId, wordIdFor(slug, "kitchen")), false);
+  assert.equal(passageKeepsWord(passage, wordGroupIdFor("my-dog"), word), false);
+  assert.equal(passageKeepsWord({ ...passage, wordGroupId: null }, groupId, word), false);
+  assert.equal(passageKeepsWord(null, groupId, word), false);
 });
 
 // --- What the narrator says ---------------------------------------------------
