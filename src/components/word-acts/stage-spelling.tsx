@@ -339,13 +339,7 @@ export function StageLetters({
         />
         {told ? (
           <>
-            <Sentence
-              text={word.sentence}
-              word={word.word}
-              note={word.definition}
-              dir={dir}
-              after={0}
-            />
+            <Sentence s={s} word={word} dir={dir} after={0} />
             <GoOn label={next} onGo={() => onSettled(result === "right")} after={220} />
           </>
         ) : (

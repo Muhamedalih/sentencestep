@@ -1717,6 +1717,20 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
+  wordSentences: {
+    id: "wordSentences",
+    audience: "learner",
+    title: "Words: the example sentence is spoken and translated",
+    description:
+      "When a word is met in a round, its sentence is read aloud after it, in a recorded voice, and its meaning stands under it in the learner's language (Arabic, Spanish or Turkish). Wherever the sentence is shown, a tap says it again. It is never heard before an answer: not in a sentence with a missing word, nor in the writing exam.",
+    notes: [
+      "3,942 sentences, each recorded once (ElevenLabs, the two voices of «الأساس»): the thirty stages and the English topics. The German topics and the words of passages have none.",
+      "The meanings are in src/data/word-sentences, the recordings in the voice-audio bucket under word-sentences. A sentence reworded in the admin panel is shown without them.",
+      "Nine sentences whose English was wrong or hard to read are shown corrected, as they are recorded.",
+      "It needs wordActs and wordLadder.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
   lessonMarks: {
     id: "lessonMarks",
     audience: "learner",

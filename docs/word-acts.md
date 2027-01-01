@@ -10,6 +10,11 @@ in cream in light mode. Used by the words round (`LadderRound`, permission `word
 - **The matching** (`stage-match.tsx`): every word stands on a line that is cut in its middle, the mixed meanings
   on the other halves. The right meaning crosses over, the line closes and the picture builds itself in the cut (a
   tick where the words have no pictures). The rules are `useMatchBoard`'s, the same as the ordinary matching.
+- **The sentence** (`Sentence` in `stage.tsx`, permission `wordSentences`): said once by itself after the word
+  where the word is met, and by a tap wherever it is shown whole; never before an answer. Its meaning in the
+  learner's language stands under it. Recordings and meanings are filed by the sentence itself
+  (`src/lib/word-sentences/model.ts`, `src/data/word-sentences`; upload: `scripts/insert-word-sentences.ts`), so a
+  reworded sentence loses both until it is recorded again.
 - **The page after a round** (`stage-finish.tsx`): the words on the staircase, the days in a row in the corner,
   and always a way on (`setAfter` in `src/lib/core-1000/next-set.ts`). No flame page and no pop-up over it.
 - **The subscribe page** (`stage-subscribe.tsx`): only after «أكمل», on the day's first round and when a topic was

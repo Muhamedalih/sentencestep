@@ -14,6 +14,7 @@ import { loadSpellingChecks } from "@/lib/word-ladder/load";
 import type { LadderWord } from "@/lib/word-ladder/types";
 import { getWordGroupById } from "@/lib/word-lists";
 import { getLearnerToday } from "@/lib/word-mastery/access";
+import { addSentences } from "@/lib/word-sentences/load";
 import { resolveWordGroupPlaybackVoiceId } from "@/lib/voice/word-group-playback-voice";
 import { loadSessionPick } from "@/lib/words-map/load";
 import { wordsMapStrings } from "@/lib/words-map/strings";
@@ -69,7 +70,9 @@ export default async function WordsSessionPage() {
     const voiceId = (await resolveWordGroupPlaybackVoiceId(group, defaultVoiceId)) ?? null;
     ladderByTopic.set(group.id, {
       words: new Map(
-        buildLadderWords(group.words, { ...checks, voiceId }).map((word) => [word.id, word]),
+        (await addSentences(buildLadderWords(group.words, { ...checks, voiceId }), locale)).map(
+          (word) => [word.id, word],
+        ),
       ),
       voiceId,
     });

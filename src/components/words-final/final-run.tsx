@@ -19,7 +19,7 @@ import { useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { usePronunciationSettings } from "@/components/providers/pronunciation-settings-provider";
 import { useTypingSoundSettings } from "@/components/providers/typing-sound-settings-provider";
-import { StageFrame, StageTop, stageClass } from "@/components/word-acts/stage";
+import { StageFrame, StageTop, stageClass, useWordSaid } from "@/components/word-acts/stage";
 import { StageScreen } from "@/components/word-acts/stage-round";
 import { useTypingSound } from "@/hooks/use-typing-sound";
 import { resolveSectionSentenceCompleteSound } from "@/lib/admin/typing-sound-settings";
@@ -153,6 +153,7 @@ export function FinalRun({
   const inputRef = useRef<HTMLInputElement>(null);
   const settingsRef = useRef<PronunciationButtonHandle>(null);
   const replay = useCallback(() => settingsRef.current?.replay(), []);
+  const { wordSaid, listen } = useWordSaid(`${pos}:${word?.id}:${card?.step}`);
 
   const sound = useTypingSoundSettings();
   const volume = useVolume();
@@ -334,6 +335,7 @@ export function FinalRun({
           }}
           inputRef={inputRef}
           onSay={replay}
+          wordSaid={wordSaid}
           onAnswered={(right) => {
             ring(right);
             onAsked?.(word, kind, right);
@@ -378,6 +380,7 @@ export function FinalRun({
               contentType="word"
               contentId={quiet ? undefined : word.id}
               compact
+              {...listen}
             />
           )}
         </StageTop>

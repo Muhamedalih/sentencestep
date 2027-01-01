@@ -10,6 +10,9 @@ export interface LadderWord {
   definition?: string;
   /** The context sentence with the word filled in (its first letter capital when it opens the sentence). */
   sentence: string;
+  /** The sentence's own recording, and what it says in the learner's language (permission wordSentences). */
+  sentenceAudio?: string;
+  sentenceMeaning?: string;
   /** How the word sounds, bare IPA ("ænt"), and what kind of word it is. */
   ipa?: string | null;
   pos?: WordPos | null;

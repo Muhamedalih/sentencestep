@@ -42,6 +42,7 @@ export function StageScreen({
   match,
   inputRef,
   onSay,
+  wordSaid,
   onAnswered,
   onSettled,
   onTyped,
@@ -59,6 +60,8 @@ export function StageScreen({
   match: MatchProps;
   inputRef: RefObject<HTMLInputElement | null>;
   onSay: () => void;
+  /** The word has been said to its end (useWordSaid). */
+  wordSaid: boolean;
   onAnswered: (correct: boolean) => void;
   onSettled: (correct: boolean) => void;
   onTyped: (correct: boolean, written: string) => void;
@@ -77,7 +80,8 @@ export function StageScreen({
     onSay,
     next: last ? t.finish : t.next,
   };
-  if (card.step === "meet") return <StageMeet {...screen} next={t.gotIt} onNext={onNext} />;
+  if (card.step === "meet")
+    return <StageMeet {...screen} next={t.gotIt} wordSaid={wordSaid} onNext={onNext} />;
   if (card.step === "letters")
     return (
       <StageLetters
@@ -110,15 +114,16 @@ function StageMeet({
   eye,
   onSay,
   next,
+  wordSaid,
   onNext,
-}: ScreenProps & { onNext: () => void }) {
+}: ScreenProps & { wordSaid: boolean; onNext: () => void }) {
   return (
     <StageFrame eye={eye}>
       <Up>
         <StageWord text={word.word} pic={pic} told onSay={onSay} sayLabel={s.listen} />
       </Up>
       <Low>
-        <Told s={s} word={word} onSay={onSay} after={900} />
+        <Told s={s} word={word} onSay={onSay} after={900} wordSaid={wordSaid} />
         <GoOn label={next} onGo={onNext} after={1340} />
       </Low>
     </StageFrame>

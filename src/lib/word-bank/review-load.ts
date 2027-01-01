@@ -14,6 +14,7 @@ import { buildLadderWords } from "@/lib/word-ladder/build";
 import { loadSpellingChecks } from "@/lib/word-ladder/load";
 import type { LadderWord } from "@/lib/word-ladder/types";
 import { getFreeSetGroup, getWordGroupById } from "@/lib/word-lists";
+import { addSentences } from "@/lib/word-sentences/load";
 
 /** The signed-in learner the review is open to (permission wordsReview), or null. The final lesson has its own. */
 export async function reviewLearner(): Promise<string | null> {
@@ -103,10 +104,9 @@ export async function readLadderWords(
       byGroup.set(
         group.id,
         new Map(
-          buildLadderWords(group.words, { ...checks, voiceId }).map((word) => [
-            normalizeMistakeWord(word.word),
-            { ...word, topic },
-          ]),
+          (await addSentences(buildLadderWords(group.words, { ...checks, voiceId }), locale)).map(
+            (word) => [normalizeMistakeWord(word.word), { ...word, topic }],
+          ),
         ),
       );
     }),

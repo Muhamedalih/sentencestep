@@ -34,6 +34,7 @@ import type { SmartPracticeConfig } from "@/lib/word-mastery/smart";
 import { lookupCachedAudioUrl } from "@/lib/voice/voice-audio";
 import { resolveWordGroupPlaybackVoiceId } from "@/lib/voice/word-group-playback-voice";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
+import { addSentences } from "@/lib/word-sentences/load";
 import { loadLessonReview } from "@/lib/words-final/load";
 
 /**
@@ -167,6 +168,10 @@ export default async function WordGroupPracticePage({
       getDefaultPronunciationVoiceId(),
     ]);
     const voiceId = await resolveWordGroupPlaybackVoiceId(group, defaultVoiceId);
+    const ladderWords = await addSentences(
+      buildLadderWords(group.words, { ...checks, voiceId }),
+      locale,
+    );
     // A German topic is a part of the German road (permission germanSame): the same round of five.
     const germanTopics =
       rawSet && languageOfContentId(group.id) === "de" && (await hasGermanSame())
@@ -187,7 +192,7 @@ export default async function WordGroupPracticePage({
               supportTitle: group.supportTitle ?? (locale ? group.titleAr : undefined),
               level: group.level,
             }}
-            words={buildLadderWords(group.words, { ...checks, voiceId })}
+            words={ladderWords}
             stage={own.stage}
             part={own.n}
             set={ownSet}
@@ -233,7 +238,7 @@ export default async function WordGroupPracticePage({
             supportTitle: group.supportTitle ?? (locale ? group.titleAr : undefined),
             level: group.level,
           }}
-          words={buildLadderWords(group.words, { ...checks, voiceId })}
+          words={ladderWords}
           stage={core.stage}
           part={core.part}
           set={coreSet}
@@ -255,7 +260,7 @@ export default async function WordGroupPracticePage({
           supportTitle: group.supportTitle ?? (locale ? group.titleAr : undefined),
           level: group.level,
         }}
-        words={buildLadderWords(group.words, { ...checks, voiceId })}
+        words={ladderWords}
         voiceId={voiceId ?? null}
         bankFeed={Boolean(user) && features.rollouts.wordBank}
         todayISO={todayISO}

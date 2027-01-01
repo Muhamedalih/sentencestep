@@ -11,6 +11,7 @@ import { buildLadderWords } from "@/lib/word-ladder/build";
 import { loadSpellingChecks } from "@/lib/word-ladder/load";
 import { getWordGroupById } from "@/lib/word-lists";
 import { getLearnerToday } from "@/lib/word-mastery/access";
+import { addSentences } from "@/lib/word-sentences/load";
 import { resolveWordGroupPlaybackVoiceId } from "@/lib/voice/word-group-playback-voice";
 import { pageMetadata } from "@/lib/i18n/page-metadata";
 
@@ -56,8 +57,9 @@ export default async function SingleWordPage({
     getLearnerToday(),
   ]);
   const voiceId = (await resolveWordGroupPlaybackVoiceId(group, defaultVoiceId)) ?? null;
-  const built = buildLadderWords(group.words, { ...checks, voiceId }).find(
-    (word) => word.id === wordId,
+  const [built] = await addSentences(
+    buildLadderWords(group.words, { ...checks, voiceId }).filter((word) => word.id === wordId),
+    locale,
   );
   if (!built) redirect(WORD_LIST_HREF);
 
