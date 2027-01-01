@@ -1,6 +1,6 @@
 /* Stage 2, part 1: food, the house, a day at home */
 import { A, at, B, bend, C, ci, clip, DRAW, DROP, el, FROM, G, g, HAIR, IO, ln, M, man, N, P, p, POP, R, rc, RISE, RO, S, SC, SHOW, SKIN, T, TN, tx, W, WIPE, type Pic } from "../kit";
-import { apple, bed, bread, bulb, chickenLeg, flower, glint, hand, key, leaf, milk, plate, profile, rays, steam, sun, tick } from "../props";
+import { apple, bed, bread, chickenLeg, flower, glint, hand, key, leaf, milk, plate, profile, steam, sun, tick } from "../props";
 
 const mug = (c: string = R[0], c2: string = R[1], inside: string = W[3]) => ln("M66 -120C122 -124 122 -46 58 -46", c2, 17) + p("M-78 -158H78L70 -24C68 -8 58 0 44 0H-44C-58 0 -68 -8 -70 -24z", c) + p("M34 -158H78L70 -24C68 -8 58 0 44 0H14C32 -40 38 -100 34 -158z", c2) + el(0, -158, 78, 15, C[0]) + el(0, -156, 68, 11, inside);
 const egg = (r = 26) => p(`M${-r * 1.3} 0C${-r * 1.4} ${-r} ${-r * 0.3} ${-r * 1.4} ${r * 0.4} ${-r}C${r * 1.5} ${-r} ${r * 1.5} ${r * 0.5} ${r * 0.8} ${r * 0.8}C0 ${r * 1.4} ${-r * 1.2} ${r} ${-r * 1.3} 0z`, "#FFFDF8") + ci(0, 0, r * 0.5, "#E38C74");
@@ -103,7 +103,7 @@ export const PICS: Record<string, Pic> = {
     play: (s) => (A(s, ".ky", [{ transform: "translate(-120px,-60px) rotate(-120deg)", opacity: 0 }, { transform: "rotate(12deg)", opacity: 1, offset: 0.75 }, { transform: "none", opacity: 1 }], 900, 100, 0, "ease-out"), 1250),
   },
   light: {
-    svg: () => ln("M200 0V44", M[2], 7) + `<g transform="translate(200 176) rotate(180)">${bulb(84)}</g>` + `<g transform="translate(200 192)">${rays(116, 34, 9, "#F3C9A8", 11, 80, 280)}</g>`,
-    play: (s) => (A(s, ".on", [{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1, offset: 0.36 }, { opacity: 0.2, offset: 0.44 }, { opacity: 1, offset: 0.54 }, { opacity: 1 }], 1400, 100), A(s, ".ry", [{ opacity: 0 }, { opacity: 1 }], 200, 860, 30), A(s, ".ry", [{ opacity: 1 }, { opacity: 0.4 }, { opacity: 1 }], 600, 1400), 2050),
+    svg: () => g("a", at(200, 372, man({ f: true, k: "a", child: true, cut: "curly", hair: 1, skin: 1, top: R[0], a: [-168, -14], c: [-168, -14], l: [7, 0], n: [7, 0], bare: true }), 0.64)) + g("bx", rc(84, 36, 232, 120, W[0]) + rc(244, 36, 72, 120, W[1]) + rc(182, 36, 36, 50, C[1]) + rc(84, 36, 232, 9, W[2]) + ln("M108 138V112M98 121L108 110L118 121M140 138V112M130 121L140 110L150 121", W[3], 5)) + g("ft", at(352, 236, p("M0 -46C22 -34 26 4 4 40C-20 14 -20 -26 0 -46z", C[1]) + ln("M1 -40C4 -8 4 22 0 60M3 -16L14 -27M3 0L17 -12M3 15L13 7M3 -8L-10 -18M3 8L-11 -2", C[2], 3))) + g("f2", at(50, 268, p("M0 -46C22 -34 26 4 4 40C-20 14 -20 -26 0 -46z", C[1]) + ln("M1 -40C4 -8 4 22 0 60M3 -16L14 -27M3 0L17 -12M3 15L13 7M3 -8L-10 -18M3 8L-11 -2", C[2], 3), 0.72, 0.72, -24)),
+    play: (s) => (A(s, ".a", SHOW, 260, 60), bend(s, ".aa", 20, 620, 420), bend(s, ".ac", -20, 620, 420), A(s, ".bx", [T(0, 216, { opacity: 0 }), T(0, 216, { opacity: 1, offset: 0.34 }), T(0, -12, { offset: 0.9 }), N], 980, 60, 0, IO), A(s, ".bx", [N, T(0, -34), N, T(0, -34), N], 900, 1150, 0, IO), A(s, ".ft", [T(-18, -120, { opacity: 0 }), T(16, -70, { opacity: 1 }), T(-14, -30), N], 1300, 800, 0, IO), A(s, ".f2", [T(16, -110, { opacity: 0 }), T(-12, -60, { opacity: 1 }), T(10, -26), N], 1200, 1000, 0, IO), 2200),
   },
 };
