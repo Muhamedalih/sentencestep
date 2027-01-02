@@ -30,16 +30,13 @@ import { MAX_ORDERS_PER_PERSON_PER_DAY } from "@/lib/billing/binance/constants";
 import { orderLimitReason } from "@/lib/billing/binance/limits";
 import type { OrderLimitReason } from "@/lib/billing/binance/limits";
 import { createBinancePayStore } from "@/lib/billing/binance/store";
+import { getCardRuntime } from "@/lib/billing/payments/card-runtime";
 import { createCheckout } from "@/lib/billing/payments/checkout";
 import { EGYPT_COUNTRY } from "@/lib/billing/egypt-wallet/constants";
 import { createEgyptWalletStore } from "@/lib/billing/egypt-wallet/store";
 import { effectiveRate } from "@/lib/billing/egypt-wallet/rate";
 import { egyptStrings } from "@/lib/billing/egypt-wallet/strings";
-import {
-  getBinancePayRuntime,
-  getEgyptWalletRuntime,
-  getPaymentRuntime,
-} from "@/lib/billing/payments/runtime";
+import { getBinancePayRuntime, getEgyptWalletRuntime } from "@/lib/billing/payments/runtime";
 import type { PaymentRuntime } from "@/lib/billing/payments/runtime";
 import { isAdmin } from "@/lib/admin/access";
 import { getEffectiveFeatures } from "@/lib/features/queries";
@@ -147,7 +144,7 @@ export async function startCheckout(
       }
       runtime = getEgyptWalletRuntime();
     } else {
-      runtime = getPaymentRuntime();
+      runtime = await getCardRuntime();
     }
   } catch (error) {
     console.error("[payments] checkout: payment storage is not configured", error);

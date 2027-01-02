@@ -8,12 +8,19 @@ import type { Dictionary } from "@/lib/i18n/dictionary";
  * comment on its own click-outside popover), and <details> gets keyboard
  * support and screen-reader semantics for free.
  */
-export function PremiumFaq({ t }: { t: Dictionary }) {
+export function PremiumFaq({
+  t,
+  currencyAnswer = t.premium.faqCurrencyA,
+}: {
+  t: Dictionary;
+  /** Another answer about the currency, for a buyer whose card button leads to Nass. */
+  currencyAnswer?: string;
+}) {
   // Only what the plan card above doesn't already say: its benefits list and
   // its "one-time payment" / "no auto-renewal" chips cover what Premium
   // includes and that nothing renews, so those answers aren't repeated here.
   const items: { q: string; a: string }[] = [
-    { q: t.premium.faqCurrencyQ, a: t.premium.faqCurrencyA },
+    { q: t.premium.faqCurrencyQ, a: currencyAnswer },
     { q: t.premium.faqDeclinedQ, a: t.premium.faqDeclinedA },
     { q: t.premium.faqProgressQ, a: t.premium.faqProgressA },
   ];

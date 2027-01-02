@@ -5,7 +5,7 @@ import { getCheckoutGiftDays } from "@/lib/billing/checkout-gift-store";
 import { resolvePricingCountry } from "@/lib/billing/geo-pricing";
 import { bonusDaysForCheckout } from "@/lib/billing/launch-offer";
 import { getLaunchOffer } from "@/lib/billing/launch-offer-queries";
-import { getPaymentRuntime } from "@/lib/billing/payments/runtime";
+import { cardGoesToNass, getCardRuntime } from "@/lib/billing/payments/card-runtime";
 import type { PaymentOrder } from "@/lib/billing/payments/types";
 import { buildPlanViews } from "@/lib/billing/plan-views";
 import { tierForCountry } from "@/lib/billing/pricing";
@@ -26,15 +26,16 @@ export async function readCardWayOut(order: PaymentOrder): Promise<CardWayOut | 
   const plan = planOfOrder(order);
   if (!plan) return null;
   try {
-    const runtime = getPaymentRuntime();
+    const runtime = await getCardRuntime();
     if (!runtime) return null;
     const now = new Date();
-    const [recent, offer, gift, features, requestHeaders] = await Promise.all([
+    const [recent, offer, gift, features, requestHeaders, cardInDinars] = await Promise.all([
       runtime.store.listRecentOrdersForUser(order.user_id, RECENT_ORDERS),
       getLaunchOffer(),
       getCheckoutGiftDays(order.user_id),
       getEffectiveFeatures(),
       headers(),
+      cardGoesToNass(),
     ]);
     if (openedCardLately(recent, now)) return null;
     const discountPercent = blackFridayPercent(features.rollouts.blackFriday, now);
@@ -42,9 +43,9 @@ export async function readCardWayOut(order: PaymentOrder): Promise<CardWayOut | 
     const view = buildPlanViews(
       tierDuringSale(discountPercent > 0, tierForCountry(country)),
       bonusDaysForCheckout(offer, now, plan) + gift[plan],
-      { discountPercent },
+      { discountPercent, cardInDinars },
     ).find((item) => item.id === plan);
-    return view ? { plan, price: view.price, days: view.days } : null;
+    return view ? { plan, price: view.price, days: view.days, dinars: view.dinars ?? null } : null;
   } catch (error) {
     console.error("[binance] could not work out the card payment to offer", error);
     return null;

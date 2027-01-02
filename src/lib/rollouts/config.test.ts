@@ -329,6 +329,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     cefrLevels: false,
     openerScenes: false,
     evenBackground: false,
+    nassCard: false,
     phoneProfileBar: false,
     sceneScript: false,
     profileV2: false,

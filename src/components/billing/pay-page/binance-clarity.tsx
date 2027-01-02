@@ -6,14 +6,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Check } from "lucide-react";
 
+import { NassNoteLine } from "@/components/billing/nass-card-note";
 import { canGoBackInSite } from "@/components/layout/back-button";
 import type { BinanceClarityStrings } from "@/lib/billing/binance/clarity-strings";
 import { STOP_REASONS } from "@/lib/billing/binance/stop-reasons";
 import type { StopReason } from "@/lib/billing/binance/stop-reasons";
 import { startCheckout } from "@/lib/billing/checkout-actions";
 import type { CheckoutActionState } from "@/lib/billing/checkout-actions";
+import { nassCardStrings } from "@/lib/billing/nass-card-strings";
 import { BINANCE_ORDER_CARD_SOURCE } from "@/lib/billing/pay-methods";
 import type { PlanId } from "@/lib/billing/plans";
+import type { SupportLocale } from "@/lib/i18n/locales";
 import { lockBodyScroll } from "@/lib/ui/scroll-lock";
 import { cn } from "@/lib/utils";
 
@@ -186,11 +189,19 @@ export function AskingBackLink({
 
 const initialState: CheckoutActionState | null = null;
 
+/** What the buyer is told when this card button leads to Nass: the same words as above the other pay buttons. */
+export interface NassWayOutNote {
+  locale: SupportLocale | null;
+  dinars: string;
+  price: string;
+}
+
 /** "No USDT? By card: $7 for 195 days": opens the card payment of the same plan straight away. */
 export function CardWayOutForm({
   plan,
   line,
   next,
+  nass,
   strings,
 }: {
   plan: PlanId;
@@ -198,6 +209,7 @@ export function CardWayOutForm({
   line: string;
   /** The lesson the learner was stopped at, so the page after paying still leads back to it. */
   next: string | null;
+  nass: NassWayOutNote | null;
   strings: BinanceClarityStrings;
 }) {
   const [state, action, pending] = useActionState(startCheckout, initialState);
@@ -210,6 +222,21 @@ export function CardWayOutForm({
       <div>
         <b>{strings.cardTitle}</b>
         <small>{line}</small>
+        {nass && (
+          <small>
+            <NassNoteLine
+              text={nassCardStrings(nass.locale).noteTitle}
+              slot="{dinars}"
+              value={nass.dinars}
+            />
+            {". "}
+            <NassNoteLine
+              text={nassCardStrings(nass.locale).noteText}
+              slot="{price}"
+              value={nass.price}
+            />
+          </small>
+        )}
         {state?.error && (
           <small role="alert" dir="auto" className={simple.wayOutError}>
             {state.error}

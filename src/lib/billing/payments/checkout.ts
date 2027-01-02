@@ -136,15 +136,19 @@ export async function createCheckout(
     status: "created",
   });
 
+  // Wayl charges in dinars; naming the dollar price in the product line is
+  // what lets the buyer match it to what they saw here, whichever currency
+  // Wayl's page shows. Nass words its own line (see describeOrder in nass.ts).
+  const description =
+    provider.describeOrder?.(quote) ??
+    `SentenceStep Premium (${quote.premiumDays} days) - ${formatUsd(quote.usdCents)}`;
+
   try {
     const created = await provider.createPayment({
       referenceId: order.reference_id,
       amount: quote.amount,
       currency: quote.currency,
-      // Wayl charges in dinars; naming the dollar price in the product line is
-      // what lets the buyer match it to what they saw here, whichever currency
-      // Wayl's page shows.
-      description: `SentenceStep Premium (${quote.premiumDays} days) - ${formatUsd(quote.usdCents)}`,
+      description,
       webhookUrl: `${origin}/api/billing/webhook/${provider.name}`,
       redirectUrl: `${origin}/billing/return`,
       expiresIn: LINK_EXPIRES_IN,

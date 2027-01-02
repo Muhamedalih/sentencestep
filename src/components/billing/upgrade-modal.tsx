@@ -33,6 +33,7 @@ import {
 import { useClarityPlans } from "@/components/app/clarity-moments";
 import { PayStrip } from "@/components/auth/in-app-browser-strip";
 import { BlackFridayOffer } from "@/components/billing/black-friday-offer";
+import { NassCardNote } from "@/components/billing/nass-card-note";
 import { PopupText, SubscribePopupV2Offer } from "@/components/billing/subscribe-popup-v2-offer";
 import { SubscribeReminderOffer } from "@/components/billing/subscribe-reminder-offer";
 import {
@@ -45,6 +46,7 @@ import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { upgradeSignInHref } from "@/lib/billing/after-payment";
 import { binanceNeedText } from "@/lib/billing/binance/need";
+import { nassCardStrings } from "@/lib/billing/nass-card-strings";
 import { startCheckout } from "@/lib/billing/checkout-actions";
 import type { CheckoutActionState } from "@/lib/billing/checkout-actions";
 import type { WordsResult } from "@/lib/billing/lesson-finished";
@@ -820,9 +822,14 @@ export function UpgradeContent({
     );
   }
 
+  // The pop-up's own language, which the redesigned one always has (see upgradeModalStrings above).
+  const popupLocale = popup ? (locale ?? displayLocale) : locale;
+  // A buyer in Iraq reads the wallets too. Nass's page (permission nassCard) charges dinars, so "Pay in dollars" is not true there.
   const cardDescription = data.showIraqiWallets
     ? `Visa · Mastercard · ${IRAQI_WALLET_METHODS.join(" · ")}`
-    : s.cardDesc;
+    : selected.dinars
+      ? nassCardStrings(popupLocale).cardDesc
+      : s.cardDesc;
   const methods: {
     id: Method;
     name: string;
@@ -949,6 +956,15 @@ export function UpgradeContent({
       <span>{binanceNeedText(popup ? (locale ?? displayLocale) : locale, selected.usdt)}</span>
     </p>
   );
+  const nassNote = paysByCard && selected.dinars && (
+    <NassCardNote
+      locale={popupLocale}
+      dinars={selected.dinars}
+      price={selected.price}
+      onDark
+      className="mx-1 -mt-1 mb-3.5"
+    />
+  );
   const nextPath = request.next ?? data.next;
   const error = state?.error && (
     <p
@@ -1022,6 +1038,7 @@ export function UpgradeContent({
         )}
         {methodRows}
         {needLine}
+        {nassNote}
         {paysByCard && data.payStrip && (
           <div className="text-foreground mb-3">
             <PayStrip decision={data.payStrip} />
@@ -1155,6 +1172,7 @@ export function UpgradeContent({
       </p>
       {methodRows}
       {needLine}
+      {nassNote}
 
       {paysByCard && data.payStrip && (
         <div className="text-foreground mb-3">

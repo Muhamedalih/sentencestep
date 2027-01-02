@@ -28,6 +28,7 @@ import type { SupportLocale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
 
 import { CardWayOutForm, useBinanceOrderMarks } from "./binance-clarity";
+import type { NassWayOutNote } from "./binance-clarity";
 import { ClaimForm, OperationForm, PhoneStep } from "./egypt-pay-card";
 import { CopyButton, LateStatus, StepNumber } from "./pay-bits";
 import styles from "./pay-page.module.css";
@@ -37,7 +38,7 @@ import simple from "./pay-simple.module.css";
 export interface BinanceClarity {
   strings: BinanceClarityStrings;
   /** The card payment of the same plan; null when there is none to offer. */
-  card: { plan: PlanId; line: string; next: string | null } | null;
+  card: { plan: PlanId; line: string; next: string | null; nass: NassWayOutNote | null } | null;
   /** The order page's address for the phone (laptop only). */
   qr: { path: string; size: number } | null;
 }

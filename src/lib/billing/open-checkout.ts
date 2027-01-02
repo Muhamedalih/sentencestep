@@ -1,5 +1,5 @@
+import { getCardRuntime } from "./payments/card-runtime";
 import { MIN_REUSABLE_LINK_LIFE_MS } from "./payments/constants";
-import { getPaymentRuntime } from "./payments/runtime";
 
 export interface OpenCheckout {
   reference: string;
@@ -17,7 +17,7 @@ export async function getOpenCheckout(
   now: Date = new Date(),
 ): Promise<OpenCheckout | null> {
   try {
-    const runtime = getPaymentRuntime();
+    const runtime = await getCardRuntime();
     if (!runtime) return null;
     const order = await runtime.store.findOpenCheckout({
       userId,

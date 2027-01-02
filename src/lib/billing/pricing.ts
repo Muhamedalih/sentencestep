@@ -159,6 +159,11 @@ export function formatUsdExact(usdCents: number): string {
   return `$${(usdCents / 100).toFixed(2)}`;
 }
 
+/** "IQD 3,040", the way Nass's card page writes it. */
+export function formatDinars(amount: number): string {
+  return `IQD ${amount.toLocaleString("en-US")}`;
+}
+
 /** The price spread over `days`, to the nearest cent: "$0.07" for $2 over 30 days. */
 export function formatUsdPerDay(usdCents: number, days: number): string {
   return `$${(Math.round(usdCents / days) / 100).toFixed(2)}`;

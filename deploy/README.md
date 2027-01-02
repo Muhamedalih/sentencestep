@@ -133,6 +133,21 @@ Who does what: **you** create the accounts and paste secrets; the repository doe
    to `master` (or run the workflow). The first deploy prints every step; afterwards
    `deploy/smoke-test.sh https://staging.sentencestep.com` must say "All checks passed."
 
+## The private payment file
+
+This repository is public, so one file is kept out of it: the adapter of the Nass card payments.
+`src/lib/billing/providers/nass.ts` is a stand-in here (Nass is simply not there, and cards stay with
+Wayl). The real file lives in `~/.sentencestep/nass` on the owner's laptop, next to its tests, and in the
+repository secret `CARD_ADAPTER`; the publish workflow writes it over the stand-in just before the build.
+
+- Without the secret a publish **fails before anything is sent**, and the site stays as it is.
+- Change it: edit the file in the folder, run `node scripts/private-adapter.mjs put`, copy
+  `nass.test.ts` beside it and run the tests, then `node scripts/private-adapter.mjs remove` and delete the
+  copied test. `node scripts/private-adapter.mjs pack` writes the new value to `CARD_ADAPTER.txt` in the
+  folder: paste it into GitHub (Settings, Secrets and variables, Actions) and publish again.
+- The git hooks refuse a commit or a push that holds the real file.
+- The secret cannot be read back from GitHub, so the folder is the copy to keep.
+
 ## Day to day
 
 | Want to…             | Do                                                                                                                                               |

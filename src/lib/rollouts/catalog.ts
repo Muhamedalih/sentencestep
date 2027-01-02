@@ -2227,4 +2227,18 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
+  nassCard: {
+    id: "nassCard",
+    audience: "learner",
+    title: "Card payments through Nass",
+    description:
+      "The card button on the upgrade page opens Nass's own card page instead of Wayl's. Prices, plans, the receipt and how Premium is opened stay the same, and orders already opened with Wayl are still settled with Wayl.",
+    notes: [
+      "Needs the four NASS_ settings on the server; without them the card button keeps going to Wayl for everyone, admins included.",
+      "The card page shows and charges the amount in Iraqi dinars. Prices on the site stay in dollars, and a short note above the pay button says which dinar figure the buyer will see.",
+      "While NASS_ENV is “test”, only admins are ever sent to Nass, whatever is chosen here.",
+      "Before opening it to others: try it from several countries, and name the company in the privacy policy.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
 };

@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 
-import { getPaymentRuntime, toWebhookDeps } from "@/lib/billing/payments/runtime";
+import { getNassRuntime, getPaymentRuntime, toWebhookDeps } from "@/lib/billing/payments/runtime";
 import type { PaymentRuntime } from "@/lib/billing/payments/runtime";
 import { handleProviderWebhook } from "@/lib/billing/payments/webhook-handler";
+import { NASS_PROVIDER } from "@/lib/billing/providers/nass-contract";
 import { readBytesCapped } from "@/lib/security/read-body";
 
 /** A provider's webhook is a small JSON document; anything bigger is not one. */
@@ -10,7 +11,7 @@ const MAX_WEBHOOK_BYTES = 256 * 1024;
 
 /**
  * Where the configured payment provider's webhooks land
- * (/api/billing/webhook/wayl). 501s honestly — never fakes verification —
+ * (/api/billing/webhook/wayl, /api/billing/webhook/nass). 501s honestly — never fakes verification —
  * when no provider is configured. All the actual decisions live in
  * handleProviderWebhook: the signature is checked against the exact raw
  * bytes, and a webhook alone never grants premium (see that file).
@@ -23,7 +24,7 @@ export async function POST(
 
   let runtime: PaymentRuntime | null;
   try {
-    runtime = getPaymentRuntime();
+    runtime = providerName === NASS_PROVIDER ? getNassRuntime() : getPaymentRuntime();
   } catch (error) {
     console.error("[payments] webhook: payment storage is not configured", error);
     return NextResponse.json({ error: "Payment storage is not configured." }, { status: 501 });
@@ -42,6 +43,7 @@ export async function POST(
     toWebhookDeps(runtime),
     rawBody,
     request.headers,
+    request.url,
   );
   if (status >= 400) console.warn("[payments] webhook not accepted", { providerName, status });
 

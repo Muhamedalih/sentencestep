@@ -5,6 +5,7 @@ import type { PaymentProvider } from "@/lib/billing/payment-provider";
 import {
   getBinancePayProvider,
   getEgyptWalletProvider,
+  getNassProvider,
   getPaymentProvider,
 } from "@/lib/billing/provider-registry";
 import { markWebhookEventProcessed, recordWebhookEvent } from "@/lib/billing/webhook-events";
@@ -83,9 +84,26 @@ export function getEgyptWalletRuntime(): PaymentRuntime | null {
   };
 }
 
+/** Nass's own runtime: the same store, alerts and receipt email. Null while its settings are not all set. */
+export function getNassRuntime(): PaymentRuntime | null {
+  const provider = getNassProvider();
+  if (!provider) return null;
+  return {
+    provider,
+    store: createPaymentStore(),
+    report: (alert) => reportPaymentAlert({ ...alert, company: "Nass" }),
+    onFulfilled: afterFulfilled,
+  };
+}
+
 /** The runtime that owns an order, found by the provider name stored on it. */
 export function getRuntimeForProvider(providerName: string): PaymentRuntime | null {
-  const candidates = [getPaymentRuntime, getBinancePayRuntime, getEgyptWalletRuntime];
+  const candidates = [
+    getPaymentRuntime,
+    getNassRuntime,
+    getBinancePayRuntime,
+    getEgyptWalletRuntime,
+  ];
   for (const candidate of candidates) {
     const runtime = candidate();
     if (runtime?.provider.name === providerName) return runtime;
