@@ -17,6 +17,10 @@ in cream in light mode. Used by the words round (`LadderRound`, permission `word
   reworded sentence loses both until it is recorded again.
 - **The page after a round** (`stage-finish.tsx`): the words on the staircase, the days in a row in the corner,
   and always a way on (`setAfter` in `src/lib/core-1000/next-set.ts`). No flame page and no pop-up over it.
+- **The page after the free first station** (`src/components/core-1000/free-end.tsx`, permission `wordsFreeStart`):
+  the station's words on a small staircase, then the next words of the stage act in turn with their meaning and only
+  the first letter. It draws the whole screen itself, so the lesson hands over to it instead of framing it. Its one
+  button opens the subscribe window; no pop-up opens over it by itself.
 - **The subscribe page** (`stage-subscribe.tsx`): only after «أكمل», on the day's first round and when a topic was
   just finished (`wordsPageMayShow`); the figures and the way to pay are those of the subscribe pop-up.
 

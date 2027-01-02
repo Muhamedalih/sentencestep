@@ -2,9 +2,6 @@ import type { SupportLocale } from "@/lib/i18n/locales";
 
 /** The free first station (permission wordsFreeStart), as in reports/words-free-start-mockup-2026-12-21. */
 
-const arWords = (n: number) =>
-  n === 1 ? "كلمة واحدة" : n === 2 ? "كلمتين" : n <= 10 ? `${n} كلمات` : `${n} كلمة`;
-
 const AR = {
   boxTitle: "أول محطة من مرحلتك مجانية",
   boxNote: "5 كلمات بمستواك. بقية المرحلة للمشتركين.",
@@ -16,8 +13,6 @@ const AR = {
       : `المرحلة ${stage} للمشتركين. محطتك المجانية في المرحلة ${free}.`,
   banner: "أول 5 كلمات مجانية · الباقي للمشتركين",
   bubble: "ابدأ مجانًا",
-  learned: (n: number) => `تعلّمت ${arWords(n)} من مستواك`,
-  left: (n: number, stage: number) => `بقيت ${n} كلمة في المرحلة ${stage}. المحطة التالية:`,
   unlock: "افتح جميع دروس البريميوم",
   road: "العودة إلى الطريق",
   whyDone: "أتممت محطتك المجانية. بقية المرحلة وكل المراحل بعدها مفتوحة في البريميوم.",
@@ -41,8 +36,6 @@ const EN: FreeStrings = {
       : `Stage ${stage} is for subscribers. Your free station is in stage ${free}.`,
   banner: "First 5 words free · the rest is Premium",
   bubble: "Start free",
-  learned: (n) => `You learned ${n} word${n === 1 ? "" : "s"} at your level`,
-  left: (n, stage) => `${n} words left in stage ${stage}. The next station:`,
   unlock: "Unlock every Premium lesson",
   road: "Back to the road",
   whyDone:

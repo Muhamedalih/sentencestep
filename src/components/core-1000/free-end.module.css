@@ -1,0 +1,424 @@
+/* The page after the free first station, as in reports/free-station-end-2027-01-02.html (choice أ). Every length
+   is the mock-up's own (a 360 x 744 phone, a 1280 x 720 laptop) times the stage's --u (stage.module.css). */
+.page {
+  position: absolute;
+  z-index: 4;
+  min-height: max(calc(var(--u) * 736), calc(var(--u) * 600 + 140px));
+  inset: 0;
+}
+.say {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--u) * 50);
+  right: calc(var(--u) * 20);
+  left: calc(var(--u) * 20);
+  text-align: start;
+}
+/* a longer title (Spanish) stays on one line too */
+.say h2 {
+  font-size: calc(var(--u) * min(30, 600 / var(--chars)));
+  font-weight: 850;
+  line-height: 1.25;
+}
+.say p {
+  color: var(--sub);
+  font-size: max(13.5px, calc(var(--u) * 15));
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* ── the station's words on a small staircase ── */
+.pile {
+  position: absolute;
+  top: calc(var(--u) * 118);
+  right: var(--side);
+  left: var(--side);
+  display: flex;
+  height: calc(var(--u) * 142);
+  align-items: flex-end;
+  gap: calc(var(--u) * 4);
+}
+.step {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+}
+.pic > div {
+  width: 100%;
+  margin: 0;
+}
+.step .pic {
+  width: calc(var(--u) * 54);
+  margin-bottom: calc(var(--u) * -4);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.step[data-on] .pic {
+  opacity: 1;
+}
+.step[data-lost][data-on] .pic {
+  opacity: 0.5;
+}
+.riser {
+  width: 100%;
+  height: calc(var(--u) * (30 + var(--i) * 13));
+  padding-top: calc(var(--u) * 5);
+  border-radius: calc(var(--u) * 9) calc(var(--u) * 9) calc(var(--u) * 4) calc(var(--u) * 4);
+  background: var(--pl);
+  color: var(--sub);
+  text-align: center;
+  transition:
+    background 0.5s,
+    color 0.5s;
+}
+.step[data-on]:not([data-lost]) .riser {
+  background: color-mix(in srgb, #2b3268, #5462bd calc(var(--i) * 19%));
+  color: #fff;
+}
+.riser b {
+  display: block;
+  font-size: calc(var(--u) * min(15, 54 / var(--ems)));
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.hop {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+.hop svg {
+  display: block;
+  width: calc(var(--u) * 31);
+  height: calc(var(--u) * 40);
+}
+.step .hop {
+  bottom: calc(var(--u) * (24 + var(--i) * 13));
+  left: calc(var(--u) * -9);
+}
+.step .hop svg {
+  width: calc(var(--u) * 20);
+  height: calc(var(--u) * 26);
+}
+
+/* ── the next word ── */
+.next {
+  position: absolute;
+  top: calc(var(--u) * 282);
+  right: var(--side);
+  left: var(--side);
+  display: grid;
+  justify-items: center;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.next[data-open] {
+  opacity: 1;
+}
+.ask {
+  color: var(--sub);
+  font-size: max(14px, calc(var(--u) * 15));
+  font-weight: 650;
+  line-height: 1.5;
+}
+.cast {
+  position: relative;
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  border-bottom: 2px solid var(--ln);
+}
+.cast > span {
+  display: grid;
+  justify-items: center;
+}
+.cast .pic {
+  width: calc(var(--u) * 154);
+  margin-top: calc(var(--u) * 14);
+}
+/* beside the longest of these words, so she stands still while they change */
+.cast .hop {
+  bottom: 0;
+  left: calc(var(--u) * min(40, 125 - min(23 * var(--ems), 125)));
+}
+.hidden {
+  display: flex;
+  height: calc(var(--u) * 52);
+  align-items: flex-end;
+  margin-top: calc(var(--u) * -2);
+  font-size: calc(var(--u) * min(46, 250 / var(--ems)));
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.hidden b {
+  margin-bottom: -0.1em;
+  font-weight: 850;
+  white-space: pre;
+}
+.hidden i {
+  width: 0.5em;
+  height: 0.075em;
+  margin: 0 0.05em 0.1em;
+  border-radius: 9px;
+  background: var(--sub);
+  opacity: 0.75;
+}
+/* a long meaning gets smaller letters, so it stays on one line over the button */
+.meaning {
+  min-height: 1.4em;
+  padding-top: calc(var(--u) * 7);
+  font-size: calc(var(--u) * min(20, 600 / var(--chars)));
+  font-weight: 750;
+  line-height: 1.4;
+  text-align: center;
+}
+.dots {
+  display: flex;
+  padding-top: calc(var(--u) * 9);
+  gap: calc(var(--u) * 6);
+}
+.dots i {
+  width: calc(var(--u) * 6);
+  height: calc(var(--u) * 6);
+  border-radius: 9px;
+  background: var(--tr);
+  transition:
+    width 0.35s,
+    background 0.35s;
+}
+.dots i[data-now] {
+  width: calc(var(--u) * 18);
+  background: #ff3d6e;
+}
+
+/* ── the way on, and what it costs ── */
+.foot {
+  position: absolute;
+  z-index: 3;
+  right: var(--side);
+  bottom: calc(var(--u) * 14);
+  left: var(--side);
+  display: grid;
+  justify-items: center;
+}
+.cta {
+  display: grid;
+  width: 100%;
+  min-height: max(56px, calc(var(--u) * 62));
+  align-content: center;
+  padding: calc(var(--u) * 6) calc(var(--u) * 16);
+  border-radius: calc(var(--u) * 16);
+  background: var(--btn);
+  color: var(--btx);
+  font-size: max(17px, calc(var(--u) * 19));
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  transition: transform 0.12s;
+}
+.cta:active {
+  transform: scale(0.98);
+}
+.cta small {
+  font-size: max(13px, calc(var(--u) * 14));
+  font-weight: 650;
+  opacity: 0.74;
+}
+.once {
+  margin-top: calc(var(--u) * 7);
+  color: var(--sub);
+  font-size: max(12.5px, calc(var(--u) * 13));
+  line-height: 1.5;
+  text-align: center;
+}
+.back {
+  display: grid;
+  min-height: 44px;
+  align-content: center;
+  padding: 0 calc(var(--u) * 18);
+  font-size: max(14.5px, calc(var(--u) * 15));
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .page {
+    min-height: calc(var(--u) * 640);
+  }
+  .say {
+    top: calc(var(--u) * 70);
+    right: auto;
+    left: var(--side);
+    max-width: calc(var(--u) * 760);
+  }
+  .say h2 {
+    font-size: calc(var(--u) * 54);
+  }
+  .say p {
+    font-size: calc(var(--u) * 21);
+  }
+  .pile {
+    top: auto;
+    right: auto;
+    bottom: 36%;
+    width: calc(var(--u) * 540);
+    height: auto;
+    gap: calc(var(--u) * 5);
+  }
+  .step .pic {
+    width: calc(var(--u) * 102);
+    margin-bottom: calc(var(--u) * -7);
+  }
+  .riser {
+    height: calc(var(--u) * (48 + var(--i) * 26));
+    padding-top: calc(var(--u) * 9);
+    border-radius: calc(var(--u) * 13) calc(var(--u) * 13) 0 0;
+  }
+  .riser b {
+    font-size: calc(var(--u) * min(22, 92 / var(--ems)));
+  }
+  .step .hop {
+    right: calc(var(--u) * -5);
+    bottom: calc(var(--u) * (48 + var(--i) * 26));
+    left: auto;
+  }
+  .step .hop svg {
+    width: calc(var(--u) * 30);
+    height: calc(var(--u) * 39);
+  }
+  /* the next word stands on the same line as the stairs, to their right */
+  .next {
+    top: auto;
+    bottom: calc(36% - var(--u) * 92);
+    justify-items: end;
+  }
+  .ask,
+  .meaning,
+  .dots,
+  .cast > span {
+    width: calc(var(--u) * 540);
+  }
+  .ask {
+    font-size: calc(var(--u) * 18);
+    text-align: center;
+  }
+  .cast {
+    justify-items: end;
+  }
+  .cast > span {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: calc(var(--u) * 26);
+  }
+  .cast .pic {
+    width: calc(var(--u) * 270);
+    flex: none;
+    margin: 0 0 calc(var(--u) * -19);
+  }
+  .cast .hop {
+    right: calc(var(--u) * 548);
+    left: auto;
+  }
+  .cast .hop svg {
+    width: calc(var(--u) * 40);
+    height: calc(var(--u) * 52);
+  }
+  .hidden {
+    height: auto;
+    margin: 0;
+    font-size: calc(var(--u) * min(78, 250 / var(--ems)));
+  }
+  .meaning {
+    height: calc(var(--u) * 46);
+    padding-top: calc(var(--u) * 10);
+    font-size: calc(var(--u) * min(26, 1000 / var(--chars)));
+    line-height: 1.38;
+  }
+  .dots {
+    height: calc(var(--u) * 46);
+    justify-content: center;
+    padding-top: calc(var(--u) * 16);
+    gap: calc(var(--u) * 8);
+  }
+  .dots i {
+    width: calc(var(--u) * 8);
+    height: calc(var(--u) * 8);
+  }
+  .dots i[data-now] {
+    width: calc(var(--u) * 26);
+  }
+  .foot {
+    bottom: calc(var(--u) * 24);
+    align-items: center;
+    gap: 0 calc(var(--u) * 24);
+    grid-template-columns: 1fr auto auto;
+  }
+  .cta {
+    width: auto;
+    min-width: calc(var(--u) * 350);
+    min-height: calc(var(--u) * 64);
+    font-size: calc(var(--u) * 20);
+    grid-area: 1 / 3;
+  }
+  .cta small {
+    font-size: max(13px, calc(var(--u) * 14.5));
+  }
+  .once {
+    margin: 0;
+    font-size: max(13px, calc(var(--u) * 15));
+    grid-area: 1 / 2;
+  }
+  .back {
+    justify-self: start;
+    padding: 0;
+    font-size: max(14.5px, calc(var(--u) * 17));
+    grid-area: 1 / 1;
+  }
+}
+
+/* a long word does not fit a narrow step: on a phone the same steps lie down, as on the page after a round */
+@media not all and (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .pile[data-long] {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: calc(var(--u) * 3);
+  }
+  .pile[data-long] .step {
+    width: calc(100% - var(--i) * var(--u) * 16);
+    max-height: calc(var(--u) * 34);
+    flex-direction: row;
+  }
+  .pile[data-long] .pic {
+    position: absolute;
+    left: calc(var(--u) * 16);
+    width: calc(var(--u) * 27);
+    margin: 0;
+  }
+  .pile[data-long] .riser {
+    height: 100%;
+    padding: calc(var(--u) * 2) 0 0 calc(var(--u) * 52);
+    text-align: left;
+  }
+  .pile[data-long] .riser b {
+    font-size: max(13px, calc(var(--u) * 14));
+    line-height: 1.55;
+  }
+  .pile[data-long] .hop {
+    top: calc(50% - var(--u) * 17);
+    bottom: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step .pic,
+  .riser,
+  .next,
+  .cta {
+    transition: none;
+  }
+}

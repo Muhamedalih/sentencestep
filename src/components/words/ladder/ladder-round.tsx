@@ -706,6 +706,9 @@ export function LadderRound({
     />
   );
 
+  // The page after the free first station is a whole screen of its own.
+  if (finishShown && !exam && endPage) return endPage;
+
   if (onStage && (!finished || ownEnd))
     return (
       <SharedInputProvider>
@@ -884,8 +887,6 @@ export function LadderRound({
                         .map((item) => item.id),
                     ),
                   )
-                ) : !exam && endPage ? (
-                  endPage
                 ) : exam ? (
                   <LadderExamResult
                     words={words}

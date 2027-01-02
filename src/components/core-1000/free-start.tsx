@@ -1,19 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { MapIcon } from "@/components/home-maps/icons";
 import { useAccountCoreFree, useAuthUserId } from "@/components/providers/auth-user-provider";
 import { useFeatures } from "@/components/providers/feature-provider";
 import { useLocale } from "@/components/providers/locale-provider";
 import { useQuietCalls } from "@/hooks/use-quiet-calls";
 import { giveFreeStartAction } from "@/lib/core-1000/actions";
-import { CORE_FREE_STAGES, knownCoreWords, setHref, type CoreSet } from "@/lib/core-1000/model";
+import { CORE_FREE_STAGES, knownCoreWords, setHref } from "@/lib/core-1000/model";
 import { quietCall } from "@/lib/quiet-calls/quiet-call";
 
-import { useCoreMeanings } from "./use-core-meanings";
 import { useFreeStrings } from "./use-road-strings";
 import { useWordsRoad } from "./use-words-road";
 import styles from "./core.module.css";
@@ -122,54 +119,6 @@ export function FreeStartBox({ stage }: { stage: number }) {
           <span key={word.id}>{word.word}</span>
         ))}
       </div>
-    </div>
-  );
-}
-
-/** The page after the free station: its words, what is left of the stage, and Premium. */
-export function FreeStartEnd({
-  words,
-  stage,
-  left,
-  next,
-  backHref,
-}: {
-  words: readonly { id: string; word: string; ar: string }[];
-  stage: number;
-  left: number;
-  next: CoreSet | null;
-  backHref: string;
-}) {
-  const { locale } = useLocale();
-  const f = useFreeStrings();
-  const ar = locale === "ar";
-  const { ready, meaningOf, dir } = useCoreMeanings();
-  return (
-    <div className={`${styles.root} ${styles.freeEnd}`} dir={ar ? "rtl" : "ltr"}>
-      <span className={styles.freeOk}>
-        <MapIcon name="check" size={28} />
-      </span>
-      <h2>{f.learned(words.length)}</h2>
-      <div className={styles.freeWords}>
-        {words.map((word) => (
-          <div key={word.id} dir="ltr">
-            <i aria-hidden="true">✓</i>
-            <b>{word.word}</b>
-            {ready && <span dir={dir}>{meaningOf(word)}</span>}
-          </div>
-        ))}
-      </div>
-      {next && left > 0 && (
-        <div className={styles.freeInfo}>
-          {f.left(left, stage)} {next.words.map((word) => word.word).join(ar ? "، " : ", ")}.
-        </div>
-      )}
-      <Link href="/upgrade" prefetch={false} className={styles.btn} data-tone="p">
-        {f.unlock}
-      </Link>
-      <Link href={backHref} prefetch={false} className={styles.btn} data-tone="o">
-        {f.road}
-      </Link>
     </div>
   );
 }
