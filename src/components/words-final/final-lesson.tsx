@@ -36,14 +36,16 @@ import { FinalRun, examIds, type Run, type RunState } from "./final-run";
 import css from "./final.module.css";
 import { Counted, Cover, DayLine, ExamSteps, ResultPage } from "./screens";
 import { Slots } from "./typed";
+import { WordsGo } from "./typed-copy";
 import { OUTCOME_OF, useBankReport, useDayStreak } from "./use-end";
 
 const NO_ITEMS: OldItem[] = [];
 
 /**
- * A words lesson (permission wordsFinal): the day's warm-up of three old words, the new ones, and the
- * writing exam. It ends on the exam's result, whose way on is always the road's next step: the stop or the
- * exam this lesson opened, else the next lesson.
+ * A words lesson (permission wordsFinal): the day's warm-up of three old words, the new ones, each of them
+ * written once while it stands there (permission wordsTypedFirst), and the writing exam. It ends on the
+ * exam's result, whose way on is always the road's next step: the stop or the exam this lesson opened, else
+ * the next lesson.
  */
 export function FinalLesson({
   words,
@@ -56,6 +58,7 @@ export function FinalLesson({
   bankFeed,
   todayISO,
   repeat,
+  typedFirst,
   check,
   hasNext,
   put,
@@ -79,6 +82,8 @@ export function FinalLesson({
   todayISO: string;
   /** Every word of the lesson was known before it. */
   repeat: boolean;
+  /** The new words are written while they stand there, before the exam (permission wordsTypedFirst). */
+  typedFirst: boolean;
   /** The stop or the exam that this lesson opens, when it is not done yet. */
   check: RoadCheck | null;
   hasNext: boolean;
@@ -109,6 +114,7 @@ export function FinalLesson({
       fresh,
       welcome: review?.welcome != null,
       match: matchableWords(words).length >= MATCH_MIN_WORDS,
+      typedFirst,
     }),
     pos: 0,
     old: {},
@@ -180,6 +186,30 @@ export function FinalLesson({
     completed.current.add(word.id);
     setLearned((count) => count + 1);
     onWordComplete(word.id);
+  };
+
+  const cover = (run: Run) => {
+    const page = (
+      <Cover
+        above={t.coverLine(words.length)}
+        title={t.coverTitle}
+        start={t.start}
+        onStart={run.next}
+      >
+        <Slots ids={examIds(run.queue)} score={{}} />
+      </Cover>
+    );
+    // The exam once more opens with its cover alone: nothing was written before it.
+    const copied = run.queue.flatMap((card) =>
+      card.step === "copy" ? words.filter((word) => word.id === card.wordId) : [],
+    );
+    return copied.length > 0 ? (
+      <WordsGo t={t} words={copied}>
+        {page}
+      </WordsGo>
+    ) : (
+      page
+    );
   };
 
   const result = (run: Run) => {
@@ -285,14 +315,7 @@ export function FinalLesson({
               onStart={run.next}
             />
           ) : step === "cover" ? (
-            <Cover
-              above={t.coverLine(words.length)}
-              title={t.coverTitle}
-              start={t.start}
-              onStart={run.next}
-            >
-              <Slots ids={examIds(run.queue)} score={{}} />
-            </Cover>
+            cover(run)
           ) : (
             result(run)
           )

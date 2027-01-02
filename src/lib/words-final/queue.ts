@@ -13,6 +13,8 @@ export type FinalStep =
   | "meet"
   | "ask"
   | "match"
+  /** A new word written while it stands there, before the exam hides it (permission wordsTypedFirst). */
+  | "copy"
   | "cover"
   /** An exam's word: no help. */
   | "type"
@@ -47,9 +49,13 @@ const TYPE: Record<number, readonly number[]> = {
   5: [2, 0, 3, 1, 4],
 };
 
+/** The new words in the order they are met. */
+const metOrder = (fresh: readonly string[]): string[] =>
+  (MEET[fresh.length] ?? fresh.map((_id, at) => at)).map((at) => fresh[at]!);
+
 /** Each new word is asked only after another one was met. */
 function learnCards(fresh: readonly string[]): FinalCard[] {
-  const order = (MEET[fresh.length] ?? fresh.map((_id, at) => at)).map((at) => fresh[at]!);
+  const order = metOrder(fresh);
   const cards: FinalCard[] = [];
   order.forEach((wordId, at) => {
     cards.push({ step: "meet", wordId });
@@ -64,7 +70,7 @@ function learnCards(fresh: readonly string[]): FinalCard[] {
 
 /** The writing exam over the lesson's words: its cover, the words, its result. */
 export function examCards(fresh: readonly string[]): FinalCard[] {
-  const met = (MEET[fresh.length] ?? fresh.map((_id, at) => at)).map((at) => fresh[at]!);
+  const met = metOrder(fresh);
   const order = (TYPE[fresh.length] ?? met.map((_id, at) => at)).map((at) => met[at]!);
   return [
     plain("cover"),
@@ -78,18 +84,22 @@ export function lessonCards({
   fresh,
   welcome,
   match,
+  typedFirst = false,
 }: {
   old: readonly string[];
   fresh: readonly string[];
   welcome: boolean;
   /** There are enough words to match. */
   match: boolean;
+  /** All the new words are written once while they stand there, in the order they were met. */
+  typedFirst?: boolean;
 }): FinalCard[] {
   return [
     ...(welcome && old.length > 0 ? [plain("welcome")] : []),
     ...old.map((wordId): FinalCard => ({ step: "back", wordId })),
     ...learnCards(fresh),
     ...(match ? [plain("match")] : []),
+    ...(typedFirst ? metOrder(fresh).map((wordId): FinalCard => ({ step: "copy", wordId })) : []),
     ...examCards(fresh),
   ];
 }
@@ -196,8 +206,8 @@ function closing(queue: readonly FinalCard[]): number {
 /**
  * The queue after a wrong answer at `at`. An old word is typed again at the end of the lesson it opened,
  * right before the result; in a stop it comes back three screens later, asked in an easier way. A question
- * comes back three screens later, always before the exam. In a lesson's exam a missed word gets its letters
- * and is typed again after the others; in a stage's exam it is typed again at the end.
+ * comes back three screens later, always before the words are written. In a lesson's exam a missed word gets
+ * its letters and is typed again after the others; in a stage's exam it is typed again at the end.
  */
 export function afterMiss(
   queue: readonly FinalCard[],
@@ -216,7 +226,9 @@ export function afterMiss(
     return card.again ? [...queue] : insert(queue, endOf(queue), { ...card, again: true });
   if (card.step === "ask") {
     if (card.again) return [...queue];
-    const limit = queue.findIndex((one, i) => i > at && one.step === "cover");
+    const limit = queue.findIndex(
+      (one, i) => i > at && (one.step === "copy" || one.step === "cover"),
+    );
     return insert(queue, Math.min(at + 3, limit < 0 ? queue.length : limit), {
       ...card,
       again: true,

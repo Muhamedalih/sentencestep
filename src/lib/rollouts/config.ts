@@ -224,6 +224,13 @@ export function withRolloutDependencies(
     access.wordsOneRoad &&
     access.core1000 &&
     access.wordLadder;
+  const wordsFinal =
+    access.wordsFinal &&
+    phoneVisual &&
+    wordsDesk &&
+    access.wordActs &&
+    access.wordBank &&
+    access.todaySession;
   return {
     ...access,
     sentenceBank: access.sentenceBank && access.todaySession,
@@ -268,13 +275,8 @@ export function withRolloutDependencies(
       access.core1000 &&
       access.wordBank &&
       access.todaySession,
-    wordsFinal:
-      access.wordsFinal &&
-      phoneVisual &&
-      wordsDesk &&
-      access.wordActs &&
-      access.wordBank &&
-      access.todaySession,
+    wordsFinal,
+    wordsTypedFirst: access.wordsTypedFirst && wordsFinal,
     levelNames: access.levelNames && access.cefrLevels,
     wordSentences: access.wordSentences && access.wordActs && access.wordLadder,
   };

@@ -10,6 +10,12 @@ export interface FinalStrings {
   eyeMeet: string;
   eyeMeaning: string;
   eyeMatch: string;
+  /** A new word is written while it stands there (permission wordsTypedFirst). */
+  eyeCopy: string;
+  /** Under the first of them: what comes after them all. */
+  copyHint: (words: number) => string;
+  /** They are all written, and go. */
+  copiedAll: (words: number) => string;
   eyeExam: string;
   eyeStageExam: (stage: number) => string;
   eyeLetters: string;
@@ -225,6 +231,19 @@ const AR: FinalStrings = {
   eyeMeet: "كلمة جديدة",
   eyeMeaning: "ما معنى هذه الكلمة؟",
   eyeMatch: "طابِق الكلمة بمعناها",
+  eyeCopy: "اكتبها وهي أمامك",
+  copyHint: (n) =>
+    n === 5
+      ? "بعد الكلمات الخمس، تكتبها من الذاكرة"
+      : n === 1
+        ? "بعدها، تكتبها من الذاكرة"
+        : "بعد هذه الكلمات، تكتبها من الذاكرة",
+  copiedAll: (n) =>
+    n === 1
+      ? "كتبتها، والآن تختفي"
+      : n === 2
+        ? "كتبتهما، والآن تختفيان"
+        : "كتبتها كلها، والآن تختفي",
   eyeExam: "اختبار الكتابة",
   eyeStageExam: (stage) => `اختبار المرحلة ${stage}`,
   eyeLetters: "تصحيح: رتّب حروفها، ثم اكتبها",
@@ -378,6 +397,11 @@ const EN: FinalStrings = {
   eyeMeet: "A new word",
   eyeMeaning: "What does this word mean?",
   eyeMatch: "Match each word with its meaning",
+  eyeCopy: "Write it while you see it",
+  copyHint: (n) =>
+    n === 1 ? "Then you write it from memory" : `Then you write all ${n} from memory`,
+  copiedAll: (n) =>
+    n === 1 ? "You wrote it. Now it disappears" : "You wrote them all. Now they disappear",
   eyeExam: "Writing exam",
   eyeStageExam: (stage) => `Stage ${stage} exam`,
   eyeLetters: "Fix it: put its letters in order, then type it",
@@ -526,6 +550,11 @@ const ES: FinalStrings = {
   eyeMeet: "Palabra nueva",
   eyeMeaning: "¿Qué significa esta palabra?",
   eyeMatch: "Une cada palabra con su significado",
+  eyeCopy: "Escríbela mientras la ves",
+  copyHint: (n) =>
+    n === 1 ? "Luego la escribes de memoria" : `Luego escribes las ${n} de memoria`,
+  copiedAll: (n) =>
+    n === 1 ? "La escribiste. Ahora desaparece" : "Las escribiste todas. Ahora desaparecen",
   eyeExam: "Examen de escritura",
   eyeStageExam: (stage) => `Examen de la etapa ${stage}`,
   eyeLetters: "Corrige: ordena sus letras y luego escríbela",
@@ -668,6 +697,10 @@ const TR: FinalStrings = {
   eyeMeet: "Yeni kelime",
   eyeMeaning: "Bu kelime ne demek?",
   eyeMatch: "Kelimeyi anlamıyla eşleştir",
+  eyeCopy: "Görürken yaz",
+  copyHint: (n) =>
+    n === 1 ? "Sonra onu ezberden yazarsın" : `Sonra ${n} kelimeyi ezberden yazarsın`,
+  copiedAll: (n) => (n === 1 ? "Yazdın, şimdi kayboluyor" : "Hepsini yazdın, şimdi kayboluyorlar"),
   eyeExam: "Yazma sınavı",
   eyeStageExam: (stage) => `${stage}. aşama sınavı`,
   eyeLetters: "Düzelt: harflerini sırala, sonra yaz",

@@ -240,6 +240,7 @@ export function CoreSetRound({
         bankFeed={bankFeed}
         todayISO={todayISO}
         repeat={repeat.current}
+        typedFirst={rollouts.wordsTypedFirst}
         check={opened ? place : null}
         hasNext={next !== null}
         put={put}

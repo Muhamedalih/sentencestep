@@ -300,6 +300,53 @@ test("a lesson: old words, new words each asked after another, one match, the ex
   }
 });
 
+test("the new words are written while they stand there, all of them, between the matching and the exam", () => {
+  const five = ["a", "b", "c", "d", "e"];
+  const parts = { old: ["x"], welcome: false, match: true };
+  for (const fresh of [five, five.slice(0, 4), five.slice(0, 3), ["a", "b"], ["a"]]) {
+    const plain = lessonCards({ ...parts, fresh });
+    const cards = lessonCards({ ...parts, fresh, typedFirst: true });
+    const copies = cards.filter((one) => one.step === "copy");
+    // Each once, in the order they were met, in one row before the exam's cover; nothing else moves.
+    assert.deepEqual(
+      copies.map((one) => one.wordId),
+      cards.filter((one) => one.step === "meet").map((one) => one.wordId),
+    );
+    assert.deepEqual(
+      cards.filter((one) => one.step !== "copy"),
+      plain,
+    );
+    const first = cards.findIndex((one) => one.step === "copy");
+    assert.equal(cards[first - 1]!.step, "match");
+    assert.equal(cards[first + fresh.length]!.step, "cover");
+    assert.ok(!examCards(fresh).some((one) => one.step === "copy"));
+  }
+  // Two other words at least are written between a word and its exam.
+  const written = lessonCards({ ...parts, fresh: five, typedFirst: true })
+    .filter((one) => one.step === "copy" || one.step === "type")
+    .map((one) => one.wordId);
+  for (const id of five) assert.ok(written.lastIndexOf(id) - written.indexOf(id) > 2, id);
+});
+
+test("a question that comes back never lands among the words being written", () => {
+  const cards = lessonCards({
+    old: [],
+    fresh: ["a", "b"],
+    welcome: false,
+    match: false,
+    typedFirst: true,
+  });
+  const at = cards.findLastIndex((one) => one.step === "ask");
+  const after = afterMiss(cards, at, "lesson");
+  const back = after.findIndex((one) => one.step === "ask" && one.again);
+  assert.ok(back > at);
+  assert.equal(after[back + 1]!.step, "copy");
+  assert.deepEqual(
+    after.slice(back + 1).map((one) => one.step),
+    ["copy", "copy", "cover", "type", "type", "end"],
+  );
+});
+
 test("a forgotten word is typed again at the end of its lesson, once", () => {
   let queue = lessonCards({ old: ["x", "y"], fresh: ["a", "b"], welcome: false, match: false });
   queue = afterMiss(queue, 0, "lesson");

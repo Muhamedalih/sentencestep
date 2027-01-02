@@ -43,6 +43,7 @@ import { ChooseOld } from "./choose";
 import css from "./final.module.css";
 import { useVolume } from "./screens";
 import { Slots, TypedExam, TypedOld, canStandMissing } from "./typed";
+import { TypedCopy } from "./typed-copy";
 
 /**
  * The one engine of the final lesson, a review stop, ten more words and a stage's exam (permission
@@ -279,6 +280,24 @@ export function FinalRun({
           hint={!card.again && misses.current >= GENTLE_AFTER}
           onNear={onNear}
           onAnswer={(how) => onBack(item, how)}
+        />
+      );
+    }
+    if (card.step === "copy" && word) {
+      const copied = queue.filter((one) => one.step === "copy");
+      return (
+        <TypedCopy
+          key={key}
+          t={t}
+          sayLabel={s.listen}
+          word={word}
+          at={copied.indexOf(card)}
+          of={copied.length}
+          inputRef={inputRef}
+          onSay={replay}
+          onWrong={() => play("error")}
+          onRight={() => ring(true)}
+          onNext={next}
         />
       );
     }

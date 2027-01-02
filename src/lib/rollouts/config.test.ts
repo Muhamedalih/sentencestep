@@ -306,6 +306,7 @@ test("evaluateRollouts: default config opens everything for admins only", () => 
     sceneActs: false,
     wordsFinal: false,
     wordSentences: false,
+    wordsTypedFirst: false,
     lessonMarks: false,
     levelNames: false,
     storyLessonLaptop: false,
@@ -461,6 +462,7 @@ test("the sentence bank lives inside Today's box: it is never open without Today
       dailyScene: true,
       wordsReview: true,
       wordsFinal: true,
+      wordsTypedFirst: true,
     },
     {
       ...before,
@@ -477,6 +479,7 @@ test("the sentence bank lives inside Today's box: it is never open without Today
       dailyScene: true,
       wordsReview: true,
       wordsFinal: true,
+      wordsTypedFirst: true,
     },
   );
   assert.equal(before.sentenceBank, true);
@@ -724,6 +727,19 @@ test("the final words lesson needs both words pages, the quiet stage and the ban
     assert.equal(withRolloutDependencies({ ...open, [closed]: false }).wordsFinal, false, closed);
   }
   assert.equal(evaluateRollouts(defaultRolloutConfig(), learner).wordsFinal, false);
+});
+
+test("the new words are written before the exam only in the final lesson: Admins only by default", () => {
+  const open = evaluateRollouts(defaultRolloutConfig(), admin);
+  assert.equal(withRolloutDependencies(open).wordsTypedFirst, true);
+  for (const closed of ["wordsFinal", "wordActs", "wordBank", "phoneVisual"] as const) {
+    assert.equal(
+      withRolloutDependencies({ ...open, [closed]: false }).wordsTypedFirst,
+      false,
+      closed,
+    );
+  }
+  assert.equal(evaluateRollouts(defaultRolloutConfig(), learner).wordsTypedFirst, false);
 });
 
 test("a word's sentence is spoken on the quiet stage only: Admins only by default", () => {

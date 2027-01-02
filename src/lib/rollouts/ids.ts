@@ -178,6 +178,7 @@ export const ROLLOUT_IDS = [
   "sceneActs",
   "wordsFinal",
   "wordSentences",
+  "wordsTypedFirst",
   "lessonMarks",
   "levelNames",
   "binanceClarity",

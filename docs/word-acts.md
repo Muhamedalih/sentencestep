@@ -10,6 +10,11 @@ in cream in light mode. Used by the words round (`LadderRound`, permission `word
 - **The matching** (`stage-match.tsx`): every word stands on a line that is cut in its middle, the mixed meanings
   on the other halves. The right meaning crosses over, the line closes and the picture builds itself in the cut (a
   tick where the words have no pictures). The rules are `useMatchBoard`'s, the same as the ordinary matching.
+- **Written once while it is shown** (`words-final/typed-copy.tsx`, permission `wordsTypedFirst`): in the final
+  lesson (`wordsFinal`), after the matching, all the new words are typed over as in a story, one after the other.
+  Then they disappear together (`WordsGo`) and the exam asks for them from memory. Nothing of it is recorded; the
+  order is the one they were met in, so in a lesson of five at least two others are written between a word and its
+  exam. «Repeat the exam» leaves it out.
 - **The sentence** (`Sentence` in `stage.tsx`, permission `wordSentences`): said once by itself after the word
   where the word is met, and by a tap wherever it is shown whole; never before an answer. Its meaning in the
   learner's language stands under it. Recordings and meanings are filed by the sentence itself

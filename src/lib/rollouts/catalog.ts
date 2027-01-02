@@ -1745,6 +1745,20 @@ export const ROLLOUTS: Record<RolloutId, RolloutDef> = {
       "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
     ],
   },
+  wordsTypedFirst: {
+    id: "wordsTypedFirst",
+    audience: "learner",
+    title: "Words: every word is written once while it is shown, before the writing exam",
+    description:
+      "After the matching, the lesson's five new words come one after the other, faint on the line with their sound and meaning, and the learner types over each of them as in a story. Then all five disappear, and the writing exam asks for them from memory.",
+    notes: [
+      "A wrong letter is not taken: the right one turns red in its place. After the last letter the word turns green and the next one comes by itself, without a button.",
+      "Nothing of it is counted or recorded: the result and the Words bank hear only the exam. «Repeat the exam» repeats the exam alone.",
+      "The exam keeps its own order, so in a lesson of five words at least two others are written between a word and its exam.",
+      "It needs wordsFinal and everything wordsFinal needs; the German road and everyone else keep the lesson they have.",
+      "Closed by default, so only admins see it until it is opened to others on the Permissions page.",
+    ],
+  },
   lessonMarks: {
     id: "lessonMarks",
     audience: "learner",
