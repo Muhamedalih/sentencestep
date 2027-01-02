@@ -12,9 +12,9 @@ name: Session word audio
 # (Actions tab -> Run workflow) does only this, and the job's output — how many
 # words were found / generated / failed, and why any failed — is the place to
 # see whether speech synthesis is actually working on the deployed site.
+#
+# Scheduled by a timer on the server (sentencestep-cron-words.timer); this is the by-hand run only.
 on:
-  schedule:
-    - cron: "7,22,37,52 * * * *"
   workflow_dispatch: {}
 
 jobs:

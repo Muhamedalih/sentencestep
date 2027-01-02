@@ -1,38 +1,18 @@
 name: Scheduled maintenance sweeps
 
-# This project deploys to Netlify (see the GitHub integration), not Vercel —
-# vercel.json's own "crons" block is Vercel-proprietary config that Netlify
-# never reads, so the four /api/cron/* routes it lists were never actually
-# being triggered on this deployment. GitHub Actions' own cron trigger is a
-# free, host-agnostic replacement: each job below just calls one route over
-# HTTPS with the same `Authorization: Bearer <CRON_SECRET>` header those
-# routes already require (see src/lib/cron/auth.ts) — no Netlify-specific
-# scheduling feature needed. Schedules mirror vercel.json's original ones.
+# The schedules moved to timers on the server (sentencestep-cron-*.timer and
+# sentencestep-reminders.timer there): GitHub fired them hours late, and a private repository pays
+# for every run. Only the daily check of the words' recordings is still started from here, because
+# the server has no timer for it. Every other job below runs by hand only (Actions tab -> Run
+# workflow), and that starts ALL of them, learner e-mails included (none is sent twice).
 on:
   schedule:
-    - cron: "0 15 * * *" # inactive-learners-push, day-one-nudge, abandoned-checkout
-    - cron: "0 17 * * *" # inactive-learners (the weekly email reminder): two hours later, so new learners and unfinished payments get the day's warm-up room first
-    - cron: "0 3 * * *" # translation-sweep
-    # voice-sweep: originally */15 * * * * (every 15 min), disabled after a
-    # provider switch invalidated the entire voice cache and this ran the
-    # full backlog non-stop for days, exhausting the Netlify account's
-    # credits. Re-enabled now that src/app/api/cron/voice-sweep/route.ts
-    # enforces MAX_VOICE_GENERATIONS_PER_DAY (src/lib/voice/daily-cap.ts) —
-    # a hard ceiling on actual successful generations per UTC day shared
-    # with the admin bulk-generate action, so raising or lowering this
-    # schedule's frequency no longer changes worst-case daily spend, only
-    # how quickly a real backlog (e.g. a cache-invalidating provider/version
-    # switch) gets worked through in small, bounded steps.
-    - cron: "*/15 * * * *" # voice-sweep
-    - cron: "*/10 * * * *" # payments-reconcile
-    - cron: "15 7 * * *" # premium-expiry-reminders, word-clips-check
-    - cron: "7 * * * *" # session-reminders (it also runs on every other schedule here)
-    - cron: "*/5 * * * *" # vodafone-soon (the ten-minute Vodafone Cash email)
-  workflow_dispatch: {} # lets an admin trigger any/all sweeps on demand from the Actions tab
+    - cron: "15 7 * * *" # word-clips-check
+  workflow_dispatch: {} # lets an admin trigger all sweeps on demand from the Actions tab
 
 jobs:
   inactive-learners:
-    if: github.event.schedule == '0 17 * * *' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Call /api/cron/inactive-learners
@@ -47,7 +27,7 @@ jobs:
   # entry so neither channel silently starves the other. No-ops (501) until
   # VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY are set — see .env.example.
   inactive-learners-push:
-    if: github.event.schedule == '0 15 * * *' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Call /api/cron/inactive-learners-push
@@ -61,7 +41,7 @@ jobs:
   # quiet about a day ago, and "did something go wrong with your payment?" for an order that was
   # started and never finished.
   day-one-nudge:
-    if: github.event.schedule == '0 15 * * *' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Call /api/cron/day-one-nudge
@@ -71,7 +51,7 @@ jobs:
             https://sentencestep.com/api/cron/day-one-nudge
 
   abandoned-checkout-nudge:
-    if: github.event.schedule == '0 15 * * *' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Call /api/cron/abandoned-checkout
@@ -90,7 +70,7 @@ jobs:
             "https://sentencestep.com/api/cron/abandoned-checkout?audience=blocked"
 
   translation-sweep:
-    if: github.event.schedule == '0 3 * * *' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Call /api/cron/translation-sweep
@@ -100,7 +80,7 @@ jobs:
             https://sentencestep.com/api/cron/translation-sweep
 
   voice-sweep:
-    if: github.event.schedule == '*/15 * * * *' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Call /api/cron/voice-sweep
@@ -113,7 +93,7 @@ jobs:
   # payment order whose webhook never arrived (src/lib/billing/payments/
   # reconcile.ts). Skips quietly until a payment provider is configured.
   payments-reconcile:
-    if: github.event.schedule == '*/10 * * * *' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Call /api/cron/payments-reconcile
@@ -126,7 +106,7 @@ jobs:
   # out) and links to adding days (src/app/api/cron/premium-expiry-reminders).
   # Skips quietly until an email provider is configured.
   premium-expiry-reminders:
-    if: github.event.schedule == '15 7 * * *' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Call /api/cron/premium-expiry-reminders
@@ -150,13 +130,13 @@ jobs:
           if [ "$code" = "404" ]; then echo "Route not deployed yet; skipping."; exit 0; fi
           test "$code" -lt 400
 
-  # The one "remind me tomorrow" email a learner chose, sent once its time has passed. A learner can
-  # pick an exact time, and GitHub fires schedules late and unevenly, so this runs on EVERY schedule
-  # above (src/app/api/cron/session-reminders; a reminder is never sent twice).
+  # The one "remind me tomorrow" email a learner chose, sent once its time has passed. The
+  # server calls it every five minutes (src/app/api/cron/session-reminders; a reminder is never sent
+  # twice).
   # Sends nothing until SESSION_REMINDER_MAX_PER_RUN is set on the server. A 404 means the route is
   # not deployed yet (this file can reach the default branch before the app does): not a failure.
   session-reminders:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Call /api/cron/session-reminders
@@ -169,11 +149,11 @@ jobs:
           test "$code" -lt 400
 
   # A Vodafone Cash order still unpaid ten minutes after it was opened gets one short, kind email
-  # (src/app/api/cron/vodafone-soon). Every five minutes; one narrow read when nothing is waiting.
+  # (src/app/api/cron/vodafone-soon). On the server it goes out with session-reminders.
   # Sends nothing until NUDGE_EMAIL_MAX_PER_RUN is set on the server. A 404 means the route is not
   # deployed yet (this file can reach the default branch before the app does): not a failure.
   vodafone-soon:
-    if: github.event.schedule == '*/5 * * * *' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Call /api/cron/vodafone-soon
