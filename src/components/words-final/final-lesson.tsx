@@ -131,7 +131,7 @@ export function FinalLesson({
     ...wordsFinished({ title: topic, done: after, total, mixed: false }),
     waits: { topicDone: !repeat && total > 0 && after >= total },
   };
-  // The free first lesson has a page of its own, which announces itself.
+  // The free first lesson has a page of its own: nothing opens over it.
   useAnnounceLessonFinished(ended && !endPage, finished);
   const streak = useDayStreak(ended);
 
@@ -213,7 +213,7 @@ export function FinalLesson({
   };
 
   const result = (run: Run) => {
-    if (endPage) return endPage;
+    if (endPage) return null;
     const right = words.filter((word) => run.score[word.id]).length;
     const today = items.filter(
       (item) => !item.kept && stays(run.old[item.word.id] ?? "miss", item.age),
@@ -256,6 +256,9 @@ export function FinalLesson({
       </ResultPage>
     );
   };
+
+  // The free first lesson ends on a whole screen of its own, without the lesson's frame and bar.
+  if (ended && endPage) return endPage;
 
   return (
     <>

@@ -141,7 +141,6 @@ export function useFreeStrings(): FreeStrings {
     return {
       ...f,
       used: (stage, free) => (stage === free ? f.used(stage, free) : jumpStrings(locale).paidStage),
-      left: (n, stage) => f.left(n, inLevel(stage)),
       whyOpen: (stage) => f.whyOpen(inLevel(stage)),
     };
   }, [locale, wordsJumps, road]);

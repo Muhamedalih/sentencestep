@@ -9,7 +9,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { FreeStartEnd } from "@/components/core-1000/free-start";
+import { FreeStartEnd } from "@/components/core-1000/free-end";
 import { useAttemptLog } from "@/components/core-1000/use-attempt-log";
 import { useCorePassed } from "@/components/core-1000/use-core-progress";
 import { DESK_HREF, useWide } from "@/components/core-1000/use-words-home";
@@ -27,6 +27,7 @@ import {
   setOfHref,
   stageHref,
   stageSets,
+  type CoreWord,
 } from "@/lib/core-1000/model";
 import { setAfter } from "@/lib/core-1000/next-set";
 import type { LadderWord } from "@/lib/word-ladder/types";
@@ -34,6 +35,8 @@ import { checkAfter } from "@/lib/words-final/places";
 import type { LessonReview } from "@/lib/words-final/types";
 
 import { useCoreStrings } from "./use-road-strings";
+
+const NO_WORDS: readonly CoreWord[] = [];
 
 /**
  * One set of «الأساس» (permission core1000) played as one round of the word ladder: the set's words the
@@ -50,6 +53,7 @@ export function CoreSetRound({
   set: setNumber,
   review,
   freeStart = false,
+  freePrice = null,
   freeOnly = false,
   premium = false,
   voiceId,
@@ -67,6 +71,8 @@ export function CoreSetRound({
   review: boolean;
   /** The set is the free first station of a stage the learner has not paid for (permission wordsFreeStart). */
   freeStart?: boolean;
+  /** With it: what Premium costs, for the page after the station (sixMonthPrice). */
+  freePrice?: string | null;
   /** The learner has not paid: the round never leads into a Premium topic of the same stage (the German road). */
   freeOnly?: boolean;
   /** Every stage is open to the learner: an old lesson played again may lead into a Premium one. */
@@ -200,8 +206,10 @@ export function CoreSetRound({
     <FreeStartEnd
       words={set.words.filter((word) => roundIds.has(word.id))}
       stage={stageNumber}
-      left={stage.words.filter((word) => !knownAfter.has(word.id)).length}
-      next={next?.set ?? null}
+      learned={knownNow}
+      left={stage.words.filter((word) => !knownNow.has(word.id)).length}
+      next={next && next.set !== set ? next.fresh : NO_WORDS}
+      price={freePrice}
       backHref={roadHref}
     />
   ) : undefined;

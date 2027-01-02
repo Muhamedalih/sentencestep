@@ -251,7 +251,7 @@ export function StageRoundEnd({
 }
 
 /** The climb: which step «شرارة» stands on, how many are lit, and whether it is over. */
-function useClimb({
+export function useClimb({
   count,
   still,
   volume,
@@ -300,7 +300,16 @@ function useClimb({
 let stoodAt: DOMRect | null = null;
 
 /** «شرارة» on her step: she comes in one arc from the step before (the first time from beside the stairs). */
-function Hopper({ first, still }: { first: boolean; still: boolean }) {
+export function Hopper({
+  first,
+  still,
+  className = css.hop,
+}: {
+  first: boolean;
+  still: boolean;
+  /** Where she stands, and her size; the page after a round has its own. */
+  className?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const node = ref.current;
@@ -325,7 +334,7 @@ function Hopper({ first, still }: { first: boolean; still: boolean }) {
     );
   }, [first, still]);
   return (
-    <div ref={ref} className={css.hop} aria-hidden="true">
+    <div ref={ref} className={className} aria-hidden="true">
       <Spark face="happy" still />
     </div>
   );

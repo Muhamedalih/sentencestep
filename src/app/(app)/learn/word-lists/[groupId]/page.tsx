@@ -16,6 +16,7 @@ import { languageOfContentId } from "@/lib/learn-language";
 import { getEffectiveFeatures } from "@/lib/features/queries";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { getWordsAccess, isFreeStartSet } from "@/lib/core-1000/free-start";
+import { sixMonthPrice } from "@/lib/core-1000/free-end-price";
 import { isCoreGroupId, placeOfGroup, setOfHref } from "@/lib/core-1000/model";
 import { getWordsRoad } from "@/lib/core-1000/road-server";
 import { getCurrentUser } from "@/lib/supabase/auth";
@@ -244,6 +245,7 @@ export default async function WordGroupPracticePage({
           set={coreSet}
           review={rawReview === "1"}
           freeStart={freeStart}
+          freePrice={freeStart ? await sixMonthPrice() : null}
           premium={features.rollouts.wordActs && (wordsAccess ?? (await getWordsAccess())).premium}
           voiceId={voiceId ?? null}
           bankFeed={Boolean(user) && features.rollouts.wordBank}
