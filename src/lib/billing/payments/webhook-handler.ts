@@ -52,6 +52,7 @@ export async function handleProviderWebhook(
   deps: WebhookDeps,
   rawBody: Uint8Array,
   headers: HeadersLike,
+  requestUrl?: string,
 ): Promise<WebhookResponse> {
   if (rawBody.byteLength > MAX_WEBHOOK_BYTES) {
     return { status: 413, body: { error: "Payload too large." } };
@@ -59,7 +60,7 @@ export async function handleProviderWebhook(
 
   let verified;
   try {
-    verified = deps.provider.verifyWebhook(rawBody, headers);
+    verified = deps.provider.verifyWebhook(rawBody, headers, requestUrl);
   } catch (error) {
     if (error instanceof InvalidWebhookSignatureError) {
       return { status: 401, body: { error: "Invalid webhook signature." } };

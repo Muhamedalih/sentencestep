@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { buildPlanViews, cheapestPerMonth } from "./plan-views";
+import { quotePrice } from "./pricing";
 
 test("buildPlanViews: Tier A shows $2, $4 and $7 with their per-month and saving figures", () => {
   assert.deepEqual(buildPlanViews("A"), [
@@ -132,4 +133,28 @@ test("buildPlanViews: a launch offer adds its days to every plan and changes no 
   );
   // Spread over the extra days, so the per-day figure can only get smaller.
   assert.equal(offer[1]!.perDay, "$0.04");
+});
+
+test("buildPlanViews: the dinar figure is there only for a buyer whose card button leads to Nass", () => {
+  for (const view of [...buildPlanViews("A"), ...buildPlanViews("B", 7, { cardInDinars: false })]) {
+    assert.ok(!("dinars" in view), view.id);
+  }
+  assert.deepEqual(
+    buildPlanViews("A", 0, { cardInDinars: true }).map((view) => [view.price, view.dinars]),
+    [
+      ["$2", "IQD 3,040"],
+      ["$4", "IQD 6,080"],
+      ["$7", "IQD 10,640"],
+    ],
+  );
+});
+
+test("buildPlanViews: the dinar figure is the amount the checkout charges, in a sale and with bonus days too", () => {
+  for (const tier of ["A", "B"] as const) {
+    for (const view of buildPlanViews(tier, 7, { cardInDinars: true, discountPercent: 50 })) {
+      const discountPercent = view.was ? 50 : 0;
+      const { amount } = quotePrice(tier, "IQD", view.id, 7, { discountPercent });
+      assert.equal(Number(view.dinars?.replace(/\D/g, "")), amount, `${tier} ${view.id}`);
+    }
+  }
 });

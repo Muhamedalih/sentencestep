@@ -70,7 +70,7 @@ export function paymentReportAlertEmail({
     <p style="margin:0 0 12px 0;"><strong>${escapeHtml(userEmail)}</strong> reported a payment problem:</p>
     <pre dir="auto" style="${MESSAGE_BOX_STYLE}">${escapeHtml(message)}</pre>
     <p style="margin:0 0 8px 0;">Reply from Admin &gt; Reports; the reply goes to the learner's account email.</p>
-    <p style="margin:0;">If they say they paid, ask them to open <a href="${escapeHtml(recheckUrl)}" style="color:#5b45e0;">${escapeHtml(recheckUrl)}</a> while signed in. It asks Wayl again and grants Premium if the payment went through.</p>
+    <p style="margin:0;">If they say they paid, ask them to open <a href="${escapeHtml(recheckUrl)}" style="color:#5b45e0;">${escapeHtml(recheckUrl)}</a> while signed in. It asks the payment company again and grants Premium if the payment went through.</p>
   `;
 
   return {
@@ -82,7 +82,7 @@ export function paymentReportAlertEmail({
       ctaLabel: "Open Reports",
       ctaUrl: reportsUrl,
     }),
-    text: `${userEmail} reported a payment problem:\n\n${message}\n\nReply from Admin > Reports: ${reportsUrl}\n\nIf they say they paid, ask them to open ${recheckUrl} while signed in. It asks Wayl again and grants Premium if the payment went through.`,
+    text: `${userEmail} reported a payment problem:\n\n${message}\n\nReply from Admin > Reports: ${reportsUrl}\n\nIf they say they paid, ask them to open ${recheckUrl} while signed in. It asks the payment company again and grants Premium if the payment went through.`,
   };
 }
 
@@ -217,7 +217,14 @@ const KNOWN_ALERTS: Record<string, PaymentAlertExplanation> = {
   mismatch: MISMATCH,
 };
 
-export function describePaymentAlert(code: string): PaymentAlertExplanation {
+/** The card alerts are written for Wayl; an alert from another card company names that one instead. */
+export function describePaymentAlert(code: string, company = "Wayl"): PaymentAlertExplanation {
+  const { title, meaning, action } = explanationOf(code);
+  const named = (text: string) => text.replaceAll("Wayl", company);
+  return { title: named(title), meaning: named(meaning), action: named(action) };
+}
+
+function explanationOf(code: string): PaymentAlertExplanation {
   return (
     KNOWN_ALERTS[code] ?? {
       title: `Payment alert: ${code}`,
@@ -232,6 +239,7 @@ export interface PaymentSystemAlertInput {
   code: string;
   referenceId: string;
   detail?: string;
+  company?: string;
 }
 
 /** A reference that came from an order we created, so it is safe to put in the lookup query shown to the admin. */
@@ -248,8 +256,9 @@ export function paymentSystemAlertEmail({
   code,
   referenceId,
   detail,
+  company,
 }: PaymentSystemAlertInput): EmailContent {
-  const explanation = describePaymentAlert(code);
+  const explanation = describePaymentAlert(code, company);
   const lookup = isOrderReference(referenceId)
     ? `select * from payment_orders where reference_id = '${referenceId}';`
     : null;
@@ -279,6 +288,6 @@ export function paymentSystemAlertEmail({
 }
 
 /** The push body for a system alert: the plain-English title, short enough for a lock screen. */
-export function paymentSystemAlertPushBody(code: string): string {
-  return truncate(describePaymentAlert(code).title, PUSH_BODY_LENGTH);
+export function paymentSystemAlertPushBody(code: string, company?: string): string {
+  return truncate(describePaymentAlert(code, company).title, PUSH_BODY_LENGTH);
 }

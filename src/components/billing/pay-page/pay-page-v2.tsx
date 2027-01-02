@@ -171,6 +171,8 @@ export async function PayPageV2({
             days: formatDayCount(words, locale, card.days),
           }),
           next: safeLessonPath(cookieStore.get(AFTER_PAYMENT_COOKIE)?.value),
+          // Permission nassCard: this button opens the card page itself, so the dinar note is said here too.
+          nass: card.dinars ? { locale, dinars: card.dinars, price: card.price } : null,
         },
       };
     }

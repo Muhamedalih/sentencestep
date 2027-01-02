@@ -11,9 +11,10 @@ import { EGYPT_WALLET_PROVIDER } from "@/lib/billing/egypt-wallet/constants";
 import { readFirstPayment } from "@/lib/billing/payments/first-payment";
 import { verifyAndFulfill } from "@/lib/billing/payments/fulfillment";
 import type { FulfillmentOutcome } from "@/lib/billing/payments/fulfillment";
-import { getPaymentRuntime } from "@/lib/billing/payments/runtime";
+import { getNassRuntime, getPaymentRuntime } from "@/lib/billing/payments/runtime";
 import type { PaymentRuntime } from "@/lib/billing/payments/runtime";
 import type { PaymentOrder } from "@/lib/billing/payments/types";
+import { NASS_PROVIDER } from "@/lib/billing/providers/nass-contract";
 import { getDictionary, fallbackDictionary } from "@/lib/i18n/dictionary";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { getCurrentUser } from "@/lib/supabase/auth";
@@ -64,7 +65,7 @@ export default async function BillingReturnPage({
 
   let runtime: PaymentRuntime | null = null;
   try {
-    runtime = getPaymentRuntime();
+    runtime = getPaymentRuntime() ?? getNassRuntime();
   } catch (error) {
     console.error("[payments] return page: payment storage is not configured", error);
   }
@@ -74,9 +75,11 @@ export default async function BillingReturnPage({
   if (runtime) {
     try {
       order = await loadOrder(runtime, user.id, referenceId);
-      // A Binance Pay order has its own page (below); only this runtime's own orders are asked about here.
-      if (order && order.provider === runtime.provider.name) {
-        outcome = await verifyAndFulfill(runtime, order.reference_id, "return_page");
+      // A Binance Pay order has its own page (below); only card orders are asked about here, each at the
+      // company it was opened with (Wayl or Nass).
+      const owner = order?.provider === NASS_PROVIDER ? getNassRuntime() : runtime;
+      if (order && owner && order.provider === owner.provider.name) {
+        outcome = await verifyAndFulfill(owner, order.reference_id, "return_page");
       }
     } catch (error) {
       // Provider or database hiccup: the learner may well have paid, so show

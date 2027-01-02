@@ -10,12 +10,13 @@ import {
 } from "./plans";
 import type { PlanId, PricingTier } from "./plans";
 import { blackFridayCoversPlan, discountedUsdCents } from "./black-friday";
-import { formatUsd, formatUsdExact, formatUsdPerDay, quotePrice } from "./pricing";
+import { formatDinars, formatUsd, formatUsdExact, formatUsdPerDay, quotePrice } from "./pricing";
 
 /**
  * What /upgrade shows for one plan: every figure already formatted, in USD
  * only, on the server. The client card receives these strings and nothing
  * else, so no price table, exchange rate or provider detail is shipped to it.
+ * The one exception is `dinars`, for a buyer whose card button leads to Nass.
  */
 export interface PlanView {
   id: PlanId;
@@ -39,6 +40,11 @@ export interface PlanView {
   preselected: boolean;
   /** The Black Friday sale: the full figures before the discount (shown struck through); null when this plan is not on sale. */
   was: { price: string; usdt: string; egp: string; perMonth: string } | null;
+  /**
+   * The amount Nass's card page shows and charges for this plan, e.g. "IQD 3,040". Only there when this
+   * visitor's card button leads to Nass (see cardGoesToNass); the note above the pay button is drawn from it.
+   */
+  dinars?: string;
 }
 
 function saleSavingsPercent(cents: number, days: number, baseCents: number, baseDays: number) {
@@ -52,7 +58,7 @@ export type PlanBonusDays = number | Readonly<Record<PlanId, number>>;
 export function buildPlanViews(
   tier: PricingTier,
   bonus: PlanBonusDays = 0,
-  options: { egpRatePerUsd?: number; discountPercent?: number } = {},
+  options: { egpRatePerUsd?: number; discountPercent?: number; cardInDinars?: boolean } = {},
 ): PlanView[] {
   return PLANS.map((plan) => {
     const fullCents = planPriceCents(tier, plan.id);
@@ -105,6 +111,12 @@ export function buildPlanViews(
               perMonth: formatUsdExact(perMonthCents(tier, plan.id)),
             }
           : null,
+      // The same quote the checkout asks Nass for, so the two figures can never differ.
+      ...(options.cardInDinars && {
+        dinars: formatDinars(
+          quotePrice(tier, "IQD", plan.id, 0, { discountPercent: percent }).amount,
+        ),
+      }),
     };
   });
 }

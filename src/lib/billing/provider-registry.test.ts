@@ -4,11 +4,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  getNassProvider,
+  readNassConfig,
   getBinancePayProvider,
   getBinancePayRelaySecret,
   getPaymentProvider,
   isBinancePayConfigured,
 } from "./provider-registry";
+import { createNassProvider } from "./providers/nass";
 
 const SECRET = "0123456789abcdef0123456789abcdef";
 
@@ -78,6 +81,41 @@ test("getPaymentProvider: live works in a production build", () => {
       assert.equal(provider?.name, "wayl");
       assert.equal(provider?.environment, "live");
     },
+  );
+});
+
+const NASS = {
+  NASS_USERNAME: "u",
+  NASS_PASSWORD: "p",
+  NASS_CALLBACK_SECRET: SECRET,
+  NASS_ENV: "test",
+};
+
+test("readNassConfig: null while any of the four settings is missing or unsafe", () => {
+  withEnv(NASS, () => assert.equal(readNassConfig()?.environment, "test"));
+  for (const key of Object.keys(NASS)) {
+    withEnv({ ...NASS, [key]: undefined }, () => assert.equal(readNassConfig(), null, key));
+  }
+  withEnv({ ...NASS, NASS_CALLBACK_SECRET: "short" }, () => assert.equal(readNassConfig(), null));
+  withEnv({ ...NASS, NASS_ENV: "other" }, () => assert.equal(readNassConfig(), null));
+});
+
+test("readNassConfig: live only in a production build", () => {
+  const live = { ...NASS, NASS_ENV: "live" };
+  withEnv({ ...live, NODE_ENV: "development" }, () => assert.equal(readNassConfig(), null));
+  withEnv({ ...live, NODE_ENV: "production" }, () =>
+    assert.equal(readNassConfig()?.environment, "live"),
+  );
+});
+
+test("getNassProvider: needs both the settings and the adapter, and never changes Wayl", () => {
+  // The public repository holds a stand-in without the adapter, so either answer can be the right one here.
+  withEnv(NASS, () =>
+    assert.equal(getNassProvider()?.name, createNassProvider ? "nass" : undefined),
+  );
+  withEnv({ ...NASS, NASS_PASSWORD: undefined }, () => assert.equal(getNassProvider(), null));
+  withEnv({ ...NASS, WAYL_API_KEY: "k", WAYL_WEBHOOK_SECRET: SECRET, WAYL_ENV: "test" }, () =>
+    assert.equal(getPaymentProvider()?.name, "wayl"),
   );
 });
 

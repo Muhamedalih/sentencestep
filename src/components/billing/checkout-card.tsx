@@ -21,6 +21,7 @@ import { useClarityPlans } from "@/components/app/clarity-moments";
 import { PayStrip } from "@/components/auth/in-app-browser-strip";
 import { BinanceMark } from "@/components/billing/binance-mark";
 import { BinanceReportPrompt } from "@/components/billing/binance-report-prompt";
+import { NassCardNote } from "@/components/billing/nass-card-note";
 import { ReportPaymentProblem } from "@/components/billing/report-payment-problem";
 import { useLocale } from "@/components/providers/locale-provider";
 import { Badge } from "@/components/ui/badge";
@@ -40,6 +41,7 @@ import {
 } from "@/lib/billing/pay-methods";
 import type { PlanView } from "@/lib/billing/plan-views";
 import type { PlanId } from "@/lib/billing/plans";
+import { nassCardStrings } from "@/lib/billing/nass-card-strings";
 import { giftChipText } from "@/lib/billing/wallet-gift";
 import { formatDayCount } from "@/lib/i18n/format-days";
 import { isSupportLocale } from "@/lib/i18n/locales";
@@ -176,6 +178,11 @@ export function CheckoutCard({
   }, []);
 
   const cardMethods = showIraqiWallets ? [...CARD_METHODS, ...IRAQI_WALLET_METHODS] : CARD_METHODS;
+  // Iraqi wallets are for a buyer in Iraq only, so on Nass's side nobody else reads "or wallet" either.
+  const cardTileTitle =
+    selected.dinars && !showIraqiWallets
+      ? nassCardStrings(locale).cardTitle
+      : t.binancePay.cardTileTitle;
   // Someone who can pay chooses between the two in the tiles; a visitor who cannot yet (not signed in) is
   // still shown, in the list under the button, that Binance Pay is accepted.
   const showMethodChoice = signedIn && (binancePayOpen || egyptWalletOpen);
@@ -411,7 +418,7 @@ export function CheckoutCard({
                       )}
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="text-sm font-semibold">{t.binancePay.cardTileTitle}</span>
+                      <span className="text-sm font-semibold">{cardTileTitle}</span>
                       <span className="text-muted-foreground text-xs">
                         {cardMethods.map((name, index) => (
                           <Fragment key={name}>
@@ -527,7 +534,15 @@ export function CheckoutCard({
               </fieldset>
             )}
 
-            {signedIn && paysByCard && (
+            {signedIn && paysByCard && selected.dinars && (
+              <NassCardNote
+                locale={locale}
+                dinars={selected.dinars}
+                price={selected.price}
+                className="mx-1"
+              />
+            )}
+            {signedIn && paysByCard && !selected.dinars && (
               <p
                 className="bg-muted text-muted-foreground flex items-start gap-2.5 rounded-lg px-3.5 py-3 text-xs leading-relaxed"
                 dir="auto"

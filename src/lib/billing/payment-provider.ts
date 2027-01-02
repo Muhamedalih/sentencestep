@@ -27,6 +27,14 @@ export interface CreatePaymentResult {
   checkoutUrl: string;
 }
 
+/** What a buyer is buying, for the one line of ours a provider shows on its page. */
+export interface OrderLine {
+  premiumDays: number;
+  usdCents: number;
+  /** Whole units of the provider's settlement currency. */
+  amount: number;
+}
+
 /** A provider's own record of a payment, read straight from its API. */
 export interface ProviderPayment {
   referenceId: string;
@@ -59,6 +67,9 @@ export interface PaymentProvider {
   /** The only currency this provider can charge in. */
   readonly settlementCurrency: string;
 
+  /** The line its page shows beside the amount, when the usual one (see createCheckout) does not suit that page. */
+  describeOrder?(order: OrderLine): string;
+
   createPayment(input: CreatePaymentInput): Promise<CreatePaymentResult>;
 
   /** The source of truth for a payment's state. Null when the provider has no such payment. */
@@ -71,8 +82,10 @@ export interface PaymentProvider {
    * Verifies a webhook against the exact raw request bytes. Must throw
    * InvalidWebhookSignatureError on a bad signature (never trust an unverified
    * body) and MalformedWebhookError on a validly signed but unusable payload.
+   * `requestUrl` is the full address the request came to, for a provider whose
+   * webhook address carries our own signature.
    */
-  verifyWebhook(rawBody: Uint8Array, headers: HeadersLike): VerifiedWebhook;
+  verifyWebhook(rawBody: Uint8Array, headers: HeadersLike, requestUrl?: string): VerifiedWebhook;
 }
 
 export class InvalidWebhookSignatureError extends Error {

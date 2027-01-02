@@ -12,6 +12,7 @@ import { refreshRate } from "@/lib/billing/egypt-wallet/rate";
 import {
   getBinancePayRuntime,
   getEgyptWalletRuntime,
+  getNassRuntime,
   getPaymentRuntime,
 } from "@/lib/billing/payments/runtime";
 import type { PaymentRuntime } from "@/lib/billing/payments/runtime";
@@ -22,7 +23,7 @@ import { isValidCronAuth } from "@/lib/cron/auth";
  * Settles payment orders whose webhook never arrived or whose learner never
  * came back to the site, by asking the provider about every open order (see
  * reconcileOpenOrders). Wayl's summary is returned as before (the same fields at
- * the top level); Binance Pay, when it is configured, is settled the same way
+ * the top level); Nass, when it is configured, is asked the same way; Binance Pay, when it is configured, is settled the same way
  * (its "provider" is our own database, so this closes orders that ran out of
  * time and fulfils one whose transfer was linked but not yet fulfilled) and its
  * relay is checked for being alive while someone is waiting. Mirrors the other
@@ -41,17 +42,19 @@ async function handlePaymentsReconcileCron(request: Request): Promise<NextRespon
   }
 
   let runtime: PaymentRuntime | null;
+  let nassRuntime: PaymentRuntime | null;
   let binanceRuntime: PaymentRuntime | null;
   let egyptRuntime: PaymentRuntime | null;
   try {
     runtime = getPaymentRuntime();
+    nassRuntime = getNassRuntime();
     binanceRuntime = getBinancePayRuntime();
     egyptRuntime = getEgyptWalletRuntime();
   } catch (error) {
     console.error("[payments] reconcile: payment storage is not configured", error);
     return NextResponse.json({ error: "Payment storage is not configured." }, { status: 501 });
   }
-  if (!runtime && !binanceRuntime && !egyptRuntime) {
+  if (!runtime && !nassRuntime && !binanceRuntime && !egyptRuntime) {
     return NextResponse.json({ skipped: "No payment provider is configured." });
   }
 
@@ -67,6 +70,15 @@ async function handlePaymentsReconcileCron(request: Request): Promise<NextRespon
     }
   } else {
     summary = { skipped: "Wayl is not configured." };
+  }
+
+  if (nassRuntime) {
+    try {
+      summary = { ...summary, nass: await reconcileOpenOrders(nassRuntime) };
+    } catch (error) {
+      console.error("[payments] Nass reconcile failed", error);
+      failed = true;
+    }
   }
 
   if (binanceRuntime) {

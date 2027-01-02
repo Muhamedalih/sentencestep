@@ -366,3 +366,19 @@ test("createCheckout: the limit is not asked when an order that is still open is
   assert.deepEqual(result, { ok: true, url: "https://pay.example.com/link_1", reused: true });
   assert.equal(asked, 0);
 });
+
+test("createCheckout: a provider that words its own line is given the price, the amount and the days", async () => {
+  const { provider, deps } = setup();
+  provider.describeOrder = ({ usdCents, amount, premiumDays }) =>
+    `${usdCents} / ${amount} / ${premiumDays}`;
+
+  await createCheckout(deps, {
+    userId: "user-1",
+    country: iraq,
+    origin: ORIGIN,
+    plan: "3m",
+    bonusDays: 7,
+  });
+
+  assert.equal(provider.created[0]!.description, "400 / 6080 / 97");
+});

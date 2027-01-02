@@ -552,6 +552,7 @@ test("rollouts: resolveFeatures leaves every Permissions feature closed for ever
       cefrLevels: false,
       openerScenes: false,
       evenBackground: false,
+      nassCard: false,
       phoneProfileBar: false,
       sceneScript: false,
       profileV2: false,

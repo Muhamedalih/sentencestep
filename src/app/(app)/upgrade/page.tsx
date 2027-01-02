@@ -36,6 +36,8 @@ import {
   isEgyptWalletConfigured,
   showUsdOnWaylPage,
 } from "@/lib/billing/provider-registry";
+import { nassCardStrings } from "@/lib/billing/nass-card-strings";
+import { cardGoesToNass } from "@/lib/billing/payments/card-runtime";
 import { getEffectiveFeatures, isFeaturePublished } from "@/lib/features/queries";
 import { WALLET_GIFT_DAYS } from "@/lib/billing/wallet-gift";
 import { parseStripSource } from "@/lib/premium-strip/source";
@@ -124,6 +126,10 @@ export default async function UpgradePage({
     features.rollouts.egyptWallet &&
     isEgyptWalletConfigured() &&
     (country === EGYPT_COUNTRY || (await isAdmin()));
+  // Nass's card page (permission "nassCard", admins first) shows dinars only: its buyers get their own note,
+  // drawn from the plans' `dinars`, in place of the one about Wayl's page.
+  const cardInDinars = await cardGoesToNass();
+  const cardPageShowsDollars = showUsdOnWaylPage();
   // Permission checkoutV2: the one-screen checkout (admins first). Only the look of the buying card changes.
   const checkoutV2 = features.rollouts.checkoutV2;
   // Permission walletGift: the free days Vodafone Cash and Binance Pay add (decided again on the server at checkout).
@@ -154,6 +160,7 @@ export default async function UpgradePage({
   const plans = buildPlanViews(tier, bonusByPlan, {
     egpRatePerUsd,
     discountPercent,
+    cardInDinars,
   });
 
   // Opened with a lock card's button (see PremiumGate)? Then the event says which lock, which button
@@ -304,7 +311,7 @@ export default async function UpgradePage({
                 signedIn
                 extend
                 offerNotice={offerNotice}
-                waylShowsDollars={showUsdOnWaylPage()}
+                waylShowsDollars={cardPageShowsDollars}
                 showIraqiWallets={country === "iq"}
                 afterPaymentPath={afterPaymentPath}
                 binancePayOpen={binancePayOpen}
@@ -323,7 +330,7 @@ export default async function UpgradePage({
             proof={
               socialProof ? { rating: socialProof.rating, learners: socialProof.learners } : null
             }
-            waylShowsDollars={showUsdOnWaylPage()}
+            waylShowsDollars={cardPageShowsDollars}
             showIraqiWallets={country === "iq"}
             afterPaymentPath={afterPaymentPath}
             binancePayOpen={binancePayOpen}
@@ -343,7 +350,7 @@ export default async function UpgradePage({
               offerNotice={offerNotice}
               socialProof={socialProof}
               fromMonthly={cheapestPerMonth(tier)}
-              waylShowsDollars={showUsdOnWaylPage()}
+              waylShowsDollars={cardPageShowsDollars}
               showIraqiWallets={country === "iq"}
               afterPaymentPath={afterPaymentPath}
               binancePayOpen={binancePayOpen}
@@ -356,7 +363,12 @@ export default async function UpgradePage({
           </>
         )}
 
-        {!freeNow && <PremiumFaq t={t} />}
+        {!freeNow && (
+          <PremiumFaq
+            t={t}
+            currencyAnswer={cardInDinars ? nassCardStrings(locale).currencyAnswer : undefined}
+          />
+        )}
       </div>
 
       {egyptView && <EgyptViewChip view={egyptView} />}

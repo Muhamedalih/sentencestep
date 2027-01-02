@@ -38,7 +38,7 @@ export async function notifyAdminsOfPaymentAlert(alert: PaymentAlert): Promise<v
           email: paymentSystemAlertEmail(alert),
           push: {
             title: "A payment needs attention",
-            body: paymentSystemAlertPushBody(alert.code),
+            body: paymentSystemAlertPushBody(alert.code, alert.company),
             url: "/admin",
           },
         },

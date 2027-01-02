@@ -168,3 +168,11 @@ test("paymentSystemAlertEmail: provider text in the detail is escaped", () => {
   assert.equal(email.html.includes("<b>oops</b>"), false);
   assert.match(email.html, /&lt;b&gt;oops&lt;\/b&gt;/);
 });
+
+test("describePaymentAlert: an alert from Nass names Nass, never Wayl", () => {
+  for (const code of ["checkout_link_creation_failed", "amount_mismatch", "something_new"]) {
+    const { title, meaning, action } = describePaymentAlert(code, "Nass");
+    assert.equal(/Wayl/.test(title + meaning + action), false, code);
+    assert.match(title + meaning + action, /Nass/, code);
+  }
+});

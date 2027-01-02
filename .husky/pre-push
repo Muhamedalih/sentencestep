@@ -1,0 +1,2 @@
+# The same for every commit about to be pushed, old ones included.
+[ ! -f scripts/private-adapter.mjs ] || node scripts/private-adapter.mjs guard-push

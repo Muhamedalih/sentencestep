@@ -7,6 +7,8 @@ import { createBinancePayStore } from "@/lib/billing/binance/store";
 import type { BinancePayStore } from "@/lib/billing/binance/store";
 import type { PaymentProvider } from "@/lib/billing/payment-provider";
 import { createBinancePayProvider } from "@/lib/billing/providers/binance-pay";
+import { createNassProvider } from "@/lib/billing/providers/nass";
+import type { NassConfig } from "@/lib/billing/providers/nass-contract";
 import { createWaylProvider } from "@/lib/billing/providers/wayl";
 
 const MIN_WEBHOOK_SECRET_LENGTH = 16;
@@ -36,6 +38,35 @@ export function getPaymentProvider(): PaymentProvider | null {
   if (environment === "live" && process.env.NODE_ENV !== "production") return null;
 
   return createWaylProvider({ apiKey, webhookSecret, environment, showUsd: showUsdOnWaylPage() });
+}
+
+/**
+ * Nass's settings, or null until NASS_USERNAME, NASS_PASSWORD, NASS_CALLBACK_SECRET and NASS_ENV are all
+ * set. "test" is the company's own test server, with separate credentials; "live" needs a production
+ * build, for the same reason as Wayl's.
+ */
+export function readNassConfig(): NassConfig | null {
+  const username = process.env.NASS_USERNAME;
+  const password = process.env.NASS_PASSWORD;
+  const callbackSecret = process.env.NASS_CALLBACK_SECRET;
+  const environment = process.env.NASS_ENV;
+
+  if (!username || !password) return null;
+  if (!callbackSecret || callbackSecret.length < MIN_WEBHOOK_SECRET_LENGTH) return null;
+  if (environment !== "live" && environment !== "test") return null;
+  if (environment === "live" && process.env.NODE_ENV !== "production") return null;
+
+  return { username, password, callbackSecret, environment };
+}
+
+/**
+ * Null — never a fake — while the settings are not all there, or in a copy of the code without the
+ * adapter (see providers/nass.ts). Who is sent to Nass instead of Wayl is decided separately, by the
+ * "nassCard" permission (see card-runtime.ts).
+ */
+export function getNassProvider(): PaymentProvider | null {
+  const config = readNassConfig();
+  return config && createNassProvider ? createNassProvider(config) : null;
 }
 
 /**

@@ -20,7 +20,8 @@ name: Deploy to the self-hosted server
 # Repository secrets:    SERVER_HOST (the server's address), SERVER_SSH_KEY (the CI deploy
 #   private key), NEXT_SERVER_ACTIONS_ENCRYPTION_KEY, and optionally CF_ACCESS_CLIENT_ID /
 #   CF_ACCESS_CLIENT_SECRET (a Cloudflare Access service token, when the target is
-#   protected by Cloudflare Access).
+#   protected by Cloudflare Access), and CARD_ADAPTER (the private payment file: this repository
+#   holds only a stand-in for it, see deploy/README.md, "The private payment file").
 # Committed, not configured:
 #   - deploy/build-public.env: the five public values that are the same for every target
 #     (Supabase URL and anon key, Sentry DSN, Turnstile site key, VAPID public key);
@@ -60,6 +61,16 @@ jobs:
       - run: npm run type-check
       - run: npm run lint
       - run: npm test
+      # Last, so the steps above only ever see the stand-in. Says yes or no and nothing more: the logs are public.
+      - name: The private payment file fits this version
+        env:
+          CARD_ADAPTER: ${{ secrets.CARD_ADAPTER }}
+        run: |
+          node scripts/private-adapter.mjs put
+          npx tsc --noEmit > /dev/null 2>&1 || {
+            echo "::error::The private payment file does not fit this version of the code. On the laptop: node scripts/private-adapter.mjs put, then npm run type-check"
+            exit 1
+          }
 
   deploy:
     needs: checks
@@ -133,9 +144,31 @@ jobs:
       - uses: docker/setup-buildx-action@v3
         if: ${{ !inputs.rollback }}
 
+      # Only the packages are kept between runs, and before the private file is in place: what is kept
+      # can be read by other runs of this public repository, and the site itself changes every time anyway.
+      - name: Install the packages (kept between runs)
+        if: ${{ !inputs.rollback }}
+        uses: docker/build-push-action@v6
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
+        with:
+          context: .
+          target: deps
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Put the private payment file in place
+        if: ${{ !inputs.rollback }}
+        env:
+          CARD_ADAPTER: ${{ secrets.CARD_ADAPTER }}
+        run: node scripts/private-adapter.mjs put
+
+      # No cache-to here, and no build record: neither may hold the private file.
       - name: Build the image
         if: ${{ !inputs.rollback }}
         uses: docker/build-push-action@v6
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
         with:
           context: .
           load: true
@@ -151,7 +184,6 @@ jobs:
           secrets: |
             server_actions_key=${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
 
       - name: Send the deploy files and the image to the server, switch traffic
         if: ${{ !inputs.rollback }}

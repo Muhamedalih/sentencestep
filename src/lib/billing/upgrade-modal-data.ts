@@ -17,6 +17,7 @@ import {
 import { subscribeReminderOpen } from "@/lib/billing/subscribe-reminder";
 import { buildPlanViews } from "@/lib/billing/plan-views";
 import type { PlanView } from "@/lib/billing/plan-views";
+import { cardGoesToNass } from "@/lib/billing/payments/card-runtime";
 import { tierForCountry } from "@/lib/billing/pricing";
 import { resolveViewerCountry } from "@/lib/billing/viewer-country";
 import { isBinancePayConfigured, isEgyptWalletConfigured } from "@/lib/billing/provider-registry";
@@ -114,7 +115,17 @@ export async function readUpgradeModal({
   // The learner's own numbers are several reads, so they start at once too (they never throw).
   const ownProgress = variant === "blackFriday" || ownResult ? null : getGateProgress();
 
-  const [user, access, locale, features, storedOffer, passagesOpen, ratings] = await Promise.all([
+  const [
+    user,
+    access,
+    locale,
+    features,
+    storedOffer,
+    passagesOpen,
+    ratings,
+    // Permission nassCard: this visitor's card page shows dinars, so the pop-up says which figure to expect.
+    cardInDinars,
+  ] = await Promise.all([
     getCurrentUser(),
     getAccessState(),
     getLocale(),
@@ -122,6 +133,7 @@ export async function readUpgradeModal({
     getLaunchOffer(),
     isFeaturePublished("passages"),
     getCombinedRatingsProof(),
+    cardGoesToNass(),
   ]);
   const discountPercent = blackFridayPercent(features.rollouts.blackFriday, new Date());
   // One look for the pop-up that opens by itself, a press on something locked, and a lock page.
@@ -178,6 +190,7 @@ export async function readUpgradeModal({
     {
       egpRatePerUsd,
       discountPercent,
+      cardInDinars,
     },
   );
 

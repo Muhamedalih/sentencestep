@@ -112,6 +112,8 @@ export interface PaymentAlert {
   code: string;
   referenceId: string;
   detail?: string;
+  /** The card company the alert is about, named in the admins' email. Wayl when not given. */
+  company?: string;
 }
 
 /** What just happened: an order's payment was confirmed and its Premium granted. */

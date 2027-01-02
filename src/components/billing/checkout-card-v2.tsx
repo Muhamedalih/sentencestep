@@ -27,6 +27,7 @@ import { useClarityPlans } from "@/components/app/clarity-moments";
 import { PayStrip } from "@/components/auth/in-app-browser-strip";
 import { BinanceMark } from "@/components/billing/binance-mark";
 import { BinanceReportPrompt } from "@/components/billing/binance-report-prompt";
+import { NassCardNote } from "@/components/billing/nass-card-note";
 import { ReportPaymentProblem } from "@/components/billing/report-payment-problem";
 import { useLocale } from "@/components/providers/locale-provider";
 import { Badge } from "@/components/ui/badge";
@@ -46,6 +47,7 @@ import {
 } from "@/lib/billing/pay-methods";
 import type { PlanView } from "@/lib/billing/plan-views";
 import type { PlanId } from "@/lib/billing/plans";
+import { nassCardStrings } from "@/lib/billing/nass-card-strings";
 import { giftChipText } from "@/lib/billing/wallet-gift";
 import { formatDayCount } from "@/lib/i18n/format-days";
 import { isSupportLocale } from "@/lib/i18n/locales";
@@ -187,6 +189,11 @@ export function CheckoutCardV2({
   }, []);
 
   const cardMethods = showIraqiWallets ? [...CARD_METHODS, ...IRAQI_WALLET_METHODS] : CARD_METHODS;
+  // Iraqi wallets are for a buyer in Iraq only, so on Nass's side nobody else reads "or wallet" either.
+  const cardTileTitle =
+    selected.dinars && !showIraqiWallets
+      ? nassCardStrings(locale).cardTitle
+      : t.binancePay.cardTileTitle;
   const showMethodChoice = signedIn && (binancePayOpen || egyptWalletOpen);
   const acceptedMethods = [
     ...cardMethods,
@@ -198,7 +205,7 @@ export function CheckoutCardV2({
   const tiles: { id: Method; name: string; icon: ReactNode }[] = [
     {
       id: "card",
-      name: t.binancePay.cardTileTitle,
+      name: cardTileTitle,
       icon: <CreditCard className="size-5" aria-hidden="true" />,
     },
     ...(binancePayOpen
@@ -529,6 +536,15 @@ export function CheckoutCardV2({
               </fieldset>
             )}
 
+            {signedIn && paysByCard && selected.dinars && (
+              <NassCardNote
+                locale={locale}
+                dinars={selected.dinars}
+                price={selected.price}
+                className="mx-1"
+              />
+            )}
+
             {signedIn && paysByCard && payStrip && <PayStrip decision={payStrip} />}
 
             <div ref={payAreaRef} className="flex flex-col gap-2.5">
@@ -582,7 +598,7 @@ export function CheckoutCardV2({
                   {state.error}
                 </p>
               )}
-              {signedIn && paysByCard && (
+              {signedIn && paysByCard && !selected.dinars && (
                 <p
                   className="text-muted-foreground text-center text-[11px] leading-relaxed"
                   dir="auto"

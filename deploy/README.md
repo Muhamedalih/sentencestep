@@ -70,12 +70,12 @@ Who does what: **you** create the accounts and paste secrets; the repository doe
    `sudo install -m 755 -o root -g root cloudflare-firewall.sh /usr/local/sbin/sentencestep-firewall`.
    An extra cloud-provider firewall (DigitalOcean → Networking → Firewalls) is an optional second layer.
    If the server ever gets an IPv6 address, the rule must be repeated with `ip6tables`.
-**Reminder timer.** The reminders a learner picks a time for are sent by
-`sentencestep-reminders.timer` on the server, every five minutes (GitHub's cron still calls the
-same route as a fallback; nothing is sent twice). It is NOT installed by `sync`: copy
-`deploy/systemd/sentencestep-reminders.{service,timer}` to `/etc/systemd/system/`, then
-`sudo systemctl daemon-reload && sudo systemctl enable --now sentencestep-reminders.timer`. Check it:
-`journalctl -u sentencestep-reminders.service -n 5`.
+   **Reminder timer.** The reminders a learner picks a time for are sent by
+   `sentencestep-reminders.timer` on the server, every five minutes (GitHub's cron still calls the
+   same route as a fallback; nothing is sent twice). It is NOT installed by `sync`: copy
+   `deploy/systemd/sentencestep-reminders.{service,timer}` to `/etc/systemd/system/`, then
+   `sudo systemctl daemon-reload && sudo systemctl enable --now sentencestep-reminders.timer`. Check it:
+   `journalctl -u sentencestep-reminders.service -n 5`.
 
 6. **Cloudflare** (the domain's DNS is already there):
    - SSL/TLS → Overview: **Full (strict)** (choose it by hand: the default "Automatic" mode picks
@@ -139,6 +139,21 @@ same route as a fallback; nothing is sent twice). It is NOT installed by `sync`:
 9. **First start.** `ssh deploy@SERVER "cd /opt/sentencestep && docker compose up -d caddy"`, then push
    to `master` (or run the workflow). The first deploy prints every step; afterwards
    `deploy/smoke-test.sh https://staging.sentencestep.com` must say "All checks passed."
+
+## The private payment file
+
+This repository is public, so one file is kept out of it: the adapter of the Nass card payments.
+`src/lib/billing/providers/nass.ts` is a stand-in here (Nass is simply not there, and cards stay with
+Wayl). The real file lives in `~/.sentencestep/nass` on the owner's laptop, next to its tests, and in the
+repository secret `CARD_ADAPTER`; the publish workflow writes it over the stand-in just before the build.
+
+- Without the secret a publish **fails before anything is sent**, and the site stays as it is.
+- Change it: edit the file in the folder, run `node scripts/private-adapter.mjs put`, copy
+  `nass.test.ts` beside it and run the tests, then `node scripts/private-adapter.mjs remove` and delete the
+  copied test. `node scripts/private-adapter.mjs pack` writes the new value to `CARD_ADAPTER.txt` in the
+  folder: paste it into GitHub (Settings, Secrets and variables, Actions) and publish again.
+- The git hooks refuse a commit or a push that holds the real file.
+- The secret cannot be read back from GitHub, so the folder is the copy to keep.
 
 ## Day to day
 

@@ -13,6 +13,8 @@ export interface CardWayOut {
   /** "$7". */
   price: string;
   days: number;
+  /** The figure Nass's card page shows for it, e.g. "IQD 10,640"; null unless the card button leads to Nass. */
+  dinars: string | null;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
